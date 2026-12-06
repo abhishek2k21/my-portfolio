@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Tries — DSA in Java" data-title-en="Tries — DSA in Java" data-desc-hi="Insert words, tell a full word from a prefix, and count words under a prefix." data-desc-en="Insert words, tell a full word from a prefix, and count words under a prefix.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Tries — DSA in Java</title>
   <meta name="description" content="Insert words, tell a full word from a prefix, and count words under a prefix.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,24 +66,25 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Tries</span><span class="lang-en">Tries</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 21 of 23</p>
-      <h1>Tries</h1>
       <p class="lede">Insert words, tell a full word from a prefix, and count words under a prefix.</p>
       <ul class="meta">
-        <li>16 min read</li>
+        <li>36 min read</li>
         <li><a class="tag" href="../../../search/?tag=trie">trie</a> <a class="tag" href="../../../search/?tag=prefix">prefix</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-tree-of-letters">1. A tree of letters</a><ol><li><a href="#hi-11-one-child-per-letter">1.1 One child per letter</a></li><li><a href="#hi-12-the-end-mark">1.2 The end mark</a></li></ol></li><li><a href="#hi-2-search-versus-prefix">2. Search versus prefix</a><ol><li><a href="#hi-21-the-word-must-end">2.1 The word must end</a></li><li><a href="#hi-22-a-prefix-can-stop-early">2.2 A prefix can stop early</a></li></ol></li><li><a href="#hi-3-count-under-a-prefix">3. Count under a prefix</a><ol><li><a href="#hi-31-walk-to-the-prefix">3.1 Walk to the prefix</a></li><li><a href="#hi-32-count-end-marks-below">3.2 Count end marks below</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-tree-of-letters">1. A tree of letters</a><ol><li><a href="#hi-11-one-child-per-letter">1.1 One child per letter</a></li><li><a href="#hi-12-the-end-mark">1.2 The end mark</a></li></ol></li><li><a href="#hi-2-search-versus-prefix">2. Search versus prefix</a><ol><li><a href="#hi-21-the-word-must-end">2.1 The word must end</a></li><li><a href="#hi-22-a-prefix-can-stop-early">2.2 A prefix can stop early</a></li></ol></li><li><a href="#hi-3-count-under-a-prefix">3. Count under a prefix</a><ol><li><a href="#hi-31-walk-to-the-prefix">3.1 Walk to the prefix</a></li><li><a href="#hi-32-count-end-marks-below">3.2 Count end marks below</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Trie ek tree hai jisme har kadam ek letter hai. Jo words shuru mein same letters rakhte hain, woh tree mein wahi raasta share karte hain. <code>cat</code> aur <code>car</code> dono <code>c</code> se <code>a</code> tak saath chalte hain. Uske baad <code>t</code> ek taraf jaata hai aur <code>r</code> doosri taraf. Alag-alag poori strings rakhne se yeh hissa do baar likhta. Trie use ek baar rakhta hai.</p>
 <p>Abhishek, aap trees dekh chuke ho. Wahan node ke left aur right hote the. Trie mein bachche <code>26</code> hain, kyunki is demo ki english letters <code>a</code> se <code>z</code> hain. Har node pe ek <code>end</code> mark hai. Mark true ho to us node pe ek poora word khatam hota hai. Mark false ho to wahan sirf prefix ka beech hai.</p>
 <p>Is chapter mein do sawal alag hain. Pehla: kya yeh poora word store hai? Doosra: kya yeh prefix kisi store word ki shuruaat hai? <code>ca</code> prefix hai, <code>cat</code> aur <code>car</code> uske neeche hain, lekin <code>ca</code> khud store nahi hai. <code>dog</code> pehli file mein hai hi nahi. Doosri file <code>cat</code>, <code>car</code>, aur <code>dog</code> daalti hai, phir prefix ke neeche words ki ginti karti hai. <code>ca</code> pe <code>2</code>, <code>d</code> pe <code>1</code>, <code>z</code> pe <code>0</code>.</p>
 <p>Code lowercase letters maanta hai. Index <code>word.charAt(i) - 'a'</code> hai. <code>a</code> ka index <code>0</code> hai, <code>b</code> ka <code>1</code>, <code>c</code> ka <code>2</code>. Capital letter is array mein seedha nahi jaata. Demos mein saare words chhote hain. Unhi pe walk karo.</p>
 <h2 id="hi-1-a-tree-of-letters"><a href="#hi-1-a-tree-of-letters">1. A tree of letters</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Shared prefix</p><p class="diagram__sub">Jaise Flipkart search box same shuruaat share kare</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>c</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>a</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Split</strong><span>t or r</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Saath chalo","line":"cat aur car dono c se a tak ek raasta hain"},{"title":"2. Alag ho jao","line":"t ek product hai aur r doosra product hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka search box prefix se product suggest kar sakta hai.</p><p class="company__line lang-en">A system like Google Maps's could suggest products from a prefix.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Shared prefix</p><p class="diagram__sub">Jaise Google Maps search box same shuruaat share kare</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>c</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>a</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Split</strong><span>t or r</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Saath chalo","line":"cat aur car dono c se a tak ek raasta hain","focus":1},{"title":"2. Alag ho jao","line":"t ek product hai aur r doosra product hai","focus":1},{"title":"3. c","line":"Yeh node c hai. Picture mein iska kaam shared hai.","focus":0},{"title":"4. Split","line":"Yeh node Split hai. Picture mein iska kaam t or r hai.","focus":2}]</script></figure>
 <h3 id="hi-11-one-child-per-letter"><a href="#hi-11-one-child-per-letter">1.1 One child per letter</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">One child per letter</p><p class="diagram__sub">Jaise One child per letter ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>TrieNode</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>TrieNode[] next = new TrieNo</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>boolean end</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>null</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. TrieNode","line":"ke paas do cheezein hain.","focus":0},{"title":"2. TrieNode[] next = new TrieNo","line":"Array ki har jagah shuru mein hai.","focus":1},{"title":"3. boolean end","line":"ka matlab hai us letter ka bachcha abhi bana hi nahi.","focus":2},{"title":"4. null","line":"Jab pehli baar woh letter aata hai, code karke us jagah rakh deta hai.","focus":3}]</script></figure>
 <p><code>TrieNode</code> ke paas do cheezein hain. <code>TrieNode[] next = new TrieNode[26]</code> aur <code>boolean end</code>. Array ki har jagah shuru mein <code>null</code> hai. <code>null</code> ka matlab hai us letter ka bachcha abhi bana hi nahi. Jab pehli baar woh letter aata hai, code <code>new TrieNode()</code> karke us jagah rakh deta hai.</p>
 <p>Root khud kisi letter ka node nahi hai. Root khali shuruaat hai. Letter us edge pe hai jo root se bachche tak jaati hai. <code>c</code> ka matlab hai <code>next[2]</code>, kyunki <code>'c' - 'a'</code> ki value <code>2</code> hai. Aap node ke andar character store karte nahi dekhoge. Index hi letter hai.</p>
 <p>Insert ek walk hai. <code>cur</code> root se shuru hota hai. Word ke har character pe index nikalta hai. Agar <code>cur.next[c]</code> null hai, naya node banao. Phir <code>cur</code> us bachche pe move karo. Word khatam hote hi aap us letter pe khade ho jo word ka aakhri letter hai. <code>cat</code> pe walk <code>c</code>, phir <code>a</code>, phir <code>t</code> hai. Teen naye nodes bante hain jab tree khali ho.</p>
@@ -85,9 +98,10 @@
 <p>Beech ka false end mark baad mein kaam aata hai. Search poochega &quot;kya yahan word khatam hua tha?&quot; Prefix poochega &quot;kya yahan tak nodes mile?&quot; Dono sawal same walk se shuru hote hain aur aakhri line pe alag ho jaate hain. End mark wahi aakhri line hai.</p>
 <p>Agar baad mein koi word <code>ca</code> bhi insert ho, to wahi <code>a</code> wala node true ho jaayega. <code>cat</code> aur <code>car</code> uske neeche bane rahenge. Ek node pe end true hona uske bachchon ko nahi mitaata. Word aur uske lamba words saath reh sakte hain. Is demo mein <code>ca</code> insert nahi hua, isliye <code>a.end</code> false hai. Yeh baat agle section ka output samjhati hai.</p>
 <h2 id="hi-2-search-versus-prefix"><a href="#hi-2-search-versus-prefix">2. Search versus prefix</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Word or prefix</p><p class="diagram__sub">Jaise Flipkart poora naam aur prefix alag dekhe</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Path</strong><span>letters</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>End</strong><span>mark</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Suggest</strong><span>prefix</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Poora word","line":"cat pe end mark true hai, isliye search true hai"},{"title":"2. Sirf prefix","line":"ca ka path hai par end false hai, starts phir bhi true hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato ka search box prefix se product suggest kar sakta hai.</p><p class="company__line lang-en">A system like Zomato's could suggest products from a prefix.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Word or prefix</p><p class="diagram__sub">Jaise Zomato poora naam aur prefix alag dekhe</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Path</strong><span>letters</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>End</strong><span>mark</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Suggest</strong><span>prefix</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Poora word","line":"cat pe end mark true hai, isliye search true hai","focus":0},{"title":"2. Sirf prefix","line":"ca ka path hai par end false hai, starts phir bhi true hai","focus":1},{"title":"3. Suggest","line":"Yeh node Suggest hai. Picture mein iska kaam prefix hai.","focus":2}]</script></figure>
 <h3 id="hi-21-the-word-must-end"><a href="#hi-21-the-word-must-end">2.1 The word must end</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The word must end</p><p class="diagram__sub">Jaise The word must end ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>search</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>cur.next[c]</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>false</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>cur.end</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. search","line":"Walk insert jaisi hai, farq yeh hai ki missing child pe naya node nahi banta.","focus":0},{"title":"2. cur.next[c]","line":"null ho to method turant return karti hai.","focus":1},{"title":"3. false","line":"Word ka woh letter tree mein hai hi nahi.","focus":2},{"title":"4. cur.end","line":"Agar har letter mil gaya, to loop khatam hoti hai aur method return karti hai.","focus":3}]</script></figure>
 <p><code>search</code> poora word maangta hai. Walk insert jaisi hai, farq yeh hai ki missing child pe naya node nahi banta. <code>cur.next[c]</code> null ho to method turant <code>false</code> return karti hai. Word ka woh letter tree mein hai hi nahi.</p>
 <p>Agar har letter mil gaya, to loop khatam hoti hai aur method <code>cur.end</code> return karti hai. Path milna kaafi nahi. Aakhri node pe end mark true hona chahiye. <code>cat</code> pe <code>t</code> ka end true hai, isliye <code>search(root, &quot;cat&quot;)</code> ki value <code>true</code> hai.</p>
 <p><code>ca</code> pe walk safal hoti hai. <code>c</code> hai, <code>a</code> hai. Loop khatam. <code>a</code> ka end false hai, kyunki <code>ca</code> kabhi insert nahi hua. <code>search</code> <code>false</code> return karti hai. Path maujood hai aur word store nahi hai. Yeh do baatein saath reh sakti hain. Output ki doosri line yahi <code>false</code> hai.</p>
@@ -130,7 +144,7 @@
         <span class="tok-k">return</span> <span class="tok-l">true</span>;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         TrieNode root = <span class="tok-k">new</span> TrieNode();
         insert(root, <span class="tok-s">&quot;cat&quot;</span>);
         insert(root, <span class="tok-s">&quot;car&quot;</span>);
@@ -148,15 +162,17 @@ false</code></pre></figure>
 <p><code>TrieNode</code> public nahi hai. Public class <code>TrieDemo</code> hai, isliye file ka naam <code>TrieDemo.java</code> hai. Yeh wahi rule hai jo basics mein tha: file ka naam public class se milta hai. Helper class usi file mein reh sakti hai.</p>
 <p>Insert do baar chalti hai, pehle <code>cat</code>, phir <code>car</code>. Search aur starts usi root pe chalte hain. Naya root banaoge to tree khali ho jaayega. Demo ek hi root rakhta hai aur usi mein dono words daalta hai.</p>
 <h2 id="hi-3-count-under-a-prefix"><a href="#hi-3-count-under-a-prefix">3. Count under a prefix</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Suggestions under a prefix</p><p class="diagram__sub">Jaise Flipkart prefix ke neeche products gine</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ca</strong><span>two</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>d</strong><span>one</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>z</strong><span>none</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. ca ke neeche","line":"cat aur car milte hain, ginti 2 hai"},{"title":"2. Missing letter","line":"z ka koi product nahi, ginti 0 hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ka search box prefix se product suggest kar sakta hai.</p><p class="company__line lang-en">A system like Swiggy's could suggest products from a prefix.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Suggestions under a prefix</p><p class="diagram__sub">Jaise Swiggy prefix ke neeche products gine</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ca</strong><span>two</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>d</strong><span>one</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>z</strong><span>none</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. ca ke neeche","line":"cat aur car milte hain, ginti 2 hai","focus":0},{"title":"2. Missing letter","line":"z ka koi product nahi, ginti 0 hai","focus":2},{"title":"3. d","line":"Yeh node d hai. Picture mein iska kaam one hai.","focus":1}]</script></figure>
 <h3 id="hi-31-walk-to-the-prefix"><a href="#hi-31-walk-to-the-prefix">3.1 Walk to the prefix</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Walk to the prefix</p><p class="diagram__sub">Jaise Walk to the prefix ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>cat</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>car</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>dog</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>c</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. cat","line":"Doosri file teen words daalti hai: , , .","focus":0},{"title":"2. car","line":"Ab tree mein do branches hain.","focus":1},{"title":"3. dog","line":"Root ke do bachche hain, index pe aur index pe .","focus":2},{"title":"4. c","line":"pehle prefix ke letters pe chalti hai, ginti se pehle.","focus":3}]</script></figure>
 <p>Doosri file teen words daalti hai: <code>cat</code>, <code>car</code>, <code>dog</code>. Ab tree mein do branches hain. <code>c</code> wali branch pe <code>cat</code> aur <code>car</code>. <code>d</code> wali branch pe <code>dog</code>. Root ke do bachche hain, index <code>2</code> pe <code>c</code> aur index <code>3</code> pe <code>d</code>.</p>
 <p><code>withPrefix</code> pehle prefix ke letters pe chalti hai, ginti se pehle. Har letter pe child null ho to method <code>0</code> return karti hai. Wahan se neeche koi word ho hi nahi sakta, kyunki prefix ka raasta toot chuka hai. <code>z</code> isi tarah <code>0</code> deta hai. <code>'z' - 'a'</code> index <code>25</code> hai. Root ke us slot pe null hai. <code>countEnds</code> call hi nahi hoti.</p>
 <p><code>ca</code> pe walk do kadam chalti hai. <code>c</code> milta hai, <code>a</code> milta hai. <code>cur</code> ab <code>a</code> wale node pe hai. Yahan se method <code>countEnds(cur)</code> call karti hai. Prefix khud ek word ho ya na ho, ginti us node se shuru hoti hai jo walk ke end pe hai.</p>
 <p><code>d</code> pe walk ek kadam hai. <code>cur</code> <code>d</code> wale node pe hai. <code>dog</code> uske neeche hai. <code>do</code> ya <code>dog</code> ko poora walk kiye bina bhi <code>d</code> se neeche ka count nikal sakta hai, kyunki count method bachchon ko khud dekhegi.</p>
 <p>Agar prefix <code>cat</code> ho, to walk <code>t</code> tak jaayegi. <code>t</code> ka end true hai aur uske neeche koi aur word nahi. Count <code>1</code> hoga. Demo yeh prefix print nahi karta. <code>ca</code>, <code>d</code>, aur <code>z</code> print hote hain. Unki values <code>2</code>, <code>1</code>, aur <code>0</code> hain.</p>
 <h3 id="hi-32-count-end-marks-below"><a href="#hi-32-count-end-marks-below">3.2 Count end marks below</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Count end marks below</p><p class="diagram__sub">Jaise Count end marks below ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>countEnds</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>0</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>n.end</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. countEnds","line":"Warna shuruaat se hoti hai.","focus":0},{"title":"2. 0","line":"End true ho to , false ho to .","focus":1},{"title":"3. n.end","line":"Phir har child pe judta hai.","focus":2},{"title":"4. 1","line":"Null child dekar wapas aa jaata hai.","focus":3}]</script></figure>
 <p><code>countEnds</code> recursion hai. Argument null ho to <code>0</code>. Warna shuruaat <code>n.end</code> se hoti hai. End true ho to <code>1</code>, false ho to <code>0</code>. Phir har child pe <code>countEnds</code> judta hai. <code>for (TNode2 child : n.next)</code> saare <code>26</code> slots dekhta hai. Null child <code>0</code> dekar wapas aa jaata hai. Asli nodes apna end aur apne bachche jodte hain.</p>
 <p><code>ca</code> wala node <code>a</code> hai. Uske <code>end</code> false hai, shuruaat <code>0</code>. Bachchon mein <code>t</code> hai aur <code>r</code> hai. <code>t</code> ka end true hai, uske bachche null hain, isliye <code>t</code> se <code>1</code> aata hai. <code>r</code> se bhi <code>1</code> aata hai. Jod <code>2</code> hai. Yeh <code>cat</code> aur <code>car</code> hain. <code>dog</code> is node ke neeche nahi hai, isliye woh is count mein nahi aata.</p>
 <p><code>d</code> wala node ka end false hai. Uske neeche <code>o</code> hai, <code>o</code> ke neeche <code>g</code> hai, <code>g</code> ka end true hai. Jod <code>1</code> hai. Sirf <code>dog</code>. <code>d</code> khud store word nahi hai. Count phir bhi <code>1</code> hai, kyunki neeche ek end mark hai. Prefix ka node khud true ho, to woh <code>1</code> bhi issi shuruaat mein jud jaata. Is demo mein <code>d</code> false hai, isliye woh extra <code>1</code> nahi judta.</p>
@@ -214,9 +230,563 @@ false</code></pre></figure>
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Insert</td><td><code>O(L)</code></td><td><code>O(L) new nodes</code></td><td>Shared prefix naye nodes nahi banata. <code>L</code> word length hai.</td></tr><tr><td>Search full word</td><td><code>O(L)</code></td><td><code>O(1)</code></td><td>End mark zaroori. Prefix ka true search ko true nahi banata.</td></tr><tr><td>Starts with</td><td><code>O(L)</code></td><td><code>O(1)</code></td><td>End mark nahi chahiye. Pehle missing letter pe false.</td></tr><tr><td>Count under a prefix</td><td><code>O(L + subtree)</code></td><td><code>O(1) extra</code></td><td>Prefix tak walk, phir end marks. Khali prefix sab words.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/implement-trie-prefix-tree/" rel="noopener noreferrer" target="_blank">Implement Trie</a>. Insert, search, startsWith sab <code>O(L)</code>. Khali string ka rule likh ke rakho.</li><li><a href="https://leetcode.com/problems/search-suggestions-system/" rel="noopener noreferrer" target="_blank">Search Suggestions System</a>. Har prefix pe teen words. Trie ya sort plus two pointers.</li><li><a href="https://leetcode.com/problems/word-search-ii/" rel="noopener noreferrer" target="_blank">Word Search II</a>. Trie board DFS ke saath. Visited undo. Duplicate word ek baar.</li><li><a href="https://leetcode.com/problems/replace-words/" rel="noopener noreferrer" target="_blank">Replace Words</a>. Dictionary trie. Har word ka sabse chhota root <code>O(L)</code>.</li><li><a href="https://leetcode.com/problems/longest-word-in-dictionary/" rel="noopener noreferrer" target="_blank">Longest Word in Dictionary</a>. Har prefix bhi word hona chahiye. Tie pe lexicographic chhota.</li><li><a href="https://leetcode.com/problems/map-sum-pairs/" rel="noopener noreferrer" target="_blank">Map Sum Pairs</a>. Insert value <code>O(L)</code>. Prefix sum neeche ka walk, ya node pe running sum.</li><li><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" rel="noopener noreferrer" target="_blank">Design Add and Search Words</a>. Dot koi letter ho sakta hai. Worst <code>O(26^L)</code> jaisi branch. Normal word <code>O(L)</code>.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/implement-trie-prefix-tree/" rel="noopener noreferrer" target="_blank">Implement Trie</a>. Insert, search, startsWith sab <code>O(L)</code>. Khali string ka rule likh ke rakho.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>cat</code> search true hai, <code>ca</code> search false hai, <code>ca</code> prefix true hai. Khali string starts true hai aur search false hai.</p>
+<p><code>cat</code> aur <code>car</code> insert hote hain. <code>t</code> aur <code>r</code> pe <code>end</code> true hai. <code>a</code> pe <code>end</code> false hai, isliye <code>search(&quot;ca&quot;)</code> false. <code>starts</code> end nahi dekhti, path kaafi hai. Khali walk root pe rukti hai: <code>starts</code> true return karti hai, <code>search</code> root ka <code>end</code> dekhti hai jo false hai.</p>
+<figure class="code"><figcaption><span>Dsa21I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> search(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> cur.end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> starts(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// empty word: search needs end, startsWith needs only the root</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        System.out.println(search(root, <span class="tok-s">&quot;cat&quot;</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;&quot;</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true
+true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Insert, search, aur startsWith <code>O(L)</code> time hain. Nodes <code>O(total letters)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali trie pe search false aur starts of <code>&quot;&quot;</code> true. Ek letter word us letter pe end true karta hai. Duplicate insert end ko true hi rehne deta hai. Missing letter pe turant false, crash nahi.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/search-suggestions-system/" rel="noopener noreferrer" target="_blank">Search Suggestions System</a>. Har prefix pe teen words. Trie ya sort plus two pointers.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>b</code>, <code>ba</code>, aur <code>bag</code> pe teen words hain, sort order <code>bag baggage bags</code>. <code>bags</code> pe sirf <code>bags</code> bachta hai.</p>
+<p><code>baggage</code> <code>bags</code> se pehle aata hai kyunki chauthe letter pe <code>g</code> <code>s</code> se chhota hai. <code>bag</code> teeno ka prefix hai. <code>bags</code> se <code>bag</code> nahi banta, aur <code>baggage</code> <code>bagg</code> hai, isliye aakhri line ek word hai.</p>
+<figure class="code"><figcaption><span>Dsa21I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sorted products, then at most three words for each prefix</span>
+        String[] products = {<span class="tok-s">&quot;bag&quot;</span>, <span class="tok-s">&quot;bags&quot;</span>, <span class="tok-s">&quot;baggage&quot;</span>};
+        String search = <span class="tok-s">&quot;bags&quot;</span>;
+        Arrays.sort(products);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> len = <span class="tok-n">1</span>; len &lt;= search.length(); len++) {
+            String prefix = search.substring(<span class="tok-n">0</span>, len);
+            StringBuilder line = <span class="tok-k">new</span> StringBuilder();
+            <span class="tok-k">int</span> shown = <span class="tok-n">0</span>;
+            <span class="tok-k">for</span> (String word : products) {
+                <span class="tok-k">if</span> (word.startsWith(prefix)) {
+                    <span class="tok-k">if</span> (shown == <span class="tok-n">3</span>) <span class="tok-k">break</span>;
+                    <span class="tok-k">if</span> (line.length() &gt; <span class="tok-n">0</span>) line.append(<span class="tok-s">' '</span>);
+                    line.append(word);
+                    shown++;
+                }
+            }
+            System.out.println(line);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>bag baggage bags
+bag baggage bags
+bag baggage bags
+bags</code></pre></figure>
+<p><strong>Time and space:</strong> Sort <code>O(n log n)</code>. Har prefix ek scan <code>O(n * L)</code> ho sakta hai. Teen words ka output <code>O(1)</code> extra hai is chhote case mein.</p>
+<p><strong>Edges:</strong> Khali product list pe har line khali. Ek product jo prefix se na bane, line khali. Teen se zyada matches hon to sirf pehle teen. Duplicate product sort ke baad do baar aa sakta hai jab tak unique na karo.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/word-search-ii/" rel="noopener noreferrer" target="_blank">Word Search II</a>. Trie board DFS ke saath. Visited undo. Duplicate word ek baar.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ab</code> aur <code>ac</code> milte hain. <code>ad</code> nahi milta. Doosra <code>ab</code> ek baar hi rehta hai.</p>
+<p>Board <code>a b / c d</code>. <code>a</code> se right <code>b</code>, aur <code>a</code> se down <code>c</code>. <code>d</code> diagonal hai, chaar direction mein seedha padosi nahi. Visit <code>#</code> karke undo hota hai, isliye <code>ac</code> ko saaf board milta hai. Duplicate <code>ab</code> list mein pehle se hai.</p>
+<figure class="code"><figcaption><span>Dsa21I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I3 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> dfs(<span class="tok-k">char</span>[][] b, String w, <span class="tok-k">int</span> r, <span class="tok-k">int</span> c, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (k == w.length()) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= b.length || c &gt;= b[<span class="tok-n">0</span>].length || b[r][c] != w.charAt(k)) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">char</span> save = b[r][c];
+        b[r][c] = <span class="tok-s">'#'</span>;
+        <span class="tok-k">boolean</span> ok = dfs(b, w, r + <span class="tok-n">1</span>, c, k + <span class="tok-n">1</span>) || dfs(b, w, r - <span class="tok-n">1</span>, c, k + <span class="tok-n">1</span>)
+            || dfs(b, w, r, c + <span class="tok-n">1</span>, k + <span class="tok-n">1</span>) || dfs(b, w, r, c - <span class="tok-n">1</span>, k + <span class="tok-n">1</span>);
+        b[r][c] = save;
+        <span class="tok-k">return</span> ok;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> found(<span class="tok-k">char</span>[][] b, String w) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; b.length; r++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; b[<span class="tok-n">0</span>].length; c++) {
+                <span class="tok-k">if</span> (dfs(b, w, r, c, <span class="tok-n">0</span>)) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+            }
+        }
+        <span class="tok-k">return</span> <span class="tok-l">false</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// undo the visited cell, and keep a duplicate word once</span>
+        <span class="tok-k">char</span>[][] b = {{<span class="tok-s">'a'</span>, <span class="tok-s">'b'</span>}, {<span class="tok-s">'c'</span>, <span class="tok-s">'d'</span>}};
+        String[] words = {<span class="tok-s">&quot;ab&quot;</span>, <span class="tok-s">&quot;ac&quot;</span>, <span class="tok-s">&quot;ad&quot;</span>, <span class="tok-s">&quot;ab&quot;</span>};
+        List&lt;String&gt; got = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (String w : words) {
+            <span class="tok-k">if</span> (!got.contains(w) &amp;&amp; found(b, w)) got.add(w);
+        }
+        System.out.println(String.join(<span class="tok-s">&quot; &quot;</span>, got));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ab ac</code></pre></figure>
+<p><strong>Time and space:</strong> Har word <code>O(rows * cols * 4^L)</code> ho sakta hai. Trie saare words ek saath kaat-ti hai. Stack <code>O(L)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali word list pe print khali. Ek cell board aur wahi word true. Word board se lamba ho to false. Duplicate sirf ek baar. Undo na ho to agla word <code>#</code> padh lega.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/replace-words/" rel="noopener noreferrer" target="_blank">Replace Words</a>. Dictionary trie. Har word ka sabse chhota root <code>O(L)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> sentence <code>the cat was rat by the bat</code> ban jaati hai.</p>
+<p><code>cattle</code> <code>c-a-t</code> pe <code>cat</code> ka end dekh kar ruk jaati hai. <code>rattled</code> <code>rat</code> pe rukti hai. <code>battery</code> <code>bat</code> pe rukti hai. <code>the</code>, <code>was</code>, aur <code>by</code> ka koi root nahi, woh poore rehte hain. Sabse chhota root pehli end mark hai.</p>
+<figure class="code"><figcaption><span>Dsa21I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        String rootWord;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.rootWord = word;
+    }
+    <span class="tok-k">static</span> String replace(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">if</span> (cur.rootWord != <span class="tok-l">null</span>) <span class="tok-k">return</span> cur.rootWord;
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> word;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> cur.rootWord != <span class="tok-l">null</span> ? cur.rootWord : word;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the first end mark on the walk is the shortest root</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;bat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;rat&quot;</span>);
+        String[] parts = <span class="tok-s">&quot;the cattle was rattled by the battery&quot;</span>.split(<span class="tok-s">&quot; &quot;</span>);
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (String part : parts) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+            out.append(replace(root, part));
+        }
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>the cat was rat by the bat</code></pre></figure>
+<p><strong>Time and space:</strong> Har word ka walk <code>O(L)</code> time hai. Dictionary nodes <code>O(total letters)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali sentence pe print khali. Ek word jo khud root ho, wahi rehta hai. Root na mile to poora word. Do roots jismein ek doosre ka prefix ho, chhota pehle milta hai. Duplicate root end ko wahi rehne deta hai.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/longest-word-in-dictionary/" rel="noopener noreferrer" target="_blank">Longest Word in Dictionary</a>. Har prefix bhi word hona chahiye. Tie pe lexicographic chhota.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehle dictionary ka longest word <code>world</code> hai. Tie pe <code>ab</code> chhota hai, <code>ac</code> nahi.</p>
+<p><code>w</code>, <code>wo</code>, <code>wor</code>, <code>worl</code>, <code>world</code> har prefix pehle aa chuka hai, lambai <code>5</code>. <code>a</code>, <code>ab</code>, <code>ac</code> mein <code>ab</code> pehle lambai <code>2</code> pakadta hai. <code>ac</code> utni hi lambai hai, replace nahi hota, lexicographic chhota <code>ab</code> rehta hai.</p>
+<figure class="code"><figcaption><span>Dsa21I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I5 {
+    <span class="tok-k">static</span> String longest(String[] words) {
+        Arrays.sort(words);
+        Set&lt;String&gt; built = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        String best = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">for</span> (String w : words) {
+            <span class="tok-k">if</span> (w.length() == <span class="tok-n">1</span> || built.contains(w.substring(<span class="tok-n">0</span>, w.length() - <span class="tok-n">1</span>))) {
+                built.add(w);
+                <span class="tok-k">if</span> (w.length() &gt; best.length()) best = w;
+            }
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every prefix must already be a word; equal length keeps the smaller one</span>
+        System.out.println(longest(<span class="tok-k">new</span> String[]{<span class="tok-s">&quot;w&quot;</span>, <span class="tok-s">&quot;wo&quot;</span>, <span class="tok-s">&quot;wor&quot;</span>, <span class="tok-s">&quot;worl&quot;</span>, <span class="tok-s">&quot;world&quot;</span>}));
+        System.out.println(longest(<span class="tok-k">new</span> String[]{<span class="tok-s">&quot;a&quot;</span>, <span class="tok-s">&quot;ab&quot;</span>, <span class="tok-s">&quot;ac&quot;</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>world
+ab</code></pre></figure>
+<p><strong>Time and space:</strong> Sort <code>O(n log n * L)</code>. Set <code>O(total letters)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali list pe best khali string. Ek letter khud answer hai. Prefix missing ho to lamba word reject ho jaata hai. Duplicate same word lambai nahi badalti.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/map-sum-pairs/" rel="noopener noreferrer" target="_blank">Map Sum Pairs</a>. Insert value <code>O(L)</code>. Prefix sum neeche ka walk, ya node pe running sum.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> prefix <code>ap</code> ka sum <code>5</code> hai. <code>z</code> ka sum <code>0</code> hai.</p>
+<p><code>apple</code> ki value <code>3</code> aakhri <code>e</code> pe hai. <code>app</code> ki value <code>2</code> teesre <code>p</code> pe hai. <code>ap</code> wala node khud <code>0</code> hai, neeche <code>2 + 3 = 5</code>. <code>z</code> root pe missing hai, walk <code>0</code> return karti hai.</p>
+<figure class="code"><figcaption><span>Dsa21I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">int</span> val;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word, <span class="tok-k">int</span> val) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.val = val;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> sumBelow(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> s = n.val;
+        <span class="tok-k">for</span> (Node child : n.next) s += sumBelow(child);
+        <span class="tok-k">return</span> s;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> sum(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> sumBelow(cur);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// apple 3 plus app 2 is the sum under ap</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;apple&quot;</span>, <span class="tok-n">3</span>);
+        insert(root, <span class="tok-s">&quot;app&quot;</span>, <span class="tok-n">2</span>);
+        System.out.println(sum(root, <span class="tok-s">&quot;ap&quot;</span>));
+        System.out.println(sum(root, <span class="tok-s">&quot;z&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Insert <code>O(L)</code> time hai. Prefix sum neeche ke nodes jitna ho sakta hai. Space <code>O(total letters)</code>.</p>
+<p><strong>Edges:</strong> Khali trie pe har prefix <code>0</code>. Prefix khud ek word ho to uski value bhi judti hai. Same word dobara insert ho to purani value overwrite honi chahiye, warna sum dugna ho jaata hai. Negative value sum ko ghataati hai.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" rel="noopener noreferrer" target="_blank">Design Add and Search Words</a>. Dot koi letter ho sakta hai. Worst <code>O(26^L)</code> jaisi branch. Normal word <code>O(L)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>pad</code> false hai, <code>bad</code> true hai, <code>.ad</code> true hai, <code>b..</code> true hai.</p>
+<p><code>bad</code>, <code>dad</code>, <code>mad</code> insert hain. <code>p</code> root pe nahi hai. <code>bad</code> seedha end tak true hai. <code>.ad</code> pehla dot <code>b</code>, <code>d</code>, ya <code>m</code> try karta hai, <code>dad</code> ya <code>bad</code> mil jaata hai. <code>b..</code> <code>b</code> ke baad do koi bhi letters, <code>bad</code> fit ho jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa21I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> add(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> search(Node n, String word, <span class="tok-k">int</span> i) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">if</span> (i == word.length()) <span class="tok-k">return</span> n.end;
+        <span class="tok-k">char</span> ch = word.charAt(i);
+        <span class="tok-k">if</span> (ch == <span class="tok-s">'.'</span>) {
+            <span class="tok-k">for</span> (Node child : n.next) {
+                <span class="tok-k">if</span> (search(child, word, i + <span class="tok-n">1</span>)) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+            }
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> search(n.next[ch - <span class="tok-s">'a'</span>], word, i + <span class="tok-n">1</span>);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a dot tries every child; a normal letter is one step</span>
+        Node root = <span class="tok-k">new</span> Node();
+        add(root, <span class="tok-s">&quot;bad&quot;</span>);
+        add(root, <span class="tok-s">&quot;dad&quot;</span>);
+        add(root, <span class="tok-s">&quot;mad&quot;</span>);
+        System.out.println(search(root, <span class="tok-s">&quot;pad&quot;</span>, <span class="tok-n">0</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;bad&quot;</span>, <span class="tok-n">0</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;.ad&quot;</span>, <span class="tok-n">0</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;b..&quot;</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true
+true
+true</code></pre></figure>
+<p><strong>Time and space:</strong> Normal word <code>O(L)</code>. Dot wali branch worst <code>O(26^L)</code> jaisi hai. Nodes <code>O(total letters)</code> space.</p>
+<p><strong>Edges:</strong> Khali search root ka end dekhti hai, yahan false. Ek dot length <code>1</code> pe koi ek-letter word ho to true. Duplicate add end ko true rehne deta hai. Missing normal letter false, crash nahi.</p></div></details>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. A tree of letters.</strong> <code>TrieNode[] next = new TrieNode[26]</code> aur <code>boolean end</code>.</li><li><strong>2. Search versus prefix.</strong> Walk insert jaisi hai, farq yeh hai ki missing child pe naya node nahi banta.</li><li><strong>3. Count under a prefix.</strong> Doosri file teen words daalti hai: <code>cat</code>, <code>car</code>, <code>dog</code>.</li><li>end mark poora word batata hai. Prefix ke liye path kaafi hai. Count us node se neeche jitne end true hain, unki ginti hai, us node ka apna end bhi shamil karke.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>cat</code> aur <code>car</code> trie mein kaun sa hissa share karte hain, aur kaun se nodes pe <code>end</code> true hota hai?</li><li><code>'c' - 'a'</code> index <code>2</code> kyun hai? <code>a</code> ka index kya hota hai?</li><li><code>search(&quot;ca&quot;)</code> false kyun hai jab <code>c</code> aur <code>a</code> dono nodes maujood hain?</li><li><code>starts(&quot;ca&quot;)</code> true kyun hai, aur <code>starts(&quot;dog&quot;)</code> pehli file mein false kyun hai?</li><li>PrefixCount kin teen words ko insert karti hai? <code>ca</code>, <code>d</code>, aur <code>z</code> ki ginti kya hai?</li><li><code>countEnds</code> null node pe kya karti hai, aur <code>end == false</code> wale node pe shuruaat kis number se hoti hai?</li><li>Agar word <code>ca</code> bhi insert ho jaye, to prefix <code>ca</code> ki ginti <code>2</code> se badal kar kya ho jaayegi, aur kyun?</li></ol>
+<ol><li><code>cat</code> aur <code>car</code> trie mein kaun sa hissa share karte hain, aur kaun se nodes pe <code>end</code> true hota hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>cat</code> aur <code>car</code> <code>c</code> aur <code>a</code> share karte hain. <code>end</code> true <code>t</code> pe aur <code>r</code> pe hai, <code>c</code> aur <code>a</code> pe false.</p>
+<p>Dono words same <code>c</code> node aur same <code>a</code> node se guzarte hain. <code>t</code> sirf <code>cat</code> ka aakhri letter hai. <code>r</code> sirf <code>car</code> ka aakhri letter hai. Shared nodes pe end false rehta hai kyunki <code>c</code> aur <code>ca</code> words nahi hain.</p>
+<figure class="code"><figcaption><span>Dsa21Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> Node insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+        <span class="tok-k">return</span> cur;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// c and a are shared; end is true only on t and on r</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        Node r = insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        Node c = root.next[<span class="tok-s">'c'</span> - <span class="tok-s">'a'</span>];
+        Node a = c.next[<span class="tok-s">'a'</span> - <span class="tok-s">'a'</span>];
+        Node t = a.next[<span class="tok-s">'t'</span> - <span class="tok-s">'a'</span>];
+        System.out.println(c.end);
+        System.out.println(a.end);
+        System.out.println(t.end);
+        System.out.println(r.end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false
+true
+true</code></pre></figure>
+<p><strong>Time and space:</strong> Do inserts <code>O(L)</code> time hain. Shared prefix nodes ek baar bante hain, space <code>O(total letters)</code>.</p>
+<p><strong>Edges:</strong> Ek hi word ho to share nahi, end sirf aakhri letter pe. Khali word root pe end true kar dega. Duplicate <code>cat</code> doosri baar naya <code>t</code> nahi banata. <code>c</code> aur <code>a</code> ke beech koi aur letter ho to share toot jaata hai.</p></div></details>
+<ol start="2"><li><code>'c' - 'a'</code> index <code>2</code> kyun hai? <code>a</code> ka index kya hota hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>'c' - 'a'</code> index <code>2</code> hai. <code>'a' - 'a'</code> index <code>0</code> hai.</p>
+<p><code>a</code> slot <code>0</code>, <code>b</code> slot <code>1</code>, <code>c</code> slot <code>2</code>. Array <code>26</code> lambi hai, <code>c</code> teesra slot hai zero se ginoge to index <code>2</code>. <code>a</code> khud pehla slot hai, farak <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa21Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 'a' is slot 0, so 'c' is two steps later</span>
+        System.out.println(<span class="tok-s">'c'</span> - <span class="tok-s">'a'</span>);
+        System.out.println(<span class="tok-s">'a'</span> - <span class="tok-s">'a'</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Ek subtraction <code>O(1)</code> time aur <code>O(1)</code> space hai. Node <code>26</code> slots rakhti hai.</p>
+<p><strong>Edges:</strong> <code>'a'</code> hamesha <code>0</code>. <code>'z'</code> <code>25</code>. Bada letter ya digit is <code>26</code> array se bahar jaa sakta hai. Khali string pe koi index nahi nikalta. Duplicate <code>c</code> same index <code>2</code> pe hi jaata hai.</p></div></details>
+<ol start="3"><li><code>search(&quot;ca&quot;)</code> false kyun hai jab <code>c</code> aur <code>a</code> dono nodes maujood hain?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>search(&quot;ca&quot;)</code> false hai kyunki <code>a</code> ka <code>end</code> false hai. Nodes maujood hone se word nahi ban jaata.</p>
+<p>Walk <code>c</code> milta hai, <code>a</code> milta hai, loop khatam. Return <code>cur.end</code> hai, jo false hai. <code>ca</code> kabhi insert nahi hua. <code>cat</code> aur <code>car</code> aage jaate hain, beech ka node prefix hai, poora word nahi.</p>
+<figure class="code"><figcaption><span>Dsa21Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> search(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> cur.end;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the path exists, but the node for a is not a stored word</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        Node a = root.next[<span class="tok-s">'c'</span> - <span class="tok-s">'a'</span>].next[<span class="tok-s">'a'</span> - <span class="tok-s">'a'</span>];
+        System.out.println(search(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(a.end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Search <code>O(L)</code> time hai. Do words ka tree <code>O(L)</code> space hai shared prefix ke saath.</p>
+<p><strong>Edges:</strong> <code>ca</code> insert ho jaaye to search true ho jaayega. Khali string root ka end dekhti hai, yahan false. Missing <code>z</code> node hi nahi, false, end tak jaati hi nahi. Duplicate <code>cat</code> <code>ca</code> ko word nahi banaata.</p></div></details>
+<ol start="4"><li><code>starts(&quot;ca&quot;)</code> true kyun hai, aur <code>starts(&quot;dog&quot;)</code> pehli file mein false kyun hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>starts(&quot;ca&quot;)</code> true hai kyunki <code>c</code> aur <code>a</code> ka path hai. <code>starts(&quot;dog&quot;)</code> false hai kyunki pehli file mein <code>d</code> root pe hai hi nahi.</p>
+<p><code>starts</code> aakhri node ka <code>end</code> nahi dekhti. Path milte hi true. <code>dog</code> ka pehla letter <code>d</code> index <code>3</code> hai, woh slot null hai, pehle letter pe hi false.</p>
+<figure class="code"><figcaption><span>Dsa21Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> starts(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// startsWith ignores end; dog is missing at the first letter</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        System.out.println(starts(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;dog&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Prefix walk <code>O(L)</code> time hai. Tree <code>O(total letters)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali prefix true, walk zero kadam. Ek letter <code>c</code> true. <code>cat</code> bhi true, poora word prefix bhi hai. Duplicate insert <code>dog</code> ko nahi banata jab tak <code>dog</code> insert na ho.</p></div></details>
+<ol start="5"><li>PrefixCount kin teen words ko insert karti hai? <code>ca</code>, <code>d</code>, aur <code>z</code> ki ginti kya hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> teen words <code>cat</code>, <code>car</code>, aur <code>dog</code> hain. <code>ca</code> ki ginti <code>2</code> hai, <code>d</code> ki <code>1</code>, <code>z</code> ki <code>0</code>.</p>
+<p><code>ca</code> ke neeche <code>t</code> aur <code>r</code> dono end true hain. <code>d</code> ke neeche sirf <code>dog</code> ka end hai. <code>z</code> ka slot null hai, count walk shuru hoti hi nahi.</p>
+<figure class="code"><figcaption><span>Dsa21Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countEnds(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> c = n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (Node child : n.next) c += countEnds(child);
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> withPrefix(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> countEnds(cur);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// cat, car, and dog; ca has two ends, d has one, z has none</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        insert(root, <span class="tok-s">&quot;dog&quot;</span>);
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;d&quot;</span>));
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;z&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Prefix tak <code>O(L)</code>, phir subtree jitni ginti. Space <code>O(total letters)</code>.</p>
+<p><strong>Edges:</strong> Khali prefix teeno words gin legi, <code>3</code>. Ek word <code>cat</code> ho to <code>ca</code> ki ginti <code>1</code>. Duplicate <code>cat</code> doosri baar end pehle se true hai, ginti <code>2</code> nahi badalti. Missing prefix <code>0</code>.</p></div></details>
+<ol start="6"><li><code>countEnds</code> null node pe kya karti hai, aur <code>end == false</code> wale node pe shuruaat kis number se hoti hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> null node pe <code>countEnds</code> <code>0</code> return karti hai. <code>end == false</code> wala node ginti <code>0</code> se shuru karta hai.</p>
+<p>Null pe children hain hi nahi, recursion rukti hai. <code>end</code> false ho to apna hissa <code>0</code> hai, phir <code>26</code> children judte hain. <code>a</code> wala node <code>ca</code> pe yahi karta hai: shuru <code>0</code>, phir <code>t</code> se <code>1</code> aur <code>r</code> se <code>1</code>.</p>
+<figure class="code"><figcaption><span>Dsa21Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countEnds(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> c = n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (Node child : n.next) c += countEnds(child);
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// null contributes nothing; a false end starts the total at 0</span>
+        Node n = <span class="tok-k">new</span> Node();
+        System.out.println(countEnds(<span class="tok-l">null</span>));
+        System.out.println(n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Null check <code>O(1)</code>. Poora walk subtree jitna, worst <code>O(total letters)</code>. Stack depth tree ki height hai.</p>
+<p><strong>Edges:</strong> Khali node jiske saare children null hon, count <code>0</code> agar end false hai, aur <code>1</code> agar end true hai. Ek child null ho to woh <code>0</code> jodta hai. Duplicate children nahi hote, slot ek hi hai. Negative count is method mein nahi banta.</p></div></details>
+<ol start="7"><li>Agar word <code>ca</code> bhi insert ho jaye, to prefix <code>ca</code> ki ginti <code>2</code> se badal kar kya ho jaayegi, aur kyun?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> prefix <code>ca</code> ki ginti <code>2</code> se <code>3</code> ho jaati hai. Naya word khud <code>ca</code> hai.</p>
+<p>Pehle <code>a.end</code> false tha, neeche <code>cat</code> aur <code>car</code>, total <code>2</code>. <code>ca</code> insert hone pe wahi <code>a</code> node <code>end = true</code> ho jaata hai. Shuru ka <code>1</code> jud jaata hai, <code>1 + 1 + 1 = 3</code>: <code>ca</code>, <code>cat</code>, <code>car</code>.</p>
+<figure class="code"><figcaption><span>Dsa21Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countEnds(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> c = n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (Node child : n.next) c += countEnds(child);
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> withPrefix(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> countEnds(cur);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// inserting ca turns the shared node into a word, so 2 becomes 3</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;ca&quot;</span>));
+        insert(root, <span class="tok-s">&quot;ca&quot;</span>);
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;ca&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Insert <code>O(L)</code>, count subtree jitni. Space naye node nahi badalte, <code>ca</code> pehle se maujood path hai.</p>
+<p><strong>Edges:</strong> <code>ca</code> doosri baar insert ho to ginti <code>3</code> hi rehti hai, end pehle se true hai. Khali prefix pe <code>ca</code> bhi total mein aayega. <code>z</code> pe insert alag branch hai, <code>ca</code> ki ginti nahi badalti. Negative end hota hi nahi, boolean hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe ek trie banao jisme <code>cat</code>, <code>car</code>, aur <code>dog</code> insert ho chuke hon. Root se har letter likho. Jin nodes pe <code>end</code> true ho, unke paas <code>end</code> likh do. <code>c</code>, <code>a</code>, <code>d</code>, aur <code>o</code> pe end false hai. <code>t</code>, <code>r</code>, aur <code>g</code> pe end true hai. Drawing mein <code>a</code> ke do bachche dikhne chahiye, <code>t</code> aur <code>r</code>.</p>
 <p>Us drawing se chaar jawab likho, code chalaye bina. <code>search(&quot;car&quot;)</code> kya dega? <code>search(&quot;do&quot;)</code> kya dega? <code>starts(&quot;do&quot;)</code> kya dega? <code>withPrefix(&quot;c&quot;)</code> kitna dega, aur <code>withPrefix(&quot;do&quot;)</code> kitna dega? Har jawab ke saath ek sentence likho: path kahan tak mili, aur end mark ne faisla badla ya nahi. <code>z</code> jaisa missing letter ho to pehli missing index pe <code>0</code> ya <code>false</code> likho, recursion se pehle. Nayi Java file mat banana. Drawing aur paanch sentences kaafi hain.</p>
@@ -237,22 +807,22 @@ false</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 21 of 23</p>
-      <h1>Tries</h1>
       <p class="lede">Insert words, tell a full word from a prefix, and count words under a prefix.</p>
       <ul class="meta">
-        <li>18 min read</li>
+        <li>38 min read</li>
         <li><a class="tag" href="../../../search/?tag=trie">trie</a> <a class="tag" href="../../../search/?tag=prefix">prefix</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-tree-of-letters">1. A tree of letters</a><ol><li><a href="#en-11-one-child-per-letter">1.1 One child per letter</a></li><li><a href="#en-12-the-end-mark">1.2 The end mark</a></li></ol></li><li><a href="#en-2-search-versus-prefix">2. Search versus prefix</a><ol><li><a href="#en-21-the-word-must-end">2.1 The word must end</a></li><li><a href="#en-22-a-prefix-can-stop-early">2.2 A prefix can stop early</a></li></ol></li><li><a href="#en-3-count-under-a-prefix">3. Count under a prefix</a><ol><li><a href="#en-31-walk-to-the-prefix">3.1 Walk to the prefix</a></li><li><a href="#en-32-count-end-marks-below">3.2 Count end marks below</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-tree-of-letters">1. A tree of letters</a><ol><li><a href="#en-11-one-child-per-letter">1.1 One child per letter</a></li><li><a href="#en-12-the-end-mark">1.2 The end mark</a></li></ol></li><li><a href="#en-2-search-versus-prefix">2. Search versus prefix</a><ol><li><a href="#en-21-the-word-must-end">2.1 The word must end</a></li><li><a href="#en-22-a-prefix-can-stop-early">2.2 A prefix can stop early</a></li></ol></li><li><a href="#en-3-count-under-a-prefix">3. Count under a prefix</a><ol><li><a href="#en-31-walk-to-the-prefix">3.1 Walk to the prefix</a></li><li><a href="#en-32-count-end-marks-below">3.2 Count end marks below</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>A trie is a tree in which every step is one letter. Words that start with the same letters share that path in the tree. <code>cat</code> and <code>car</code> walk together from <code>c</code> through <code>a</code>. After that, <code>t</code> goes one way and <code>r</code> goes the other. If you stored the full strings separately, that shared part would be written twice. A trie keeps it once.</p>
 <p>Abhishek, you have already seen trees. There a node had a left child and a right child. In this trie a node has <code>26</code> children, because the English letters in this demo run from <code>a</code> to <code>z</code>. Each node has an <code>end</code> mark. If the mark is true, a whole word ends on that node. If the mark is false, that place is only the middle of a prefix.</p>
 <p>This chapter separates two questions. First: is this whole word stored? Second: is this prefix the start of some stored word? <code>ca</code> is a prefix. <code>cat</code> and <code>car</code> sit under it, but <code>ca</code> itself is not stored. <code>dog</code> is not in the first file at all. The second file inserts <code>cat</code>, <code>car</code>, and <code>dog</code>, then counts the words under a prefix. At <code>ca</code> the count is <code>2</code>, at <code>d</code> it is <code>1</code>, and at <code>z</code> it is <code>0</code>.</p>
 <p>The code expects lowercase letters. The index is <code>word.charAt(i) - 'a'</code>. The index of <code>a</code> is <code>0</code>, the index of <code>b</code> is <code>1</code>, and the index of <code>c</code> is <code>2</code>. A capital letter does not land directly in this array. Every word in the demos is lowercase. Walk those words.</p>
 <h2 id="en-1-a-tree-of-letters"><a href="#en-1-a-tree-of-letters">1. A tree of letters</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Shared prefix</p><p class="diagram__sub">Like Flipkart sharing the start of a search</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>c</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>a</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Split</strong><span>t or r</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Walk together","line":"cat and car share one path from c through a"},{"title":"2. Split","line":"t is one product and r is another product"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka search box prefix se product suggest kar sakta hai.</p><p class="company__line lang-en">A system like Google Maps's could suggest products from a prefix.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Shared prefix</p><p class="diagram__sub">Like Google Maps sharing the start of a search</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>c</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>a</strong><span>shared</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Split</strong><span>t or r</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Walk together","line":"cat and car share one path from c through a","focus":1},{"title":"2. Split","line":"t is one product and r is another product","focus":2},{"title":"3. c","line":"This node is c. Its role in the picture is shared.","focus":0}]</script></figure>
 <h3 id="en-11-one-child-per-letter"><a href="#en-11-one-child-per-letter">1.1 One child per letter</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">One child per letter</p><p class="diagram__sub">Like a worked trace of One child per letter</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>TrieNode</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>TrieNode[] next = new TrieNo</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>boolean end</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>null</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. TrieNode","line":"Every slot of the array starts as .","focus":0},{"title":"2. TrieNode[] next = new TrieNo","line":"means the child for that letter has not been built yet.","focus":1},{"title":"3. boolean end","line":"The first time that letter arrives, the code builds and stores it in that slot.","focus":2},{"title":"4. null","line":"The root itself is not the node of any letter.","focus":3}]</script></figure>
 <p>A <code>TrieNode</code> has two things. <code>TrieNode[] next = new TrieNode[26]</code> and <code>boolean end</code>. Every slot of the array starts as <code>null</code>. <code>null</code> means the child for that letter has not been built yet. The first time that letter arrives, the code builds <code>new TrieNode()</code> and stores it in that slot.</p>
 <p>The root itself is not the node of any letter. The root is only the start. The letter lives on the edge that goes from the root to a child. <code>c</code> means <code>next[2]</code>, because the value of <code>'c' - 'a'</code> is <code>2</code>. You will not see a character stored inside the node. The index is the letter.</p>
 <p>Insert is a walk. <code>cur</code> starts at the root. For each character of the word, an index is computed. If <code>cur.next[c]</code> is null, build a new node. Then move <code>cur</code> onto that child. When the word ends, you are standing on the letter that is the last letter of the word. For <code>cat</code> the walk is <code>c</code>, then <code>a</code>, then <code>t</code>. Three new nodes are built when the tree is empty.</p>
@@ -266,9 +836,10 @@ false</code></pre></figure>
 <p>The false end mark in the middle is useful later. Search will ask &quot;did a word end here?&quot; A prefix question will ask &quot;did the nodes exist up to here?&quot; Both questions start with the same walk and split on the last line. The end mark is that last line.</p>
 <p>If a word <code>ca</code> is inserted later, that same node for <code>a</code> becomes true. <code>cat</code> and <code>car</code> remain under it. An end mark of true on one node does not erase its children. A word and the longer words under it can live together. In this demo <code>ca</code> was not inserted, so <code>a.end</code> is false. That fact explains the output of the next section.</p>
 <h2 id="en-2-search-versus-prefix"><a href="#en-2-search-versus-prefix">2. Search versus prefix</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Word or prefix</p><p class="diagram__sub">Like Flipkart telling a full name from a prefix</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Path</strong><span>letters</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>End</strong><span>mark</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Suggest</strong><span>prefix</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Full word","line":"The end mark on cat is true, so search is true"},{"title":"2. Prefix only","line":"The path for ca exists but the end mark is false, and starts is still true"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato ka search box prefix se product suggest kar sakta hai.</p><p class="company__line lang-en">A system like Zomato's could suggest products from a prefix.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Word or prefix</p><p class="diagram__sub">Like Zomato telling a full name from a prefix</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Path</strong><span>letters</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>End</strong><span>mark</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Suggest</strong><span>prefix</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Full word","line":"The end mark on cat is true, so search is true","focus":0},{"title":"2. Prefix only","line":"The path for ca exists but the end mark is false, and starts is still true","focus":1},{"title":"3. Suggest","line":"This node is Suggest. Its role in the picture is prefix.","focus":2}]</script></figure>
 <h3 id="en-21-the-word-must-end"><a href="#en-21-the-word-must-end">2.1 The word must end</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The word must end</p><p class="diagram__sub">Like a worked trace of The word must end</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>search</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>cur.next[c]</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>false</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>cur.end</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. search","line":"The walk is like insert, with this difference: a missing child does not build a new node.","focus":0},{"title":"2. cur.next[c]","line":"If is null, the method returns at once.","focus":1},{"title":"3. false","line":"That letter of the word is not in the tree.","focus":2},{"title":"4. cur.end","line":"If every letter is found, the loop ends and the method returns .","focus":3}]</script></figure>
 <p><code>search</code> asks for a whole word. The walk is like insert, with this difference: a missing child does not build a new node. If <code>cur.next[c]</code> is null, the method returns <code>false</code> at once. That letter of the word is not in the tree.</p>
 <p>If every letter is found, the loop ends and the method returns <code>cur.end</code>. Finding the path is not enough. The end mark on the last node must be true. On <code>cat</code> the end of <code>t</code> is true, so the value of <code>search(root, &quot;cat&quot;)</code> is <code>true</code>.</p>
 <p>On <code>ca</code> the walk succeeds. <code>c</code> exists, and <code>a</code> exists. The loop ends. The end of <code>a</code> is false, because <code>ca</code> was never inserted. <code>search</code> returns <code>false</code>. The path exists and the word is not stored. Those two facts can sit together. The second line of the output is this <code>false</code>.</p>
@@ -311,7 +882,7 @@ false</code></pre></figure>
         <span class="tok-k">return</span> <span class="tok-l">true</span>;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         TrieNode root = <span class="tok-k">new</span> TrieNode();
         insert(root, <span class="tok-s">&quot;cat&quot;</span>);
         insert(root, <span class="tok-s">&quot;car&quot;</span>);
@@ -329,15 +900,17 @@ false</code></pre></figure>
 <p><code>TrieNode</code> is not public. The public class is <code>TrieDemo</code>, so the file name is <code>TrieDemo.java</code>. This is the same rule from the basics chapter: the file name matches the public class. A helper class can stay in the same file.</p>
 <p>Insert runs twice, first <code>cat</code>, then <code>car</code>. Search and starts run on that same root. If you build a new root, the tree becomes empty. The demo keeps one root and puts both words into it.</p>
 <h2 id="en-3-count-under-a-prefix"><a href="#en-3-count-under-a-prefix">3. Count under a prefix</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka search box prefix se product suggest kar sakta hai. Yeh Flipkart ka private trie nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could suggest products from a prefix. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Suggestions under a prefix</p><p class="diagram__sub">Like Flipkart counting products under a prefix</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ca</strong><span>two</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>d</strong><span>one</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>z</strong><span>none</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Under ca","line":"cat and car are found, and the count is 2"},{"title":"2. Missing letter","line":"z has no product, and the count is 0"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ka search box prefix se product suggest kar sakta hai.</p><p class="company__line lang-en">A system like Swiggy's could suggest products from a prefix.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Suggestions under a prefix</p><p class="diagram__sub">Like Swiggy counting products under a prefix</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ca</strong><span>two</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>d</strong><span>one</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>z</strong><span>none</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Under ca","line":"cat and car are found, and the count is 2","focus":0},{"title":"2. Missing letter","line":"z has no product, and the count is 0","focus":2},{"title":"3. d","line":"This node is d. Its role in the picture is one.","focus":1}]</script></figure>
 <h3 id="en-31-walk-to-the-prefix"><a href="#en-31-walk-to-the-prefix">3.1 Walk to the prefix</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Walk to the prefix</p><p class="diagram__sub">Like a worked trace of Walk to the prefix</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>cat</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>car</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>dog</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>c</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. cat","line":"The second file inserts three words: , , and .","focus":0},{"title":"2. car","line":"The tree now has two branches.","focus":1},{"title":"3. dog","line":"The root has two children, at index and at index .","focus":2},{"title":"4. c","line":"first walks the letters of the prefix, before any count.","focus":3}]</script></figure>
 <p>The second file inserts three words: <code>cat</code>, <code>car</code>, and <code>dog</code>. The tree now has two branches. The <code>c</code> branch holds <code>cat</code> and <code>car</code>. The <code>d</code> branch holds <code>dog</code>. The root has two children, <code>c</code> at index <code>2</code> and <code>d</code> at index <code>3</code>.</p>
 <p><code>withPrefix</code> first walks the letters of the prefix, before any count. If a child is null on any letter, the method returns <code>0</code>. No word can exist below that point, because the path of the prefix has already broken. <code>z</code> returns <code>0</code> in that same way. The index of <code>'z' - 'a'</code> is <code>25</code>. The slot on the root is null. <code>countEnds</code> is never called.</p>
 <p>On <code>ca</code> the walk takes two steps. <code>c</code> is found, and <code>a</code> is found. <code>cur</code> is now on the node for <code>a</code>. From here the method calls <code>countEnds(cur)</code>. Whether the prefix itself is a word or not, the count starts at the node where the walk ended.</p>
 <p>On <code>d</code> the walk is one step. <code>cur</code> is on the node for <code>d</code>. <code>dog</code> is under it. Even without walking all the way through <code>do</code> or <code>dog</code>, the count under <code>d</code> can be found, because the count method looks at the children itself.</p>
 <p>If the prefix were <code>cat</code>, the walk would go as far as <code>t</code>. The end of <code>t</code> is true and there is no other word under it. The count would be <code>1</code>. The demo does not print this prefix. It prints <code>ca</code>, <code>d</code>, and <code>z</code>. Their values are <code>2</code>, <code>1</code>, and <code>0</code>.</p>
 <h3 id="en-32-count-end-marks-below"><a href="#en-32-count-end-marks-below">3.2 Count end marks below</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Count end marks below</p><p class="diagram__sub">Like a worked trace of Count end marks below</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>countEnds</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>0</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>n.end</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. countEnds","line":"If the argument is null, it returns .","focus":0},{"title":"2. 0","line":"Otherwise it starts from .","focus":1},{"title":"3. n.end","line":"If end is true, that is .","focus":2},{"title":"4. 1","line":"If end is false, that is .","focus":3}]</script></figure>
 <p><code>countEnds</code> is recursion. If the argument is null, it returns <code>0</code>. Otherwise it starts from <code>n.end</code>. If end is true, that is <code>1</code>. If end is false, that is <code>0</code>. Then <code>countEnds</code> is added for every child. <code>for (TNode2 child : n.next)</code> looks at all <code>26</code> slots. A null child returns <code>0</code> and comes back. Real nodes add their own end and their own children.</p>
 <p>The node for <code>ca</code> is <code>a</code>. Its <code>end</code> is false, so the start is <code>0</code>. Among the children are <code>t</code> and <code>r</code>. The end of <code>t</code> is true, and its children are null, so <code>1</code> comes from <code>t</code>. <code>1</code> also comes from <code>r</code>. The sum is <code>2</code>. These are <code>cat</code> and <code>car</code>. <code>dog</code> is not under this node, so it is not in this count.</p>
 <p>The end of the node for <code>d</code> is false. Under it is <code>o</code>, under <code>o</code> is <code>g</code>, and the end of <code>g</code> is true. The sum is <code>1</code>. Only <code>dog</code>. <code>d</code> itself is not a stored word. The count is still <code>1</code>, because there is an end mark below. If the prefix node itself were true, that <code>1</code> would be added in this same start. In this demo <code>d</code> is false, so that extra <code>1</code> is not added.</p>
@@ -395,9 +968,563 @@ false</code></pre></figure>
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Insert</td><td><code>O(L)</code></td><td><code>O(L) new nodes</code></td><td>A shared prefix does not build new nodes. <code>L</code> is the word length.</td></tr><tr><td>Search full word</td><td><code>O(L)</code></td><td><code>O(1)</code></td><td>The end mark is required. A true prefix does not make search true.</td></tr><tr><td>Starts with</td><td><code>O(L)</code></td><td><code>O(1)</code></td><td>The end mark is not required. The first missing letter is false.</td></tr><tr><td>Count under a prefix</td><td><code>O(L + subtree)</code></td><td><code>O(1) extra</code></td><td>Walk to the prefix, then the end marks. An empty prefix means every word.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/implement-trie-prefix-tree/" rel="noopener noreferrer" target="_blank">Implement Trie</a>. Insert, search, and startsWith are all <code>O(L)</code>. Write down the rule for the empty string.</li><li><a href="https://leetcode.com/problems/search-suggestions-system/" rel="noopener noreferrer" target="_blank">Search Suggestions System</a>. Three words per prefix. A trie, or a sort plus two pointers.</li><li><a href="https://leetcode.com/problems/word-search-ii/" rel="noopener noreferrer" target="_blank">Word Search II</a>. A trie together with DFS on the board. Undo visited cells. Report a duplicate word once.</li><li><a href="https://leetcode.com/problems/replace-words/" rel="noopener noreferrer" target="_blank">Replace Words</a>. A dictionary trie. The shortest root of each word is <code>O(L)</code>.</li><li><a href="https://leetcode.com/problems/longest-word-in-dictionary/" rel="noopener noreferrer" target="_blank">Longest Word in Dictionary</a>. Every prefix must also be a word. On a tie, take the lexicographically smaller one.</li><li><a href="https://leetcode.com/problems/map-sum-pairs/" rel="noopener noreferrer" target="_blank">Map Sum Pairs</a>. Insert of a value is <code>O(L)</code>. The prefix sum is a walk below, or a running sum on the node.</li><li><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" rel="noopener noreferrer" target="_blank">Design Add and Search Words</a>. A dot can be any letter. The worst branch looks like <code>O(26^L)</code>. A normal word is <code>O(L)</code>.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/implement-trie-prefix-tree/" rel="noopener noreferrer" target="_blank">Implement Trie</a>. Insert, search, and startsWith are all <code>O(L)</code>. Write down the rule for the empty string.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Search of <code>cat</code> is true, search of <code>ca</code> is false, and the prefix <code>ca</code> is true. The empty string is true for startsWith and false for search.</p>
+<p><code>cat</code> and <code>car</code> are inserted. <code>end</code> is true on <code>t</code> and on <code>r</code>. <code>end</code> is false on <code>a</code>, so <code>search(&quot;ca&quot;)</code> is false. startsWith does not read <code>end</code>. The path is enough. An empty walk stays on the root: startsWith returns true, and search reads the root <code>end</code>, which is false.</p>
+<figure class="code"><figcaption><span>Dsa21I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> search(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> cur.end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> starts(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// empty word: search needs end, startsWith needs only the root</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        System.out.println(search(root, <span class="tok-s">&quot;cat&quot;</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;&quot;</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true
+true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Insert, search, and startsWith are <code>O(L)</code> time. The nodes are <code>O(total letters)</code> space.</p>
+<p><strong>Edges:</strong> An empty trie has search false and startsWith of <code>&quot;&quot;</code> true. A one-letter word sets <code>end</code> on that letter. A duplicate insert leaves <code>end</code> true. A missing letter returns false at once, with no crash.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/search-suggestions-system/" rel="noopener noreferrer" target="_blank">Search Suggestions System</a>. Three words per prefix. A trie, or a sort plus two pointers.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Prefixes <code>b</code>, <code>ba</code>, and <code>bag</code> list three words in sort order <code>bag baggage bags</code>. Prefix <code>bags</code> keeps only <code>bags</code>.</p>
+<p><code>baggage</code> comes before <code>bags</code> because <code>g</code> is smaller than <code>s</code> at the fourth letter. <code>bag</code> is a prefix of all three. <code>bag</code> does not start with <code>bags</code>, and <code>baggage</code> begins <code>bagg</code>, so the last line is one word.</p>
+<figure class="code"><figcaption><span>Dsa21I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sorted products, then at most three words for each prefix</span>
+        String[] products = {<span class="tok-s">&quot;bag&quot;</span>, <span class="tok-s">&quot;bags&quot;</span>, <span class="tok-s">&quot;baggage&quot;</span>};
+        String search = <span class="tok-s">&quot;bags&quot;</span>;
+        Arrays.sort(products);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> len = <span class="tok-n">1</span>; len &lt;= search.length(); len++) {
+            String prefix = search.substring(<span class="tok-n">0</span>, len);
+            StringBuilder line = <span class="tok-k">new</span> StringBuilder();
+            <span class="tok-k">int</span> shown = <span class="tok-n">0</span>;
+            <span class="tok-k">for</span> (String word : products) {
+                <span class="tok-k">if</span> (word.startsWith(prefix)) {
+                    <span class="tok-k">if</span> (shown == <span class="tok-n">3</span>) <span class="tok-k">break</span>;
+                    <span class="tok-k">if</span> (line.length() &gt; <span class="tok-n">0</span>) line.append(<span class="tok-s">' '</span>);
+                    line.append(word);
+                    shown++;
+                }
+            }
+            System.out.println(line);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>bag baggage bags
+bag baggage bags
+bag baggage bags
+bags</code></pre></figure>
+<p><strong>Time and space:</strong> The sort is <code>O(n log n)</code>. Each prefix can scan in <code>O(n * L)</code>. The three-word output is <code>O(1)</code> extra on this small case.</p>
+<p><strong>Edges:</strong> An empty product list leaves every line empty. One product that misses the prefix leaves an empty line. More than three matches keep only the first three. A duplicate product can appear twice after the sort until it is made unique.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/word-search-ii/" rel="noopener noreferrer" target="_blank">Word Search II</a>. A trie together with DFS on the board. Undo visited cells. Report a duplicate word once.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ab</code> and <code>ac</code> are found. <code>ad</code> is not found. The second <code>ab</code> is kept once.</p>
+<p>The board is <code>a b / c d</code>. From <code>a</code>, right is <code>b</code> and down is <code>c</code>. <code>d</code> is diagonal, not a direct neighbour in the four directions. The visit writes <code>#</code> and then undoes it, so <code>ac</code> still sees a clean board. The duplicate <code>ab</code> is already in the list.</p>
+<figure class="code"><figcaption><span>Dsa21I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I3 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> dfs(<span class="tok-k">char</span>[][] b, String w, <span class="tok-k">int</span> r, <span class="tok-k">int</span> c, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (k == w.length()) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= b.length || c &gt;= b[<span class="tok-n">0</span>].length || b[r][c] != w.charAt(k)) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">char</span> save = b[r][c];
+        b[r][c] = <span class="tok-s">'#'</span>;
+        <span class="tok-k">boolean</span> ok = dfs(b, w, r + <span class="tok-n">1</span>, c, k + <span class="tok-n">1</span>) || dfs(b, w, r - <span class="tok-n">1</span>, c, k + <span class="tok-n">1</span>)
+            || dfs(b, w, r, c + <span class="tok-n">1</span>, k + <span class="tok-n">1</span>) || dfs(b, w, r, c - <span class="tok-n">1</span>, k + <span class="tok-n">1</span>);
+        b[r][c] = save;
+        <span class="tok-k">return</span> ok;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> found(<span class="tok-k">char</span>[][] b, String w) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; b.length; r++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; b[<span class="tok-n">0</span>].length; c++) {
+                <span class="tok-k">if</span> (dfs(b, w, r, c, <span class="tok-n">0</span>)) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+            }
+        }
+        <span class="tok-k">return</span> <span class="tok-l">false</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// undo the visited cell, and keep a duplicate word once</span>
+        <span class="tok-k">char</span>[][] b = {{<span class="tok-s">'a'</span>, <span class="tok-s">'b'</span>}, {<span class="tok-s">'c'</span>, <span class="tok-s">'d'</span>}};
+        String[] words = {<span class="tok-s">&quot;ab&quot;</span>, <span class="tok-s">&quot;ac&quot;</span>, <span class="tok-s">&quot;ad&quot;</span>, <span class="tok-s">&quot;ab&quot;</span>};
+        List&lt;String&gt; got = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        <span class="tok-k">for</span> (String w : words) {
+            <span class="tok-k">if</span> (!got.contains(w) &amp;&amp; found(b, w)) got.add(w);
+        }
+        System.out.println(String.join(<span class="tok-s">&quot; &quot;</span>, got));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ab ac</code></pre></figure>
+<p><strong>Time and space:</strong> Each word can be <code>O(rows * cols * 4^L)</code>. A trie cuts all the words in one walk. The stack is <code>O(L)</code> space.</p>
+<p><strong>Edges:</strong> An empty word list prints a blank line. A one-cell board with that same word is true. A word longer than the board is false. A duplicate is stored once. Without the undo, the next word would read <code>#</code>.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/replace-words/" rel="noopener noreferrer" target="_blank">Replace Words</a>. A dictionary trie. The shortest root of each word is <code>O(L)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The sentence becomes <code>the cat was rat by the bat</code>.</p>
+<p><code>cattle</code> stops when the walk sees the end of <code>cat</code> at <code>c-a-t</code>. <code>rattled</code> stops at <code>rat</code>. <code>battery</code> stops at <code>bat</code>. <code>the</code>, <code>was</code>, and <code>by</code> have no root, so they stay whole. The shortest root is the first end mark.</p>
+<figure class="code"><figcaption><span>Dsa21I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        String rootWord;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.rootWord = word;
+    }
+    <span class="tok-k">static</span> String replace(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">if</span> (cur.rootWord != <span class="tok-l">null</span>) <span class="tok-k">return</span> cur.rootWord;
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> word;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> cur.rootWord != <span class="tok-l">null</span> ? cur.rootWord : word;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the first end mark on the walk is the shortest root</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;bat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;rat&quot;</span>);
+        String[] parts = <span class="tok-s">&quot;the cattle was rattled by the battery&quot;</span>.split(<span class="tok-s">&quot; &quot;</span>);
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (String part : parts) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+            out.append(replace(root, part));
+        }
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>the cat was rat by the bat</code></pre></figure>
+<p><strong>Time and space:</strong> Each word's walk is <code>O(L)</code> time. The dictionary nodes are <code>O(total letters)</code> space.</p>
+<p><strong>Edges:</strong> An empty sentence prints blank. A word that is itself a root stays that root. No root leaves the whole word. If one root is a prefix of another, the shorter one is found first. A duplicate root leaves the same end in place.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/longest-word-in-dictionary/" rel="noopener noreferrer" target="_blank">Longest Word in Dictionary</a>. Every prefix must also be a word. On a tie, take the lexicographically smaller one.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The longest word in the first dictionary is <code>world</code>. On the tie, <code>ab</code> is the smaller one, not <code>ac</code>.</p>
+<p><code>w</code>, <code>wo</code>, <code>wor</code>, <code>worl</code>, and <code>world</code> each have their prefix already stored, length <code>5</code>. In <code>a</code>, <code>ab</code>, <code>ac</code>, <code>ab</code> takes length <code>2</code> first. <code>ac</code> has the same length and does not replace it, so the lexicographically smaller <code>ab</code> stays.</p>
+<figure class="code"><figcaption><span>Dsa21I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I5 {
+    <span class="tok-k">static</span> String longest(String[] words) {
+        Arrays.sort(words);
+        Set&lt;String&gt; built = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        String best = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">for</span> (String w : words) {
+            <span class="tok-k">if</span> (w.length() == <span class="tok-n">1</span> || built.contains(w.substring(<span class="tok-n">0</span>, w.length() - <span class="tok-n">1</span>))) {
+                built.add(w);
+                <span class="tok-k">if</span> (w.length() &gt; best.length()) best = w;
+            }
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every prefix must already be a word; equal length keeps the smaller one</span>
+        System.out.println(longest(<span class="tok-k">new</span> String[]{<span class="tok-s">&quot;w&quot;</span>, <span class="tok-s">&quot;wo&quot;</span>, <span class="tok-s">&quot;wor&quot;</span>, <span class="tok-s">&quot;worl&quot;</span>, <span class="tok-s">&quot;world&quot;</span>}));
+        System.out.println(longest(<span class="tok-k">new</span> String[]{<span class="tok-s">&quot;a&quot;</span>, <span class="tok-s">&quot;ab&quot;</span>, <span class="tok-s">&quot;ac&quot;</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>world
+ab</code></pre></figure>
+<p><strong>Time and space:</strong> The sort is <code>O(n log n * L)</code>. The set is <code>O(total letters)</code> space.</p>
+<p><strong>Edges:</strong> An empty list leaves the best as an empty string. One letter is itself the answer. A missing prefix rejects a longer word. A duplicate of the same word does not grow the length.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/map-sum-pairs/" rel="noopener noreferrer" target="_blank">Map Sum Pairs</a>. Insert of a value is <code>O(L)</code>. The prefix sum is a walk below, or a running sum on the node.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The sum for prefix <code>ap</code> is <code>5</code>. The sum for <code>z</code> is <code>0</code>.</p>
+<p><code>apple</code> stores <code>3</code> on the final <code>e</code>. <code>app</code> stores <code>2</code> on the third <code>p</code>. The <code>ap</code> node itself is <code>0</code>, and below it <code>2 + 3 = 5</code>. <code>z</code> is missing at the root, so the walk returns <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa21I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">int</span> val;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word, <span class="tok-k">int</span> val) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.val = val;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> sumBelow(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> s = n.val;
+        <span class="tok-k">for</span> (Node child : n.next) s += sumBelow(child);
+        <span class="tok-k">return</span> s;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> sum(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> sumBelow(cur);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// apple 3 plus app 2 is the sum under ap</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;apple&quot;</span>, <span class="tok-n">3</span>);
+        insert(root, <span class="tok-s">&quot;app&quot;</span>, <span class="tok-n">2</span>);
+        System.out.println(sum(root, <span class="tok-s">&quot;ap&quot;</span>));
+        System.out.println(sum(root, <span class="tok-s">&quot;z&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Insert is <code>O(L)</code> time. The prefix sum can walk every node below. Space is <code>O(total letters)</code>.</p>
+<p><strong>Edges:</strong> An empty trie returns <code>0</code> for every prefix. If the prefix itself is a word, its value is included. Inserting the same word again should overwrite the old value, or the sum doubles. A negative value reduces the sum.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" rel="noopener noreferrer" target="_blank">Design Add and Search Words</a>. A dot can be any letter. The worst branch looks like <code>O(26^L)</code>. A normal word is <code>O(L)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>pad</code> is false, <code>bad</code> is true, <code>.ad</code> is true, and <code>b..</code> is true.</p>
+<p><code>bad</code>, <code>dad</code>, and <code>mad</code> are inserted. <code>p</code> is not on the root. <code>bad</code> walks straight to an end and is true. The first dot of <code>.ad</code> tries <code>b</code>, <code>d</code>, or <code>m</code>, and <code>dad</code> or <code>bad</code> matches. <code>b..</code> takes <code>b</code> and then any two letters, and <code>bad</code> fits.</p>
+<figure class="code"><figcaption><span>Dsa21I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21I7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> add(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> search(Node n, String word, <span class="tok-k">int</span> i) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">if</span> (i == word.length()) <span class="tok-k">return</span> n.end;
+        <span class="tok-k">char</span> ch = word.charAt(i);
+        <span class="tok-k">if</span> (ch == <span class="tok-s">'.'</span>) {
+            <span class="tok-k">for</span> (Node child : n.next) {
+                <span class="tok-k">if</span> (search(child, word, i + <span class="tok-n">1</span>)) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+            }
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> search(n.next[ch - <span class="tok-s">'a'</span>], word, i + <span class="tok-n">1</span>);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a dot tries every child; a normal letter is one step</span>
+        Node root = <span class="tok-k">new</span> Node();
+        add(root, <span class="tok-s">&quot;bad&quot;</span>);
+        add(root, <span class="tok-s">&quot;dad&quot;</span>);
+        add(root, <span class="tok-s">&quot;mad&quot;</span>);
+        System.out.println(search(root, <span class="tok-s">&quot;pad&quot;</span>, <span class="tok-n">0</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;bad&quot;</span>, <span class="tok-n">0</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;.ad&quot;</span>, <span class="tok-n">0</span>));
+        System.out.println(search(root, <span class="tok-s">&quot;b..&quot;</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true
+true
+true</code></pre></figure>
+<p><strong>Time and space:</strong> A normal word is <code>O(L)</code>. A dot branch is worst-case like <code>O(26^L)</code>. The nodes are <code>O(total letters)</code> space.</p>
+<p><strong>Edges:</strong> An empty search reads the root end, which is false here. One dot of length <code>1</code> is true if any one-letter word exists. A duplicate add leaves <code>end</code> true. A missing normal letter is false, with no crash.</p></div></details>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. A tree of letters.</strong> <code>TrieNode[] next = new TrieNode[26]</code> and <code>boolean end</code>.</li><li><strong>2. Search versus prefix.</strong> The walk is like insert, with this difference: a missing child does not build a new node.</li><li><strong>3. Count under a prefix.</strong> The second file inserts three words: <code>cat</code>, <code>car</code>, and <code>dog</code>.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Which part do <code>cat</code> and <code>car</code> share in the trie, and on which nodes is <code>end</code> true?</li><li>Why is the index of <code>'c' - 'a'</code> equal to <code>2</code>? What is the index of <code>a</code>?</li><li>Why is <code>search(&quot;ca&quot;)</code> false when the nodes for both <code>c</code> and <code>a</code> exist?</li><li>Why is <code>starts(&quot;ca&quot;)</code> true, and why is <code>starts(&quot;dog&quot;)</code> false in the first file?</li><li>Which three words does PrefixCount insert? What are the counts for <code>ca</code>, <code>d</code>, and <code>z</code>?</li><li>What does <code>countEnds</code> do on a null node, and which number does a node with <code>end == false</code> start from?</li><li>If the word <code>ca</code> is also inserted, what does the count for the prefix <code>ca</code> change from <code>2</code> into, and why?</li></ol>
+<ol><li>Which part do <code>cat</code> and <code>car</code> share in the trie, and on which nodes is <code>end</code> true?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>cat</code> and <code>car</code> share <code>c</code> and <code>a</code>. <code>end</code> is true on <code>t</code> and on <code>r</code>, and false on <code>c</code> and on <code>a</code>.</p>
+<p>Both words pass through the same <code>c</code> node and the same <code>a</code> node. <code>t</code> is only the last letter of <code>cat</code>. <code>r</code> is only the last letter of <code>car</code>. The shared nodes stay <code>end == false</code> because <code>c</code> and <code>ca</code> are not words.</p>
+<figure class="code"><figcaption><span>Dsa21Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> Node insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+        <span class="tok-k">return</span> cur;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// c and a are shared; end is true only on t and on r</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        Node r = insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        Node c = root.next[<span class="tok-s">'c'</span> - <span class="tok-s">'a'</span>];
+        Node a = c.next[<span class="tok-s">'a'</span> - <span class="tok-s">'a'</span>];
+        Node t = a.next[<span class="tok-s">'t'</span> - <span class="tok-s">'a'</span>];
+        System.out.println(c.end);
+        System.out.println(a.end);
+        System.out.println(t.end);
+        System.out.println(r.end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false
+true
+true</code></pre></figure>
+<p><strong>Time and space:</strong> The two inserts are <code>O(L)</code> time. Shared prefix nodes are created once, space <code>O(total letters)</code>.</p>
+<p><strong>Edges:</strong> One word has nothing to share, and <code>end</code> is only on the last letter. An empty word would set <code>end</code> on the root. A duplicate <code>cat</code> does not create a second <code>t</code>. Another letter between <code>c</code> and <code>a</code> would break the share.</p></div></details>
+<ol start="2"><li>Why is the index of <code>'c' - 'a'</code> equal to <code>2</code>? What is the index of <code>a</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>'c' - 'a'</code> is index <code>2</code>. <code>'a' - 'a'</code> is index <code>0</code>.</p>
+<p><code>a</code> is slot <code>0</code>, <code>b</code> is slot <code>1</code>, and <code>c</code> is slot <code>2</code>. The array is <code>26</code> long, so <code>c</code> is the third slot and the index is <code>2</code> when you count from zero. <code>a</code> is the first slot, so the difference is <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa21Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 'a' is slot 0, so 'c' is two steps later</span>
+        System.out.println(<span class="tok-s">'c'</span> - <span class="tok-s">'a'</span>);
+        System.out.println(<span class="tok-s">'a'</span> - <span class="tok-s">'a'</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0</code></pre></figure>
+<p><strong>Time and space:</strong> One subtraction is <code>O(1)</code> time and <code>O(1)</code> space. A node holds <code>26</code> slots.</p>
+<p><strong>Edges:</strong> <code>'a'</code> is always <code>0</code>. <code>'z'</code> is <code>25</code>. An uppercase letter or a digit can fall outside this <code>26</code> array. An empty string never computes an index. A duplicate <code>c</code> still goes to the same index <code>2</code>.</p></div></details>
+<ol start="3"><li>Why is <code>search(&quot;ca&quot;)</code> false when the nodes for both <code>c</code> and <code>a</code> exist?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>search(&quot;ca&quot;)</code> is false because <code>end</code> on <code>a</code> is false. Existing nodes do not by themselves make a word.</p>
+<p>The walk finds <code>c</code>, finds <code>a</code>, and the loop ends. The return is <code>cur.end</code>, which is false. <code>ca</code> was never inserted. <code>cat</code> and <code>car</code> continue past that node. The middle node is a prefix, not a finished word.</p>
+<figure class="code"><figcaption><span>Dsa21Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> search(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> cur.end;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the path exists, but the node for a is not a stored word</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        Node a = root.next[<span class="tok-s">'c'</span> - <span class="tok-s">'a'</span>].next[<span class="tok-s">'a'</span> - <span class="tok-s">'a'</span>];
+        System.out.println(search(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(a.end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Search is <code>O(L)</code> time. The tree of two words is <code>O(L)</code> space with the shared prefix.</p>
+<p><strong>Edges:</strong> If <code>ca</code> is inserted, search becomes true. An empty string reads the root end, which is false here. A missing <code>z</code> has no node, so it is false and never reaches an end flag. A duplicate <code>cat</code> does not turn <code>ca</code> into a word.</p></div></details>
+<ol start="4"><li>Why is <code>starts(&quot;ca&quot;)</code> true, and why is <code>starts(&quot;dog&quot;)</code> false in the first file?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>starts(&quot;ca&quot;)</code> is true because the path <code>c</code> then <code>a</code> exists. <code>starts(&quot;dog&quot;)</code> is false because the first file has no <code>d</code> on the root.</p>
+<p>startsWith does not read <code>end</code> on the last node. A complete path is true. The first letter of <code>dog</code> is <code>d</code>, index <code>3</code>, and that slot is null, so it is false on the first letter.</p>
+<figure class="code"><figcaption><span>Dsa21Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> starts(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// startsWith ignores end; dog is missing at the first letter</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        System.out.println(starts(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(starts(root, <span class="tok-s">&quot;dog&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> The prefix walk is <code>O(L)</code> time. The tree is <code>O(total letters)</code> space.</p>
+<p><strong>Edges:</strong> An empty prefix is true, a walk of zero steps. One letter <code>c</code> is true. <code>cat</code> is true too, because a whole word is also a prefix. A duplicate insert does not create <code>dog</code> unless <code>dog</code> itself is inserted.</p></div></details>
+<ol start="5"><li>Which three words does PrefixCount insert? What are the counts for <code>ca</code>, <code>d</code>, and <code>z</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The three words are <code>cat</code>, <code>car</code>, and <code>dog</code>. The count for <code>ca</code> is <code>2</code>, for <code>d</code> is <code>1</code>, and for <code>z</code> is <code>0</code>.</p>
+<p>Under <code>ca</code>, both <code>t</code> and <code>r</code> have <code>end</code> true. Under <code>d</code>, only the end of <code>dog</code> is true. The slot for <code>z</code> is null, so the count walk never starts.</p>
+<figure class="code"><figcaption><span>Dsa21Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countEnds(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> c = n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (Node child : n.next) c += countEnds(child);
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> withPrefix(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> countEnds(cur);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// cat, car, and dog; ca has two ends, d has one, z has none</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        insert(root, <span class="tok-s">&quot;dog&quot;</span>);
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;ca&quot;</span>));
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;d&quot;</span>));
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;z&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Reaching the prefix is <code>O(L)</code>, then the count is the size of the subtree. Space is <code>O(total letters)</code>.</p>
+<p><strong>Edges:</strong> An empty prefix would count all three words, <code>3</code>. With only <code>cat</code>, the count for <code>ca</code> is <code>1</code>. A duplicate <code>cat</code> finds <code>end</code> already true, so the count does not become <code>2</code> twice. A missing prefix is <code>0</code>.</p></div></details>
+<ol start="6"><li>What does <code>countEnds</code> do on a null node, and which number does a node with <code>end == false</code> start from?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On a null node, <code>countEnds</code> returns <code>0</code>. A node with <code>end == false</code> starts its total at <code>0</code>.</p>
+<p>A null node has no children, so the recursion stops. If <code>end</code> is false, its own share is <code>0</code>, then the <code>26</code> children are added. The <code>a</code> node under <code>ca</code> does exactly that: start at <code>0</code>, then <code>1</code> from <code>t</code> and <code>1</code> from <code>r</code>.</p>
+<figure class="code"><figcaption><span>Dsa21Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countEnds(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> c = n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (Node child : n.next) c += countEnds(child);
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// null contributes nothing; a false end starts the total at 0</span>
+        Node n = <span class="tok-k">new</span> Node();
+        System.out.println(countEnds(<span class="tok-l">null</span>));
+        System.out.println(n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+0</code></pre></figure>
+<p><strong>Time and space:</strong> The null check is <code>O(1)</code>. A full walk is the size of the subtree, worst <code>O(total letters)</code>. The stack depth is the height of the tree.</p>
+<p><strong>Edges:</strong> An empty node whose children are all null counts <code>0</code> when <code>end</code> is false, and <code>1</code> when <code>end</code> is true. One null child adds <code>0</code>. There are no duplicate children. One slot is one child. This method does not build a negative count.</p></div></details>
+<ol start="7"><li>If the word <code>ca</code> is also inserted, what does the count for the prefix <code>ca</code> change from <code>2</code> into, and why?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The count for prefix <code>ca</code> changes from <code>2</code> to <code>3</code>. The new word is <code>ca</code> itself.</p>
+<p>Before the insert, <code>a.end</code> was false, with <code>cat</code> and <code>car</code> below, total <code>2</code>. Inserting <code>ca</code> sets that same <code>a</code> node to <code>end = true</code>. The starting <code>1</code> is now included, <code>1 + 1 + 1 = 3</code>: <code>ca</code>, <code>cat</code>, and <code>car</code>.</p>
+<figure class="code"><figcaption><span>Dsa21Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa21Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        Node[] next = <span class="tok-k">new</span> Node[<span class="tok-n">26</span>];
+        <span class="tok-k">boolean</span> end;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> insert(Node root, String word) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; word.length(); i++) {
+            <span class="tok-k">int</span> c = word.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) cur.next[c] = <span class="tok-k">new</span> Node();
+            cur = cur.next[c];
+        }
+        cur.end = <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> countEnds(Node n) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> c = n.end ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (Node child : n.next) c += countEnds(child);
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> withPrefix(Node root, String prefix) {
+        Node cur = root;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; prefix.length(); i++) {
+            <span class="tok-k">int</span> c = prefix.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (cur.next[c] == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
+            cur = cur.next[c];
+        }
+        <span class="tok-k">return</span> countEnds(cur);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// inserting ca turns the shared node into a word, so 2 becomes 3</span>
+        Node root = <span class="tok-k">new</span> Node();
+        insert(root, <span class="tok-s">&quot;cat&quot;</span>);
+        insert(root, <span class="tok-s">&quot;car&quot;</span>);
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;ca&quot;</span>));
+        insert(root, <span class="tok-s">&quot;ca&quot;</span>);
+        System.out.println(withPrefix(root, <span class="tok-s">&quot;ca&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Insert is <code>O(L)</code>, and the count is the subtree. Space does not grow by a new node, because the path for <code>ca</code> already existed.</p>
+<p><strong>Edges:</strong> Inserting <code>ca</code> a second time leaves the count at <code>3</code>, because <code>end</code> is already true. An empty prefix would include <code>ca</code> in the total as well. Inserting <code>z</code> is a different branch and does not change the count for <code>ca</code>. <code>end</code> is a boolean, so it is not a negative number.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, draw a trie in which <code>cat</code>, <code>car</code>, and <code>dog</code> have been inserted. Write every letter from the root. Next to the nodes where <code>end</code> is true, write <code>end</code>. On <code>c</code>, <code>a</code>, <code>d</code>, and <code>o</code> the end is false. On <code>t</code>, <code>r</code>, and <code>g</code> the end is true. The drawing should show two children under <code>a</code>: <code>t</code> and <code>r</code>.</p>
 <p>From that drawing, write four answers without running the code. What does <code>search(&quot;car&quot;)</code> return? What does <code>search(&quot;do&quot;)</code> return? What does <code>starts(&quot;do&quot;)</code> return? What does <code>withPrefix(&quot;c&quot;)</code> return, and what does <code>withPrefix(&quot;do&quot;)</code> return? With each answer, write one sentence: how far the path was found, and whether the end mark changed the decision. If a letter is missing, the way <code>z</code> is missing, write <code>0</code> or <code>false</code> at the first missing index, before any recursion. Do not build a new Java file. The drawing and five sentences are enough.</p>
@@ -416,6 +1543,7 @@ false</code></pre></figure>
 <p>The words in the demo are <code>cat</code>, <code>car</code>, and <code>dog</code>. On those words the index is safe. If a larger character set is needed, the array of <code>26</code> would have to change. That is not the job of this chapter. Here the job is to see the end mark, the prefix, and the count. Keep the letters lowercase, and then you can walk the tree by hand.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../dynamic-programming/"><span>Previous</span><strong>Dynamic Programming</strong></a><a class="pager__next" href="../bit-manipulation/"><span>Next</span><strong>Bit Manipulation</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -423,7 +1551,7 @@ false</code></pre></figure>
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

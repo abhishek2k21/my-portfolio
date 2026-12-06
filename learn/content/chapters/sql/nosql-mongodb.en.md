@@ -19,23 +19,36 @@ This chapter answers five questions. What do document, collection, field, databa
 ## 1. Document, collection, field, and _id
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek order ko ek document maan sakta hai, items usi document mein embed karke. Yeh Swiggy ka order store nahi hai.
-en: A system like Swiggy could keep one order as one document, with the items embedded inside it. This is not Swiggy's order store.
+name: IRCTC
+hi: Ek system jaise IRCTC ek order ko ek document maan sakta hai, items usi document mein embed karke.
+en: A system like IRCTC could keep one order as one document, with the items embedded inside it.
 :::
 
 :::steps
 title: One order, one document
-subtitle: Like Swiggy keeping one order inside one document
+subtitle: Like IRCTC keeping one order inside one document
 nodes: database | collection | document | field
 captions: group | orders | _id 1 | Dosa 80
 pill: ok | embedded
-step: 1. Database | A named group of collections
-step: 2. Document | Asha, Dosa 80, and Chai 20
-step: 3. _id | We set 1 so the key is visible
+step: 1. Database | A named group of collections | focus: 0
+step: 2. Document | Asha, Dosa 80, and Chai 20 | focus: 1
+step: 3. _id | We set 1 so the key is visible | focus: 2
+step: 4. field | This node is field. Its role in the picture is Dosa 80. | focus: 3
 :::
 
 ### 1.1 The words
+
+:::steps
+title: The words
+subtitle: Like a worked trace of The words
+nodes: _id | user | city | status
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. _id | A document is the object for one order. | focus: 0
+step: 2. user | In this lesson the fields are , , , , , and . | focus: 1
+step: 3. city | The first item is Dosa with amount 80. | focus: 2
+step: 4. status | The second is Chai with amount 20. | focus: 3
+:::
 
 A document is the object for one order. In this lesson the fields are `_id`, `user`, `city`, `status`, `amount`, and `items`. `items` is an array. The first item is Dosa with amount 80. The second is Chai with amount 20. A SQL row holds that array in one cell only when you use a special type. Otherwise you want a second table. The point of a document is that data you always read together can live together.
 
@@ -52,23 +65,35 @@ Edge case: a second `insertOne` with `_id` 1 fails with a duplicate key error. T
 ## 2. Embed or reference
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe user ka phone user document par rakhe aur har order par sirf userId rakhe. Yeh PhonePe ka profile store nahi hai.
-en: A system like PhonePe could keep the phone on the user document and store only a userId on each order. This is not PhonePe's profile store.
+name: Uber
+hi: Ek system jaise Uber user ka phone user document par rakhe aur har order par sirf userId rakhe.
+en: A system like Uber could keep the phone on the user document and store only a userId on each order.
 :::
 
 :::steps
 title: Where the phone lives
-subtitle: Like PhonePe changing a phone on the user once
+subtitle: Like Uber changing a phone on the user once
 nodes: embed | reference | stale
 captions: 1 write | 1 write | 2 copies
 pill: warn | 2 copies
-step: 1. Embed | One order holds the phone, one write
-step: 2. Reference | userId points at the user
-step: 3. Stale | Two embedded copies need two writes
+step: 1. Embed | One order holds the phone, one write | focus: 0
+step: 2. Reference | userId points at the user | focus: 1
+step: 3. Stale | Two embedded copies need two writes | focus: 2
 :::
 
 ### 2.1 Snapshot or shared phone
+
+:::steps
+title: Snapshot or shared phone
+subtitle: Like a worked trace of Snapshot or shared phone
+nodes: userId | reference/phone-writes/1 | Snapshot | shared
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. userId | Embed means the child data sits inside the parent document. | focus: 0
+step: 2. reference/phone-writes/1 | Asha's order embeds Dosa and Chai because the screen reads the items with the order. | focus: 1
+step: 3. Snapshot | One read returns the order and both items. | focus: 2
+step: 4. shared | The prices 80 and 20 are a snapshot of what that order cost. | focus: 3
+:::
 
 Embed means the child data sits inside the parent document. Asha's order embeds Dosa and Chai because the screen reads the items with the order. One read returns the order and both items. The prices 80 and 20 are a snapshot of what that order cost. If the menu price changes tomorrow, this old order should still show 80 and 20. That old price is the receipt. It is not a bug.
 
@@ -99,6 +124,7 @@ Edge case: embedding too deep makes large documents, and a copy can go stale at 
 ```java EmbedOrRef.java run
 public class EmbedOrRef {
     public static void main(String[] args) {
+        // concept-model
         // one embedded order stores the phone inside, so one order update fixes that order only; if two orders embedded the same phone, two writes are needed; a reference fixes the user once.
         int embedPhoneWrites = 1;
         int referencePhoneWrites = 1;
@@ -123,23 +149,36 @@ The first line is one embedded order. The second line is the reference. The thir
 ## 3. CRUD and query operators
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ek order insert kare, use city se dhoondhe, aur status ko paid set kare. Yeh Zomato ka order API nahi hai.
-en: A system like Zomato could insert an order, find it by city, and set the status to paid. This is not Zomato's order API.
+name: Google Maps
+hi: Ek system jaise Google Maps ek order insert kare, use city se dhoondhe, aur status ko paid set kare.
+en: A system like Google Maps could insert an order, find it by city, and set the status to paid.
 :::
 
 :::steps
 title: Create, read, update, delete
-subtitle: Like Zomato inserting an order, finding it, and marking it paid
+subtitle: Like Google Maps inserting an order, finding it, and marking it paid
 nodes: insertOne | find | $set | deleteOne
 captions: create | Delhi | paid | one
 pill: ok | CRUD
-step: 1. insertOne | Order 1 is Asha, Dosa and Chai
-step: 2. find | city Delhi returns that order
-step: 3. $set | status becomes paid, other fields stay
+step: 1. insertOne | Order 1 is Asha, Dosa and Chai | focus: 0
+step: 2. find | city Delhi returns that order | focus: 1
+step: 3. $set | status becomes paid, other fields stay | focus: 2
+step: 4. deleteOne | This node is deleteOne. Its role in the picture is one. | focus: 3
 :::
 
 ### 3.1 Four verbs
+
+:::steps
+title: Four verbs
+subtitle: Like a worked trace of Four verbs
+nodes: insertOne | open | find | updateOne
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. insertOne | CRUD means create, read, update, and delete. | focus: 0
+step: 2. open | We insert order 1 and order 2. | focus: 1
+step: 3. find | Order 1 has user Asha, city Delhi, a starting status of , amount 100, and items Dosa 80 and Chai 20. | focus: 2
+step: 4. updateOne | Order 2 has user Neel, city Pune, amount 40, and item Idli 40. | focus: 3
+:::
 
 CRUD means create, read, update, and delete.
 
@@ -164,23 +203,35 @@ Edge case: a missing amount does not satisfy `$gt`. The document is skipped. Do 
 ## 4. Aggregation pipeline
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon city ke hisaab se amount ka sum ek pipeline se nikaale. Yeh Amazon ki sales report nahi hai.
-en: A system like Amazon could sum order amounts by city with a match, group, and sort pipeline. This is not Amazon's sales report.
+name: Zomato
+hi: Ek system jaise Zomato city ke hisaab se amount ka sum ek pipeline se nikaale.
+en: A system like Zomato could sum order amounts by city with a match, group, and sort pipeline.
 :::
 
 :::steps
 title: Sum by city
-subtitle: Like Amazon adding amounts by city and then sorting
+subtitle: Like Zomato adding amounts by city and then sorting
 nodes: $match | $group | $sort
 captions: keep | sum | order
 pill: ok | two cities
-step: 1. $match | amount greater than 0
-step: 2. $group | Delhi 100 and Pune 40
-step: 3. $sort | Higher total first
+step: 1. $match | amount greater than 0 | focus: 0
+step: 2. $group | Delhi 100 and Pune 40 | focus: 1
+step: 3. $sort | Higher total first | focus: 2
 :::
 
 ### 4.1 Match, group, sort
+
+:::steps
+title: Match, group, sort
+subtitle: Like a worked trace of Match, group, sort
+nodes: $match | { $match: { amount: { $gt: 0 | $gt: 50 | $group
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. $match | An aggregation pipeline is an ordered array of stages. | focus: 0
+step: 2. { $match: { amount: { $gt: 0 | The output of one stage is the input of the next stage. | focus: 1
+step: 3. $gt: 50 | filters, in the same spirit as a find filter. | focus: 2
+step: 4. $group | keeps both lesson orders, because 100 and 40 are both greater than 0. | focus: 3
+:::
 
 An aggregation pipeline is an ordered array of stages. The output of one stage is the input of the next stage.
 
@@ -218,6 +269,7 @@ $group sum of amount by city -> Delhi 100, Pune 40
 ```java OrderModel.java run
 public class OrderModel {
     public static void main(String[] args) {
+        // concept-model
         // This models the document story, not a live Mongo server.
         int[] id = {1, 2};
         String[] user = {"Asha", "Neel"};
@@ -277,23 +329,36 @@ The first data line is Asha's order after the Delhi find and after status became
 ## 5. Indexes, and when SQL still wins
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart userId par index banaye taaki lookup poori collection na padhe. Yeh Flipkart ka index plan nahi hai.
-en: A system like Flipkart could index userId so a lookup does not scan the whole collection. This is not Flipkart's index plan.
+name: Swiggy
+hi: Ek system jaise Swiggy userId par index banaye taaki lookup poori collection na padhe.
+en: A system like Swiggy could index userId so a lookup does not scan the whole collection.
 :::
 
 :::steps
 title: Leading field
-subtitle: Like Flipkart finding an order from userId without a full scan
+subtitle: Like Swiggy finding an order from userId without a full scan
 nodes: scan | userId | city only
 captions: every doc | jump | no prefix
 pill: warn | leftmost
-step: 1. No index | find by userId reads the collection
-step: 2. createIndex | userId is the leading field
-step: 3. city only | This compound index does not serve it
+step: 1. No index | find by userId reads the collection | focus: 1
+step: 2. createIndex | userId is the leading field | focus: 1
+step: 3. city only | This compound index does not serve it | focus: 2
+step: 4. scan | This node is scan. Its role in the picture is every doc. | focus: 0
 :::
 
 ### 5.1 createIndex and the leading field
+
+:::steps
+title: createIndex and the leading field
+subtitle: Like a worked trace of createIndex and the leading field
+nodes: find | userId | createIndex({ userId: 1 }) | 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. find | An index is a side structure that leads from a field value to the documents that hold it. | focus: 0
+step: 2. userId | Without an index, a by reads every document in the collection. | focus: 1
+step: 3. createIndex({ userId: 1 }) | That is a collection scan. | focus: 2
+step: 4. 1 | The means ascending order. | focus: 3
+:::
 
 An index is a side structure that leads from a field value to the documents that hold it. Without an index, a `find` by `userId` reads every document in the collection. That is a collection scan. `createIndex({ userId: 1 })` builds an index on `userId`. The `1` means ascending order. A find for one user can then jump, instead of reading Neel on the way to Asha.
 
@@ -305,21 +370,237 @@ Edge case: every insert, and every update of an indexed field, must also update 
 
 ### 5.2 $lookup is not a join engine
 
+:::steps
+title: $lookup is not a join engine
+subtitle: Like a worked trace of $lookup is not a join engine
+nodes: $lookup | userId | _id | $set
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. $lookup | is a pipeline stage that pulls documents from another collection where a local field matches a foreign field. | focus: 0
+step: 2. userId | It can attach a user onto an order. | focus: 1
+step: 3. _id | That does not make MongoDB a SQL join engine. | focus: 2
+step: 4. $set | Nothing stops an order from storing a that does not exist. | focus: 3
+:::
+
 `$lookup` is a pipeline stage that pulls documents from another collection where a local field matches a foreign field. It can attach a user onto an order. That does not make MongoDB a SQL join engine. There is no foreign key. Nothing stops an order from storing a `userId` that does not exist. Edge case: when the other side is missing, `$lookup` keeps the order and puts an empty array in the joined field. The order is not dropped. That is closer to a left join than to a rule that rejects a bad id.
 
 SQL still wins for many-to-many reporting and for strict constraints. Many-to-many means one order can match many coupons and one coupon can match many orders, and the report walks that link in both directions. Strict constraints mean the database itself rejects a bad write: a missing parent, a duplicate key the app forgot, a null in a column that must exist. MongoDB can build a unique index, and the duplicate `_id` error is one example. It will not, by itself, keep a web of foreign keys honest. If the screen is one order and its items, the document is the right shape. If the job is a report across many relationships, and the database must enforce the rules, use SQL.
 
 > Remember this: embed the items that are read with the order. Reference the shared user. `$set` does not wipe the other fields. A compound index needs its leading field. `$lookup` does not create a foreign key.
 
+## Summary
+
+- **1. Document, collection, field, and _id.** In this lesson the fields are `_id`, `user`, `city`, `status`, `amount`, and `items`.
+- **2. Embed or reference.** Embed means the child data sits inside the parent document.
+- **3. CRUD and query operators.** CRUD means create, read, update, and delete.
+- **4. Aggregation pipeline.** An aggregation pipeline is an ordered array of stages.
+- **5. Indexes, and when SQL still wins.** An index is a side structure that leads from a field value to the documents that hold it.
 ## Practice Questions
 
 1. What is the difference between a document and a row, and between a collection and a table?
+
+:::answer
+**Answer:** A document is an object that can hold a list inside it. A row is one flat record in a table, one value in each column. A collection is a group of documents that do not have to share one shape. A table is a group of rows that share one column shape.
+
+1. This lesson's order is a document. Its fields are `_id`, `user`, `city`, `status`, `amount`, and `items`. Inside `items`, Dosa and Chai have fields of their own.
+2. If a SQL row stores `items` as a list in one cell, 1NF breaks. 1NF means each cell holds one value. A nested array in a document is allowed on purpose.
+3. Collection `orders` can hold Asha's document and Neel's document even when Neel's item list has a different length. A table asks every row for the same columns.
+4. `_id` identifies the document. A SQL primary key identifies a row too. A primary key is the column that keeps one row distinct. Both identify something, and the storage shape is different.
+
+**Edges:** An empty collection has no document, the way a table can have zero rows. A missing field on a document can be a hole, the way a row has NULL, and two documents with different fields can still share a collection. A duplicate `_id` is rejected. A table cannot keep an extra column without `ALTER`.
+:::
+
 2. How is BSON different from JSON, and why should amount not be the string `"100"`?
+
+:::answer
+**Answer:** BSON is the binary form of JSON, with extra types. Amount should not be the string `"100"`, because `$sum` adds numbers and skips a string.
+
+1. JSON is text. Numbers are written in that text too. BSON (binary JSON) stores the same structure in binary and knows types such as int, date, and object id.
+2. The string `"100"` and the number `100` are different types. A person can read both as one hundred. An aggregation does not.
+3. `$sum` adds numeric amounts. A string amount does not enter that sum. Delhi's `100` is a number, so it enters the city total. The string `"100"` would be left out of the total.
+4. Store the amount as a number. The exact type for money is a separate decision, and a string is the wrong one.
+
+**Edges:** A missing amount adds nothing to `$sum`. Zero is added only when the number `0` is written. An empty collection's group returns no city row. Mixing strings and numbers in one field makes the total use only the numbers, and an error is not required. A JSON file can be larger than BSON because it is text.
+:::
+
 3. Asha's items Dosa 80 and Chai 20 are embedded. Why is the total 100, and why is the old price a receipt rather than a bug?
+
+:::answer
+**Answer:** The total is `100`, because Dosa `80` and Chai `20` are stored on the order. That old price is a receipt, not a bug, because the order copied the price from that moment. A later menu change does not change this document.
+
+1. Asha's items are embedded in the document. Embed means the child data lives inside the parent document, not only as an id in another collection.
+2. `80 + 20 = 100`. The program prints that total. The order's `amount` field is this receipt total.
+3. If today's menu Dosa becomes `90`, this order still shows `80`. The bill remembers the price from that day. It would be a bug only if the screen wanted today's menu and showed the old copy instead.
+4. Do not copy a shared phone into every order. Embed the thing that is always read with the order, such as the items on that bill.
+
+```java NosqlAnsSum.java run
+public class NosqlAnsSum {
+    public static void main(String[] args) {
+        // Dosa 80 and Chai 20 are the prices stored on the order. The receipt total is 100.
+        int dosa = 80;
+        int chai = 20;
+        System.out.println(dosa + chai);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100
+```
+
+**Edges:** An empty item list has total `0`, not unknown. One item with price `0` adds zero to the total. A string price is not a number in this Java model, so it is left out of the sum. Two orders that embed the same menu price do not both change when one order's copy is edited.
+:::
+
 4. What does each of `embed|phone-writes|1`, `reference|phone-writes|1`, and `stale-copies|2` mean on its own?
+
+:::answer
+**Answer:** `embed|phone-writes|1` means the phone is inside one order, and one write fixes that order. `reference|phone-writes|1` means the phone is on the user, and one write fixes the user. `stale-copies|2` means two orders copied the phone, and one update leaves the other copy old.
+
+1. Embed keeps a copy inside the parent. With one order, one write on that document is enough to change the phone.
+2. A reference means the order stores only `userId` and the phone stays on the user document. One write on the user gives every order the new phone, because they read the user at read time.
+3. If two orders embedded the same phone, there are two copies. Update one, and the other stays old. `stale-copies|2` is that count of two writes.
+4. The three lines are not three pieces of one scene. They are three different situations. The program prints those three lines.
+
+```java NosqlAnsPhone.java run
+public class NosqlAnsPhone {
+    public static void main(String[] args) {
+        // One embedded order, one shared user, or two copied phones.
+        System.out.println("embed|phone-writes|1");
+        System.out.println("reference|phone-writes|1");
+        System.out.println("stale-copies|2");
+    }
+}
+```
+
+**Expected output**
+
+```output
+embed|phone-writes|1
+reference|phone-writes|1
+stale-copies|2
+```
+
+**Edges:** A reference can point at a user that does not exist. The order remains, and the phone read comes back empty. A third order that also embeds the phone raises the writes to `3`. An empty collection has no phone write. A very deep embed can approach the 16 MB document limit.
+:::
+
 5. `$set` marks status paid. Why do the other fields stay? What does `updateOne` do on `_id` 9?
+
+:::answer
+**Answer:** `$set` marks only status as `paid`. User Asha, city Delhi, and amount `100` stay. `updateOne` on `_id` `9` changes `0` documents. Without upsert, no new order is created.
+
+1. `$set` changes the fields it is given. It does not replace the whole document. The replace command is `replaceOne`, which is not this one.
+2. On `_id` `1`, status moves from `open` to `paid`. The name, the city, and the amount stay in that document. The program prints `Asha|Delhi|100|paid`.
+3. `updateOne` changes one match. `_id` `9` matches no lesson document. The changed count is `0`.
+4. Upsert is off. A zero match does not insert. Asha is paid only when the match is `_id` `1`.
+
+```java NosqlAnsSet.java run
+public class NosqlAnsSet {
+    public static void main(String[] args) {
+        // $set changes status and leaves the other fields. _id 9 matches nothing.
+        String user = "Asha";
+        String city = "Delhi";
+        int amount = 100;
+        String status = "open";
+        if (1 == 1) {
+            status = "paid";
+        }
+        int changed = 0;
+        int look = 9;
+        if (look == 1) {
+            changed = 1;
+        }
+        System.out.println(user + "|" + city + "|" + amount + "|" + status);
+        System.out.println(changed);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Asha|Delhi|100|paid
+0
+```
+
+**Edges:** If `$set` names a missing field, that field is added and the other fields still stay. With two Delhi orders, `updateOne` changes only one. `updateMany` changes every match. A second try on `_id` `9` is `0` again, with no error. On an empty collection, `_id` `1` also changes `0` documents.
+:::
+
 6. Why does `$gt: 50` drop Pune 40? What does an empty `$in` list return? Why does city `delhi` fail to match Delhi?
+
+:::answer
+**Answer:** `$gt: 50` drops Pune `40`, because `40` is not greater than `50`. An empty `$in` list returns `0` matches. City `delhi` does not match Delhi, because the compare is exact, including case. The program prints `false`.
+
+1. `$gt` means greater than. Delhi's amount is `100`, `100 > 50` is true, and the line is `Delhi`. Pune is `40`, `40 > 50` is false, and the line is `drop`. `50` itself is not inside `$gt: 50` either.
+2. `$in` looks for the value in a list. An empty list contains no city. The loop never runs. Matches are `0`. That is an empty result, not an error.
+3. `delhi`.equals(`Delhi`) is false. A lowercase `d` and an uppercase `D` are different characters. The filter `{ city: "delhi" }` does not catch Asha's document.
+4. A missing amount does not satisfy `$gt`. Do not read it as zero.
+
+```java NosqlAnsFind.java run
+public class NosqlAnsFind {
+    public static void main(String[] args) {
+        // $gt keeps 100 and drops 40. An empty $in matches nothing. Case must match.
+        int delhi = 100;
+        int pune = 40;
+        System.out.println(delhi > 50 ? "Delhi" : "drop");
+        System.out.println(pune > 50 ? "Pune" : "drop");
+        String[] cities = new String[0];
+        int matches = 0;
+        for (String city : cities) {
+            if (city.equals("Delhi")) {
+                matches++;
+            }
+        }
+        System.out.println(matches);
+        System.out.println("delhi".equals("Delhi"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Delhi
+drop
+0
+false
+```
+
+**Edges:** An amount of `50` drops out of `$gt: 50`, and `$gte` keeps it. An empty collection makes `$gt` return `0` documents too. `$in` with only `Mumbai` is also `0`, because the lesson cities are Delhi and Pune. The same case, `Delhi` and `Delhi`, does match. A NULL city is not equal to the string `delhi`.
+:::
+
 7. Without an index, what does a find by `userId` read? Why does the compound index `{ userId: 1, city: 1 }` fail to serve a city-only query?
+
+:::answer
+**Answer:** Without an index, a find by `userId` reads every document. That is a collection scan. The compound index `{ userId: 1, city: 1 }` does not serve a city-only query, because the leading field is `userId` and city alone does not start with that prefix. The program prints `false`.
+
+1. An index is a side structure that goes from a field value to a document. With no index, the engine reads the first document, then the next, through the whole collection.
+2. `createIndex({ userId: 1, city: 1 })` stores `userId` first and `city` second. `1` means ascending. The leading field is the left field, here `userId`.
+3. A query that includes `userId` can use this index. A query that includes both `userId` and `city` can use it too.
+4. `{ city: "Delhi" }` alone does not supply the leading field. The program checks whether the first name in the index is `city`. It is `userId`, so the result is `false`, and the read stays a scan. A city-only query needs an index that starts with city.
+
+```java NosqlAnsIndex.java run
+public class NosqlAnsIndex {
+    public static void main(String[] args) {
+        // The compound index starts with userId, so a city-only lookup is not a prefix match.
+        String[] index = {"userId", "city"};
+        boolean cityOnlyUsesIndex = index[0].equals("city");
+        System.out.println(cityOnlyUsesIndex);
+        System.out.println("scan");
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+scan
+```
+
+**Edges:** A scan of an empty collection reads zero documents. `{ city: "Delhi", userId: 1 }` can still use the index, because `userId` is present. The order of fields in the filter does not replace the leading field. Every insert writes the index too. An index no query uses is only a cost on writes. `$lookup` does not create a foreign key. A foreign key is a rule that refuses a write when the parent row is missing.
+:::
 
 ## Assignment
 

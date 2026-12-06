@@ -19,22 +19,35 @@ The programs are small. Think first, then run them, then match the output. Do no
 ## 1. Encapsulation
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha ka PIN ko private rakh sakta hai aur bahar se sirf haan ya na de sakta hai. Yeh Zerodha ka secret design nahi hai.
-en: A system like Zerodha's could keep a PIN private and answer only yes or no from the outside. This is a plausible analogy, not Zerodha's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka PIN ko private rakh sakta hai aur bahar se sirf haan ya na de sakta hai.
+en: A system like IRCTC's could keep a PIN private and answer only yes or no from the outside.
 :::
 
 :::steps
 title: Private PIN
-subtitle: Like Zerodha keeping a PIN behind an open method
+subtitle: Like IRCTC keeping a PIN behind an open method
 nodes: PIN | open | Caller
 captions: private field | gate | outside
 pill: ok | hidden
-step: 1. The PIN stays inside the class | main cannot read the field with a dot
-step: 2. open checks the try | 1234 returns true and 1111 returns false
+step: 1. The PIN stays inside the class | main cannot read the field with a dot | focus: 0
+step: 2. open checks the try | 1234 returns true and 1111 returns false | focus: 1
+step: 3. Caller | This node is Caller. Its role in the picture is outside. | focus: 2
 :::
 
 ### 1.1 private fields
+
+:::steps
+title: private fields
+subtitle: Like a worked trace of private fields
+nodes: private | main | pin | open
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. private | A field is visible only to code in that same class. | focus: 0
+step: 2. main | Another class, even in the same file, cannot read that field with a dot and cannot write it. | focus: 1
+step: 3. pin | The locker's is private for this reason. | focus: 2
+step: 4. open | The program does not print the PIN. | focus: 3
+:::
 
 `private` is an access modifier. A `private` field is visible only to code in that same class. Another class, even `main` in the same file, cannot read that field with a dot and cannot write it. The locker's `pin` is private for this reason. The program does not print the PIN. It only prints the result of `open`.
 
@@ -108,22 +121,36 @@ If `main` wants to read the PIN directly, it cannot. The gate is `open`. For the
 ## 2. static
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha ka order count sab orders ke beech ek shared static number rakh sakta hai. Yeh Zerodha ka secret design nahi hai.
-en: A system like Zerodha's could keep one shared static order count across orders. This is a plausible analogy, not Zerodha's source code.
+name: Uber
+hi: Ek system jaise Uber ka order count sab orders ke beech ek shared static number rakh sakta hai.
+en: A system like Uber's could keep one shared static order count across orders.
 :::
 
 :::steps
 title: Shared order count
-subtitle: Like Zerodha raising one class count for every new order
+subtitle: Like Uber raising one class count for every new order
 nodes: Order | count | Class
 captions: new object | static field | one number
 pill: ok | shared
-step: 1. A new order is created | The static count grows by one
-step: 2. The next order sees the same number | The count is not one order's PIN
+step: 1. A new order is created | The static count grows by one | focus: 1
+step: 2. The next order sees the same number | The count is not one order's PIN | focus: 1
+step: 3. Order | This node is Order. Its role in the picture is new object. | focus: 0
+step: 4. Class | This node is Class. Its role in the picture is one number. | focus: 2
 :::
 
 ### 2.1 Class level not object level
+
+:::steps
+title: Class level not object level
+subtitle: Like a worked trace of Class level not object level
+nodes: static | new Locker | pin | lockers
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. static | A field lives once with the class. | focus: 0
+step: 2. new Locker | Every does not create a new copy of it. | focus: 1
+step: 3. pin | is not static, so each locker can have a different PIN. | focus: 2
+step: 4. lockers | is static, so all lockers see one count. | focus: 3
+:::
 
 A `static` field lives once with the class. Every `new Locker` does not create a new copy of it. `pin` is not static, so each locker can have a different PIN. `lockers` is static, so all lockers see one count. The program has only one `new`, so the count prints as 1.
 
@@ -148,22 +175,35 @@ Another smell: a static method that quietly creates many objects inside itself a
 ## 3. final
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha ka tax percent ko static final rakh sakta hai taaki beech request mein woh na badle. Yeh Zerodha ka secret design nahi hai.
-en: A system like Zerodha's could keep a tax percent static and final so a request cannot change it. This is a plausible analogy, not Zerodha's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka tax percent ko static final rakh sakta hai taaki beech request mein woh na badle.
+en: A system like Google Maps's could keep a tax percent static and final so a request cannot change it.
 :::
 
 :::steps
 title: Final tax percent
-subtitle: Like Zerodha locking a GST percent after one assignment
+subtitle: Like Google Maps locking a GST percent after one assignment
 nodes: GST_PERCENT | 18 | withTax
 captions: constant name | final value | helper
 pill: ok | locked
-step: 1. The value is set once | The compiler blocks a second assignment
-step: 2. withTax uses that 18 | 100 becomes 118
+step: 1. The value is set once | The compiler blocks a second assignment | focus: 0
+step: 2. withTax uses that 18 | 100 becomes 118 | focus: 2
+step: 3. 18 | This node is 18. Its role in the picture is final value. | focus: 1
 :::
 
 ### 3.1 final variable
+
+:::steps
+title: final variable
+subtitle: Like a worked trace of final variable
+nodes: final | MAX_TRIES | GST_PERCENT | static final
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. final | A variable receives a value once. | focus: 0
+step: 2. MAX_TRIES | After that, the compiler blocks assignment. | focus: 1
+step: 3. GST_PERCENT | Static, because this is the class's constant. | focus: 2
+step: 4. static final | Final, because no method should change it in the middle. | focus: 3
+:::
 
 A `final` variable receives a value once. After that, the compiler blocks assignment. `MAX_TRIES` is 3 and stays 3. `GST_PERCENT` is 18 and stays 18. Both are `static final`. Static, because this is the class's constant. Final, because no method should change it in the middle.
 
@@ -204,6 +244,18 @@ A local variable can be `final` too. After `final int fee = 10` inside a method,
 
 ### 3.2 final method and class
 
+:::steps
+title: final method and class
+subtitle: Like a worked trace of final method and class
+nodes: final | open | class Loose extends Locker | final class Locker
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. final | A child class cannot override a method. | focus: 0
+step: 2. open | If the locker's were final, no could write its own and remove the PIN check. | focus: 1
+step: 3. class Loose extends Locker | This lock is useful on security checks. | focus: 2
+step: 4. final class Locker | You may want the child class to add extra logs, but you do not want the body of the real check to change. | focus: 3
+:::
+
 A child class cannot override a `final` method. If the locker's `open` were final, no `class Loose extends Locker` could write its own `open` and remove the PIN check. This lock is useful on security checks. You may want the child class to add extra logs, but you do not want the body of the real check to change.
 
 ```text
@@ -227,15 +279,284 @@ Remember a small map of three places. A `final` variable is one assignment. A `f
 
 > Remember this: a private field does not open from the outside, a static count is one shared number for all objects, and a final value is set once.
 
+## Summary
+
+- **1. Encapsulation.** A `private` field is visible only to code in that same class.
+- **2. static.** A `static` field lives once with the class.
+- **3. final.** A `final` variable receives a value once.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. `Locker`'s `pin` is private. Why can `main` not print the PIN directly, and why can `open`?
+
+:::answer
+**Answer:** `Locker`'s `pin` is private, so `main` cannot print it directly. `open` can use it because `open` is code inside `Locker`, where the private field is visible.
+
+1. Private means the field can be read or written only by code in that same class. Another class, even `main` in the same file, cannot compile `locker.pin`.
+2. The constructor stores `1234` in `this.pin`. `main` never sees that number.
+3. `open` does `attempt == pin` from inside the class. The field is visible there, because the method's code belongs to Locker.
+4. `open(1234)` returns `true`. The pin did not appear on screen as a number. Only the decision appeared.
+
+```java EncPinAnswer.java run
+class Locker {
+    private int pin;
+
+    Locker(int pin) {
+        this.pin = pin;
+    }
+
+    boolean open(int attempt) {
+        return attempt == pin;
+    }
+}
+
+public class EncPinAnswer {
+    public static void main(String[] args) {
+        // main is outside the locker class, so it calls open instead of reading pin
+        Locker locker = new Locker(1234);
+        System.out.println(locker.open(1234));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Edges:** A wrong try such as `1111` still goes through `open`, the result is `false`, and the pin is still not printed. With one locker, the gate is still `open`. If `locker` is `null`, `open` crashes and the pin stays hidden. Two lockers with pins `1234` and `9999` make each `open` look at its own object's pin. Remove `private` and `main` could read the number, which breaks the point of the gate.
+:::
+
 2. Why is `open(1234)` true and `open(1111)` false? Is the PIN being returned, or only a decision?
+
+:::answer
+**Answer:** `open(1234)` is true because the try matches the field `1234`. `open(1111)` is false because `1111` does not match. The method does not return the pin. It returns only a `boolean` decision.
+
+1. The constructor stores pin `1234`. `open` takes one `int` try.
+2. The first call does `attempt == pin`. `1234 == 1234` is true.
+3. The second call does `1111 == 1234`. That is false.
+4. The return type is `boolean`, not `int`. A `boolean` is yes or no. The pin number is not in the return value.
+
+```java EncOpenAnswer.java run
+class Locker {
+    private int pin;
+
+    Locker(int pin) {
+        this.pin = pin;
+    }
+
+    boolean open(int attempt) {
+        return attempt == pin;
+    }
+}
+
+public class EncOpenAnswer {
+    public static void main(String[] args) {
+        // open compares the try with the hidden pin and returns only true or false
+        Locker locker = new Locker(1234);
+        System.out.println(locker.open(1234));
+        System.out.println(locker.open(1111));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Edges:** A try of `0` is false. A second try of `1234` is true again, and the pin does not change. There is no blank try here, because the type is `int` and it cannot be `null`. Two identical wrong tries, `1111` and `1111`, are both false and do not reveal the pin. If `locker` is `null`, the call crashes before the comparison.
+:::
+
 3. `lockers` is static. If there is one more `new Locker`, where does the count grow: only on the new object, or in the shared number everyone sees?
+
+:::answer
+**Answer:** `lockers` is static, so another `new Locker` changes the one shared number, not a private count stored only on the new object.
+
+1. A static field lives once on the class. `lockers` starts at `0`.
+2. The first `new Locker()` runs `lockers = lockers + 1` in the constructor. The shared number becomes `1`.
+3. The second `new Locker()` runs that same line again. The number becomes `2`. This is not one locker's pin.
+4. `Locker.lockers`, `first.lockers`, and `second.lockers` all read `2`. Three names, one box.
+
+```java EncCountAnswer.java run
+public class EncCountAnswer {
+    static class Locker {
+        static int lockers = 0;
+
+        Locker() {
+            lockers = lockers + 1;
+        }
+    }
+
+    public static void main(String[] args) {
+        // one static counter moves for every new Locker, not a private copy per object
+        Locker first = new Locker();
+        Locker second = new Locker();
+        System.out.println(Locker.lockers);
+        System.out.println(first.lockers);
+        System.out.println(second.lockers);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+2
+```
+
+**Edges:** With zero uses of `new`, the count stays `0`. With one `new`, the count is `1`, and that single object also sees `1`. Two objects may share a pin, and the count is still `2`, because the count counts objects, not pins. A `null` reference does not put the count back to `0`. The box stays on the class.
+:::
+
 4. Why is `Locker.count()` written with the class name? Why will `this.pin` not work inside `count`?
+
+:::answer
+**Answer:** `Locker.count()` is written on the class name because `count` is static and is not the work of one object. `this.pin` does not work inside `count`, because a static method has no `this`.
+
+1. `new Locker(1234)` stores the pin on the object and moves the shared `lockers` to `1`.
+2. `count` returns only `lockers`. The call `Locker.count()` uses the class name. The print is `1`.
+3. `this` means the object the method was called on. A static method can run before any object exists, so there is no `this`.
+4. `pin` belongs to one locker. A static method does not know which locker you mean. The compiler rejects `this.pin`. When you need the pin, use the object method `open`.
+
+```java EncCallAnswer.java run
+public class EncCallAnswer {
+    static class Locker {
+        private int pin;
+        private static int lockers = 0;
+
+        Locker(int pin) {
+            this.pin = pin;
+            lockers = lockers + 1;
+        }
+
+        static int count() {
+            return lockers;
+        }
+    }
+
+    public static void main(String[] args) {
+        // count belongs to the class, so the call uses the class name
+        Locker locker = new Locker(1234);
+        System.out.println(Locker.count());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+```
+
+**Edges:** With zero objects, `Locker.count()` returns `0`, still with no `this`. After one object, the result is `1`. A second `new` makes the count `2`, and the call on the class name is still the right call. `locker.count()` compiles, but a reader may think it is one locker's private total. That impression is wrong. A static call through a `null` locker variable can still read the count, because the box is on the class.
+:::
+
 5. Why will changing `static final int MAX_TRIES = 3` to 4 in the middle of the program fail to compile?
+
+:::answer
+**Answer:** Changing `static final int MAX_TRIES = 3` to `4` in the middle of the program does not compile, because `final` allows one assignment. After `3`, a second assignment is rejected by the compiler.
+
+1. A `final` variable receives a value once. Here that value is `3`, written at the declaration.
+2. Static means this is the class's constant, not a copy on every locker. Final means no method may turn it into `4`.
+3. `MAX_TRIES = 4` is a compile error. The program never starts. The file below does not assign again. It only prints `3`.
+4. The name `MAX_TRIES` says that `3` is the try limit. A bare `3` does not say that.
+
+```java EncMaxAnswer.java run
+public class EncMaxAnswer {
+    static final int MAX_TRIES = 3;
+
+    public static void main(String[] args) {
+        // final freezes the 3, so a later MAX_TRIES = 4 is rejected at compile time
+        System.out.println(MAX_TRIES);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Edges:** After a local `final int fee = 10`, `fee = 12` also fails to compile. One read, even if `main` runs once, keeps the value `3`. Two objects that read `MAX_TRIES` both see `3`. `null` does not change this constant. Starting at no value and assigning `3` later works only when the declaration has no value and the assignment happens once, such as a blank final set in a constructor. Here the value is already `3` at the declaration.
+:::
+
 6. Why is `withTax(50)` 59? Where does integer division take the fraction?
+
+:::answer
+**Answer:** `withTax(50)` is `59` because `50 * 18 / 100` leaves `9` under integer division, and `50 + 9 = 59`. A fraction does not survive inside an `int`.
+
+1. `GST_PERCENT` is `18`, a static final constant. The formula is `amount + (amount * GST_PERCENT) / 100`.
+2. `50 * 18 = 900`. Then `900 / 100`. Both sides are `int`, so the result is `9`, not `9.0`. The leftover fraction is cut off.
+3. `50 + 9 = 59`. That is the print.
+4. On `100`, the same formula does `1800 / 100 = 18`, then `100 + 18 = 118`. On `50`, `900` divides by `100` into a whole `9`. No decimal print appears.
+
+```java EncTaxAnswer.java run
+public class EncTaxAnswer {
+    static final int GST_PERCENT = 18;
+
+    static int withTax(int amount) {
+        return amount + (amount * GST_PERCENT) / 100;
+    }
+
+    public static void main(String[] args) {
+        // 50 * 18 is 900, 900 / 100 drops the fraction and leaves 9, then 50 + 9
+        System.out.println(withTax(50));
+    }
+}
+```
+
+**Expected output**
+
+```output
+59
+```
+
+**Edges:** `withTax(0)` is `0`. In `withTax(1)`, `1 * 18 / 100` is `0`, so the result stays `1` and the tiny tax is dropped. `withTax(100)` is `118`. A negative amount sends this `int` formula the other way, still cutting toward zero. The amount cannot be `null`, because the type is `int`. Two calls with `50` and `50` both return `59`, and the constant `18` does not change between them.
+:::
+
 7. What do a final method and a final class close for a child class?
+
+:::answer
+**Answer:** A final method blocks a child from writing a new body for that method. A final class blocks `extends`, so no subclass can override anything.
+
+1. `final boolean open(int attempt)` means no child may write a new `open` with the same signature. The pin-check body is locked.
+2. Without `final`, a child could replace `open` and return `true` every time. Final closes that path. The compiler rejects the new `open`.
+3. `final class Locker` means `class Loose extends Locker` does not compile. The class cannot be extended, so there is no chance to override.
+4. In this program `open(1234)` is true and `open(1111)` is false. The body is the one written in the class. No child can replace it.
+
+```java EncLockAnswer.java run
+public class EncLockAnswer {
+    static final class Locker {
+        final boolean open(int attempt) {
+            return attempt == 1234;
+        }
+    }
+
+    public static void main(String[] args) {
+        // final on the method blocks a new body; final on the class blocks a child
+        Locker locker = new Locker();
+        System.out.println(locker.open(1234));
+        System.out.println(locker.open(1111));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Edges:** A class that is not final can still be extended when only a method is final, and that method cannot be overridden. Inside a final class, marking every method `final` one by one matters less, because a child cannot exist. An abstract method cannot be final, because abstract asks a child for a body and final refuses that body. `open` on a `null` locker crashes. Two objects use the same final `open`, and the body stays one body.
+:::
 
 ## Assignment
 

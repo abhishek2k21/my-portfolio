@@ -19,24 +19,37 @@ In a backend service there is often a list that holds several roles. Each object
 ## 1. extends
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka bike ko Vehicle se extend karke parent behaviour rakh sakta hai. Yeh Ola ka secret design nahi hai.
-en: A system like Ola's could let a bike extend a vehicle and keep the parent behavior. This is a plausible analogy, not Ola's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka bike ko Vehicle se extend karke parent behaviour rakh sakta hai.
+en: A system like IRCTC's could let a bike extend a vehicle and keep the parent behavior.
 :::
 
 :::steps
 title: Child keeps parent
-subtitle: Like Ola keeping a bike inside the vehicle family
+subtitle: Like IRCTC keeping a bike inside the vehicle family
 nodes: Vehicle | Bike | fuel
 captions: parent | child | shared method
 pill: ok | inherited
-step: 1. Bike extends Vehicle | The child keeps the parent fuel method
-step: 2. No override yet | The call can still return unknown
+step: 1. Bike extends Vehicle | The child keeps the parent fuel method | focus: 0
+step: 2. No override yet | The call can still return unknown | focus: 1
+step: 3. fuel | This node is fuel. Its role in the picture is shared method. | focus: 2
 :::
 
 Read `class Bike extends Vehicle`: Bike is a child of Vehicle. A method that Vehicle has, Bike keeps, until Bike itself writes a new body under that name. This relationship is called is-a. A bike is a vehicle. If that sentence feels false, do not use `extends`. Do not build a family only to reuse code.
 
 ### 1.1 Child keeps parent behaviour
+
+:::steps
+title: Child keeps parent behaviour
+subtitle: Like a worked trace of Child keeps parent behaviour
+nodes: Vehicle | fuel | "unknown" | Bike
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Vehicle | has written its own , so a call on a Bike returns . | focus: 0
+step: 2. fuel | Suppose Bike never writes . | focus: 1
+step: 3. "unknown" | Then Bike receives Vehicle's method. | focus: 2
+step: 4. Bike | The parent's behaviour is already there. | focus: 3
+:::
 
 `Vehicle`'s `fuel` method returns `"unknown"`. `Bike` has written its own `fuel`, so a call on a Bike returns `"petrol"`. Suppose Bike never writes `fuel`. Then Bike receives Vehicle's method. `parked.fuel()` prints `"unknown"`. The child is not empty. The parent's behaviour is already there.
 
@@ -70,24 +83,37 @@ In this sketch, `fuel` still returns the parent's `"unknown"`, because the body 
 ## 2. Overriding
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka har vehicle type ko apna fuel rule de sakta hai, naam same rakh ke. Yeh Ola ka secret design nahi hai.
-en: A system like Ola's could give each vehicle type its own fuel rule while keeping the same method name. This is a plausible analogy, not Ola's source code.
+name: Uber
+hi: Ek system jaise Uber ka har vehicle type ko apna fuel rule de sakta hai, naam same rakh ke.
+en: A system like Uber's could give each vehicle type its own fuel rule while keeping the same method name.
 :::
 
 :::steps
 title: Same method, new body
-subtitle: Like Ola giving a bike a fuel rule different from a car
+subtitle: Like Uber giving a bike a fuel rule different from a car
 nodes: Vehicle | Bike | @Override
 captions: old body | new body | compiler check
 pill: ok | overridden
-step: 1. The signature stays the same | Bike changes the fuel body to petrol
-step: 2. @Override catches a typo | A wrong name fails at compile time
+step: 1. The signature stays the same | Bike changes the fuel body to petrol | focus: 1
+step: 2. @Override catches a typo | A wrong name fails at compile time | focus: 2
+step: 3. Vehicle | This node is Vehicle. Its role in the picture is old body. | focus: 0
 :::
 
 A child can give the same method a new meaning. The name stays, the parameters stay, the body is new. That is overriding. Overloading shares the sound of the name. The work is different. Keep both in mind together, and do not mix them.
 
 ### 2.1 Same method new body
+
+:::steps
+title: Same method new body
+subtitle: Like a worked trace of Same method new body
+nodes: Vehicle.fuel() | String | Bike.fuel() | "unknown"
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Vehicle.fuel() | The signature of is: no parameters, return type . | focus: 0
+step: 2. String | The signature of is the same. | focus: 1
+step: 3. Bike.fuel() | Because the signature is the same, Bike did not add a new method. | focus: 2
+step: 4. "unknown" | It replaced the body of the parent method, for calls that land on a Bike. | focus: 3
+:::
 
 The signature of `Vehicle.fuel()` is: no parameters, return type `String`. The signature of `Bike.fuel()` is the same. The body is different. Vehicle returns `"unknown"`. Bike returns `"petrol"`. Because the signature is the same, Bike did not add a new method. It replaced the body of the parent method, for calls that land on a Bike.
 
@@ -108,24 +134,37 @@ Both programs put this annotation on the method. On `Bike.fuel`, and on `Manager
 ## 3. Polymorphism
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka alag vehicle types ko ek parent type se chala sakta hai. Yeh Ola ka secret design nahi hai.
-en: A system like Ola's could treat bikes and cars as one vehicle type. This is a plausible analogy, not Ola's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka alag vehicle types ko ek parent type se chala sakta hai.
+en: A system like Google Maps's could treat bikes and cars as one vehicle type.
 :::
 
 :::steps
 title: Parent reference
-subtitle: Like Ola treating a cab or a bike as one Vehicle
+subtitle: Like Google Maps treating a cab or a bike as one Vehicle
 nodes: Vehicle | Bike | Car
 captions: parent | child | child
 pill: ok | dispatched
-step: 1. The type is Vehicle | The caller only needs a ride
-step: 2. The real object is a Bike | The bike fuel method runs
+step: 1. The type is Vehicle | The caller only needs a ride | focus: 0
+step: 2. The real object is a Bike | The bike fuel method runs | focus: 1
+step: 3. Car | This node is Car. Its role in the picture is child. | focus: 2
 :::
 
 The plain meaning of polymorphism here is this: one reference type, many object shapes. The variable is `Vehicle`. The object can be a `Bike`, and later some other child. The call `fuel()` stays written the same way. The body changes according to the object.
 
 ### 3.1 Parent reference
+
+:::steps
+title: Parent reference
+subtitle: Like a worked trace of Parent reference
+nodes: Vehicle parked = new Bike(); | parked | Vehicle | fuel()
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Vehicle parked = new Bike(); | puts two types on one line. | focus: 0
+step: 2. parked | The left side is the reference type. | focus: 1
+step: 3. Vehicle | That is the compile-time contract. | focus: 2
+step: 4. fuel() | On you can write only the methods that has. | focus: 3
+:::
 
 `Vehicle parked = new Bike();` puts two types on one line. The left side is the reference type. That is the compile-time contract. On `parked` you can write only the methods that `Vehicle` has. `fuel()` is on Vehicle, so the call compiles. Suppose Bike has another method, `ringBell()`, which is not on Vehicle. `parked.ringBell()` will not compile. The reference type gives permission. Even if the object has an extra method, that method is not visible through the parent variable.
 
@@ -167,6 +206,18 @@ true
 `petrol` is the body of the override. `true` is the class of the object. `unknown` does not appear in this run, because Java did not choose Vehicle's body. That choice is the topic of the next subsection.
 
 ### 3.2 The real method that runs
+
+:::steps
+title: The real method that runs
+subtitle: Like a worked trace of The real method that runs
+nodes: parked.fuel() | fuel() | Bike | "petrol"
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. parked.fuel() | Dynamic dispatch has a simple meaning. | focus: 0
+step: 2. fuel() | From the variable's type, Java accepts that is allowed. | focus: 1
+step: 3. Bike | When it chooses the body, it does not look at the variable. | focus: 2
+step: 4. "petrol" | It looks at the object the reference points to. | focus: 3
+:::
 
 Dynamic dispatch has a simple meaning. The call `parked.fuel()` arrives. From the variable's type, Java accepts that `fuel()` is allowed. When it chooses the body, it does not look at the variable. It looks at the object the reference points to. The object is a `Bike`. Bike has overridden `fuel()`. Bike's body runs. The result is `"petrol"`.
 
@@ -211,15 +262,306 @@ manager
 
 `employee` prints when the object really is an `Employee`, from `new Employee()`, or when Manager forgets the override. In this file the object is a `Manager` and `@Override` is present. That body is the one that runs.
 
+## Summary
+
+- **1. extends.** Read `class Bike extends Vehicle`: Bike is a child of Vehicle.
+- **2. Overriding.** A child can give the same method a new meaning.
+- **3. Polymorphism.** The plain meaning of polymorphism here is this: one reference type, many object shapes.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. If `Bike` does not write `fuel`, what does `new Bike().fuel()` return, and why?
+
+:::answer
+**Answer:** If `Bike` does not write `fuel`, `new Bike().fuel()` returns `"unknown"`, because Bike already has the body from Vehicle.
+
+1. `extends` means Bike is a child of Vehicle. A child can use the parent's methods until it writes a new body.
+2. Vehicle's `fuel` takes no parameter and returns `"unknown"`.
+3. There is no `fuel` written inside Bike. The call `new Bike().fuel()` looks on Bike, does not find a new body, and runs the parent body.
+4. The result is `"unknown"`. A Bike is not an empty class. The parent's method is already available on it.
+
+```java InhFuelAnswer.java run
+public class InhFuelAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+    }
+
+    public static void main(String[] args) {
+        // Bike writes no fuel method, so the parent body answers
+        System.out.println(new Bike().fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+```
+
+**Edges:** If Bike itself returns `"petrol"`, this same call returns `"petrol"`. `new Vehicle().fuel()` is also `"unknown"`, because the object is the parent. With no Bike object, there is no call. A `null` return appears only if the parent returns `null`. Here the parent returns `"unknown"`, not `null`.
+:::
+
 2. Which body does `super.fuel()` run when it is called from inside Bike?
+
+:::answer
+**Answer:** `super.fuel()`, called from inside Bike, runs the Vehicle body. The result is `"unknown"`, even though the call is written in Bike's code.
+
+1. `super` means the parent. Here the parent is `Vehicle`.
+2. Bike's method `fromParent` contains `super.fuel()`. That line does not run a `"petrol"` body of Bike's own. It goes straight into the parent body.
+3. Vehicle does `return "unknown"`. That String comes back.
+4. If Bike returned its own `"petrol"` instead of using `super`, the parent body would not run for this call.
+
+```java InhSuperAnswer.java run
+public class InhSuperAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        String fromParent() {
+            return super.fuel();
+        }
+    }
+
+    public static void main(String[] args) {
+        // super.fuel() starts in Vehicle even though the call sits inside Bike
+        System.out.println(new Bike().fromParent());
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+```
+
+**Edges:** If the parent has no `fuel`, `super.fuel()` does not compile. Bike can join `super.fuel()` with its own text, such as the parent's word plus `" petrol"`. On one object, `super` still runs the parent body. A `null` comes back only when the parent returns `null`. Here the text is `"unknown"`.
+:::
+
 3. Why does `fuel(int litres)` not override `fuel()`?
+
+:::answer
+**Answer:** `fuel(int litres)` does not override `fuel()`, because the parameter list is different. A call with no argument runs the parent body and returns `"unknown"`.
+
+1. Override happens when the name is the same and the parameters are the same. A signature is the name plus the parameter list.
+2. The list of `fuel()` is empty. The list of `fuel(int litres)` is one `int`. These are two methods.
+3. After `Vehicle parked = new Bike()`, `parked.fuel()` with no argument runs the parent body. The print is `"unknown"`.
+4. `new Bike().fuel(2)` runs Bike's new method and returns `"petrol"`. It is easy to think this was an override. It was not. The `2` only reached the second method.
+
+```java InhSigAnswer.java run
+public class InhSigAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        String fuel(int litres) {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // no-argument fuel() is still the parent; the int method is a different list
+        Vehicle parked = new Bike();
+        System.out.println(parked.fuel());
+        System.out.println(new Bike().fuel(2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+petrol
+```
+
+**Edges:** `fuel(0)` is still the new method, not an override. Removing nothing from `fuel()` leaves the no-argument call returning `"unknown"` from the parent. Two methods with the same list, both `fuel()`, are an override. `null` litres do not apply, because the type is `int`. A wrong name such as `fueL()` is not an override either.
+:::
+
 4. Overloading is chosen at compile time. When is overriding chosen?
+
+:::answer
+**Answer:** Overriding is chosen at run time, when the call happens and Java looks at the class of the real object. Overloading is chosen at compile time from the arguments.
+
+1. `plain` is a `Vehicle` object. `plain.fuel()` runs Vehicle's body and returns `"unknown"`.
+2. The variable `parked` has type `Vehicle`, but `new Bike()` built a Bike object. Override means the child replaced the body of the same `fuel()`.
+3. While you write the calls, both lines look like `fuel()`. The compiler only checks that `Vehicle` has `fuel()`.
+4. When it picks the body, Java does not look at the variable's type. It looks at the object. On a Bike object, Bike's body runs and returns `"petrol"`. That choice is called dynamic dispatch: at run time the real object picks the body.
+
+```java InhWhenAnswer.java run
+public class InhWhenAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        @Override
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // the call is written once; the object present at run time picks the body
+        Vehicle plain = new Vehicle();
+        Vehicle parked = new Bike();
+        System.out.println(plain.fuel());
+        System.out.println(parked.fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+petrol
+```
+
+**Edges:** If both variables are `Vehicle` and both objects are `Vehicle`, both calls return `"unknown"`. One Bike object held by two `Vehicle` variables makes both calls return `"petrol"`. If Bike never writes `fuel`, a Bike object also returns `"unknown"`. `fuel()` on a `null` reference crashes, and dispatch never starts.
+:::
+
 5. If you remove `@Override` and the name is correct, why does the output stay the same? If the name is wrong, what does the annotation save you from?
+
+:::answer
+**Answer:** Remove `@Override` and, when the name `fuel` and the empty parameter list are correct, the output stays `"petrol"`. When the name is wrong, the annotation saves you by failing the compile instead of quietly adding a new method.
+
+1. The annotation is a check. It does not change behaviour when the signature already matches the parent.
+2. Even without `@Override`, `String fuel()` on Bike replaces the parent's `fuel()`. `parked.fuel()` returns `"petrol"`.
+3. Spell the name `fueL` and leave the annotation off, and the compiler accepts a new method. `parked.fuel()` runs the parent body and prints `"unknown"`. The program runs, and the override did not happen.
+4. `@Override` stops on that wrong name. The error arrives at compile time, not after an hour of the wrong output.
+
+```java InhAnnAnswer.java run
+public class InhAnnAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // the name and parameter list already match, so the annotation is only a check
+        Vehicle parked = new Bike();
+        System.out.println(parked.fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+petrol
+```
+
+**Edges:** Put the annotation on a correct signature or leave it off, and one Bike object still returns `"petrol"`. A parent object does not need the annotation, and the call returns `"unknown"`. An annotation plus an extra parameter fails the compile. Drop the annotation and add a parameter, and the program runs with the old `fuel()` still belonging to the parent.
+:::
+
 6. In `Vehicle parked = new Bike()`, why does `parked.fuel()` return `"petrol"` and not `"unknown"`?
+
+:::answer
+**Answer:** In `Vehicle parked = new Bike()`, `parked.fuel()` returns `"petrol"` and not `"unknown"`, because the object is a Bike and Bike overrode `fuel()`.
+
+1. The left side, `Vehicle`, is the permission: you may call `fuel()`, because the parent has that method.
+2. The right side, `new Bike()`, builds a Bike on the heap. The variable's type does not turn the object into a plain Vehicle.
+3. The call arrives. Java looks at the object's class. Bike's body is `return "petrol"`.
+4. `"unknown"` appears when Bike does not override, or when the object really is a `Vehicle`. In this run the object is a Bike.
+
+```java InhParkAnswer.java run
+public class InhParkAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        @Override
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // parked is typed as Vehicle, but the object on the heap is a Bike
+        Vehicle parked = new Bike();
+        System.out.println(parked.fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+petrol
+```
+
+**Edges:** `Vehicle parked = new Vehicle()` returns `"unknown"`. `Bike parkedBike = new Bike()` also returns `"petrol"`. Writing the variable's type as Bike does not change that result. If `parked` is `null`, `fuel()` crashes. Two Bike objects both return `"petrol"`. Another child that does not write `fuel` returns `"unknown"`.
+:::
+
 7. Why is `parked instanceof Bike` true when the variable's type is `Vehicle`?
+
+:::answer
+**Answer:** `parked instanceof Bike` is true because the object on the heap is a Bike. Writing `Vehicle` on the variable does not make this check false.
+
+1. `instanceof` asks: is this object of this class, or of a child of this class? It does not ask what type was written on the variable.
+2. `new Bike()` built a Bike. `parked` is a reference to it, even though the type says `Vehicle`.
+3. A Bike is a Bike, so the first check is true. A Bike is a child of Vehicle, so `parked instanceof Vehicle` is also true.
+4. The reference type only says which methods you may call. `instanceof` looks at the real class.
+
+```java InhInstAnswer.java run
+public class InhInstAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        @Override
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // instanceof looks at the object, not at the type written on the variable
+        Vehicle parked = new Bike();
+        System.out.println(parked instanceof Bike);
+        System.out.println(parked instanceof Vehicle);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+true
+```
+
+**Edges:** On `new Vehicle()`, `instanceof Bike` is false and `instanceof Vehicle` is true. If `parked` is `null`, `instanceof` returns false and does not crash. Checking one Bike through two variables returns true both times. Another child that is not a Bike makes `instanceof Bike` false.
+:::
 
 ## Assignment
 

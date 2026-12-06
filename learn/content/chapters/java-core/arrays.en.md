@@ -19,24 +19,37 @@ In backend work, an array shows up when the count is known ahead of time: seven 
 ## 1. What an array is
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka cart fixed slots mein items rakh sakta hai, aur pehla slot index 0 hota hai. Yeh Flipkart ka private layout nahi hai.
-en: A system like Flipkart's could keep cart items in fixed slots, with the first slot at index 0. This is not a private fact about Flipkart.
+name: Swiggy
+hi: Ek system jaise Swiggy ka cart fixed slots mein items rakh sakta hai, aur pehla slot index 0 hota hai.
+en: A system like Swiggy's could keep cart items in fixed slots, with the first slot at index 0.
 :::
 
 :::steps
 title: Cart slots
-subtitle: Like Flipkart filling cart slots from index 0
+subtitle: Like Swiggy filling cart slots from index 0
 nodes: Slot 0 | Slot 1 | Last slot
 captions: first item | next item | length - 1
 pill: ok | size fixed
-step: 1. Size is fixed | The number of slots is chosen when the cart is created
-step: 2. Index 0 | The first item sits at offset zero
+step: 1. Size is fixed | The number of slots is chosen when the cart is created | focus: 0
+step: 2. Index 0 | The first item sits at offset zero | focus: 1
+step: 3. Last slot | This node is Last slot. Its role in the picture is length - 1. | focus: 2
 :::
 
 An array is an object. The variable holds a reference to that object. Inside, the slots sit in a line, and their count is decided when the array is created.
 
 ### 1.1 Fixed size
+
+:::steps
+title: Fixed size
+subtitle: Like a worked trace of Fixed size
+nodes: 7 | new int[7] | int | 0
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 7 | When you write , Java builds an array of seven slots and fills in the values. | focus: 0
+step: 2. new int[7] | The size is part of that object. | focus: 1
+step: 3. int | An eighth day arrives and you still cannot open an eighth slot in the same array. | focus: 2
+step: 4. 0 | You have to build a new array and copy the old values. | focus: 3
+:::
 
 When you write `int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};`, Java builds an array of seven slots and fills in the values. The size `7` is part of that object. An eighth day arrives and you still cannot open an eighth slot in the same array. You have to build a new array and copy the old values. That limit is the design. Memory arrives as one block, so the length is known ahead of time.
 
@@ -67,24 +80,38 @@ When you write a loop, keep the condition `i < steps.length`. `i <= steps.length
 ## 2. Reading and looping
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka cart ek slot bracket se padh sakta hai, ya har item par loop chala sakta hai. Yeh Flipkart ka private code nahi hai.
-en: A system like Flipkart's could read one cart slot with brackets, or walk every item in a loop. This is not a private fact about Flipkart.
+name: Netflix
+hi: Ek system jaise Netflix ka cart ek slot bracket se padh sakta hai, ya har item par loop chala sakta hai.
+en: A system like Netflix's could read one cart slot with brackets, or walk every item in a loop.
 :::
 
 :::steps
 title: Read the cart
-subtitle: Like Flipkart reading one slot or the whole cart
+subtitle: Like Netflix reading one slot or the whole cart
 nodes: Cart | One slot | Running total
 captions: items | brackets | for-each
 pill: ok | total ready
-step: 1. One slot | Brackets pull out the first item
-step: 2. Whole cart | for-each adds every value into the total
+step: 1. One slot | Brackets pull out the first item | focus: 1
+step: 2. Whole cart | for-each adds every value into the total | focus: 1
+step: 3. Cart | This node is Cart. Its role in the picture is items. | focus: 0
+step: 4. Running total | This node is Running total. Its role in the picture is for-each. | focus: 2
 :::
 
 Reading a slot uses brackets. Reading every slot uses a loop. They are two different tools. One day needs brackets. A whole week needs a loop.
 
 ### 2.1 Bracket access
+
+:::steps
+title: Bracket access
+subtitle: Like a worked trace of Bracket access
+nodes: steps[0] | int | i + 1 | length
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. steps[0] | It gives the value in that slot. | focus: 0
+step: 2. int | You can print it, store it in a variable, or add it into a sum. | focus: 1
+step: 3. i + 1 | Any expression can sit inside the brackets: a number, a variable, or . | focus: 2
+step: 4. length | The result has to be an index that lives inside the array. | focus: 3
+:::
 
 `steps[0]` is an expression. It gives the value in that slot. You can print it, store it in a variable, or add it into a sum. Any `int` expression can sit inside the brackets: a number, a variable, or `i + 1`. The result has to be an index that lives inside the array.
 
@@ -147,24 +174,37 @@ A system like Flipkart's could read the first cart slot with brackets and add ev
 ## 3. Two dimensions
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka stock table rows aur columns mein numbers rakh sakta hai. Yeh Flipkart ka private map nahi hai.
-en: A system like Flipkart's could store stock in rows and columns, where each row is its own line of cells. This is not a private fact about Flipkart.
+name: IRCTC
+hi: Ek system jaise IRCTC ka stock table rows aur columns mein numbers rakh sakta hai.
+en: A system like IRCTC's could store stock in rows and columns, where each row is its own line of cells.
 :::
 
 :::steps
 title: Row then cell
-subtitle: Like Flipkart choosing a cell inside a row
+subtitle: Like IRCTC choosing a cell inside a row
 nodes: Row list | Chosen row | Cell
 captions: outer length | row length | value
 pill: ok | cell found
-step: 1. Outer length | How many rows exist, which is separate from the cell count
-step: 2. Inner index | Choose the row, then choose the column inside that row
+step: 1. Outer length | How many rows exist, which is separate from the cell count | focus: 0
+step: 2. Inner index | Choose the row, then choose the column inside that row | focus: 1
+step: 3. Cell | This node is Cell. Its role in the picture is value. | focus: 2
 :::
 
 A table makes people think of two indexes: a row and a column. In Java a 2D array is an array whose slots are themselves arrays. The outer array holds the rows. The inner array holds the numbers of that row.
 
 ### 3.1 Rows and columns
+
+:::steps
+title: Rows and columns
+subtitle: Like a worked trace of Rows and columns
+nodes: {70, 80} | {90, 85} | marks[0] | marks[1]
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. {70, 80} | The marks program has two rows. | focus: 0
+step: 2. {90, 85} | is a reference to the first row. | focus: 1
+step: 3. marks[0] | is a reference to the second row. | focus: 2
+step: 4. marks[1] | means: first take row , then take index of that row. | focus: 3
+:::
 
 The marks program has two rows. The first row is `{70, 80}`. The second row is `{90, 85}`. `marks[0]` is a reference to the first row. `marks[1]` is a reference to the second row. `marks[1][0]` means: first take row `1`, then take index `0` of that row. That value is `90`.
 
@@ -182,6 +222,18 @@ Count every number and there are four. `marks.length` is still `2`. The outer le
 Rows do not have to share a length. In this table both rows have length `2`, so it looks like a rectangle. Java allows a jagged array: two numbers in one row, four in the next. Then "column 3" is a claim you should check on each row. Ask each row for its own length.
 
 ### 3.2 The length of a row
+
+:::steps
+title: The length of a row
+subtitle: Like a worked trace of The length of a row
+nodes: marks.length | marks[0].length | length | marks[0]
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. marks.length | is a field of the outer array. | focus: 0
+step: 2. marks[0].length | is a field of the inner array. | focus: 1
+step: 3. length | Both are , both are fields, and neither is a method call. | focus: 2
+step: 4. marks[0] | Leave the parentheses off. | focus: 3
+:::
 
 `marks.length` is a field of the outer array. `marks[0].length` is a field of the inner array. Both are `length`, both are fields, and neither is a method call. Leave the parentheses off. `marks[0]` is itself an `int[]`, so it has a `length` field of its own.
 
@@ -218,15 +270,255 @@ The first `2` is the number of rows. The second `2` is the number of subjects in
 
 A system like Flipkart's could store stock as rows of cells, ask the outer list how many rows exist, and ask one row how many cells it holds. The two lengths answer two questions. A cell such as `marks[1][0]` is one number at the crossing of a row and a column.
 
+## Summary
+
+- **1. What an array is.** The variable holds a reference to that object.
+- **2. Reading and looping.**
+- **3. Two dimensions.** A table makes people think of two indexes: a row and a column.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Why can an array's size not change later? What do you have to do when a new day must be added?
+
+:::answer
+**Answer:** An array's length is fixed on the object, so a later slot cannot be opened. A new day needs a new array, with the old seven numbers copied across.
+
+1. `steps` holds seven values: `3000, 5200, 4100, 8000, 2500, 6000, 7000`. The length `7` is stored on that object.
+2. The eighth day `4500` cannot be placed in that same object. Index `7` does not exist there.
+3. Build a new array of size `length + 1`, which is `8`. Copy the old slots from `0` through `6`. Then set `next[7] = 4500`.
+4. The old `steps` still reports length `7`. The new array reports length `8`, and its last slot is `4500`.
+
+```java ArrGrowAnswer.java run
+public class ArrGrowAnswer {
+    public static void main(String[] args) {
+        // the old array stays length 7; the eighth day lives in a new array
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        int[] next = new int[steps.length + 1];
+        for (int i = 0; i < steps.length; i++) {
+            next[i] = steps[i];
+        }
+        next[7] = 4500;
+        System.out.println(steps.length);
+        System.out.println(next.length);
+        System.out.println(next[7]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+8
+4500
+```
+
+**Time and space:** Copying seven slots is `O(n)` time, and the new array takes `O(n)` extra space. Here `n` is `7`.
+
+**Edges:** Copying a length `0` array leaves only the new day, with nothing to copy. A length `1` array copies one number. Two equal steps, such as two days of `3000`, are both copied. Calling `.length` on a `null` array throws `NullPointerException`.
+:::
+
 2. `steps` has length `7`. Which indexes are valid, and what does `steps[7]` do?
+
+:::answer
+**Answer:** With length `7`, the valid indexes are `0, 1, 2, 3, 4, 5, 6`. `steps[7]` asks for an eighth slot that was never built, so the program stops with `ArrayIndexOutOfBoundsException`.
+
+1. An index is an offset. An offset means how many slots away from the start. `0` is the first day, value `3000`.
+2. The last valid offset is `length - 1`, which is `6`. `steps[6]` holds `7000`.
+3. `7` equals the length. That would be the next slot, but there are only seven slots, counted from zero.
+4. Java checks the index at run time. A missing slot does not come back as a quiet wrong number. Java throws and stops. The program below does not read `7`, so it can finish and print.
+
+```java ArrIndexAnswer.java run
+public class ArrIndexAnswer {
+    public static void main(String[] args) {
+        // valid indexes run from 0 through length - 1, so 7 is past the end
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        System.out.println(steps.length);
+        System.out.println(steps[0]);
+        System.out.println(steps[6]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+3000
+7000
+```
+
+**Edges:** Length `0` has no valid index, so `steps[0]` also crashes. Length `1` has only index `0`. Two slots may hold the same value, such as `3000` twice, and the indexes stay different. A negative index such as `-1` is also `ArrayIndexOutOfBoundsException`.
+:::
+
 3. Why is `steps.length` written without parentheses? Why does a `String` use `length()`?
+
+:::answer
+**Answer:** `steps.length` has no parentheses because `length` on an array is a field. On a `String`, `length()` is a method, so the parentheses are required.
+
+1. A field is a number stored on the object, which you read directly. `steps.length` reads the day count `7`.
+2. A method is a call that does work and returns a result. `"Abhishek".length()` counts characters and returns `8`.
+3. `steps.length()` does not compile, because the array has no method by that name. `"Abhishek".length` does not compile either, because a String has the method, not a field.
+4. Both report a length. The way you ask is different.
+
+```java ArrLenAnswer.java run
+public class ArrLenAnswer {
+    public static void main(String[] args) {
+        // array length is a field; String length is a method call
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        String name = "Abhishek";
+        System.out.println(steps.length);
+        System.out.println(name.length());
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+8
+```
+
+**Edges:** An empty array's field is `0`, still with no parentheses. A one-item array's field is `1`. A `null` array crashes on `.length`. `"".length()` returns `0`. `length()` on a `null` String throws `NullPointerException`. Duplicate numbers do not change the length.
+:::
+
 4. In a for-each, why does `day = 0` leave the array unchanged?
+
+:::answer
+**Answer:** `day = 0` does not zero the array, because `day` is not the slot. It is a copy of the `int`.
+
+1. `for (int day : steps)` places each value into `day`. Read the colon as "in": each value from `steps`, one at a time.
+2. `int` is a primitive. A primitive stores the value directly in the box, not a reference. On the first day, `day` holds a copy of `3000`.
+3. `day = 0` changes only that copy. Slot `steps[0]` stays `3000`, and `steps[6]` stays `7000`.
+4. To change a slot, use an index loop and assign `steps[i] = 0`. A for-each does not give you the index.
+
+```java ArrEachAnswer.java run
+public class ArrEachAnswer {
+    public static void main(String[] args) {
+        // day is a copy of the int, so writing 0 does not touch the slot
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        for (int day : steps) {
+            day = 0;
+        }
+        System.out.println(steps[0]);
+        System.out.println(steps[6]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3000
+7000
+```
+
+**Time and space:** Walking seven values is `O(n)` time and `O(1)` extra space, because `day` is one box reused on every pass.
+
+**Edges:** On an empty array the for-each body runs zero times and does not crash. On one item, setting the copy to zero still leaves that single slot unchanged. Duplicate values, two days of `3000`, become two separate zero copies, and the slots stay as they were. A `null` array makes the for-each throw `NullPointerException`.
+:::
+
 5. Why is `marks.length` something other than `4`, when the table holds four numbers?
+
+:::answer
+**Answer:** `marks.length` is `2`, not `4`, because it is the length of the outer array. It counts rows, not the four numbers in the table.
+
+1. The table has two rows: `{70, 80}` and `{90, 85}`. The cells are `70, 80, 90, 85`, four numbers.
+2. `marks` itself is the array of those rows. `marks.length` asks how many rows exist. The answer is `2`.
+3. Each row is its own array. The first row has length `2`, and the second row has length `2`. Added together, the cells are `4`.
+4. Do not expect one `length` to count all four cells. A full total walks inside each row.
+
+```java ArrMarksAnswer.java run
+public class ArrMarksAnswer {
+    public static void main(String[] args) {
+        // outer length counts rows, not every cell in the table
+        int[][] marks = {
+            {70, 80},
+            {90, 85}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[0].length + marks[1].length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+4
+```
+
+**Edges:** With one row, `marks.length` is `1`, even if that row holds four numbers. With zero rows the outer length is `0`, and `marks[0]` crashes. Two rows may have different lengths, such as `2` numbers in one row and `1` in the other. A `null` row crashes on `.length`.
+:::
+
 6. `marks[0].length` and `marks.length` are fields of which arrays?
+
+:::answer
+**Answer:** `marks.length` is a field of the outer array, the one that counts rows. `marks[0].length` is a field of the inner array that is the first row.
+
+1. `marks` is an array of two rows, so `marks.length` is `2`.
+2. `marks[0]` is the first row, `{70, 80}`. That row is itself an `int[]`, so it has its own `length` field. The field is `2`.
+3. `marks[1].length` would be the field of the second row `{90, 85}`. That is not `marks.length`.
+4. Both are fields, not method calls. Leave the parentheses off.
+
+```java ArrRowAnswer.java run
+public class ArrRowAnswer {
+    public static void main(String[] args) {
+        // marks.length is the outer array; marks[0].length is the first row
+        int[][] marks = {
+            {70, 80},
+            {90, 85}
+        };
+        System.out.println(marks.length);
+        System.out.println(marks[0].length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+```
+
+**Edges:** If the outer length is `1`, only `marks[0]` exists, and `marks[1]` crashes. An empty row makes `marks[0].length` equal `0`, even when the outer length is `2`. If `marks[0]` is `null`, `.length` throws `NullPointerException`. Two rows can share the same length, both `2` here, and they are still two separate fields.
+:::
+
 7. Why should the index that prints the last day be something other than `steps.length`?
+
+:::answer
+**Answer:** The index of the last day should not be `steps.length`. The length is `7`, and `7` is not a valid slot. The last index is `length - 1`, which is `6`, and the value there is `7000`.
+
+1. Length says how many slots exist. An index says which slot. Those two numbers are not the same number.
+2. Slots begin at `0`, so the last slot is at `7 - 1 = 6`.
+3. `steps[steps.length]` is the same read as `steps[7]`. It stops with `ArrayIndexOutOfBoundsException`.
+4. Before printing, store `int last = steps.length - 1`, then read `steps[last]`.
+
+```java ArrLastAnswer.java run
+public class ArrLastAnswer {
+    public static void main(String[] args) {
+        // last valid index is length - 1, which is 6 when length is 7
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        int last = steps.length - 1;
+        System.out.println(last);
+        System.out.println(steps[last]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+7000
+```
+
+**Edges:** With length `1`, the last index is `0`, so the first and last slots are the same slot. With length `0`, `length - 1` becomes `-1`, and `steps[-1]` crashes. A duplicated last value, two days of `7000`, still sits at index `6` for the true last day. A `null` array crashes on `.length` before any index is used.
+:::
 
 ## Assignment
 

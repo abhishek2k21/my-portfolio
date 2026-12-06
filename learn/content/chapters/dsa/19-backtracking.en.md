@@ -19,22 +19,35 @@ In an interview this question often arrives as "bring every answer." Finding one
 ## 1. Choose, explore, undo
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai. Yeh Flipkart ka private code nahi hai.
-en: A system like Flipkart's could choose one clothing item, look ahead, then undo that choice. This is an analogy, not Flipkart's source code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai.
+en: A system like Swiggy's could choose one clothing item, look ahead, then undo that choice.
 :::
 
 :::steps
 title: Outfit choice
-subtitle: Like Flipkart trying one piece and putting it back
+subtitle: Like Swiggy trying one piece and putting it back
 nodes: Choose | Explore | Undo
 captions: shirt | look | back
 pill: ok | ready
-step: 1. Take the piece | One shirt enters this outfit path
-step: 2. Put it back | The next choice starts from a clean state
+step: 1. Take the piece | One shirt enters this outfit path | focus: 0
+step: 2. Put it back | The next choice starts from a clean state | focus: 1
+step: 3. Undo | This node is Undo. Its role in the picture is back. | focus: 2
 :::
 
 ### 1.1 Three steps
+
+:::steps
+title: Three steps
+subtitle: Like a worked trace of Three steps
+nodes: i == a.length | path.length() == a.length | StringBuilder | used[i] = false
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. i == a.length | Give the three steps names, and then the code is easier to read. | focus: 0
+step: 2. path.length() == a.length | Each step can be said in one sentence. | focus: 1
+step: 3. StringBuilder | In a subset the decision is this: does the number at this index enter the path, or do you leave that number out? | focus: 2
+step: 4. used[i] = false | In a permutation the decision is this: should this letter be placed at the end of the path now, and has this letter already been used? | focus: 3
+:::
 
 Give the three steps names, and then the code is easier to read. Each step can be said in one sentence.
 
@@ -61,22 +74,35 @@ The subset program has the same three steps. There are two calls, skip and take,
 ## 2. Subsets
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai. Yeh Flipkart ka private code nahi hai.
-en: A system like Flipkart's could skip some clothes and keep others. An empty choice is still a subset. This is an analogy, not Flipkart's source code.
+name: Netflix
+hi: Ek system jaise Netflix ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai.
+en: A system like Netflix's could skip some clothes and keep others. An empty choice is still a subset.
 :::
 
 :::steps
 title: Skip or take
-subtitle: Like Flipkart choosing pieces of an outfit
+subtitle: Like Netflix choosing pieces of an outfit
 nodes: Skip | Take | Set
 captions: drop | keep | group
 pill: ok | ready
-step: 1. Skip first | Leave this piece out of this outfit
-step: 2. Take next | The same piece enters on the next branch
+step: 1. Skip first | Leave this piece out of this outfit | focus: 0
+step: 2. Take next | The same piece enters on the next branch | focus: 1
+step: 3. Set | This node is Set. Its role in the picture is group. | focus: 2
 :::
 
 ### 2.1 Skip then take
+
+:::steps
+title: Skip then take
+subtitle: Like a worked trace of Skip then take
+nodes: 1 | 2 | n | n = 2
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1 | A subset is a group of some numbers from the array. | focus: 0
+step: 2. 2 | Order inside the group does not matter. | focus: 1
+step: 3. n | The empty group is also a subset. | focus: 2
+step: 4. n = 2 | The two numbers and have four subsets: nothing, only , only , and both. | focus: 3
+:::
 
 A subset is a group of some numbers from the array. Order inside the group does not matter. The empty group is also a subset. The two numbers `1` and `2` have four subsets: nothing, only `2`, only `1`, and both. That count is `2` to the power `n`. At `n = 2` the count is `4`.
 
@@ -107,7 +133,7 @@ public class SubsetDemo {
         go(a, i + 1, next, out);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         StringBuilder out = new StringBuilder();
         go(new int[]{1, 2}, 0, "", out);
         System.out.println(out);
@@ -140,22 +166,35 @@ When a new number arrives, the subset count doubles. `{1}` has two subsets: `-` 
 ## 3. Permutations
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le. Yeh Flipkart ka private code nahi hai.
-en: A system like Flipkart's could try clothing in different orders and mark a piece already used. This is an analogy, not Flipkart's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le.
+en: A system like IRCTC's could try clothing in different orders and mark a piece already used.
 :::
 
 :::steps
 title: Order and undo
-subtitle: Like Flipkart putting a worn piece back
+subtitle: Like IRCTC putting a worn piece back
 nodes: Used | Order | Free
 captions: flag | path | undo
 pill: ok | ready
-step: 1. Flag on | This piece is already in this order
-step: 2. Flag off | After the return, that piece is free for the next order
+step: 1. Flag on | This piece is already in this order | focus: 0
+step: 2. Flag off | After the return, that piece is free for the next order | focus: 1
+step: 3. Free | This node is Free. Its role in the picture is undo. | focus: 2
 :::
 
 ### 3.1 A used slot
+
+:::steps
+title: A used slot
+subtitle: Like a worked trace of A used slot
+nodes: A | B | AB | BA
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. A | A permutation means every letter is used, and the order can differ. | focus: 0
+step: 2. B | In a subset you may leave something out. | focus: 1
+step: 3. AB | In a permutation leaving a letter out is not allowed. | focus: 2
+step: 4. BA | and have two permutations: and . | focus: 3
+:::
 
 A permutation means every letter is used, and the order can differ. In a subset you may leave something out. In a permutation leaving a letter out is not allowed. `A` and `B` have two permutations: `AB` and `BA`. With three letters the count is `3 * 2 * 1`, which is six. The count grows by factorial. With two letters there are only two pieces of the line, so the whole trace is visible.
 
@@ -168,6 +207,18 @@ Below the base case there is a `for` loop. The loop looks at each index once, as
 `path + a[i]` builds a new `String`. When `B` joins after `A`, the path becomes `"AB"`, and the old `"A"` stays with the caller. There is no line that cuts the letter back off the path. The thing that is shared is the `used` array. That is what asks for the undo.
 
 ### 3.2 Put the choice back
+
+:::steps
+title: Put the choice back
+subtitle: Like a worked trace of Put the choice back
+nodes: used[i] = false | A | B | i = 0
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. used[i] = false | As soon as the call returns, runs. | focus: 0
+step: 2. A | That is "put the choice back." The letter disappears from the path because the path was a new string and the caller still holds the old path. | focus: 1
+step: 3. B | The slot must be set to false because the array is shared. | focus: 2
+step: 4. i = 0 | Hold both facts together: the path becomes old by itself, and the flag must be made old by hand. | focus: 3
+:::
 
 As soon as the call returns, `used[i] = false` runs. That is "put the choice back." The letter disappears from the path because the path was a new string and the caller still holds the old path. The slot must be set to false because the array is shared. Hold both facts together: the path becomes old by itself, and the flag must be made old by hand.
 
@@ -197,7 +248,7 @@ public class PermDemo {
         }
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         StringBuilder out = new StringBuilder();
         go(new char[]{'A', 'B'}, new boolean[2], "", out);
         System.out.println(out);
@@ -235,21 +286,582 @@ There are `n!` permutations. Writing each one is `O(n)`, so the time is `O(n * n
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Subsets](https://leetcode.com/problems/subsets/). `O(n * 2^n)`. An empty input is one empty subset. With duplicates, use Subsets II.
+
+:::answer
+**Answer:** The subsets of `{1, 2}` are `-|2|1|1,2`. An empty input is one dash.
+
+Skip runs first, so the subset that drops both numbers is first and shows up as `-`. Then only `2`, then only `1`, then `1,2`. On an empty array the index is already the length, so there is a single dash.
+
+```java Dsa19I1.java run
+public class Dsa19I1 {
+    static void go(int[] a, int i, String path, StringBuilder out) {
+        if (i == a.length) {
+            if (out.length() > 0) out.append('|');
+            out.append(path.isEmpty() ? "-" : path);
+            return;
+        }
+        go(a, i + 1, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + "," + a[i];
+        go(a, i + 1, next, out);
+    }
+    static String subsets(int[] a) {
+        StringBuilder out = new StringBuilder();
+        go(a, 0, "", out);
+        return out.toString();
+    }
+    public static void main(String[] args) {
+        // skip first, then take; an empty input is one dash
+        System.out.println(subsets(new int[]{1, 2}));
+        System.out.println(subsets(new int[]{}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+-|2|1|1,2
+-
+```
+
+**Time and space:** `n` elements take `O(n * 2^n)` time. The recursion depth is `O(n)` space.
+
+**Edges:** An empty input is one empty subset. One element `1` prints `-|1`. Duplicates make this code write the same subset twice, which is a Subsets II problem. Negative numbers are appended as text the same way.
+:::
+
 2. [Permutations](https://leetcode.com/problems/permutations/). `O(n * n!)`. An in-place swap version also works. Undo, or swap back, is required.
+
+:::answer
+**Answer:** The permutations of `1` and `2` are `12 21`. Three distinct numbers have count `6`.
+
+`1` then the free `2` builds `12`. After `used[1]` and `used[0]` are cleared, `2` goes first and `21` is built. Three letters are `3 * 2 * 1 = 6`. Without the undo, the next branch still sees the flags as true.
+
+```java Dsa19I2.java run
+public class Dsa19I2 {
+    static void go(int[] a, boolean[] used, String path, StringBuilder out) {
+        if (path.length() == a.length) {
+            if (out.length() > 0) out.append(' ');
+            out.append(path);
+            return;
+        }
+        for (int i = 0; i < a.length; i++) {
+            if (used[i]) continue;
+            used[i] = true;
+            go(a, used, path + a[i], out);
+            used[i] = false;
+        }
+    }
+    static int count(int n) {
+        int c = 1;
+        for (int i = 2; i <= n; i++) c *= i;
+        return c;
+    }
+    public static void main(String[] args) {
+        // undo the used flag or the next branch cannot reuse the letter
+        StringBuilder out = new StringBuilder();
+        go(new int[]{1, 2}, new boolean[2], "", out);
+        System.out.println(out);
+        System.out.println(count(3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+12 21
+6
+```
+
+**Time and space:** All permutations are `O(n * n!)` time. The used array and the stack are `O(n)` space.
+
+**Edges:** An empty input is one empty permutation. One number is only that number. Duplicates repeat the same line until a sorted skip is added. An in-place swap version also needs the swap back.
+:::
+
 3. [Combination Sum](https://leetcode.com/problems/combination-sum/). The same number may be reused in this problem. Cut the unlimited branch with a sort and a start index.
+
+:::answer
+**Answer:** Target `6` has two combinations: `3,3` and `2,2,2`.
+
+Skip tries `3` alone first. `3` may be reused, and `3+3 = 6`. Then `2` remains: `2+2+2 = 6`. The start index only moves forward on a skip, so `3,2,2` is not stored as another order. Staying on the same index is the reuse.
+
+```java Dsa19I3.java run
+public class Dsa19I3 {
+    static void go(int[] a, int i, int left, String path, StringBuilder out) {
+        if (left == 0) {
+            if (out.length() > 0) out.append('|');
+            out.append(path);
+            return;
+        }
+        if (i == a.length || left < 0) return;
+        go(a, i + 1, left, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + "," + a[i];
+        go(a, i, left - a[i], next, out);
+    }
+    public static void main(String[] args) {
+        // stay on the same index so 2 can be chosen again
+        StringBuilder out = new StringBuilder();
+        go(new int[]{2, 3}, 0, 6, "", out);
+        System.out.println(out);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3,3|2,2,2
+```
+
+**Time and space:** The branch depends on the target and the candidates. This small input has two answers. The stack can be as deep as the amount, so space is `O(target)`.
+
+**Edges:** Target `0` is one empty combination. If no candidate can finish the leftover target, nothing is printed. A negative candidate can make an unlimited branch. Duplicate candidates need a sorted skip.
+:::
+
 4. [Word Search](https://leetcode.com/problems/word-search/). The board is `O(rows * cols * 4^L)`. Undo the visited cell.
+
+:::answer
+**Answer:** `ab` is found, true. `ad` is a diagonal, false.
+
+The board is `a b / c d`. From `a`, the right cell `b` is a direct neighbour, so `ab` is built. `d` is diagonal and is not a neighbour of `a` in the four directions. A visit writes `#`, and the return puts the old letter back, otherwise the next word would read a broken board.
+
+```java Dsa19I4.java run
+public class Dsa19I4 {
+    static boolean exist(char[][] b, String w) {
+        for (int r = 0; r < b.length; r++) {
+            for (int c = 0; c < b[0].length; c++) {
+                if (dfs(b, w, r, c, 0)) return true;
+            }
+        }
+        return false;
+    }
+    static boolean dfs(char[][] b, String w, int r, int c, int k) {
+        if (k == w.length()) return true;
+        if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != w.charAt(k)) return false;
+        char save = b[r][c];
+        b[r][c] = '#';
+        boolean ok = dfs(b, w, r + 1, c, k + 1) || dfs(b, w, r - 1, c, k + 1)
+            || dfs(b, w, r, c + 1, k + 1) || dfs(b, w, r, c - 1, k + 1);
+        b[r][c] = save;
+        return ok;
+    }
+    public static void main(String[] args) {
+        // mark the cell, then put the letter back for the next branch
+        char[][] b = {{'a', 'b'}, {'c', 'd'}};
+        System.out.println(exist(b, "ab"));
+        System.out.println(exist(b, "ad"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** Each cell can branch like `4^L`. Time is `O(rows * cols * 4^L)`. The stack is `O(L)` space.
+
+**Edges:** An empty word is true, because length `0` matches at once. One cell with that letter is true. A word longer than the board is false. The same cell cannot be reused in one path, and the undo is what frees it for a later path.
+:::
+
 5. [N-Queens](https://leetcode.com/problems/n-queens/). Row by row. Columns and diagonals are `O(n)` space. `n = 1` has one solution.
+
+:::answer
+**Answer:** `n = 1` has `1` solution. `n = 4` has `2` solutions.
+
+One queen per row. At `n = 1` there is a single column and no clash. At `n = 4` the columns and both diagonals seat four queens in two different ways. Without the undo, the first queen would lock columns for the next row by mistake.
+
+```java Dsa19I5.java run
+public class Dsa19I5 {
+    static int count(int n) {
+        boolean[] col = new boolean[n];
+        boolean[] d1 = new boolean[2 * n];
+        boolean[] d2 = new boolean[2 * n];
+        return place(0, n, col, d1, d2);
+    }
+    static int place(int r, int n, boolean[] col, boolean[] d1, boolean[] d2) {
+        if (r == n) return 1;
+        int ways = 0;
+        for (int c = 0; c < n; c++) {
+            int a = r - c + n, b = r + c;
+            if (col[c] || d1[a] || d2[b]) continue;
+            col[c] = d1[a] = d2[b] = true;
+            ways += place(r + 1, n, col, d1, d2);
+            col[c] = d1[a] = d2[b] = false;
+        }
+        return ways;
+    }
+    public static void main(String[] args) {
+        // one queen per row, undo the column and both diagonals
+        System.out.println(count(1));
+        System.out.println(count(4));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** The branch goes row by row. Columns and diagonals are `O(n)` space. Time follows the branches, roughly exponential in `n`.
+
+**Edges:** `n = 1` is one solution. `n = 2` and `n = 3` are `0`, because two queens clash on that small board. `n = 0` is one empty placement, count `1`, and there is no board. A column flag left true kills the next solution.
+:::
+
 6. [Palindrome Partitioning](https://leetcode.com/problems/palindrome-partitioning/). The cuts sit near `O(n * 2^n)`. A palindrome check of the middle substring can be `O(n)`.
+
+:::answer
+**Answer:** `aab` has `2` partitions: `a|a|b` and `aa|b`.
+
+From index `0`, `a` is a palindrome, then `a`, then `b`. The other cut takes `aa`, which is a palindrome, and leaves `b`. The whole `aab` is not a palindrome, because the first `a` and the last `b` differ. The count is `2`.
+
+```java Dsa19I6.java run
+public class Dsa19I6 {
+    static int count(String s) {
+        return cut(s, 0);
+    }
+    static int cut(String s, int i) {
+        if (i == s.length()) return 1;
+        int ways = 0;
+        for (int j = i; j < s.length(); j++) {
+            if (pal(s, i, j)) ways += cut(s, j + 1);
+        }
+        return ways;
+    }
+    static boolean pal(String s, int i, int j) {
+        while (i < j) {
+            if (s.charAt(i) != s.charAt(j)) return false;
+            i++;
+            j--;
+        }
+        return true;
+    }
+    public static void main(String[] args) {
+        // a|a|b and aa|b are the two cuts of aab
+        System.out.println(count("aab"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** The cuts sit near `O(n * 2^n)`. Each palindrome check can be `O(n)`. The stack is `O(n)` space.
+
+**Edges:** An empty string is one empty partition, count `1`. One letter is always `1`. All equal letters produce more cuts. Duplicate characters can form a palindrome, while different letters in the middle make the check false.
+:::
+
 7. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). Catalan-shaped calls. The open count must not fall behind the close count. `n = 0` is one empty string.
+
+:::answer
+**Answer:** For `n = 2` the strings are `(())` and `()()`. For `n = 0` there is one empty string, count `1`.
+
+Two opens then two closes build `(())`. Back up, close after one open, then open, then close: `()()`. A close is added only while `close < open`. At `n = 0` the length `0` is already complete, so there is one empty answer.
+
+```java Dsa19I7.java run
+public class Dsa19I7 {
+    static void go(int n, int open, int close, String path, StringBuilder out) {
+        if (path.length() == 2 * n) {
+            if (out.length() > 0) out.append(' ');
+            out.append(path);
+            return;
+        }
+        if (open < n) go(n, open + 1, close, path + "(", out);
+        if (close < open) go(n, open, close + 1, path + ")", out);
+    }
+    static int emptyCount(int n) {
+        return n == 0 ? 1 : 0;
+    }
+    public static void main(String[] args) {
+        // an open may be added while opens remain; a close only after an open
+        StringBuilder out = new StringBuilder();
+        go(2, 0, 0, "", out);
+        System.out.println(out);
+        System.out.println(emptyCount(0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+(()) ()()
+1
+```
+
+**Time and space:** The calls follow a Catalan shape, and `n = 2` has two strings. The stack is `O(n)` space.
+
+**Edges:** `n = 0` is one empty string. `n = 1` is only `()`. A close written first is illegal, and the guard blocks it. Duplicate strings appear if the open and close counts are no longer checked.
+:::
+
+## Summary
+
+- **1. Choose, explore, undo.** Give the three steps names, and then the code is easier to read.
+- **2. Subsets.** A subset is a group of some numbers from the array.
+- **3. Permutations.** A permutation means every letter is used, and the order can differ.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. On `{1, 2}`, in skip-first order, which four subsets appear, and how does the empty subset show on the screen?
+
+:::answer
+**Answer:** The four subsets are `-`, `2`, `1`, and `1,2`. The empty subset shows up as `-`.
+
+Skip `1`, skip `2`: the path is empty, so a dash. Skip `1`, take `2`: `2`. Take `1`, skip `2`: `1`. Take `1`, take `2`: `1,2`. A raw empty string would be invisible on the screen, so the dash stands in for it.
+
+```java Dsa19Q1.java run
+public class Dsa19Q1 {
+    static void go(int[] a, int i, String path, StringBuilder out) {
+        if (i == a.length) {
+            if (out.length() > 0) out.append('|');
+            out.append(path.isEmpty() ? "-" : path);
+            return;
+        }
+        go(a, i + 1, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + "," + a[i];
+        go(a, i + 1, next, out);
+    }
+    public static void main(String[] args) {
+        // empty path prints as a dash so the blank subset is visible
+        StringBuilder out = new StringBuilder();
+        go(new int[]{1, 2}, 0, "", out);
+        System.out.println(out);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-|2|1|1,2
+```
+
+**Time and space:** `n = 2` has `4` subsets, time `O(n * 2^n)`. The stack is `O(n)`.
+
+**Edges:** An empty array is one dash. One number `1` prints `-|1`. A duplicate pair `1, 1` would write the same shape twice. A negative number is joined into the path with its minus sign.
+:::
+
 2. In SubsetDemo, why does the take call run after the skip call?
+
+:::answer
+**Answer:** The take call runs later because the skip call is written above it and must return before take starts.
+
+That is why `-` and `2` print first. `1` and `1,2` arrive only after the skip-`1` branch has finished. Write the take call above the skip call and the order flips.
+
+```java Dsa19Q2.java run
+public class Dsa19Q2 {
+    static void go(int[] a, int i, String path, StringBuilder out) {
+        if (i == a.length) {
+            if (out.length() > 0) out.append('|');
+            out.append(path.isEmpty() ? "-" : path);
+            return;
+        }
+        go(a, i + 1, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + "," + a[i];
+        go(a, i + 1, next, out);
+    }
+    public static void main(String[] args) {
+        // the skip call is written above the take call, so it finishes first
+        StringBuilder out = new StringBuilder();
+        go(new int[]{1, 2}, 0, "", out);
+        System.out.println(out);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-|2|1|1,2
+```
+
+**Time and space:** The two calls together are `O(n * 2^n)` time. The stack is `O(n)`.
+
+**Edges:** An empty array makes no take or skip call. It hits the base case at once. One element prints the skip dash first and the taken number later. A duplicate element does not change the order. It only repeats text.
+:::
+
 3. Why does `path + "," + a[i]` add a comma only when the path is not already empty?
+
+:::answer
+**Answer:** The comma is added only when the path is already non-empty. An empty path becomes `1`. Path `1` becomes `1,2`.
+
+The first number stands alone. A comma in front of it would make `,1`, which does not look like the subset. The comma between the second number and the first is only a separator.
+
+```java Dsa19Q3.java run
+public class Dsa19Q3 {
+    static String next(String path, int value) {
+        return path.isEmpty() ? Integer.toString(value) : path + "," + value;
+    }
+    public static void main(String[] args) {
+        // a comma is only a separator between two numbers already chosen
+        System.out.println(next("", 1));
+        System.out.println(next("1", 2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+1,2
+```
+
+**Time and space:** Joining one string is `O(L)` time, where `L` is the path length. The new string is `O(L)` space.
+
+**Edges:** An empty path with no value is written as a dash elsewhere, not with a comma. One number has no comma. Two equal numbers `1,1` still get a comma. A negative value is joined at the end, with the comma before it.
+:::
+
 4. In PermDemo, are both slots of `new boolean[2]` true or false at the start?
+
+:::answer
+**Answer:** Both slots are `false`. They are not `true`.
+
+`new boolean[2]` fills the Java default `false`. `false` means that letter is not in the path yet. A start of `true` would make the first letter hit `continue` too, and `AB` would never be built.
+
+```java Dsa19Q4.java run
+public class Dsa19Q4 {
+    public static void main(String[] args) {
+        // a new boolean array starts false, which means not used yet
+        boolean[] used = new boolean[2];
+        System.out.println(used[0]);
+        System.out.println(used[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+false
+```
+
+**Time and space:** Two slots are `O(1)` time and `O(n)` space, here `n = 2`.
+
+**Edges:** `new boolean[0]` has no slot, and the empty permutation hits the base case at once. `new boolean[1]` is one `false`. If the slots are set to `true` by hand, every letter looks used. Duplicate letters still start as `false`.
+:::
+
 5. After `AB` is printed, if you do not write `used[1] = false`, why is `BA` not built?
+
+:::answer
+**Answer:** With the undo, the print is `AB BA`. If `used[1] = false` is left out, only `AB` remains.
+
+When `AB` is printed, the flag for `B` is true. Leave it true and the outer loop at `i = 1` cannot make `B` the first letter. It hits `continue`. The flag for `A` stays true too, so `A` is not free inside a `BA` either.
+
+```java Dsa19Q5.java run
+public class Dsa19Q5 {
+    static void go(char[] a, boolean[] used, String path, StringBuilder out, boolean undo) {
+        if (path.length() == a.length) {
+            if (out.length() > 0) out.append(' ');
+            out.append(path);
+            return;
+        }
+        for (int i = 0; i < a.length; i++) {
+            if (used[i]) continue;
+            used[i] = true;
+            go(a, used, path + a[i], out, undo);
+            if (undo) used[i] = false;
+        }
+    }
+    public static void main(String[] args) {
+        // without clearing used[1], B stays taken and BA never starts
+        StringBuilder yes = new StringBuilder();
+        go(new char[]{'A', 'B'}, new boolean[2], "", yes, true);
+        StringBuilder no = new StringBuilder();
+        go(new char[]{'A', 'B'}, new boolean[2], "", no, false);
+        System.out.println(yes);
+        System.out.println(no);
+    }
+}
+```
+
+**Expected output**
+
+```output
+AB BA
+AB
+```
+
+**Time and space:** Two letters are a small `O(n * n!)` case with two lines. The used array is `O(n)`.
+
+**Edges:** One letter is the same single permutation even without an undo, because there is no second branch. An empty array never touches a flag. Duplicate letters `A, A` leave both slots true without the undo. A third letter drops every line that should have started with `B` or `C`.
+:::
+
 6. The base case in a subset is `i == a.length`, and in a permutation it is `path.length() == a.length`. Say both stopping conditions in your own words.
+
+:::answer
+**Answer:** A subset stops when the index reaches the end `2`, after every number has been skipped or taken. A permutation stops when the path length is `2`, after every slot is filled.
+
+Both numbers are `2`, and the meaning is different. In a subset, `i == a.length` can be true even though some numbers were dropped. In a permutation, the path is full only when no letter is left out.
+
+```java Dsa19Q6.java run
+public class Dsa19Q6 {
+    public static void main(String[] args) {
+        // subset stops when every index is decided; perm stops when the path is full
+        int[] a = {1, 2};
+        int i = 2;
+        String path = "AB";
+        System.out.println(i);
+        System.out.println(path.length());
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2
+```
+
+**Time and space:** Both checks are `O(1)`. Subset time is `O(n * 2^n)` and permutation time is `O(n * n!)`. The stack is `O(n)` for both.
+
+**Edges:** On an empty array the subset index is already `0` and the length is `0`, one empty subset. The permutation path already has length `0`, one empty line. One element stops both after a single decision. Duplicates do not change the stopping test.
+:::
+
 7. Two letters have two permutations. When a third letter arrives, why does the count become six?
+
+:::answer
+**Answer:** Two letters have `2` permutations. A third letter makes the count `6`.
+
+`A` and `B` give `AB` and `BA`. A third letter `C` can sit first, in the middle, or last. Each old permutation has `3` places, `2 * 3 = 6`. That is the same as `3 * 2 * 1`. The order is `ABC`, `ACB`, `BAC`, `BCA`, `CAB`, `CBA`.
+
+```java Dsa19Q7.java run
+public class Dsa19Q7 {
+    static int fact(int n) {
+        int c = 1;
+        for (int i = 2; i <= n; i++) c *= i;
+        return c;
+    }
+    public static void main(String[] args) {
+        // 2! is 2, and 3! is 6 because the new letter can sit in any of three places
+        System.out.println(fact(2));
+        System.out.println(fact(3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+6
+```
+
+**Time and space:** The count itself is `O(n)`. Writing every permutation is `O(n * n!)` time and output space.
+
+**Edges:** Zero letters is `1` empty permutation. One letter is `1`. Duplicate letters print more than the distinct factorial if each index is treated as a different letter. A large `n` can overflow `int`, and the shape of the count is still `n!`.
+:::
 
 ## Assignment
 

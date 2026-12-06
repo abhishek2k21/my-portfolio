@@ -19,24 +19,37 @@ Backend mein har request kisi na kisi object pe aati hai. User, order, payment. 
 ## 1. Class and object
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka wallet class ek blueprint ho sakta hai, aur har user ka new alag wallet object. Yeh Paytm ka private design nahi hai.
-en: A system like Paytm's could treat a wallet class as a blueprint and build a separate wallet object for each user. This is not a private fact about Paytm.
+name: Swiggy
+hi: Ek system jaise Swiggy ka wallet class ek blueprint ho sakta hai, aur har user ka new alag wallet object.
+en: A system like Swiggy's could treat a wallet class as a blueprint and build a separate wallet object for each user.
 :::
 
 :::steps
 title: Blueprint aur do wallets
-subtitle: Jaise Paytm har user ka naya wallet banaye
+subtitle: Jaise Swiggy har user ka naya wallet banaye
 nodes: Wallet class | First new | Second new
 captions: blueprint | balance 100 | balance 50
 pill: ok | balances apart
-step: 1. Pehla new | Abhishek ka wallet 100 se shuru hota hai
-step: 2. Doosra new | Riya ka wallet 50 pe alag rehta hai
+step: 1. Pehla new | Abhishek ka wallet 100 se shuru hota hai | focus: 0
+step: 2. Doosra new | Riya ka wallet 50 pe alag rehta hai | focus: 1
+step: 3. Second new | Yeh node Second new hai. Picture mein iska kaam balance 50 hai. | focus: 2
 :::
 
 Class ek form ka design hai. Usme likha hai kaun se fields honge aur kaun se methods honge. Object ek bhara hua form hai. Design ek baar likhte ho. Form jitne log hon utne banate ho.
 
 ### 1.1 Blueprint
+
+:::steps
+title: Blueprint
+subtitle: Jaise Blueprint ko chhote example se trace karo
+nodes: BankAccount | String owner | int balance | deposit
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. BankAccount | class batati hai ki har account ke paas hoga aur hoga. | focus: 0
+step: 2. String owner | Woh yeh bhi batati hai ki balance mein amount jod dega. | focus: 1
+step: 3. int balance | Class khud kisi ek insaan ka paisa nahi hai. | focus: 2
+step: 4. deposit | Jab tak nahi hota, koi owner aur koi balance exist nahi karta. | focus: 3
+:::
 
 `BankAccount` class batati hai ki har account ke paas `String owner` hoga aur `int balance` hoga. Woh yeh bhi batati hai ki `deposit` balance mein amount jod dega. Class khud kisi ek insaan ka paisa nahi hai. Jab tak `new` nahi hota, koi owner aur koi balance exist nahi karta. `main` ke paas design hai, account nahi.
 
@@ -63,24 +76,37 @@ Doosra accident `static` field hai. `static int balance` class pe ek hi box hota
 ## 2. Fields and methods
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka wallet owner aur balance state rakhe, aur deposit usi object ka balance badle. Yeh Paytm ka private ledger nahi hai.
-en: A system like Paytm's could keep owner and balance as state, and let deposit change only that wallet. This is not a private fact about Paytm.
+name: Netflix
+hi: Ek system jaise Netflix ka wallet owner aur balance state rakhe, aur deposit usi object ka balance badle.
+en: A system like Netflix's could keep owner and balance as state, and let deposit change only that wallet.
 :::
 
 :::steps
 title: State aur behaviour
-subtitle: Jaise Paytm wallet ki state aur deposit alag rakhe
+subtitle: Jaise Netflix wallet ki state aur deposit alag rakhe
 nodes: Fields | deposit | Updated balance
 captions: owner, balance | behaviour | one wallet
 pill: ok | state changed
-step: 1. State | Naam aur balance usi wallet ke andar rehte hain
-step: 2. Behaviour | deposit usi wallet ka balance badalta hai
+step: 1. State | Naam aur balance usi wallet ke andar rehte hain | focus: 0
+step: 2. Behaviour | deposit usi wallet ka balance badalta hai | focus: 1
+step: 3. Updated balance | Yeh node Updated balance hai. Picture mein iska kaam one wallet hai. | focus: 2
 :::
 
 Object do cheezein lekar chalta hai. Jo woh yaad rakhta hai, woh state hai. Jo woh kar sakta hai, woh behaviour hai. Dono class mein likhe hote hain. Values object mein hoti hain.
 
 ### 2.1 State
+
+:::steps
+title: State
+subtitle: Jaise State ko chhote example se trace karo
+nodes: owner | balance | "Abhishek" | 100
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. owner | Abhishek ke object mein owner hai aur balance pehle , deposit ke baad . | focus: 0
+step: 2. balance | Riya ke object mein owner hai aur balance . | focus: 1
+step: 3. "Abhishek" | Same field names, alag values. | focus: 2
+step: 4. 100 | Value object se aati hai. | focus: 3
+:::
 
 `owner` aur `balance` fields hain. Yeh object ki state hai. Abhishek ke object mein owner `"Abhishek"` hai aur balance pehle `100`, deposit ke baad `140`. Riya ke object mein owner `"Riya"` hai aur balance `50`. Same field names, alag values. Naam class se aata hai. Value object se aati hai.
 
@@ -101,24 +127,38 @@ Behaviour ke andar field ka naam seedha likh sakte ho. `balance = balance + amou
 ## 3. Constructors and this
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm ka constructor naya wallet owner aur opening balance se bhare, this se field pakad kar. Yeh Paytm ka private constructor nahi hai.
-en: A system like Paytm's could fill a new wallet from an owner and an opening balance, using this to mean the wallet being built. This is not a private fact about Paytm.
+name: IRCTC
+hi: Ek system jaise IRCTC ka constructor naya wallet owner aur opening balance se bhare, this se field pakad kar.
+en: A system like IRCTC's could fill a new wallet from an owner and an opening balance, using this to mean the wallet being built.
 :::
 
 :::steps
 title: Naya wallet bharo
-subtitle: Jaise Paytm this se wallet ki field bhare
+subtitle: Jaise IRCTC this se wallet ki field bhare
 nodes: new wallet | this.owner | this.balance
 captions: constructor | field | field
 pill: ok | wallet ready
-step: 1. this.owner | Field parameter se alag hai, owner set hota hai
-step: 2. Deposit pe this | Jo wallet dot ke left mein hai, wahi this hai
+step: 1. this.owner | Field parameter se alag hai, owner set hota hai | focus: 1
+step: 2. Deposit pe this | Jo wallet dot ke left mein hai, wahi this hai | focus: 1
+step: 3. new wallet | Yeh node new wallet hai. Picture mein iska kaam constructor hai. | focus: 0
+step: 4. this.balance | Yeh node this.balance hai. Picture mein iska kaam field hai. | focus: 2
 :::
 
 Object ko adhoora nahi chhodna. Constructor woh method jaisa block hai jo `new` ke waqt chalta hai aur fields ko shuru ki value deta hai. `this` us object ko kehta hai jo abhi ban raha hai, ya jispe method chal rahi hai.
 
 ### 3.1 Constructor
+
+:::steps
+title: Constructor
+subtitle: Jaise Constructor ko chhote example se trace karo
+nodes: BankAccount(String owner, in | void BankAccount(...) | void | new
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. BankAccount(String owner, in | Constructor ka naam class ke naam jaisa hota hai. | focus: 0
+step: 2. void BankAccount(...) | Uske aage return type nahi hota. | focus: 1
+step: 3. void | lagte hi woh ordinary method ban jaata hai. | focus: 2
+step: 4. new | Fields default pe reh jayengi: owner , balance . | focus: 3
+:::
 
 Constructor ka naam class ke naam jaisa hota hai. Uske aage return type nahi hota. `BankAccount(String owner, int balance)` constructor hai. `void BankAccount(...)` constructor nahi hai. `void` lagte hi woh ordinary method ban jaata hai. `new` use nahi bulayega. Fields default pe reh jayengi: owner `null`, balance `0`. Program chal bhi sakta hai, aur pehli line `null` print karega. Yeh shant bug hai. Return type ki jagah khali chhodna yaad rakho.
 
@@ -127,6 +167,18 @@ Constructor tab chalta hai jab `new` hota hai, usse pehle nahi. Arguments wahi h
 Agar aap koi constructor nahi likhte, to Java ek khali constructor de deti hai jiske koi parameter nahi. Jaise hi aap ek constructor likh dete ho, woh khali wala nahi milta. `new BankAccount()` tab compile nahi hoga jab aapka constructor do arguments maangta hai. Yeh acchi rok hai. Account bina owner ke nahi banega.
 
 ### 3.2 this means the current object
+
+:::steps
+title: this means the current object
+subtitle: Jaise this means the current object ko chhote example se trace karo
+nodes: owner | owner = owner | null | this.owner
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. owner | Constructor ke andar do cheezein ho sakta tha. | focus: 0
+step: 2. owner = owner | Parameter jeet jaata hai. | focus: 1
+step: 3. null | Sirf likhoge to parameter milega, field nahi. | focus: 2
+step: 4. this.owner | parameter ko usi ki value de deta hai. | focus: 3
+:::
 
 Constructor ke andar `owner` do cheezein ho sakta tha. Parameter bhi `owner` hai. Field bhi `owner` hai. Parameter jeet jaata hai. Sirf `owner` likhoge to parameter milega, field nahi. `owner = owner` parameter ko usi ki value de deta hai. Field `null` reh jaati hai. `this.owner` clearly field hai, kyunki `this` current object hai. Right side ka `owner` parameter hai. `this.owner = owner` field mein argument rakhta hai. Yahi line is constructor ka sabak hai.
 
@@ -202,15 +254,311 @@ Clean Code (400)
 
 `label` ne title ya pages nahi badle. Usne ek naya `String` diya. Print usi string ka hai. Parentheses output mein hain kyunki woh return value ka hissa hain, method call ke parentheses nahi.
 
+## Summary
+
+- **1. Class and object.** Usme likha hai kaun se fields honge aur kaun se methods honge.
+- **2. Fields and methods.**
+- **3. Constructors and this.** Constructor woh method jaisa block hai jo `new` ke waqt chalta hai aur fields ko shuru ki value deta hai.
+- do accounts chahiye to do baar `new` karo. `second = first` ek hi object ko do naam de deta hai, aur balance share ho jaata hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Class object kyun nahi hai? `BankAccount` likhne ke baad account kab banta hai?
+
+:::answer
+**Jawab:** Class object nahi hai. `BankAccount` sirf plan hai ki owner aur balance honge. Account tab banta hai jab `new BankAccount("Abhishek", 100)` chalta hai.
+
+1. Class blueprint hai. Blueprint ka matlab hai drawing: fields kaun se hain aur methods kya karenge. Drawing ke paas paisa nahi hota.
+2. `new` teen kaam karta hai. Heap pe object banta hai. Constructor fields set karta hai. Expression us object ka reference return karta hai.
+3. Is call pe owner `"Abhishek"` aur balance `100` set hote hain. Usse pehle koi Abhishek account exist nahi karta.
+4. `first` woh reference pakadta hai. Class file disk pe pehle se thi. Object run time pe bana.
+
+```java ClsNewAnswer.java run
+public class ClsNewAnswer {
+    static class BankAccount {
+        String owner;
+        int balance;
+
+        BankAccount(String owner, int balance) {
+            this.owner = owner;
+            this.balance = balance;
+        }
+    }
+
+    public static void main(String[] args) {
+        // the class is only the plan; new is what builds the account
+        BankAccount first = new BankAccount("Abhishek", 100);
+        System.out.println(first.owner);
+        System.out.println(first.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+100
+```
+
+**Edges:** `new` zero baar ho to koi account nahi, sirf class ka code. Ek hi `new` ek account banata hai. Do `new` do accounts banate hain, chahe owner ka naam same ho. Constructor arguments missing hon, jaise `new BankAccount()`, to yeh do-argument wala constructor compile pe rok deta hai. `null` owner pass kar sakte ho, tab object banta hai par naam missing rehta hai.
+:::
+
 2. `first` variable object khud hai ya reference? `new` kya return karta hai?
+
+:::answer
+**Jawab:** `first` object khud nahi hai. Woh reference hai, yaani object tak pahunchne wala pata. `new` wahi pata return karta hai.
+
+1. `new BankAccount("Abhishek", 100)` object ko heap pe rakhta hai. Heap ka matlab hai woh memory jahan objects rehte hain.
+2. Expression ka result object ke bytes nahi hain. Result ek reference hai. `first` us reference ko apne box mein rakhta hai.
+3. `first.owner` us pata se object tak jaata hai aur `"Abhishek"` padhta hai. `first.balance` `100` padhta hai.
+4. Box chhota hai. Object alag jagah pada hai. Dono ko ek mat samajhna.
+
+```java ClsRefAnswer.java run
+public class ClsRefAnswer {
+    static class BankAccount {
+        String owner;
+        int balance;
+
+        BankAccount(String owner, int balance) {
+            this.owner = owner;
+            this.balance = balance;
+        }
+    }
+
+    public static void main(String[] args) {
+        // first stores the reference that new returns, not the object bytes themselves
+        BankAccount first = new BankAccount("Abhishek", 100);
+        System.out.println(first.owner);
+        System.out.println(first.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+100
+```
+
+**Edges:** `first` ko `null` kar doge to variable zinda rehta hai aur object tak rasta tut jaata hai. `first.owner` tab crash karega. Ek object, ek reference, yahi normal case hai. Do variables same reference pakad sakte hain, object phir bhi ek rehta hai. Owner `""` ho to object hai, khali naam ke saath, `null` reference nahi.
+:::
+
 3. `BankAccount second = first` ke baad deposit dono naam pe kyun dikhta hai?
+
+:::answer
+**Jawab:** `BankAccount second = first` ke baad deposit dono naam pe dikhta hai kyunki doosra `new` hua hi nahi. Dono variables ek hi object ka reference rakhte hain.
+
+1. `first` balance `100` wala object banata hai. `second = first` constructor nahi chalata. Yeh sirf pata copy karta hai.
+2. `first.deposit(40)` usi ek object pe `100 + 40` karta hai. Balance `140` ho jaata hai.
+3. `second.balance` alag box nahi padhta. Woh wahi object padhta hai, isliye `140` hi aata hai.
+4. Riya ka alag account tab banta jab doosra `new` ho. Yahan nahi hua.
+
+```java ClsAliasAnswer.java run
+public class ClsAliasAnswer {
+    static class BankAccount {
+        int balance;
+
+        BankAccount(int balance) {
+            this.balance = balance;
+        }
+
+        void deposit(int amount) {
+            balance = balance + amount;
+        }
+    }
+
+    public static void main(String[] args) {
+        // second copies the reference, so both names reach one balance
+        BankAccount first = new BankAccount(100);
+        BankAccount second = first;
+        first.deposit(40);
+        System.out.println(first.balance);
+        System.out.println(second.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+140
+140
+```
+
+**Edges:** Deposit `0` ho to dono naam `100` dikhate hain, object phir bhi ek. Ek hi variable ho aur `second` na ho to deposit sirf usi ek naam pe dikhta hai. Do alag `new` hon to ek ka `40` doosre balance ko nahi chhuta. `first` `null` ho to `second = first` bhi null hai, aur `deposit` crash karta hai.
+:::
+
 4. `static int balance` do accounts ka paisa mix kyun kar deta hai?
+
+:::answer
+**Jawab:** `static int balance` do accounts ka paisa mix kar deta hai kyunki static field class pe ek hi box hota hai. Har object ki alag copy nahi banti.
+
+1. Static ka matlab hai yeh value class ki hai, kisi ek object ki nahi.
+2. Pehla `new BankAccount(100)` us shared box mein `100` likhta hai.
+3. Doosra `new BankAccount(50)` naya box nahi kholta. Wohi box `50` se overwrite ho jaata hai. Abhishek ka `100` gayab.
+4. `first.deposit(40)` usi box ko `50 + 40 = 90` kar deta hai. `first.balance` aur `second.balance` dono `90` padhte hain.
+
+```java ClsStaticAnswer.java run
+public class ClsStaticAnswer {
+    static class BankAccount {
+        static int balance;
+
+        BankAccount(int opening) {
+            balance = opening;
+        }
+
+        void deposit(int amount) {
+            balance = balance + amount;
+        }
+    }
+
+    public static void main(String[] args) {
+        // one static box is shared, so Riya's 50 replaces Abhishek's 100
+        BankAccount first = new BankAccount(100);
+        BankAccount second = new BankAccount(50);
+        first.deposit(40);
+        System.out.println(first.balance);
+        System.out.println(second.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+90
+90
+```
+
+**Edges:** Sirf ek `new BankAccount(100)` ho to deposit `40` ke baad balance `140` hai, mix karne ko doosra account hai hi nahi. Doosra `new` bina deposit ke bhi pehla opening balance mita deta hai. `balance` `0` se shuru ho aur dono deposit `100` aur `50` karein to dono naam `150` dikhate hain. `null` reference is static box ko nahi mitaata. Box class pe rehta hai.
+:::
+
 5. Constructor ke aage `void` lag jaaye to `new` use kyun nahi bulata?
+
+:::answer
+**Jawab:** Constructor ke aage `void` lagte hi woh ordinary method ban jaata hai. `new` use nahi bulata, isliye fields default pe reh jaati hain: owner `null`, balance `0`.
+
+1. Asli constructor ka naam class jaisa hota hai aur uske aage koi return type nahi hota.
+2. `void BankAccount(String owner, int balance)` return type `void` ki wajah se method hai. `new` methods ko constructor ki tarah nahi dhoondhta.
+3. Class mein koi asli constructor nahi hai, to Java khali constructor de deti hai. `new BankAccount()` wahi chalata hai aur fields set nahi karta.
+4. `String` field ka default `null` hai. `int` field ka default `0` hai. Print `null` aur `0` hai. Account bana, par jo arguments soche the woh lage hi nahi.
+
+```java ClsCtorAnswer.java run
+public class ClsCtorAnswer {
+    static class BankAccount {
+        String owner;
+        int balance;
+
+        void BankAccount(String owner, int balance) {
+            this.owner = owner;
+            this.balance = balance;
+        }
+    }
+
+    public static void main(String[] args) {
+        // the void line is an ordinary method, so new skips it
+        BankAccount first = new BankAccount();
+        System.out.println(first.owner);
+        System.out.println(first.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+null
+0
+```
+
+**Edges:** `void` method ko khud call karoge, `first.BankAccount("Abhishek", 100)`, tab fields set ho sakti hain. `new` yeh call khud nahi karta. Ek asli constructor aur ek `void` method same naam ke saath file mein ho sakte hain. `new` asli wale ko bulayega. Zero-argument `new` tab compile nahi hoga jab aapne parameter wala asli constructor likh diya ho aur khali wala na ho.
+:::
+
 6. `this.owner = owner` mein left side aur right side alag kyun hain?
+
+:::answer
+**Jawab:** `this.owner = owner` mein left side object ki field hai aur right side constructor ka parameter. Naam same hai, cheez alag hai.
+
+1. Parameter `owner` woh String hai jo call ne bheji, yahan `"Abhishek"`.
+2. Field `owner` object ke andar wala box hai. Bina `this` ke sirf `owner` likhoge to parameter jeet jaata hai, field nahi.
+3. `this` current object hai. `this.owner` clearly field hai. Assignment field mein parameter ki value rakhti hai.
+4. `owner = owner` likhoge to parameter ko usi ki value milti hai aur field `null` reh jaati hai. `this` wahi bhool rokta hai.
+
+```java ClsThisAnswer.java run
+public class ClsThisAnswer {
+    static class BankAccount {
+        String owner;
+
+        BankAccount(String owner) {
+            // left side is the field on this object; right side is the parameter
+            this.owner = owner;
+        }
+    }
+
+    public static void main(String[] args) {
+        BankAccount first = new BankAccount("Abhishek");
+        System.out.println(first.owner);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+```
+
+**Edges:** Argument `null` ho to field bhi `null` ho jaati hai, assignment phir bhi field pe hoti hai. Argument `""` ho to field khali string pakadti hai, `null` nahi. Do objects banoge to har constructor call ka `this` alag object hai. Parameter ka naam `ownerName` rakhoge to `this` ke bina bhi field set ho sakti hai, kyunki naam takraate nahi.
+:::
+
 7. `first.deposit(40)` ke dauran `this` kaun sa object hai?
+
+:::answer
+**Jawab:** `first.deposit(40)` ke dauran `this` wahi object hai jise `first` point karta hai. Abhishek ka balance `100 + 40 = 140` hota hai. Riya ka `50` nahi badalta.
+
+1. Dot ke left mein `first` hai. Method call pe `this` usi object ko kehta hai.
+2. Body `this.balance = this.balance + amount` chalti hai. `amount` `40` hai. `100 + 40` se `140`.
+3. `second` doosra object hai, opening `50`. Is call ka `this` usse point nahi karta, isliye `50` rehta hai.
+4. Body ek hai, objects do hain. `this` har call pe badalta hai. `second.deposit(10)` hota to `this` Riya ka object hota.
+
+```java ClsDepAnswer.java run
+public class ClsDepAnswer {
+    static class BankAccount {
+        String owner;
+        int balance;
+
+        BankAccount(String owner, int balance) {
+            this.owner = owner;
+            this.balance = balance;
+        }
+
+        void deposit(int amount) {
+            // this is the object before the dot, so only that balance changes
+            this.balance = this.balance + amount;
+        }
+    }
+
+    public static void main(String[] args) {
+        BankAccount first = new BankAccount("Abhishek", 100);
+        BankAccount second = new BankAccount("Riya", 50);
+        first.deposit(40);
+        System.out.println(first.balance);
+        System.out.println(second.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+140
+50
+```
+
+**Edges:** `deposit(0)` pe `this` phir bhi `first` wala object hai, balance `100` rehta hai. Sirf ek account ho to `this` wahi akela object hai. `first` `null` ho to dot tak pahunchte hi crash, `this` banta hi nahi. Do baar `first.deposit(40)` usi object ko `180` kar dega. Doosra object tab bhi `50` rahega.
+:::
 
 ## Assignment
 

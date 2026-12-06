@@ -19,25 +19,38 @@ Main examples chhote rakhunga, taaki aap ungli se trace kar sako. Array `1, 2, 4
 ## 1. Both ends
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon sorted price list ke do ends se ek chhoti aur ek badi price jod kar pair dhoondh sakta hai. Yeh Amazon ka private price nahi hai.
-en: A system like Amazon could add a small price and a large price from the two ends of a sorted price list. This is an analogy, not Amazon's private price.
+name: Swiggy
+hi: Ek system jaise Swiggy sorted price list ke do ends se ek chhoti aur ek badi price jod kar pair dhoondh sakta hai.
+en: A system like Swiggy could add a small price and a large price from the two ends of a sorted price list.
 :::
 
 :::steps
 title: Sorted price pair
-subtitle: Jaise Amazon ki sorted price list ke do ends
+subtitle: Jaise Swiggy ki sorted price list ke do ends
 nodes: Left 1 | Right 7 | Right 4 | Pair 2+4
 captions: i = 0 | sum 8 | sum 5 | sum 6
 pill: ok | target 6
-step: 1. Pehli jodi | 1 aur 7 ka sum 8 hai, right end 7 se 4 pe aata hai
-step: 2. Left badhta hai | 1 aur 4 ka sum 5 hai, left end 1 se 2 pe badhta hai
-step: 3. Pair milta hai | 2 aur 4 ka sum 6 hai, walk yahin ruk jaati hai
+step: 1. Pehli jodi | 1 aur 7 ka sum 8 hai, right end 7 se 4 pe aata hai | focus: 0
+step: 2. Left badhta hai | 1 aur 4 ka sum 5 hai, left end 1 se 2 pe badhta hai | focus: 1
+step: 3. Pair milta hai | 2 aur 4 ka sum 6 hai, walk yahin ruk jaati hai | focus: 2
+step: 4. Pair 2+4 | Yeh node Pair 2+4 hai. Picture mein iska kaam sum 6 hai. | focus: 3
 :::
 
 Pair sum mein dono pointers array ke do ends se shuru hote hain. Beech ke indexes tab tak chhupe rehte hain jab tak koi end unki taraf na aaye.
 
 ### 1.1 Sorted array
+
+:::steps
+title: Sorted array
+subtitle: Jaise Sorted array ko chhote example se trace karo
+nodes: 1, 2, 4, 7 | 1 | 2 | 4
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 4, 7 | Sorted ka matlab hai agla number pichhle se bada hai, ya kam se kam barabar hai. | focus: 0
+step: 2. 1 | Is order ki wajah se aap har pair khole bina faisla kar sakte ho. | focus: 1
+step: 3. 2 | Jo index abhi left pointer pe hai, woh bache hue hisse ka sabse chhota number hai. | focus: 2
+step: 4. 4 | Jo index right pointer pe hai, woh bache hue hisse ka sabse bada number hai. | focus: 3
+:::
 
 Sorted ka matlab hai agla number pichhle se bada hai, ya kam se kam barabar hai. `1, 2, 4, 7` is order pe khara hai. Is order ki wajah se aap har pair khole bina faisla kar sakte ho. Jo index abhi left pointer pe hai, woh bache hue hisse ka sabse chhota number hai. Jo index right pointer pe hai, woh bache hue hisse ka sabse bada number hai. Yeh do baatein sirf sorted array deti hai. Unsorted array mein end sirf "aakhri slot" hota hai, sabse bada number nahi.
 
@@ -72,7 +85,7 @@ public class PairSum {
         return false;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 4, 7};
         System.out.println(hasPair(a, 6));
         System.out.println(hasPair(a, 10));
@@ -92,24 +105,37 @@ Pehli line target `6` hai, isliye `true`. Doosri line target `10` hai, isliye `f
 ## 2. Palindrome
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek order code ke do ends ke letters milakar dekhe ki code ulta bhi wahi hai. Yeh Amazon ka asli order id nahi hai.
-en: A system like Amazon could compare letters at both ends of an order code to see if the code reads the same backward. This is not a real Amazon order id.
+name: Netflix
+hi: Ek system jaise Netflix ek order code ke do ends ke letters milakar dekhe ki code ulta bhi wahi hai.
+en: A system like Netflix could compare letters at both ends of an order code to see if the code reads the same backward.
 :::
 
 :::steps
 title: Ends of an order code
-subtitle: Jaise Amazon ke order code ke do ends
+subtitle: Jaise Netflix ke order code ke do ends
 nodes: l at 0 | e at 1 | v in middle
 captions: matches l | matches e | no partner
 pill: ok | level
-step: 1. Pehli jodi | index 0 ka l index 4 ke l se milta hai, dono pointers beech aate hain
-step: 2. Beech akela | e aur e milte hain, odd length ka v bina partner ke reh jaata hai
+step: 1. Pehli jodi | index 0 ka l index 4 ke l se milta hai, dono pointers beech aate hain | focus: 0
+step: 2. Beech akela | e aur e milte hain, odd length ka v bina partner ke reh jaata hai | focus: 1
+step: 3. v in middle | Yeh node v in middle hai. Picture mein iska kaam no partner hai. | focus: 2
 :::
 
 Palindrome pe bhi do ends hain. Farq yeh hai ki yahan sum nahi banta. Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.
 
 ### 2.1 Compare chars
+
+:::steps
+title: Compare chars
+subtitle: Jaise Compare chars ko chhote example se trace karo
+nodes: level | l | e | v
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. level | Palindrome ka matlab hai string aage se padho ya peeche se, characters same order mein aayein. | focus: 0
+step: 2. l | Peeche se bhi wahi paanch characters hain. | focus: 1
+step: 3. e | aage se se shuru hoti hai aur peeche se se shuru hoti hai. | focus: 2
+step: 4. v | ka matlab hai yeh do jagah same letter nahi hain. | focus: 3
+:::
 
 Palindrome ka matlab hai string aage se padho ya peeche se, characters same order mein aayein. `level` aage se `l`, `e`, `v`, `e`, `l` hai. Peeche se bhi wahi paanch characters hain. `java` aage se `j` se shuru hoti hai aur peeche se `a` se shuru hoti hai. Pehli jodi hi alag hai.
 
@@ -139,7 +165,7 @@ public class PalindromeCheck {
         return true;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(isPal("level"));
         System.out.println(isPal("java"));
     }
@@ -158,24 +184,37 @@ Pehli line `level` hai, isliye `true`. Doosri line `java` hai, isliye `false`. `
 ## 3. When this fails
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon unsorted price list pe ends ko min aur max maan le to asli pair chhoot sakta hai. Yeh Amazon ka catalog nahi hai.
-en: A system like Amazon could miss a real pair if unsorted prices are treated as a minimum at the left end and a maximum at the right end. This is not Amazon's catalog.
+name: IRCTC
+hi: Ek system jaise IRCTC unsorted price list pe ends ko min aur max maan le to asli pair chhoot sakta hai.
+en: A system like IRCTC could miss a real pair if unsorted prices are treated as a minimum at the left end and a maximum at the right end.
 :::
 
 :::steps
 title: Unsorted ends miss the pair
-subtitle: Jaise Amazon ki unsorted price list ke ends
+subtitle: Jaise IRCTC ki unsorted price list ke ends
 nodes: 7 left | 2 right | 4+2
 captions: sum 9 | dropped | real pair 6
 pill: warn | false
-step: 1. Right hat jaata hai | 7 aur 2 ka sum 9 hai, rule right end 2 ko hata deta hai
-step: 2. Pair chhoot gaya | 4 aur 2 target 6 tha, kyunki right end sabse bada nahi tha
+step: 1. Right hat jaata hai | 7 aur 2 ka sum 9 hai, rule right end 2 ko hata deta hai | focus: 0
+step: 2. Pair chhoot gaya | 4 aur 2 target 6 tha, kyunki right end sabse bada nahi tha | focus: 1
+step: 3. 4+2 | Yeh node 4+2 hai. Picture mein iska kaam real pair 6 hai. | focus: 2
 :::
 
 Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai. Yeh sentence sorted array ka hai. Uske bina wahi `if` galat index ko retire kar deta hai.
 
 ### 3.1 Unsorted data
+
+:::steps
+title: Unsorted data
+subtitle: Jaise Unsorted data ko chhote example se trace karo
+nodes: 7, 1, 4, 2 | 6 | 4 + 2 | 2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 7, 1, 4, 2 | Agar bina sort kiye wahi ends wala code chalao, to value pe hai aur value pe hai. | focus: 0
+step: 2. 6 | Code right pointer ko left karega, kyunki use lagta hai right end bada number hai. | focus: 1
+step: 3. 4 + 2 | Agle step , phir bhi bada, right pointer phir left. | focus: 2
+step: 4. 2 | Pointers mil jaate hain aur method bol deta hai. | focus: 3
+:::
 
 Array `7, 1, 4, 2` lo, target `6`. Isme `4 + 2` hai, indexes `2` aur `3`. Agar bina sort kiye wahi ends wala code chalao, to `i` value `7` pe hai aur `j` value `2` pe hai. Sum `9` hai, target se bada. Code right pointer ko left karega, kyunki use lagta hai right end bada number hai. `2` hatt jaata hai. Agle step `7 + 4 = 11`, phir bhi bada, right pointer phir left. Phir `7 + 1 = 8`, phir bhi bada. Pointers mil jaate hain aur method `false` bol deta hai. Pair array mein tha. Rule ne use phenk diya.
 
@@ -184,6 +223,18 @@ Galti addition ki nahi thi. Galti is belief ki thi ki right end sabse bada bacha
 Agar sawal sirf haan ya na poochta hai, to pehle sort kar sakte ho, phir yahi pointers chala sakte ho. Sort ke baad yahi numbers `1, 2, 4, 7` ban jaate hain, aur target `6` pe `true` milta hai. Sort values ka order badal deta hai. Agar sawal original jagah maangta hai, jaise "kaun se index the", to sirf sort kar dena woh jagah mita deta hai. `4` sort ke baad doosri jagah pe nahi rehta jab tak aap purana index us value ke saath save na karo. Haan ya na wale program ko original index ki zaroorat nahi, isliye `PairSum` indexes print hi nahi karta. Woh `true` ya `false` deta hai.
 
 ### 3.2 Use a map instead
+
+:::steps
+title: Use a map instead
+subtitle: Jaise Use a map instead ko chhote example se trace karo
+nodes: 1, 2, 4, 7 | n | O(n) | O(1)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 4, 7 | Original index chahiye aur array ko hilana mana hai, to map us yaad ko rakhta hai. | focus: 0
+step: 2. n | Jo number dekh liya, uska index map mein rakh do. | focus: 1
+step: 3. O(n) | Agle number pe poocho: target minus yeh number pehle aa chuka hai kya? | focus: 2
+step: 4. O(1) | Aa chuka hai to pair mil gaya, aur map purana index de deta hai. | focus: 3
+:::
 
 Original index chahiye aur array ko hilana mana hai, to map us yaad ko rakhta hai. Left se right chalo. Jo number dekh liya, uska index map mein rakh do. Agle number pe poocho: target minus yeh number pehle aa chuka hai kya? Aa chuka hai to pair mil gaya, aur map purana index de deta hai. Array ka order wahi rehta hai. Yeh agle hashing chapter ka kaam hai. Yahan itna dekho ki two pointers har pair sawal ka tool nahi hain. Tool us waqt fit hai jab ends ka matlab clear ho.
 
@@ -211,21 +262,544 @@ Palindrome `level` aadhe comparisons karta hai, time `O(n)`, space `O(1)` agar c
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Two Sum II](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/). Sorted hai isliye ends chalenge. 1-index wapas dena. Ek element aur khali input pair nahi dete.
+
+:::answer
+**Jawab:** 1-based indexes `1` aur `2`.
+
+`2, 7, 11, 15`, target `9`. `2 + 15 = 17`, right peeche. `2 + 11 = 13`, right peeche. `2 + 7 = 9`, ruk jao. Print `i + 1` aur `j + 1`, yaani `1` aur `2`. Array sorted hai isliye ends chal sakte hain. 0-based `0` aur `1` sawal ka format nahi.
+
+```java Dsa07I1.java run
+public class Dsa07I1 {
+    public static void main(String[] args) {
+        // ends move inward, then add 1 for the 1-based answer
+        int[] a = {2, 7, 11, 15};
+        int target = 9;
+        int i = 0;
+        int j = a.length - 1;
+        while (i < j) {
+            int sum = a[i] + a[j];
+            if (sum == target) break;
+            if (sum < target) i++;
+            else j--;
+        }
+        System.out.println(i + 1);
+        System.out.println(j + 1);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** Walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Ek element aur khali input pair nahi dete. Do same numbers tabhi chalenge jab indexes alag hon. Unsorted ho to pehle sort, lekin 1-based original index phir alag se bachana padega.
+:::
+
 2. [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/). Letters aur digits ke alawa skip. Khali string true hai. Case fold karo.
+
+:::answer
+**Jawab:** `true`.
+
+`A man, a plan, a canal: Panama` ke ends pe `A` aur `a` hain. Case fold ke baad dono `a` hain. Comma, space, aur colon beech mein skip ho jaate hain, pointers sirf letter ya digit pe rukte hain. Aakhiri letters `amanaplanacanalpanama` ban jaate hain, aur har jodi milti hai. Khali string pe koi jodi toot-ti hi nahi, isliye `true`. Commas ko letter maan ke compare karoge to pehli hi alag character pe `false` aa jaayega.
+
+```java Dsa07I2.java run
+public class Dsa07I2 {
+    public static void main(String[] args) {
+        // skip anything that is not a letter or a digit, then fold case
+        String s = "A man, a plan, a canal: Panama";
+        int i = 0;
+        int j = s.length() - 1;
+        boolean ok = true;
+        while (i < j) {
+            while (i < j && !Character.isLetterOrDigit(s.charAt(i))) i++;
+            while (i < j && !Character.isLetterOrDigit(s.charAt(j))) j--;
+            if (Character.toLowerCase(s.charAt(i)) != Character.toLowerCase(s.charAt(j))) ok = false;
+            i++;
+            j--;
+        }
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali string `true`. Ek letter `true`. Sirf punctuation `true`. Case alag ho to fold ke bina `false` ho sakta hai.
+:::
+
 3. [Container With Most Water](https://leetcode.com/problems/container-with-most-water/). Chhoti height wala pointer hatao. Time `O(n)`. Har jodi `O(n^2)` hai.
+
+:::answer
+**Jawab:** area `49` hai.
+
+Heights `1, 8, 6, 2, 5, 4, 8, 3, 7`. Shuru `min(1, 7) * 8 = 8`. Chhoti height left hai, `i` aage. `min(8, 7) * 7 = 49`. Ab right chhoti hai, `j` peeche. Aage koi width itna area nahi banati. Har pair `O(n^2)` hai. Chhoti side hataane ka walk `O(n)` hai, kyunki width kam hone pe lambi height hi area bacha sakti hai.
+
+```java Dsa07I3.java run
+public class Dsa07I3 {
+    public static void main(String[] args) {
+        // drop the pointer on the shorter side
+        int[] h = {1, 8, 6, 2, 5, 4, 8, 3, 7};
+        int i = 0;
+        int j = h.length - 1;
+        int best = 0;
+        while (i < j) {
+            int area = Math.min(h[i], h[j]) * (j - i);
+            if (area > best) best = area;
+            if (h[i] < h[j]) i++;
+            else j--;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+49
+```
+
+**Time and space:** Walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Do heights se kam pe area `0`. Barabar heights pe koi ek side hata sakte ho. Unsorted heights yahan normal hain, sort mat karo, index hi width hai.
+:::
+
 4. [3Sum](https://leetcode.com/problems/3sum/). Sort `O(n log n)`, phir har index pe pair scan. Duplicates skip karo warna same triple baar baar aayegi.
+
+:::answer
+**Jawab:** `-1 -1 2` aur `-1 0 1`.
+
+Sort ke baad `-4, -1, -1, 0, 1, 2`. `i` pe `-1`, left aur right ` -1` aur `2` sum `0`. Phir `0` aur `1` sum `0`. Duplicate `-1` ko `i` pe skip karo, warna wahi triple phir aayegi. Sort `O(n log n)`, har index pe pair scan, total `O(n^2)`.
+
+```java Dsa07I4.java run
+public class Dsa07I4 {
+    public static void main(String[] args) {
+        // sort, then a pair scan that skips duplicate values
+        int[] a = {-1, 0, 1, 2, -1, -4};
+        java.util.Arrays.sort(a);
+        for (int i = 0; i < a.length; i++) {
+            if (i > 0 && a[i] == a[i - 1]) continue;
+            int l = i + 1;
+            int r = a.length - 1;
+            while (l < r) {
+                int sum = a[i] + a[l] + a[r];
+                if (sum == 0) {
+                    System.out.println(a[i] + " " + a[l] + " " + a[r]);
+                    l++;
+                    r--;
+                    while (l < r && a[l] == a[l - 1]) l++;
+                    while (l < r && a[r] == a[r + 1]) r--;
+                } else if (sum < 0) {
+                    l++;
+                } else {
+                    r--;
+                }
+            }
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1 -1 2
+-1 0 1
+```
+
+**Time and space:** Time `O(n^2)` hai aur sort ke alawa extra space `O(1)` hai, output alag.
+
+**Edges:** Teen se kam elements pe koi triple nahi. Sab zero `0 0 0` ek baar. Duplicates skip na karo to same triple do baar aati hai. Unsorted input pe pehle sort.
+:::
+
 5. [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/). Ek slow pointer `O(n)` time `O(1)` space. Unsorted pe pehle sort alag bill hai.
+
+:::answer
+**Jawab:** length `2`, values `1, 2`.
+
+`1, 1, 2` pe slow `w` `1` se shuru, kyunki pehla number unique prefix hai. Doosra `1` pehle wale jaisa hai, skip. `2` alag hai, index `1` pe likho. Nayi length `2`. Unsorted pe yahi padosi test galat hai, pehle sort alag bill hai.
+
+```java Dsa07I5.java run
+public class Dsa07I5 {
+    public static void main(String[] args) {
+        // slow pointer writes the next new value
+        int[] a = {1, 1, 2};
+        int w = 1;
+        for (int i = 1; i < a.length; i++) {
+            if (a[i] != a[w - 1]) a[w++] = a[i];
+        }
+        System.out.println(w);
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+2
+```
+
+**Time and space:** Sorted input pe `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali array length `0`. Ek element length `1`. Sab unique ho to length poori rehti hai. Duplicates ke beech unique ho to bhi sorted hona zaroori hai.
+:::
+
 6. [Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/). Do pointers ya do prefix max `O(n)`. Har jodi `O(n^2)` hai.
+
+:::answer
+**Jawab:** paani `6` hai.
+
+Do pointers, har side ka ab-tak max. Chhoti side decide karti hai us column ka paani, kyunki doosri side kam se kam utni unchi hai. Har pair dekhna `O(n^2)` hai. Do prefix max arrays bhi `O(n)` time hain, space `O(n)`. Yahan extra arrays nahi.
+
+```java Dsa07I6.java run
+public class Dsa07I6 {
+    public static void main(String[] args) {
+        // the shorter side decides how much water this column can hold
+        int[] h = {0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1};
+        int lo = 0;
+        int hi = h.length - 1;
+        int leftMax = 0;
+        int rightMax = 0;
+        int water = 0;
+        while (lo < hi) {
+            if (h[lo] < h[hi]) {
+                if (h[lo] >= leftMax) leftMax = h[lo];
+                else water += leftMax - h[lo];
+                lo++;
+            } else {
+                if (h[hi] >= rightMax) rightMax = h[hi];
+                else water += rightMax - h[hi];
+                hi--;
+            }
+        }
+        System.out.println(water);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+```
+
+**Time and space:** Walk `O(n)` time aur `O(1)` extra space hai.
+
+**Edges:** Khali aur ek column pe paani `0`. Do columns ke beech width `0` hai is formula mein. Unsorted heights normal hain. Negative height is sawal ka wada nahi.
+:::
+
 7. [Sort Colors](https://leetcode.com/problems/sort-colors/). Teen pointers, ek walk `O(n)` `O(1)`. Sirf teen values.
+
+:::answer
+**Jawab:** `0, 0, 1, 1, 2, 2`.
+
+`lo` agla zero, `hi` agla two, `mid` scan. `2` `hi` se swap, `mid` ruka rehta hai. `0` `lo` se swap, dono aage. `1` pe sirf `mid` aage. Teen values ka wada hai. Chaar values ho to yeh teen buckets kam padte hain.
+
+```java Dsa07I7.java run
+public class Dsa07I7 {
+    public static void main(String[] args) {
+        // three pointers, one walk, only 0 1 2
+        int[] a = {2, 0, 2, 1, 1, 0};
+        int lo = 0;
+        int mid = 0;
+        int hi = a.length - 1;
+        while (mid <= hi) {
+            if (a[mid] == 0) {
+                int t = a[lo];
+                a[lo] = a[mid];
+                a[mid] = t;
+                lo++;
+                mid++;
+            } else if (a[mid] == 1) {
+                mid++;
+            } else {
+                int t = a[hi];
+                a[hi] = a[mid];
+                a[mid] = t;
+                hi--;
+            }
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+0
+1
+1
+2
+2
+```
+
+**Time and space:** Ek walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali array pe kuch nahi. Ek value wahi rehti hai. Sirf `1` ho to `mid` sirf aage badhta hai. `0` aur `2` ke order input pe depend karta hai, output nahi.
+:::
+## Summary
+
+- **1. Both ends.** Pair sum mein dono pointers array ke do ends se shuru hote hain.
+- **2. Palindrome.** Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.
+- **3. When this fails.** Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai.
+- pair sum ke two pointers tab sahi chalte hain jab array sorted ho. Left tab badhta hai jab sum chhota ho, right tab ghatta hai jab sum bada ho. Palindrome pe dono ends ke characters milte hain, aur ek mismatch poori string ko false kar deta hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Array `1, 2, 4, 7` aur target `6` pe kaun si values milti hain, aur pointers wahan tak kaise pahunchte hain?
+
+:::answer
+**Jawab:** values `2` aur `4` milti hain. Sum `6` hai.
+
+`i` `1` pe hai, `j` `7` pe. `1 + 7 = 8`, target `6` se bada, isliye `j` `4` pe aa jaata hai. `1 + 4 = 5`, target se chhota, isliye `i` `2` pe aa jaata hai. `2 + 4 = 6`. Yahi pair. `7` pehle hatt chuka tha kyunki woh `1` ke saath already zyada tha. `1` baad mein hatta kyunki `4` ke saath woh kam pad gaya.
+
+```java Dsa07Q1.java run
+public class Dsa07Q1 {
+    public static void main(String[] args) {
+        // 1+7 is too big, 1+4 is too small, 2+4 hits
+        int[] a = {1, 2, 4, 7};
+        int target = 6;
+        int i = 0;
+        int j = a.length - 1;
+        System.out.println(a[i] + a[j]);
+        j--;
+        System.out.println(a[i] + a[j]);
+        i++;
+        System.out.println(a[i] + a[j]);
+        System.out.println(a[i]);
+        System.out.println(a[j]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+5
+6
+2
+4
+```
+
+**Time and space:** Sorted ends `O(n)` time aur `O(1)` space hain.
+
+**Edges:** Khali array aur ek element pe `i < j` jhoot hai, pair nahi. Duplicate `3, 3` target `6` pe tabhi chalega jab do alag indexes hon. Unsorted input pe yeh move galat number hata sakta hai.
+:::
+
 2. Target `10` pe `1` ko pehle step ke baad kyun chhod dete hain, jabki `1 + 7` abhi `8` hi hai?
+
+:::answer
+**Jawab:** `1` isliye chhoot jaata hai kyunki uska sabse bada partner `7` hai aur `1 + 7 = 8` abhi `10` se kam hai.
+
+Pehli line `8` hai. Left pointer aage badhta hai, `1` peeche reh jaata hai. Agli line `2 + 7 = 9`, woh bhi `10` se kam. `1` ke jo partners `7` ke left mein bachte, woh `7` se chhote hain, isliye unka sum `8` se bhi chhota hoga. `8` already kam hai. `1` ko rakhne se `10` nahi banta.
+
+```java Dsa07Q2.java run
+public class Dsa07Q2 {
+    public static void main(String[] args) {
+        // 1+7 is 8, still short of 10, so 1 is retired
+        int[] a = {1, 2, 4, 7};
+        int i = 0;
+        int j = 3;
+        System.out.println(a[i] + a[j]);
+        i++;
+        System.out.println(a[0]);
+        System.out.println(a[i] + a[j]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+1
+9
+```
+
+**Time and space:** Walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Target itna chhota ho ki pehle hi ends match kar jaayein, to left nahi badhta. Ek element pe partner hai hi nahi. Duplicates sorted hon to barabar sum `i` ko tabhi badhata hai jab sum abhi chhota ho.
+:::
+
 3. Sum target se bada ho to `j` kyun ghatta hai? `i` ko badhane se us sum ka kya hota, array sorted ho to?
+
+:::answer
+**Jawab:** `j` isliye ghatta hai kyunki right end bada number hai. `i` badhaoge to sum aur bada ho jaata hai.
+
+Target `6` pe `1 + 7 = 8`, yeh zyada hai. `j` ko `4` pe lao to `1 + 4 = 5`, sum neeche aata hai. `i` ko badha ke `2 + 7 = 9` karo to sum `8` se bhi upar chala jaata hai. Sorted line mein naya left purane left se bada hota hai, naya right purane right se chhota hota hai. Zyada sum ko neeche laane ka kaam right pointer ka hai.
+
+```java Dsa07Q3.java run
+public class Dsa07Q3 {
+    public static void main(String[] args) {
+        // growing i makes 9, shrinking j makes 5
+        int[] a = {1, 2, 4, 7};
+        System.out.println(a[0] + a[3]);
+        System.out.println(a[1] + a[3]);
+        System.out.println(a[0] + a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+9
+5
+```
+
+**Time and space:** Faisla `O(1)` time aur `O(1)` space hai. Poori walk `O(n)` time hai.
+
+**Edges:** Sum barabar ho to koi pointer pair ke baad hi aage badhe. Unsorted row pe bada end right pe hone ka wada toot jaata hai. Ek element pe shrink karne ko doosra index nahi.
+:::
+
 4. Unsorted `7, 1, 4, 2` aur target `6` pe ends wala rule `2` ko kyun hata deta hai, jabki `4 + 2` maujood hai?
+
+:::answer
+**Jawab:** ends `7 + 2 = 9` banate hain, rule `2` ko hata deta hai. Asli pair `4 + 2 = 6` usi `2` pe depend karta hai.
+
+Sorted maanne ki wajah se right end bacha hua sabse bada number hona chahiye. Yahan `2` aakhri slot hai, sabse bada nahi. `9 > 6` dekh ke `j` peeche aata hai aur `2` gayab ho jaata hai. `4` beech mein pada hai, uska partner ab window se bahar hai. Rule tabhi safe hai jab left se right numbers badhte hon.
+
+```java Dsa07Q4.java run
+public class Dsa07Q4 {
+    public static void main(String[] args) {
+        // ends sum to 9, while 4+2 is the real pair
+        int[] a = {7, 1, 4, 2};
+        System.out.println(a[0] + a[3]);
+        System.out.println(a[2] + a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+9
+6
+```
+
+**Time and space:** Galat row pe bhi walk `O(n)` time aur `O(1)` space hai, jawab unreliable hai. Sahi unsorted raasta map se `O(n)` time aur `O(n)` space hai.
+
+**Edges:** Khali aur ek element pe pair nahi. Duplicates sorted hon to do alag indexes chal sakte hain. Unsorted duplicates pe end rule phir bhi partner chhod sakta hai.
+:::
+
 5. `"level"` mein beech ka `v` kisi se compare kyun nahi hota, aur `"java"` pehli check pe hi false kyun hai?
+
+:::answer
+**Jawab:** `v` ka partner nahi hai kyunki pointers index `2` pe milte hain. `"java"` pehle check pe `false` hai kyunki `j` aur `a` alag hain.
+
+`level` length `5`. Index `0` aur `4` dono `l`. Index `1` aur `3` dono `e`. Phir `i` aur `j` dono `2`. `2 < 2` jhoot hai, loop rukta hai. Beech ka `v` akela hai. `"java"` length `4`, index `0` `j` hai aur index `3` `a` hai. Barabar nahi, turant `false`. Beech ke letters is call mein compare hi nahi hote.
+
+```java Dsa07Q5.java run
+public class Dsa07Q5 {
+    public static void main(String[] args) {
+        // v is the meeting point, j and a fail at once
+        System.out.println("level".charAt(2));
+        System.out.println(2 < 2);
+        System.out.println("java".charAt(0));
+        System.out.println("java".charAt(3));
+        System.out.println("java".charAt(0) == "java".charAt(3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+v
+false
+j
+a
+false
+```
+
+**Time and space:** Palindrome walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali string aur ek character `true` hain, loop chalta hi nahi. Do characters pe ek hi check hota hai. Space ya capital is seedhe compare mein alag character hai.
+:::
+
 6. Loop `i < j` kyun hai? Ek hi index ko khud se jodna pair kyun nahi maana jaata?
+
+:::answer
+**Jawab:** `i < j` isliye hai taaki do indexes alag hon. Ek hi index ko khud se jodna pair nahi.
+
+`{7}` pe `i` aur `j` dono `0` hain. `0 < 0` jhoot hai, loop nahi chalta. `7 + 7 = 14` tabhi pair hai jab array mein do alag `7` hon. `i <= j` hota to yahi akela `7` khud se mil kar jhootha hit de sakta tha. Do slots chahiye.
+
+```java Dsa07Q6.java run
+public class Dsa07Q6 {
+    public static void main(String[] args) {
+        // equal indexes are not a pair, even if 7+7 is 14
+        int[] a = {7};
+        int i = 0;
+        int j = 0;
+        System.out.println(i < j);
+        System.out.println(a[0] + a[0]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+14
+```
+
+**Time and space:** Condition `O(1)` time aur `O(1)` space hai. Poori pair walk `O(n)` time hai.
+
+**Edges:** Khali array pe `j` `-1` jaisa start bhi loop nahi chalata. Do same values alag indexes pe sachcha pair ho sakte hain. Unsorted hone se yeh `i < j` rule nahi badalta, move rule badalta hai.
+:::
+
 7. Sirf haan ya na chahiye ho to sort ke baad two pointers theek hain. Original index chahiye ho to sort akela kyun kam padta hai?
+
+:::answer
+**Jawab:** sort values ka order badal deta hai, original index nahi bachata. `7` index `0` se index `3` pe chala jaata hai.
+
+`7, 1, 4, 2` sort ke baad `1, 2, 4, 7`. Sirf haan ya na chahiye ho to values kaafi hain, pair `1 + something` isi sorted line pe nikal sakta hai. Original index chahiye ho to sort se pehle index alag rakhna padta hai, ya map mein value ka index. Sort akela bataata hai number kahan chala gaya, yeh nahi ki woh shuru mein kahan tha.
+
+```java Dsa07Q7.java run
+public class Dsa07Q7 {
+    public static void main(String[] args) {
+        // 7 starts at index 0 and lands at index 3 after the sort
+        int[] a = {7, 1, 4, 2};
+        java.util.Arrays.sort(a);
+        int at = -1;
+        for (int i = 0; i < a.length; i++) if (a[i] == 7) at = i;
+        System.out.println(0);
+        System.out.println(at);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+3
+```
+
+**Time and space:** Sort `O(n log n)` time hai. Index map `O(n)` extra space hai. Yes/no two pointers uske baad `O(n)` time aur `O(1)` extra hain.
+
+**Edges:** Khali aur ek element pe index bachane ko pair hai hi nahi. Duplicates pe map sirf ek index rakhe to doosra kho sakta hai, list of indexes rakho. Pehle se sorted input pe index phir bhi tab badalta hai jab equals swap hon.
+:::
 
 ## Assignment
 

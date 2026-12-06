@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="BST — DSA in Java" data-title-en="BST — DSA in Java" data-desc-hi="Insert, search, inorder, minimum, aur delete in a binary search tree." data-desc-en="Insert, search, inorder, the minimum, and delete in a binary search tree.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>BST — DSA in Java</title>
   <meta name="description" content="Insert, search, inorder, minimum, aur delete in a binary search tree.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,15 +66,15 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">BST</span><span class="lang-en">BST</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 14 of 23</p>
-      <h1>BST</h1>
       <p class="lede">Insert, search, inorder, minimum, aur delete in a binary search tree.</p>
       <ul class="meta">
-        <li>24 min read</li>
+        <li>42 min read</li>
         <li><a class="tag" href="../../../search/?tag=bst">bst</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=search">search</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-the-order-rule">1. The order rule</a><ol><li><a href="#hi-11-smaller-goes-left">1.1 Smaller goes left</a></li><li><a href="#hi-12-bigger-goes-right">1.2 Bigger goes right</a></li></ol></li><li><a href="#hi-2-insert-and-search">2. Insert and search</a><ol><li><a href="#hi-21-walk-down">2.1 Walk down</a></li><li><a href="#hi-22-a-missing-key">2.2 A missing key</a></li></ol></li><li><a href="#hi-3-inorder-and-minimum">3. Inorder and minimum</a><ol><li><a href="#hi-31-inorder-is-sorted">3.1 Inorder is sorted</a></li><li><a href="#hi-32-leftmost-node">3.2 Leftmost node</a></li></ol></li><li><a href="#hi-4-delete">4. Delete</a><ol><li><a href="#hi-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></li><li><a href="#hi-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-the-order-rule">1. The order rule</a><ol><li><a href="#hi-11-smaller-goes-left">1.1 Smaller goes left</a></li><li><a href="#hi-12-bigger-goes-right">1.2 Bigger goes right</a></li></ol></li><li><a href="#hi-2-insert-and-search">2. Insert and search</a><ol><li><a href="#hi-21-walk-down">2.1 Walk down</a></li><li><a href="#hi-22-a-missing-key">2.2 A missing key</a></li></ol></li><li><a href="#hi-3-inorder-and-minimum">3. Inorder and minimum</a><ol><li><a href="#hi-31-inorder-is-sorted">3.1 Inorder is sorted</a></li><li><a href="#hi-32-leftmost-node">3.2 Leftmost node</a></li></ol></li><li><a href="#hi-4-delete">4. Delete</a><ol><li><a href="#hi-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></li><li><a href="#hi-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Pichhle chapter ka tree ek shape tha. 2, 1 se bada hote hue bhi 1 ke left pe latka tha. Walk chal gayi, lekin numbers ki line sorted nahi thi. BST us shape pe ek order rule lagata hai. Chhota key left mein jaata hai. Jo chhota nahi, woh right mein jaata hai. Is wade ke baad search poore tree ko har baar nahi ghumti. Woh ek raasta choose karti hai.</p>
 <p>Is chapter mein do chhote trees hain, dono insert se bante hain. Pehla tree keys <code>5, 2, 8, 1</code> se banta hai. Inorder <code>1 2 5 8</code> hai. Search <code>8</code> true deta hai. Search <code>3</code> false deta hai. Doosra tree keys <code>7, 3, 9, 1</code> se banta hai. Sabse chhota key <code>1</code> hai. Root <code>7</code> hi rehta hai.</p>
@@ -70,9 +82,10 @@
 <p>Do poori files hain. <code>BstDemo</code> insert, inorder, aur do search dikhata hai. <code>BstMin</code> doosre numbers pe minimum aur root ki value dikhata hai. Pehle kagaz pe nodes banao, phir output se milao. Helper class ka naam dono files mein alag hai, <code>BstNode</code> aur <code>BNode</code>, taaki ek folder mein dono compile ho saken.</p>
 <p>Backend mein yahi idea index ka cousin hai. Chhota id left partition mein, bada id right partition mein. Interview mein BST ka pehla sawal bhi yahi hota hai: insert ke baad shape kya bani, aur search ne kaun sa raasta chhoda. Yahan ki <code>else</code> line barabar key ko right mein bhejti hai. Is chapter ke numbers sab alag hain, phir bhi woh line padhni hai.</p>
 <h2 id="hi-1-the-order-rule"><a href="#hi-1-the-order-rule">1. The order rule</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zerodha</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zerodha prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein. Yeh public BST idea hai, Zerodha ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like Zerodha's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right. This is a public BST idea, not a private Zerodha number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Price on the correct side</p><p class="diagram__sub">Jaise Zerodha chhoti price ko left rakhe</p><p class="diagram__pill diagram__pill--ok">rule</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Smaller</strong><span>left tree</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Price</strong><span>this node</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Larger</strong><span>right tree</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Compare","line":"Nayi price current price se chhoti hai ya nahi"},{"title":"2. Place","line":"Chhoti left jaati hai, jo chhoti nahi woh right"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein.</p><p class="company__line lang-en">A system like IRCTC's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Price on the correct side</p><p class="diagram__sub">Jaise IRCTC chhoti price ko left rakhe</p><p class="diagram__pill diagram__pill--ok">rule</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Smaller</strong><span>left tree</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Price</strong><span>this node</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Larger</strong><span>right tree</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Compare","line":"Nayi price current price se chhoti hai ya nahi","focus":0},{"title":"2. Place","line":"Chhoti left jaati hai, jo chhoti nahi woh right","focus":1},{"title":"3. Larger","line":"Yeh node Larger hai. Picture mein iska kaam right tree hai.","focus":2}]</script></figure>
 <h3 id="hi-11-smaller-goes-left"><a href="#hi-11-smaller-goes-left">1.1 Smaller goes left</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Smaller goes left</p><p class="diagram__sub">Jaise Smaller goes left ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Smaller</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>goes</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>left</strong><span>result</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Smaller","line":"Har node pe wahi rule hota hai, sirf root pe nahi.","focus":0},{"title":"2. goes","line":"Jo key node ki value se chhota hai, woh left child ke tree mein jaayega.","focus":1},{"title":"3. left","line":"Jo left ke andar hai, uske apne children pe bhi yahi rule lagega.","focus":2}]</script></figure>
 <p>Har node pe wahi rule hota hai, sirf root pe nahi. Jo key node ki value se chhota hai, woh left child ke tree mein jaayega. Jo left ke andar hai, uske apne children pe bhi yahi rule lagega. Matlab left ka poora hissa current value se chhota rehta hai. Yeh wada toot jaaye to search ka raasta jhoot bolne lagta hai.</p>
 <p>Pehli file ka pehla number 5 hai. Woh root ban jaata hai, kyunki tree khaali tha. Agle number 2 hai. 2, 5 se chhota hai, isliye 5 ka left banta hai. Ant ka number 1 hai. 1, 5 se chhota hai, isliye walk left mein 2 tak aati hai. 1, 2 se bhi chhota hai, isliye 2 ka left banta hai. Drawing yeh hai.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>      5
@@ -94,9 +107,10 @@
 <blockquote><p>Yaad rakho: chhota key left jaata hai. Jo chhota nahi, woh right jaata hai. Rule har node pe hai, sirf root pe nahi. Pehla insert root ban kar rehta hai.</p></blockquote>
 <p>Yeh rule heap ka rule nahi hai. Heap agle chapter mein aayega. Wahan parent children se chhota hota hai, lekin left aur right aapas mein sorted hone zaroori nahi hote. BST mein left ka poora hissa chhota hota hai aur right ka poora hissa usse bada, is code mein barabar right ki taraf. Dono trees ko ek naam se mat bulao.</p>
 <h2 id="hi-2-insert-and-search"><a href="#hi-2-insert-and-search">2. Insert and search</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zerodha</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zerodha ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai. Yeh public search idea hai, Zerodha ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like Zerodha's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Zerodha number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Find one price</p><p class="diagram__sub">Jaise Zerodha ek price left ya right se dhoondhe</p><p class="diagram__pill diagram__pill--ok">search</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Price</strong><span>compare</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Left</strong><span>smaller</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Right</strong><span>not smaller</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Insert","line":"Null mile to wahan naya price node banta hai"},{"title":"2. Search","line":"Price mil jaaye to true, raasta khatam ho to false"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai.</p><p class="company__line lang-en">A system like Uber's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Uber number.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Find one price</p><p class="diagram__sub">Jaise Uber ek price left ya right se dhoondhe</p><p class="diagram__pill diagram__pill--ok">search</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Price</strong><span>compare</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Left</strong><span>smaller</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Right</strong><span>not smaller</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Insert","line":"Null mile to wahan naya price node banta hai","focus":0},{"title":"2. Search","line":"Price mil jaaye to true, raasta khatam ho to false","focus":0},{"title":"3. Left","line":"Yeh node Left hai. Picture mein iska kaam smaller hai.","focus":1},{"title":"4. Right","line":"Yeh node Right hai. Picture mein iska kaam not smaller hai.","focus":2}]</script></figure>
 <h3 id="hi-21-walk-down"><a href="#hi-21-walk-down">2.1 Walk down</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Walk down</p><p class="diagram__sub">Jaise Walk down ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>insert</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>n</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>return new BstNode(v)</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>n.left = insert(n.left, v)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. insert","line":"Insert ek walk hai jo null tak jaati hai, aur null ki jagah naya node bana deti hai.","focus":0},{"title":"2. n","line":"pehli line: agar null hai to .","focus":1},{"title":"3. return new BstNode(v)","line":"Yahi naya key ka ghar hai.","focus":2},{"title":"4. n.left = insert(n.left, v)","line":"Agar node maujood hai aur value chhoti hai, to .","focus":3}]</script></figure>
 <p>Insert ek walk hai jo null tak jaati hai, aur null ki jagah naya node bana deti hai. <code>insert</code> pehli line: agar <code>n</code> null hai to <code>return new BstNode(v)</code>. Yahi naya key ka ghar hai. Agar node maujood hai aur value chhoti hai, to <code>n.left = insert(n.left, v)</code>. Badi ya barabar ho to <code>n.right = insert(n.right, v)</code>. Ant mein method <code>n</code> return karti hai, wahi node jis pe woh call aayi thi.</p>
 <p>Return isliye zaroori hai kyunki parent ko link chahiye. Jab left null tha, recursive call ne naya node return kiya, aur <code>n.left = ...</code> ne use pakad liya. Jab left pehle se bhara tha, recursive call ne wahi purana child return kiya, aur assignment ne wahi link dubara likh di. Root ka koi parent method ke andar nahi hai. <code>main</code> khud likhta hai <code>root = insert(root, v)</code>. Pehli call mein root null hota hai, isliye naya node root ban jaata hai. Baaki calls wahi root object return karti hain, kyunki walk root se neeche jaati hai aur <code>return n</code> root ko upar bhej deta hai.</p>
 <p><code>5, 2, 8, 1</code> ka walk alag se likho. <code>insert(null, 5)</code> naya node 5 deta hai. <code>insert(5, 2)</code> left null dekhta hai aur 2 ko left bana deta hai. <code>insert(5, 8)</code> right null dekhta hai aur 8 ko right bana deta hai. <code>insert(5, 1)</code> left pe 2 tak jaata hai, phir 2 ka left null dekh kar 1 bana deta hai. Char calls, char nodes. Koi array shift nahi. Koi poori list scan nahi.</p>
@@ -132,7 +146,7 @@
         inorder(n.right, sb);
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         BstNode root = <span class="tok-l">null</span>;
         <span class="tok-k">int</span>[] values = {<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>};
         <span class="tok-k">for</span> (<span class="tok-k">int</span> v : values) root = insert(root, v);
@@ -149,9 +163,10 @@ true
 false</code></pre></figure>
 <p>Pehli line inorder hai. Doosri line search 8 hai. Teesri line search 3 hai. <code>true</code> aur <code>false</code> <code>boolean</code> ka print hai, String nahi. Inorder ko agle section mein kholenge. Yahan itna dekho ki insert ke baad tree mein wahi char keys hain, aur search unmein se ek ko haan kehti hai aur ek bahar wale ko na.</p>
 <h2 id="hi-3-inorder-and-minimum"><a href="#hi-3-inorder-and-minimum">3. Inorder and minimum</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zerodha</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zerodha inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai. Yeh Zerodha ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like Zerodha's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node. This is not a private Zerodha number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Sorted prices</p><p class="diagram__sub">Jaise Zerodha inorder se sorted prices dikhaye</p><p class="diagram__pill diagram__pill--ok">sorted</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leftmost</strong><span>minimum</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Inorder</strong><span>small to large</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Root</strong><span>first insert</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Inorder","line":"Pehle left, phir price, phir right"},{"title":"2. Minimum","line":"Left chalte raho jab tak aur left na bache"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai.</p><p class="company__line lang-en">A system like Google Maps's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Sorted prices</p><p class="diagram__sub">Jaise Google Maps inorder se sorted prices dikhaye</p><p class="diagram__pill diagram__pill--ok">sorted</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leftmost</strong><span>minimum</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Inorder</strong><span>small to large</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Root</strong><span>first insert</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Inorder","line":"Pehle left, phir price, phir right","focus":1},{"title":"2. Minimum","line":"Left chalte raho jab tak aur left na bache","focus":1},{"title":"3. Leftmost","line":"Yeh node Leftmost hai. Picture mein iska kaam minimum hai.","focus":0},{"title":"4. Root","line":"Yeh node Root hai. Picture mein iska kaam first insert hai.","focus":2}]</script></figure>
 <h3 id="hi-31-inorder-is-sorted"><a href="#hi-31-inorder-is-sorted">3.1 Inorder is sorted</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Inorder is sorted</p><p class="diagram__sub">Jaise Inorder is sorted ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>5</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>inorder(5)</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>inorder(2)</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>inorder(1)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 5","line":"Inorder wahi walk hai jo pichhle chapter mein thi: pehle left, phir node, phir right.","focus":0},{"title":"2. inorder(5)","line":"BST pe yeh walk keys ko chhote se bade ki taraf likhti hai.","focus":1},{"title":"3. inorder(2)","line":"Left ka poora hissa pehle print hota hai, aur woh hissa current se chhota hai.","focus":2},{"title":"4. inorder(1)","line":"Phir right, jo current se bada hai.","focus":3}]</script></figure>
 <p>Inorder wahi walk hai jo pichhle chapter mein thi: pehle left, phir node, phir right. BST pe yeh walk keys ko chhote se bade ki taraf likhti hai. Wajah rule hai. Left ka poora hissa pehle print hota hai, aur woh hissa current se chhota hai. Phir current. Phir right, jo current se bada hai. Yahi baat har node pe lagti hai, isliye poori line sorted hoti hai.</p>
 <p><code>5</code> wale tree pe trace chhota hai. <code>inorder(5)</code> pehle left jaata hai. <code>inorder(2)</code> pehle left jaata hai. <code>inorder(1)</code> kuch left nahi dekhta, 1 likhta hai. Phir 2 likhta hai. 2 ka right null hai. Phir 5 likhta hai. Phir 8 likhta hai. Line <code>1 2 5 8</code>. Koi alag sort method nahi chali. Order insert ke rule se pehle hi tree mein pada hua tha. Walk ne use padh liya.</p>
 <p>Agar tree BST na ho, yahi method sorted line nahi deti. Pichhle chapter mein <code>4 2 1 3</code> aaya tha. Method galat nahi thi. Tree ka wada alag tha. Interview mein jab koi kahe &quot;inorder sorted hota hai&quot;, us sawal ka poora jawab yeh hai: BST pe hota hai, kyunki chhota left mein hai aur bada right mein.</p>
@@ -192,18 +207,20 @@ false</code></pre></figure>
 <p>Pehli line leftmost key hai. Doosri line root ki value hai. Insert order <code>7, 3, 9, 1</code> hai. 7 pehle aaya, isliye root 7 hai. 1 ant mein aaya, aur woh chhota tha, isliye woh left ke ant tak pahuncha. <code>min</code> ne use wahan se uthaya. Root ki line isliye hai taaki aap dekh sako: minimum dhoondhne se root badla nahi.</p>
 <p><code>BstDemo</code> ko <code>javac BstDemo.java</code> se compile karo, <code>BstMin</code> ko alag se. Dono <code>main</code> alag hain. Pehli file ki teesri line <code>false</code> missing key ka jawab hai. Doosri file ki pehli line maujood sabse chhote key ka jawab hai. False aur minimum ko ek sawal mat bana dena.</p>
 <h2 id="hi-4-delete"><a href="#hi-4-delete">4. Delete</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote. Yeh Zomato ka private tree nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order. This is not Zomato's private tree.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Remove one key</p><p class="diagram__sub">Jaise Zomato ek band restaurant ko sorted tree se hataye</p><p class="diagram__pill diagram__pill--ok">order holds</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leaf 1</strong><span>no child</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Node 8</strong><span>successor 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Node 2</strong><span>successor 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Missing 4</strong><span>still there</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Leaf","line":"1 ka koi child nahi, uski jagah null aa jaati hai"},{"title":"2. Two children","line":"8 ki jagah right ka sabse chhota, 9, aa jaata hai"},{"title":"3. One child","line":"2 ka left pehle hi hat chuka, isliye 3 upar aa jaata hai"},{"title":"4. Missing","line":"4 tree mein hai hi nahi, line wahi rehti hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote.</p><p class="company__line lang-en">A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Remove one key</p><p class="diagram__sub">Jaise Zomato ek band restaurant ko sorted tree se hataye</p><p class="diagram__pill diagram__pill--ok">order holds</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leaf 1</strong><span>no child</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Node 8</strong><span>successor 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Node 2</strong><span>successor 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Missing 4</strong><span>still there</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Leaf","line":"1 ka koi child nahi, uski jagah null aa jaati hai","focus":0},{"title":"2. Two children","line":"8 ki jagah right ka sabse chhota, 9, aa jaata hai","focus":1},{"title":"3. One child","line":"2 ka left pehle hi hat chuka, isliye 3 upar aa jaata hai","focus":2},{"title":"4. Missing","line":"4 tree mein hai hi nahi, line wahi rehti hai","focus":3}]</script></figure>
 <p>Insert aur search ke baad teesra kaam delete hai. Key hatani hai, aur jo nodes bachte hain unpe BST ka rule zinda rehna chahiye: chhota left, jo chhota nahi woh right. Teen shapes hain. Leaf, ek child, aur do children. Sample tree insert order <code>5, 2, 8, 1, 3, 7, 9</code> se banta hai.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>      5
    2     8
  1  3   7  9</code></pre></figure>
 <p>Inorder shuru mein <code>1 2 3 5 7 8 9</code> hai. Delete ke baad bhi inorder sorted rehni chahiye. Wahi check hai ki rule toota nahi.</p>
 <h3 id="hi-41-a-leaf-and-one-child"><a href="#hi-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A leaf, and one child</p><p class="diagram__sub">Jaise A leaf, and one child ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>null</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>2 3 5 7 8 9</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 1","line":"Leaf ka koi child nahi hota.","focus":0},{"title":"2. 2","line":"Use hatane ka matlab uske parent ka left kar dena hai.","focus":1},{"title":"3. null","line":"Program pehle poori line print karta hai, phir delete karke doosri line.","focus":2},{"title":"4. 2 3 5 7 8 9","line":"Ek child wale node pe bacha hua child upar aa jaata hai.","focus":3}]</script></figure>
 <p>Leaf ka koi child nahi hota. <code>1</code> leaf hai. Use hatane ka matlab uske parent <code>2</code> ka left <code>null</code> kar dena hai. Naya node nahi aata. Inorder <code>2 3 5 7 8 9</code> ho jaati hai. Program pehle poori line print karta hai, phir <code>1</code> delete karke doosri line.</p>
 <p>Ek child wale node pe bacha hua child upar aa jaata hai. Is drawing mein <code>7</code> ka koi child nahi, woh leaf hai. Socho <code>7</code> ke right mein <code>9</code> hota aur left null hota, to <code>7</code> hatane pe <code>8</code> ka left seedha <code>9</code> ho jaata. Code yahi karta hai: left null ho to right return karo, right null ho to left return karo. Parent us return ko apni link mein rakh leta hai. Is sample ka pehla delete leaf hai, taaki line <code>2 3 5 7 8 9</code> seedhi dikhe.</p>
 <p><code>min</code> wali walk yahan kaam aati hai, lekin leaf case mein nahi. Leaf case sirf null return karta hai. Khaali tree pe delete null return karti hai. <code>main</code> us null ko root bana de to tree khatam. Is file ka root <code>5</code> ant tak zinda rehta hai, kyunki <code>5</code> delete nahi hota.</p>
 <h3 id="hi-42-two-children-and-a-missing-key"><a href="#hi-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Two children, and a missing key</p><p class="diagram__sub">Jaise Two children, and a missing key ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>8</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>7</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>9</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>2 3 5 7 9</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 8","line":"Do children hon to node ko seedha null nahi kar sakte.","focus":0},{"title":"2. 7","line":"Left aur right dono ko kahin lagana padega.","focus":1},{"title":"3. 9","line":"Rule yeh hai: right subtree ka sabse chhota key, yaani inorder successor, is node ki value ki jagah aa jaata hai.","focus":2},{"title":"4. 2 3 5 7 9","line":"Phir us successor ko right subtree se hata do.","focus":3}]</script></figure>
 <p>Do children hon to node ko seedha null nahi kar sakte. Left aur right dono ko kahin lagana padega. Rule yeh hai: right subtree ka sabse chhota key, yaani inorder successor, is node ki value ki jagah aa jaata hai. Phir us successor ko right subtree se hata do. Successor ka left hamesha null hota hai, kyunki woh leftmost hai. Isliye uski delete leaf wali ya ek-child wali hai. Do children wala case dobara nahi khulta.</p>
 <p><code>8</code> ke do children hain, <code>7</code> aur <code>9</code>. Right ka minimum <code>9</code> hai. <code>8</code> ki value <code>9</code> ban jaati hai, aur purana <code>9</code> leaf ki tarah hat jaata hai. <code>7</code> ab is naye <code>9</code> ka left rehta hai. Inorder <code>2 3 5 7 9</code> hai. <code>8</code> gayab hai. Program teesri line yahi hai.</p>
 <p>Phir <code>2</code> hatao. <code>2</code> ke children <code>1</code> pehle hi hat chuka hai, isliye ab left null hai aur right <code>3</code> hai. Yeh ab ek-child case hai. Right <code>3</code> upar aa jaata hai. Inorder <code>3 5 7 9</code> hai. Agar <code>1</code> abhi hota, to <code>2</code> ke do children hote, successor <code>3</code> hota, <code>3</code> ki value <code>2</code> ki jagah aati, aur <code>3</code> ka node hat ta. Result ki line phir bhi <code>1 3 5 7 8 9</code> se <code>2</code> ke bina hoti. Successor hamesha agla sorted key hai, isliye inorder mein chhed nahi padta.</p>
@@ -279,9 +296,510 @@ false</code></pre></figure>
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Search</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>Balanced pe <code>O(log n)</code>, chain pe <code>O(n)</code>. Missing pe null, false.</td></tr><tr><td>Insert</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>Wahi walk, ant mein naya leaf. Pehla insert root hai.</td></tr><tr><td>Minimum</td><td><code>O(h)</code></td><td><code>O(1)</code></td><td>Leftmost. Khali tree pe mat chalana.</td></tr><tr><td>Inorder</td><td><code>O(n)</code></td><td><code>O(h)</code></td><td>Sorted line BST pe. Har node ek baar.</td></tr><tr><td>Delete</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>Teen cases. Successor right ka min hai. Missing key no-op.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/validate-binary-search-tree/" rel="noopener noreferrer" target="_blank">Validate Binary Search Tree</a>. Sirf parent se compare kam hai. Range chahiye. Equal keys is problem mein false hain.</li><li><a href="https://leetcode.com/problems/search-in-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Search in a Binary Search Tree</a>. <code>O(h)</code>. Na mile to null. Khali tree null.</li><li><a href="https://leetcode.com/problems/insert-into-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Insert into a Binary Search Tree</a>. <code>O(h)</code>. Duplicate ka rule problem padho. Yahan usually right ya ignore.</li><li><a href="https://leetcode.com/problems/delete-node-in-a-bst/" rel="noopener noreferrer" target="_blank">Delete Node in a BST</a>. Teen cases <code>O(h)</code>. Successor ya predecessor dono chalenge. Missing key root same rehta hai.</li><li><a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/" rel="noopener noreferrer" target="_blank">Kth Smallest Element in a BST</a>. Inorder <code>O(h + k)</code> ruk sakta hai. Poora walk <code>O(n)</code>.</li><li><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Lowest Common Ancestor of a BST</a>. Split point <code>O(h)</code>. Dono left hon to left jao. Ek left ek right hon to yahi node.</li><li><a href="https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/" rel="noopener noreferrer" target="_blank">Convert Sorted Array to Binary Search Tree</a>. Beech ko root banao. Time <code>O(n)</code>, height <code>O(log n)</code>.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/validate-binary-search-tree/" rel="noopener noreferrer" target="_blank">Validate Binary Search Tree</a>. Sirf parent se compare kam hai. Range chahiye. Equal keys is problem mein false hain.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>false</code>.</p>
+<p><code>5</code> ka left <code>1</code> hai aur right <code>4</code> hai. <code>4</code> ke left <code>3</code> aur right <code>6</code> hain. Parent-only check <code>3 &lt; 4 &lt; 6</code> dekh kar <code>4</code> ko theek maan sakta hai. Range <code>4</code> ko <code>5</code> se bada maangti hai, kyunki woh <code>5</code> ke right mein hai. <code>4 &lt;= 5</code>, fail. Barabar key bhi <code>false</code> hai, strict range.</p>
+<figure class="code"><figcaption><span>Dsa14I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> ok(Node n, <span class="tok-k">long</span> lo, <span class="tok-k">long</span> hi) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">if</span> (n.value &lt;= lo || n.value &gt;= hi) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">return</span> ok(n.left, lo, n.value) &amp;&amp; ok(n.right, n.value, hi);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 4 sits in the right of 5 but 4 is not greater than 5</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        root.right.left = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.right.right = <span class="tok-k">new</span> Node(<span class="tok-n">6</span>);
+        System.out.println(ok(root, Long.MIN_VALUE, Long.MAX_VALUE));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false</code></pre></figure>
+<p><strong>Time and space:</strong> Range walk <code>O(n)</code> time hai aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree <code>true</code>. Ek node <code>true</code>. Barabar key <code>false</code>, <code>&lt;=</code> aur <code>&gt;=</code> use rokte hain. Sirf parent se compare <code>3</code> ko <code>5</code> ke right mein chhupa sakta hai.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/search-in-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Search in a Binary Search Tree</a>. <code>O(h)</code>. Na mile to null. Khali tree null.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> node <code>8</code> milta hai.</p>
+<p>Insert <code>5, 2, 8, 1</code>. Root <code>5</code>. <code>8 &gt; 5</code>, right. <code>8 == 8</code>, wahi node. Height jitne kadam, <code>O(h)</code>. <code>9</code> right of <code>8</code> pe <code>null</code> milta. Khali tree <code>null</code>.</p>
+<figure class="code"><figcaption><span>Dsa14I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I2 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> Node search(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        <span class="tok-k">if</span> (n.value == v) <span class="tok-k">return</span> n;
+        <span class="tok-k">if</span> (v &lt; n.value) <span class="tok-k">return</span> search(n.left, v);
+        <span class="tok-k">return</span> search(n.right, v);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 8 is the right child of 5</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        Node found = search(root, <span class="tok-n">8</span>);
+        System.out.println(found == <span class="tok-l">null</span> ? <span class="tok-s">&quot;null&quot;</span> : found.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
+<p><strong>Time and space:</strong> Search <code>O(h)</code> time hai aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree <code>null</code>. Missing key <code>null</code>, crash nahi. Ek node pe match usi pe, warna <code>null</code>. Chain pe <code>h = n</code>.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/insert-into-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Insert into a Binary Search Tree</a>. <code>O(h)</code>. Duplicate ka rule problem padho. Yahan usually right ya ignore.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> inorder <code>1 2 3 4 5 7</code>. <code>5</code> <code>7</code> ka left hai.</p>
+<p>Tree <code>4</code>, left <code>2</code> (<code>1</code> aur <code>3</code>), right <code>7</code>. <code>5 &gt; 4</code>, right. <code>5 &lt; 7</code>, left <code>null</code> pe naya node. Inorder sorted rehti hai. <code>O(h)</code>. Barabar key is code mein right jaati hai, kyunki test <code>&lt;</code> hai.</p>
+<figure class="code"><figcaption><span>Dsa14I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 5 is greater than 4 and smaller than 7, so it hangs left of 7</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">4</span>, <span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}) root = insert(root, v);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 4 5 7</code></pre></figure>
+<p><strong>Time and space:</strong> Insert <code>O(h)</code> time hai aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree pe naya node root ban jaata hai. Duplicate right jaata hai is <code>&lt;</code> test se. Chain <code>1, 2, 3</code> pe <code>h = n</code>.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/delete-node-in-a-bst/" rel="noopener noreferrer" target="_blank">Delete Node in a BST</a>. Teen cases <code>O(h)</code>. Successor ya predecessor dono chalenge. Missing key root same rehta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> delete <code>3</code> ke baad inorder <code>2 4 5 6</code>.</p>
+<p>Tree <code>5, 3, 6, 2, 4</code>. <code>3</code> ke do children hain, <code>2</code> aur <code>4</code>. Successor right ka minimum <code>4</code> hai. <code>3</code> ki value <code>4</code> ban jaati hai, purana leaf <code>4</code> hat-ta hai. Inorder <code>2 4 5 6</code>. Predecessor left ka max bhi chalega. Missing key root ko nahi chhed-ti. Teen cases <code>O(h)</code>.</p>
+<figure class="code"><figcaption><span>Dsa14I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> Node minNode(Node n) {
+        <span class="tok-k">while</span> (n.left != <span class="tok-l">null</span>) n = n.left;
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> Node delete(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = delete(n.left, v);
+        <span class="tok-k">else</span> <span class="tok-k">if</span> (v &gt; n.value) n.right = delete(n.right, v);
+        <span class="tok-k">else</span> {
+            <span class="tok-k">if</span> (n.left == <span class="tok-l">null</span>) <span class="tok-k">return</span> n.right;
+            <span class="tok-k">if</span> (n.right == <span class="tok-l">null</span>) <span class="tok-k">return</span> n.left;
+            Node next = minNode(n.right);
+            n.value = next.value;
+            n.right = delete(n.right, next.value);
+        }
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 has two children, so the successor 4 takes its place</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}) root = insert(root, v);
+        root = delete(root, <span class="tok-n">3</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2 4 5 6</code></pre></figure>
+<p><strong>Time and space:</strong> Delete <code>O(h)</code> time hai aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Leaf ki jagah <code>null</code>. Ek child upar aa jaata hai. Missing key line nahi badalti. Root delete ho to naya root return hota hai. Khali tree <code>null</code>.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/" rel="noopener noreferrer" target="_blank">Kth Smallest Element in a BST</a>. Inorder <code>O(h + k)</code> ruk sakta hai. Poora walk <code>O(n)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>k = 3</code> pe value <code>4</code> hai.</p>
+<p>Tree <code>5, 3, 6, 2, 4</code>. Inorder <code>2, 3, 4, 5, 6</code>. Teesra <code>4</code> hai. Left khatam karke count badhao, <code>k</code> milte hi right mat jao. Rukna <code>O(h + k)</code> ho sakta hai. Poora walk <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa14I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> seen;
+    <span class="tok-k">static</span> <span class="tok-k">int</span> ans;
+    <span class="tok-k">static</span> <span class="tok-k">void</span> walk(Node n, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || seen &gt;= k) <span class="tok-k">return</span>;
+        walk(n.left, k);
+        <span class="tok-k">if</span> (seen &gt;= k) <span class="tok-k">return</span>;
+        seen++;
+        <span class="tok-k">if</span> (seen == k) ans = n.value;
+        <span class="tok-k">if</span> (seen &lt; k) walk(n.right, k);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// inorder is 2 3 4 5 6, so the third is 4</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}) root = insert(root, v);
+        walk(root, <span class="tok-n">3</span>);
+        System.out.println(ans);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> Ruka hua inorder <code>O(h + k)</code> time ho sakta hai, stack <code>O(h)</code>. Poora walk <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> leftmost hai. <code>k = n</code> rightmost hai. Khali tree pe koi answer nahi. Ek node <code>k = 1</code> wahi value hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Lowest Common Ancestor of a BST</a>. Split point <code>O(h)</code>. Dono left hon to left jao. Ek left ek right hon to yahi node.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> aur <code>8</code> ka ancestor <code>5</code> hai.</p>
+<p>Tree <code>5</code>, left <code>2</code>, <code>2</code> ka left <code>1</code>, right <code>8</code>. <code>1 &lt; 5</code> aur <code>8 &gt; 5</code>. Split yahin hai. Dono left hote to left jaate. <code>O(h)</code>.</p>
+<figure class="code"><figcaption><span>Dsa14I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lca(Node n, <span class="tok-k">int</span> p, <span class="tok-k">int</span> q) {
+        <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
+            <span class="tok-k">if</span> (p &lt; n.value &amp;&amp; q &lt; n.value) n = n.left;
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (p &gt; n.value &amp;&amp; q &gt; n.value) n = n.right;
+            <span class="tok-k">else</span> <span class="tok-k">return</span> n.value;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 1 and 8 split at the root 5</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        System.out.println(lca(root, <span class="tok-n">1</span>, <span class="tok-n">8</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
+<p><strong>Time and space:</strong> Split walk <code>O(h)</code> time aur <code>O(1)</code> extra space hai is loop mein.</p>
+<p><strong>Edges:</strong> Ek node khud ancestor ho sakta hai, jaise <code>1</code> aur <code>2</code> ka jawab <code>2</code>. Khali tree pe loop nahi chalti. Dono same node pe wahi node. Chain pe <code>h = n</code>.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/" rel="noopener noreferrer" target="_blank">Convert Sorted Array to Binary Search Tree</a>. Beech ko root banao. Time <code>O(n)</code>, height <code>O(log n)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> root <code>0</code> hai. Inorder <code>-10 -3 0 5 9</code>.</p>
+<p>Array <code>-10, -3, 0, 5, 9</code>. Beech index <code>2</code>, value <code>0</code>, root. Left <code>-10, -3</code> ka beech <code>-3</code>, uska left <code>-10</code>. Right <code>5, 9</code> ka beech <code>9</code>, uska left <code>5</code>. Har element ek node, <code>O(n)</code>. Height <code>O(log n)</code>, kyunki har baar aadha array bachta hai.</p>
+<figure class="code"><figcaption><span>Dsa14I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node build(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> lo, <span class="tok-k">int</span> hi) {
+        <span class="tok-k">if</span> (lo &gt; hi) <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        <span class="tok-k">int</span> mid = (lo + hi) / <span class="tok-n">2</span>;
+        Node n = <span class="tok-k">new</span> Node(a[mid]);
+        n.left = build(a, lo, mid - <span class="tok-n">1</span>);
+        n.right = build(a, mid + <span class="tok-n">1</span>, hi);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the middle value 0 becomes the root</span>
+        <span class="tok-k">int</span>[] a = {-<span class="tok-n">10</span>, -<span class="tok-n">3</span>, <span class="tok-n">0</span>, <span class="tok-n">5</span>, <span class="tok-n">9</span>};
+        Node root = build(a, <span class="tok-n">0</span>, a.length - <span class="tok-n">1</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(root.value);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+-10 -3 0 5 9</code></pre></figure>
+<p><strong>Time and space:</strong> Build <code>O(n)</code> time hai, stack <code>O(log n)</code>, height <code>O(log n)</code>.</p>
+<p><strong>Edges:</strong> Khali array <code>null</code>. Ek element wahi root, height <code>1</code> node. Do elements pe pehla left ya right mid ke hisaab se. Sorted na ho to yeh BST ka wada toot jaata hai.</p></div></details>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. The order rule.</strong> Har node pe wahi rule hota hai, sirf root pe nahi.</li><li><strong>2. Insert and search.</strong> Insert ek walk hai jo null tak jaati hai, aur null ki jagah naya node bana deti hai.</li><li><strong>3. Inorder and minimum.</strong> Inorder wahi walk hai jo pichhle chapter mein thi: pehle left, phir node, phir right.</li><li><strong>4. Delete.</strong> Insert aur search ke baad teesra kaam delete hai.</li><li>chhota key left jaata hai. Jo chhota nahi, woh right jaata hai. Rule har node pe hai, sirf root pe nahi. Pehla insert root ban kar rehta hai.</li><li>leaf ki jagah null. Ek child upar aa jaata hai. Do children pe right ka minimum value copy hoti hai, phir woh successor delete hota hai. Missing key line nahi badalti. Time <code>O(h)</code>.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>5, 2, 8, 1</code> insert ke baad 8 kis node ka child hai, aur kyun?</li><li>Search 3 false deta hai. Walk kaun se nodes ko dekhti hai, aur kahan rukti hai?</li><li>Search 5 true kis node pe milta hai? Kya walk 1 tak jaati hai?</li><li>Agar insert order <code>1, 2, 5, 8</code> ho, to root kaun hoga, aur inorder kya hoga?</li><li><code>BstMin</code> ki pehli line 1 kyun hai jab root 7 hai?</li><li>Is code mein barabar key left jayegi ya right? Kaun si line yeh faisla karti hai?</li><li>Inorder BST pe sorted kyun hota hai, jab pichhle chapter mein sorted nahi tha?</li></ol>
+<ol><li><code>5, 2, 8, 1</code> insert ke baad 8 kis node ka child hai, aur kyun?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>8</code> node <code>5</code> ka right child hai. <code>8 &gt; 5</code>, aur <code>5</code> ka right khali tha.</p>
+<p>Insert <code>5</code> root banata hai. <code>2 &lt; 5</code>, left. <code>8 &gt; 5</code>, right. <code>1 &lt; 5</code>, left <code>2</code> pe, <code>1 &lt; 2</code>, <code>2</code> ka left. <code>8</code> kisi aur ke neeche nahi jaata.</p>
+<figure class="code"><figcaption><span>Dsa14Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 8 is greater than the root 5, so it becomes the right child</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        System.out.println(root.value);
+        System.out.println(root.right.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+8</code></pre></figure>
+<p><strong>Time and space:</strong> Char inserts <code>O(h)</code> each hain. Is chhote tree pe space <code>O(1)</code> extra hai recursion ke ilawa nodes ke.</p>
+<p><strong>Edges:</strong> Khali tree pe pehla number root hai. Ek number ka koi child nahi. Duplicate <code>8</code> is code mein usi <code>8</code> ke right jaata hai.</p></div></details>
+<ol start="2"><li>Search 3 false deta hai. Walk kaun se nodes ko dekhti hai, aur kahan rukti hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>false</code>. Walk <code>5</code> phir <code>2</code> dekhti hai, aur <code>2</code> ke right <code>null</code> pe rukti hai.</p>
+<p><code>3 &lt; 5</code>, left <code>2</code>. <code>3 &gt; 2</code>, right. <code>2</code> ka right <code>null</code> hai, search <code>false</code> return karti hai. <code>8</code> aur <code>1</code> is walk mein nahi aate.</p>
+<figure class="code"><figcaption><span>Dsa14Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q2 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 goes left of 5, right of 2, then the child is null</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        Node n = root;
+        StringBuilder seen = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">int</span> target = <span class="tok-n">3</span>;
+        <span class="tok-k">boolean</span> found = <span class="tok-l">false</span>;
+        <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
+            <span class="tok-k">if</span> (seen.length() &gt; <span class="tok-n">0</span>) seen.append(<span class="tok-s">' '</span>);
+            seen.append(n.value);
+            <span class="tok-k">if</span> (n.value == target) { found = <span class="tok-l">true</span>; <span class="tok-k">break</span>; }
+            n = target &lt; n.value ? n.left : n.right;
+        }
+        System.out.println(found);
+        System.out.println(seen);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+5 2</code></pre></figure>
+<p><strong>Time and space:</strong> Search <code>O(h)</code> time aur <code>O(1)</code> extra space is loop mein.</p>
+<p><strong>Edges:</strong> Khali tree pe walk shuru nahi hoti, <code>false</code>. Ek node <code>5</code> pe <code>3</code> seedha <code>null</code> pe girta hai. <code>2</code> milta to <code>true</code> hota, yahan <code>3</code> missing hai.</p></div></details>
+<ol start="3"><li>Search 5 true kis node pe milta hai? Kya walk 1 tak jaati hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code> root <code>5</code> pe milta hai. Walk <code>1</code> tak nahi jaati.</p>
+<p>Pehli line <code>n.value == 5</code> match hai. Left call hoti hi nahi. <code>1</code> left ke left mein pada rehta hai.</p>
+<figure class="code"><figcaption><span>Dsa14Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 5 matches the root, so the left child 1 is never visited</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        <span class="tok-k">boolean</span> reachedOne = <span class="tok-l">false</span>;
+        Node n = root;
+        <span class="tok-k">boolean</span> found = <span class="tok-l">false</span>;
+        <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
+            <span class="tok-k">if</span> (n.value == <span class="tok-n">1</span>) reachedOne = <span class="tok-l">true</span>;
+            <span class="tok-k">if</span> (n.value == <span class="tok-n">5</span>) { found = <span class="tok-l">true</span>; <span class="tok-k">break</span>; }
+            n = <span class="tok-n">5</span> &lt; n.value ? n.left : n.right;
+        }
+        System.out.println(found);
+        System.out.println(reachedOne);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Match root pe <code>O(1)</code> time hai. Worst search <code>O(h)</code> hai.</p>
+<p><strong>Edges:</strong> Khali tree <code>false</code>, <code>1</code> hai hi nahi. Sirf node <code>5</code> ho to bhi <code>true</code>, left <code>null</code>. <code>1</code> dhoondoge to walk <code>5</code> aur <code>2</code> se <code>1</code> tak jaati hai.</p></div></details>
+<ol start="4"><li>Agar insert order <code>1, 2, 5, 8</code> ho, to root kaun hoga, aur inorder kya hoga?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> root <code>1</code> hai. Inorder <code>1 2 5 8</code> hai.</p>
+<p>Pehla insert root rehta hai. <code>2 &gt; 1</code> right. <code>5 &gt; 2</code> right. <code>8 &gt; 5</code> right. Shape ek right chain hai. Inorder phir bhi chhote se bada hai, kyunki har left <code>null</code> hai aur node right se pehle likha jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa14Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first insert stays the root, inorder is still sorted</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">8</span>}) root = insert(root, v);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(root.value);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+1 2 5 8</code></pre></figure>
+<p><strong>Time and space:</strong> Chain pe har insert <code>O(h)</code> hai aur <code>h = n</code>. Inorder <code>O(n)</code> time, stack <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> Ek insert pe root wahi hai, inorder wahi number. Ulta order <code>8, 5, 2, 1</code> root <code>8</code> banata hai, inorder phir bhi <code>1 2 5 8</code>. Khali array pe root <code>null</code>.</p></div></details>
+<ol start="5"><li><code>BstMin</code> ki pehli line 1 kyun hai jab root 7 hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehli line <code>1</code> hai kyunki leftmost <code>1</code> hai. Root <code>7</code> rehta hai, min use badalta nahi.</p>
+<p>Insert <code>7, 3, 9, 1</code>. <code>7</code> root. <code>3</code> left. <code>1</code> <code>3</code> ka left. <code>min</code> left chalta hai jab tak left <code>null</code> na ho. Return <code>1</code>. <code>n = n.left</code> local copy hai, <code>root.value</code> <code>7</code> rehta hai.</p>
+<figure class="code"><figcaption><span>Dsa14Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> min(Node n) {
+        <span class="tok-k">while</span> (n.left != <span class="tok-l">null</span>) n = n.left;
+        <span class="tok-k">return</span> n.value;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// leftmost key is 1, and the root variable stays 7</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        System.out.println(min(root));
+        System.out.println(root.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+7</code></pre></figure>
+<p><strong>Time and space:</strong> Left walk <code>O(h)</code> time aur <code>O(1)</code> extra space hai.</p>
+<p><strong>Edges:</strong> Ek node pe min wahi root hai. Khali tree pe <code>n.left</code> crash hai, <code>min</code> null pe mat chalana. Right chain pe min root hi hai, left <code>null</code>.</p></div></details>
+<ol start="6"><li>Is code mein barabar key left jayegi ya right? Kaun si line yeh faisla karti hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> barabar key right jaati hai. Faisla <code>if (v &lt; n.value)</code> hai. Barabar <code>&lt;</code> nahi hai, isliye <code>else</code> right hai.</p>
+<p>Pehla <code>5</code> root. Doosra <code>5</code> chhota nahi, right child <code>5</code>. Left <code>null</code> rehta hai.</p>
+<figure class="code"><figcaption><span>Dsa14Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// v &lt; node goes left, so an equal key takes the else branch</span>
+        Node root = insert(<span class="tok-l">null</span>, <span class="tok-n">5</span>);
+        root = insert(root, <span class="tok-n">5</span>);
+        System.out.println(root.left == <span class="tok-l">null</span>);
+        System.out.println(root.right.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+5</code></pre></figure>
+<p><strong>Time and space:</strong> Do inserts <code>O(h)</code> time aur <code>O(h)</code> stack hain.</p>
+<p><strong>Edges:</strong> Ek key pe left aur right dono <code>null</code>. <code>4</code> left jaata hai, <code>6</code> right. Validate BST barabar ko <code>false</code> maanti hai, yeh insert use right mein rakh deta hai.</p></div></details>
+<ol start="7"><li>Inorder BST pe sorted kyun hota hai, jab pichhle chapter mein sorted nahi tha?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> BST inorder <code>1 2 5 8</code> sorted hai. Pichhle chapter ka tree inorder <code>4 2 1 3</code> sorted nahi, kyunki chhota left ka wada nahi tha.</p>
+<p>BST pe left hissa current se chhota pehle likha jaata hai, phir node, phir bada right. Wahi method bina BST ke <code>4</code> ko <code>1</code> se pehle likh deti hai. Method galat nahi thi. Tree ka rule alag tha.</p>
+<figure class="code"><figcaption><span>Dsa14Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the same inorder walk is sorted only when smaller keys sit on the left</span>
+        Node bst = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) bst = insert(bst, v);
+        Node plain = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        plain.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        plain.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        plain.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        StringBuilder a = <span class="tok-k">new</span> StringBuilder();
+        StringBuilder b = <span class="tok-k">new</span> StringBuilder();
+        in(bst, a);
+        in(plain, b);
+        System.out.println(a);
+        System.out.println(b);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 5 8
+4 2 1 3</code></pre></figure>
+<p><strong>Time and space:</strong> Dono walks <code>O(n)</code> time hain aur stack <code>O(h)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali tree khali line, sorted kehne ko kuch nahi. Ek node dono trees mein sorted hai. BST chain bhi inorder sorted rakhti hai, height <code>n</code> ho sakti hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Kagaz pe BST banao. Insert order <code>4, 2, 6, 5</code> rakho. Har number pe rule lagao: chhota left, jo chhota nahi woh right. Phir inorder likho, search 5 ka jawab likho, search 3 ka jawab likho, aur minimum likho. Root kaun rehta hai, woh alag se likho. Uske baad <code>BstDemo</code> ke array ko is order pe badal ke chalao aur apni kagaz se milao. Minimum ke liye wahi tree <code>BstMin</code> wale loop se bhi bana sakte ho.</p>
 <p>Inorder <code>2 4 5 6</code> hona chahiye. Search 5 true hona chahiye, kyunki 5, 4 se bada hai aur 6 se chhota hai, isliye 6 ke left mein baithta hai. Search 3 false hona chahiye: 4 se chhota, isliye 2 pe jao, 3 wahan se bada hai, aur 2 ka right null hai. Minimum 2 hai, kyunki leftmost wahi hai. Root 4 rehta hai, kyunki 4 pehle insert hua tha. Agar koi link ulta ban gaya, to agli search poore tree ko scan karegi aur phir bhi yahi code galat raasta chun sakta hai. Rule har node pe check karo, sirf root pe nahi.</p>
@@ -302,13 +820,12 @@ false</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 14 of 23</p>
-      <h1>BST</h1>
       <p class="lede">Insert, search, inorder, the minimum, and delete in a binary search tree.</p>
       <ul class="meta">
-        <li>26 min read</li>
+        <li>46 min read</li>
         <li><a class="tag" href="../../../search/?tag=bst">bst</a> <a class="tag" href="../../../search/?tag=insert">insert</a> <a class="tag" href="../../../search/?tag=search">search</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-order-rule">1. The order rule</a><ol><li><a href="#en-11-smaller-goes-left">1.1 Smaller goes left</a></li><li><a href="#en-12-bigger-goes-right">1.2 Bigger goes right</a></li></ol></li><li><a href="#en-2-insert-and-search">2. Insert and search</a><ol><li><a href="#en-21-walk-down">2.1 Walk down</a></li><li><a href="#en-22-a-missing-key">2.2 A missing key</a></li></ol></li><li><a href="#en-3-inorder-and-minimum">3. Inorder and minimum</a><ol><li><a href="#en-31-inorder-is-sorted">3.1 Inorder is sorted</a></li><li><a href="#en-32-leftmost-node">3.2 Leftmost node</a></li></ol></li><li><a href="#en-4-delete">4. Delete</a><ol><li><a href="#en-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></li><li><a href="#en-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-order-rule">1. The order rule</a><ol><li><a href="#en-11-smaller-goes-left">1.1 Smaller goes left</a></li><li><a href="#en-12-bigger-goes-right">1.2 Bigger goes right</a></li></ol></li><li><a href="#en-2-insert-and-search">2. Insert and search</a><ol><li><a href="#en-21-walk-down">2.1 Walk down</a></li><li><a href="#en-22-a-missing-key">2.2 A missing key</a></li></ol></li><li><a href="#en-3-inorder-and-minimum">3. Inorder and minimum</a><ol><li><a href="#en-31-inorder-is-sorted">3.1 Inorder is sorted</a></li><li><a href="#en-32-leftmost-node">3.2 Leftmost node</a></li></ol></li><li><a href="#en-4-delete">4. Delete</a><ol><li><a href="#en-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></li><li><a href="#en-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>The tree in the previous chapter was only a shape. 2 was larger than 1, and it still hung on the left of 1. The walk ran, but the line of numbers was not sorted. A binary search tree puts an order rule on that shape. A smaller key goes left. A key that is not smaller goes right. After that promise, search does not walk the whole tree every time. It chooses one path.</p>
 <p>This chapter has two small trees, and both are built by insert. The first tree is built from the keys <code>5, 2, 8, 1</code>. Inorder is <code>1 2 5 8</code>. Search for <code>8</code> returns true. Search for <code>3</code> returns false. The second tree is built from the keys <code>7, 3, 9, 1</code>. The smallest key is <code>1</code>. The root stays <code>7</code>.</p>
@@ -317,9 +834,10 @@ false</code></pre></figure>
 <p>The same idea is a cousin of an index in a backend. A smaller id sits in the left partition, and a larger id sits in the right partition. The first binary-search-tree question in an interview is the same question: what shape did insert build, and which path did search leave behind? In this chapter the <code>else</code> line sends an equal key to the right. The numbers in the samples are all different, and you still have to read that line.</p>
 <p>A system like Zerodha's could store prices so that a smaller price sits to the left and a price that is not smaller sits to the right. An inorder walk would then read those prices from small to large. That is a public way to picture a binary search tree. It is not a private Zerodha number.</p>
 <h2 id="en-1-the-order-rule"><a href="#en-1-the-order-rule">1. The order rule</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zerodha</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zerodha prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein. Yeh public BST idea hai, Zerodha ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like Zerodha's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right. This is a public BST idea, not a private Zerodha number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Price on the correct side</p><p class="diagram__sub">Like Zerodha, a smaller price is kept on the left</p><p class="diagram__pill diagram__pill--ok">rule</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Smaller</strong><span>left tree</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Price</strong><span>this node</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Larger</strong><span>right tree</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Compare","line":"Ask whether the new price is smaller than the current price"},{"title":"2. Place","line":"A smaller price goes left, and a price that is not smaller goes right"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein.</p><p class="company__line lang-en">A system like IRCTC's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Price on the correct side</p><p class="diagram__sub">Like IRCTC, a smaller price is kept on the left</p><p class="diagram__pill diagram__pill--ok">rule</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Smaller</strong><span>left tree</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Price</strong><span>this node</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Larger</strong><span>right tree</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Compare","line":"Ask whether the new price is smaller than the current price","focus":0},{"title":"2. Place","line":"A smaller price goes left, and a price that is not smaller goes right","focus":1},{"title":"3. Larger","line":"This node is Larger. Its role in the picture is right tree.","focus":2}]</script></figure>
 <h3 id="en-11-smaller-goes-left"><a href="#en-11-smaller-goes-left">1.1 Smaller goes left</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Smaller goes left</p><p class="diagram__sub">Like a worked trace of Smaller goes left</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Smaller</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>goes</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>left</strong><span>result</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Smaller","line":"The same rule holds at every node, not only at the root.","focus":0},{"title":"2. goes","line":"A key that is smaller than the node's value will go into the tree of the left child.","focus":1},{"title":"3. left","line":"Whatever is inside the left side follows the same rule on its own children.","focus":2}]</script></figure>
 <p>The same rule holds at every node, not only at the root. A key that is smaller than the node's value will go into the tree of the left child. Whatever is inside the left side follows the same rule on its own children. That means the whole left part stays smaller than the current value. If that promise breaks, the search path starts telling a lie.</p>
 <p>The first number in the first file is 5. It becomes the root, because the tree was empty. The next number is 2. 2 is smaller than 5, so it becomes the left of 5. The last number is 1. 1 is smaller than 5, so the walk arrives at 2 on the left. 1 is also smaller than 2, so it becomes the left of 2. The drawing is this.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>      5
@@ -342,9 +860,10 @@ false</code></pre></figure>
 <blockquote><p>Remember: a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only on the root. The first insert becomes the root and stays the root.</p></blockquote>
 <p>This rule is not the heap rule. The heap arrives in the next chapter. There a parent is smaller than its children, but left and right do not have to be sorted against each other. In a binary search tree the whole left part is smaller and the whole right part is larger, and in this code an equal key goes right. Do not call both trees by one name.</p>
 <h2 id="en-2-insert-and-search"><a href="#en-2-insert-and-search">2. Insert and search</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zerodha</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zerodha ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai. Yeh public search idea hai, Zerodha ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like Zerodha's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Zerodha number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Find one price</p><p class="diagram__sub">Like Zerodha, one price is found by going left or right</p><p class="diagram__pill diagram__pill--ok">search</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Price</strong><span>compare</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Left</strong><span>smaller</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Right</strong><span>not smaller</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Insert","line":"A null seat becomes the new price node"},{"title":"2. Search","line":"True when the price is found, false when the path ends"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai.</p><p class="company__line lang-en">A system like Uber's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Uber number.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Find one price</p><p class="diagram__sub">Like Uber, one price is found by going left or right</p><p class="diagram__pill diagram__pill--ok">search</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Price</strong><span>compare</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Left</strong><span>smaller</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Right</strong><span>not smaller</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Insert","line":"A null seat becomes the new price node","focus":0},{"title":"2. Search","line":"True when the price is found, false when the path ends","focus":1},{"title":"3. Right","line":"This node is Right. Its role in the picture is not smaller.","focus":2}]</script></figure>
 <h3 id="en-21-walk-down"><a href="#en-21-walk-down">2.1 Walk down</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Walk down</p><p class="diagram__sub">Like a worked trace of Walk down</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>insert</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>n</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>return new BstNode(v)</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>n.left = insert(n.left, v)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. insert","line":"Insert is a walk that goes until null, and it builds a new node in place of that null.","focus":0},{"title":"2. n","line":"The first line of is: if is null, .","focus":1},{"title":"3. return new BstNode(v)","line":"That is the home of the new key.","focus":2},{"title":"4. n.left = insert(n.left, v)","line":"If the node exists and the value is smaller, then .","focus":3}]</script></figure>
 <p>Insert is a walk that goes until null, and it builds a new node in place of that null. The first line of <code>insert</code> is: if <code>n</code> is null, <code>return new BstNode(v)</code>. That is the home of the new key. If the node exists and the value is smaller, then <code>n.left = insert(n.left, v)</code>. If it is larger or equal, then <code>n.right = insert(n.right, v)</code>. At the end the method returns <code>n</code>, the same node the call arrived on.</p>
 <p>The return matters because the parent needs the link. When the left was null, the recursive call returned a new node, and <code>n.left = ...</code> caught it. When the left was already filled, the recursive call returned that same old child, and the assignment wrote the same link again. The root has no parent inside the method. <code>main</code> itself writes <code>root = insert(root, v)</code>. On the first call the root is null, so the new node becomes the root. The later calls return that same root object, because the walk goes down from the root and <code>return n</code> sends the root back up.</p>
 <p>Write the walk of <code>5, 2, 8, 1</code> by itself. <code>insert(null, 5)</code> returns a new node 5. <code>insert(5, 2)</code> sees a null left and makes 2 the left child. <code>insert(5, 8)</code> sees a null right and makes 8 the right child. <code>insert(5, 1)</code> goes left to 2, then sees that the left of 2 is null and makes 1. Four calls, four nodes. No array shift. No scan of a whole list.</p>
@@ -380,7 +899,7 @@ false</code></pre></figure>
         inorder(n.right, sb);
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         BstNode root = <span class="tok-l">null</span>;
         <span class="tok-k">int</span>[] values = {<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>};
         <span class="tok-k">for</span> (<span class="tok-k">int</span> v : values) root = insert(root, v);
@@ -397,9 +916,10 @@ true
 false</code></pre></figure>
 <p>The first line is inorder. The second line is the search for 8. The third line is the search for 3. <code>true</code> and <code>false</code> are the print of a <code>boolean</code>, not a <code>String</code> you built by hand. We will open inorder in the next section. For now, see that after insert the tree holds those four keys, search says yes to one of them, and search says no to one key that is outside.</p>
 <h2 id="en-3-inorder-and-minimum"><a href="#en-3-inorder-and-minimum">3. Inorder and minimum</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zerodha</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zerodha inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai. Yeh Zerodha ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like Zerodha's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node. This is not a private Zerodha number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Sorted prices</p><p class="diagram__sub">Like Zerodha, inorder shows the prices in sorted order</p><p class="diagram__pill diagram__pill--ok">sorted</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leftmost</strong><span>minimum</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Inorder</strong><span>small to large</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Root</strong><span>first insert</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Inorder","line":"Left first, then the price, then the right"},{"title":"2. Minimum","line":"Keep moving left until no left child remains"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai.</p><p class="company__line lang-en">A system like Google Maps's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Sorted prices</p><p class="diagram__sub">Like Google Maps, inorder shows the prices in sorted order</p><p class="diagram__pill diagram__pill--ok">sorted</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leftmost</strong><span>minimum</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Inorder</strong><span>small to large</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Root</strong><span>first insert</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Inorder","line":"Left first, then the price, then the right","focus":1},{"title":"2. Minimum","line":"Keep moving left until no left child remains","focus":1},{"title":"3. Leftmost","line":"This node is Leftmost. Its role in the picture is minimum.","focus":0},{"title":"4. Root","line":"This node is Root. Its role in the picture is first insert.","focus":2}]</script></figure>
 <h3 id="en-31-inorder-is-sorted"><a href="#en-31-inorder-is-sorted">3.1 Inorder is sorted</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Inorder is sorted</p><p class="diagram__sub">Like a worked trace of Inorder is sorted</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>5</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>inorder(5)</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>inorder(2)</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>inorder(1)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 5","line":"Inorder is the same walk as in the previous chapter: left first, then the node, then right.","focus":0},{"title":"2. inorder(5)","line":"On a binary search tree this walk writes the keys from small to large.","focus":1},{"title":"3. inorder(2)","line":"The whole left part is printed first, and that part is smaller than the current node.","focus":2},{"title":"4. inorder(1)","line":"Then the right, which is larger than the current node.","focus":3}]</script></figure>
 <p>Inorder is the same walk as in the previous chapter: left first, then the node, then right. On a binary search tree this walk writes the keys from small to large. The reason is the rule. The whole left part is printed first, and that part is smaller than the current node. Then the current node. Then the right, which is larger than the current node. The same fact holds at every node, so the whole line is sorted.</p>
 <p>The trace on the tree rooted at <code>5</code> is short. <code>inorder(5)</code> goes left first. <code>inorder(2)</code> goes left first. <code>inorder(1)</code> sees no left, and writes 1. Then 2 is written. The right of 2 is null. Then 5 is written. Then 8 is written. The line is <code>1 2 5 8</code>. No separate sort method ran. The order was already sitting in the tree because of the insert rule. The walk read it.</p>
 <p>If the tree is not a binary search tree, this same method does not give a sorted line. The previous chapter produced <code>4 2 1 3</code>. The method was not wrong. The promise of the tree was different. In an interview, when someone says &quot;inorder is sorted,&quot; the full answer is this: it is sorted on a binary search tree, because the smaller key is on the left and the larger key is on the right.</p>
@@ -441,18 +961,20 @@ false</code></pre></figure>
 <p>The first line is the leftmost key. The second line is the value of the root. The insert order is <code>7, 3, 9, 1</code>. 7 arrived first, so the root is 7. 1 arrived last, and it was smaller, so it reached the end of the left path. <code>min</code> picked it up from there. The root line is there so you can see that finding the minimum did not change the root.</p>
 <p>Compile <code>BstDemo</code> with <code>javac BstDemo.java</code>, and compile <code>BstMin</code> separately. The two <code>main</code> methods are separate. The third line of the first file is the answer for a missing key, <code>false</code>. The first line of the second file is the answer for the smallest key that is present. Do not turn false and the minimum into one question.</p>
 <h2 id="en-4-delete"><a href="#en-4-delete">4. Delete</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote. Yeh Zomato ka private tree nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order. This is not Zomato's private tree.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Remove one key</p><p class="diagram__sub">Like Zomato removing one closed restaurant from a sorted tree</p><p class="diagram__pill diagram__pill--ok">order holds</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leaf 1</strong><span>no child</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Node 8</strong><span>successor 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Node 2</strong><span>successor 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Missing 4</strong><span>still there</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Leaf","line":"1 has no child, so its place becomes null"},{"title":"2. Two children","line":"The smallest key on the right of 8, which is 9, takes its place"},{"title":"3. One child now","line":"3 takes the place of 2"},{"title":"4. Missing","line":"4 was never in the tree, so the line stays"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote.</p><p class="company__line lang-en">A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Remove one key</p><p class="diagram__sub">Like Zomato removing one closed restaurant from a sorted tree</p><p class="diagram__pill diagram__pill--ok">order holds</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Leaf 1</strong><span>no child</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Node 8</strong><span>successor 9</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Node 2</strong><span>successor 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Missing 4</strong><span>still there</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Leaf","line":"1 has no child, so its place becomes null","focus":0},{"title":"2. Two children","line":"The smallest key on the right of 8, which is 9, takes its place","focus":1},{"title":"3. One child now","line":"3 takes the place of 2","focus":2},{"title":"4. Missing","line":"4 was never in the tree, so the line stays","focus":3}]</script></figure>
 <p>After insert and search, the third job is delete. The key has to leave, and the nodes that remain must still obey the BST rule: smaller goes left, and what is not smaller goes right. There are three shapes. A leaf, one child, and two children. The sample tree is built from the insert order <code>5, 2, 8, 1, 3, 7, 9</code>.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>      5
    2     8
  1  3   7  9</code></pre></figure>
 <p>The inorder line starts as <code>1 2 3 5 7 8 9</code>. After every delete the inorder line should still be sorted. That is the check that the rule did not break.</p>
 <h3 id="en-41-a-leaf-and-one-child"><a href="#en-41-a-leaf-and-one-child">4.1 A leaf, and one child</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A leaf, and one child</p><p class="diagram__sub">Like a worked trace of A leaf, and one child</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>null</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>2 3 5 7 8 9</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 1","line":"Removing it means setting the left of its parent to .","focus":0},{"title":"2. 2","line":"The inorder line becomes .","focus":1},{"title":"3. null","line":"The program prints the full line first, then deletes and prints the second line.","focus":2},{"title":"4. 2 3 5 7 8 9","line":"On a node with one child, the remaining child moves up.","focus":3}]</script></figure>
 <p>A leaf has no child. <code>1</code> is a leaf. Removing it means setting the left of its parent <code>2</code> to <code>null</code>. No new node arrives. The inorder line becomes <code>2 3 5 7 8 9</code>. The program prints the full line first, then deletes <code>1</code> and prints the second line.</p>
 <p>On a node with one child, the remaining child moves up. In this drawing <code>7</code> has no child, so it is a leaf. Imagine <code>7</code> had <code>9</code> on the right and null on the left. Removing <code>7</code> would make the left of <code>8</code> point straight at <code>9</code>. The code does that: if the left is null, return the right; if the right is null, return the left. The parent stores that return in its link. The first delete in this sample is a leaf, so the line <code>2 3 5 7 8 9</code> is easy to see.</p>
 <p>The <code>min</code> walk is useful later, not in the leaf case. The leaf case only returns null. Delete on an empty tree returns null. If <code>main</code> stores that null as the root, the tree is gone. The root <code>5</code> in this file stays alive until the end, because <code>5</code> is never deleted.</p>
 <h3 id="en-42-two-children-and-a-missing-key"><a href="#en-42-two-children-and-a-missing-key">4.2 Two children, and a missing key</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Two children, and a missing key</p><p class="diagram__sub">Like a worked trace of Two children, and a missing key</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>8</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>7</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>9</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>2 3 5 7 9</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 8","line":"When there are two children, the node cannot simply become null.","focus":0},{"title":"2. 7","line":"Both the left and the right have to land somewhere.","focus":1},{"title":"3. 9","line":"The rule is: the smallest key in the right subtree, the inorder successor, takes this node's value.","focus":2},{"title":"4. 2 3 5 7 9","line":"Then remove that successor from the right subtree.","focus":3}]</script></figure>
 <p>When there are two children, the node cannot simply become null. Both the left and the right have to land somewhere. The rule is: the smallest key in the right subtree, the inorder successor, takes this node's value. Then remove that successor from the right subtree. The successor's left is always null, because it is the leftmost node. So its delete is the leaf case or the one-child case. The two-child case does not open again.</p>
 <p><code>8</code> has two children, <code>7</code> and <code>9</code>. The minimum of the right is <code>9</code>. The value <code>8</code> becomes <code>9</code>, and the old <code>9</code> is removed as a leaf. <code>7</code> stays as the left of this new <code>9</code>. The inorder line is <code>2 3 5 7 9</code>. <code>8</code> is gone. That is the third line of the program.</p>
 <p>Then remove <code>2</code>. The child <code>1</code> is already gone, so the left is now null and the right is <code>3</code>. This is now a one-child case. The right <code>3</code> moves up. The inorder line is <code>3 5 7 9</code>. If <code>1</code> were still there, <code>2</code> would have two children, the successor would be <code>3</code>, the value <code>3</code> would replace <code>2</code>, and the node <code>3</code> would be removed. The line would still be the old <code>1 3 5 7 8 9</code> without <code>2</code>. The successor is always the next sorted key, so the inorder line does not get a hole.</p>
@@ -528,9 +1050,510 @@ false</code></pre></figure>
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Search</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>On a balanced tree <code>O(log n)</code>, on a chain <code>O(n)</code>. Missing ends at null and returns false.</td></tr><tr><td>Insert</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>The same walk, then a new leaf. The first insert is the root.</td></tr><tr><td>Minimum</td><td><code>O(h)</code></td><td><code>O(1)</code></td><td>The leftmost node. Do not run it on an empty tree.</td></tr><tr><td>Inorder</td><td><code>O(n)</code></td><td><code>O(h)</code></td><td>A sorted line on a BST. Each node once.</td></tr><tr><td>Delete</td><td><code>O(h)</code></td><td><code>O(h)</code></td><td>Three cases. The successor is the min of the right. A missing key is a no-op.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/validate-binary-search-tree/" rel="noopener noreferrer" target="_blank">Validate Binary Search Tree</a>. Comparing only with the parent is not enough. You need a range. Equal keys are false in this problem.</li><li><a href="https://leetcode.com/problems/search-in-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Search in a Binary Search Tree</a>. <code>O(h)</code>. Return null when it is missing. An empty tree is null.</li><li><a href="https://leetcode.com/problems/insert-into-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Insert into a Binary Search Tree</a>. <code>O(h)</code>. Read the rule for a duplicate. Here it is usually the right side, or ignore.</li><li><a href="https://leetcode.com/problems/delete-node-in-a-bst/" rel="noopener noreferrer" target="_blank">Delete Node in a BST</a>. Three cases, <code>O(h)</code>. Either the successor or the predecessor works. A missing key leaves the root as it was.</li><li><a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/" rel="noopener noreferrer" target="_blank">Kth Smallest Element in a BST</a>. Inorder can stop in <code>O(h + k)</code>. A full walk is <code>O(n)</code>.</li><li><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Lowest Common Ancestor of a BST</a>. The split point is <code>O(h)</code>. If both are on the left, go left. If one is on each side, this node is the answer.</li><li><a href="https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/" rel="noopener noreferrer" target="_blank">Convert Sorted Array to Binary Search Tree</a>. Make the middle the root. Time is <code>O(n)</code> and the height is <code>O(log n)</code>.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/validate-binary-search-tree/" rel="noopener noreferrer" target="_blank">Validate Binary Search Tree</a>. Comparing only with the parent is not enough. You need a range. Equal keys are false in this problem.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>false</code>.</p>
+<p><code>5</code> has left <code>1</code> and right <code>4</code>. <code>4</code> has left <code>3</code> and right <code>6</code>. A parent-only check can accept <code>4</code> because <code>3 &lt; 4 &lt; 6</code>. The range requires <code>4</code> to be greater than <code>5</code>, because <code>4</code> sits on the right of <code>5</code>. <code>4 &lt;= 5</code>, so the tree fails. An equal key is <code>false</code> too, under a strict range.</p>
+<figure class="code"><figcaption><span>Dsa14I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> ok(Node n, <span class="tok-k">long</span> lo, <span class="tok-k">long</span> hi) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">if</span> (n.value &lt;= lo || n.value &gt;= hi) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">return</span> ok(n.left, lo, n.value) &amp;&amp; ok(n.right, n.value, hi);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 4 sits in the right of 5 but 4 is not greater than 5</span>
+        Node root = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>);
+        root.left = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        root.right = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        root.right.left = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        root.right.right = <span class="tok-k">new</span> Node(<span class="tok-n">6</span>);
+        System.out.println(ok(root, Long.MIN_VALUE, Long.MAX_VALUE));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false</code></pre></figure>
+<p><strong>Time and space:</strong> The range walk is <code>O(n)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree is <code>true</code>. One node is <code>true</code>. An equal key is <code>false</code>. <code>&lt;=</code> and <code>&gt;=</code> block it. A parent-only compare can hide <code>3</code> in the right side of <code>5</code>.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/search-in-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Search in a Binary Search Tree</a>. <code>O(h)</code>. Return null when it is missing. An empty tree is null.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The node <code>8</code> is found.</p>
+<p>Insert <code>5, 2, 8, 1</code>. The root is <code>5</code>. <code>8 &gt; 5</code>, so go right. <code>8 == 8</code>, so that node is the answer. The steps follow the height, <code>O(h)</code>. <code>9</code> reaches <code>null</code> on the right of <code>8</code>. An empty tree is <code>null</code>.</p>
+<figure class="code"><figcaption><span>Dsa14I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I2 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> Node search(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        <span class="tok-k">if</span> (n.value == v) <span class="tok-k">return</span> n;
+        <span class="tok-k">if</span> (v &lt; n.value) <span class="tok-k">return</span> search(n.left, v);
+        <span class="tok-k">return</span> search(n.right, v);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 8 is the right child of 5</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        Node found = search(root, <span class="tok-n">8</span>);
+        System.out.println(found == <span class="tok-l">null</span> ? <span class="tok-s">&quot;null&quot;</span> : found.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
+<p><strong>Time and space:</strong> Search is <code>O(h)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree is <code>null</code>. A missing key is <code>null</code>, not a crash. One node matches itself, otherwise <code>null</code>. On a chain <code>h = n</code>.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/insert-into-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Insert into a Binary Search Tree</a>. <code>O(h)</code>. Read the rule for a duplicate. Here it is usually the right side, or ignore.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The inorder is <code>1 2 3 4 5 7</code>. <code>5</code> is the left child of <code>7</code>.</p>
+<p>The tree is <code>4</code>, left <code>2</code> with <code>1</code> and <code>3</code>, right <code>7</code>. <code>5 &gt; 4</code>, so go right. <code>5 &lt; 7</code>, and the left is <code>null</code>, so the new node hangs there. Inorder stays sorted. The cost is <code>O(h)</code>. An equal key goes right in this code, because the test is <code>&lt;</code>.</p>
+<figure class="code"><figcaption><span>Dsa14I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 5 is greater than 4 and smaller than 7, so it hangs left of 7</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">4</span>, <span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}) root = insert(root, v);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 4 5 7</code></pre></figure>
+<p><strong>Time and space:</strong> Insert is <code>O(h)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> On an empty tree the new node becomes the root. A duplicate goes right under this <code>&lt;</code> test. The chain <code>1, 2, 3</code> has <code>h = n</code>.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/delete-node-in-a-bst/" rel="noopener noreferrer" target="_blank">Delete Node in a BST</a>. Three cases, <code>O(h)</code>. Either the successor or the predecessor works. A missing key leaves the root as it was.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After deleting <code>3</code>, the inorder is <code>2 4 5 6</code>.</p>
+<p>The tree is <code>5, 3, 6, 2, 4</code>. <code>3</code> has two children, <code>2</code> and <code>4</code>. The successor is the minimum of the right side, <code>4</code>. The value of <code>3</code> becomes <code>4</code>, and the old leaf <code>4</code> is removed. Inorder is <code>2 4 5 6</code>. The predecessor, the max of the left side, also works. A missing key does not touch the root. The three cases are <code>O(h)</code>.</p>
+<figure class="code"><figcaption><span>Dsa14I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> Node minNode(Node n) {
+        <span class="tok-k">while</span> (n.left != <span class="tok-l">null</span>) n = n.left;
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> Node delete(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = delete(n.left, v);
+        <span class="tok-k">else</span> <span class="tok-k">if</span> (v &gt; n.value) n.right = delete(n.right, v);
+        <span class="tok-k">else</span> {
+            <span class="tok-k">if</span> (n.left == <span class="tok-l">null</span>) <span class="tok-k">return</span> n.right;
+            <span class="tok-k">if</span> (n.right == <span class="tok-l">null</span>) <span class="tok-k">return</span> n.left;
+            Node next = minNode(n.right);
+            n.value = next.value;
+            n.right = delete(n.right, next.value);
+        }
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 has two children, so the successor 4 takes its place</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}) root = insert(root, v);
+        root = delete(root, <span class="tok-n">3</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2 4 5 6</code></pre></figure>
+<p><strong>Time and space:</strong> Delete is <code>O(h)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> A leaf is replaced by <code>null</code>. One child moves up. A missing key does not change the line. Deleting the root returns a new root. An empty tree is <code>null</code>.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/" rel="noopener noreferrer" target="_blank">Kth Smallest Element in a BST</a>. Inorder can stop in <code>O(h + k)</code>. A full walk is <code>O(n)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> For <code>k = 3</code> the value is <code>4</code>.</p>
+<p>The tree is <code>5, 3, 6, 2, 4</code>. Inorder is <code>2, 3, 4, 5, 6</code>. The third value is <code>4</code>. Finish the left side, then increase the count, and do not visit the right side once <code>k</code> is reached. Stopping can be <code>O(h + k)</code>. A full walk is <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa14I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> seen;
+    <span class="tok-k">static</span> <span class="tok-k">int</span> ans;
+    <span class="tok-k">static</span> <span class="tok-k">void</span> walk(Node n, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || seen &gt;= k) <span class="tok-k">return</span>;
+        walk(n.left, k);
+        <span class="tok-k">if</span> (seen &gt;= k) <span class="tok-k">return</span>;
+        seen++;
+        <span class="tok-k">if</span> (seen == k) ans = n.value;
+        <span class="tok-k">if</span> (seen &lt; k) walk(n.right, k);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// inorder is 2 3 4 5 6, so the third is 4</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}) root = insert(root, v);
+        walk(root, <span class="tok-n">3</span>);
+        System.out.println(ans);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> A stopped inorder can be <code>O(h + k)</code> time, with stack <code>O(h)</code>. A full walk is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> is the leftmost key. <code>k = n</code> is the rightmost key. An empty tree has no answer. One node with <code>k = 1</code> is that value.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" rel="noopener noreferrer" target="_blank">Lowest Common Ancestor of a BST</a>. The split point is <code>O(h)</code>. If both are on the left, go left. If one is on each side, this node is the answer.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The ancestor of <code>1</code> and <code>8</code> is <code>5</code>.</p>
+<p>The tree is <code>5</code>, left <code>2</code>, the left of <code>2</code> is <code>1</code>, and the right is <code>8</code>. <code>1 &lt; 5</code> and <code>8 &gt; 5</code>. The split is here. If both were on the left, the walk would go left. The cost is <code>O(h)</code>.</p>
+<figure class="code"><figcaption><span>Dsa14I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lca(Node n, <span class="tok-k">int</span> p, <span class="tok-k">int</span> q) {
+        <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
+            <span class="tok-k">if</span> (p &lt; n.value &amp;&amp; q &lt; n.value) n = n.left;
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (p &gt; n.value &amp;&amp; q &gt; n.value) n = n.right;
+            <span class="tok-k">else</span> <span class="tok-k">return</span> n.value;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 1 and 8 split at the root 5</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        System.out.println(lca(root, <span class="tok-n">1</span>, <span class="tok-n">8</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
+<p><strong>Time and space:</strong> The split walk is <code>O(h)</code> time and <code>O(1)</code> extra space in this loop.</p>
+<p><strong>Edges:</strong> One node can be the ancestor, as <code>2</code> is for <code>1</code> and <code>2</code>. An empty tree never enters the loop. Two copies of the same node return that node. On a chain <code>h = n</code>.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/" rel="noopener noreferrer" target="_blank">Convert Sorted Array to Binary Search Tree</a>. Make the middle the root. Time is <code>O(n)</code> and the height is <code>O(log n)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The root is <code>0</code>. The inorder is <code>-10 -3 0 5 9</code>.</p>
+<p>The array is <code>-10, -3, 0, 5, 9</code>. The middle index is <code>2</code>, value <code>0</code>, the root. The middle of the left side <code>-10, -3</code> is <code>-3</code>, and its left is <code>-10</code>. The middle of the right side <code>5, 9</code> is <code>9</code>, and its left is <code>5</code>. Each element becomes one node, <code>O(n)</code>. The height is <code>O(log n)</code>, because each call keeps half of the array.</p>
+<figure class="code"><figcaption><span>Dsa14I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14I7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node build(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> lo, <span class="tok-k">int</span> hi) {
+        <span class="tok-k">if</span> (lo &gt; hi) <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        <span class="tok-k">int</span> mid = (lo + hi) / <span class="tok-n">2</span>;
+        Node n = <span class="tok-k">new</span> Node(a[mid]);
+        n.left = build(a, lo, mid - <span class="tok-n">1</span>);
+        n.right = build(a, mid + <span class="tok-n">1</span>, hi);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the middle value 0 becomes the root</span>
+        <span class="tok-k">int</span>[] a = {-<span class="tok-n">10</span>, -<span class="tok-n">3</span>, <span class="tok-n">0</span>, <span class="tok-n">5</span>, <span class="tok-n">9</span>};
+        Node root = build(a, <span class="tok-n">0</span>, a.length - <span class="tok-n">1</span>);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(root.value);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+-10 -3 0 5 9</code></pre></figure>
+<p><strong>Time and space:</strong> The build is <code>O(n)</code> time, the stack is <code>O(log n)</code>, and the height is <code>O(log n)</code>.</p>
+<p><strong>Edges:</strong> An empty array is <code>null</code>. One element is that root, one node of height. Two elements put one child on the side the mid chooses. An unsorted array breaks the BST promise.</p></div></details>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. The order rule.</strong> The same rule holds at every node, not only at the root.</li><li><strong>2. Insert and search.</strong> Insert is a walk that goes until null, and it builds a new node in place of that null.</li><li><strong>3. Inorder and minimum.</strong> Inorder is the same walk as in the previous chapter: left first, then the node, then right.</li><li><strong>4. Delete.</strong> After insert and search, the third job is delete.</li><li>a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only on the root. The first insert becomes the root and stays the root.</li><li>a leaf's place becomes null. One child moves up. With two children, copy the minimum value from the right, then delete that successor. A missing key does not change the line. The time is <code>O(h)</code>.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>After inserting <code>5, 2, 8, 1</code>, which node's child is 8, and why?</li><li>Search for 3 returns false. Which nodes does the walk look at, and where does it stop?</li><li>Search for 5 returns true at which node? Does the walk reach 1?</li><li>If the insert order is <code>1, 2, 5, 8</code>, who is the root, and what is the inorder?</li><li>Why is the first line of <code>BstMin</code> 1 when the root is 7?</li><li>In this code, does an equal key go left or right? Which line makes that decision?</li><li>Why is inorder sorted on a binary search tree, when it was not sorted in the previous chapter?</li></ol>
+<ol><li>After inserting <code>5, 2, 8, 1</code>, which node's child is 8, and why?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>8</code> is the right child of node <code>5</code>. <code>8 &gt; 5</code>, and the right of <code>5</code> was empty.</p>
+<p>Inserting <code>5</code> creates the root. <code>2 &lt; 5</code>, so it goes left. <code>8 &gt; 5</code>, so it goes right. <code>1 &lt; 5</code>, so it goes to the left <code>2</code>, and <code>1 &lt; 2</code>, so it becomes the left of <code>2</code>. <code>8</code> does not hang under anyone else.</p>
+<figure class="code"><figcaption><span>Dsa14Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 8 is greater than the root 5, so it becomes the right child</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        System.out.println(root.value);
+        System.out.println(root.right.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+8</code></pre></figure>
+<p><strong>Time and space:</strong> Four inserts are <code>O(h)</code> each. On this small tree the extra space is <code>O(1)</code> aside from the recursion and the nodes.</p>
+<p><strong>Edges:</strong> On an empty tree the first number is the root. One number has no child. A duplicate <code>8</code> goes to the right of that same <code>8</code> in this code.</p></div></details>
+<ol start="2"><li>Search for 3 returns false. Which nodes does the walk look at, and where does it stop?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>false</code>. The walk looks at <code>5</code>, then <code>2</code>, and stops on the <code>null</code> right of <code>2</code>.</p>
+<p><code>3 &lt; 5</code>, so go left to <code>2</code>. <code>3 &gt; 2</code>, so go right. The right of <code>2</code> is <code>null</code>, and search returns <code>false</code>. <code>8</code> and <code>1</code> are not on this walk.</p>
+<figure class="code"><figcaption><span>Dsa14Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q2 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 goes left of 5, right of 2, then the child is null</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        Node n = root;
+        StringBuilder seen = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">int</span> target = <span class="tok-n">3</span>;
+        <span class="tok-k">boolean</span> found = <span class="tok-l">false</span>;
+        <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
+            <span class="tok-k">if</span> (seen.length() &gt; <span class="tok-n">0</span>) seen.append(<span class="tok-s">' '</span>);
+            seen.append(n.value);
+            <span class="tok-k">if</span> (n.value == target) { found = <span class="tok-l">true</span>; <span class="tok-k">break</span>; }
+            n = target &lt; n.value ? n.left : n.right;
+        }
+        System.out.println(found);
+        System.out.println(seen);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+5 2</code></pre></figure>
+<p><strong>Time and space:</strong> Search is <code>O(h)</code> time and <code>O(1)</code> extra space in this loop.</p>
+<p><strong>Edges:</strong> On an empty tree the walk never starts, and the result is <code>false</code>. On one node <code>5</code>, <code>3</code> falls straight to <code>null</code>. Finding <code>2</code> would be <code>true</code>. Here <code>3</code> is missing.</p></div></details>
+<ol start="3"><li>Search for 5 returns true at which node? Does the walk reach 1?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code> is found at the root <code>5</code>. The walk does not reach <code>1</code>.</p>
+<p>The first comparison <code>n.value == 5</code> matches. The left call never happens. <code>1</code> stays sitting at the left of the left child.</p>
+<figure class="code"><figcaption><span>Dsa14Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q3 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 5 matches the root, so the left child 1 is never visited</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        <span class="tok-k">boolean</span> reachedOne = <span class="tok-l">false</span>;
+        Node n = root;
+        <span class="tok-k">boolean</span> found = <span class="tok-l">false</span>;
+        <span class="tok-k">while</span> (n != <span class="tok-l">null</span>) {
+            <span class="tok-k">if</span> (n.value == <span class="tok-n">1</span>) reachedOne = <span class="tok-l">true</span>;
+            <span class="tok-k">if</span> (n.value == <span class="tok-n">5</span>) { found = <span class="tok-l">true</span>; <span class="tok-k">break</span>; }
+            n = <span class="tok-n">5</span> &lt; n.value ? n.left : n.right;
+        }
+        System.out.println(found);
+        System.out.println(reachedOne);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> A match at the root is <code>O(1)</code> time. A worst search is <code>O(h)</code>.</p>
+<p><strong>Edges:</strong> An empty tree is <code>false</code>, and <code>1</code> is not there. A tree of only <code>5</code> is still <code>true</code>, with a <code>null</code> left. Searching for <code>1</code> walks through <code>5</code> and <code>2</code> to reach <code>1</code>.</p></div></details>
+<ol start="4"><li>If the insert order is <code>1, 2, 5, 8</code>, who is the root, and what is the inorder?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The root is <code>1</code>. The inorder is <code>1 2 5 8</code>.</p>
+<p>The first insert stays the root. <code>2 &gt; 1</code>, so right. <code>5 &gt; 2</code>, so right. <code>8 &gt; 5</code>, so right. The shape is one right chain. Inorder is still small to large, because every left is <code>null</code> and the node is written before the right side.</p>
+<figure class="code"><figcaption><span>Dsa14Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q4 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first insert stays the root, inorder is still sorted</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">8</span>}) root = insert(root, v);
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        in(root, sb);
+        System.out.println(root.value);
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+1 2 5 8</code></pre></figure>
+<p><strong>Time and space:</strong> On a chain each insert is <code>O(h)</code> and <code>h = n</code>. Inorder is <code>O(n)</code> time and the stack is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> One insert makes that value the root, and the inorder is that number. The reverse order <code>8, 5, 2, 1</code> makes the root <code>8</code>, and the inorder is still <code>1 2 5 8</code>. An empty array leaves the root <code>null</code>.</p></div></details>
+<ol start="5"><li>Why is the first line of <code>BstMin</code> 1 when the root is 7?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first line is <code>1</code> because the leftmost key is <code>1</code>. The root stays <code>7</code>. Finding the minimum does not change it.</p>
+<p>Insert <code>7, 3, 9, 1</code>. <code>7</code> is the root. <code>3</code> goes left. <code>1</code> is the left of <code>3</code>. <code>min</code> walks left until the left is <code>null</code>. It returns <code>1</code>. <code>n = n.left</code> moves a local copy, so <code>root.value</code> stays <code>7</code>.</p>
+<figure class="code"><figcaption><span>Dsa14Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> min(Node n) {
+        <span class="tok-k">while</span> (n.left != <span class="tok-l">null</span>) n = n.left;
+        <span class="tok-k">return</span> n.value;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// leftmost key is 1, and the root variable stays 7</span>
+        Node root = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">9</span>, <span class="tok-n">1</span>}) root = insert(root, v);
+        System.out.println(min(root));
+        System.out.println(root.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+7</code></pre></figure>
+<p><strong>Time and space:</strong> The left walk is <code>O(h)</code> time and <code>O(1)</code> extra space.</p>
+<p><strong>Edges:</strong> On one node the minimum is the root. On an empty tree <code>n.left</code> crashes, so do not call <code>min</code> on null. On a right chain the minimum is the root, because the left is <code>null</code>.</p></div></details>
+<ol start="6"><li>In this code, does an equal key go left or right? Which line makes that decision?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An equal key goes right. The decision is <code>if (v &lt; n.value)</code>. Equal is not <code>&lt;</code>, so the <code>else</code> goes right.</p>
+<p>The first <code>5</code> is the root. The second <code>5</code> is not smaller, so it becomes the right child <code>5</code>. The left stays <code>null</code>.</p>
+<figure class="code"><figcaption><span>Dsa14Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// v &lt; node goes left, so an equal key takes the else branch</span>
+        Node root = insert(<span class="tok-l">null</span>, <span class="tok-n">5</span>);
+        root = insert(root, <span class="tok-n">5</span>);
+        System.out.println(root.left == <span class="tok-l">null</span>);
+        System.out.println(root.right.value);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+5</code></pre></figure>
+<p><strong>Time and space:</strong> Two inserts are <code>O(h)</code> time and the stack is <code>O(h)</code>.</p>
+<p><strong>Edges:</strong> One key leaves both left and right <code>null</code>. <code>4</code> goes left. <code>6</code> goes right. Validate BST treats an equal key as <code>false</code>. This insert keeps it on the right.</p></div></details>
+<ol start="7"><li>Why is inorder sorted on a binary search tree, when it was not sorted in the previous chapter?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The BST inorder is <code>1 2 5 8</code>, which is sorted. The previous chapter's tree has inorder <code>4 2 1 3</code>, which is not sorted, because that tree did not promise smaller keys on the left.</p>
+<p>On a BST the left side, smaller than the current node, is written first, then the node, then the larger right side. The same method without a BST writes <code>4</code> before <code>1</code>. The method was not wrong. The tree rule was different.</p>
+<figure class="code"><figcaption><span>Dsa14Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa14Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
+        <span class="tok-k">int</span> value;
+        Node left, right;
+        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
+    }
+    <span class="tok-k">static</span> Node insert(Node n, <span class="tok-k">int</span> v) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-k">new</span> Node(v);
+        <span class="tok-k">if</span> (v &lt; n.value) n.left = insert(n.left, v);
+        <span class="tok-k">else</span> n.right = insert(n.right, v);
+        <span class="tok-k">return</span> n;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">void</span> in(Node n, StringBuilder sb) {
+        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span>;
+        in(n.left, sb);
+        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the same inorder walk is sorted only when smaller keys sit on the left</span>
+        Node bst = <span class="tok-l">null</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>, <span class="tok-n">2</span>, <span class="tok-n">8</span>, <span class="tok-n">1</span>}) bst = insert(bst, v);
+        Node plain = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
+        plain.left = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
+        plain.right = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
+        plain.left.left = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
+        StringBuilder a = <span class="tok-k">new</span> StringBuilder();
+        StringBuilder b = <span class="tok-k">new</span> StringBuilder();
+        in(bst, a);
+        in(plain, b);
+        System.out.println(a);
+        System.out.println(b);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 5 8
+4 2 1 3</code></pre></figure>
+<p><strong>Time and space:</strong> Both walks are <code>O(n)</code> time and the stack is <code>O(h)</code> space.</p>
+<p><strong>Edges:</strong> An empty tree is an empty line, with nothing to call sorted. One node is sorted in both trees. A BST chain still keeps inorder sorted, and the height can be <code>n</code>.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, build a binary search tree. Use the insert order <code>4, 2, 6, 5</code>. Apply the rule to every number: smaller goes left, and what is not smaller goes right. Then write the inorder, write the answer of searching for 5, write the answer of searching for 3, and write the minimum. Write separately who the root remains. After that, change the array in <code>BstDemo</code> to this order, run it, and match it with your paper. For the minimum you can also build the same tree with the loop from <code>BstMin</code>.</p>
 <p>Inorder should be <code>2 4 5 6</code>. Search for 5 should be true, because 5 is larger than 4 and smaller than 6, so it sits on the left of 6. Search for 3 should be false: it is smaller than 4, so you go to 2, 3 is larger than what is there, and the right of 2 is null. The minimum is 2, because that is the leftmost node. The root stays 4, because 4 was inserted first. If any link is built the wrong way, the next search will scan the wrong path, and this same code can choose the wrong road. Check the rule at every node, not only at the root.</p>
@@ -549,6 +1572,7 @@ false</code></pre></figure>
 <p>Both files in this chapter keep the same left and right fields. The new part is the comparison, and the new part is that inorder now reads as sorted. When a drawing appears, ask this first: is the left of every node smaller, and is the right larger? If yes, apply the binary-search-tree facts. If no, read it only as a tree.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../trees/"><span>Previous</span><strong>Trees</strong></a><a class="pager__next" href="../heap-priority-queue/"><span>Next</span><strong>Heap/Priority Queue</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -556,7 +1580,7 @@ false</code></pre></figure>
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

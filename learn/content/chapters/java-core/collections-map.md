@@ -20,8 +20,8 @@ Backend job mein yahi table roz aata hai. User id se profile, item code se price
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh Swiggy ka internal code nahi hai.
-en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map. This is an analogy, not Swiggy's source.
+hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
+en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map.
 :::
 
 :::steps
@@ -30,11 +30,24 @@ subtitle: Jaise Swiggy ek restaurant id se kitchen dhundhe
 nodes: Id | Map | Kitchen
 captions: key | lookup | value
 pill: ok | one pair
-step: 1. Id key hai | Customer restaurant choose karta hai
-step: 2. Kitchen value hai | Ek id ek kitchen rakhti hai
+step: 1. Id key hai | Customer restaurant choose karta hai | focus: 0
+step: 2. Kitchen value hai | Ek id ek kitchen rakhti hai | focus: 2
+step: 3. Map | Yeh node Map hai. Picture mein iska kaam lookup hai. | focus: 1
 :::
 
 ### 1.1 Not a list
+
+:::steps
+title: Not a list
+subtitle: Jaise Not a list ko chhote example se trace karo
+nodes: get(0) | "Abhishek" | "91111" | "chawal"
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. get(0) | Jagah ka number hota hai: 0, phir 1, phir 2. | focus: 0
+step: 2. "Abhishek" | Aap bolte ho to pehla item milta hai. | focus: 1
+step: 3. "91111" | Agar Riya ka number us line mein kahin hai aur aap index bhool gaye, to aapko har item dekhna padega. | focus: 2
+step: 4. "chawal" | Set mein same value do baar nahi rehti, lekin "Riya ka number kya hai" uska sawal nahi hota. | focus: 3
+:::
 
 List ek line hai. Jagah ka number hota hai: 0, phir 1, phir 2. Aap `get(0)` bolte ho to pehla item milta hai. Agar Riya ka number us line mein kahin hai aur aap index bhool gaye, to aapko har item dekhna padega. Set usse alag hai. Set mein same value do baar nahi rehti, lekin "Riya ka number kya hai" uska sawal nahi hota. Set sirf value rakhta hai.
 
@@ -63,22 +76,35 @@ Ek aur aadat: key ko map mein daalne ke baad mat badlo. String badalta nahi, woh
 ## 2. HashMap habits
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh Swiggy ka internal code nahi hai.
-en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map. This is an analogy, not Swiggy's source.
+name: Netflix
+hi: Ek system jaise Netflix restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
+en: A system like Netflix's could look up a kitchen from a restaurant id. That is the same idea as a map.
 :::
 
 :::steps
 title: Same id, new note
-subtitle: Jaise Swiggy usi restaurant id pe naya kitchen note kare
+subtitle: Jaise Netflix usi restaurant id pe naya kitchen note kare
 nodes: Id | Put | Kitchen
 captions: key | overwrite | last
 pill: ok | replace
-step: 1. Pehli put note karti hai | Id ke saath purana kitchen
-step: 2. Doosri put badal deti hai | Size nahi badhta, value nayi hai
+step: 1. Pehli put note karti hai | Id ke saath purana kitchen | focus: 0
+step: 2. Doosri put badal deti hai | Size nahi badhta, value nayi hai | focus: 1
+step: 3. Kitchen | Yeh node Kitchen hai. Picture mein iska kaam last hai. | focus: 2
 :::
 
 ### 2.1 Same key overwrites
+
+:::steps
+title: Same key overwrites
+subtitle: Jaise Same key overwrites ko chhote example se trace karo
+nodes: put | String | ArrayList.add | size()
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. put | Same key pe doosri baar karoge to purani value hatt jaati hai. | focus: 0
+step: 2. String | Phone book mein pehla Abhishek ko 90000 deta hai. | focus: 1
+step: 3. ArrayList.add | Teesra usi key pe 91111 likh deta hai. | focus: 2
+step: 4. size() | Beech mein Riya ka 80000 apni jagah rehta hai. | focus: 3
+:::
 
 Same key pe doosri baar `put` karoge to purani value hatt jaati hai. Nayi row nahi banti. Phone book mein pehla `put` Abhishek ko 90000 deta hai. Teesra `put` usi key pe 91111 likh deta hai. Beech mein Riya ka 80000 apni jagah rehta hai. Map mein Abhishek ek hi baar hai. Uske paas naya number hai. Purana number kahin save nahi hua. Agar dono numbers chahiye, to value ek list honi chahiye, ya do alag keys. Is program ki value ek `String` hai, isliye ek number jeetta hai: jo last `put` hua.
 
@@ -165,22 +191,35 @@ Pehli baar `java`: default 0, put 1. Phir `sql`: default 0, put 1. Phir `java` d
 ## 3. Walking the map
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh Swiggy ka internal code nahi hai.
-en: A system like Swiggy's could look up a kitchen from a restaurant id. That is the same idea as a map. This is an analogy, not Swiggy's source.
+name: IRCTC
+hi: Ek system jaise IRCTC restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai.
+en: A system like IRCTC's could look up a kitchen from a restaurant id. That is the same idea as a map.
 :::
 
 :::steps
 title: Walk every pair
-subtitle: Jaise Swiggy har id aur kitchen ek saath dekhe
+subtitle: Jaise IRCTC har id aur kitchen ek saath dekhe
 nodes: Entry | Id | Kitchen
 captions: entrySet | key | value
 pill: ok | walk
-step: 1. Entry pair hai | Id aur kitchen ek saath milte hain
-step: 2. Sorted alag choice hai | TreeMap tab jab key order chahiye
+step: 1. Entry pair hai | Id aur kitchen ek saath milte hain | focus: 0
+step: 2. Sorted alag choice hai | TreeMap tab jab key order chahiye | focus: 1
+step: 3. Kitchen | Yeh node Kitchen hai. Picture mein iska kaam value hai. | focus: 2
 :::
 
 ### 3.1 entrySet
+
+:::steps
+title: entrySet
+subtitle: Jaise entrySet ko chhote example se trace karo
+nodes: entrySet | getKey() | getValue() | main
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. entrySet | Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi. | focus: 0
+step: 2. getKey() | Woh set hai jisme har item ek entry hai. | focus: 1
+step: 3. getValue() | Entry pe naam deta hai aur uske saath wali value. | focus: 2
+step: 4. main | Phone book ho to key dost ka naam hai aur value number. | focus: 3
+:::
 
 Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi. Uske liye `entrySet` hai. Woh set hai jisme har item ek entry hai. Entry pe `getKey()` naam deta hai aur `getValue()` uske saath wali value. Phone book ho to key dost ka naam hai aur value number. Word count ho to key word hai aur value count.
 
@@ -201,6 +240,18 @@ Agar is loop ke andar `println` laga do aur map `HashMap` ho, to lines ka order 
 
 ### 3.2 TreeMap is sorted keys
 
+:::steps
+title: TreeMap is sorted keys
+subtitle: Jaise TreeMap is sorted keys ko chhote example se trace karo
+nodes: TreeMap | Map | put | get
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. TreeMap | Farak yeh hai ki keys sorted rehti hain. | focus: 0
+step: 2. Map | String keys hon to walk A se Z ki taraf jaata hai. | focus: 1
+step: 3. put | Integer keys hon to chhota number pehle aata hai. | focus: 2
+step: 4. get | Agar phone book hota aur keys Abhishek aur Riya hoti, to walk pehle Abhishek phir Riya deta, spelling ke order mein. | focus: 3
+:::
+
 `TreeMap` bhi `Map` hai. `put` aur `get` uspe bhi hain. Farak yeh hai ki keys sorted rehti hain. String keys hon to walk A se Z ki taraf jaata hai. Integer keys hon to chhota number pehle aata hai. Agar phone book `TreeMap` hota aur keys Abhishek aur Riya hoti, to walk pehle Abhishek phir Riya deta, spelling ke order mein. `HashMap` yeh order nahi maanta.
 
 `TreeMap` tab lo jab sorted keys us collection ki pehchan hon. Ek screen jo names hamesha A se Z dikhati hai. Ek table jispe aap hamesha sabse chhoti key ya sabse badi key poochte ho. `firstKey` aur `lastKey` wahi dete hain, jab map khaali na ho. Ek baar print karna ho aur phir order bhoolna ho, to list ko sort kar lena kaafi hai. Sirf lookup chahiye, order nahi, to `HashMap` kaafi hai. Phone number dhoondhna `HashMap` ka kaam hai. Naam hamesha sorted rakhna `TreeMap` ka kaam ho sakta hai.
@@ -211,14 +262,261 @@ Insertion order alag cheez hai. Woh sorted order nahi hai. Jo pehle `put` hua wo
 
 `TreeMap` har `put` pe keys ko jagah deta rehta hai, isliye plain lookup se thoda zyada kaam karta hai. Jab tak aapko sorted walk nahi chahiye, `HashMap` pe raho. Jab chahiye, tab `TreeMap` choose karo, `"kyunki map hai"` isliye nahi.
 
+## Summary
+
+- **1. Key and value.** Jagah ka number hota hai: 0, phir 1, phir 2.
+- **2. HashMap habits.** Same key pe doosri baar `put` karoge to purani value hatt jaati hai.
+- **3. Walking the map.** Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi.
+- same key pe naya put purani value hata deta hai, aur HashMap ko seedha print mat karna, uska order pakka nahi hota.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Phone book mein `put` teen baar hota hai aur `size` 2 kyun hai?
+
+:::answer
+**Jawab:** Teen `put` ke baad size `2` hai kyunki map rows ko key se ginti hai, call se nahi. Pehla `put` nayi key `Abhishek` banata hai. Doosra nayi key `Riya` banata hai. Teesra `put` wahi `Abhishek` key pe value badal deta hai. Nayi row nahi banti, isliye size nahi badhti.
+
+`put` list ke `add` jaisa hamesha naya item nahi hai. Nayi key add hai. Purani key replace hai.
+
+1. `put("Abhishek", "90000")` size `1` karta hai.
+2. `put("Riya", "80000")` size `2` karta hai.
+3. `put("Abhishek", "91111")` size `2` pe chhod deta hai. Pehli line `2`.
+4. `containsKey("Abhishek")` true hai. Key gayab nahi hui, value badli.
+5. `containsKey("Riya")` true hai. Beech wali key apni jagah hai.
+
+`size()` se yeh farak dikhta hai. Add pe size badhti hai. Replace pe size wahi rehti hai.
+
+```java PhoneSizeAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class PhoneSizeAnswer {
+    public static void main(String[] args) {
+        // the third put replaces a key, so size stays 2
+        Map<String, String> book = new HashMap<>();
+        book.put("Abhishek", "90000");
+        book.put("Riya", "80000");
+        book.put("Abhishek", "91111");
+        System.out.println(book.size());
+        System.out.println(book.containsKey("Abhishek"));
+        System.out.println(book.containsKey("Riya"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+true
+true
+```
+
+**Edges:** Khali map ka size `0` hai. Ek hi `put` size `1` karta hai. Doosri baar bilkul wahi key aur wahi value ho to size phir bhi nahi badhti. `null` key `HashMap` mein ek baar reh sakti hai. Doosri `null` key replace hai, nayi row nahi. `TreeMap` null key nahi leta.
+:::
+
 2. `get("Abhishek")` 90000 kyun nahi deta? Riya ki value map mein rehti hai ya hatt jaati hai?
+
+:::answer
+**Jawab:** `get("Abhishek")` `90000` nahi deta kyunki teesra `put` usi key pe `91111` likh chuka hai. Purana number kahin save nahi hota. Riya ki value map mein rehti hai. Uski key alag hai, isliye Abhishek wala replace use nahi chhedta.
+
+1. Pehla `put` Abhishek ko `90000` deta hai.
+2. Riya ko `80000` milta hai. Yeh doosri key hai.
+3. Teesra `put` Abhishek ki value `91111` kar deta hai. `90000` hatt jaata hai.
+4. `get("Abhishek")` jo last likha gaya wahi deta hai. Pehli line `91111`.
+5. `get("Riya")` `80000` hai. Doosri line `80000`. Size ab bhi `2` hai, teesri line.
+
+Dono numbers chahiye hon to value ek list honi chahiye, ya do alag keys. Is program ki value ek `String` hai, isliye last `put` jeetta hai.
+
+```java KeyReplaceAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class KeyReplaceAnswer {
+    public static void main(String[] args) {
+        // the later number on Abhishek wins; Riya stays
+        Map<String, String> book = new HashMap<>();
+        book.put("Abhishek", "90000");
+        book.put("Riya", "80000");
+        book.put("Abhishek", "91111");
+        System.out.println(book.get("Abhishek"));
+        System.out.println(book.get("Riya"));
+        System.out.println(book.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+91111
+80000
+2
+```
+
+**Edges:** Key ho hi na, jaise Aman, to `get` null deta hai. Yeh `90000` wala masla nahi hai. Ek hi put ke baad `get` wahi pehli value deta hai. Khali string key `""` alag key hai, `Abhishek` se nahi milti. Doosri baar same number `91111` likho to `get` phir `91111` hi rahega.
+:::
+
 3. Aman ke liye `getOrDefault` `missing` kyun likhta hai? Seedha `get("Aman")` kya lautata?
+
+:::answer
+**Jawab:** Aman ke liye `getOrDefault` `missing` likhta hai kyunki woh key kabhi `put` nahi hui. Method doosra argument tab deta hai jab key absent ho. Seedha `get("Aman")` `null` lautata hai. `println` us null ko word `null` bana kar dikha deta hai. Crash tab hota hai jab us result pe method call kar do.
+
+1. Book mein sirf `Abhishek` aur `Riya` hain. Aman ki row nahi hai.
+2. `getOrDefault("Aman", "missing")` andar dekhta hai: key absent hai. Woh `"missing"` return karta hai. Pehli line `missing`.
+3. `get("Aman")` koi value nahi paata aur `null` return karta hai.
+4. `String.valueOf` us null ko text `null` banata hai. Doosri line `null`.
+5. `null.length()` likhoge to `NullPointerException` aayegi. Print khud safe hai. Agli method call safe nahi.
+
+Default tabhi milta hai jab key gayab ho. Value jaan ke null ho to agla sawal hai.
+
+```java MissingKeyAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class MissingKeyAnswer {
+    public static void main(String[] args) {
+        // Aman was never put, so the default stands in for null
+        Map<String, String> book = new HashMap<>();
+        book.put("Abhishek", "91111");
+        book.put("Riya", "80000");
+        System.out.println(book.getOrDefault("Aman", "missing"));
+        System.out.println(String.valueOf(book.get("Aman")));
+    }
+}
+```
+
+**Expected output**
+
+```output
+missing
+null
+```
+
+**Edges:** Khali map pe har naam missing hai, default hi milta hai. Ek hi key Aman ho aur value `"90000"` ho to `getOrDefault` default nahi deta, value deta hai. `containsKey("Aman")` abhi false hai. Key null ho to `HashMap` use ek key ki tarah rakh sakta hai. Missing aur null value ko `get` akela alag nahi kar pata.
+:::
+
 4. Key maujood ho aur value `null` ho, to `getOrDefault` default kyun nahi deta?
+
+:::answer
+**Jawab:** Key maujood ho aur value `null` ho, to `getOrDefault` default nahi deta. Woh `null` hi deta hai. Rule yeh hai: pehle mapping dekho. Mapping hai, chahe value null ho, to result wahi value hai. Default tab aata hai jab key hai hi nahi.
+
+1. `put("Aman", null)` key ko book mein daalta hai. Value jaan ke null hai.
+2. `getOrDefault("Aman", "missing")` key paata hai. Woh `"missing"` pe jaata hi nahi. Pehli line `null`.
+3. `containsKey("Aman")` true hai. Doosri line `true`. Key hai, yeh `get` se alag sawal hai.
+4. `remove("Aman")` mapping hata deta hai.
+5. Ab key absent hai. `getOrDefault` `"missing"` deta hai. Teesri line `missing`.
+
+`get` akela null pe yeh nahi batata ki key thi ya nahi. `containsKey` woh sawal poochta hai.
+
+```java NullValueAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class NullValueAnswer {
+    public static void main(String[] args) {
+        // a stored null is a real mapping, so the default stays unused
+        Map<String, String> book = new HashMap<>();
+        book.put("Aman", null);
+        System.out.println(String.valueOf(book.getOrDefault("Aman", "missing")));
+        System.out.println(book.containsKey("Aman"));
+        book.remove("Aman");
+        System.out.println(book.getOrDefault("Aman", "missing"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+null
+true
+missing
+```
+
+**Edges:** Khali map pe `getOrDefault` seedha default deta hai, `containsKey` false hota hai. Ek hi non-null value ho to wahi print hota hai. Doosri baar `put("Aman", null)` phir se null mapping bana deta hai. `TreeMap` null key pe girta hai. `HashMap` null value ek key pe rakh leta hai.
+:::
+
 5. Word count mein pehli `java` ke baad count 1 kyun hota hai, aur doosri `java` ke baad 2?
+
+:::answer
+**Jawab:** Pehli `java` ke baad count `1` hota hai kyunki key absent thi, `getOrDefault` ne `0` diya, aur `0 + 1` se `put` ne `1` likha. Doosri `java` ke baad count `2` hota hai kyunki map ab `1` deta hai, `1 + 1` banta hai `2`, aur same key pe naya `put` purani sankhya hata kar `2` likh deta hai.
+
+1. Array `java`, `sql`, `java` hai. Teen words, loop teen baar.
+2. Pehli `java`: key nahi hai, default `0`, `put` `1`. Pehli line `java 1`.
+3. `sql`: key nahi hai, default `0`, `put` `1`. Doosri line `sql 1`.
+4. Doosri `java`: `getOrDefault` ab default nahi, stored `1` deta hai. `1 + 1` hai `2`.
+5. `put("java", 2)` replace hai. Size nahi badhti. Teesri line `java 2`.
+
+`get` seedha use karte to pehli baar null aata, aur `null + 1` compile nahi hota jab tak unbox crash na kare. Default `0` wahi crash rokta hai.
+
+```java MapCountAnswer.java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class MapCountAnswer {
+    public static void main(String[] args) {
+        // an absent word starts at 0, then each repeat adds one
+        String[] words = {"java", "sql", "java"};
+        Map<String, Integer> counts = new HashMap<>();
+        for (String word : words) {
+            counts.put(word, counts.getOrDefault(word, 0) + 1);
+            System.out.println(word + " " + counts.get(word));
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+java 1
+sql 1
+java 2
+```
+
+**Edges:** Khali array pe loop ek baar bhi nahi chalta, koi line nahi chhapti. Ek hi word `java` ho to output sirf `java 1` hai. Doosri alag spelling, jaise `Java` bade J se, nayi key hai, kyunki `String` match case-sensitive hai. `null` word `HashMap` ki key ban sakta hai, par `getOrDefault` se pehle us array entry ko check karo.
+:::
+
 6. `HashMap` ko seedha print karna is chapter ke run program mein kyun nahi hai? Sorted keys chahiye to kaun si map loge?
+
+:::answer
+**Jawab:** Is chapter ka run program `HashMap` ko seedha print nahi karta kyunki `HashMap` ke walk ka order wada nahi hai. Aaj ki line kal doosri ho sakti hai. Programs size aur jaani hui keys `get` se nikalte hain. Sorted keys chahiye to `TreeMap` lo. `String` keys A se Z ki taraf chalti hain.
+
+1. `entrySet` har item ko ek pair banata hai. `getKey()` naam deta hai, `getValue()` number.
+2. `HashMap` pe us loop ka print expected output nahi ban sakta, kyunki order fixed nahi.
+3. Yahan map `TreeMap` hai. `put("Riya", "80000")` pehle hota hai, phir Abhishek.
+4. Walk insertion order nahi dekhti. Woh key ka sort dekhti hai. `Abhishek` `Riya` se pehle aata hai.
+5. Pehli line `Abhishek 91111`. Doosri line `Riya 80000`.
+
+`LinkedHashMap` teesra rasta hai: jis order mein `put` hua. Sorted aur insertion order alag cheezein hain.
+
+```java SortedKeysAnswer.java run
+import java.util.Map;
+import java.util.TreeMap;
+
+public class SortedKeysAnswer {
+    public static void main(String[] args) {
+        // TreeMap walks keys in sorted order even if Riya was put first
+        TreeMap<String, String> book = new TreeMap<>();
+        book.put("Riya", "80000");
+        book.put("Abhishek", "91111");
+        for (Map.Entry<String, String> row : book.entrySet()) {
+            System.out.println(row.getKey() + " " + row.getValue());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek 91111
+Riya 80000
+```
+
+**Edges:** Khali `TreeMap` pe `firstKey()` `NoSuchElementException` deta hai. Ek hi key ho to walk ek hi line chapti hai. `put(null, "90000")` `TreeMap` pe `NullPointerException` hai. `HashMap` ek null key rakh leta hai. Doosri baar same key value replace karti hai, sort us key ko do baar nahi dikhata.
+:::
 
 ## Assignment
 

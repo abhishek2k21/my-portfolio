@@ -19,22 +19,36 @@ Neeche ke programs poori files hain. `OrderId` ki `package` line hataani nahi ha
 ## 1. Packages in Java
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka orders ko com.flipkart.orders jaisa package folder de sakta hai. Yeh Flipkart ka secret design nahi hai.
-en: A system like Flipkart's could give orders a package folder such as com.flipkart.orders. This is a plausible analogy, not Flipkart's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka orders ko com.flipkart.orders jaisa package folder de sakta hai.
+en: A system like IRCTC's could give orders a package folder such as com.flipkart.orders.
 :::
 
 :::steps
 title: Package is a folder
-subtitle: Jaise Flipkart orders ko com.flipkart.orders mein rakhe
+subtitle: Jaise IRCTC orders ko com.flipkart.orders mein rakhe
 nodes: com.flipkart | orders | OrderId
 captions: company root | package | class file
 pill: ok | named
-step: 1. package line folder hai | com.flipkart.orders ka matlab orders folder hai
-step: 2. Class file us folder mein | OrderId.java wahi pe rehti hai
+step: 1. package line folder hai | com.flipkart.orders ka matlab orders folder hai | focus: 1
+step: 2. Class file us folder mein | OrderId.java wahi pe rehti hai | focus: 1
+step: 3. com.flipkart | Yeh node com.flipkart hai. Picture mein iska kaam company root hai. | focus: 0
+step: 4. OrderId | Yeh node OrderId hai. Picture mein iska kaam class file hai. | focus: 2
 :::
 
 ### 1.1 Why packages
+
+:::steps
+title: Why packages
+subtitle: Jaise Why packages ko chhote example se trace karo
+nodes: AccessDemo | List | java.util.List | shop.orders
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. AccessDemo | Bina package ke saari classes ek hi unnamed default package mein padti hain. | focus: 0
+step: 2. List | Chhoti file, jaise , seekhne ke liye wahan reh sakti hai. | focus: 1
+step: 3. java.util.List | Asli shop ke code mein yeh jaldi toot jaata hai. | focus: 2
+step: 4. shop.orders | Do libraries dono naam ki class laa sakti hain. | focus: 3
+:::
 
 Bina package ke saari classes ek hi unnamed default package mein padti hain. Chhoti file, jaise `AccessDemo`, seekhne ke liye wahan reh sakti hai. Asli shop ke code mein yeh jaldi toot jaata hai. Do libraries dono `List` naam ki class laa sakti hain. Package unke poore naam alag kar deta hai. `java.util.List` aur kisi aur parivar ka `List` ek saath reh sakte hain.
 
@@ -79,22 +93,35 @@ Package ka naam chhote letters mein rakho. Words ke beech dot. `shop.orders` the
 ## 2. API built-in packages
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka String ko java.lang se le sakta hai aur list ko java.util se. Yeh Flipkart ka secret design nahi hai.
-en: A system like Flipkart's could take String from java.lang and a list from java.util. This is a plausible analogy, not Flipkart's source code.
+name: Uber
+hi: Ek system jaise Uber ka String ko java.lang se le sakta hai aur list ko java.util se.
+en: A system like Uber's could take String from java.lang and a list from java.util.
 :::
 
 :::steps
 title: Built-in packages
-subtitle: Jaise Flipkart String bina import ke java.lang se le
+subtitle: Jaise Uber String bina import ke java.lang se le
 nodes: java.lang | java.util | java.io
 captions: automatic | needs import | streams
 pill: ok | found
-step: 1. String apne aap milta hai | java.lang har file mein maan liya jaata hai
-step: 2. ArrayList import maange | java.util chup chap nahi aata
+step: 1. String apne aap milta hai | java.lang har file mein maan liya jaata hai | focus: 0
+step: 2. ArrayList import maange | java.util chup chap nahi aata | focus: 1
+step: 3. java.io | Yeh node java.io hai. Picture mein iska kaam streams hai. | focus: 2
 :::
 
 ### 2.1 java.lang
+
+:::steps
+title: java.lang
+subtitle: Jaise java.lang ko chhote example se trace karo
+nodes: java.lang | String | System | Integer
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. java.lang | Java ki buniyaadi library hai. | focus: 0
+step: 2. String | , , , , , aur exceptions ka bada hissa yahin rehta hai. | focus: 1
+step: 3. System | Compiler is package ko aapke har file mein khud import maan leta hai. | focus: 2
+step: 4. Integer | bhi isi package se aata hai. | focus: 3
+:::
 
 `java.lang` Java ki buniyaadi library hai. `String`, `System`, `Integer`, `Math`, `Object`, aur exceptions ka bada hissa yahin rehta hai. Compiler is package ko aapke har file mein khud import maan leta hai. Isliye `OrderId` mein `import java.lang.String` nahi likha. `System.out.println` bhi isi package se aata hai.
 
@@ -117,22 +144,35 @@ Ek aur built-in parivar `java.time` hai, dates ke liye. Use `java.util.Date` se 
 ## 3. Organizing your packages
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka orders aur payments ko alag package naam de sakta hai. Yeh Flipkart ka secret design nahi hai.
-en: A system like Flipkart's could give orders and payments two different package names. This is a plausible analogy, not Flipkart's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka orders aur payments ko alag package naam de sakta hai.
+en: A system like Google Maps's could give orders and payments two different package names.
 :::
 
 :::steps
 title: Separate packages
-subtitle: Jaise Flipkart orders aur payments ko alag package de
+subtitle: Jaise Google Maps orders aur payments ko alag package de
 nodes: shop.orders | import | shop.payments
 captions: order types | short name | payment types
 pill: ok | linked
-step: 1. Kaam se naam rakho | Order id aur fee alag folders mein hain
-step: 2. Doosre package ko import | Same package bina import dikhta hai
+step: 1. Kaam se naam rakho | Order id aur fee alag folders mein hain | focus: 0
+step: 2. Doosre package ko import | Same package bina import dikhta hai | focus: 1
+step: 3. shop.payments | Yeh node shop.payments hai. Picture mein iska kaam payment types hai. | focus: 2
 :::
 
 ### 3.1 A name like shop.orders
+
+:::steps
+title: A name like shop.orders
+subtitle: Jaise A name like shop.orders ko chhote example se trace karo
+nodes: shop.orders | shop.payments | Payment | Upi
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. shop.orders | Apna package ka naam kaam se rakho, company ke slogan se nahi. | focus: 0
+step: 2. shop.payments | orders ka code hai: id, status, list of items. | focus: 1
+step: 3. Payment | UPI aur Card ka code hai: charge, fee, receipt. | focus: 2
+step: 4. Upi | ko payments ke private fee formula ki zaroorat nahi honi chahiye. | focus: 3
+:::
 
 Apna package ka naam kaam se rakho, company ke slogan se nahi. `shop.orders` orders ka code hai: id, status, list of items. `shop.payments` UPI aur Card ka code hai: charge, fee, receipt. `shop.orders` ko payments ke private fee formula ki zaroorat nahi honi chahiye. Use `Payment` jaisa public type chahiye. Andar ka `Upi` class usi payments package mein reh sakta hai.
 
@@ -157,22 +197,36 @@ Import runtime pe code copy nahi karta. Woh sirf compiler ke liye naam hai. Unus
 ## 4. Access modifiers
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka order id ko public rakh sakta hai aur fee field ko private. Yeh Flipkart ka secret design nahi hai.
-en: A system like Flipkart's could keep an order id public and a fee field private. This is a plausible analogy, not Flipkart's source code.
+name: Zomato
+hi: Ek system jaise Zomato ka order id ko public rakh sakta hai aur fee field ko private.
+en: A system like Zomato's could keep an order id public and a fee field private.
 :::
 
 :::steps
 title: Four doors
-subtitle: Jaise Flipkart private fee ko package ke bahar roke
+subtitle: Jaise Zomato private fee ko package ke bahar roke
 nodes: private | default | protected | public
 captions: class | package | subclass | everywhere
 pill: ok | guarded
-step: 1. private sirf class mein | secret.code bahar nahi dikhta
-step: 2. public contract bahar | OrderId doosre package tak ja sakti hai
+step: 1. private sirf class mein | secret.code bahar nahi dikhta | focus: 0
+step: 2. public contract bahar | OrderId doosre package tak ja sakti hai | focus: 3
+step: 3. default | Yeh node default hai. Picture mein iska kaam package hai. | focus: 1
+step: 4. protected | Yeh node protected hai. Picture mein iska kaam subclass hai. | focus: 2
 :::
 
 ### 4.1 private
+
+:::steps
+title: private
+subtitle: Jaise private ko chhote example se trace karo
+nodes: private | Secret.code | main | open
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. private | sabse chhota darwaza hai. | focus: 0
+step: 2. Secret.code | Member sirf usi class ke andar dikhta hai. | focus: 1
+step: 3. main | Doosri class same package mein ho tab bhi field nahi dikhti. | focus: 2
+step: 4. open | usi class ke andar hai, isliye code ko padh sakta hai aur use return kar sakta hai. | focus: 3
+:::
 
 `private` sabse chhota darwaza hai. Member sirf usi class ke andar dikhta hai. Doosri class same package mein ho tab bhi `private` field nahi dikhti. `Secret.code` isi liye `main` se chhupa hai. `open` usi class ke andar hai, isliye `open` code ko padh sakta hai aur use return kar sakta hai.
 
@@ -209,6 +263,18 @@ Local variable `code` jaisa access modifier nahi leta. Modifier fields, methods,
 Private ko encapsulation ka taala samjho, jo pichhle chapter ka `pin` tha. Yahan wahi taala `code` pe hai. Package badalne se private khulta nahi. Private package se chhota hai.
 
 ### 4.2 default protected public
+
+:::steps
+title: default protected public
+subtitle: Jaise default protected public ko chhote example se trace karo
+nodes: shop.orders | protected | Gift | Box
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. shop.orders | Modifier na likho to default access hota hai. | focus: 0
+step: 2. protected | Ise package-private bhi kehte hain. | focus: 1
+step: 3. Gift | Same package ki class dekh sakti hai. | focus: 2
+step: 4. Box | Doosre package ki class nahi dekh sakti, chahe woh subclass ho. | focus: 3
+:::
 
 Modifier na likho to default access hota hai. Ise package-private bhi kehte hain. Same package ki class dekh sakti hai. Doosre package ki class nahi dekh sakti, chahe woh subclass ho. Helper method jo sirf `shop.orders` ke andar chahiye, use bina keyword ke chhod sakte ho. Bahar ki team use call nahi kar payegi.
 
@@ -257,15 +323,307 @@ Chunte waqt is order mein socho. Field almost hamesha private. Package ke andar 
 
 > Yaad rakho: package ka naam folder hai, class ka naam file hai. private class tak, default package tak, protected package aur subclass tak, public har us jagah tak jahan class khud dikhti ho.
 
+## Summary
+
+- **1. Packages in Java.** Bina package ke saari classes ek hi unnamed default package mein padti hain.
+- **2. API built-in packages.** `java.lang` Java ki buniyaadi library hai.
+- **3. Organizing your packages.** Apna package ka naam kaam se rakho, company ke slogan se nahi.
+- **4. Access modifiers.** Member sirf usi class ke andar dikhta hai.
+- package ka naam folder hai, class ka naam file hai. private class tak, default package tak, protected package aur subclass tak, public har us jagah tak jahan class khud dikhti ho.
 ## Practice Questions
 
 1. `package shop.orders;` ke baad class file kis folder mein honi chahiye, aur `java` command pe poora naam kya likhoge?
+
+:::answer
+**Jawab:** Class file `shop/orders/` folder mein honi chahiye, aur `java` command pe poora naam `java shop.orders.OrderId` likhna hai.
+
+`package shop.orders;` class ka parivar batati hai. Har dot ek folder ki deewar hai. Dry run seedha isi naam pe hai.
+
+1. Pehla hissa `shop` hai, matlab pehla folder `shop`.
+2. Doosra hissa `orders` hai, matlab `shop` ke andar `orders`.
+3. Public class `OrderId` hai, isliye source file `OrderId.java` hai aur compiler ki class file `shop/orders/OrderId.class` hai.
+4. `java` launcher ko chhota naam nahi chahiye. Woh `shop.orders.OrderId` dhoondhta hai: package, dot, class. `java OrderId` is parivar ko chhod deta hai.
+5. Neeche wala program khud `shop.orders` mein hai. `getName()` wahi poora naam lautata hai jo launcher use karta hai.
+
+```java PackageFolderAnswer.java run
+package shop.orders;
+
+public class PackageFolderAnswer {
+    public static void main(String[] args) {
+        // the class file follows the package folders
+        System.out.println("shop/orders");
+        System.out.println("java shop.orders.OrderId");
+        System.out.println(PackageFolderAnswer.class.getName());
+    }
+}
+```
+
+**Expected output**
+
+```output
+shop/orders
+java shop.orders.OrderId
+shop.orders.PackageFolderAnswer
+```
+
+**Edges:** Package line hata do to class unnamed default package mein chali jaati hai. Tab `shop/orders` folder banta hi nahi, aur command sirf `java ClassName` rehti hai. Ek hi class ho tab bhi package line apna folder maangti hai. Khali naam, jaise sirf `shop` bina doosre hisse ke, `shop.orders` wala rasta nahi banata.
+:::
+
 2. `javac -d . OrderId.java` `-d` ke bina wali compile se alag kya karta hai?
+
+:::answer
+**Jawab:** `javac -d . OrderId.java` `.class` ko current directory ke neeche package wale folder mein likhta hai: `shop/orders/OrderId.class`. `-d` na ho to compiler `OrderId.class` ko seedha current folder mein chhod deta hai, jabki package line JVM se `shop/orders/` ke andar ki file maangti hai.
+
+`-d` compiler ka output root hai. Dot ka matlab woh folder hai jahan command chali. Dry run `OrderId` pe hai.
+
+1. Source ki pehli statement `package shop.orders;` hai.
+2. `-d .` root ko current directory banata hai.
+3. Compiler us root ke andar `shop` banata hai, uske andar `orders`, uske andar `OrderId.class`.
+4. Chalane ki command `java shop.orders.OrderId` usi path ko dhoondhti hai. Extension `.class` command pe nahi likhte.
+5. Bina `-d` ke class file root pe seedhi padti hai. JVM phir bhi `shop/orders/OrderId.class` dekhti hai, file saamne hone ke baad bhi use nahi milti.
+
+Program package ka naam aur woh path print karta hai jo `-d .` banata hai.
+
+```java JavacOutputRootAnswer.java run
+package shop.orders;
+
+public class JavacOutputRootAnswer {
+    public static void main(String[] args) {
+        // -d . writes the class file under the package folders
+        System.out.println("shop/orders/OrderId.class");
+        System.out.println(JavacOutputRootAnswer.class.getPackageName());
+    }
+}
+```
+
+**Expected output**
+
+```output
+shop/orders/OrderId.class
+shop.orders
+```
+
+**Edges:** `-d out` likhoge to file `out/shop/orders/OrderId.class` banegi, aur classpath pe `out` chahiye. Default package ki akeli class pe `-d .` koi extra folder nahi banata. Package line galat folder se alag ho to class file galat jagah padti hai aur launch miss ho jata hai.
+:::
+
 3. `OrderId` `String` use karta hai, phir bhi `import` kyun nahi hai? `ArrayList` pe import kyun hoga?
+
+:::answer
+**Jawab:** `OrderId` `String` bina import ke use karta hai kyunki `String` `java.lang` mein rehti hai, aur compiler har file mein `java.lang` maan leta hai. `ArrayList` `java.util` mein hai. Woh package automatic nahi hai, isliye `import java.util.ArrayList;` chahiye, warna poora naam `java.util.ArrayList` likhna padega.
+
+`OrderId` ke numbers pe dry run:
+
+1. `String id = "ORD-17"` text banata hai. `String` class hai, `string` chhote s se alag naam hai.
+2. Pehli print seedha woh text hai: `ORD-17`.
+3. `startsWith("ORD")` shuru ke teen characters `O`, `R`, `D` se milata hai. Teeno mile, isliye `true`.
+4. Wahi text `"ord"` se milao to `false` aata, kyunki yeh check case-sensitive hai.
+5. `ArrayList` bina import ke "cannot find symbol" deta hai. Symbol woh naam hai jo compiler ke saamne nahi hai. Import us naam ko `java.util` se saamne lata hai.
+
+Program ek id list mein daalta hai. Size `1` isliye hai kyunki ek hi `add` hua.
+
+```java LangImportAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class LangImportAnswer {
+    public static void main(String[] args) {
+        // String is in java.lang; ArrayList needs its own import
+        String id = "ORD-17";
+        List<String> ids = new ArrayList<>();
+        ids.add(id);
+        System.out.println(id);
+        System.out.println(id.startsWith("ORD"));
+        System.out.println(ids.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+ORD-17
+true
+1
+```
+
+**Edges:** Khali string `""` pe `startsWith("ORD")` false hai. Ek character `"O"` bhi false hai, kyunki baaki do characters hain hi nahi. `java.lang` ka subpackage, jaise reflection wala, automatic import mein nahi aata. `import java.lang.String` likhna galat nahi, sirf bekaar hai.
+:::
+
 4. `import java.util.*` `java.util.concurrent` ki class kyun nahi laata?
+
+:::answer
+**Jawab:** `import java.util.*` sirf `java.util` ki seedhi types laata hai. `java.util.concurrent` alag package hai. Star uske andar nahi ghusta. `ConcurrentHashMap` ke liye alag import chahiye, ya har jagah poora naam.
+
+1. `*` ka matlab usi ek package ki classes aur interfaces hai.
+2. `concurrent` dot ke baad naya package naam hai, `java.util` ki class nahi.
+3. `List` aur `ArrayList` star se mil jaati hain. Program pehli line `list` print karta hai.
+4. `ConcurrentHashMap` star se nahi milti. Is file ne poora naam likha, `put("pool", 1)` kiya, aur doosri line `1` hai.
+5. Do packages mein same chhota naam ho to star takraar chhupa sakta hai. Tab ek type ko poora naam dena saaf rehta hai.
+
+Subpackage ka rule yahi hai: folder ke andar ka folder apne aap import nahi hota.
+
+```java StarImportLimitAnswer.java run
+import java.util.*;
+
+public class StarImportLimitAnswer {
+    public static void main(String[] args) {
+        // java.util.* does not open the concurrent subpackage
+        List<String> row = new ArrayList<>();
+        row.add("list");
+        java.util.concurrent.ConcurrentHashMap<String, Integer> jobs =
+                new java.util.concurrent.ConcurrentHashMap<>();
+        jobs.put("pool", 1);
+        System.out.println(row.get(0));
+        System.out.println(jobs.get("pool"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+list
+1
+```
+
+**Edges:** `import java.util.ArrayList;` bhi `concurrent` ko nahi laata. Khali list pe `get(0)` girta hai, is program ne ek item daala hai. `java.util.concurrent.atomic` aur bhi andar ka package hai. `java.util.*` use bhi nahi kholta. Ek hi class chahiye ho to star ki jagah usi class ka import likho.
+:::
+
 5. `AccessDemo` `secret.code` kyun nahi padh sakta, aur `secret.open()` 7 kyun de sakta hai?
+
+:::answer
+**Jawab:** `AccessDemo` `secret.code` nahi padh sakta kyunki `code` private hai. Private ka matlab sirf usi class ka andar hai. Same package ki doosri class bhi kaafi nahi. `secret.open()` 7 isliye deta hai kyunki `open` `Secret` ke andar likha hai aur wahi se `code` padhta hai.
+
+Chapter wale object pe dry run. Field ki shuruaat 7 hai.
+
+1. `new Secret()` object banata hai. `code` ke andar 7 pada hai.
+2. `AccessDemo.main` doosri class hai. `secret.code` likhte hi compiler rokta hai.
+3. `open` ka body `return code;` hai. Yeh call `Secret` ke method ke andar chalti hai, isliye private field dikhti hai.
+4. Return value 7 hai. `main` wahi print karta hai.
+5. `open` pe koi modifier nahi. Yeh default access hai: same package ki class call kar sakti hai. Private usse chhota darwaza hai.
+
+Program wahi 7 `Vault.open` se nikalta hai. Class ka naam alag hai taaki file akeli compile ho. Rule wahi hai.
+
+```java PrivateFieldAnswer.java run
+class Vault {
+    private int code = 7;
+
+    int open() {
+        return code;
+    }
+}
+
+public class PrivateFieldAnswer {
+    public static void main(String[] args) {
+        // the private field stays inside Vault; open reads it
+        Vault secret = new Vault();
+        System.out.println(secret.open());
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+```
+
+**Edges:** Doosre package se default wala `open` bhi gayab ho jata hai. Private to same package mein bhi nahi khulta. Local variable pe `private` lagta hi nahi. Modifier field, method, aur constructor pe lagta hai. Ek hi object ho aur `code` 7 ho, tab bhi bahar se dot se padhna band hai.
+:::
+
 6. Default access aur `protected` mein farak kya hai jab subclass doosre package mein ho?
+
+:::answer
+**Jawab:** Default access same package tak hai. Subclass doosre package mein ho to default member use nahi milta. `protected` same package ko milta hai, aur doosre package ki subclass ko inherited member ke taur pe bhi milta hai.
+
+`Gift` aur `Box` pe dry run. `size` ki shuruaat 4 hai.
+
+1. `Box` ke paas `protected int size = 4` hai.
+2. `Gift extends Box`. `Gift` ne apna `size` field nahi likha. Woh `Box` se aata hai.
+3. `read()` `return size;` karta hai. Call beta class ke andar hai, isliye inherited field 4 return hoti hai.
+4. `main` `gift.read()` print karta hai. Pehli line 4 hai.
+5. Same package ki unrelated class bhi protected field padh sakti hai. Program ki doosri line wahi 4 hai, `Neighbor` se.
+6. Ab `Gift` ko doosre package mein socho. `protected size` `read()` ke zariye milta rahega. `size` agar default hota to us doosre package ki subclass use nahi chhu paati.
+
+Protected ka extra rasta tab khulta hai jab subclass package boundary cross kare.
+
+```java ProtectedReadAnswer.java run
+class Parcel {
+    protected int size = 4;
+}
+
+class Wrap extends Parcel {
+    int read() {
+        return size;
+    }
+}
+
+class Neighbor {
+    int peek(Parcel parcel) {
+        return parcel.size;
+    }
+}
+
+public class ProtectedReadAnswer {
+    public static void main(String[] args) {
+        // a child reads the inherited field; a same-package neighbor can too
+        Wrap wrap = new Wrap();
+        System.out.println(wrap.read());
+        System.out.println(new Neighbor().peek(wrap));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+4
+```
+
+**Edges:** Doosre package ki unrelated class `size` nahi padh sakti, protected hone ke baad bhi. Woh rasta sirf subclass ke inherited use ke liye hai. Field ki shuruaat 4 hai, isliye naya object bhi khali nahi hota. Subclass agar apna `size` likh de to `read` us naye field ko dekhegi, parent wala 4 chhup jayega. Ek hi package mein default aur protected dono `Neighbor` ko dikhte hain. Farak doosre package pe nikalta hai.
+:::
+
 7. Ek file mein public class kaun si hai, `Secret` ya `AccessDemo`, aur file ka naam usse kaise judta hai?
+
+:::answer
+**Jawab:** File ki public class `AccessDemo` hai, `Secret` nahi. `Secret` pe koi modifier nahi, woh package-private class hai. Jis file mein ek public class ho, us file ka naam usi class se match karta hai: `AccessDemo.java`.
+
+1. Top-level class `private` nahi ho sakti. `Secret` bina keyword ke same package tak dikhti hai.
+2. `AccessDemo` pe `public` likha hai. Compiler file ka naam `AccessDemo.java` maangta hai.
+3. Ek source file mein public class ek hi hoti hai. Doosri class `Secret` usi file mein reh sakti hai, bina public ke.
+4. `main` `Secret` banata hai aur `open()` se 7 nikalta hai. `code` private hai, seedha dot se nahi aata.
+5. Program ne yahi rule apne public naam pe dikhaya. Pehli line file ke public type ka naam hai. Doosri line 7 hai.
+
+`Secret.java` naam rakhoge jab public class `AccessDemo` ho, to compile rukega.
+
+```java PublicFileNameAnswer.java run
+class HiddenCode {
+    private int code = 7;
+
+    int open() {
+        return code;
+    }
+}
+
+public class PublicFileNameAnswer {
+    public static void main(String[] args) {
+        // the public class name is the file name
+        System.out.println(PublicFileNameAnswer.class.getSimpleName());
+        System.out.println(new HiddenCode().open());
+    }
+}
+```
+
+**Expected output**
+
+```output
+PublicFileNameAnswer
+7
+```
+
+**Edges:** Dono classes package-private hon to file ka naam kisi ek se match karna zaroori nahi rehta. Public class aate hi naam usi se judta hai. Ek hi class ho aur woh public ho to file ka naam wahi hota hai. `HiddenCode` jaisa helper public mat banao jab tak doosra package use sach mein na maange.
+:::
 
 ## Assignment
 

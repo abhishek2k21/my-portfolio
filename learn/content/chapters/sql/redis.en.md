@@ -19,23 +19,35 @@ This chapter answers five questions. Why does a cache live in RAM, and why can i
 ## 1. Why a cache is a key-value store
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato dish ka naam ek chhoti key par memory mein rakhe. Yeh Zomato ka menu cache nahi hai.
-en: A system like Zomato could store a dish name under a short key in memory. This is not Zomato's menu cache.
+name: Swiggy
+hi: Ek system jaise Swiggy dish ka naam ek chhoti key par memory mein rakhe.
+en: A system like Swiggy could store a dish name under a short key in memory.
 :::
 
 :::steps
 title: A fast copy
-subtitle: Like Zomato storing dosa under the key menu:1
+subtitle: Like Swiggy storing dosa under the key menu:1
 nodes: app | cache | database
 captions: read | RAM | source
 pill: ok | can be empty
-step: 1. Key | menu:1 names the value
-step: 2. Hit or miss | RAM can be wrong or empty
-step: 3. Database | The source of truth stays on disk
+step: 1. Key | menu:1 names the value | focus: 0
+step: 2. Hit or miss | RAM can be wrong or empty | focus: 1
+step: 3. Database | The source of truth stays on disk | focus: 2
 :::
 
 ### 1.1 RAM, key, and value
+
+:::steps
+title: RAM, key, and value
+subtitle: Like a worked trace of RAM, key, and value
+nodes: menu:1 | dosa | SET | RAM
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. menu:1 | The app wants a dish name. | focus: 0
+step: 2. dosa | The database on disk is the source of truth. | focus: 1
+step: 3. SET | The source of truth is the store you trust when the cache is wrong or empty. | focus: 2
+step: 4. RAM | If every read goes to disk, the read is slow. | focus: 3
+:::
 
 The app wants a dish name. The database on disk is the source of truth. The source of truth is the store you trust when the cache is wrong or empty. If every read goes to disk, the read is slow. A cache keeps that name in RAM. The key is `menu:1`. The value is `dosa`. The next read can take `dosa` from the cache, for as long as the copy is right.
 
@@ -52,23 +64,35 @@ Edge case: Redis restarts with persistence turned off, and RAM can be empty. Eve
 ## 2. Data types and commands
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy views ko INCR se badhaye aur key par EXPIRE laga de. Yeh Swiggy ka traffic counter nahi hai.
-en: A system like Swiggy could raise a view count with INCR and put an EXPIRE on the key. This is not Swiggy's traffic counter.
+name: Netflix
+hi: Ek system jaise Netflix views ko INCR se badhaye aur key par EXPIRE laga de.
+en: A system like Netflix could raise a view count with INCR and put an EXPIRE on the key.
 :::
 
 :::steps
 title: Five types
-subtitle: Like Swiggy counting views with INCR and setting a TTL
+subtitle: Like Netflix counting views with INCR and setting a TTL
 nodes: string | hash | TTL
 captions: dosa | Delhi | -2
 pill: ok | dosa
-step: 1. SET and GET | menu:1 returns dosa
-step: 2. INCR | views goes 1, then 2
-step: 3. HSET | user:1 city Delhi
+step: 1. SET and GET | menu:1 returns dosa | focus: 0
+step: 2. INCR | views goes 1, then 2 | focus: 1
+step: 3. HSET | user:1 city Delhi | focus: 2
 :::
 
 ### 2.1 String, list, hash, set, sorted set
+
+:::steps
+title: String, list, hash, set, sorted set
+subtitle: Like a worked trace of String, list, hash, set, sorted set
+nodes: SET menu:1 dosa | GET menu:1 | GET | INCR views
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SET menu:1 dosa | On a string, writes the value. | focus: 0
+step: 2. GET menu:1 | on a missing key shows nil in the CLI, which means empty. | focus: 1
+step: 3. GET | The app should treat that empty read as a miss, not as a city named "nil". | focus: 2
+step: 4. INCR views | If the key is missing, Redis treats it as 0 and the result is 1. | focus: 3
+:::
 
 On a string, `SET menu:1 dosa` writes the value. `GET menu:1` returns dosa. `GET` on a missing key shows nil in the CLI, which means empty. The app should treat that empty read as a miss, not as a city named "nil".
 
@@ -112,6 +136,7 @@ HGET user:1 city -> Delhi
 ```java TypesTtl.java run
 public class TypesTtl {
     public static void main(String[] args) {
+        // concept-model
         // Model of a string, a counter, a hash, a missing-key TTL, and one eviction policy. This is not a Redis server.
         String menu = "dosa";
         int views = 0;
@@ -146,23 +171,35 @@ Edge case: a hash key can exist while a field is missing. `HGET` on that field c
 ## 3. TTL and eviction
 
 :::company
-name: Netflix
-hi: Ek system jaise Netflix memory bharne par ek eviction policy se keys hata sakta hai. Yeh Netflix ki setting nahi hai.
-en: A system like Netflix could drop keys with an eviction policy when memory is full. This is not Netflix's setting.
+name: IRCTC
+hi: Ek system jaise IRCTC memory bharne par ek eviction policy se keys hata sakta hai.
+en: A system like IRCTC could drop keys with an eviction policy when memory is full.
 :::
 
 :::steps
 title: Full memory
-subtitle: Like Netflix choosing which key to drop when memory is full
+subtitle: Like IRCTC choosing which key to drop when memory is full
 nodes: LRU | LFU | volatile
 captions: least recent | least often | has TTL
 pill: warn | eight policies
-step: 1. -1 and -2 | no expiry, or a missing key
-step: 2. allkeys-lru | any key, least recently used
-step: 3. volatile | only keys that have a TTL
+step: 1. -1 and -2 | no expiry, or a missing key | focus: 0
+step: 2. allkeys-lru | any key, least recently used | focus: 1
+step: 3. volatile | only keys that have a TTL | focus: 2
 :::
 
 ### 3.1 Eight policies
+
+:::steps
+title: Eight policies
+subtitle: Like a worked trace of Eight policies
+nodes: noeviction | allkeys-lru | allkeys-lfu | volatile-lru
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. noeviction | When memory is full, Redis applies an eviction policy. | focus: 0
+step: 2. allkeys-lru | Eviction means removing keys to make room. | focus: 1
+step: 3. allkeys-lfu | The operator sets the memory limit. | focus: 2
+step: 4. volatile-lru | We are not giving a company's byte count. | focus: 3
+:::
 
 When memory is full, Redis applies an eviction policy. Eviction means removing keys to make room. The operator sets the memory limit. We are not giving a company's byte count. The policy names are `noeviction`, `allkeys-lru`, `allkeys-lfu`, `volatile-lru`, `volatile-lfu`, `allkeys-random`, `volatile-random`, and `volatile-ttl`.
 
@@ -196,23 +233,35 @@ Edge case: after `EXPIRE` the key dies, `GET` is empty, and `TTL` is `-2`, even 
 ## 4. Persistence: RDB and AOF
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay cache ka snapshot ya write log rakhe, aur database ko source of truth maane. Yeh Razorpay ka ledger nahi hai.
-en: A system like Razorpay could keep a cache snapshot or a write log, and still treat the database as the source of truth. This is not Razorpay's ledger.
+name: Uber
+hi: Ek system jaise Uber cache ka snapshot ya write log rakhe, aur database ko source of truth maane.
+en: A system like Uber could keep a cache snapshot or a write log, and still treat the database as the source of truth.
 :::
 
 :::steps
 title: Snapshot or log
-subtitle: Like Razorpay keeping a snapshot and a write log as two different tools
+subtitle: Like Uber keeping a snapshot and a write log as two different tools
 nodes: RDB | AOF | restart
 captions: snapshot | write log | replay or gap
 pill: warn | crash gap
-step: 1. RDB | A point-in-time snapshot
-step: 2. AOF | A log of writes
-step: 3. Cache only | A restart can mean an empty cache
+step: 1. RDB | A point-in-time snapshot | focus: 0
+step: 2. AOF | A log of writes | focus: 1
+step: 3. Cache only | A restart can mean an empty cache | focus: 2
 :::
 
 ### 4.1 Two ways to survive a restart
+
+:::steps
+title: Two ways to survive a restart
+subtitle: Like a worked trace of Two ways to survive a restart
+nodes: Two | ways | survive | restart
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Two | Persistence means writing data to disk so a restart can load it again. | focus: 0
+step: 2. ways | RDB is a point-in-time snapshot. | focus: 1
+step: 3. survive | Redis writes a compact dump of that moment. | focus: 2
+step: 4. restart | AOF (append-only file) is a log of writes. | focus: 3
+:::
 
 Persistence means writing data to disk so a restart can load it again. Redis has two modes. RDB is a point-in-time snapshot. Redis writes a compact dump of that moment. AOF (append-only file) is a log of writes. On restart Redis replays the log.
 
@@ -231,20 +280,20 @@ Edge case: write-behind, which the next section only names, may not have reached
 ## 5. Cache-aside, stampede, and invalidation
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn pehle cache padhe aur miss par database se city laaye. Yeh LinkedIn ka profile cache nahi hai.
-en: A system like LinkedIn could read the cache first and load the city from the database on a miss. This is not LinkedIn's profile cache.
+name: Google Maps
+hi: Ek system jaise Google Maps pehle cache padhe aur miss par database se city laaye.
+en: A system like Google Maps could read the cache first and load the city from the database on a miss.
 :::
 
 :::steps
 title: Check the cache first
-subtitle: Like LinkedIn checking the cache before the database
+subtitle: Like Google Maps checking the cache before the database
 nodes: miss | database | hit
 captions: empty | Delhi | stored
 pill: bad | herd
-step: 1. Miss | The first read loads Delhi
-step: 2. Set | The cache stores Delhi
-step: 3. Lock | Three waiters, one rebuild
+step: 1. Miss | The first read loads Delhi | focus: 0
+step: 2. Set | The cache stores Delhi | focus: 1
+step: 3. Lock | Three waiters, one rebuild | focus: 2
 :::
 
 ### 5.1 The picture and the two reads
@@ -260,6 +309,7 @@ A stampede means many misses rebuild the same key at once. The model has three w
 ```java CacheAside.java run
 public class CacheAside {
     public static void main(String[] args) {
+        // concept-model
         // Model of cache-aside with plain flags and ints, not a Redis server. First read misses, loads Delhi from the fake database, and stores it. Second read hits. A lock lets only one of three waiters rebuild.
         String cache = null;
         String database = "Delhi";
@@ -309,6 +359,9 @@ Edge case: if the process dies after the database read and before the cache writ
 
 ### 5.2 Stampede, invalidation, and the other two names
 
+![Cache-aside: on a miss read the database, then fill the cache](../../../assets/linkedin/redis-cache-aside.png)
+
+
 A cache stampede (also called a thundering herd) is when a popular key expires, many requests miss together, and each request runs the same database query. There are three mitigations. First: a lock, or single flight. One request rebuilds, and the others wait or reuse that result. The Java `1` is that case. Second: early expiry with jitter. If the life is 30 seconds, refresh a few seconds before 30, and add a random offset of a second or two, so many keys do not die on the same second. Jitter is that random offset. Third: do not let every request rebuild. If a rebuild is already running, the others should not all go to the database.
 
 Edge case: if the holder of the lock dies and the lock has no TTL, the others wait forever. Put an expiry on the lock too.
@@ -321,15 +374,105 @@ Write-through and write-behind are names only. In write-through the app writes t
 
 > Remember this: a cache can be wrong or empty. `TTL` `-1` means no expiry, and `-2` means a missing key. `allkeys-lru` is one of eight policies. RDB is a snapshot, and AOF is a write log. The picture is cache-aside. On a stampede a lock brings three waiters down to 1 rebuild. TTL is the backstop for invalidation, not the only plan.
 
+## Summary
+
+- **1. Why a cache is a key-value store.** The database on disk is the source of truth.
+- **2. Data types and commands.** On a string, `SET menu:1 dosa` writes the value.
+- **3. TTL and eviction.** When memory is full, Redis applies an eviction policy.
+- **4. Persistence: RDB and AOF.** Persistence means writing data to disk so a restart can load it again.
+- **5. Cache-aside, stampede, and invalidation.** ![Cache-aside: the app checks the cache, then the database on a miss](../../../assets/linkedin/redis-cache-aside.png)
 ## Practice Questions
 
 1. Why is a cache kept in RAM, and why can the value still be wrong after a hit?
+
+:::answer
+**Answer:** A cache is kept in RAM because a read from memory is faster than a read from disk. The value can still be wrong after a hit, because the cache can hold an old copy after the database has changed.
+
+1. RAM is the memory next to the process. A cache keeps a copy of database data there so that every read does not go to disk.
+2. A hit means the key was found in the cache. A miss means the key was absent and the database had to be read.
+3. A hit only says a copy was found. It does not say the copy still equals the database. If the database city is already Pune and the cache holds Delhi, the hit returns Delhi.
+4. Do not treat the cache as the source of truth. The database row is the fact. The cache is a fast read, and it can be old.
+
+**Edges:** An empty cache makes every read a miss. A restart that clears memory turns every key into a miss, even when the database still has rows. Two processes with separate caches do not see each other's update until both read the database. A TTL can remove an old key later, not at the moment of the write.
+:::
+
 2. What does `GET` return after `SET menu:1 dosa`? What is the value after two `INCR views`, and why is the first INCR on a missing key equal to 1?
+
+:::answer
+**Answer:** After `SET menu:1 dosa`, `GET` returns `dosa`. After two `INCR views`, the value is `2`. The first `INCR` on a missing key is `1` because the missing counter is treated as `0` and then one is added.
+
+1. `SET` stores the string `dosa` at key `menu:1`. `GET` returns that same string. It is not a number.
+2. `INCR` increases an integer counter. Key `views` does not exist yet. Redis starts it as `0` and adds `1`, so the first call returns `1`.
+3. The second `INCR` turns `1` into `2`. Two calls, value `2`.
+4. `menu:1` and `views` are different keys. `INCR` will not run on the dosa string. The counter has its own name.
+
+**Edges:** `GET` on a missing key is empty, not `0`. `INCR` on dosa raises a wrong-type error, because the value is not an integer. `DECR` on a missing key returns `-1`. `SET` of a string on the same key erases the old integer. Two clients running `INCR` at the same time end at `2`. One write does not cover the other, because `INCR` is atomic.
+:::
+
 3. What do `TTL` `-1` and `-2` mean? What does `EXPIRE` do on a missing key? Why does `INCR` fail on dosa?
+
+:::answer
+**Answer:** `TTL` `-1` means the key exists and has no expiry. `-2` means the key is missing. `EXPIRE` on a missing key returns `0` and does not create the key. `INCR` fails on dosa because `dosa` is not an integer.
+
+1. `TTL` reports the remaining time in seconds. With no expiry, the result is `-1`. With no key at all, the result is `-2`.
+2. `EXPIRE` puts a timer on a key that exists. On a missing key it returns `0`. `TTL` stays `-2` afterward.
+3. The value at `menu:1` is the string `dosa`. `INCR` wants an integer. The command fails on the wrong type. The string does not become `1`.
+4. Keep the counter on its own key, `views`. Do not mix the menu string and the count in one value.
+
+**Edges:** After `EXPIRE` removes a key, `GET` is empty and `TTL` becomes `-2`. A key whose `TTL` is `-1` is not chosen by a volatile policy, because it has no timer. `GET` on a hash is also the wrong type. `HGET` is the command for a hash. `SET` on a hash key turns it into a string and erases the old fields.
+:::
+
 4. What are the eight eviction policy names? What do LRU, LFU, and volatile mean? If no key has a TTL and the policy is volatile-ttl, what does the write do?
+
+:::answer
+**Answer:** The eight names are `noeviction`, `allkeys-lru`, `allkeys-lfu`, `volatile-lru`, `volatile-lfu`, `allkeys-random`, `volatile-random`, and `volatile-ttl`. LRU is the key touched least recently, LFU is the key touched least often, and volatile means only keys that have a TTL. If no key has a TTL and the policy is `volatile-ttl`, the write fails.
+
+1. When memory is full, eviction removes some keys to make room. `noeviction` removes nothing. A write that needs memory fails. Reads of the old keys still run.
+2. LRU (least recently used) picks the key that has gone the longest without a read or a write. LFU (least frequently used) picks the key that has been touched the fewest times.
+3. Volatile means the pool contains only keys that have a TTL. `allkeys-*` may remove any key. `volatile-*` does not touch a key that has no TTL.
+4. `volatile-ttl` removes the TTL key with the smallest time left. If no key has a TTL, there is nothing to remove. The write fails in the same way as `noeviction`.
+
+**Edges:** Key A was touched a hundred times yesterday and not today. Key B was touched once today. LRU removes A first. LFU removes B first. Redis does not keep a perfect global sort. It picks a victim from a sample. `allkeys-lru` can remove a key whose `TTL` is `-1`. On an empty database, the first write can still fail when memory is full and there is no key to remove.
+:::
+
 5. What can RDB and AOF each lose after a crash? If persistence is off, why are reads misses after a restart?
+
+:::answer
+**Answer:** RDB can lose the writes that happened after the last snapshot. AOF can lose a short tail from before the last flush. With persistence off, memory is empty after a restart, so reads are misses.
+
+1. RDB is a point-in-time snapshot. A crash takes the writes that came after that snapshot. Data from before the snapshot can come back.
+2. AOF is a log of writes. The sooner `appendfsync` reaches disk, the smaller the loss. The last piece still sitting in a buffer can still disappear in a crash.
+3. Persistence off means no snapshot and no log. A restart clears the process RAM. Every cache key is gone.
+4. After that, `GET` is a miss. The database row can still exist. The cache is empty, so the first read goes to the database.
+
+**Edges:** A crash immediately after a snapshot keeps the loss small. With AOF on and RDB off, replay can bring back more writes, and the buffered tail can still disappear. An empty cache is a miss. If the database is empty too, the miss still finds no value. Do not treat the cache as a backup of the database.
+:::
+
 6. Why is the first cache-aside read a `miss` and the second a `hit`? Why is the stampede count `1` with three waiters and a lock, and what would it be without the lock?
+
+:::answer
+**Answer:** The first cache-aside read is a `miss`, because the key is not in the cache yet. The second is a `hit`, because the miss read the database and stored the key. With three waiters and a lock, the stampede count is `1`. Without the lock, three waiters do three database reads.
+
+1. Cache-aside looks in the cache first. If the key is absent, read the database, `SET` the cache, then return the value.
+2. The first read prints miss and Delhi comes from the database. After `SET`, the key exists. The second read is a hit and returns Delhi again.
+3. A stampede happens when a key expires and many requests miss together. A lock, or single flight, lets one request rebuild. The others wait. Three waiters, one rebuild, count `1`.
+4. Without the lock, every waiter reads the database. Three waiters, three reads. If the waiter that holds the lock has no TTL and dies, the others wait forever.
+
+**Edges:** If the process dies after the database read and before the cache `SET`, the next read is a miss again. The reverse order is the dangerous one: the database rejected the value and the cache kept it. On an empty database, do not write an empty value into the cache after a miss, or the next hit lies. Put an expiry on the lock.
+:::
+
 7. If the database city becomes Pune and you only wait for TTL, why do readers keep seeing Delhi?
+
+:::answer
+**Answer:** Readers keep seeing Delhi because the cache is holding the old copy. The database is already Pune. Waiting only for the TTL keeps returning Delhi until the key expires.
+
+1. Invalidation means deleting the cache key, or writing the new value, when the database changes.
+2. A plan that uses only TTL leaves the key alive until its age runs out. Every hit before that age returns the old Delhi.
+3. TTL is a backstop. It is not the whole plan, because the time in the middle shows the wrong city.
+4. The right order is to write Pune in the database first, then remove the cache key. The next reader misses and loads Pune from the database.
+
+**Edges:** A TTL of `0`, or a key that is already expired, is a miss at once and does not return Delhi. A reader can load old Delhi, you can delete the key, and that reader can `SET` Delhi back, so the wrong copy can return. A short TTL limits how long that wrong copy lives. An empty cache shows no Delhi at all. Two keys, with one updated and the other left behind, mean the second key keeps returning the old city.
+:::
 
 ## Assignment
 

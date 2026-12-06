@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Search — Learn" data-title-en="Search — Learn" data-desc-hi="Abhishek Kumar ke Java notes aur roz ka blog dhoondo." data-desc-en="Search Abhishek Kumar's Java notes and daily blog.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Search — Learn</title>
-  <meta name="description" content="Search Abhishek Kumar's Java notes and daily blog.">
+  <meta name="description" content="Abhishek Kumar ke Java notes aur roz ka blog dhoondo.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/site.css">
   
@@ -55,8 +67,8 @@
     <main id="main">
       <header class="page-head">
       <p class="kicker">Search</p>
-      <h1>Find a note</h1>
-      <p class="lede">Chapter, blog post, ya tag. Example: <code>HashMap</code> or <code>tag:jvm</code>.</p>
+      <h1><span class="lang-hi">Note dhoondo</span><span class="lang-en">Find a note</span></h1>
+      <p class="lede"><span class="lang-hi">Chapter, blog post, ya tag. Example: <code>HashMap</code> ya <code>tag:jvm</code>.</span><span class="lang-en">Chapter, blog post, or tag. Example: <code>HashMap</code> or <code>tag:jvm</code>.</span></p>
     </header>
     <form class="search-form" data-search data-index="../search-index.json" data-root="../" role="search">
       <input name="q" type="search" placeholder="JVM, ArrayList, blog..." aria-label="Search notes">
@@ -70,7 +82,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../">Portfolio</a> · <a href="../blog/feed.xml">RSS</a></p>
     </div>

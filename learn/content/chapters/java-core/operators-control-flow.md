@@ -19,24 +19,38 @@ Backend code mein yahi lines roz aati hain. Discount ka hisaab, age check, aur r
 ## 1. Arithmetic operators
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ka bill price aur quantity se total nikal sakta hai, phir discount kaat sakta hai. Yeh Swiggy ka private number nahi hai.
-en: A system like Swiggy's could multiply price and quantity into a total, then cut a discount. This is not a private fact about Swiggy.
+name: Google Maps
+hi: Ek system jaise Google Maps ka bill price aur quantity se total nikal sakta hai, phir discount kaat sakta hai.
+en: A system like Google Maps's could multiply price and quantity into a total, then cut a discount.
 :::
 
 :::steps
 title: Bill phir discount
-subtitle: Jaise Swiggy ek order ka bill kaate
+subtitle: Jaise Google Maps ek order ka bill kaate
 nodes: Price x qty | Total | Payable
 captions: 120 x 3 | divide by 10 | minus off
 pill: ok | 324 payable
-step: 1. Total banta hai | Teen items ka multiply 360 deta hai
-step: 2. Discount girta hai | Integer divide fraction ko chhod deta hai
+step: 1. Total banta hai | Teen items ka multiply 360 deta hai | focus: 1
+step: 2. Discount girta hai | Integer divide fraction ko chhod deta hai | focus: 1
+step: 3. Price x qty | Yeh node Price x qty hai. Picture mein iska kaam 120 x 3 hai. | focus: 0
+step: 4. Payable | Yeh node Payable hai. Picture mein iska kaam minus off hai. | focus: 2
 :::
 
 Number pe kaam karne wale operator yahin se shuru hote hain. `int` pe inka result bhi `int` hi rehta hai, jab tak aap khud `double` na banao.
 
 ### 1.1 Plus minus multiply
+
+:::steps
+title: Plus minus multiply
+subtitle: Jaise Plus minus multiply ko chhote example se trace karo
+nodes: + | - | * | String
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. + | Dono taraf number hona chahiye, ya phir ek taraf ho to jodne ki jagah text jod deta hai. | focus: 0
+step: 2. - | Woh string wala agle chapter ka topic hai. | focus: 1
+step: 3. * | Abhi dono taraf rakho, taaki operator maths kare. | focus: 2
+step: 4. String | ab bhi assign hai, maths wala barabar nahi. | focus: 3
+:::
 
 `+` jodta hai. `-` ghataata hai. `*` guna karta hai. Dono taraf number hona chahiye, ya phir ek taraf `String` ho to `+` jodne ki jagah text jod deta hai. Woh string wala `+` agle chapter ka topic hai. Abhi dono taraf `int` rakho, taaki operator maths kare.
 
@@ -100,24 +114,37 @@ Trace chhota hai. `price * qty` se `360`. `total / 10` se `36`. `total - discoun
 ## 2. Decisions
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ka order age aur din ke hisaab se alag raasta chun sakta hai. Yeh Swiggy ka private rule nahi hai.
-en: A system like Swiggy's could choose a different path from the customer's age and the day of the order. This is not a private fact about Swiggy.
+name: Zomato
+hi: Ek system jaise Zomato ka order age aur din ke hisaab se alag raasta chun sakta hai.
+en: A system like Zomato's could choose a different path from the customer's age and the day of the order.
 :::
 
 :::steps
 title: Order ka raasta
-subtitle: Jaise Swiggy age aur din se raasta chune
+subtitle: Jaise Zomato age aur din se raasta chune
 nodes: Age check | Day cases | Message
 captions: if else | switch | print
 pill: ok | path chosen
-step: 1. if else | 17 saal pe not allowed wala block chalta hai
-step: 2. switch | Day 3 Wednesday naam pe jaata hai
+step: 1. if else | 17 saal pe not allowed wala block chalta hai | focus: 0
+step: 2. switch | Day 3 Wednesday naam pe jaata hai | focus: 1
+step: 3. Message | Yeh node Message hai. Picture mein iska kaam print hai. | focus: 2
 :::
 
 Arithmetic naya number banata hai. Decision program ko alag line pe le jaata hai. Condition ek `boolean` honi chahiye: `true` ya `false`.
 
 ### 2.1 if else
+
+:::steps
+title: if else
+subtitle: Jaise if else ko chhote example se trace karo
+nodes: if | else | age | 17
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. if | condition check karta hai. | focus: 0
+step: 2. else | Condition true ho to uska block chalta hai. | focus: 1
+step: 3. age | False ho to block chalta hai, agar likha hai. | focus: 2
+step: 4. 17 | Dono blocks ek saath nahi chalte. | focus: 3
+:::
 
 `if` condition check karta hai. Condition true ho to uska block chalta hai. False ho to `else` block chalta hai, agar `else` likha hai. Dono blocks ek saath nahi chalte. Gate wale program mein `age` `17` hai. `17 >= 18` false hai, isliye `else` chalta hai aur `not allowed` print hota hai.
 
@@ -190,8 +217,8 @@ Wednesday
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka orders ki line pe loop chala kar sum ya bache hue orders ka count nikal sakta hai. Yeh Swiggy ka private design nahi hai.
-en: A system like Swiggy's could loop over orders to add a sum or count how many are still left. This is not a private fact about Swiggy.
+hi: Ek system jaise Swiggy ka orders ki line pe loop chala kar sum ya bache hue orders ka count nikal sakta hai.
+en: A system like Swiggy's could loop over orders to add a sum or count how many are still left.
 :::
 
 :::steps
@@ -200,13 +227,26 @@ subtitle: Jaise Swiggy orders par loop chalaaye
 nodes: Order 1 | Later orders | Sum
 captions: add | keep going | stop
 pill: ok | sum ready
-step: 1. for range | 1 se 5 tak har order sum mein judta hai
-step: 2. while bache | Jab tak orders bache, count badhta hai
+step: 1. for range | 1 se 5 tak har order sum mein judta hai | focus: 0
+step: 2. while bache | Jab tak orders bache, count badhta hai | focus: 1
+step: 3. Sum | Yeh node Sum hai. Picture mein iska kaam stop hai. | focus: 2
 :::
 
 Loop wahi kaam dohrata hai jab tak condition true hai. Copy-paste se pandrah line mat likho. Ek loop likho, condition ko boss banao.
 
 ### 3.1 for
+
+:::steps
+title: for
+subtitle: Jaise for ko chhote example se trace karo
+nodes: for | i | 1 | i <= 5
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. for | tab saaf hai jab aapko shuru, rukna, aur har chakkar ka step pata ho. | focus: 0
+step: 2. i | Teen hisse hain, semicolon se alag. | focus: 1
+step: 3. 1 | Pehla hissa ek baar chalta hai: ki shuruaat hai. | focus: 2
+step: 4. i <= 5 | Doosra hissa har chakkar se pehle check hota hai: . | focus: 3
+:::
 
 `for` tab saaf hai jab aapko shuru, rukna, aur har chakkar ka step pata ho. Teen hisse hain, semicolon se alag.
 
@@ -225,6 +265,18 @@ Trace yeh hai. `i = 1`, sum `1`. `i = 2`, sum `3`. `i = 3`, sum `6`. `i = 4`, su
 `i` ki shuruaat `0` kab hoti hai? Arrays mein, agle chapter. Wahan pehla index `0` hota hai. Is sum mein pehli sankhya `1` hai, isliye `i` bhi `1` se shuru hai. Loop ka start data ke start se match karo.
 
 ### 3.2 while
+
+:::steps
+title: while
+subtitle: Jaise while ko chhote example se trace karo
+nodes: while | n | n > 0 | count
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. while | sirf condition rakhta hai. | focus: 0
+step: 2. n | Jab tak condition true hai, body chalti hai. | focus: 1
+step: 3. n > 0 | Step aap body mein khud likhte ho. | focus: 2
+step: 4. count | Yahan teen se shuru hota hai. | focus: 3
+:::
 
 `while` sirf condition rakhta hai. Jab tak condition true hai, body chalti hai. Step aap body mein khud likhte ho. Yahan `n` teen se shuru hota hai. Jab tak `n > 0`, `count` ek badhta hai aur `n` ek ghatata hai.
 
@@ -265,15 +317,245 @@ public class LoopSum {
 
 Pehli line `for` ki hai. Doosri line `while` ki hai. `sum` aur `count` alag boxes hain. Loop khatam hone ke baad bhi woh boxes zinda hain, kyunki dono `main` mein declare hue hain, loop ke header mein nahi.
 
+## Summary
+
+- **1. Arithmetic operators.** Number pe kaam karne wale operator yahin se shuru hote hain.
+- **2. Decisions.** Decision program ko alag line pe le jaata hai.
+- **3. Loops.** Loop wahi kaam dohrata hai jab tak condition true hai.
+- `int` ko `int` se divide karoge to fraction result mein nahi aata. `5 / 2` ka result `2` hota hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `5 / 2` ka result `2` kyun hota hai? Round hoke `3` kyun nahi banta?
+
+:::answer
+**Jawab:** `5 / 2` ka result `2` hai, kyunki dono numbers `int` hain. Bacha hua `1` result mein nahi jaata, aur Java use round karke `3` nahi banati.
+
+1. `5 / 2` poochta hai: `2` paanch ke andar kitni poori baar aata hai. `2 * 2 = 4`, isliye do baar.
+2. `5 - 4 = 1` bachta hai. Truncation ka matlab hai yeh bacha hissa `int` result se gir jaata hai. Round ka matlab hota paas wale poore number ki taraf jaana. Yahan round nahi hota.
+3. `3` tab banta jab koi `2.5` ko paas ke poore number pe le jaaye. `int` division `2.5` banata hi nahi. Woh seedha `2` deta hai.
+4. Point chahiye ho to kam se kam ek taraf `double` ho, jaise `5.0 / 2`. Us hisaab ka result `2.5` hai.
+
+```java OpsHalfAnswer.java run
+public class OpsHalfAnswer {
+    public static void main(String[] args) {
+        // both operands are int, so the leftover 1 is dropped
+        System.out.println(5 / 2);
+        System.out.println(5.0 / 2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+2.5
+```
+
+**Edges:** `0 / 2` ka result `0` hai. `2 / 5` bhi `0` hai, kyunki `5` do ke andar ek poori baar bhi nahi aata. `-5 / 2` ka result `-2` hai, zero ki taraf, `-3` nahi. `5 / 0` crash karta hai, `ArithmeticException` ke saath.
+:::
+
 2. `365 / 10` ko discount maan lo. Kitne rupaye truncate ho jaate hain, aur kyun?
+
+:::answer
+**Jawab:** `365 / 10` discount `36` rupaye rakhta hai. `36.5` ka aadha rupaya cut jaata hai, kyunki `int` division fraction nahi rakhti.
+
+1. Dus percent ka matlab bill ko `10` se divide karna. `365 / 10` socho: `10 * 36 = 360`.
+2. `365 - 360 = 5` bachta hai. Remainder ka matlab hai divide ke baad bacha hua poora hissa. Yahan remainder `5` hai.
+3. Woh `5` das ka aadha hai, yaani `0.5` rupaya. `int` result mein `0.5` nahi baithta, isliye discount `36` reh jaata hai, `37` nahi.
+4. Java is aadhe rupaye ko upar round nahi karti. Truncation us hisse ko zero ki taraf gira deti hai.
+
+```java OpsBillAnswer.java run
+public class OpsBillAnswer {
+    public static void main(String[] args) {
+        // 10 percent of 365 is 36.5, and int division keeps only 36
+        int bill = 365;
+        System.out.println(bill / 10);
+        System.out.println(bill % 10);
+    }
+}
+```
+
+**Expected output**
+
+```output
+36
+5
+```
+
+**Edges:** `360 / 10` exact `36` hai, remainder `0`, kuch girta nahi. `10 / 10` discount `1` hai. `9 / 10` discount `0` hai, poora hissa gir jaata hai. `0` bill pe discount `0` hai. Negative bill is chapter ka case nahi. Zero se divide `ArithmeticException` hai.
+:::
+
 3. `17 % 5` kya dega? Even number pakadne mein `%` kaise kaam aata hai?
+
+:::answer
+**Jawab:** `17 % 5` ka result `2` hai. `%` remainder deta hai, aur even number woh hai jiska `% 2` result `0` ho.
+
+1. Pehle poora divide dekho. `5 * 3 = 15`, aur `17 - 15 = 2`. Remainder woh `2` hai.
+2. `%` wahi bacha hua number deta hai. `/` poora hissa `3` deta. Dono alag sawal hain.
+3. Even check: number ko `2` se divide karo. Kuch na bache to even hai. `8 % 2` isliye `0` hai. `7 % 2` isliye `1` hai, odd.
+
+```java OpsModAnswer.java run
+public class OpsModAnswer {
+    public static void main(String[] args) {
+        // 5*3 is 15, and 17-15 leaves 2; a remainder of 0 means even
+        System.out.println(17 % 5);
+        System.out.println(8 % 2);
+        System.out.println(7 % 2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+0
+1
+```
+
+**Edges:** `0 % 5` ka result `0` hai. `5 % 5` bhi `0` hai, kyunki kuch bachta nahi. `4 % 5` ka result `4` hai, jab dividend divisor se chhota ho. `%` ke right side `0` ho to `ArithmeticException` aati hai. Do same numbers, jaise `5 % 5` aur `10 % 5`, dono remainder `0` de sakte hain.
+:::
+
 4. `age = 18` ko `if` ki condition mein kyun nahi rakh sakte? `==` wahan kya karta hai?
+
+:::answer
+**Jawab:** `if (age = 18)` compile nahi hota, kyunki `=` number store karta hai aur `if` ko `boolean` chahiye. `==` poochta hai ki do numbers barabar hain ya nahi, store nahi karta.
+
+1. `age = 18` assignment hai. Assignment ka matlab hai box mein naya number rakhna. Is expression ka result `int` hai, `18`.
+2. `if` ki condition sirf `true` ya `false` leti hai. `boolean` ka matlab hai haan ya naa. `int` us jagah fit nahi hota, isliye compiler rukta hai.
+3. `age == 18` comparison hai. `age` abhi `17` hai, to `17 == 18` false hai. `age` box `17` hi rehta hai.
+4. `age >= 18` bhi false hai. Gate nahi khulega.
+
+```java OpsAgeAnswer.java run
+public class OpsAgeAnswer {
+    public static void main(String[] args) {
+        // == asks whether two numbers match; it does not store a new age
+        int age = 17;
+        System.out.println(age == 18);
+        System.out.println(age >= 18);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+false
+```
+
+**Edges:** `age` pehle se `18` ho to `age == 18` true hota hai, aur box phir bhi `18` hi rehta hai. `age` `0` ho to dono checks false hain. `null` yahan nahi aata, kyunki `age` `int` hai. Ek hi value do baar compare karna, `18 == 18`, true hai.
+:::
+
 5. `&&` short-circuit kab right side ko chhod deta hai? Ek misaal apne shabdon mein do.
+
+:::answer
+**Jawab:** `&&` right side ko tab chhod deta hai jab left side pehle hi false ho. Dono taraf true hone chahiye, isliye left false ho to result false hai aur right chalne ki zaroorat nahi.
+
+1. Short-circuit ka matlab hai: result pehle hi pakka ho to doosra hissa chalta hi nahi.
+2. Misaal: `count` `0` hai aur `total` `40` hai. Left check `count != 0` false hai.
+3. Right check `total / count > 10` hota to `40 / 0` crash karta, `ArithmeticException`. Woh line chalti hi nahi.
+4. Poora `&&` false hai. Program print karke khatam hota hai.
+
+```java OpsAndAnswer.java run
+public class OpsAndAnswer {
+    public static void main(String[] args) {
+        // left side is false, so the division on the right never runs
+        int count = 0;
+        int total = 40;
+        boolean safe = count != 0 && total / count > 10;
+        System.out.println(safe);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+```
+
+**Edges:** `count` `1` aur `total` `40` ho to left true hai, right chalta hai, `40 / 1 > 10` true hai, poora result true. `count` `1` aur `total` `5` ho to right chalta hai aur result false, kyunki `5 > 10` nahi. `count` `null` nahi ho sakta, woh `int` hai. Dono taraf same false hon tab bhi sirf left chalta hai.
+:::
+
 6. `for` mein `i <= 5` aur `i < 5` ka chakkar count alag kyun hai jab `i` `1` se shuru ho?
+
+:::answer
+**Jawab:** `i` `1` se shuru ho to `i <= 5` paanch chakkar chalta hai aur `i < 5` chaar. `<=` paanch ko andar rakhta hai, `<` paanch se pehle ruk jaata hai.
+
+1. `for` ke teen hisse hain. Pehla `i = 1` ek baar. Doosra condition har chakkar se pehle. Teesra `i++` body ke baad.
+2. `i <= 5` pe values `1, 2, 3, 4, 5` hain. Paanch body runs. Phir `i` `6` hota hai aur condition false ho jaati hai.
+3. `i < 5` pe values `1, 2, 3, 4` hain. `5 < 5` false hai, isliye paanchva chakkar nahi hota.
+4. Off-by-one ka matlab hai ek chakkar kam ya zyada. Yahi ek sign ka farak hai.
+
+```java OpsForAnswer.java run
+public class OpsForAnswer {
+    public static void main(String[] args) {
+        // i starts at 1; <= 5 includes 5, and < 5 stops before 5
+        int closed = 0;
+        for (int i = 1; i <= 5; i++) {
+            closed = closed + 1;
+        }
+        int open = 0;
+        for (int i = 1; i < 5; i++) {
+            open = open + 1;
+        }
+        System.out.println(closed);
+        System.out.println(open);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+4
+```
+
+**Time and space:** Bound `n` ho to har loop `O(n)` time leta hai aur `O(1)` extra space, kyunki sirf ek counter badalta hai. Yahan `n` `5` hai.
+
+**Edges:** `i` `1` se shuru ho aur condition `i < 1` ho to body zero baar chalti hai. `i <= 1` ek baar chalta hai. Negative start, jaise `i = -1` aur `i <= 5`, zyada chakkar chalata hai. Duplicate `i` nahi hota, kyunki `i++` har baar naya number deta hai.
+:::
+
 7. `while (n > 0)` ke andar `n--` hata do to loop rukta kyun nahi?
+
+:::answer
+**Jawab:** `n--` hataoge to `n` `3` hi rehta hai. `3 > 0` hamesha true rehta hai, isliye `while` kabhi rukta nahi.
+
+1. `while` har chakkar se pehle condition dekhta hai. Body tabhi chalti hai jab condition true ho.
+2. `n--` ka matlab hai `n` ko ek se ghatana. Yahi line `n` ko `0` ki taraf le jaati hai.
+3. Woh line gayab ho to `n` `3` atka rehta hai. Condition `n > 0` baar baar true milti hai. Infinite loop ka matlab hai aisi loop jo khud false tak nahi pahunchti.
+4. Neeche wale program mein `peeks < 4` sirf demo ko rokta hai. Asli `while (n > 0)` bina `n--` ke print tak pahunchta hi nahi. Chaar jhaankon ke baad bhi `n` `3` hai.
+
+```java OpsStuckAnswer.java run
+public class OpsStuckAnswer {
+    public static void main(String[] args) {
+        // n never changes, so n > 0 stays true; the peeks cap only lets this demo finish
+        int n = 3;
+        int peeks = 0;
+        while (n > 0 && peeks < 4) {
+            peeks = peeks + 1;
+        }
+        System.out.println(n);
+        System.out.println(peeks);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+```
+
+**Time and space:** `n--` ke saath countdown `O(n)` time aur `O(1)` space hai. Bina `n--` ke loop khatam nahi hoti, isliye time finite nahi hai.
+
+**Edges:** `n` pehle se `0` ho aur `n--` maujood ho to body zero baar chalti hai. `n` `1` ho to ek chakkar, phir `n` `0` hota hai aur loop rukti hai. `n` negative ho to `n > 0` shuru se false hai. Ek hi `n` baar baar true rehta hai jab update missing ho.
+:::
 
 ## Assignment
 

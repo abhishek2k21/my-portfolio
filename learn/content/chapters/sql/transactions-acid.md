@@ -17,23 +17,35 @@ SQL boxes SQLite pe chalte hain. SQLite apne default lock mein dirty read nahi d
 ## 1. BEGIN, COMMIT, ROLLBACK, and autocommit
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm paise ek account se kaat ke doosre mein jod sakta hai, aur ROLLBACK dono ko wapas kar sakta hai. Yeh Paytm ka ledger nahi hai.
-en: A system like Paytm could subtract money from one account and add it to another, and ROLLBACK can put both back. This is not Paytm's ledger.
+name: Swiggy
+hi: Ek system jaise Swiggy paise ek account se kaat ke doosre mein jod sakta hai, aur ROLLBACK dono ko wapas kar sakta hai.
+en: A system like Swiggy could subtract money from one account and add it to another, and ROLLBACK can put both back.
 :::
 
 :::steps
 title: Both sides or neither side
-subtitle: Jaise Paytm 30 kaate aur 30 jode, phir rollback kare
+subtitle: Jaise Swiggy 30 kaate aur 30 jode, phir rollback kare
 nodes: 100 and 40 | 70 and 70 | rollback
 captions: start | inside | restored
 pill: ok | atomic
-step: 1. Autocommit | BEGIN se pehle 100 aur 40 reh chuke hain
-step: 2. Inside | 30 id 1 se id 2 pe jaata, dry run 70 aur 70
-step: 3. ROLLBACK | Dono updates mit te hain, 100 aur 40 wapas
+step: 1. Autocommit | BEGIN se pehle 100 aur 40 reh chuke hain | focus: 0
+step: 2. Inside | 30 id 1 se id 2 pe jaata, dry run 70 aur 70 | focus: 1
+step: 3. ROLLBACK | Dono updates mit te hain, 100 aur 40 wapas | focus: 2
 :::
 
 ### 1.1 Autocommit until BEGIN
+
+:::steps
+title: Autocommit until BEGIN
+subtitle: Jaise Autocommit until BEGIN ko chhote example se trace karo
+nodes: BEGIN | INSERT | UPDATE | COMMIT
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. BEGIN | Jab tak aap nahi likhte, har statement akeli hai. | focus: 0
+step: 2. INSERT | Woh safal hote hi commit ho jaati hai. | focus: 1
+step: 3. UPDATE | Isi ko autocommit kehte hain. | focus: 2
+step: 4. COMMIT | Is chapter ke SQLite runner mein yahi mode hai. | focus: 3
+:::
 
 Jab tak aap `BEGIN` nahi likhte, har statement akeli hai. Woh safal hote hi commit ho jaati hai. Isi ko autocommit kehte hain. Is chapter ke SQLite runner mein yahi mode hai. `INSERT` jo `BEGIN` se pehle hai, woh pehle se rakha hua hai. `BEGIN` group kholta hai. Uske baad ke `UPDATE` tab tak aakhri nahi hain jab tak `COMMIT` na ho. `ROLLBACK` unhe phenk deta hai aur autocommit wapas laata hai.
 
@@ -68,23 +80,37 @@ id|bal
 ## 2. SAVEPOINT
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ek payment ke beech mein savepoint rakh sakta hai, taaki aakhri galat step undo ho aur pehla rahe. Yeh Razorpay ka flow nahi hai.
-en: A system like Razorpay could keep a savepoint in the middle of a payment so the last bad step undoes and the earlier step stays. This is not Razorpay's flow.
+name: Netflix
+hi: Ek system jaise Netflix ek payment ke beech mein savepoint rakh sakta hai, taaki aakhri galat step undo ho aur pehla rahe.
+en: A system like Netflix could keep a savepoint in the middle of a payment so the last bad step undoes and the earlier step stays.
 :::
 
 :::steps
 title: Undo the step, keep the group
-subtitle: Jaise Razorpay 70 rakhe aur 10 ko savepoint se mita de
+subtitle: Jaise Netflix 70 rakhe aur 10 ko savepoint se mita de
 nodes: 100 | 70 | 10 then back
 captions: start | kept | undone
 pill: ok | 70
-step: 1. Set 70 | Yeh step savepoint se pehle hai
-step: 2. SAVEPOINT sp | Bookmark yahin hai, group abhi khula hai
-step: 3. Back from 10 | ROLLBACK TO sp, phir COMMIT 70 rakhta hai
+step: 1. Set 70 | Yeh step savepoint se pehle hai | focus: 1
+step: 2. SAVEPOINT sp | Bookmark yahin hai, group abhi khula hai | focus: 1
+step: 3. Back from 10 | ROLLBACK TO sp, phir COMMIT 70 rakhta hai | focus: 1
+step: 4. 100 | Yeh node 100 hai. Picture mein iska kaam start hai. | focus: 0
+step: 5. 10 then back | Yeh node 10 then back hai. Picture mein iska kaam undone hai. | focus: 2
 :::
 
 ### 2.1 A bookmark is not a second transaction
+
+:::steps
+title: A bookmark is not a second transaction
+subtitle: Jaise A bookmark is not a second transaction ko chhote example se trace karo
+nodes: SAVEPOINT sp | BEGIN | ROLLBACK TO sp | ROLLBACK
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SAVEPOINT sp | khule transaction ke andar ek naam rakhta hai. | focus: 0
+step: 2. BEGIN | Group abhi wahi ek group hai. | focus: 1
+step: 3. ROLLBACK TO sp | sirf us naam ke baad ka kaam mitaata hai. | focus: 2
+step: 4. ROLLBACK | Usse pehle ka kaam group mein rehta hai. | focus: 3
+:::
 
 `SAVEPOINT sp` khule transaction ke andar ek naam rakhta hai. Yeh doosra `BEGIN` nahi hai. Group abhi wahi ek group hai. `ROLLBACK TO sp` sirf us naam ke baad ka kaam mitaata hai. Usse pehle ka kaam group mein rehta hai. `ROLLBACK` bina `TO` ke poore group ko mitaata, 70 ko bhi. Hum woh nahi karte. `COMMIT` tab group ko band karta hai.
 
@@ -120,23 +146,36 @@ Agar yahan `ROLLBACK` hota, `TO` ke bina, to 70 bhi mit jaata aur `SELECT` 100 d
 ## 3. ACID in plain words
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha commit ke baad balance ko tikaya hua maan sakta hai, aur negative balance ko rule se rok sakta hai. Yeh Zerodha ka private book nahi hai.
-en: A system like Zerodha could treat a balance as kept after commit, and a rule can refuse a negative balance. This is not Zerodha's private book.
+name: IRCTC
+hi: Ek system jaise IRCTC commit ke baad balance ko tikaya hua maan sakta hai, aur negative balance ko rule se rok sakta hai.
+en: A system like IRCTC could treat a balance as kept after commit, and a rule can refuse a negative balance.
 :::
 
 :::steps
 title: Four promises, plain words
-subtitle: Jaise Zerodha group, rule, alag session, aur commit ko alag rakhe
+subtitle: Jaise IRCTC group, rule, alag session, aur commit ko alag rakhe
 nodes: A | C | I | D
 captions: all or nothing | rules | hide | kept
 pill: ok | ACID
-step: 1. Atomicity | Transfer ka dono ya kuch nahi
-step: 2. Consistency | Balance NULL nahi, rule toota nahi
-step: 3. Durability | COMMIT ke baad crash pe bhi row dikhe, demo nahi
+step: 1. Atomicity | Transfer ka dono ya kuch nahi | focus: 0
+step: 2. Consistency | Balance NULL nahi, rule toota nahi | focus: 1
+step: 3. Durability | COMMIT ke baad crash pe bhi row dikhe, demo nahi | focus: 2
+step: 4. D | Yeh node D hai. Picture mein iska kaam kept hai. | focus: 3
 :::
 
 ### 3.1 Atomicity and consistency
+
+:::steps
+title: Atomicity and consistency
+subtitle: Jaise Atomicity and consistency ko chhote example se trace karo
+nodes: bal INT NOT NULL | id | CHECK | Atomicity
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. bal INT NOT NULL | Atomicity: group poora rahe ya poora mite. | focus: 0
+step: 2. id | Upar wala transfer yahi hai. | focus: 1
+step: 3. CHECK | Rollback ke baad 100 aur 40 bahar hain. | focus: 2
+step: 4. Atomicity | Beech ka phaada hua pair commit nahi hua. | focus: 3
+:::
 
 ACID chaar wade hain. Atomicity: group poora rahe ya poora mite. Upar wala transfer yahi hai. 70 aur 70 andar the. Rollback ke baad 100 aur 40 bahar hain. Beech ka phaada hua pair commit nahi hua.
 
@@ -151,23 +190,36 @@ Durability ka matlab hai `COMMIT` ke baad crash hone pe bhi row dikhni chahiye. 
 ## 4. Isolation levels and anomalies
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon do sessions ko ek hi row dikha sakta hai, aur level yeh tay karta hai ki adhi update dikhe ya nahi. Yeh Amazon ka lock trace nahi hai.
-en: A system like Amazon could show the same row to two sessions, and the level decides whether a half-finished update is visible. This is not an Amazon lock trace.
+name: Uber
+hi: Ek system jaise Uber do sessions ko ek hi row dikha sakta hai, aur level yeh tay karta hai ki adhi update dikhe ya nahi.
+en: A system like Uber could show the same row to two sessions, and the level decides whether a half-finished update is visible.
 :::
 
 :::steps
 title: Two engines, two stories
-subtitle: Jaise Amazon do sessions ko level ke hisaab se row dikhaye
+subtitle: Jaise Uber do sessions ko level ke hisaab se row dikhaye
 nodes: dirty | committed | lost
 captions: 40 then 100 | 100 then 70 | 100 to 90
 pill: warn | H2
-step: 1. SQLite | Default lock dirty read nahi dikhata
-step: 2. H2 uncommitted | B 40 dekhta hai, rollback ke baad 100
-step: 3. H2 committed | 100 phir 70, count 1 phir 2, ant 90
+step: 1. SQLite | Default lock dirty read nahi dikhata | focus: 0
+step: 2. H2 uncommitted | B 40 dekhta hai, rollback ke baad 100 | focus: 1
+step: 3. H2 committed | 100 phir 70, count 1 phir 2, ant 90 | focus: 1
+step: 4. lost | Yeh node lost hai. Picture mein iska kaam 100 to 90 hai. | focus: 2
 :::
 
 ### 4.1 Four levels, named plainly
+
+:::steps
+title: Four levels, named plainly
+subtitle: Jaise Four levels, named plainly ko chhote example se trace karo
+nodes: READ UNCOMMITTED | READ COMMITTED | REPEATABLE READ | SERIALIZABLE
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. READ UNCOMMITTED | doosri transaction ka abhi commit na hua likha hua data dikha sakta hai. | focus: 0
+step: 2. READ COMMITTED | Agar writer baad mein rollback kare, to jo aapne dekha woh dirty read tha. | focus: 1
+step: 3. REPEATABLE READ | sirf commit hua data dikhata hai. | focus: 2
+step: 4. SERIALIZABLE | Beech mein doosra commit aa jaye to aapki doosri padhai badal sakti hai. | focus: 3
+:::
 
 `READ UNCOMMITTED` doosri transaction ka abhi commit na hua likha hua data dikha sakta hai. Agar writer baad mein rollback kare, to jo aapne dekha woh dirty read tha. `READ COMMITTED` sirf commit hua data dikhata hai. Beech mein doosra commit aa jaye to aapki doosri padhai badal sakti hai. Woh non-repeatable read hai. `REPEATABLE READ` mein wahi row, do baar padho, wahi value rehti hai. Range mein nayi row phir bhi aa sakti hai. Textbook us nayi row ko phantom read kehta hai. `SERIALIZABLE` ka matlab hai result waisa ho jaise transactions ek ke baad ek chali hon. Phantom aur lost update is level pe chup ke nahi nikalte. Engine zyada lock lagata hai, ya ek transaction ko abort karta hai.
 
@@ -270,29 +322,54 @@ lost
 ## 5. Locks and deadlock
 
 :::company
-name: Ola
-hi: Ek system jaise Ola do bookings ko ek doosre ki row ka wait karwa sakta hai, jab tak engine ek ko victim na bana de. Yeh Ola ka deadlock log nahi hai.
-en: A system like Ola could leave two bookings each waiting on the other's row until the engine picks a victim. This is not Ola's deadlock log.
+name: Google Maps
+hi: Ek system jaise Google Maps do bookings ko ek doosre ki row ka wait karwa sakta hai, jab tak engine ek ko victim na bana de.
+en: A system like Google Maps could leave two bookings each waiting on the other's row until the engine picks a victim.
 :::
 
 :::steps
 title: Two waits, one circle
-subtitle: Jaise Ola row 1 aur row 2 ko ulta pakde
+subtitle: Jaise Google Maps row 1 aur row 2 ko ulta pakde
 nodes: shared | exclusive | wait
 captions: readers | writer | circle
 pill: bad | deadlock
-step: 1. A lock | Row 1 exclusive hai, row 2 chahiye
-step: 2. B lock | Row 2 exclusive hai, row 1 chahiye
-step: 3. Victim | Dono wait karte hain, engine ek ko toda ya timeout
+step: 1. A lock | Row 1 exclusive hai, row 2 chahiye | focus: 1
+step: 2. B lock | Row 2 exclusive hai, row 1 chahiye | focus: 1
+step: 3. Victim | Dono wait karte hain, engine ek ko toda ya timeout | focus: 2
+step: 4. shared | Yeh node shared hai. Picture mein iska kaam readers hai. | focus: 0
 :::
 
 ### 5.1 Shared lock and exclusive lock
+
+:::steps
+title: Shared lock and exclusive lock
+subtitle: Jaise Shared lock and exclusive lock ko chhote example se trace karo
+nodes: Shared | lock | and | exclusive
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Shared | Shared lock ko read lock bhi kehte hain. | focus: 0
+step: 2. lock | Kai transactions ek hi row padh sakti hain. | focus: 1
+step: 3. and | Exclusive lock ko write lock bhi kehte hain. | focus: 2
+step: 4. exclusive | Ek transaction row badlega. | focus: 3
+:::
 
 Shared lock ko read lock bhi kehte hain. Kai transactions ek hi row padh sakti hain. Woh sirf padh rahe hain. Exclusive lock ko write lock bhi kehte hain. Ek transaction row badlega. Jab tak exclusive lock hai, doosra exclusive lock nahi milta. Doosra intezaar karta hai, ya engine use rokta hai. Reader writer ke saath nikal sakta hai ya nahi, yeh engine aur level pe depend karta hai. Naam yaad rakho: shared padhai ke liye, exclusive likhai ke liye.
 
 SQLite ka default lock aksar ek row se chauda hota hai. Upar wala rollback script do row locks ki kahani nahi hai. Woh ek writer ka group hai jo rollback se mit gaya. Row-lock wali kahani neeche model hai, live lock nahi.
 
 ### 5.2 A deadlock is a circle of waits
+
+:::steps
+title: A deadlock is a circle of waits
+subtitle: Jaise A deadlock is a circle of waits ko chhote example se trace karo
+nodes: LOCK_TIMEOUT=3000 | lock | wait | SELECT
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. LOCK_TIMEOUT=3000 | A row 1 pe exclusive lock leta hai, phir row 2 chahta hai. | focus: 0
+step: 2. lock | B row 2 pe exclusive lock leta hai, phir row 1 chahta hai. | focus: 1
+step: 3. wait | A, B ka intezaar karta hai. | focus: 2
+step: 4. SELECT | B, A ka intezaar karta hai. | focus: 3
+:::
 
 Do transactions socho. A row 1 pe exclusive lock leta hai, phir row 2 chahta hai. B row 2 pe exclusive lock leta hai, phir row 1 chahta hai. A, B ka intezaar karta hai. B, A ka intezaar karta hai. Koi aage nahi badh sakta. Engine ek victim chunta hai aur us transaction ko rollback karta hai, ya lock timeout ho jaata hai. H2 URLs mein `LOCK_TIMEOUT=3000` ek alag setting hai. Woh is model program ka hissa nahi hai.
 
@@ -301,6 +378,7 @@ Neeche wala Java live lock nahi lagata. Woh shabd `lock` aur `wait` print karta 
 ```java LockWait.java run
 public class LockWait {
     public static void main(String[] args) {
+        // concept-model
         // commented model, not a live lock: A locks row 1 and waits for row 2, B locks row 2 and waits for row 1
         System.out.println("lock");
         System.out.println("wait");
@@ -321,14 +399,163 @@ wait
 
 > Yaad rakho: SQLite boxes dirty read nahi dikhate. H2 box dikhata hai. Rollback 100 aur 40 lautata hai. Savepoint 70 rakhta hai. Commit ke baad crash ka wada hai, demo nahi. Deadlock do waits ka circle hai.
 
+## Summary
+
+- **1. BEGIN, COMMIT, ROLLBACK, and autocommit.** Jab tak aap `BEGIN` nahi likhte, har statement akeli hai.
+- **2. SAVEPOINT.** `SAVEPOINT sp` khule transaction ke andar ek naam rakhta hai.
+- **3. ACID in plain words.** Atomicity: group poora rahe ya poora mite.
+- **4. Isolation levels and anomalies.** `READ UNCOMMITTED` doosri transaction ka abhi commit na hua likha hua data dikha sakta hai.
+- **5. Locks and deadlock.** Kai transactions ek hi row padh sakti hain.
+- SQLite boxes dirty read nahi dikhate. H2 box dikhata hai. Rollback 100 aur 40 lautata hai. Savepoint 70 rakhta hai. Commit ke baad crash ka wada hai, demo nahi. Deadlock do waits ka circle hai.
 ## Practice Questions
 
 1. Transfer script ke andar dry run 70 aur 70 kyun hai, aur `SELECT` 100 aur 40 kyun dikhata hai?
+
+:::answer
+**Jawab:** Transfer ke andar balances `70` aur `70` hain. `ROLLBACK` ke baad `SELECT` `100` aur `40` dikhata hai.
+
+1. Shuruaat id `1` pe `100` hai aur id `2` pe `40`. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
+2. Transaction ka matlab hai kai likhai ka ek group. `BEGIN` group kholta hai. Pehli update `30` ghataati hai, doosri `30` jodti hai. Beech ki read `70` aur `70` hai. Abhi commit nahi hua.
+3. `ROLLBACK` group ki saari likhai mita deta hai. Commit hota to `70` aur `70` reh jaate.
+4. Aakhri `SELECT` transaction ke bahar hai. Woh committed values padhta hai: `100` phir `40`. Andar wale `70` is aakhri result mein nahi hain.
+
+```sql
+CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+SELECT id, bal FROM acc ORDER BY id;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|bal
+1|70
+2|70
+
+id|bal
+1|100
+2|40
+```
+
+**Edges:** Khali table pe updates `0` rows chhedti hain aur beech ki read sirf header deti hai. `WHERE id = 99` ek taraf ko chup chhod deta hai, doosri taraf `30` badal sakti hai, isliye pair toot sakta hai. Doosra connection in `70` ko tab tak nahi dekhta jab tak pehla commit na kare. Bina `BEGIN` ke har update khud commit ho sakti hai.
+:::
+
 2. `ROLLBACK TO sp` 10 ko kyun mitaata hai aur 70 ko kyun chhodta hai? Bina `TO` wala `ROLLBACK` kya karta?
+
+:::answer
+**Jawab:** `ROLLBACK TO sp` sirf `10` ko mitaata hai aur `70` chhodta hai. Bina `TO` wala `ROLLBACK` poori transaction mitaata hai, isliye doosri table `100` pe laut ti hai.
+
+1. Pehli table `100` se `70` hoti hai, phir savepoint `sp` bookmark rakhta hai. Savepoint transaction ke andar ek nishaan hai, naya transaction nahi.
+2. Uske baad balance `10` ho jaata hai. `ROLLBACK TO sp` sirf bookmark ke baad ki likhai hatata hai. `70` bookmark se pehle tha, isliye rehta hai. `COMMIT` us `70` ko pakka kar deta hai.
+3. Doosri table phir `100` se shuru hoti hai. `70` aur phir `10` likhe jaate hain. `ROLLBACK` bina `TO` ke poora group hatata hai.
+4. Aakhri read `100` hai. `70` bhi nahi bacha, `10` bhi nahi. Group khulne se pehle wali value laut aayi.
+
+```sql
+CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100);
+BEGIN;
+UPDATE acc SET bal = 70 WHERE id = 1;
+SAVEPOINT sp;
+UPDATE acc SET bal = 10 WHERE id = 1;
+ROLLBACK TO sp;
+COMMIT;
+SELECT bal AS after_savepoint FROM acc WHERE id = 1;
+CREATE TABLE acc2 (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc2 VALUES (1, 100);
+BEGIN;
+UPDATE acc2 SET bal = 70 WHERE id = 1;
+UPDATE acc2 SET bal = 10 WHERE id = 1;
+ROLLBACK;
+SELECT bal AS after_full_rollback FROM acc2 WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+after_savepoint
+70
+
+after_full_rollback
+100
+```
+
+**Edges:** Savepoint ke naam galat hon to SQLite error deti hai aur `70` apne aap nahi badalta. Khali table pe in updates ke baad bhi koi balance row nahi. Do savepoint hon to `ROLLBACK TO` beech wale nishaan tak jaata hai, usse pehle ki likhai rehti hai. Commit ke baad `ROLLBACK` us `70` ko nahi mitaata.
+:::
+
 3. Atomicity, consistency, isolation, aur durability ko ek ek line mein kya kehte hain? Crash demo kyun nahi hai?
+
+:::answer
+**Jawab:** Atomicity: dono updates ek saath rahenge ya ek saath wapas. Consistency: rules, jaise `NOT NULL`, end pe bhi true hon. Isolation: doosra session aadha transfer na dekhe. Durability: commit ke baad crash value na bhool e. Crash demo isliye nahi hai kyunki yeh runner memory database hai aur process ke saath mit jaata hai.
+
+1. Atomicity ka matlab hai group aadha commit na ho. `30` ek account se gaya aur doosre pe nahi pahuncha, yeh end pe nahi dikhega.
+2. Consistency ka matlab hai transaction ke baad rules toot e nahi. Balance `NOT NULL` hai to NULL balance save nahi hoga. Primary key dohra id rokegi. Primary key woh column hai jo row ko pehchanta hai.
+3. Isolation ka matlab hai doosri transaction ko beech ki `70` tab tak na dikhe jab tak commit na ho, isolation level ke hisaab se.
+4. Durability ka matlab hai commit ke baad process mar bhi jaaye to value laut aaye. Iska saboot file database, commit, process kill, aur nayi process se read maangta hai. Memory database process ke saath jaati hai, isliye yahan woh demo nahi chalta.
+
+**Edges:** Rule todne wali likhai poora group rollback karwa sakti hai, sirf woh ek line nahi. Read-only transaction phir bhi atomic group hai, chahe likhai zero ho. Isolation level `READ UNCOMMITTED` durability ko nahi badalta. File commit ke baad bhi disk flush late ho to bahut chhoti window mein loss ho sakta hai. Yeh lesson us window ko measure nahi karta.
+:::
+
 4. SQLite ka rollback box dirty read kyun nahi hai?
+
+:::answer
+**Jawab:** Yeh SQLite box dirty read nahi hai. `SELECT` rollback ke baad chalta hai aur `100` aur `40` dikhata hai. Kisi doosre session ne uncommitted `70` nahi padha.
+
+1. Dirty read ka matlab hai doosri transaction woh value padhe jo abhi commit nahi hui. Yahan padhne wala wahi connection hai jisne likha.
+2. Beech mein balance `70` hota, phir `ROLLBACK` use mita deta hai. Jo query result mein hai, woh rollback ke baad ki hai.
+3. Result `100` aur `40` committed shuruaat hai. Uncommitted `70` is output mein kahin nahi.
+4. Dirty read tab dikhe jab doosra connection `READ UNCOMMITTED` pe `70` padhe, aur pehla baad mein rollback kare. Yeh script doosra connection kholti hi nahi.
+
+```sql
+CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
+BEGIN;
+UPDATE acc SET bal = bal - 30 WHERE id = 1;
+UPDATE acc SET bal = bal + 30 WHERE id = 2;
+ROLLBACK;
+SELECT id, bal FROM acc ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|bal
+1|100
+2|40
+```
+
+**Edges:** Khali table pe rollback ke baad bhi sirf header aata hai. Commit kar doge to `70` aur `70` dirty nahi, woh committed read hai. Ek hi connection apna bi-ch ka data padhe, use dirty read mat kaho. Doosra connection default pe wait ya purani value dekhta hai, `70` nahi.
+:::
+
 5. H2 output mein 40 phir 100, 100 phir 70, 1 phir 2, aur ant mein 90 ka kya matlab hai?
+
+:::answer
+**Jawab:** `40` phir `100` dirty read hai. `100` phir `70` non-repeatable read hai. `1` phir `2` phantom-style count hai. Aakhri `90` lost update hai, jismein `30` wala kaat gayab ho gaya.
+
+1. Dirty: A balance `40` karta hai aur commit nahi karta. B `READ UNCOMMITTED` pe `40` dekhta hai. A rollback karta hai. B phir committed `100` dekhta hai. Beech ki `40` commit hui hi nahi thi.
+2. Non-repeatable: dono `READ COMMITTED` pe hain. A pehle `100` padhta hai. B `70` likh kar commit karta hai. A dubara padhta hai aur `70` dekhta hai. Wahi row, ek transaction, do values.
+3. Phantom-style: A count `1` dekhta hai. B nayi row insert karke commit karta hai. A dubara count karta hai aur `2` dekhta hai. Purani row nahi badli, range mein nayi row aa gayi. Program read committed pe hai.
+4. Lost: dono `100` padhte hain. A `100 - 30` likh kar `70` commit karta hai. B purane `100 - 10` se `90` commit karta hai. Aakhri value `90` hai. A ka `30` isliye gaya kyunki B ne `70` padha hi nahi.
+
+**Edges:** B agar `70` padh le to lost update `60` likhega, `90` nahi. Khali table pe count `0` se `1` ho sakta hai, `1` se `2` wala sample nahi. Rollback wali dirty value doosri read mein nahi rehni chahiye. Repeatable read purani row ka `100` tikaa sakta hai aur phir bhi nayi row aane de sakta hai. Is H2 output ne woh level set nahi kiya.
+:::
+
 6. Shared lock aur exclusive lock mein kya farak hai, aur deadlock mein victim kaun ban sakta hai?
+
+:::answer
+**Jawab:** Shared lock kai readers ek saath rakh sakte hain. Exclusive lock ek writer rakhta hai, baaki padhne aur likhne wale wait karte hain. Deadlock mein victim woh transaction hai jise engine ya timeout toda kare. Koi bhi ek wait karne wala victim ban sakta hai.
+
+1. Shared lock ka matlab hai row padh rahe ho, doosra reader bhi padh sakta hai. Writer ko exclusive lock chahiye, isliye woh shared locks ke chhutne tak rukta hai.
+2. Exclusive lock ka matlab hai main likh raha hoon. Doosra exclusive lock aur naya shared lock wait karte hain.
+3. Deadlock tab banta hai jab A row `1` pakad kar row `2` maange, aur B row `2` pakad kar row `1` maange. Dono wait karte hain. Circle khud nahi tut-ta.
+4. Engine ek transaction ko victim chun kar rollback karta hai, ya wait timeout pe tut-ta hai. Doosri transaction aage badh sakti hai. Victim ka kaam wapas ho jaata hai. Kaun victim hoga, yeh pehle se A ya B pakka nahi.
+
+**Edges:** Sirf readers hon to shared locks deadlock nahi banate. Ek hi row pe do writers line mein lagte hain, circle nahi. Khali table pe lock lene ko koi row nahi, jab tak insert khud lock na le. Victim ke baad application ko transaction dobara chalana chahiye. Engine hamesha wahi transaction nahi todta.
+:::
 
 ## Assignment
 

@@ -22,8 +22,8 @@ A system like Swiggy could use Strategy for discounts and a Builder for a pizza 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy discount rule aur pizza order ke liye shared pattern naam use kare. Yeh Swiggy ka private design doc nahi hai.
-en: A system like Swiggy could use a shared pattern name for a discount rule and for a pizza order. This is not Swiggy's private design document.
+hi: Ek system jaise Swiggy discount rule aur pizza order ke liye shared pattern naam use kare.
+en: A system like Swiggy could use a shared pattern name for a discount rule and for a pizza order.
 :::
 
 :::steps
@@ -32,11 +32,24 @@ subtitle: Like Swiggy calling the rule a Strategy
 nodes: Name | Shape | Team
 captions: Strategy | interface | same picture
 pill: ok | name only
-step: 1. Say the name | Both people see the same shape
-step: 2. Do not force it | Extra classes for one rule are noise
+step: 1. Say the name | Both people see the same shape | focus: 0
+step: 2. Do not force it | Extra classes for one rule are noise | focus: 1
+step: 3. Team | This node is Team. Its role in the picture is same picture. | focus: 2
 :::
 
 ### 1.1 A shared name
+
+:::steps
+title: A shared name
+subtitle: Like a worked trace of A shared name
+nodes: build | import | shared | name
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. build | Picture two cooks in a tea shop. | focus: 0
+step: 2. import | One says "the stamp discount". | focus: 1
+step: 3. shared | The other says "that thing that applies at the end of the price". | focus: 2
+step: 4. name | They are talking about the same code, but the talk gets long. | focus: 3
+:::
 
 Picture two cooks in a tea shop. One says "the stamp discount". The other says "that thing that applies at the end of the price". They are talking about the same code, but the talk gets long. Say Strategy, and both know: there is an interface, several classes implement that rule, and the caller does not need the detail of the concrete class.
 
@@ -61,22 +74,35 @@ Factory and Observer pass the same test. If only one class is being `new`ed, a f
 ## 2. Strategy
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe. Yeh Swiggy ka private discount code nahi hai.
-en: A system like Swiggy could use Strategy for discounts so the rule changes while the billing call stays the same. This is not Swiggy's private discount code.
+name: Netflix
+hi: Ek system jaise Netflix discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe.
+en: A system like Netflix could use Strategy for discounts so the rule changes while the billing call stays the same.
 :::
 
 :::steps
 title: Discount strategy
-subtitle: Like Swiggy swapping a discount rule
+subtitle: Like Netflix swapping a discount rule
 nodes: Price | Strategy | Bill
 captions: amount | rule object | result
 pill: ok | rule swapped
-step: 1. A flat rule | The sample price minus 15 becomes 85
-step: 2. No discount | That same sample price stays 100
+step: 1. A flat rule | The sample price minus 15 becomes 85 | focus: 0
+step: 2. No discount | That same sample price stays 100 | focus: 1
+step: 3. Bill | This node is Bill. Its role in the picture is result. | focus: 2
 :::
 
 ### 2.1 Swap the rule
+
+:::steps
+title: Swap the rule
+subtitle: Like a worked trace of Swap the rule
+nodes: 100 | 15 | FlatDiscount | discount
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 100 | Sometimes should come off. | focus: 0
+step: 2. 15 | Sometimes nothing should come off. | focus: 1
+step: 3. FlatDiscount | The rule changes, and the method that holds the price does not. | focus: 2
+step: 4. discount | That is the moment for Strategy. | focus: 3
+:::
 
 The price is `100`. Sometimes `15` should come off. Sometimes nothing should come off. The rule changes, and the method that holds the price does not. That is the moment for Strategy. You put `FlatDiscount` in the `discount` variable one time, and `NoDiscount` another time. The call stays `discount.apply(100)`. The object inside is the rule that runs.
 
@@ -138,22 +164,35 @@ The interface is not a public class outside the file. `Discount`, `NoDiscount`, 
 ## 3. Builder and Singleton
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy pizza order ke liye Builder use kare, size aur cheese naam wale steps se. Yeh Swiggy ka private menu builder nahi hai.
-en: A system like Swiggy could use a Builder for a pizza order, with named steps for size and cheese. This is not Swiggy's private menu builder.
+name: IRCTC
+hi: Ek system jaise IRCTC pizza order ke liye Builder use kare, size aur cheese naam wale steps se.
+en: A system like IRCTC could use a Builder for a pizza order, with named steps for size and cheese.
 :::
 
 :::steps
 title: Pizza builder
-subtitle: Like Swiggy building a pizza order with a builder
+subtitle: Like IRCTC building a pizza order with a builder
 nodes: Size | Cheese | Build
 captions: named step | named step | Pizza
 pill: ok | one object
-step: 1. Name the steps | size and cheese are set by name
-step: 2. Build | The real Pizza appears when build runs
+step: 1. Name the steps | size and cheese are set by name | focus: 0
+step: 2. Build | The real Pizza appears when build runs | focus: 2
+step: 3. Cheese | This node is Cheese. Its role in the picture is named step. | focus: 1
 :::
 
 ### 3.1 Builder for many fields
+
+:::steps
+title: Builder for many fields
+subtitle: Like a worked trace of Builder for many fields
+nodes: new Pizza("large", true) | true | size("large") | cheese(true)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. new Pizza("large", true) | The constructor is short, and in this file it is easy to understand. | focus: 0
+step: 2. true | As soon as the fields grow, a line of booleans at the call site goes blind. | focus: 1
+step: 3. size("large") | Which is cheese, which is sauce, which is extra onion? | focus: 2
+step: 4. cheese(true) | A builder gives every step a name. | focus: 3
+:::
 
 The constructor `new Pizza("large", true)` is short, and in this file it is easy to understand. As soon as the fields grow, a line of booleans at the call site goes blind. Which `true` is cheese, which is sauce, which is extra onion? A builder gives every step a name. `size("large")` is readable as size. `cheese(true)` is readable as cheese.
 
@@ -212,11 +251,23 @@ true
 
 `size` prints as a string. `cheese` is a boolean, so `true` prints. The builder replaced the default `"small"` with `"large"`. `build` called the `Pizza` constructor. `main` reads the fields. There is no setter in `main`.
 
-If you run only `new Pizza.Builder().build()`, the size stays `small` and the cheese stays `false`, because those are the defaults. That second run is not on this page. Understand it from the defaults: a step you skip stays on the builder's field initializer. So choose the default with care. A wrong default quietly builds the wrong order.
+If you run only `new Pizza.Builder().build()`, the size stays `small` and the cheese stays `false`, because those are the defaults. Understand it from the defaults: a step you skip stays on the builder's field initializer. So choose the default with care. A wrong default quietly builds the wrong order.
 
 A system like Swiggy could use a Builder for a pizza order, with named steps for size and cheese. The sample's `large` and `true` are lesson values. They are not Swiggy's private menu builder.
 
 ### 3.2 Eager singleton and its cost
+
+:::steps
+title: Eager singleton and its cost
+subtitle: Like a worked trace of Eager singleton and its cost
+nodes: getInstance | static final | new | INSTANCE
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. getInstance | Eager Singleton means: the object is created as soon as the class loads, and it does not wait for the first call. | focus: 0
+step: 2. static final | A field holds that one object. | focus: 1
+step: 3. new | The constructor is private, so a second cannot happen from outside. | focus: 2
+step: 4. INSTANCE | returns that same one object. | focus: 3
+:::
 
 Eager Singleton means: the object is created as soon as the class loads, and it does not wait for the first `getInstance` call. A `static final` field holds that one object. The constructor is private, so a second `new` cannot happen from outside. `getInstance` returns that same one object.
 
@@ -263,15 +314,326 @@ Inside `save` there is a loop over the list, and each listener hears a method su
 
 > Remember: Strategy swaps a rule, Builder builds an object with named steps, and an eager Singleton builds one object early and keeps it global. A factory chooses, and an observer tells. If there is only one shape, write the direct code. A pattern is a name, not a force.
 
+## Summary
+
+- **1. Why patterns.** The other says "that thing that applies at the end of the price".
+- **2. Strategy.** The rule changes, and the method that holds the price does not.
+- **3. Builder and Singleton.** The constructor `new Pizza("large", true)` is short, and in this file it is easy to understand.
+- Strategy swaps a rule, Builder builds an object with named steps, and an eager Singleton builds one object early and keeps it global. A factory chooses, and an observer tells. If there is only one shape, write the direct code. A pattern is a name, not a force.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. How does a pattern's name help a team, if the JDK has no `Pattern` class to import?
+
+:::answer
+**Answer:** A pattern's name helps a team use one word for one design, such as `Discount` for "the rule applied to a price." The JDK has no `Pattern` class to import for this. The name is shared vocabulary, not a type in `java.util`.
+
+A pattern is a shape people have used before and given a short name. Nothing to import does not remove the value of that word. Wrapping four classes around a subtraction that will never change spends the word for nothing.
+
+Walk the prints. The file declares a `Discount` interface and imports no pattern library. The first line is the word `Discount`. A lambda implements `apply` as `price - 15`. `apply(100)` prints `85`. Two people can say "the discount strategy" and point at that slot. They do not need a class named `Pattern`.
+
+```java PatternNameAnswer.java run
+public class PatternNameAnswer {
+    interface Discount {
+        int apply(int price);
+    }
+
+    public static void main(String[] args) {
+        // The shared word is Discount. There is no java.util class named Pattern to import.
+        System.out.println("Discount");
+        Discount rule = price -> price - 15;
+        System.out.println(rule.apply(100));
+    }
+}
+```
+
+```output
+Discount
+85
+```
+
+**Edges:** One shared word is enough for one idea. An empty vocabulary means every review describes the idea from scratch. A `null` rule cannot be applied. The limit is a pile of classes around a single subtraction that will never be swapped. Then the name costs more than it saves.
+:::
+
 2. Why can Strategy be too much when one discount will always stay?
+
+:::answer
+**Answer:** Strategy is too much when one discount will always stay, because Strategy is a slot you can refill with a different rule object. A rule that never changes is a method.
+
+The caller of a strategy holds a `Discount` and can replace the object without rewriting the call. With one permanent rule there is nothing to replace, so the interface and the extra classes are weight.
+
+Walk the prints. `alwaysFifteenOff(100)` subtracts 15 and prints `85`. `alwaysFifteenOff(15)` prints `0`. There is no interface, no second class, and no variable to swap. The method is the whole design.
+
+```java OneRuleAnswer.java run
+public class OneRuleAnswer {
+    static int alwaysFifteenOff(int price) {
+        return price - 15;
+    }
+
+    public static void main(String[] args) {
+        // One rule that never changes is just a method
+        System.out.println(alwaysFifteenOff(100));
+        System.out.println(alwaysFifteenOff(15));
+    }
+}
+```
+
+```output
+85
+0
+```
+
+**Edges:** A price of 0 would print `-15` with this arithmetic, so a real price list would decide a floor. One rule stays a method. The argument is an `int`, so it cannot be `null`. The limit is a second rule the caller must choose. That is when the interface starts to earn its place.
+:::
+
 3. `StrategyDemo` calls `apply(100)` both times. Why are the outputs `85` and `100` different?
+
+:::answer
+**Answer:** Both calls are `apply(100)`, and the outputs differ because the object in `discount` changes. `FlatOff` returns `100 - 15`, which is 85. `FullPrice` returns the price unchanged, which is 100. The call text stays the same.
+
+The variable's type is the interface `Discount` both times. The strategy is the object, not the number 100.
+
+Walk the prints. `discount` starts as `new FlatOff()`. `apply(100)` prints `85`. The variable is then assigned `new FullPrice()`. The second `apply(100)` prints `100`. `main` did not edit the print line. It changed which object the variable points at.
+
+```java TwoRulesAnswer.java run
+public class TwoRulesAnswer {
+    interface Discount {
+        int apply(int price);
+    }
+
+    static class FlatOff implements Discount {
+        public int apply(int price) {
+            return price - 15;
+        }
+    }
+
+    static class FullPrice implements Discount {
+        public int apply(int price) {
+            return price;
+        }
+    }
+
+    public static void main(String[] args) {
+        Discount discount = new FlatOff();
+        System.out.println(discount.apply(100));
+        discount = new FullPrice();
+        // Same call, second object, so 100 stays 100
+        System.out.println(discount.apply(100));
+    }
+}
+```
+
+```output
+85
+100
+```
+
+**Edges:** One rule object produces one of these lines. A price of 0 on `FlatOff` would print `-15`. A `null` `discount` throws when `apply` is called. The limit is expecting the input 100 to decide the result. The result follows the object. A third rule is a third class that implements `Discount`, and the call site can stay.
+:::
+
 4. What help does Builder `return this` give at the call site?
+
+:::answer
+**Answer:** `return this` gives the call site the same builder back, so the next method is called on that result. The line reads as named steps. Without the return, each step would be a separate statement, or the caller would be back to a constructor full of unlabeled booleans.
+
+`this` is the object the method was called on. Returning it is what makes `new Pizza().size("large").cheese(true)` one expression.
+
+Walk the prints. `new Pizza()` starts with size `"small"` and cheese false. `size("large")` stores `"large"` and returns that same object. `cheese(true)` stores true and returns it again. The lines are `large` and `true`. If `size` returned `void`, the chain would not compile.
+
+```java BuilderChainAnswer.java run
+public class BuilderChainAnswer {
+    static final class Pizza {
+        String size = "small";
+        boolean cheese;
+
+        Pizza size(String value) {
+            this.size = value;
+            return this;
+        }
+
+        Pizza cheese(boolean value) {
+            this.cheese = value;
+            return this;
+        }
+    }
+
+    public static void main(String[] args) {
+        // return this hands the same object back, so the next call can chain
+        Pizza pizza = new Pizza().size("large").cheese(true);
+        System.out.println(pizza.size);
+        System.out.println(pizza.cheese);
+    }
+}
+```
+
+```output
+large
+true
+```
+
+**Edges:** No setter calls leave `small` and `false`. One call, `size("large")` alone, changes only the size. A `null` size would be stored if you passed it; this call passes `"large"`. The limit is a `void` setter: the chain is gone, and a long constructor of bare booleans is the confusion the names were there to remove.
+:::
+
 5. What are the defaults of `Pizza.Builder`, and how does `PizzaDemo` change them?
+
+:::answer
+**Answer:** `Pizza.Builder` defaults to size `"small"` and cheese `false`, because those are the field initializers. The demo changes them by calling `size("large")` and `cheese(true)` before `build`.
+
+A default is the value a skipped step leaves behind. `build` copies the builder fields into a new `Pizza`. It does not invent a third set of values.
+
+Walk the prints. `new Pizza.Builder().build()` calls no setters. The first line is `small`. The second is `false`. The next builder calls both setters, then `build`. The third line is `large`. The fourth is `true`. The skipped-step pizza did not become null. It kept the initializer values.
+
+```java PizzaDefaultsAnswer.java run
+public class PizzaDefaultsAnswer {
+    static final class Pizza {
+        final String size;
+        final boolean cheese;
+
+        private Pizza(String size, boolean cheese) {
+            this.size = size;
+            this.cheese = cheese;
+        }
+
+        static final class Builder {
+            String size = "small";
+            boolean cheese = false;
+
+            Builder size(String value) {
+                this.size = value;
+                return this;
+            }
+
+            Builder cheese(boolean value) {
+                this.cheese = value;
+                return this;
+            }
+
+            Pizza build() {
+                return new Pizza(size, cheese);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Pizza plain = new Pizza.Builder().build();
+        Pizza changed = new Pizza.Builder().size("large").cheese(true).build();
+        // Skipped steps keep the builder field initializers
+        System.out.println(plain.size);
+        System.out.println(plain.cheese);
+        System.out.println(changed.size);
+        System.out.println(changed.cheese);
+    }
+}
+```
+
+```output
+small
+false
+large
+true
+```
+
+**Edges:** An empty chain keeps both defaults. One step, size only, would leave cheese `false`. A `null` size is not the default; `"small"` is. The limit is a careless initializer: every forgotten step silently ships that value, so the default has to be a real product choice.
+:::
+
 6. When does an eager Singleton constructor run, and why does this global get in the way of a test?
+
+:::answer
+**Answer:** An eager singleton constructor runs when the class is initialized, which is before `getInstance`, as soon as any use of the class loads it. It gets in the way of a test because callers already wrote `Config.getInstance()`, so the test has no parameter where it can pass a different object.
+
+Eager means the one instance is built at class load, not on the first request. The constructor is private so other classes cannot call `new`. The static field holds that single instance.
+
+Walk the prints. Reading `Config.created` initializes the class. `INSTANCE = new Config()` runs, the constructor adds 1, and `id` becomes 1. The first line is `1`, before `getInstance`. Two `getInstance` calls return the same object, so the second line is `true`. The third line is `1`, the id stored at construction. A test that wanted a stand-in has nowhere to put it.
+
+```java EagerLoadAnswer.java run
+public class EagerLoadAnswer {
+    static class Config {
+        static int created;
+        static final Config INSTANCE = new Config();
+        final int id;
+
+        private Config() {
+            created = created + 1;
+            id = created;
+        }
+
+        static Config getInstance() {
+            return INSTANCE;
+        }
+    }
+
+    public static void main(String[] args) {
+        // Class initialization builds INSTANCE before getInstance is called
+        System.out.println(Config.created);
+        Config first = Config.getInstance();
+        Config second = Config.getInstance();
+        System.out.println(first == second);
+        System.out.println(first.id);
+    }
+}
+```
+
+```output
+1
+true
+1
+```
+
+**Edges:** One instance is the point, so `==` stays true. Never calling `getInstance` still runs the constructor if any other static member of the class is used. `getInstance` does not return `null`. The limit is a constructor that reads a file or opens a network connection: that cost is paid at class load, including in a test that wanted quiet.
+:::
+
 7. Of Factory and Observer, which one chooses an object, and which one reports an event?
+
+:::answer
+**Answer:** Of the two, Factory chooses the object and Observer reports the event. `make` decides which notifier name to return. `save` appends a fact onto the listener list. The list does not pick a class, and the factory does not notify anyone.
+
+A factory method hides the choice in one place. An observer is something that signed up to hear an event, so the subject does not contain the listener's details.
+
+Walk the prints. `make("console")` matches and prints `console-notifier`. `make("other")` misses and prints `mail-notifier`. That is the choice. `hub.heard` starts empty, so the next line is `0`. `save` appends `"saved"`. The size line is `1`, and the last line is `saved`.
+
+```java FactoryObserverAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class FactoryObserverAnswer {
+    static String make(String kind) {
+        if ("console".equals(kind)) {
+            return "console-notifier";
+        }
+        return "mail-notifier";
+    }
+
+    static final class Hub {
+        final List<String> heard = new ArrayList<>();
+
+        void save() {
+            heard.add("saved");
+        }
+    }
+
+    public static void main(String[] args) {
+        // make chooses an object. save reports an event to the listener list.
+        System.out.println(make("console"));
+        System.out.println(make("other"));
+        Hub hub = new Hub();
+        System.out.println(hub.heard.size());
+        hub.save();
+        System.out.println(hub.heard.size());
+        System.out.println(hub.heard.get(0));
+    }
+}
+```
+
+```output
+console-notifier
+mail-notifier
+0
+1
+saved
+```
+
+**Edges:** An unknown kind still returns the mail name in this small factory. An empty listener list prints `0` before `save`. One event appends one string. A `null` kind fails the `"console"` check, because the constant is on the left of `equals`, and takes the mail path. The limit of Factory is a single concrete class that never changes: the method is extra. The limit of Observer is one listener that never changes: a direct call is clearer than a list.
+:::
 
 ## Assignment
 

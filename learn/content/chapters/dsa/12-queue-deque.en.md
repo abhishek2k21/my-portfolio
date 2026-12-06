@@ -19,24 +19,37 @@ Both programs use `ArrayDeque`. The previous chapter turned it into a stack with
 ## 1. Queue
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato order queue mein pehle aaye order ko pehle nikaale aur naya order peeche jode. Yeh Zomato ka live kitchen nahi hai.
-en: A system like Zomato could run an order queue where the first order in is the first order served, and a new order joins at the back. This is not Zomato's live kitchen.
+name: Google Maps
+hi: Ek system jaise Google Maps order queue mein pehle aaye order ko pehle nikaale aur naya order peeche jode.
+en: A system like Google Maps could run an order queue where the first order in is the first order served, and a new order joins at the back.
 :::
 
 :::steps
 title: First order out
-subtitle: Like a Zomato order queue serving the first order first
+subtitle: Like a Google Maps order queue serving the first order first
 nodes: 10 | 20 | 30
 captions: removeFirst | still waiting | addLast
 pill: ok | 10 then 20 then 30
-step: 1. First out | 10 and 20 join, and removeFirst returns 10
-step: 2. 30 at the back | 30 joins with addLast, then 20 leaves, and 30 leaves last
+step: 1. First out | 10 and 20 join, and removeFirst returns 10 | focus: 0
+step: 2. 30 at the back | 30 joins with addLast, then 20 leaves, and 30 leaves last | focus: 2
+step: 3. 20 | This node is 20. Its role in the picture is still waiting. | focus: 1
 :::
 
 The front of a queue is the one who arrived first and has not left yet. The back is where a new number joins.
 
 ### 1.1 First in first out
+
+:::steps
+title: First in first out
+subtitle: Like a worked trace of First in first out
+nodes: QueueDemo | Deque<Integer> | addLast(10) | 10
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. QueueDemo | At the start it is empty. | focus: 0
+step: 2. Deque<Integer> | Now the queue holds only , and that is both the front and the back. | focus: 1
+step: 3. addLast(10) | removes the front and returns it. | focus: 2
+step: 4. 10 | The front is and the back is . | focus: 3
+:::
 
 `QueueDemo` builds a `Deque<Integer>`. At the start it is empty. `addLast(10)` puts `10` at the back. Now the queue holds only `10`, and that is both the front and the back. `addLast(20)` puts `20` behind `10`. The front is still `10`. The back is `20`. `removeFirst` removes the front and returns it. The first `println` writes `10`. `20` remains in the queue.
 
@@ -61,7 +74,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 public class QueueDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         Deque<Integer> q = new ArrayDeque<>();
         q.addLast(10);
         q.addLast(20);
@@ -87,8 +100,8 @@ The first line is `10`, which arrived first. The second line is `20`. The third 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato hot dishes ki window mein indexes rakhe, bahar wala index front se hataaye aur chhoti value peeche se. Yeh Zomato ka menu score nahi hai.
-en: A system like Zomato could keep indexes for a window of hot dishes, drop an index that left the window, and drop a smaller value at the back. This is not a Zomato menu score.
+hi: Ek system jaise Zomato hot dishes ki window mein indexes rakhe, bahar wala index front se hataaye aur chhoti value peeche se.
+en: A system like Zomato could keep indexes for a window of hot dishes, drop an index that left the window, and drop a smaller value at the back.
 :::
 
 :::steps
@@ -97,13 +110,26 @@ subtitle: Like a Zomato window of hot dishes kept by index
 nodes: idx 0 | idx 1 | idx 3
 captions: value 1 dropped | value 3 front | value 5
 pill: ok | values fall to the back
-step: 1. Smaller at the back | At i = 1 the value is 3, so the value 1 at index 0 leaves
-step: 2. New larger | At i = 3 the value is 5, so both 2 and 3 leave from the back
+step: 1. Smaller at the back | At i = 1 the value is 3, so the value 1 at index 0 leaves | focus: 0
+step: 2. New larger | At i = 3 the value is 5, so both 2 and 3 leave from the back | focus: 1
+step: 3. idx 3 | This node is idx 3. Its role in the picture is value 5. | focus: 2
 :::
 
 In a window maximum, the largest number of every contiguous window of size `k` is required. The deque keeps indexes, not values. The front holds the index of the largest number in that window.
 
 ### 2.1 Drop what left the window
+
+:::steps
+title: Drop what left the window
+subtitle: Like a worked trace of Drop what left the window
+nodes: 1, 3, 2, 5, 4 | k | 3 | 0
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1, 3, 2, 5, 4 | The first window is indexes , , , values , , . | focus: 0
+step: 2. k | The second window is indexes , , , values , , . | focus: 1
+step: 3. 3 | The third window is indexes , , , values , , . | focus: 2
+step: 4. 0 | Index is not in the second window. | focus: 3
+:::
 
 The array is `1, 3, 2, 5, 4`. `k` is `3`. The first window is indexes `0`, `1`, `2`, values `1`, `3`, `2`. The maximum is `3`. The second window is indexes `1`, `2`, `3`, values `3`, `2`, `5`. The maximum is `5`. The third window is indexes `2`, `3`, `4`, values `2`, `5`, `4`. The maximum is `5`. Index `0` is not in the second window. Index `1` is not in the third window. An index that has left cannot become the answer, no matter how large it was before.
 
@@ -126,24 +152,37 @@ At `i = 4`, the value is `4`. The front `3` is inside, because `3 <= 4 - 3` is f
 ## 3. Window maximum
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato har hot-dish window ka max front se padhe aur ek line mein 3 5 5 likhe. Yeh Zomato ka sales number nahi hai.
-en: A system like Zomato could read each hot-dish window maximum from the front of the deque and print those maximums on one line. This is not a Zomato sales number.
+name: Swiggy
+hi: Ek system jaise Swiggy har hot-dish window ka max front se padhe aur ek line mein 3 5 5 likhe.
+en: A system like Swiggy could read each hot-dish window maximum from the front of the deque and print those maximums on one line.
 :::
 
 :::steps
 title: Hottest dish in each window
-subtitle: Like the hottest dish in a Zomato window
+subtitle: Like the hottest dish in a Swiggy window
 nodes: 3 | 5 | 5
 captions: window 1,3,2 | window 3,2,5 | window 2,5,4
 pill: ok | 3 5 5
-step: 1. First full window | At i = 2 the front value 3 is printed with no leading space
-step: 2. Two windows | The value 5 at index 3 stays at the front, and the line becomes 3 5 5
+step: 1. First full window | At i = 2 the front value 3 is printed with no leading space | focus: 0
+step: 2. Two windows | The value 5 at index 3 stays at the front, and the line becomes 3 5 5 | focus: 2
+step: 3. 5 | This node is 5. Its role in the picture is window 3,2,5. | focus: 1
 :::
 
 When the window is full, the value at the front is the maximum of that window. Print it. Do not remove it from the front until it leaves the window.
 
 ### 3.1 Front is the answer
+
+:::steps
+title: Front is the answer
+subtitle: Like a worked trace of Front is the answer
+nodes: i >= k - 1 | k | 3 | i >= 2
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. i >= k - 1 | At indexes and the window is not three yet. | focus: 0
+step: 2. k | The deque is filling, and nothing is printed. | focus: 1
+step: 3. 3 | At the first print happens. | focus: 2
+step: 4. i >= 2 | The front index is , and is . | focus: 3
+:::
 
 The print happens when `i >= k - 1`. `k` is `3`, so `i >= 2`. At indexes `0` and `1` the window is not three yet. The deque is filling, and nothing is printed. At `i = 2` the first print happens. The front index is `1`, and `a[1]` is `3`. That is the max of the first window. At `i = 3` the front index is `3`, value `5`. At `i = 4` the front is still index `3`, value `5`. Index `4` sits at the back and is smaller, so the front did not change.
 
@@ -154,6 +193,18 @@ In the sliding window of a sum, the old sum updated by add and subtract. A maxim
 `<=` in the value removal also removes an equal value. A new equal index is as large as the old one and will stay inside longer. The old equal one cannot change the max into something better. In this sample two equal maximums are not on different indexes. `5` appears once. The rule still lets the new index keep the equal case.
 
 ### 3.2 Read the printed windows
+
+:::steps
+title: Read the printed windows
+subtitle: Like a worked trace of Read the printed windows
+nodes: StringBuilder | 3 5 5 | println | 3
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. StringBuilder | The program does not write each max on a separate line. | focus: 0
+step: 2. 3 5 5 | It builds one line in a . | focus: 1
+step: 3. println | The first number joins directly. | focus: 2
+step: 4. 3 | After that, if the builder is not empty, a space joins first, then the number. | focus: 3
+:::
 
 The program does not write each max on a separate line. It builds one line in a `StringBuilder`. The first number joins directly. After that, if the builder is not empty, a space joins first, then the number. So there is a space in the middle and no extra space at the start or the end. After three windows the line is `3 5 5`. One `println` writes that whole line.
 
@@ -168,7 +219,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 public class WindowMax {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 3, 2, 5, 4};
         int k = 3;
         Deque<Integer> dq = new ArrayDeque<>();
@@ -215,21 +266,595 @@ For the window maximum on `1, 3, 2, 5, 4` with `k = 3`, the deque stores indexes
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Implement Queue using Stacks](https://leetcode.com/problems/implement-queue-using-stacks/). Two stacks. Amortized `O(1)` per operation. On one element the order is trivial.
+
+:::answer
+**Answer:** Peek is `1`, pop is `1`, and empty is `false`.
+
+Push `1`, then push `2`. Both sit on the input stack. On peek the output stack is empty, so the input pours across in reverse: `2` first, then `1` on top. Peek is `1`, and pop is also `1`. `2` stays on the output stack, so empty is `false`. On one element the pour is trivial, because there is no second number to reverse. Each element moves from input to output once, amortized `O(1)`.
+
+```java Dsa12I1.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12I1 {
+    static class QueueByStacks {
+        Deque<Integer> in = new ArrayDeque<>();
+        Deque<Integer> out = new ArrayDeque<>();
+        void push(int x) { in.push(x); }
+        void pour() {
+            if (out.isEmpty()) while (!in.isEmpty()) out.push(in.pop());
+        }
+        int peek() { pour(); return out.peek(); }
+        int pop() { pour(); return out.pop(); }
+        boolean empty() { return in.isEmpty() && out.isEmpty(); }
+    }
+    public static void main(String[] args) {
+        // pour the input stack only when the output stack is empty
+        QueueByStacks q = new QueueByStacks();
+        q.push(1);
+        q.push(2);
+        System.out.println(q.peek());
+        System.out.println(q.pop());
+        System.out.println(q.empty());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+1
+false
+```
+
+**Time and space:** Each operation is amortized `O(1)` time. The two stacks are `O(n)` space.
+
+**Edges:** Peek or pop on empty is illegal. One element peeks as itself. The second pop returns `2`. Pour only when the output is empty, or the order breaks.
+:::
+
 2. [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/). A deque is `O(n)`. Drop an index from the front when it is older than `k`.
+
+:::answer
+**Answer:** `3 3 5 5 6 7`.
+
+On `1, 3, -1, -3, 5, 3, 6, 7` with `k = 3`, the first window max is `3`. The next window is also `3`, because `-1` is smaller. Then `5` becomes the front and stays for two windows. Then `6`, then `7`. Drop a front index that is less than or equal to `i - k`. Drop a smaller or equal value from the back. The deque is `O(n)`.
+
+```java Dsa12I2.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12I2 {
+    public static void main(String[] args) {
+        // front index is the max, drop indexes that fell out of k
+        int[] a = {1, 3, -1, -3, 5, 3, 6, 7};
+        int k = 3;
+        Deque<Integer> dq = new ArrayDeque<>();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < a.length; i++) {
+            while (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.removeFirst();
+            while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.removeLast();
+            dq.addLast(i);
+            if (i >= k - 1) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(a[dq.peekFirst()]);
+            }
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3 3 5 5 6 7
+```
+
+**Time and space:** The deque is `O(n)` time and `O(k)` space.
+
+**Edges:** An empty array has no window. `k = 1` makes the array itself the line. `k` equal to the length prints one max. Negative numbers do not break the compare.
+:::
+
 3. [Design Circular Queue](https://leetcode.com/problems/design-circular-queue/). A fixed array gives `O(1)` operations. Full and empty must look different.
+
+:::answer
+**Answer:** The fourth enqueue is `false`. The rear is `3`. After the dequeue, `4` wraps, the front is `2`, and the rear is `4`.
+
+The capacity is `3`. `1`, `2`, and `3` fit. The size is `3`, the ring is full, and `4` does not enter. The rear index `(head + size - 1) % 3` holds `3`. Dequeue moves the head to `1` and the size to `2`. `4` sits at slot `(1 + 2) % 3 = 0`. The front is now `2` and the rear is `4`. Size `0` is empty and size `3` is full. Those two states do not look the same just because `head` matches.
+
+```java Dsa12I3.java run
+public class Dsa12I3 {
+    static class CircularQueue {
+        int[] a;
+        int head;
+        int size;
+        CircularQueue(int k) { a = new int[k]; }
+        boolean enQueue(int v) {
+            if (size == a.length) return false;
+            a[(head + size) % a.length] = v;
+            size++;
+            return true;
+        }
+        boolean deQueue() {
+            if (size == 0) return false;
+            head = (head + 1) % a.length;
+            size--;
+            return true;
+        }
+        int front() { return size == 0 ? -1 : a[head]; }
+        int rear() { return size == 0 ? -1 : a[(head + size - 1) % a.length]; }
+        boolean isFull() { return size == a.length; }
+    }
+    public static void main(String[] args) {
+        // size separates full from empty on a fixed ring
+        CircularQueue q = new CircularQueue(3);
+        System.out.println(q.enQueue(1));
+        System.out.println(q.enQueue(2));
+        System.out.println(q.enQueue(3));
+        System.out.println(q.enQueue(4));
+        System.out.println(q.rear());
+        System.out.println(q.isFull());
+        System.out.println(q.deQueue());
+        System.out.println(q.enQueue(4));
+        System.out.println(q.rear());
+        System.out.println(q.front());
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+true
+true
+false
+3
+true
+true
+true
+4
+2
+```
+
+**Time and space:** Each operation is `O(1)` time. The fixed array is `O(k)` space.
+
+**Edges:** Capacity `1` becomes full on one enqueue, and a dequeue makes it empty again. Front and rear on empty are `-1`. Dequeue on empty is `false`, not a crash. The head can wrap back to `0`.
+:::
+
 4. [Moving Average from Data Stream](https://leetcode.com/problems/moving-average-from-data-stream/). The window sum is `O(1)` per call. Before `k` values arrive, divide by the size you have, not by `k`.
+
+:::answer
+**Answer:** `1.0`, `5.5`, `4.666666666666667`, `6.0`.
+
+The window is `3`. `1` is alone, the size is `1`, and the average is `1.0`. Dividing by `k` would give the wrong `0.333`. `1` and `10` have size `2`, sum `11`, average `5.5`. When `3` arrives the size is `3`, the sum is `14`, and the average is `14/3`. `5` arrives, `1` leaves, the sum is `10 + 3 + 5 = 18`, and the average is `6.0`. Each call updates the sum in `O(1)`.
+
+```java Dsa12I4.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12I4 {
+    public static void main(String[] args) {
+        // divide by the values you have, not by k, until the window is full
+        int k = 3;
+        Deque<Integer> q = new ArrayDeque<>();
+        int sum = 0;
+        for (int x : new int[]{1, 10, 3, 5}) {
+            q.addLast(x);
+            sum += x;
+            if (q.size() > k) sum -= q.removeFirst();
+            System.out.println(sum / (double) q.size());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1.0
+5.5
+4.666666666666667
+6.0
+```
+
+**Time and space:** Each call is `O(1)` time. The window is `O(k)` space.
+
+**Edges:** The first call divides by size `1`. `k = 1` makes the average the current value. An empty stream has no next call. After the window is full, the old value leaves the sum.
+:::
+
 5. [Number of Recent Calls](https://leetcode.com/problems/number-of-recent-calls/). Drop old timestamps from the queue. Each call is amortized `O(1)`.
+
+:::answer
+**Answer:** `1`, `2`, `3`, `3`.
+
+`ping(1)` leaves the queue at `1`, size `1`. `ping(100)` makes the size `2`. `ping(3001)` covers `[1, 3001]`, `1` is still inside, and the size is `3`. `ping(3002)` covers `[2, 3002]`, so `1` is outside and leaves. What remains is `100, 3001, 3002`, size `3`. Each timestamp enters once and leaves once, amortized `O(1)`.
+
+```java Dsa12I5.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12I5 {
+    public static void main(String[] args) {
+        // drop a timestamp once it is more than 3000 ms old
+        Deque<Integer> q = new ArrayDeque<>();
+        for (int t : new int[]{1, 100, 3001, 3002}) {
+            q.addLast(t);
+            while (q.peekFirst() < t - 3000) q.removeFirst();
+            System.out.println(q.size());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+3
+3
+```
+
+**Time and space:** Each ping is amortized `O(1)` time. The queue is `O(n)` space in the worst case.
+
+**Edges:** One ping is `1`. The same timestamp twice keeps both inside. A front older than `3000` leaves. A front equal to `t - 3000` stays. The first ping on an empty queue has size `1`.
+:::
+
 6. [Time Needed to Buy Tickets](https://leetcode.com/problems/time-needed-to-buy-tickets/). A queue simulation is `O(n * tickets)`. A direct formula is also `O(n)`.
+
+:::answer
+**Answer:** `6` seconds.
+
+`tickets` is `2, 3, 2` and `k` is `2`. Person `2` needs `2` tickets. Everyone at that index or before contributes `min(tickets[i], 2)` seconds: `2`, `2`, `2`. Everyone after `k` would contribute `min(tickets[i], 1)`, and there is nobody after. The total is `6`. A queue simulation spends one second per ticket, `O(n * tickets)`. This formula is `O(n)`.
+
+```java Dsa12I6.java run
+public class Dsa12I6 {
+    public static void main(String[] args) {
+        // people at or before k buy up to tickets[k], people after buy one less
+        int[] tickets = {2, 3, 2};
+        int k = 2;
+        int need = tickets[k];
+        int time = 0;
+        for (int i = 0; i < tickets.length; i++) {
+            if (i <= k) time += Math.min(tickets[i], need);
+            else time += Math.min(tickets[i], need - 1);
+        }
+        System.out.println(time);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+```
+
+**Time and space:** The formula is `O(n)` time and `O(1)` space. The simulation is `O(n * tickets)` time.
+
+**Edges:** `k = 0` gives the first person `tickets[0]` seconds, and later people buy one less. One person takes exactly that person's tickets. When `tickets[k]` is `1`, everyone contributes at most `1`, and people after `k` contribute `0`.
+:::
+
 7. [Reveal Cards In Increasing Order](https://leetcode.com/problems/reveal-cards-in-increasing-order/). Simulate the indexes with a deque in `O(n)`. Then place the sorted values on those indexes.
+
+:::answer
+**Answer:** `2 13 3 11 5 17 7`.
+
+The sorted deck is `2, 3, 5, 7, 11, 13, 17`. Indexes `0..6` sit on a deque. Give the front index the next smallest card, then send the next index to the back. Index `0` gets `2`, `2` gets `3`, `4` gets `5`, `6` gets `7`, `3` gets `11`, `1` gets `13`, and `5` gets `17`. The deque simulation is `O(n)` after the `O(n log n)` sort.
+
+```java Dsa12I7.java run
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+public class Dsa12I7 {
+    public static void main(String[] args) {
+        // reveal the next sorted card, then move the next index to the back
+        int[] deck = {17, 13, 11, 2, 3, 5, 7};
+        Arrays.sort(deck);
+        Deque<Integer> idx = new ArrayDeque<>();
+        for (int i = 0; i < deck.length; i++) idx.add(i);
+        int[] ans = new int[deck.length];
+        for (int v : deck) {
+            ans[idx.removeFirst()] = v;
+            if (!idx.isEmpty()) idx.addLast(idx.removeFirst());
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int v : ans) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(v);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2 13 3 11 5 17 7
+```
+
+**Time and space:** The sort is `O(n log n)` time, and the deque is `O(n)` time and `O(n)` space.
+
+**Edges:** One card is that same card. Two cards put the first sorted card at index `0` and the second at index `1`, with no index left to move. An empty deck is an empty line.
+:::
+## Summary
+
+- **1. Queue.** The front of a queue is the one who arrived first and has not left yet.
+- **2. Deque of indexes.** In a window maximum, the largest number of every contiguous window of size `k` is required.
+- **3. Window maximum.** When the window is full, the value at the front is the maximum of that window.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. After `10` and `20`, why does the first `removeFirst` not return `20`? Why does `30` still leave last even after joining later?
+
+:::answer
+**Answer:** The first `removeFirst` returns `10`, not `20`. `30` leaves last because it joined at the back last.
+
+`addLast(10)`, `addLast(20)`. The front is `10`. The first remove is `10`. Then `addLast(30)`, and the front is now `20`. The second remove is `20`. The third remove is `30`. A stack would have popped `20` first. Here the two ends are different.
+
+```java Dsa12Q1.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q1 {
+    public static void main(String[] args) {
+        // first in leaves first, so 30 is last even though it joins in the middle
+        Deque<Integer> q = new ArrayDeque<>();
+        q.addLast(10);
+        q.addLast(20);
+        System.out.println(q.removeFirst());
+        q.addLast(30);
+        System.out.println(q.removeFirst());
+        System.out.println(q.removeFirst());
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+20
+30
+```
+
+**Time and space:** The three removes are amortized `O(1)`. The queue is `O(n)` space.
+
+**Edges:** One add makes the first remove that same number. Remove on empty throws. `30` joins after `10` has left, and it still does not leave before `20`.
+:::
+
 2. How do `push` and `pop` turn this same `ArrayDeque` into a stack, while `addLast` and `removeFirst` make a queue?
+
+:::answer
+**Answer:** `push` and `pop` use one side, so the first pop is `20`. `addLast` joins at the back and `removeFirst` leaves from the front, so the first remove is `10`.
+
+Both store `10` then `20`. The stack is last in, first out. The queue is first in, first out. The class is the same. The method names choose the rule.
+
+```java Dsa12Q2.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q2 {
+    public static void main(String[] args) {
+        // one side is a stack, two ends are a queue
+        Deque<Integer> stack = new ArrayDeque<>();
+        stack.push(10);
+        stack.push(20);
+        Deque<Integer> queue = new ArrayDeque<>();
+        queue.addLast(10);
+        queue.addLast(20);
+        System.out.println(stack.pop());
+        System.out.println(queue.removeFirst());
+    }
+}
+```
+
+**Expected output**
+
+```output
+20
+10
+```
+
+**Time and space:** Both operations are amortized `O(1)` time and `O(1)` extra space on these two numbers.
+
+**Edges:** `pop` and `removeFirst` both throw on an empty deque. One number returns that same number under both rules. `addFirst` would change the queue front. This demo does not call it.
+:::
+
 3. What does one extra `removeFirst` do on an empty deque, and why are the three removes in this demo safe?
+
+:::answer
+**Answer:** The extra `removeFirst` throws `NoSuchElementException`. The three removes are safe because three adds already happened: `10`, `20`, `30`.
+
+A number is sitting there before every one of those removes. The fourth remove hits an empty deque. There is nothing left to take.
+
+```java Dsa12Q3.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q3 {
+    public static void main(String[] args) {
+        // three adds make three removes safe, the fourth throws
+        Deque<Integer> q = new ArrayDeque<>();
+        q.addLast(10);
+        q.addLast(20);
+        q.addLast(30);
+        System.out.println(q.removeFirst());
+        System.out.println(q.removeFirst());
+        System.out.println(q.removeFirst());
+        try {
+            q.removeFirst();
+            System.out.println("no throw");
+        } catch (RuntimeException ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+20
+30
+NoSuchElementException
+```
+
+**Time and space:** The removes are amortized `O(1)` time. The queue is `O(n)` space while the numbers are stored.
+
+**Edges:** Starting empty makes the first remove throw at once. One add makes one remove safe, and the second throws. `addLast` on an empty deque is safe. That first number is both the front and the back.
+:::
+
 4. Why does the window maximum keep indexes instead of values? Why is a value alone not enough when two values are equal?
+
+:::answer
+**Answer:** An index records the place. A value does not. On `5, 1, 5` with `k = 2`, the first `5` at index `0` leaves the window, and the second `5` at index `2` stays at the front.
+
+At `i = 2`, `0 <= 2 - 2`. Index `0` is outside. A deque that stored only the value `5` would see both fives as the same and could not tell which one left. The value at index `2` is still the max, `5`.
+
+```java Dsa12Q4.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q4 {
+    public static void main(String[] args) {
+        // equal values stay distinct because the deque stores indexes
+        int[] a = {5, 1, 5};
+        int k = 2;
+        Deque<Integer> dq = new ArrayDeque<>();
+        int dropped = -1;
+        for (int i = 0; i < a.length; i++) {
+            while (!dq.isEmpty() && dq.peekFirst() <= i - k) dropped = dq.removeFirst();
+            while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.removeLast();
+            dq.addLast(i);
+        }
+        System.out.println(dropped);
+        System.out.println(dq.peekFirst());
+        System.out.println(a[dq.peekFirst()]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+2
+5
+```
+
+**Time and space:** The deque walk is `O(n)` time and `O(k)` space.
+
+**Edges:** `k = 1` makes every index its own front, and the old index leaves at once. One element is never dropped. Two different indexes with the same value collapse into one entry in a value-only deque.
+:::
+
 5. At `i = 3`, how is index `0` outside the window, and how does the condition `<= i - k` catch it?
+
+:::answer
+**Answer:** `i - k = 0`. Index `0` is `<= 0`, so it is before the window start `1`. The condition catches it.
+
+`k = 3`. The window start is `i - k + 1 = 1`. Index `0` equals `i - k`, so it is before that start. `peekFirst() <= i - k` is true, and `removeFirst` drops it. In this chapter's real walk, index `0` has often already left under the value rule. The rule still asks the front on every step.
+
+```java Dsa12Q5.java run
+public class Dsa12Q5 {
+    public static void main(String[] args) {
+        // index 0 is the boundary i - k, so it is already outside
+        int i = 3;
+        int k = 3;
+        int index = 0;
+        System.out.println(i - k);
+        System.out.println(index <= i - k);
+        System.out.println(i - k + 1);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+true
+1
+```
+
+**Time and space:** One compare is `O(1)` time and `O(1)` space.
+
+**Edges:** At `i = 0`, `i - k` is negative, so no index is outside. `k = 1` makes `i - k = i - 1`, and the previous index is outside. Do not `peekFirst` on an empty deque.
+:::
+
 6. At `i = 1`, why does index `0` leave from the back, even though it is still inside the window?
+
+:::answer
+**Answer:** Index `0` is still inside the window, because `0 <= 1 - 3` is false. It leaves from the back because the value `1` is smaller than the new value `3`.
+
+`a` is `1, 3, 2, 5, 4`. `i = 1` and `k = 3`. The outside test is `i - k = -2`. Index `0` is larger than that, so it is still alive. The back rule is `a[0] <= a[1]`, which is `1 <= 3`, true. A smaller candidate will leave the window sooner and cannot be the max. The new index `1` takes its place.
+
+```java Dsa12Q6.java run
+public class Dsa12Q6 {
+    public static void main(String[] args) {
+        // index 0 is inside the window and still loses because 1 <= 3
+        int[] a = {1, 3, 2, 5, 4};
+        int i = 1;
+        int k = 3;
+        int index = 0;
+        System.out.println(index <= i - k);
+        System.out.println(a[index] <= a[i]);
+        System.out.println(a[i]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+3
+```
+
+**Time and space:** The two compares are `O(1)` time and `O(1)` space.
+
+**Edges:** An equal value also leaves from the back, under `<=`. With `k = 1`, index `0` is already outside at `i = 1` by the front rule, so it does not survive until the back rule. Do not peek the back of an empty deque.
+:::
+
 7. Why is the output not three lines? Which two windows are the two `5` values in `3 5 5`?
+
+:::answer
+**Answer:** The output is one line, `3 5 5`, not three `println` calls. The first `5` is the window `3, 2, 5`. The second `5` is the window `2, 5, 4`.
+
+The max of `1, 3, 2` is `3`. The max of `3, 2, 5` is `5`. The max of `2, 5, 4` is `5`. A `StringBuilder` inserts a space between them. Separate `println` calls would make three lines. Both fives come from index `3`, which stays at the front for two windows.
+
+```java Dsa12Q7.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa12Q7 {
+    public static void main(String[] args) {
+        // one line, and the two 5s are the windows 3,2,5 and 2,5,4
+        int[] a = {1, 3, 2, 5, 4};
+        int k = 3;
+        Deque<Integer> dq = new ArrayDeque<>();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < a.length; i++) {
+            while (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.removeFirst();
+            while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.removeLast();
+            dq.addLast(i);
+            if (i >= k - 1) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(a[dq.peekFirst()]);
+            }
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3 5 5
+```
+
+**Time and space:** The deque is `O(n)` time and `O(k)` space.
+
+**Edges:** `k = 1` makes the line `1 3 2 5 4`, one window per element. `k` equal to the length prints one number, the max of the whole array, `5`. An empty array leaves the builder empty, and `println` can still write one blank line.
+:::
 
 ## Assignment
 

@@ -15,23 +15,35 @@ The scripts run on SQLite. Amounts are lesson numbers. They are not a private co
 ## 1. Scalar subquery, IN, and the NOT IN trap
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe sirf un users ko rakh sakta hai jinka order id list mein hai. Yeh PhonePe ka payment code nahi hai.
-en: A system like PhonePe could keep only the users whose id sits in the order list. This is not PhonePe's payment code.
+name: Google Maps
+hi: Ek system jaise Google Maps sirf un users ko rakh sakta hai jinka order id list mein hai.
+en: A system like Google Maps could keep only the users whose id sits in the order list.
 :::
 
 :::steps
 title: IN keeps a match
-subtitle: Like PhonePe looking up an id in the order list
+subtitle: Like Google Maps looking up an id in the order list
 nodes: outer id | IN list | keep
 captions: user | orders | names
 pill: bad | NULL trap
-step: 1. IN | Ids 1 and 2 are in the orders, so Asha and Rahul stay
-step: 2. NOT IN | The city list contains NULL, so no data row remains
-step: 3. SUM | A NULL amount is skipped, so 100+40 = 140
+step: 1. IN | Ids 1 and 2 are in the orders, so Asha and Rahul stay | focus: 0
+step: 2. NOT IN | The city list contains NULL, so no data row remains | focus: 1
+step: 3. SUM | A NULL amount is skipped, so 100+40 = 140 | focus: 2
 :::
 
 ### 1.1 One value, or a list
+
+:::steps
+title: One value, or a list
+subtitle: Like a worked trace of One value, or a list
+nodes: SUM | WHERE | IN | id IN (SELECT uid FROM ord)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SUM | A scalar subquery is an inner query used as one value. | focus: 0
+step: 2. WHERE | Two columns make SQLite raise . | focus: 1
+step: 3. IN | More than one row does not raise in SQLite. | focus: 2
+step: 4. id IN (SELECT uid FROM ord) | The engine picks one row and does not promise which row. | focus: 3
+:::
 
 A scalar subquery is an inner query used as one value. It must be one column. Two columns make SQLite raise `sub-select returns 2 columns - expected 1`. Zero rows become NULL. More than one row does not raise in SQLite. The engine picks one row and does not promise which row. Do not depend on that pick. `SUM`, or a `WHERE` on a primary key, keeps the inner query to one row.
 
@@ -73,18 +85,43 @@ grand
 The third list is only a header. There is no name under it. That is not an error. It is the empty result of the NULL trap. The repair is to remove NULL from both sides: `city IS NOT NULL AND city NOT IN (SELECT city FROM usr WHERE city IS NOT NULL)`. Do not trust `NOT IN` without that filter.
 
 ```java InList.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class InList {
-    public static void main(String[] args) {
-        // ids in orders: 1 and 2. Names sort as Asha then Rahul. Grand total ignores NULL.
-        String[] name = {"Asha", "Rahul", "Neha"};
-        int[] inOrder = {1, 1, 0};
-        System.out.println("name");
-        for (int i = 0; i < name.length; i++) {
-            if (inOrder[i] == 1) System.out.println(name[i]);
-        }
-        System.out.println("grand");
-        System.out.println(100 + 40);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:InList;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // names in the order list, then a sum that ignores NULL
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))");
+            st.execute("CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amt INT)");
+            st.execute("INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')");
+            st.execute("INSERT INTO ord VALUES (10,1,100),(11,2,40),(12,1,NULL)");
+            System.out.println("name");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT name FROM usr WHERE id IN (SELECT uid FROM ord) ORDER BY name");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getString(1));
+            }
+            try (PreparedStatement ps = c.prepareStatement("SELECT COALESCE(SUM(amt), 0) FROM ord");
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                System.out.println("grand");
+                System.out.println(rs.getInt(1));
+            }
+        }
+    }
+
 }
 ```
 
@@ -101,23 +138,36 @@ grand
 ## 2. Correlated subqueries and EXISTS
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay har user ke liye pooch sakta hai ki koi payment 50 se badi hai. Yeh Razorpay ka live query nahi hai.
-en: A system like Razorpay could ask, for each user, whether any payment is above 50. This is not Razorpay's live query.
+name: Zomato
+hi: Ek system jaise Zomato har user ke liye pooch sakta hai ki koi payment 50 se badi hai.
+en: A system like Zomato could ask, for each user, whether any payment is above 50.
 :::
 
 :::steps
 title: Once per outer row
-subtitle: Like Razorpay checking a payment for each user
+subtitle: Like Zomato checking a payment for each user
 nodes: outer row | inner probe | stop
 captions: user | match | first hit
 pill: ok | EXISTS
-step: 1. Asha | 100 > 50 is true, so stop at the first match
-step: 2. Rahul | NULL > 50 is unknown, so there is no row
-step: 3. Neha | There is no order, so EXISTS is false
+step: 1. Asha | 100 > 50 is true, so stop at the first match | focus: 2
+step: 2. Rahul | NULL > 50 is unknown, so there is no row | focus: 1
+step: 3. Neha | There is no order, so EXISTS is false | focus: 2
+step: 4. outer row | This node is outer row. Its role in the picture is user. | focus: 0
 :::
 
 ### 2.1 The inner query sees the outer row
+
+:::steps
+title: The inner query sees the outer row
+subtitle: Like a worked trace of The inner query sees the outer row
+nodes: EXISTS | o.uid = u.id | u | u.id
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. EXISTS | A correlated subquery uses a column from the outer row. | focus: 0
+step: 2. o.uid = u.id | In the query, points at the outer alias . | focus: 1
+step: 3. u | That inner query cannot run alone, because is known only when an outer row is in hand. | focus: 2
+step: 4. u.id | There are three users, so the inner query runs once per outer row. | focus: 3
+:::
 
 A correlated subquery uses a column from the outer row. In the `EXISTS` query, `o.uid = u.id` points at the outer alias `u`. That inner query cannot run alone, because `u.id` is known only when an outer row is in hand. There are three users, so the inner query runs once per outer row.
 
@@ -149,23 +199,35 @@ Asha
 ## 3. Subquery in FROM and a CTE
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon pehle per-user total bana kar us table ko bahar se padh sakta hai. Yeh Amazon ka order code nahi hai.
-en: A system like Amazon could build a per-user total first and then read that result as a table. This is not Amazon's order code.
+name: Swiggy
+hi: Ek system jaise Swiggy pehle per-user total bana kar us table ko bahar se padh sakta hai.
+en: A system like Swiggy could build a per-user total first and then read that result as a table.
 :::
 
 :::steps
 title: Name the inner result
-subtitle: Like Amazon reading a total as a table
+subtitle: Like Swiggy reading a total as a table
 nodes: inner SELECT | alias | outer read
 captions: group | per | totals
 pill: ok | one name
-step: 1. Group | Uid 1 totals 140, and uid 2 totals NULL
-step: 2. Alias | The derived table is named per
-step: 3. WITH | A CTE gives that result a name at the top
+step: 1. Group | Uid 1 totals 140, and uid 2 totals NULL | focus: 0
+step: 2. Alias | The derived table is named per | focus: 1
+step: 3. WITH | A CTE gives that result a name at the top | focus: 2
 :::
 
 ### 3.1 The inner query becomes a table
+
+:::steps
+title: The inner query becomes a table
+subtitle: Like a worked trace of The inner query becomes a table
+nodes: FROM | SUM | per | uid
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. FROM | A subquery in is a derived table. | focus: 0
+step: 2. SUM | It runs first, and the outer query reads it as a table. | focus: 1
+step: 3. per | In this sample the groups are uid 1 with 100+40 = 140, and uid 2 with a row whose amount is NULL. | focus: 2
+step: 4. uid | skips NULL, and when no number remains the total is NULL, not zero. | focus: 3
+:::
 
 A subquery in `FROM` is a derived table. It runs first, and the outer query reads it as a table. In this sample the groups are uid 1 with 100+40 = 140, and uid 2 with a row whose amount is NULL. `SUM` skips NULL, and when no number remains the total is NULL, not zero. The alias `per` is the name of that table. SQLite also accepts this shape with no alias. PostgreSQL requires the alias. Write the alias so the query stays clear on another engine.
 
@@ -197,23 +259,35 @@ The second query in the next section is this same CTE. The rows are `(1, 100)` a
 ## 4. Recursive CTE
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn boss se report tak ki chain depth ke saath bana sakta hai. Yeh LinkedIn ka org chart nahi hai.
-en: A system like LinkedIn could walk a boss-to-report chain and keep a depth on each person. This is not LinkedIn's org chart.
+name: Netflix
+hi: Ek system jaise Netflix boss se report tak ki chain depth ke saath bana sakta hai.
+en: A system like Netflix could walk a boss-to-report chain and keep a depth on each person.
 :::
 
 :::steps
 title: Anchor, then children
-subtitle: Like LinkedIn adding depth from a boss to each report
+subtitle: Like Netflix adding depth from a boss to each report
 nodes: Asha 0 | Rahul 1 | Neha 2
 captions: anchor | child | grandchild
 pill: warn | must stop
-step: 1. Anchor | boss_id is NULL, so Asha has depth 0
-step: 2. Join | Rahul reports to Asha, then Neha reports to Rahul
-step: 3. Stop | The walk ends when a round finds no child
+step: 1. Anchor | boss_id is NULL, so Asha has depth 0 | focus: 0
+step: 2. Join | Rahul reports to Asha, then Neha reports to Rahul | focus: 1
+step: 3. Stop | The walk ends when a round finds no child | focus: 2
 :::
 
 ### 4.1 Walk the chain
+
+:::steps
+title: Walk the chain
+subtitle: Like a worked trace of Walk the chain
+nodes: emp | WHERE boss_id IS NULL | chain | boss_id
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. emp | 1 is Asha, and her boss is NULL. | focus: 0
+step: 2. WHERE boss_id IS NULL | 2 is Rahul, and his boss is 1. | focus: 1
+step: 3. chain | 3 is Neha, and her boss is 2. | focus: 2
+step: 4. boss_id | A recursive CTE has two parts. | focus: 3
+:::
 
 `emp` holds three people. 1 is Asha, and her boss is NULL. 2 is Rahul, and his boss is 1. 3 is Neha, and her boss is 2. A recursive CTE has two parts. The anchor is the first part, read straight from the table. `WHERE boss_id IS NULL` returns only Asha, at depth 0. That row goes into the result and also into `chain` for the next round.
 
@@ -257,23 +331,35 @@ total
 ## 5. Window functions
 
 :::company
-name: Netflix
-hi: Ek system jaise Netflix har city ke andar rank de sakta hai aur city ka total har row pe rakh sakta hai. Yeh Netflix ka ranking code nahi hai.
-en: A system like Netflix could rank rows inside each city and keep the city total on every row. This is not Netflix's ranking code.
+name: IRCTC
+hi: Ek system jaise IRCTC har city ke andar rank de sakta hai aur city ka total har row pe rakh sakta hai.
+en: A system like IRCTC could rank rows inside each city and keep the city total on every row.
 :::
 
 :::steps
 title: Rank, do not collapse
-subtitle: Like Netflix keeping a rank inside each city
+subtitle: Like IRCTC keeping a rank inside each city
 nodes: partition | rank | sum
 captions: city | 1 then 2 | still 4 rows
 pill: ok | windows
-step: 1. Delhi | 100 then 80, and the total is 180
-step: 2. Pune | 80 then NULL, and SUM skips NULL
-step: 3. Tie | This sample has no tie, so the three ranks match
+step: 1. Delhi | 100 then 80, and the total is 180 | focus: 0
+step: 2. Pune | 80 then NULL, and SUM skips NULL | focus: 1
+step: 3. Tie | This sample has no tie, so the three ranks match | focus: 2
 :::
 
 ### 5.1 ROW_NUMBER, RANK, and DENSE_RANK
+
+:::steps
+title: ROW_NUMBER, RANK, and DENSE_RANK
+subtitle: Like a worked trace of ROW_NUMBER, RANK, and DENSE_RANK
+nodes: PARTITION BY city | GROUP BY | ORDER BY amount DESC | DESC
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. PARTITION BY city | A window function is a calculation over a set of rows that does not fold those rows into one. | focus: 0
+step: 2. GROUP BY | builds two groups, Delhi and Pune. | focus: 1
+step: 3. ORDER BY amount DESC | would turn them into two rows. | focus: 2
+step: 4. DESC | Four input rows stay four output rows. | focus: 3
+:::
 
 A window function is a calculation over a set of rows that does not fold those rows into one. `PARTITION BY city` builds two groups, Delhi and Pune. `GROUP BY` would turn them into two rows. A window does not. Four input rows stay four output rows.
 
@@ -282,6 +368,18 @@ A window function is a calculation over a set of rows that does not fold those r
 `ROW_NUMBER` gives 1, 2, 3. It never ties. `RANK` gives the same number to a tie and skips the next number. Two people at 80 would both be rank 1, and the next would be 3. `DENSE_RANK` does not skip. Both would be 1, and the next would be 2. This sample has no tie inside a city, so `rn`, `rnk`, and `dr` match: 1 then 2. A tie would split the three. `ROW_NUMBER` would still be unique, but which row is 1 is fixed only when `ORDER BY` has a second column, such as name.
 
 ### 5.2 SUM OVER keeps every row
+
+:::steps
+title: SUM OVER keeps every row
+subtitle: Like a worked trace of SUM OVER keeps every row
+nodes: SUM(amount) OVER (PARTITION  | SUM | city_total | ORDER BY name
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SUM(amount) OVER (PARTITION | writes the city total on every row. | focus: 0
+step: 2. SUM | That total sits on both Asha and Rahul. | focus: 1
+step: 3. city_total | Pune is 80+NULL = 80, because does not add NULL. | focus: 2
+step: 4. ORDER BY name | Kabir's own amount stays NULL. | focus: 3
+:::
 
 `SUM(amount) OVER (PARTITION BY city)` writes the city total on every row. Delhi is 100+80 = 180. That total sits on both Asha and Rahul. Pune is 80+NULL = 80, because `SUM` does not add NULL. Kabir's own amount stays NULL. His `city_total` is 80, the city sum, not his amount. `ORDER BY name` returns Asha, Kabir, Neha, Rahul.
 
@@ -316,17 +414,47 @@ Rahul|180
 ```
 
 ```java CityWindow.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class CityWindow {
-    public static void main(String[] args) {
-        // Delhi 100+80 = 180. Pune SUM skips NULL so the total is 80. Boss depths are 0, 1, 2.
-        System.out.println("city_total");
-        System.out.println(100 + 80);
-        System.out.println(80);
-        System.out.println("depth");
-        System.out.println(0);
-        System.out.println(1);
-        System.out.println(2);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:CityWindow;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // Delhi 180, Pune 80 because SUM skips NULL. Boss depths are 0, 1, 2.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE pay (city VARCHAR(20), amt INT)");
+            st.execute("INSERT INTO pay VALUES ('Delhi',100),('Delhi',80),('Pune',80),('Pune',NULL)");
+            st.execute("CREATE TABLE emp (id INT PRIMARY KEY, boss INT)");
+            st.execute("INSERT INTO emp VALUES (1,NULL),(2,1),(3,2)");
+            System.out.println("city_total");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT COALESCE(SUM(amt),0) FROM pay GROUP BY city ORDER BY city");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getInt(1));
+            }
+            System.out.println("depth");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "WITH RECURSIVE tree (id, depth) AS ("
+                    + " SELECT id, 0 FROM emp WHERE boss IS NULL"
+                    + " UNION ALL"
+                    + " SELECT e.id, t.depth + 1 FROM emp e JOIN tree t ON e.boss = t.id"
+                    + ") SELECT depth FROM tree ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getInt(1));
+            }
+        }
+    }
+
 }
 ```
 
@@ -344,14 +472,231 @@ depth
 
 > Keep this: if the `NOT IN` list contains NULL, the result can be empty. `EXISTS` stops at the first match. A correlated subquery runs once per outer row. A window does not fold rows the way `GROUP BY` does.
 
+## Summary
+
+- **1. Scalar subquery, IN, and the NOT IN trap.** A scalar subquery is an inner query used as one value.
+- **2. Correlated subqueries and EXISTS.** A correlated subquery uses a column from the outer row.
+- **3. Subquery in FROM and a CTE.** It runs first, and the outer query reads it as a table.
+- **4. Recursive CTE.** The anchor is the first part, read straight from the table.
+- **5. Window functions.** A window function is a calculation over a set of rows that does not fold those rows into one.
+- if the `NOT IN` list contains NULL, the result can be empty. `EXISTS` stops at the first match. A correlated subquery runs once per outer row. A window does not fold rows the way `GROUP BY` does.
 ## Practice Questions
 
 1. Why does the `IN` query return Asha and Rahul, and why does Neha drop? Is her NULL city the reason?
+
+:::answer
+**Answer:** The `IN` query returns Asha and Rahul. Neha drops because id `3` is not in the order uid list. Her NULL city is not the reason.
+
+1. The users are Asha id `1` Delhi, Rahul id `2` Pune, and Neha id `3` with a NULL city. NULL means the city is unknown. The orders use uid `1`, `1`, and `2`.
+2. `IN` matches against a list. The inner list is `1` and `2`. Asha and Rahul are in that list. `ORDER BY name` places Asha before Rahul.
+3. Neha's id `3` is not in the list, so she drops. The second query shows that her city is NULL, and the first query never reads the city. It matches id to uid.
+4. Order `12` has a NULL amount. `IN` does not look at the amount, only the uid. Rahul stays for that reason.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name FROM usr WHERE id IN (SELECT uid FROM ord) ORDER BY name;
+SELECT name, city FROM usr WHERE name = 'Neha';
+```
+
+**Expected output**
+
+```output
+name
+Asha
+Rahul
+
+name|city
+Neha|NULL
+```
+
+**Edges:** An empty `ord` makes `IN` print only a header, and all three users drop. A NULL uid in the list does not match through `IN`. Changing Neha's city to Delhi still does not keep her in this `IN`, until some order uses uid `3`. Two orders for one user still print the name once.
+:::
+
 2. Why does `EXISTS` with `amount > 50` keep only Asha? Why is Rahul's NULL amount unknown?
+
+:::answer
+**Answer:** `EXISTS` keeps only Asha, because her amount `100` makes `100 > 50` true. Rahul's NULL amount is not treated as greater than `50`, because the comparison is unknown.
+
+1. `EXISTS` is true when the inner query returns at least one row. The inner condition here is a matching `uid` and `amount > 50`.
+2. Asha has two orders, `100` and `40`. `100 > 50` is true, so Asha stays.
+3. Rahul has one order whose amount is NULL. NULL is unknown, not zero. `NULL > 50` is unknown, not true. There is no true inner row, so Rahul drops.
+4. Neha has no order. The inner query is empty, and `EXISTS` is false.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount > 50
+)
+ORDER BY name;
+```
+
+**Expected output**
+
+```output
+name
+Asha
+```
+
+**Edges:** An empty `ord` returns no name. An amount of `50` does not pass `> 50`. An amount of `0` does not either. A second amount of `80` for Rahul would add him to the result, even with the NULL row still there. `NOT EXISTS` is the reverse: Neha and, in this sample, Rahul would stay.
+:::
+
 3. Why is there no data row from `city NOT IN (SELECT city FROM usr)`? Why does the header still appear?
+
+:::answer
+**Answer:** `city NOT IN (SELECT city FROM usr)` returns no data row. The header `name` still appears because the query ran, and a zero-row result still prints the column name. Once NULL is in the list, `NOT IN` is never true. Mumbai stays hidden too.
+
+1. The inner list is Delhi, Pune, and NULL. NULL is unknown. `x <> NULL` is not true.
+2. `NOT IN` is true only when the difference from every list value is true. One unknown stops the whole test from staying true. `WHERE` keeps only true rows, so the first query is only the header `name`.
+3. In this table Delhi and Pune are already in the list, so those rows would drop even with no NULL. The real poison shows in the next test. Mumbai in `want` is not one of the known cities, and the second query still does not return it, because NULL is still in the inner list.
+4. The third query removes NULL from the inner list. Mumbai then remains. The header prints because SQLite writes the column name even for zero rows. That is not an error.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT, city TEXT);
+INSERT INTO usr VALUES (1, 'Asha', 'Delhi'), (2, 'Rahul', 'Pune'), (3, 'Neha', NULL);
+SELECT name FROM usr WHERE city NOT IN (SELECT city FROM usr);
+CREATE TABLE want (city TEXT NOT NULL);
+INSERT INTO want VALUES ('Delhi'), ('Mumbai');
+SELECT city FROM want WHERE city NOT IN (SELECT city FROM usr);
+SELECT city FROM want
+WHERE city NOT IN (SELECT city FROM usr WHERE city IS NOT NULL);
+```
+
+**Expected output**
+
+```output
+name
+
+city
+
+city
+Mumbai
+```
+
+**Edges:** An empty `usr` makes `NOT IN` compare against an empty list, and both cities in `want` can appear. An inner list that contains only NULL still makes no city true. `IN` is less poisoned by NULL than `NOT IN`, because `IN` looks for one true match. The header still appears when the table is empty.
+:::
+
 4. How many times does a correlated subquery run, relative to the outer rows? What can `EXISTS` do at the first true row?
+
+:::answer
+**Answer:** A correlated subquery starts once for each outer row. There are three users, so it starts three times. `EXISTS` can stop at the first true inner row. The result is only Asha.
+
+1. Correlated means the inner query uses a column from the outer row. Here that is `o.uid = u.id`. For Asha the uid is `1`, for Rahul `2`, for Neha `3`.
+2. There are three outer rows, so the engine starts the inner query three times. That can still be one client trip, and the work repeats with the outer row.
+3. Asha's first amount is `100`. `100 > 50` is true. `EXISTS` can stop looking for more rows, so the `40` row is not required for that user.
+4. Rahul's amount is NULL, and the comparison is not true. Neha has no row. Both fail. The result is `Asha`.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amount INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 100), (11, 1, 40), (12, 2, NULL);
+SELECT name
+FROM usr u
+WHERE EXISTS (
+  SELECT 1 FROM ord o WHERE o.uid = u.id AND o.amount > 50
+)
+ORDER BY name;
+```
+
+**Expected output**
+
+```output
+name
+Asha
+```
+
+**Edges:** With zero users, the inner query starts zero times. If one user has a hundred orders, `EXISTS` can stop at the first true row and skip the rest. Without correlation, the inner query can run once and build a list. `NOT EXISTS` does not stop at the first true row. It needs the whole inner list to fail.
+:::
+
 5. Who has depth 0, 1, and 2 in the recursive chain? Why does the walk stop, and what can a cycle do?
+
+:::answer
+**Answer:** Depth `0` is Asha, `1` is Rahul, and `2` is Neha. The walk stops because nobody after Neha uses her id as `boss_id`. A cycle can insert the seed again and spin the walk until a depth limit cuts it.
+
+1. A recursive CTE (common table expression) is a named query that builds the next rows from its own result. The anchor is the first select, the one that reads the table directly.
+2. The anchor takes `boss_id IS NULL` and gives Asha depth `0`. NULL means this row has no boss.
+3. The next part is a join. A join pairs rows when a condition is true. An employee whose `boss_id` equals an id already in the chain gets a depth one higher. Rahul's boss is Asha, depth `1`. Neha's boss is Rahul, depth `2`.
+4. Nobody points `boss_id` at Neha's id `3`. No new row is built, so the walk stops. If Asha's boss is Neha and Neha's boss is Asha, those people appear again. SQLite's recursion limit then cuts the walk. Otherwise it keeps spinning.
+
+```sql
+CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, boss_id INT);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 2);
+WITH RECURSIVE chain(id, name, depth) AS (
+  SELECT id, name, 0 FROM emp WHERE boss_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, c.depth + 1
+  FROM emp e
+  JOIN chain c ON e.boss_id = c.id
+)
+SELECT id, name, depth FROM chain ORDER BY depth, id;
+```
+
+**Expected output**
+
+```output
+id|name|depth
+1|Asha|0
+2|Rahul|1
+3|Neha|2
+```
+
+**Edges:** Two people with no boss produce two rows at depth `0`. An empty table prints only a header. A `boss_id` of `9` with no id `9` never enters the chain. `UNION` removes a duplicate row. `UNION ALL` does not. In a cycle, `ALL` repeats the same people with a higher depth.
+:::
+
 6. Why is Delhi's `city_total` 180 and Pune's 80? What do `RANK` and `DENSE_RANK` do on a tie?
+
+:::answer
+**Answer:** Delhi's `city_total` is `180`, because `100 + 80`. Pune's is `80`, because Neha has `80` and Kabir's NULL amount does not enter the sum. On a tie, `RANK` skips the next number and `DENSE_RANK` does not. Two scores of `80` are rank `1` and `1`, the next `RANK` is `3`, and `DENSE_RANK` is `2`.
+
+1. A window function does not fold the rows into one line. Each row stays, and the group's figure is printed beside it. `SUM(amount) OVER (PARTITION BY city)` puts the city total on every row.
+2. Delhi is Asha `100` plus Rahul `80`, which is `180`. Pune is Neha `80` plus Kabir's NULL. NULL is unknown, not zero. The sum is `80`. Kabir's line shows `80` as well.
+3. In the small tie table, Asha and Rahul both have `80`. `RANK` gives both `1` and skips `2`, so Neha is `3`. `DENSE_RANK` does not skip, so Neha is `2`.
+4. `ROW_NUMBER` still gives `1` and `2` on a tie. Rank stays equal. The order is `score DESC`, largest score first.
+
+```sql
+CREATE TABLE pay (name TEXT, city TEXT, amount INT);
+INSERT INTO pay VALUES
+  ('Asha', 'Delhi', 100),
+  ('Rahul', 'Delhi', 80),
+  ('Neha', 'Pune', 80),
+  ('Kabir', 'Pune', NULL);
+SELECT name, SUM(amount) OVER (PARTITION BY city) AS city_total
+FROM pay
+ORDER BY name;
+CREATE TABLE tie (name TEXT, score INT);
+INSERT INTO tie VALUES ('Asha', 80), ('Rahul', 80), ('Neha', 40);
+SELECT name, score,
+       RANK() OVER (ORDER BY score DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS dr
+FROM tie
+ORDER BY rnk, name;
+```
+
+**Expected output**
+
+```output
+name|city_total
+Asha|180
+Kabir|80
+Neha|80
+Rahul|180
+
+name|score|rnk|dr
+Asha|80|1|1
+Rahul|80|1|1
+Neha|40|3|2
+```
+
+**Edges:** An empty `pay` prints only a header, with no line of total `0`. A city of only NULL amounts has a NULL `city_total`. Three people on one score make the next `RANK` `4` and the next `DENSE_RANK` `2`. A NULL score sorts last under `DESC`, not in the middle of the tie. A partition with one row shows that same amount as the total.
+:::
 
 ## Assignment
 

@@ -19,23 +19,36 @@ Is chapter mein paanch sawal hain. Document, collection, field, database, aur `_
 ## 1. Document, collection, field, and _id
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek order ko ek document maan sakta hai, items usi document mein embed karke. Yeh Swiggy ka order store nahi hai.
-en: A system like Swiggy could keep one order as one document, with the items embedded inside it. This is not Swiggy's order store.
+name: IRCTC
+hi: Ek system jaise IRCTC ek order ko ek document maan sakta hai, items usi document mein embed karke.
+en: A system like IRCTC could keep one order as one document, with the items embedded inside it.
 :::
 
 :::steps
 title: Ek order, ek document
-subtitle: Jaise Swiggy ek order ko ek document mein rakhe
+subtitle: Jaise IRCTC ek order ko ek document mein rakhe
 nodes: database | collection | document | field
 captions: group | orders | _id 1 | Dosa 80
 pill: ok | embedded
-step: 1. Database | Collections ka named group hai
-step: 2. Document | Asha, Dosa 80, Chai 20 andar hain
-step: 3. _id | Hum 1 khud dete hain
+step: 1. Database | Collections ka named group hai | focus: 0
+step: 2. Document | Asha, Dosa 80, Chai 20 andar hain | focus: 1
+step: 3. _id | Hum 1 khud dete hain | focus: 2
+step: 4. field | Yeh node field hai. Picture mein iska kaam Dosa 80 hai. | focus: 3
 :::
 
 ### 1.1 The words
+
+:::steps
+title: The words
+subtitle: Jaise The words ko chhote example se trace karo
+nodes: _id | user | city | status
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. _id | Document ek order ka object hai. | focus: 0
+step: 2. user | Is lesson mein uske fields hain: , , , , , aur . | focus: 1
+step: 3. city | Pehla item Dosa hai, amount 80. | focus: 2
+step: 4. status | Doosra Chai hai, amount 20. | focus: 3
+:::
 
 Document ek order ka object hai. Is lesson mein uske fields hain: `_id`, `user`, `city`, `status`, `amount`, aur `items`. `items` ek array hai. Pehla item Dosa hai, amount 80. Doosra Chai hai, amount 20. SQL ki ek row is array ko ek cell mein tabhi rakhti hai jab aap koi khaas type use karo, warna doosri table chahiye. Document ka fayda yahi hai: jo data saath mein padha jaata hai, woh saath mein reh sakta hai.
 
@@ -52,23 +65,35 @@ Edge case: `_id` 1 ko `insertOne` se doosri baar daalne par duplicate key error 
 ## 2. Embed or reference
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe user ka phone user document par rakhe aur har order par sirf userId rakhe. Yeh PhonePe ka profile store nahi hai.
-en: A system like PhonePe could keep the phone on the user document and store only a userId on each order. This is not PhonePe's profile store.
+name: Uber
+hi: Ek system jaise Uber user ka phone user document par rakhe aur har order par sirf userId rakhe.
+en: A system like Uber could keep the phone on the user document and store only a userId on each order.
 :::
 
 :::steps
 title: Phone kahan rahe
-subtitle: Jaise PhonePe phone ko ek baar user par badle
+subtitle: Jaise Uber phone ko ek baar user par badle
 nodes: embed | reference | stale
 captions: 1 write | 1 write | 2 copies
 pill: warn | 2 copies
-step: 1. Embed | Ek order ke andar phone, ek write
-step: 2. Reference | userId user ki taraf ishara hai
-step: 3. Stale | Do copies, do writes chahiye
+step: 1. Embed | Ek order ke andar phone, ek write | focus: 0
+step: 2. Reference | userId user ki taraf ishara hai | focus: 1
+step: 3. Stale | Do copies, do writes chahiye | focus: 2
 :::
 
 ### 2.1 Snapshot or shared phone
+
+:::steps
+title: Snapshot or shared phone
+subtitle: Jaise Snapshot or shared phone ko chhote example se trace karo
+nodes: userId | reference/phone-writes/1 | Snapshot | shared
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. userId | Embed ka matlab hai bachcha data parent document ke andar hai. | focus: 0
+step: 2. reference/phone-writes/1 | Asha ka order Dosa aur Chai ko embed karta hai, kyunki screen items ko order ke saath padhti hai. | focus: 1
+step: 3. Snapshot | Ek read order aur dono items laata hai. | focus: 2
+step: 4. shared | 80 aur 20 us order ki keemat ka snapshot hain. | focus: 3
+:::
 
 Embed ka matlab hai bachcha data parent document ke andar hai. Asha ka order Dosa aur Chai ko embed karta hai, kyunki screen items ko order ke saath padhti hai. Ek read order aur dono items laata hai. 80 aur 20 us order ki keemat ka snapshot hain. Kal menu ka price badle, to yeh purana order phir bhi 80 aur 20 dikhana chahiye. Yeh purani price receipt hai. Yeh bug nahi hai.
 
@@ -99,6 +124,7 @@ Edge case: bahut gehra embed bade documents banata hai aur har level par copy pu
 ```java EmbedOrRef.java run
 public class EmbedOrRef {
     public static void main(String[] args) {
+        // concept-model
         // one embedded order stores the phone inside, so one order update fixes that order only; if two orders embedded the same phone, two writes are needed; a reference fixes the user once.
         int embedPhoneWrites = 1;
         int referencePhoneWrites = 1;
@@ -123,23 +149,36 @@ Pehli line ek embedded order hai. Doosri line reference hai. Teesri line do stal
 ## 3. CRUD and query operators
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ek order insert kare, use city se dhoondhe, aur status ko paid set kare. Yeh Zomato ka order API nahi hai.
-en: A system like Zomato could insert an order, find it by city, and set the status to paid. This is not Zomato's order API.
+name: Google Maps
+hi: Ek system jaise Google Maps ek order insert kare, use city se dhoondhe, aur status ko paid set kare.
+en: A system like Google Maps could insert an order, find it by city, and set the status to paid.
 :::
 
 :::steps
 title: Chaar kaam
-subtitle: Jaise Zomato order ko insert, find, aur paid kare
+subtitle: Jaise Google Maps order ko insert, find, aur paid kare
 nodes: insertOne | find | $set | deleteOne
 captions: create | Delhi | paid | one
 pill: ok | CRUD
-step: 1. insertOne | Order 1 Asha, Dosa aur Chai hai
-step: 2. find | city Delhi wahi order hai
-step: 3. $set | status paid, baaki fields reh jaati hain
+step: 1. insertOne | Order 1 Asha, Dosa aur Chai hai | focus: 0
+step: 2. find | city Delhi wahi order hai | focus: 1
+step: 3. $set | status paid, baaki fields reh jaati hain | focus: 2
+step: 4. deleteOne | Yeh node deleteOne hai. Picture mein iska kaam one hai. | focus: 3
 :::
 
 ### 3.1 Four verbs
+
+:::steps
+title: Four verbs
+subtitle: Jaise Four verbs ko chhote example se trace karo
+nodes: insertOne | open | find | updateOne
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. insertOne | CRUD ka matlab hai create, read, update, delete. | focus: 0
+step: 2. open | Hum order 1 aur order 2 dono insert karte hain. | focus: 1
+step: 3. find | Order 1 mein user Asha, city Delhi, status shuru mein , amount 100, aur items Dosa 80 aur Chai 20 hain. | focus: 2
+step: 4. updateOne | Order 2 mein user Neel, city Pune, amount 40, item Idli 40 hai. | focus: 3
+:::
 
 CRUD ka matlab hai create, read, update, delete.
 
@@ -164,23 +203,35 @@ Edge case: missing amount `$gt` ko satisfy nahi karta. Document skip hota hai. U
 ## 4. Aggregation pipeline
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon city ke hisaab se amount ka sum ek pipeline se nikaale. Yeh Amazon ki sales report nahi hai.
-en: A system like Amazon could sum order amounts by city with a match, group, and sort pipeline. This is not Amazon's sales report.
+name: Zomato
+hi: Ek system jaise Zomato city ke hisaab se amount ka sum ek pipeline se nikaale.
+en: A system like Zomato could sum order amounts by city with a match, group, and sort pipeline.
 :::
 
 :::steps
 title: City ka sum
-subtitle: Jaise Amazon city ka amount jod kar sort kare
+subtitle: Jaise Zomato city ka amount jod kar sort kare
 nodes: $match | $group | $sort
 captions: keep | sum | order
 pill: ok | two cities
-step: 1. $match | amount 0 se bada hai
-step: 2. $group | Delhi 100 aur Pune 40
-step: 3. $sort | Bada total pehle aata hai
+step: 1. $match | amount 0 se bada hai | focus: 0
+step: 2. $group | Delhi 100 aur Pune 40 | focus: 1
+step: 3. $sort | Bada total pehle aata hai | focus: 2
 :::
 
 ### 4.1 Match, group, sort
+
+:::steps
+title: Match, group, sort
+subtitle: Jaise Match, group, sort ko chhote example se trace karo
+nodes: $match | find | { $match: { amount: { $gt: 0 | $gt: 50
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. $match | Aggregation pipeline stages ki ordered array hai. | focus: 0
+step: 2. find | Ek stage ka output agle stage ka input hota hai. | focus: 1
+step: 3. { $match: { amount: { $gt: 0 | filter karta hai, ke filter jaisa. | focus: 2
+step: 4. $gt: 50 | dono lesson orders rakhta hai, kyunki 100 aur 40 dono 0 se bade hain. | focus: 3
+:::
 
 Aggregation pipeline stages ki ordered array hai. Ek stage ka output agle stage ka input hota hai.
 
@@ -218,6 +269,7 @@ $group sum of amount by city -> Delhi 100, Pune 40
 ```java OrderModel.java run
 public class OrderModel {
     public static void main(String[] args) {
+        // concept-model
         // This models the document story, not a live Mongo server.
         int[] id = {1, 2};
         String[] user = {"Asha", "Neel"};
@@ -277,23 +329,36 @@ Pehli data line find Delhi ke baad, status paid ke baad, Asha ka order hai. Tota
 ## 5. Indexes, and when SQL still wins
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart userId par index banaye taaki lookup poori collection na padhe. Yeh Flipkart ka index plan nahi hai.
-en: A system like Flipkart could index userId so a lookup does not scan the whole collection. This is not Flipkart's index plan.
+name: Swiggy
+hi: Ek system jaise Swiggy userId par index banaye taaki lookup poori collection na padhe.
+en: A system like Swiggy could index userId so a lookup does not scan the whole collection.
 :::
 
 :::steps
 title: Leading field
-subtitle: Jaise Flipkart userId se seedha order dhoondhe
+subtitle: Jaise Swiggy userId se seedha order dhoondhe
 nodes: scan | userId | city only
 captions: har doc | jump | no prefix
 pill: warn | leftmost
-step: 1. No index | userId ki find poori collection padhti hai
-step: 2. createIndex | userId leading field hai
-step: 3. city only | Is compound index ka prefix nahi hai
+step: 1. No index | userId ki find poori collection padhti hai | focus: 1
+step: 2. createIndex | userId leading field hai | focus: 1
+step: 3. city only | Is compound index ka prefix nahi hai | focus: 2
+step: 4. scan | Yeh node scan hai. Picture mein iska kaam har doc hai. | focus: 0
 :::
 
 ### 5.1 createIndex and the leading field
+
+:::steps
+title: createIndex and the leading field
+subtitle: Jaise createIndex and the leading field ko chhote example se trace karo
+nodes: userId | find | createIndex({ userId: 1 }) | 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. userId | Index ek side structure hai jo field value se documents tak le jaata hai. | focus: 0
+step: 2. find | Bina index ke par collection ka har document padhti hai. | focus: 1
+step: 3. createIndex({ userId: 1 }) | Ise collection scan kehte hain. | focus: 2
+step: 4. 1 | Phir ek user ki find seedha us user par ja sakti hai, Neel ko padhte hue Asha tak nahi. | focus: 3
+:::
 
 Index ek side structure hai jo field value se documents tak le jaata hai. Bina index ke `userId` par `find` collection ka har document padhti hai. Ise collection scan kehte hain. `createIndex({ userId: 1 })` `userId` par index banata hai. `1` ascending order hai. Phir ek user ki find seedha us user par ja sakti hai, Neel ko padhte hue Asha tak nahi.
 
@@ -305,21 +370,238 @@ Edge case: har insert, aur indexed field ka har update, index ko bhi likhta hai.
 
 ### 5.2 $lookup is not a join engine
 
+:::steps
+title: $lookup is not a join engine
+subtitle: Jaise $lookup is not a join engine ko chhote example se trace karo
+nodes: $lookup | userId | _id | $set
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. $lookup | pipeline ka stage hai jo doosri collection se documents kheenchta hai, jahan local field foreign field se milti hai. | focus: 0
+step: 2. userId | Woh user ko order par laga sakta hai. | focus: 1
+step: 3. _id | Isse MongoDB SQL join engine nahi ban jaata. | focus: 2
+step: 4. $set | Koi rule order ko aise se nahi rokta jo exist hi na karta ho. | focus: 3
+:::
+
 `$lookup` pipeline ka stage hai jo doosri collection se documents kheenchta hai, jahan local field foreign field se milti hai. Woh user ko order par laga sakta hai. Isse MongoDB SQL join engine nahi ban jaata. Foreign key nahi hai. Koi rule order ko aise `userId` se nahi rokta jo exist hi na karta ho. Edge case: jab doosri side missing ho, `$lookup` order ko rakhta hai aur joined field mein khali array daalta hai. Order drop nahi hota. Yeh left join jaisa hai, bad id ko reject karne wala rule nahi.
 
 SQL ab bhi many-to-many reporting aur strict constraints par jeetta hai. Many-to-many ka matlab hai ek order kai coupons se mil sakta hai aur ek coupon kai orders se, aur report us link ko dono disha mein chalti hai. Strict constraints ka matlab hai database khud galat write ko rokta hai: missing parent, duplicate key jo app bhool gayi, null us column mein jo hona hi chahiye. MongoDB unique index kar sakta hai, aur duplicate `_id` error uska ek example hai. Woh apne aap foreign keys ka jaal imaandaar nahi rakhta. Agar screen ek order aur uske items hai, to document sahi shape hai. Agar kaam kai relationships ki report hai aur rules database ko enforce karne hain, to SQL use karo.
 
 > Yaad rakho: items jo order ke saath padhe jaate hain, unhe embed karo. Shared user ko reference karo. `$set` baaki fields nahi mitata. Compound index ko leading field chahiye. `$lookup` foreign key nahi banata.
 
+## Summary
+
+- **1. Document, collection, field, and _id.** Is lesson mein uske fields hain: `_id`, `user`, `city`, `status`, `amount`, aur `items`.
+- **2. Embed or reference.** Embed ka matlab hai bachcha data parent document ke andar hai.
+- **3. CRUD and query operators.** CRUD ka matlab hai create, read, update, delete.
+- **4. Aggregation pipeline.** Aggregation pipeline stages ki ordered array hai.
+- **5. Indexes, and when SQL still wins.** Index ek side structure hai jo field value se documents tak le jaata hai.
+- items jo order ke saath padhe jaate hain, unhe embed karo. Shared user ko reference karo. `$set` baaki fields nahi mitata. Compound index ko leading field chahiye. `$lookup` foreign key nahi banata.
 ## Practice Questions
 
 1. Document aur row mein kya farak hai, aur collection aur table mein kya farak hai?
+
+:::answer
+**Jawab:** Document ek object hai jo andar list rakh sakta hai. Row ek table ka flat record hai, har column mein ek value. Collection documents ka group hai jinka shape same hona zaroori nahi. Table rows ka group hai jinka column shape same hota hai.
+
+1. Is lesson ka order document hai. Uske fields hain `_id`, `user`, `city`, `status`, `amount`, aur `items`. `items` ke andar Dosa aur Chai ki apni fields hain.
+2. SQL row mein `items` ko ek cell ki list bana doge to 1NF tootta hai. 1NF ka matlab hai har cell ek value. Document mein nested array jaane-boojh kar allowed hai.
+3. Collection `orders` mein Asha ka document aur Neel ka document dono ho sakte hain, chahe Neel ke items ki lambai alag ho. Table har row pe wahi columns maangti hai.
+4. `_id` document ko pehchanta hai. SQL ki primary key bhi row ko pehchanti hai. Primary key woh column hai jo ek row ko alag rakhta hai. Dono ka kaam pehchaan hai, storage ka shape alag hai.
+
+**Edges:** Khali collection mein koi document nahi, table ki zero rows jaisa. Document se field gayab ho to row ka NULL jaisa hole ho sakta hai, lekin alag fields wale do documents ek collection mein reh sakte hain. Duplicate `_id` reject hota hai. Table extra column bina `ALTER` ke nahi rakh sakti.
+:::
+
 2. BSON JSON se kaise alag hai, aur amount ko string `"100"` kyun nahi rakhna chahiye?
+
+:::answer
+**Jawab:** BSON JSON ka binary roop hai, extra types ke saath. Amount ko string `"100"` nahi rakhna chahiye, kyunki `$sum` number jodta hai aur string ko chhod deta hai.
+
+1. JSON text hai. Numbers bhi text mein likhe jaate hain. BSON (binary JSON) wahi structure binary mein rakhta hai aur int, date, aur object id jaise types jaanta hai.
+2. String `"100"` aur number `100` alag types hain. Insaan dono ko sau padh leta hai. Aggregation nahi.
+3. `$sum` numeric amount jodta hai. String amount us jod mein nahi jaata. Delhi ka `100` number hai, isliye city total mein aata hai. `"100"` hota to total chhoot jaata.
+4. Amount ko number rakho. Paise ka exact type alag faisla hai, lekin string galat faisla hai.
+
+**Edges:** Missing amount `$sum` mein kuch nahi jodta, zero tab jodta hai jab number `0` likha ho. Khali collection ka group koi city row nahi deta. String aur number ek hi field pe mix hon to total sirf numbers ka hota hai, error zaroori nahi. JSON file BSON se badi ho sakti hai, kyunki woh text hai.
+:::
+
 3. Asha ke items Dosa 80 aur Chai 20 embed hain. Total 100 kyun hai, aur yeh purani price receipt kyun hai, bug kyun nahi?
+
+:::answer
+**Jawab:** Total `100` hai, kyunki Dosa `80` aur Chai `20` order pe stored hain. Yeh purani price receipt hai, bug nahi, kyunki order ne us waqt ki price copy kar li. Menu baad mein badle to yeh document nahi badalta.
+
+1. Asha ke items document ke andar embed hain. Embed ka matlab hai bachcha data parent document ke andar hai, alag collection mein sirf id nahi.
+2. `80 + 20 = 100`. Program yahi total chhapta hai. Order ki `amount` field yahi receipt total hai.
+3. Menu ki aaj ki Dosa `90` ho jaaye to bhi yeh order `80` dikhata hai. Bill usi din ki price yaad rakhti hai. Yeh bug tab hota jab screen aaj ka menu dikhana chahti aur purani copy dikha deti.
+4. Shared phone ko har order mein copy mat karo. Jo cheez order ke saath hamesha padi rehti hai, jaise us bill ke items, use embed karo.
+
+```java NosqlAnsSum.java run
+public class NosqlAnsSum {
+    public static void main(String[] args) {
+        // Dosa 80 and Chai 20 are the prices stored on the order. The receipt total is 100.
+        int dosa = 80;
+        int chai = 20;
+        System.out.println(dosa + chai);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100
+```
+
+**Edges:** Khali items list ka total `0` hai, unknown nahi. Ek item `0` price ka total mein zero jodta hai. String price is Java model mein number nahi, jod chhoot jaati. Do orders ek hi menu price embed karein to ek order ki copy badalne se doosra order nahi badalta.
+:::
+
 4. `embed|phone-writes|1`, `reference|phone-writes|1`, aur `stale-copies|2` teenon ka apna matlab kya hai?
+
+:::answer
+**Jawab:** `embed|phone-writes|1` ek order ke andar phone hai, ek write usi order ko theek karti hai. `reference|phone-writes|1` phone user pe hai, ek write user ko theek karti hai. `stale-copies|2` do orders ne phone copy kiya, ek update doosri copy ko purana chhod deta hai.
+
+1. Embed parent ke andar copy rakhta hai. Ek order ho to phone badalne ki ek write us document pe kaafi hai.
+2. Reference ka matlab hai order sirf `userId` rakhe aur phone user document pe rahe. User ki ek write har order ko naya phone dilaati hai, kyunki woh padhte waqt user ko dekhte hain.
+3. Do orders ne wahi phone embed kiya ho to do copies hain. Ek ko update karo, doosri purani reh jaati hai. `stale-copies|2` yahi do writes ka hisaab hai.
+4. Teen lines ek hi scene ke teen tukde nahi. Teen alag situations hain. Program wahi teen lines chhapta hai.
+
+```java NosqlAnsPhone.java run
+public class NosqlAnsPhone {
+    public static void main(String[] args) {
+        // One embedded order, one shared user, or two copied phones.
+        System.out.println("embed|phone-writes|1");
+        System.out.println("reference|phone-writes|1");
+        System.out.println("stale-copies|2");
+    }
+}
+```
+
+**Expected output**
+
+```output
+embed|phone-writes|1
+reference|phone-writes|1
+stale-copies|2
+```
+
+**Edges:** Reference aise user ki taraf point kar sakta hai jo hai hi nahi. Order reh jaata hai, phone ki read khali aati hai. Teesra order bhi phone embed kare to writes `3` ho jaati hain. Khali collection pe koi phone write nahi. Bahut gehra embed 16 MB ki document limit ke kareeb le jaa sakta hai.
+:::
+
 5. `$set` status ko paid karta hai. Baaki fields kyun rehti hain? `updateOne` `_id` 9 par kya karta hai?
+
+:::answer
+**Jawab:** `$set` sirf status ko `paid` karta hai. User Asha, city Delhi, aur amount `100` rehte hain. `updateOne` `_id` `9` pe `0` documents badalta hai. Bina upsert ke naya order nahi banta.
+
+1. `$set` diye gaye fields badalta hai. Poora document replace nahi karta. Replace ka command `replaceOne` hai, yeh nahi.
+2. `_id` `1` pe status `open` se `paid` hota hai. Naam, sheher, aur amount usi document mein rehte hain. Program `Asha|Delhi|100|paid` chhapta hai.
+3. `updateOne` ek match badalta hai. `_id` `9` kisi lesson document se nahi milta. Badli hui ginnti `0` hai.
+4. Upsert nahi hai. Zero match pe insert nahi hota. Asha tabhi paid rehti hai jab match `_id` `1` ho.
+
+```java NosqlAnsSet.java run
+public class NosqlAnsSet {
+    public static void main(String[] args) {
+        // $set changes status and leaves the other fields. _id 9 matches nothing.
+        String user = "Asha";
+        String city = "Delhi";
+        int amount = 100;
+        String status = "open";
+        if (1 == 1) {
+            status = "paid";
+        }
+        int changed = 0;
+        int look = 9;
+        if (look == 1) {
+            changed = 1;
+        }
+        System.out.println(user + "|" + city + "|" + amount + "|" + status);
+        System.out.println(changed);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Asha|Delhi|100|paid
+0
+```
+
+**Edges:** `$set` missing field de to field add ho jaati hai, baaki phir bhi rehti hain. Do Delhi orders pe `updateOne` sirf ek ko badalta hai. `updateMany` har match badalta hai. Doosri baar `_id` `9` pe phir `0` hai, error nahi. Khali collection pe `_id` `1` bhi `0` badalta hai.
+:::
+
 6. `$gt: 50` Pune 40 ko kyun chhodta hai? Khali `$in` list kya deti hai? City `delhi` Delhi se match kyun nahi karti?
+
+:::answer
+**Jawab:** `$gt: 50` Pune `40` ko chhodta hai, kyunki `40` `50` se bada nahi. Khali `$in` list `0` match deti hai. City `delhi` Delhi se match nahi karti, kyunki compare case samet exact hai. Program `false` chhapta hai.
+
+1. `$gt` greater than hai. Delhi ki amount `100` hai, `100 > 50` true hai, line `Delhi` hai. Pune `40` hai, `40 > 50` false hai, line `drop` hai. `50` khud bhi `$gt: 50` mein nahi aata.
+2. `$in` value ko list mein dhoondhta hai. Khali list mein koi city nahi. Loop ek baar nahi chalta. Matches `0` hain. Yeh error nahi, khali result hai.
+3. `delhi`.equals(`Delhi`) false hai. Chhota `d` aur bada `D` alag characters hain. Filter `{ city: "delhi" }` Asha ke document ko nahi pakadta.
+4. Missing amount `$gt` ko satisfy nahi karti. Use zero mat samajhna.
+
+```java NosqlAnsFind.java run
+public class NosqlAnsFind {
+    public static void main(String[] args) {
+        // $gt keeps 100 and drops 40. An empty $in matches nothing. Case must match.
+        int delhi = 100;
+        int pune = 40;
+        System.out.println(delhi > 50 ? "Delhi" : "drop");
+        System.out.println(pune > 50 ? "Pune" : "drop");
+        String[] cities = new String[0];
+        int matches = 0;
+        for (String city : cities) {
+            if (city.equals("Delhi")) {
+                matches++;
+            }
+        }
+        System.out.println(matches);
+        System.out.println("delhi".equals("Delhi"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Delhi
+drop
+0
+false
+```
+
+**Edges:** Amount `50` `$gt: 50` se girti hai aur `$gte` use rakhta. Khali collection pe `$gt` bhi `0` documents deta hai. `$in` mein sirf `Mumbai` ho to bhi `0`, kyunki lesson cities Delhi aur Pune hain. Case same ho, `Delhi` aur `Delhi`, to match hota hai. NULL city string `delhi` ke barabar nahi.
+:::
+
 7. Bina index `userId` ki find kya padhti hai? Compound index `{ userId: 1, city: 1 }` sirf city par kyun kaam nahi karta?
+
+:::answer
+**Jawab:** Bina index, `userId` ki find har document padhti hai. Ise collection scan kehte hain. Compound index `{ userId: 1, city: 1 }` city-only query ko nahi kaam deta, kyunki leading field `userId` hai aur sirf city us prefix se shuru nahi hoti. Program `false` chhapta hai.
+
+1. Index side structure hai jo field value se document tak le jaata hai. Bina index ke engine pehla document, phir agla, poori collection padhta hai.
+2. `createIndex({ userId: 1, city: 1 })` pehle `userId`, phir `city` rakhta hai. `1` ascending hai. Leading field baaya field hai, yahan `userId`.
+3. Query mein `userId` ho to yeh index kaam karta hai. `userId` aur `city` dono hon to bhi kaam karta hai.
+4. Sirf `{ city: "Delhi" }` leading field nahi deta. Program check karta hai ki index ka pehla naam `city` hai ya nahi. Woh `userId` hai, isliye `false`, aur padhai scan rehti hai. City se shuru hone wala alag index chahiye.
+
+```java NosqlAnsIndex.java run
+public class NosqlAnsIndex {
+    public static void main(String[] args) {
+        // The compound index starts with userId, so a city-only lookup is not a prefix match.
+        String[] index = {"userId", "city"};
+        boolean cityOnlyUsesIndex = index[0].equals("city");
+        System.out.println(cityOnlyUsesIndex);
+        System.out.println("scan");
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+scan
+```
+
+**Edges:** Khali collection ki scan zero documents padhti hai. `{ city: "Delhi", userId: 1 }` phir bhi index use kar sakta hai, kyunki `userId` maujood hai. Filter ke likhne ka order leading field ki jagah nahi le sakta. Har insert index ko bhi likhta hai. Jo index koi query use na kare, woh sirf likhai ka kharcha hai. `$lookup` foreign key nahi banata. Foreign key woh rule hai jo parent row ke bina likhai rok de.
+:::
 
 ## Assignment
 

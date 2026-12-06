@@ -17,23 +17,35 @@ The scripts run on SQLite. The amounts are lesson numbers. They are not a compan
 ## 1. COUNT, SUM, AVG, MIN, and MAX
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ek din ki payments gin sake aur NULL amount ko total se bahar rakhe. Yeh PhonePe ka ledger nahi hai.
-en: A system like PhonePe could count a day's payments and leave a NULL amount out of the total. This is not PhonePe's ledger.
+name: Google Maps
+hi: Ek system jaise Google Maps ek din ki payments gin sake aur NULL amount ko total se bahar rakhe.
+en: A system like Google Maps could count a day's payments and leave a NULL amount out of the total.
 :::
 
 :::steps
 title: NULL is not zero
-subtitle: Like PhonePe leaving a NULL amount out of the sum
+subtitle: Like Google Maps leaving a NULL amount out of the sum
 nodes: 4 rows | NULL skip | 200
 captions: all rows | amount only | sum
 pill: warn | NULL skip
-step: 1. COUNT star | Four rows, and Rahul is included
-step: 2. COUNT amount | Three, and NULL stays out
-step: 3. SUM and AVG | The sum is 200, divided by 3
+step: 1. COUNT star | Four rows, and Rahul is included | focus: 0
+step: 2. COUNT amount | Three, and NULL stays out | focus: 1
+step: 3. SUM and AVG | The sum is 200, divided by 3 | focus: 2
 :::
 
 ### 1.1 Three counts
+
+:::steps
+title: Three counts
+subtitle: Like a worked trace of Three counts
+nodes: COUNT | COUNT(*) | COUNT(amount) | amount
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. COUNT | It has three shapes, and the three shapes mean different things. | focus: 0
+step: 2. COUNT(*) | The star means the row itself, not one column. | focus: 1
+step: 3. COUNT(amount) | The row stays in the count even when amount is NULL. | focus: 2
+step: 4. amount | counts only rows where is not NULL. | focus: 3
+:::
 
 `COUNT` is an aggregate. It has three shapes, and the three shapes mean different things.
 
@@ -99,19 +111,48 @@ int_div|avg_raw|real_div
 66|66.6666666667|66.6666666667
 ```
 
-The Java program below prints those three numbers: 4 rows, 3 known amounts, and a total of 200. It is not a database engine. It is `println`, so the counts stay in front of you.
+The Java program below reads those three numbers from H2: 4 rows, 3 known amounts, and a total of 200. `COUNT(amount)` skips NULL.
 
 ```java PayTotals.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class PayTotals {
-    public static void main(String[] args) {
-        // four payment rows, one NULL amount: COUNT(amount) is 3 and SUM is 200
-        System.out.println("rows");
-        System.out.println(4);
-        System.out.println("with_amount");
-        System.out.println(3);
-        System.out.println("total");
-        System.out.println(200);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:PayTotals;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // four payment rows, one NULL amount
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE pay (id INT PRIMARY KEY, amount INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO pay (id, amount) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setInt(2, 100); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setInt(2, 40); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setInt(2, 60); ps.executeUpdate();
+                ps.setInt(1, 4); ps.setNull(2, java.sql.Types.INTEGER); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT COUNT(*), COUNT(amount), COALESCE(SUM(amount), 0) FROM pay");
+                 ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                System.out.println("rows");
+                System.out.println(rs.getInt(1));
+                System.out.println("with_amount");
+                System.out.println(rs.getInt(2));
+                System.out.println("total");
+                System.out.println(rs.getInt(3));
+            }
+        }
+    }
+
 }
 ```
 
@@ -129,23 +170,36 @@ total
 ## 2. GROUP BY
 
 :::company
-name: Paytm
-hi: Ek system jaise Paytm har city ka alag total nikaal sake, ek hi lambi list ke bajay. Yeh Paytm ka report code nahi hai.
-en: A system like Paytm could total each city on its own instead of one long list. This is not Paytm's report code.
+name: Zomato
+hi: Ek system jaise Zomato har city ka alag total nikaal sake, ek hi lambi list ke bajay.
+en: A system like Zomato could total each city on its own instead of one long list.
 :::
 
 :::steps
 title: One bucket per city
-subtitle: Like Paytm building a separate group for Delhi and for Pune
+subtitle: Like Zomato building a separate group for Delhi and for Pune
 nodes: Delhi | Pune | two sums
 captions: 100 | 100 | groups
 pill: ok | two groups
-step: 1. Delhi | Two rows, paid 1, sum 100
-step: 2. Pune | Two rows, paid 2, sum 100
-step: 3. ORDER BY | Delhi first, then Pune
+step: 1. Delhi | Two rows, paid 1, sum 100 | focus: 0
+step: 2. Pune | Two rows, paid 2, sum 100 | focus: 1
+step: 3. ORDER BY | Delhi first, then Pune | focus: 0
+step: 4. two sums | This node is two sums. Its role in the picture is groups. | focus: 2
 :::
 
 ### 2.1 Buckets
+
+:::steps
+title: Buckets
+subtitle: Like a worked trace of Buckets
+nodes: GROUP BY | GROUP BY city | COUNT(*) | COUNT(amount)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. GROUP BY | A group is a bucket of rows that share a key. | focus: 0
+step: 2. GROUP BY city | means one bucket for each distinct city value. | focus: 1
+step: 3. COUNT(*) | The aggregate then runs inside each bucket. | focus: 2
+step: 4. COUNT(amount) | Without , the whole table is one bucket. | focus: 3
+:::
 
 `GROUP BY` splits rows into groups. A group is a bucket of rows that share a key. `GROUP BY city` means one bucket for each distinct city value. The aggregate then runs inside each bucket. Without `GROUP BY`, the whole table is one bucket. Section 1 was that single bucket.
 
@@ -170,23 +224,35 @@ The first result set in the next section is those two lines: Delhi 2, 1, 100 and
 ## 3. WHERE before the group, HAVING after
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay pehle chhoti payments hata sake, phir city total par HAVING laga sake. Yeh Razorpay ka dashboard nahi hai.
-en: A system like Razorpay could drop small payments first and then keep city totals with HAVING. This is not Razorpay's dashboard.
+name: Swiggy
+hi: Ek system jaise Swiggy pehle chhoti payments hata sake, phir city total par HAVING laga sake.
+en: A system like Swiggy could drop small payments first and then keep city totals with HAVING.
 :::
 
 :::steps
 title: Cut rows, then cut groups
-subtitle: Like Razorpay running WHERE before the group
+subtitle: Like Swiggy running WHERE before the group
 nodes: WHERE | GROUP BY | HAVING
 captions: rows | buckets | groups
 pill: warn | order
-step: 1. WHERE | NULL >= 50 is unknown, so Rahul drops
-step: 2. GROUP BY | Delhi's count is left at 1
-step: 3. HAVING | Both city sums are 100
+step: 1. WHERE | NULL >= 50 is unknown, so Rahul drops | focus: 0
+step: 2. GROUP BY | Delhi's count is left at 1 | focus: 1
+step: 3. HAVING | Both city sums are 100 | focus: 2
 :::
 
 ### 3.1 WHERE drops rows before buckets exist
+
+:::steps
+title: WHERE drops rows before buckets exist
+subtitle: Like a worked trace of WHERE drops rows before buckets exist
+nodes: WHERE | GROUP BY | SUM | WHERE amount >= 50
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. WHERE | A row that drops here never enters a bucket, and its amount never enters a . | focus: 0
+step: 2. GROUP BY | The second query is , then , then . | focus: 1
+step: 3. SUM | Row 1 is Asha, Delhi, 100. | focus: 2
+step: 4. WHERE amount >= 50 | Row 2 is Rahul, Delhi, NULL. | focus: 3
+:::
 
 `WHERE` is a row filter. It runs before `GROUP BY`. A row that drops here never enters a bucket, and its amount never enters a `SUM`.
 
@@ -237,22 +303,51 @@ Pune|2|100
 
 The first result set is the buckets from section 2. The second result set is after `WHERE`: Delhi 1, Pune 1. The third result set is after `HAVING`: both cities, because both totals are 100.
 
-The Java program prints that `WHERE` story. Delhi's paid count is 1, because 100 stays and NULL is removed. It is not a database engine.
+The Java program runs that `WHERE` on H2. Delhi's paid count is 1, because 100 stays and NULL is removed.
 
 ```java DelhiPaid.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class DelhiPaid {
-    public static void main(String[] args) {
-        // WHERE amount >= 50 drops unknown, so the Delhi paid count is 1
-        String[] city = {"Delhi", "Delhi", "Pune", "Pune"};
-        Integer[] amount = {100, null, 40, 60};
-        int paid = 0;
-        for (int i = 0; i < city.length; i++) {
-            if (!"Delhi".equals(city[i])) continue;
-            if (amount[i] != null && amount[i] >= 50) paid++;
-        }
-        System.out.println("delhi_paid");
-        System.out.println(paid);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:DelhiPaid;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // WHERE amount >= 50 drops unknown, so the Delhi paid count is 1
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE pay (id INT PRIMARY KEY, city VARCHAR(20), amount INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO pay (id, city, amount) VALUES (?, ?, ?)")) {
+                Object[][] rows = {{1, "Delhi", 100}, {2, "Delhi", null}, {3, "Pune", 40}, {4, "Pune", 60}};
+                for (Object[] row : rows) {
+                    ps.setInt(1, (int) row[0]);
+                    ps.setString(2, (String) row[1]);
+                    if (row[2] == null) ps.setNull(3, java.sql.Types.INTEGER);
+                    else ps.setInt(3, (int) row[2]);
+                    ps.executeUpdate();
+                }
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT COUNT(*) FROM pay WHERE city = ? AND amount >= ?")) {
+                ps.setString(1, "Delhi");
+                ps.setInt(2, 50);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    System.out.println("delhi_paid");
+                    System.out.println(rs.getInt(1));
+                }
+            }
+        }
+    }
+
 }
 ```
 
@@ -266,23 +361,35 @@ delhi_paid
 ## 4. What the SELECT list may hold
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi. Yeh Amazon ka order report nahi hai.
-en: A system like Amazon could show only the city and its totals on each city line, not a random name. This is not Amazon's order report.
+name: Netflix
+hi: Ek system jaise Netflix har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi.
+en: A system like Netflix could show only the city and its totals on each city line, not a random name.
 :::
 
 :::steps
 title: Grouped column or aggregate
-subtitle: Like Amazon keeping a random name off the city line
+subtitle: Like Netflix keeping a random name off the city line
 nodes: city | SUM | illegal name
 captions: grouped | aggregate | not grouped
 pill: bad | one name
-step: 1. Allowed | city is in the GROUP BY
-step: 2. Allowed | SUM is an aggregate
-step: 3. Not allowed | user_name appears twice inside one group
+step: 1. Allowed | city is in the GROUP BY | focus: 0
+step: 2. Allowed | SUM is an aggregate | focus: 1
+step: 3. Not allowed | user_name appears twice inside one group | focus: 2
 :::
 
 ### 4.1 Grouped columns or aggregates
+
+:::steps
+title: Grouped columns or aggregates
+subtitle: Like a worked trace of Grouped columns or aggregates
+nodes: SELECT | GROUP BY | SELECT city, COUNT(*), SUM(a | city
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SELECT | When is present, the list may hold only columns that appear in , or aggregates. | focus: 0
+step: 2. GROUP BY | The other items are functions. | focus: 1
+step: 3. SELECT city, COUNT(*), SUM(a | breaks the standard rule. | focus: 2
+step: 4. city | is not grouped, and it is not an aggregate. | focus: 3
+:::
 
 The `SELECT` list rule is short. When `GROUP BY` is present, the list may hold only columns that appear in `GROUP BY`, or aggregates. `SELECT city, COUNT(*), SUM(amount)` is valid. `city` is grouped. The other items are functions.
 
@@ -305,23 +412,37 @@ An empty group is not emitted. If `WHERE` cuts both Delhi rows, Delhi is absent 
 ## 5. Logical order of a grouped query
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart pehle rows kaate, phir groups banaye, phir group filter kare. Yeh Flipkart ka SQL engine nahi hai.
-en: A system like Flipkart could cut rows first, build groups second, and filter groups third. This is not Flipkart's SQL engine.
+name: IRCTC
+hi: Ek system jaise IRCTC pehle rows kaate, phir groups banaye, phir group filter kare.
+en: A system like IRCTC could cut rows first, build groups second, and filter groups third.
 :::
 
 :::steps
 title: Written order is not run order
-subtitle: Like Flipkart running WHERE before GROUP BY
+subtitle: Like IRCTC running WHERE before GROUP BY
 nodes: FROM | WHERE | GROUP | HAVING | SELECT
 captions: rows | keep | buckets | groups | headings
 pill: ok | logical
-step: 1. FROM and WHERE | Rows are chosen. SUM does not exist yet
-step: 2. GROUP BY then HAVING | The bucket comes first, then the group filter
-step: 3. SELECT, ORDER BY, LIMIT | Headings, then the sort, then the cut
+step: 1. FROM and WHERE | Rows are chosen. SUM does not exist yet | focus: 1
+step: 2. GROUP BY then HAVING | The bucket comes first, then the group filter | focus: 3
+step: 3. SELECT, ORDER BY, LIMIT | Headings, then the sort, then the cut | focus: 4
+step: 4. FROM | This node is FROM. Its role in the picture is rows. | focus: 0
+step: 5. GROUP | This node is GROUP. Its role in the picture is buckets. | focus: 2
 :::
 
 ### 5.1 The sequence
+
+:::steps
+title: The sequence
+subtitle: Like a worked trace of The sequence
+nodes: FROM | WHERE | GROUP BY | HAVING
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. FROM | The logical order is , , , , , , , . | focus: 0
+step: 2. WHERE | You write the query starting at . | focus: 1
+step: 3. GROUP BY | That is why inside is a misuse. | focus: 2
+step: 4. HAVING | The group does not exist yet. | focus: 3
+:::
 
 The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. You write the query starting at `SELECT`. The meaning starts at `FROM`. That is why `SUM` inside `WHERE` is a misuse. The group does not exist yet.
 
@@ -333,6 +454,18 @@ In the second query, `WHERE amount >= 50` leaves two rows before `GROUP BY`. The
 
 ### 5.2 How to read a wrong number
 
+:::steps
+title: How to read a wrong number
+subtitle: Like a worked trace of How to read a wrong number
+nodes: COUNT(*) | COUNT(amount) | SUM | WHERE
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. COUNT(*) | When a number looks wrong, do not read the query in the order it was typed. | focus: 0
+step: 2. COUNT(amount) | When the two differ, a NULL is in between. | focus: 1
+step: 3. SUM | When looks small, check whether cut rows first. | focus: 2
+step: 4. WHERE | When looks odd, check whether the division is by 4 or by 3. | focus: 3
+:::
+
 When a number looks wrong, do not read the query in the order it was typed. Read it in engine order.
 
 `COUNT(*)` is rows. `COUNT(amount)` is known amounts. When the two differ, a NULL is in between. When `SUM` looks small, check whether `WHERE` cut rows first. When `AVG` looks odd, check whether the division is by 4 or by 3. NULL makes the divisor smaller, because NULL is absent from the count. When an integer divide shows 66, use `AVG` or `* 1.0`.
@@ -341,15 +474,290 @@ When a group condition sits in `WHERE`, the error is `misuse of aggregate: SUM()
 
 > Keep this: `COUNT(*)` counts rows, and `COUNT(column)` skips NULL. `SUM` and `AVG` do not treat NULL as zero. `WHERE` cuts rows first. `HAVING` cuts groups afterwards. Do not write `SUM` in `WHERE`.
 
+## Summary
+
+- **1. COUNT, SUM, AVG, MIN, and MAX.** It has three shapes, and the three shapes mean different things.
+- **2. GROUP BY.** A group is a bucket of rows that share a key.
+- **3. WHERE before the group, HAVING after.** A row that drops here never enters a bucket, and its amount never enters a `SUM`.
+- **4. What the SELECT list may hold.** When `GROUP BY` is present, the list may hold only columns that appear in `GROUP BY`, or aggregates.
+- **5. Logical order of a grouped query.** The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
+- `COUNT(*)` counts rows, and `COUNT(column)` skips NULL. `SUM` and `AVG` do not treat NULL as zero. `WHERE` cuts rows first. `HAVING` cuts groups afterwards. Do not write `SUM` in `WHERE`.
 ## Practice Questions
 
 1. `pay` has four rows. Why is `COUNT(*)` 4, and why is `COUNT(amount)` 3? Which row makes the gap?
+
+:::answer
+**Answer:** `COUNT(*)` is `4` and `COUNT(amount)` is `3`. Rahul's row makes the difference, because his amount is NULL.
+
+1. Four rows are stored: Asha `100`, Rahul NULL, Asha `40`, Neha `60`. `COUNT(*)` counts rows, not a column value. A row with a NULL amount is still a row, so the count is `4`.
+2. `COUNT(amount)` counts only rows whose amount is not NULL. Rahul's amount is unknown. NULL means the value is not known. It is not zero. That row stays out of this count, so the result is `3`.
+3. On the empty table `empty_pay`, both counts are `0`. There is no row at all, so there is nothing for the NULL skip to remove.
+4. `SUM` on the empty table is NULL. The sum of zero rows is not written as `0`. There was no known amount.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount FROM pay;
+CREATE TABLE empty_pay (id INT PRIMARY KEY, amount INT);
+SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount, SUM(amount) AS total FROM empty_pay;
+```
+
+**Expected output**
+
+```output
+rows|with_amount
+4|3
+
+rows|with_amount|total
+0|0|NULL
+```
+
+**Edges:** A stored amount of `0` is counted by `COUNT(amount)`, because zero is known. Two NULL amounts add `2` to `COUNT(*)` and `0` to `COUNT(amount)`. `COUNT(DISTINCT user_name)` counts Asha once, even with two rows. The primary key `id` keeps every row distinct. A primary key is the column that identifies one row.
+:::
+
 2. Why is `SUM(amount)` 200? Why is `AVG` not 50, and why does `ROUND` show 66.67?
+
+:::answer
+**Answer:** `SUM(amount)` is `200`. `AVG` is not `50` because the NULL row is not part of the division. `ROUND` prints `66.67`.
+
+1. The known amounts are `100`, `40`, and `60`. `100 + 40 + 60 = 200`. Rahul's NULL amount does not enter the sum. If NULL were zero, the sum would still be `200`, but the count would change.
+2. `AVG` divides the known sum by the known count. That count is `COUNT(amount)`, which is `3`, not `4`. `200 / 3` is a long decimal.
+3. `ROUND(AVG(amount), 2)` turns that decimal to two places. The result is `66.67`. `50` appears only if `200` is divided by `4`, which pretends the NULL row is a counted amount. That is the wrong question.
+4. The second line prints that wrong division as `50`, so the gap is visible. The right rounded average is `66.67` on the first line.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT SUM(amount) AS total, ROUND(AVG(amount), 2) AS rounded
+FROM pay;
+SELECT ROUND(SUM(amount) * 1.0 / COUNT(*), 2) AS if_null_row_counted FROM pay;
+```
+
+**Expected output**
+
+```output
+total|rounded
+200|66.67
+
+if_null_row_counted
+50
+```
+
+**Edges:** On an empty table, `SUM` and `AVG` are both NULL. A table of only NULL amounts also makes `AVG` NULL, because there is no number to divide. A stored `0` does not change the sum and does pull the average down. `ROUND` is a separate step from `AVG`.
+:::
+
 3. Why is `MIN(amount)` 40 rather than NULL? Why is `MAX` 100?
+
+:::answer
+**Answer:** `MIN(amount)` is `40`, not NULL. `MAX(amount)` is `100`.
+
+1. The known amounts are `100`, `40`, and `60`. The smallest known number is `40`. The largest is `100`.
+2. Rahul's amount is NULL. NULL is unknown. It is not the smallest number. `MIN` does not enter unknown into the race, so the result is not NULL.
+3. `MAX` skips unknown as well. `100` is the largest known value. NULL is not "the largest" either.
+4. If Rahul's amount were `0`, `MIN` would become `0`. It is `40` now because zero was never stored.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT MIN(amount) AS low, MAX(amount) AS high FROM pay;
+```
+
+**Expected output**
+
+```output
+low|high
+40|100
+```
+
+**Edges:** On an empty table, `MIN` and `MAX` are NULL. With one known amount, `MIN` and `MAX` are that same number. Two NULL rows still leave the minimum NULL. A negative amount, such as `-5`, is smaller than `40` and becomes `MIN`.
+:::
+
 4. In the first grouped query Delhi's `n` is 2. Why does Delhi's `n` become 1 after `WHERE amount >= 50`?
+
+:::answer
+**Answer:** Delhi's `n` is `2` first. After `WHERE amount >= 50`, Delhi's `n` becomes `1`, because Rahul's NULL amount drops before the group is built.
+
+1. With no filter, Delhi has two rows, Asha and Rahul. Pune has Asha and Neha. `GROUP BY city` builds a separate total for each city. `COUNT(*)` counts those rows, so Delhi is `2` and Pune is `2`.
+2. `WHERE` runs before the group. `amount >= 50` is true only for `100` and `60`. `40` is smaller. `NULL >= 50` is unknown, so Rahul drops.
+3. The groups are built again from what remains. Delhi now has only Asha's `100`, so `n` is `1`. Pune now has only Neha's `60`, so `n` is `1`.
+4. NULL is not zero. A stored zero would also drop, because it is below `50`. Here the reason is the unknown comparison.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, COUNT(*) AS n FROM pay GROUP BY city ORDER BY city;
+SELECT city, COUNT(*) AS n FROM pay WHERE amount >= 50 GROUP BY city ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|n
+Delhi|2
+Pune|2
+
+city|n
+Delhi|1
+Pune|1
+```
+
+**Edges:** An empty table returns no group row, only the header. If every amount is below `50`, the second query also prints only a header. Rows with a NULL city form their own NULL group. `HAVING` cuts groups afterward. `WHERE` cuts rows first.
+:::
+
 5. Both cities have `SUM` 100. Why does `HAVING SUM(amount) >= 100` keep both?
+
+:::answer
+**Answer:** Both cities have `SUM` `100`, so `HAVING SUM(amount) >= 100` keeps Delhi and Pune.
+
+1. Delhi's only known amount is `100`. Rahul's NULL does not enter the sum. Delhi's total is `100`.
+2. Pune's amounts are `40` and `60`. `40 + 60 = 100`. Pune's total is also `100`.
+3. `GROUP BY` builds the groups first. `HAVING` tests those groups afterward. `100 >= 100` is true for both, so both lines stay.
+4. `ORDER BY city` places Delhi before Pune. Equal totals do not drop either city.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, SUM(amount) AS total
+FROM pay
+GROUP BY city
+HAVING SUM(amount) >= 100
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total
+Delhi|100
+Pune|100
+```
+
+**Edges:** An empty table builds no group, so `HAVING` has nothing to keep. A total of `99` drops that city. `HAVING SUM(amount) > 100` drops both cities in this sample, because `100 > 100` is false. A NULL city is its own group, and its sum is tested on its own.
+:::
+
 6. Why is `WHERE SUM(amount) >= 100` absent from the success script? What is the SQLite error text?
+
+:::answer
+**Answer:** `WHERE SUM(amount) >= 100` is absent from the success script because SQLite stops with an error. The error text is `misuse of aggregate: SUM()`.
+
+1. `WHERE` runs on one row at a time, before any group exists. `SUM` does not exist until every row of the group has been collected.
+2. Asking for a group total inside a row filter is the wrong place. The engine calls that a misuse of the aggregate and abandons the statement. No result table is produced.
+3. The test that belongs here is `HAVING`. The query below runs that test on the groups. Delhi `100` and Pune `100` both stay.
+4. The failing `WHERE` is not placed in the checked script, because the runner stops at the first error. The message stays in the prose, and the query that runs is the `HAVING` form.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, SUM(amount) AS total
+FROM pay
+GROUP BY city
+HAVING SUM(amount) >= 100
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|total
+Delhi|100
+Pune|100
+```
+
+**Edges:** On an empty table, `HAVING` prints only a header and raises no error. `SUM` in the `SELECT` list is legal. `SUM` in `WHERE` still fails when the table has a single row. `WHERE amount >= 100` is a different question. That one is a row filter, and it runs.
+:::
+
 7. Why is `user_name` dangerous in the `SELECT` list beside `GROUP BY city`, even when SQLite shows one name?
+
+:::answer
+**Answer:** `user_name` is not a fact of the city group. This run prints `Asha` for both Delhi and Pune, even though Neha is also in Pune. That name is not a promise.
+
+1. `GROUP BY city` folds many rows of one city into one line. Delhi contains Asha and Rahul. Pune contains Asha and Neha.
+2. `SUM(amount)` is one number for the group. `user_name` is not one number for the group. One city can hold two names.
+3. SQLite does not reject the query. It keeps a name from some row in the group. With this insert order, both lines show `Asha`. Pune's total `100` is right, but `Asha` does not say that Pune contains only Asha.
+4. A safe select list uses the `GROUP BY` column or an aggregate such as `SUM`. To keep names, do not leave the name bare. Write `GROUP BY city, user_name`, or drop the name from the query.
+
+```sql
+CREATE TABLE pay (
+  id INT PRIMARY KEY,
+  user_name TEXT NOT NULL,
+  city TEXT,
+  amount INT
+);
+INSERT INTO pay VALUES
+  (1, 'Asha', 'Delhi', 100),
+  (2, 'Rahul', 'Delhi', NULL),
+  (3, 'Asha', 'Pune', 40),
+  (4, 'Neha', 'Pune', 60);
+SELECT city, user_name, SUM(amount) AS total
+FROM pay
+GROUP BY city
+ORDER BY city;
+```
+
+**Expected output**
+
+```output
+city|user_name|total
+Delhi|Asha|100
+Pune|Asha|100
+```
+
+**Edges:** Reverse the insert order, Neha first and Rahul later, and the same query can print `Rahul` and `Neha`. The totals stay the same. An empty table prints only the header. A strict mode rejects this query. Two users with the same name still have their amounts added by `SUM`. The name is not unique. The primary key is `id`, not the name. A primary key is the column that identifies a row.
+:::
 
 ## Assignment
 

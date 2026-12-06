@@ -23,22 +23,35 @@ A system like Amazon's could keep a catalog in this shape: one root category, th
 ## 1. A binary tree
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka category tree ek root se left branch aur right branch mein ja sakta hai. Yeh public tree idea hai, Amazon ka koi private number nahi.
-en: A system like Amazon's could keep a category tree with one root, a left branch, and a right branch. This is a public tree idea, not a private Amazon number.
+name: Swiggy
+hi: Ek system jaise Swiggy ka category tree ek root se left branch aur right branch mein ja sakta hai.
+en: A system like Swiggy's could keep a category tree with one root, a left branch, and a right branch.
 :::
 
 :::steps
 title: Category tree
-subtitle: Like Amazon, a category sits at the root with a left and a right
+subtitle: Like Swiggy, a category sits at the root with a left and a right
 nodes: Root | Left | Right
 captions: top category | one branch | other branch
 pill: ok | tree
-step: 1. Root | The top category has no parent
-step: 2. Two children | Each side holds a category or is null
+step: 1. Root | The top category has no parent | focus: 0
+step: 2. Two children | Each side holds a category or is null | focus: 1
+step: 3. Right | This node is Right. Its role in the picture is other branch. | focus: 2
 :::
 
 ### 1.1 Root and children
+
+:::steps
+title: Root and children
+subtitle: Like a worked trace of Root and children
+nodes: TreeNode | value | left | right
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. TreeNode | In a binary tree every node has one value, and at most two children: left and right. | focus: 0
+step: 2. value | That limit is what the word binary means here. | focus: 1
+step: 3. left | Three children are not allowed in this shape. | focus: 2
+step: 4. right | Zero children are allowed too. | focus: 3
+:::
 
 In a binary tree every node has one value, and at most two children: left and right. That limit is what the word binary means here. Three children are not allowed in this shape. One child is allowed. Zero children are allowed too. A node with zero children can be called a leaf. In this tree, 4 is a leaf, and 3 is a leaf as well.
 
@@ -77,22 +90,35 @@ Do not treat this as a small detail you can skip. Later, a binary search tree, a
 ## 2. Depth-first walks
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka category tree ek branch ko poora padh kar phir doosri branch shuru kar sakta hai. Yeh depth-first walk hai, Amazon ka private number nahi.
-en: A system like Amazon's could finish one category branch before it starts the next branch. That is a depth-first walk, not a private Amazon number.
+name: Netflix
+hi: Ek system jaise Netflix ka category tree ek branch ko poora padh kar phir doosri branch shuru kar sakta hai.
+en: A system like Netflix's could finish one category branch before it starts the next branch. That is a depth-first walk, not a private Netflix number.
 :::
 
 :::steps
 title: Depth-first categories
-subtitle: Like Amazon, one whole branch is finished first
+subtitle: Like Netflix, one whole branch is finished first
 nodes: Category | Left branch | Right branch
 captions: current | finish this | then the other
 pill: ok | order
-step: 1. Preorder | Write the category, then the left branch, then the right branch
-step: 2. Inorder | Finish the left branch, then write the category, then the right branch
+step: 1. Preorder | Write the category, then the left branch, then the right branch | focus: 0
+step: 2. Inorder | Finish the left branch, then write the category, then the right branch | focus: 1
+step: 3. Right branch | This node is Right branch. Its role in the picture is then the other. | focus: 2
 :::
 
 ### 2.1 Preorder
+
+:::steps
+title: Preorder
+subtitle: Like a worked trace of Preorder
+nodes: pre | StringBuilder | pre(n.left, sb) | pre(n.right, sb)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. pre | Depth-first means you go down one path to the end, and you start the other path only after that end has arrived. | focus: 0
+step: 2. StringBuilder | Preorder has three steps. | focus: 1
+step: 3. pre(n.left, sb) | First write the value of the current node. | focus: 2
+step: 4. pre(n.right, sb) | Then the whole left part. | focus: 3
+:::
 
 Depth-first means you go down one path to the end, and you start the other path only after that end has arrived. Preorder has three steps. First write the value of the current node. Then the whole left part. Then the whole right part. The left part is finished only when the left and the right inside it are finished too.
 
@@ -146,7 +172,7 @@ public class TreeWalks {
         in(n.right, sb);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         TreeNode root = new TreeNode(1);
         root.left = new TreeNode(2);
         root.right = new TreeNode(3);
@@ -173,22 +199,35 @@ The first line is preorder. The second line is inorder. In the terminal, run `ja
 ## 3. Level order
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka category tree ek level ke saare groups pehle dikha sakta hai, phir agla level. Yeh queue wala public idea hai, Amazon ka private number nahi.
-en: A system like Amazon's could show every category on one level before the next level. That uses a queue, and it is not a private Amazon number.
+name: IRCTC
+hi: Ek system jaise IRCTC ka category tree ek level ke saare groups pehle dikha sakta hai, phir agla level.
+en: A system like IRCTC's could show every category on one level before the next level. That uses a queue, and it is not a private IRCTC number.
 :::
 
 :::steps
 title: One level at a time
-subtitle: Like Amazon, every group on one level is shown together
+subtitle: Like IRCTC, every group on one level is shown together
 nodes: Root | Near | Deeper
 captions: first | children | next level
 pill: ok | queue
-step: 1. Queue | The category that entered the line first leaves first
-step: 2. Left then right | 2 is written before 3, and 4 waits behind them
+step: 1. Queue | The category that entered the line first leaves first | focus: 0
+step: 2. Left then right | 2 is written before 3, and 4 waits behind them | focus: 1
+step: 3. Deeper | This node is Deeper. Its role in the picture is next level. | focus: 2
 :::
 
 ### 3.1 A queue
+
+:::steps
+title: A queue
+subtitle: Like a worked trace of A queue
+nodes: ArrayDeque | add | addLast | removeFirst
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ArrayDeque | Level order is not depth-first. | focus: 0
+step: 2. add | A level is the line of nodes that are the same number of steps away from the root. | focus: 1
+step: 3. addLast | The question is this: the near nodes first, then the far nodes, and inside one level from left to right. | focus: 2
+step: 4. removeFirst | Whoever entered the line first leaves first. | focus: 3
+:::
 
 Level order is not depth-first. It moves by level. A level is the line of nodes that are the same number of steps away from the root. Level 0 has only 1. Level 1 has 2 and 3. Level 2 has only 4. The question is this: the near nodes first, then the far nodes, and inside one level from left to right.
 
@@ -203,6 +242,18 @@ The depth-first methods did not need a separate queue, because the recursion cal
 A system like Amazon's could show a catalog the same way: the root category first, then the categories one step away, then the categories one step deeper. Nearby groups appear before deeper groups. That is a public level-order idea, not a private Amazon number.
 
 ### 3.2 Left then right
+
+:::steps
+title: Left then right
+subtitle: Like a worked trace of Left then right
+nodes: 1 2 3 4 | 1 3 2 4 | sb.length() > 0 | 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1 2 3 4 | That is why 2 is printed before 3. | focus: 0
+step: 2. 1 3 2 4 | 4 is deeper, but it is attached behind 3 in the queue. | focus: 1
+step: 3. sb.length() > 0 | When 2 is processed, 3 is already standing in the line. | focus: 2
+step: 4. 1 | That is why 3 is printed before 4. | focus: 3
+:::
 
 Left first, right after. That is why 2 is printed before 3. 4 is deeper, but it is attached behind 3 in the queue. When 2 is processed, 3 is already standing in the line. 4 joins behind it. That is why 3 is printed before 4. Preorder was the other way around: 4 before 3, because the whole left lane finishes first there. Both walks are correct. They ask different questions.
 
@@ -231,7 +282,7 @@ class TNode {
 }
 public class LevelOrder {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         TNode root = new TNode(1);
         root.left = new TNode(2);
         root.right = new TNode(3);
@@ -279,21 +330,642 @@ The space depends on the walk. Preorder and inorder use a recursion stack of the
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Binary Tree Inorder Traversal](https://leetcode.com/problems/binary-tree-inorder-traversal/). Recursive is `O(n)` time and `O(h)` space. An empty tree is an empty list.
+
+:::answer
+**Answer:** `4 2 1 3`.
+
+The tree is `1` with left `2`, right `3`, and `4` under `2`. Inorder writes the left side, then the node, then the right side. From `1`, go left to `2`. From `2`, go left to `4`. The left of `4` is `null`, so return. Write `4`. Write `2`. The right of `2` is `null`. Write `1`. Then write `3`. An empty tree is an empty line. The recursive walk is `O(n)` time, and the stack height is `O(h)`.
+
+```java Dsa13I1.java run
+public class Dsa13I1 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // left, node, right on 1 with left 2 and right 3, and 4 under 2
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4 2 1 3
+```
+
+**Time and space:** The walk is `O(n)` time and the recursion stack is `O(h)` space.
+
+**Edges:** An empty tree is an empty line. One root is that single number. On a skewed chain `h = n`, so the stack is `O(n)`. A null child is not printed.
+:::
+
 2. [Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/). DFS is `O(n)`. An empty tree has depth `0`. One node has depth `1`.
+
+:::answer
+**Answer:** The depth is `3`.
+
+The depth of `null` is `0`. `4` is a leaf, so `1 + 0`. The depth of `2` is `1 + 1 = 2`, because the left child `4` is deeper. The depth of `3` is `1`. The root is `1 + max(2, 1) = 3`. The path `1-2-4` has three nodes. DFS visits each node once, `O(n)`.
+
+```java Dsa13I2.java run
+public class Dsa13I2 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static int depth(Node n) {
+        if (n == null) return 0;
+        int left = depth(n.left);
+        int right = depth(n.right);
+        return 1 + Math.max(left, right);
+    }
+    public static void main(String[] args) {
+        // the deepest path is 1-2-4, three nodes
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        System.out.println(depth(root));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** DFS is `O(n)` time and the stack is `O(h)` space.
+
+**Edges:** An empty tree is `0`. One node is `1`. When the other child is deeper, `max` keeps that side. A negative value does not change the depth. Depth counts nodes.
+:::
+
 3. [Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/). BFS is `O(n)` time and `O(w)` space. Keep the levels as separate lists.
+
+:::answer
+**Answer:** The three lines are `1`, `2 3`, and `4`.
+
+The queue starts with `1`. The level size is `1`, `1` leaves, and `2` then `3` join the back. The next level size is `2`. `2` leaves and `4` joins the back. `3` has no children. The last level is only `4`. The levels are separate lists. BFS is `O(n)` time, and the queue width is `O(w)`.
+
+```java Dsa13I3.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa13I3 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // each queue size is one level, printed on its own line
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        Deque<Node> q = new ArrayDeque<>();
+        q.add(root);
+        while (!q.isEmpty()) {
+            int size = q.size();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < size; i++) {
+                Node n = q.removeFirst();
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(n.value);
+                if (n.left != null) q.addLast(n.left);
+                if (n.right != null) q.addLast(n.right);
+            }
+            System.out.println(sb);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2 3
+4
+```
+
+**Time and space:** BFS is `O(n)` time and the queue is `O(w)` space.
+
+**Edges:** An empty tree never starts the queue. One node is one line. A null child does not enter the queue. A full level can make `w` equal `O(n)`.
+:::
+
 4. [Same Tree](https://leetcode.com/problems/same-tree/). Walk both together in `O(n)`. Both the null and the value must match.
+
+:::answer
+**Answer:** `true`.
+
+Both trees are `1`, with left `2` whose left is `4`, and right `3`. Two nulls match. One null is `false`. The values `1`, `2`, `4`, and `3` match on both sides. The walk takes both trees together, `O(n)`.
+
+```java Dsa13I4.java run
+public class Dsa13I4 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node sample() {
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        return root;
+    }
+    static boolean same(Node a, Node b) {
+        if (a == null && b == null) return true;
+        if (a == null || b == null) return false;
+        return a.value == b.value && same(a.left, b.left) && same(a.right, b.right);
+    }
+    public static void main(String[] args) {
+        // both null and the value have to match at every step
+        System.out.println(same(sample(), sample()));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** The paired walk is `O(n)` time and the stack is `O(h)` space.
+
+**Edges:** Both empty is `true`. One empty is `false`. Value `1` against `2` is `false`, even when the shape matches. An extra child on one side is `false`.
+:::
+
 5. [Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/). Each node once, `O(n)`. An empty tree stays null.
+
+:::answer
+**Answer:** The preorder is `1 3 2 4`.
+
+The left and right of `1` swap: left `3`, right `2`. The left `4` of `2` becomes its right. Preorder writes `1`, then the new left `3`, then `2`, then `4`. Each node is visited once, `O(n)`. An empty tree stays `null`.
+
+```java Dsa13I5.java run
+public class Dsa13I5 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static void invert(Node n) {
+        if (n == null) return;
+        Node tmp = n.left;
+        n.left = n.right;
+        n.right = tmp;
+        invert(n.left);
+        invert(n.right);
+    }
+    static void pre(Node n, StringBuilder sb) {
+        if (n == null) return;
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // swap children, then read preorder
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        invert(root);
+        StringBuilder sb = new StringBuilder();
+        pre(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 3 2 4
+```
+
+**Time and space:** Each node once is `O(n)` time and the stack is `O(h)` space.
+
+**Edges:** An empty tree is `null`. One node stays that node. Swapping a leaf changes nothing. Inverting twice restores the old shape.
+:::
+
 6. [Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/). Height at each node is `O(n)` total, if you do not recompute height from scratch. The edge count is not the node count.
+
+:::answer
+**Answer:** The diameter is `3` edges.
+
+The height of `null` is `0`. The height of `4` is `1`. The height of `2` is `2`. The height of `3` is `1`. At the root the left height is `2` and the right height is `1`, and the sum is `3`. That is the path `4-2-1-3`, three edges. There are four nodes and three edges. Height runs once per node, total `O(n)`. Recomputing height from every node can become `O(n^2)`.
+
+```java Dsa13I6.java run
+public class Dsa13I6 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static int best;
+    static int height(Node n) {
+        if (n == null) return 0;
+        int left = height(n.left);
+        int right = height(n.right);
+        if (left + right > best) best = left + right;
+        return 1 + Math.max(left, right);
+    }
+    public static void main(String[] args) {
+        // edges through a node are left height plus right height
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        best = 0;
+        height(root);
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** One height walk is `O(n)` time and the stack is `O(h)` space.
+
+**Edges:** An empty tree is `0`. One node has `0` edges. On a long chain the diameter in edges is `n - 1`, not the node count. Recomputing height from scratch raises the bill.
+:::
+
 7. [Path Sum](https://leetcode.com/problems/path-sum/). DFS is `O(n)`. Check the target only at a leaf. Values can be negative.
+
+:::answer
+**Answer:** `true`. The path `1-2-4` sums to `7`.
+
+The target is `7`. After the root `1`, `6` remains. After `2`, `4` remains. `4` is a leaf and the remainder is `0`, a match. `3` is a leaf, `7 - 1 - 3 = 3`, not a match. Do not accept the target in the middle. `1-2` sums to `3` and is not a leaf. DFS is `O(n)`. A negative value can raise the remaining sum, so the early check belongs only at a leaf.
+
+```java Dsa13I7.java run
+public class Dsa13I7 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static boolean path(Node n, int left) {
+        if (n == null) return false;
+        left -= n.value;
+        if (n.left == null && n.right == null) return left == 0;
+        return path(n.left, left) || path(n.right, left);
+    }
+    public static void main(String[] args) {
+        // only a leaf may accept the remaining target
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        System.out.println(path(root, 7));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** DFS is `O(n)` time and the stack is `O(h)` space.
+
+**Edges:** An empty tree is `false`. One node equal to the target is `true`. Target `3` is `false` on this tree, because `1+2` is not a leaf. A negative node can push the sum upward. Still walk to a leaf.
+:::
+## Summary
+
+- **1. A binary tree.** In a binary tree every node has one value, and at most two children: left and right.
+- **2. Depth-first walks.** Depth-first means you go down one path to the end, and you start the other path only after that end has arrived.
+- **3. Level order.** A level is the line of nodes that are the same number of steps away from the root.
+- null means there is no child. Zero can be a number. Null is an empty reference. A walk returns at null. It does not print null.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Who is the root of this tree, and who is the parent of 4?
+
+:::answer
+**Answer:** The root is `1`. The parent of `4` is `2`.
+
+The left of `1` is `2` and the right of `1` is `3`. The left of `2` is `4`. `2` sits directly above `4`. The root has no parent.
+
+```java Dsa13Q1.java run
+public class Dsa13Q1 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // 1 is the root, and 4 hangs from 2
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        System.out.println(root.value);
+        System.out.println(root.left.value);
+        System.out.println(root.left.left.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+4
+```
+
+**Time and space:** The three links are `O(1)` time and `O(1)` space.
+
+**Edges:** An empty tree has a `null` root and no parent. One node is its own root and has no child. The child of `4` is `null`, so `4` is not a parent in this drawing.
+:::
+
 2. The right child of 2 is null. What is the difference between null and the value 0?
+
+:::answer
+**Answer:** The right of `2` is `null`, so there is no node. The value `0` is a real node. The reference is not empty.
+
+`null` is an empty seat. `new Node(0)` has value `0` and the object exists. Do not treat those as the same thing. A walk returns at `null`. The value `0` can be printed.
+
+```java Dsa13Q2.java run
+public class Dsa13Q2 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // null is an empty seat, 0 is a real node value
+        Node two = new Node(2);
+        Node zero = new Node(0);
+        System.out.println(two.right == null);
+        System.out.println(zero.value);
+        System.out.println(zero == null);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+0
+false
+```
+
+**Time and space:** The two nodes are `O(1)` time and `O(1)` space.
+
+**Edges:** The head of an empty tree is `null`, not the value `0`. One node whose value is `0` has depth `1`. Reading `null.value` crashes. Reading `0` is safe.
+:::
+
 3. Why is preorder `1 2 4 3`? Why does 4 come before 3?
+
+:::answer
+**Answer:** Preorder is `1 2 4 3`. `4` comes before `3` because the whole left path finishes first.
+
+Write node `1` first. Then the left child `2`. Then the left of `2`, which is `4`. The children of `4` are `null`. Only then does the right child `3` start. `3` is on the same level as `2`, but preorder does not look at levels.
+
+```java Dsa13Q3.java run
+public class Dsa13Q3 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static void pre(Node n, StringBuilder sb) {
+        if (n == null) return;
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // finish the whole left path before the right child of the root
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        StringBuilder sb = new StringBuilder();
+        pre(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 4 3
+```
+
+**Time and space:** Preorder is `O(n)` time and the stack is `O(h)` space.
+
+**Edges:** An empty tree is an empty line. One node is that single number. When the right of `4` is `null`, the walk returns, and `3` comes after that.
+:::
+
 4. Why is 4 printed first in inorder?
+
+:::answer
+**Answer:** `4` is printed first because it is the leftmost node. Inorder writes the left side before the node.
+
+Before `1`, go left to `2`. Before `2`, go left to `4`. The left of `4` is `null`, so the first value is `4`. Then `2`, then `1`, then `3`. The line is `4 2 1 3`.
+
+```java Dsa13Q4.java run
+public class Dsa13Q4 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // the leftmost node is written before every ancestor
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4 2 1 3
+```
+
+**Time and space:** Inorder is `O(n)` time and the stack is `O(h)` space.
+
+**Edges:** An empty tree has no first value. One node is itself the first value. When the left is `null`, the node itself comes first, as `3` does.
+:::
+
 5. Why does 3 come before 4 in level order?
+
+:::answer
+**Answer:** `3` comes before `4` because `3` is already in the queue before `4`. The line is `1 2 3 4`.
+
+`1` leaves and joins `2`, then `3`, at the back. `2` leaves and joins `4` behind `3`. `3` was already standing in the line, so it leaves before `4`. In preorder, `4` came first. Here the level finishes first.
+
+```java Dsa13Q5.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa13Q5 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // 3 is queued before 4, so 3 is printed first
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        Deque<Node> q = new ArrayDeque<>();
+        q.add(root);
+        StringBuilder sb = new StringBuilder();
+        while (!q.isEmpty()) {
+            Node n = q.removeFirst();
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+            if (n.left != null) q.addLast(n.left);
+            if (n.right != null) q.addLast(n.right);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 4
+```
+
+**Time and space:** Level order is `O(n)` time and the queue is `O(w)` space.
+
+**Edges:** An empty tree has an empty line. One node has neither `3` nor `4`. When the children of `3` are `null`, no new entry joins the queue.
+:::
+
 6. If you remove `if (n == null) return;`, where can `pre` fall?
+
+:::answer
+**Answer:** `pre` can fall on the `null` right of `2`. Reading `n.value` throws `NullPointerException`.
+
+Without the check, the method does not stop on a null child. The right of `2` is `null`. Reading `.value` on that reference crashes. The left and right of `4`, and both children of `3`, are the same kind of place. On an empty tree the root itself is `null`, and the first line falls.
+
+```java Dsa13Q6.java run
+public class Dsa13Q6 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // the right of 2 is null, and reading value there throws
+        Node two = new Node(2);
+        two.left = new Node(4);
+        Node missing = two.right;
+        try {
+            int ignored = missing.value;
+            System.out.println(ignored);
+        } catch (NullPointerException ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+NullPointerException
+```
+
+**Time and space:** One null read is `O(1)` time. The real walk is `O(n)` time when it returns at null.
+
+**Edges:** An empty tree falls on the first call. Both children of one node are `null`, and the walk falls there too. Put the check back and `null` is not printed, and there is no crash.
+:::
+
 7. If you put the right child into the queue before the left child, what level-order line do you get?
+
+:::answer
+**Answer:** The line becomes `1 3 2 4`.
+
+`1` joins the right child `3` first, then the left child `2`. `3` leaves first and has no children. `2` leaves later and joins `4` at the back. `4` is last. The left-first order was `1 2 3 4`. Here the right side comes first inside one level.
+
+```java Dsa13Q7.java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class Dsa13Q7 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    public static void main(String[] args) {
+        // right child enters the queue before the left child
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        Deque<Node> q = new ArrayDeque<>();
+        q.add(root);
+        StringBuilder sb = new StringBuilder();
+        while (!q.isEmpty()) {
+            Node n = q.removeFirst();
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(n.value);
+            if (n.right != null) q.addLast(n.right);
+            if (n.left != null) q.addLast(n.left);
+        }
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 3 2 4
+```
+
+**Time and space:** The walk is `O(n)` time and the queue is `O(w)` space.
+
+**Edges:** An empty tree has an empty line. One node does not change its line when the child order flips. `3` has no child, so `4` comes directly after `2`.
+:::
 
 ## Assignment
 

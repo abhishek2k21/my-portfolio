@@ -19,22 +19,35 @@ Naam dynamic programming lamba hai. Kaam lamba nahi hai. Chhota jawab likho, use
 ## 1. Reuse a smaller answer
 
 :::company
-name: Google
-hi: Ek system jaise Google ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale. Yeh Google ka private code nahi hai.
-en: A system like Google's could store a smaller answer and reuse it instead of computing it again. This is an analogy, not Google's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale.
+en: A system like IRCTC's could store a smaller answer and reuse it instead of computing it again.
 :::
 
 :::steps
 title: Reuse the answer
-subtitle: Jaise Google chhota jawab dobara use kare
+subtitle: Jaise IRCTC chhota jawab dobara use kare
 nodes: Ask | Store | Read
 captions: overlap | save | reuse
 pill: ok | ready
-step: 1. Same sawal | Chhota jawab kai branches mein wapas aata hai
-step: 2. Padh lo | Ek baar likha hua number agli baar compute nahi hota
+step: 1. Same sawal | Chhota jawab kai branches mein wapas aata hai | focus: 0
+step: 2. Padh lo | Ek baar likha hua number agli baar compute nahi hota | focus: 1
+step: 3. Read | Yeh node Read hai. Picture mein iska kaam reuse hai. | focus: 2
 :::
 
 ### 1.1 Overlap
+
+:::steps
+title: Overlap
+subtitle: Jaise Overlap ko chhote example se trace karo
+nodes: n | n - 1 | n - 2 | ways(4)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. n | Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai. | focus: 0
+step: 2. n - 1 | seedhiyon tak aakhri kadam ya to ek seedhi ka hota hai, ya do seedhi ka. | focus: 1
+step: 3. n - 2 | Ek seedhi wale kadam se pehle aap pe the. | focus: 2
+step: 4. ways(4) | Do seedhi wale kadam se pehle aap pe the. | focus: 3
+:::
 
 Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai. Stairs pe socho. `n` seedhiyon tak aakhri kadam ya to ek seedhi ka hota hai, ya do seedhi ka. Ek seedhi wale kadam se pehle aap `n - 1` pe the. Do seedhi wale kadam se pehle aap `n - 2` pe the. Dono groups alag hain, kyunki aakhri kadam alag hai. Isliye unki ginti judti hai.
 
@@ -57,22 +70,35 @@ Store karte waqt yeh sawal zaroori hai: main jo padh raha hoon, woh kis round ka
 ## 2. Stairs
 
 :::company
-name: Google
-hi: Ek system jaise Google ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai. Yeh Google ka private code nahi hai.
-en: A system like Google's could add the two previous stair counts to get the next one. This is an analogy, not Google's source code.
+name: Uber
+hi: Ek system jaise Uber ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai.
+en: A system like Uber's could add the two previous stair counts to get the next one.
 :::
 
 :::steps
 title: Stair counts
-subtitle: Jaise Google do pichle seedhi-count jode
+subtitle: Jaise Uber do pichle seedhi-count jode
 nodes: One | Two | Next
 captions: earlier | previous | sum
 pill: ok | ready
-step: 1. Do purane | ways(1) ki value 1 hai aur ways(2) ki value 2 hai
-step: 2. Jod | ways(4) un do pichle counts ka sum hai, value 5
+step: 1. Do purane | ways(1) ki value 1 hai aur ways(2) ki value 2 hai | focus: 0
+step: 2. Jod | ways(4) un do pichle counts ka sum hai, value 5 | focus: 1
+step: 3. Next | Yeh node Next hai. Picture mein iska kaam sum hai. | focus: 2
 :::
 
 ### 2.1 One step or two
+
+:::steps
+title: One step or two
+subtitle: Jaise One step or two ko chhote example se trace karo
+nodes: n | 1 | 2 | ways(1)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. n | Seedhiyan ek line mein hain. | focus: 0
+step: 2. 1 | Ek kadam ek seedhi chadhta hai. | focus: 1
+step: 3. 2 | Doosra kadam do seedhi chadhta hai. | focus: 2
+step: 4. ways(1) | Zero se tak pahunchna hai. | focus: 3
+:::
 
 Seedhiyan ek line mein hain. Ek kadam ek seedhi chadhta hai. Doosra kadam do seedhi chadhta hai. Zero se `n` tak pahunchna hai. Order matter karta hai. `1` phir `2` alag raasta hai, `2` phir `1` alag raasta hai.
 
@@ -119,7 +145,7 @@ public class ClimbStairs {
         return b;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(ways(4));
         System.out.println(ways(2));
     }
@@ -140,22 +166,35 @@ Agar `n = 5` poochho, to ek aur chakkar chalega. `a = 3`, `b = 5` se `c = 8`, au
 ## 3. Knapsack
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo. Yeh Flipkart ka private cart nahi hai.
-en: A system like Flipkart's could fill a cart up to a budget and keep the best value. Take a whole item or leave it. This is an analogy, not Flipkart's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo.
+en: A system like Google Maps's could fill a cart up to a budget and keep the best value. Take a whole item or leave it.
 :::
 
 :::steps
 title: Cart and budget
-subtitle: Jaise Flipkart cart budget tak bhare
+subtitle: Jaise Google Maps cart budget tak bhare
 nodes: Item | Budget | Value
 captions: once | capacity | best
 pill: ok | ready
-step: 1. Dono items | Weight 2 aur 3 capacity 5 mein samaate hain
-step: 2. Best value | Values 3 aur 4 milkar dp ke last slot ko 7 banate hain
+step: 1. Dono items | Weight 2 aur 3 capacity 5 mein samaate hain | focus: 0
+step: 2. Best value | Values 3 aur 4 milkar dp ke last slot ko 7 banate hain | focus: 1
+step: 3. Value | Yeh node Value hai. Picture mein iska kaam best hai. | focus: 2
 :::
 
 ### 3.1 Weight and value
+
+:::steps
+title: Weight and value
+subtitle: Jaise Weight and value ko chhote example se trace karo
+nodes: 5 | 2 | 3 | 4
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 5 | Item ka weight bag mein jagah leta hai. | focus: 0
+step: 2. 2 | Item ki value woh faayda hai jo aap rakhna chahte ho. | focus: 1
+step: 3. 3 | Is demo mein bag ki capacity hai. | focus: 2
+step: 4. 4 | Item ka tukda allowed nahi. | focus: 3
+:::
 
 Knapsack ek bag hai. Item ka weight bag mein jagah leta hai. Item ki value woh faayda hai jo aap rakhna chahte ho. Is demo mein bag ki capacity `5` hai. Do items hain. Pehla weight `2`, value `3`. Doosra weight `3`, value `4`. Item ka tukda allowed nahi. Poora lo, ya chhodo. Isi ko 0/1 knapsack kehte hain. `0` chhodna hai. `1` ek baar lena hai. Same item do baar nahi jaata.
 
@@ -216,7 +255,7 @@ Backward isliye safe hai kyunki `dp[c - weight]` ek chhoti index hai. Chhoti ind
 ```java KnapsackDemo.java run
 public class KnapsackDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] w = {2, 3};
         int[] v = {3, 4};
         int cap = 5;
@@ -245,26 +284,38 @@ Agar capacity `4` hoti, to best `4` hota, sirf doosra item. Dono nahi samaate. C
 ## 4. Memoization and tabulation
 
 :::company
-name: Netflix
-hi: Ek system jaise Netflix ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale. Yeh Netflix ka private cache nahi hai.
-en: A system like Netflix could compute a small answer once and keep it, so the same question does not run again on the next branch. This is not a private Netflix cache.
+name: Zomato
+hi: Ek system jaise Zomato ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale.
+en: A system like Zomato could compute a small answer once and keep it, so the same question does not run again on the next branch.
 :::
 
 :::steps
 title: Save the small answer
-subtitle: Jaise Netflix chhota jawab ek baar rakh kar padhe
+subtitle: Jaise Zomato chhota jawab ek baar rakh kar padhe
 nodes: Ask n | Memo | Table | Read
 captions: top-down | saved | bottom-up | same 5
 pill: ok | two styles
-step: 1. Ask | ways(4) chhote 3 aur 2 ko maangta hai
-step: 2. Memo | Ek baar likha number dobara compute nahi hota
-step: 3. Table | Loop 1 se n tak array bharti hai
-step: 4. Read | Dono style ways(4) ko 5 dete hain
+step: 1. Ask | ways(4) chhote 3 aur 2 ko maangta hai | focus: 0
+step: 2. Memo | Ek baar likha number dobara compute nahi hota | focus: 1
+step: 3. Table | Loop 1 se n tak array bharti hai | focus: 2
+step: 4. Read | Dono style ways(4) ko 5 dete hain | focus: 3
 :::
 
 Upar wala stairs code pehle se bottom-up hai, do variables ke saath. Is section ka naya hissa do naam hain. Memoization top-down hai: recursion chhoti call karti hai, aur jawab ek array mein likh aati hai. Tabulation bottom-up hai: loop chhote index se bade index tak table bharti hai. Dono ka jawab same hona chahiye. Farq order ka hai, aur farq stack ka hai.
 
 ### 4.1 Top-down on the stairs
+
+:::steps
+title: Top-down on the stairs
+subtitle: Jaise Top-down on the stairs ko chhote example se trace karo
+nodes: ways(4) | ways(3) | ways(2) | ways(1)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. ways(4) | Bina memory ke do branches mein alag se chalta. | focus: 0
+step: 2. ways(3) | Chhote pe yeh chhupa rehta hai. | focus: 1
+step: 3. ways(2) | Bada wahi chhote sawal baar baar poochta hai. | focus: 2
+step: 4. ways(1) | Memo array us dohraane ko rokta hai. | focus: 3
+:::
 
 `ways(4)` ko `ways(3)` aur `ways(2)` chahiye. `ways(3)` ko `ways(2)` aur `ways(1)` chahiye. Bina memory ke `ways(2)` do branches mein alag se chalta. Chhote `n` pe yeh chhupa rehta hai. Bada `n` wahi chhote sawal baar baar poochta hai. Memo array us dohraane ko rokta hai.
 
@@ -353,30 +404,54 @@ Ek edge case: capacity `0` turant `0` return karti hai. Item bacha ho tab bhi ba
 ## 5. Kadane, the third classic
 
 :::company
-name: Uber
-hi: Ek system jaise Uber roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai. Yeh Uber ka private profit nahi hai.
-en: A system like Uber could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers. This is not a private Uber profit.
+name: Swiggy
+hi: Ek system jaise Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai.
+en: A system like Swiggy could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers.
 :::
 
 :::steps
 title: One choice at each day
-subtitle: Jaise Uber har din purana sum ya naya start chune
+subtitle: Jaise Swiggy har din purana sum ya naya start chune
 nodes: Day -2 | Restart 1 | Window 6 | Best 6
 captions: start | drop the past | 4 to 1 | stays
 pill: ok | O(n)
-step: 1. Start | Pehla din -2 best bhi hai aur current bhi
-step: 2. Restart | 1 akela, -2 ke saath judne se behtar hai
-step: 3. Window | 4, -1, 2, 1 ka sum 6 hai
-step: 4. Best | -5 ke baad bhi best 6 pe rukta hai
+step: 1. Start | Pehla din -2 best bhi hai aur current bhi | focus: 0
+step: 2. Restart | 1 akela, -2 ke saath judne se behtar hai | focus: 1
+step: 3. Window | 4, -1, 2, 1 ka sum 6 hai | focus: 2
+step: 4. Best | -5 ke baad bhi best 6 pe rukta hai | focus: 3
 :::
 
 ### 5.1 The choice at each index
+
+:::steps
+title: The choice at each index
+subtitle: Jaise The choice at each index ko chhote example se trace karo
+nodes: i | -2, 1, -3, 4, -1, 2, 1, -5,  | 4, -1, 2, 1 | 6
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. i | Kadane wahi DP hai jisme state chhoti hai. | focus: 0
+step: 2. -2, 1, -3, 4, -1, 2, 1, -5, | Index pe do choices hain. | focus: 1
+step: 3. 4, -1, 2, 1 | Is element ko purane hisse ke saath jodo, ya yahin se naya hissa shuru karo. | focus: 2
+step: 4. 6 | Purana hissa sirf tab useful hai jab uska sum is element ke saath bada pade. | focus: 3
+:::
 
 Kadane wahi DP hai jisme state chhoti hai. Index `i` pe do choices hain. Is element ko purane hisse ke saath jodo, ya yahin se naya hissa shuru karo. Purana hissa sirf tab useful hai jab uska sum is element ke saath bada pade. Sample `-2, 1, -3, 4, -1, 2, 1, -5, 4` pe best window `4, -1, 2, 1` hai, sum `6`.
 
 Yeh top-down bhi likha ja sakta hai: `best(i)` aakhri index `i` wale best sum ko kahe. `best(i) = a[i] + max(0, best(i - 1))` jab aap zero se neeche nahi girna chahte, lekin all-negative array pe zero galat hai kyunki kam se kam ek element chahiye. Is file ka code `Math.max(a[i], cur + a[i])` rakhta hai. All-negative `-3, -1, -2` ka jawab `-1` hai, zero nahi.
 
 ### 5.2 Why the space is O(1)
+
+:::steps
+title: Why the space is O(1)
+subtitle: Jaise Why the space is O(1) ko chhote example se trace karo
+nodes: dp[i] | cur | best | O(n)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. dp[i] | Poori table rakhne ki zaroorat nahi, kyunki agle index ko sirf pichla chahiye. | focus: 0
+step: 2. cur | Do variables, aur , kaafi hain. | focus: 1
+step: 3. best | Stairs ke do variables jaisa hi sikodna hai. | focus: 2
+step: 4. O(n) | Farq yeh hai ki Kadane max rakhta hai, stairs jod rakhti hai. | focus: 3
+:::
 
 Poori table `dp[i]` rakhne ki zaroorat nahi, kyunki agle index ko sirf pichla `cur` chahiye. Do variables, `cur` aur `best`, kaafi hain. Time `O(n)` hai, ek walk. Space `O(1)` hai. Stairs ke do variables jaisa hi sikodna hai. Farq yeh hai ki Kadane max rakhta hai, stairs jod rakhti hai.
 
@@ -432,22 +507,580 @@ Kadane `-2, 1, -3, 4, -1, 2, 1, -5, 4` pe `6` hai. Time `O(n)`, space `O(1)`. Al
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). Do variables `O(n)` time `O(1)` space. `n = 1` aur `n = 2` base hain.
+
+:::answer
+**Jawab:** `ways(5)` `8` hai. `ways(1)` `1` hai aur `ways(2)` `2` hai.
+
+`1` aur `2` base hain, loop unpe chalti hi nahi. `ways(3) = 2+1 = 3`, `ways(4) = 3+2 = 5`, `ways(5) = 5+3 = 8`. Do variables `a` aur `b` poori table ki jagah yahi do pichle answers rakhte hain.
+
+```java Dsa20I1.java run
+public class Dsa20I1 {
+    static int ways(int n) {
+        if (n <= 2) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+    public static void main(String[] args) {
+        // two variables keep ways(n-2) and ways(n-1)
+        System.out.println(ways(5));
+        System.out.println(ways(1));
+        System.out.println(ways(2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+1
+2
+```
+
+**Time and space:** Loop `O(n)` time hai. Do variables `O(1)` space hain.
+
+**Edges:** `n = 1` aur `n = 2` seedha return. `n = 0` is code mein `0` dega, seedhiyan nahi. Negative `n` bhi `n` return karega, sawal ka case nahi. Ek hi step allowed ho to yeh do-step wala jod galat ho jaata hai.
+:::
+
 2. [House Robber](https://leetcode.com/problems/house-robber/). Pichle do ghar `O(n)` time `O(1)` space. Padosi ek saath nahi. Khali array `0`.
+
+:::answer
+**Jawab:** `[1, 2, 3, 1]` ka best `4` hai. Khali array `0` hai.
+
+`1`: best `1`. `2`: `max(1, 2) = 2`. `3`: `max(2, 1+3) = 4`. Aakhri `1`: `max(4, 2+1) = 4`. Ghar `1` aur ghar `3` saath hain, padosi `2` aur `4` nahi. Khali loop ek baar nahi chalti, `prev1` `0` rehta hai.
+
+```java Dsa20I2.java run
+public class Dsa20I2 {
+    static int rob(int[] a) {
+        int prev2 = 0, prev1 = 0;
+        for (int x : a) {
+            int cur = Math.max(prev1, prev2 + x);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+    public static void main(String[] args) {
+        // take this house plus the one before last, or skip it
+        System.out.println(rob(new int[]{1, 2, 3, 1}));
+        System.out.println(rob(new int[]{}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+0
+```
+
+**Time and space:** Ek walk `O(n)` time hai. Do pichle ghar `O(1)` space hain.
+
+**Edges:** Khali array `0`. Ek ghar usi ki value. Saare `0` pe `0`. Negative loot is problem mein nahi, max phir bhi chhota number chhod dega. Duplicate values padosi rule nahi todte.
+:::
+
 3. [Coin Change](https://leetcode.com/problems/coin-change/). Bottom-up `O(amount * coins)`. Impossible pe `-1`. Amount `0` pe `0` coins.
+
+:::answer
+**Jawab:** amount `11` pe `3` coins hain, `5+5+1`. Amount `0` pe `0` coins. Sirf `2` se `3` ban hi nahi sakta, `-1`.
+
+`dp[0] = 0`. `5` do baar aur `1` ek baar. `dp[11]` `3` tak girta hai. Amount `0` pe loop `x = coin` se shuru hota hai aur `0` se pehle nahi jaata, `dp[0]` `0` rehta hai. Coin `2` amount `3` ko chhoo hi nahi paata, sentinel `amount+1` reh jaata hai, print `-1`.
+
+```java Dsa20I3.java run
+import java.util.Arrays;
+public class Dsa20I3 {
+    static int coin(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, amount + 1);
+        dp[0] = 0;
+        for (int coin : coins) {
+            for (int x = coin; x <= amount; x++) {
+                dp[x] = Math.min(dp[x], dp[x - coin] + 1);
+            }
+        }
+        return dp[amount] > amount ? -1 : dp[amount];
+    }
+    public static void main(String[] args) {
+        // left to right is correct here because a coin may be reused
+        System.out.println(coin(new int[]{1, 2, 5}, 11));
+        System.out.println(coin(new int[]{1}, 0));
+        System.out.println(coin(new int[]{2}, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+0
+-1
+```
+
+**Time and space:** Bottom-up `O(amount * coins)` time hai. `dp` array `O(amount)` space hai.
+
+**Edges:** Amount `0` hamesha `0`. Khali coin list aur amount `> 0` pe `-1`. Ek coin jo amount ko divide kare, count `amount / coin`. Duplicate coin same `dp` ko dobara behtar nahi banata.
+:::
+
 4. [Partition Equal Subset Sum](https://leetcode.com/problems/partition-equal-subset-sum/). 0/1 knapsack `O(n * sum/2)`. Odd total false.
+
+:::answer
+**Jawab:** `[1, 5, 11, 5]` true hai. `[1, 2, 3, 5]` false hai kyunki total `11` odd hai.
+
+Pehla total `22`, aadha `11`. `11` ek taraf aur `1+5+5` doosri taraf. Doosra total `11` do barabar hisson mein nahi toot-ta. Even case 0/1 knapsack hai, target `sum/2`, right-to-left taaki item do baar na jude.
+
+```java Dsa20I4.java run
+public class Dsa20I4 {
+    static boolean can(int[] a) {
+        int sum = 0;
+        for (int x : a) sum += x;
+        if ((sum & 1) == 1) return false;
+        int t = sum / 2;
+        boolean[] dp = new boolean[t + 1];
+        dp[0] = true;
+        for (int x : a) {
+            for (int c = t; c >= x; c--) dp[c] = dp[c] || dp[c - x];
+        }
+        return dp[t];
+    }
+    public static void main(String[] args) {
+        // odd totals cannot split; even totals use a 0/1 knapsack
+        System.out.println(can(new int[]{1, 5, 11, 5}));
+        System.out.println(can(new int[]{1, 2, 3, 5}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** `O(n * sum/2)` time hai. Boolean row `O(sum/2)` space hai.
+
+**Edges:** Khali array total `0`, even, `dp[0]` true. Ek element odd ho to false, even `2` ho to do `1` nahi bante kyunki item ek hi hai, false. Duplicate `5, 5` target `5` pe true. Negative number sum ko odd/even ulta kar sakta hai.
+:::
+
 5. [Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/). DP `O(n^2)`. Tails wala patience `O(n log n)`.
+
+:::answer
+**Jawab:** lambai `4` hai. Ek sequence `2, 3, 7, 101` hai.
+
+`10` aur `9` lambai `1` se shuru hote hain. `2` bhi `1`. `5` `2` ke baad `2`. `3` `2` ke baad `2`. `7` `3` ya `5` ke baad `3`. `101` uske baad `4`. `18` `7` ke baad `4` nahi badalta, `101` se chhota hai. Best `4`.
+
+```java Dsa20I5.java run
+public class Dsa20I5 {
+    static int lis(int[] a) {
+        int n = a.length;
+        int[] dp = new int[n];
+        int best = 1;
+        for (int i = 0; i < n; i++) {
+            dp[i] = 1;
+            for (int j = 0; j < i; j++) {
+                if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+            }
+            best = Math.max(best, dp[i]);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // every earlier smaller value can extend by one
+        System.out.println(lis(new int[]{10, 9, 2, 5, 3, 7, 101, 18}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** Do loops `O(n^2)` time hain. `dp` array `O(n)` space hai. Patience tails `O(n log n)` time kar sakta hai.
+
+**Edges:** Khali array is code `best = 1` se galat shuru karega, length `0` alag se rakho. Ek element `1`. Saare decreasing pe `1`. Duplicates strict `<` ki wajah se lambai nahi badhate.
+:::
+
 6. [Unique Paths](https://leetcode.com/problems/unique-paths/). Grid DP `O(m * n)`. Ek row `O(n)` space mein sikod sakte ho.
+
+:::answer
+**Jawab:** `3` rows aur `2` columns pe `3` raaste hain.
+
+Moves sirf right ya down. Do down aur ek right. Order: down down right, down right down, right down down. Ek row ka `dp` pehle `[1, 1]` hai. Doosri row pe right cell `1+1 = 2`. Teesri row pe `2+1 = 3`.
+
+```java Dsa20I6.java run
+import java.util.Arrays;
+public class Dsa20I6 {
+    static int paths(int m, int n) {
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);
+        for (int r = 1; r < m; r++) {
+            for (int c = 1; c < n; c++) dp[c] += dp[c - 1];
+        }
+        return dp[n - 1];
+    }
+    public static void main(String[] args) {
+        // one row: each cell adds the left neighbour onto the cell above
+        System.out.println(paths(3, 2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Grid `O(m * n)` time hai. Ek row `O(n)` space hai.
+
+**Edges:** `1 by 1` pe `1` raasta, kuch move nahi. `1` row pe sirf right, `1` raasta. `m` ya `n` zero ho to grid hai hi nahi. Duplicate cells nahi hote, har cell ek baar judta hai.
+:::
+
 7. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane `O(n)` `O(1)`. All-negative aur ek element.
+
+:::answer
+**Jawab:** best window `4, -1, 2, 1` ka sum `6` hai. All-negative `-3, -1, -2` pe jawab `-1` hai, zero nahi.
+
+`-2` se start. `1` akela behtar hai. `-3` us `1` ko todta hai. `4` naya start hai, phir `-1`, `2`, `1` milkar `6`. `-5` current ko giraata hai, best `6` rehta hai. Aakhri `4` akela `6` ko nahi haraata. All-negative mein sabse kam bura element `-1` hai.
+
+```java Dsa20I7.java run
+public class Dsa20I7 {
+    static int maxSum(int[] a) {
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            cur = Math.max(a[i], cur + a[i]);
+            best = Math.max(best, cur);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // restart when the running sum is worse than the element alone
+        System.out.println(maxSum(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}));
+        System.out.println(maxSum(new int[]{-3, -1, -2}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+```
+
+**Time and space:** Ek walk `O(n)` time hai. `cur` aur `best` `O(1)` space hain.
+
+**Edges:** Khali array `a[0]` pe girta hai. Ek element wahi best hai. Saare negative pe zero mat likhna. Duplicate max values mein pehli best rehti hai jab tak koi badi na aaye.
+:::
+
 8. [Edit Distance](https://leetcode.com/problems/edit-distance/). Do strings `O(n * m)` time aur space. Khali string doosri ki lambai hai.
+
+:::answer
+**Jawab:** `cat` se `cut` ek replace hai, cost `1`. Khali string se `ab` do inserts hain, cost `2`.
+
+`c` same, `a` aur `u` alag, `t` same. Beech wala letter badalna hi kaafi hai. Khali pehli string ki row `0, 1, 2` hai, aakhri cell doosri string ki lambai.
+
+```java Dsa20I8.java run
+public class Dsa20I8 {
+    static int edit(String a, String b) {
+        int n = a.length(), m = b.length();
+        int[][] dp = new int[n + 1][m + 1];
+        for (int i = 0; i <= n; i++) dp[i][0] = i;
+        for (int j = 0; j <= m; j++) dp[0][j] = j;
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= m; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1];
+                else dp[i][j] = 1 + Math.min(dp[i - 1][j - 1], Math.min(dp[i - 1][j], dp[i][j - 1]));
+            }
+        }
+        return dp[n][m];
+    }
+    public static void main(String[] args) {
+        // replace, delete, or insert, and an empty string costs the other length
+        System.out.println(edit("cat", "cut"));
+        System.out.println(edit("", "ab"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** Do strings `O(n * m)` time aur `O(n * m)` space hain.
+
+**Edges:** Dono khali hon to `0`. Ek khali ho to doosri ki lambai. Same strings pe `0`. Duplicate letters diagonal copy karte hain jab match ho.
+:::
+
+## Summary
+
+- **1. Reuse a smaller answer.** Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai.
+- **2. Stairs.** `1` phir `2` alag raasta hai, `2` phir `1` alag raasta hai.
+- **3. Knapsack.** Item ki value woh faayda hai jo aap rakhna chahte ho.
+- **4. Memoization and tabulation.** Upar wala stairs code pehle se bottom-up hai, do variables ke saath.
+- **5. Kadane, the third classic.** Kadane wahi DP hai jisme state chhoti hai.
+- capacity ki loop right se left chalti hai, taaki `dp[c - weight]` abhi is item se update na hua ho. Warna wahi item do baar jud jaata hai.
+- memoization recursion ko yaad dilati hai. Tabulation chhote index se table bharti hai. Stairs dono se `5` deti hai. Knapsack memo `7` deta hai, `O(nW)`. Kadane ek walk mein `6` deta hai, space `O(1)`, aur all-negative pe sabse kam bura element.
 ## Practice Questions
 
 1. `ways(1)`, `ways(2)`, `ways(3)`, aur `ways(4)` ki values kya hain? `ways(4)` ke paanch raaste likho.
+
+:::answer
+**Jawab:** `ways(1) = 1`, `ways(2) = 2`, `ways(3) = 3`, `ways(4) = 5`.
+
+`ways(4)` ke paanch raaste: `1+1+1+1`, `1+1+2`, `1+2+1`, `2+1+1`, aur `2+2`. `ways(3)` ke teen `1+1+1`, `1+2`, `2+1` hain. `3 + 2 = 5`. Koi raasta do baar nahi hai. `1+1+2` aur `2+1+1` alag hain.
+
+```java Dsa20Q1.java run
+public class Dsa20Q1 {
+    static int ways(int n) {
+        if (n <= 2) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+    public static void main(String[] args) {
+        // ways(4) is ways(3) + ways(2)
+        System.out.println(ways(1));
+        System.out.println(ways(2));
+        System.out.println(ways(3));
+        System.out.println(ways(4));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+3
+5
+```
+
+**Time and space:** `n = 4` tak loop `O(n)` time hai. Do variables `O(1)` space hain.
+
+**Edges:** `n = 1` sirf `1`. `n = 2` `1+1` aur `2`. `n = 0` is function mein `0`. Negative return seedha `n` hai, seedhi ka case nahi.
+:::
+
 2. ClimbStairs mein `a` aur `b` shuru mein `1` aur `2` kyun hain?
+
+:::answer
+**Jawab:** `a = 1` aur `b = 2` isliye hain kyunki yeh `ways(1)` aur `ways(2)` hain.
+
+Loop `i = 3` se chalti hai. Pehle chakkar se pehle do base answers haath mein hone chahiye. `a` purana chhota hai, `b` usse ek seedhi aage. `i = 3` pe `c = 1+2 = 3`, phir `a` `2` ban jaata hai aur `b` `3`.
+
+```java Dsa20Q2.java run
+public class Dsa20Q2 {
+    public static void main(String[] args) {
+        // a is ways(1) and b is ways(2) before i starts at 3
+        int a = 1;
+        int b = 2;
+        System.out.println(a);
+        System.out.println(b);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** Do assigns `O(1)` time aur `O(1)` space hain.
+
+**Edges:** `n = 1` in variables tak aata hi nahi, seedha `1` return. `n = 2` bhi loop skip. `a` ko `0` se seed karoge to `ways(3)` `2` ban jaayega, jo teen raaston se kam hai. Negative seed is recurrence ko tod dega.
+:::
+
 3. `ways(2)` loop mein enter kyun nahi karta?
+
+:::answer
+**Jawab:** `ways(2)` loop mein enter nahi karta kyunki `n <= 2` true hai aur method turant `2` return karti hai.
+
+Loop ki shuruaat `i = 3` hai. `3 <= 2` false hai, isliye `i = 3` wala chakkar `n = 2` pe chalta hi nahi. Return value `n` khud hai, yaani `2`: do single steps, ya ek double step.
+
+```java Dsa20Q3.java run
+public class Dsa20Q3 {
+    public static void main(String[] args) {
+        // n <= 2 returns before i = 3
+        int n = 2;
+        System.out.println(3 <= n);
+        System.out.println(n);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+2
+```
+
+**Time and space:** Base check `O(1)` time aur `O(1)` space hai.
+
+**Edges:** `n = 1` bhi yahi return, value `1`. `n = 3` check fail karta hai aur loop ek baar chalti hai. `n = 0` bhi `<= 2` mein aa jaata hai aur `0` return karta hai. Negative bhi loop se pehle return ho jaata hai.
+:::
+
 4. Do items, weights `2` aur `3`, values `3` aur `4`, capacity `5`. Sirf pehla, sirf doosra, aur dono ki value kya hai?
+
+:::answer
+**Jawab:** sirf pehla `3` hai, sirf doosra `4` hai, dono `7` hain.
+
+Pehla weight `2` capacity `5` mein samaata hai, value `3`. Doosra weight `3` bhi samaata hai, value `4`. Dono ka weight `2+3 = 5`, value `3+4 = 7`. Capacity ke barabar hai, isliye allowed hai. Kuch na lo to value `0`.
+
+```java Dsa20Q4.java run
+public class Dsa20Q4 {
+    public static void main(String[] args) {
+        // first item, second item, then both, all fit in capacity 5
+        int first = 3;
+        int second = 4;
+        int both = 3 + 4;
+        System.out.println(first);
+        System.out.println(second);
+        System.out.println(both);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+7
+```
+
+**Time and space:** Teen choices `O(1)` hain. Knapsack table `O(nW)` time aur is demo mein `O(W)` space hai.
+
+**Edges:** Capacity `0` pe teeno choices mein se koi item nahi, value `0`. Capacity `4` pe dono nahi samaate, best `4`. Ek item ho to doosra aur dono gayab. Negative value max ko ulta kar sakti hai. Duplicate item 0/1 mein do baar nahi jaata.
+:::
+
 5. Pehla item ke baad `dp[4]` `6` kyun nahi hota?
+
+:::answer
+**Jawab:** pehle item ke baad `dp[4]` `3` hai, `6` nahi. `6` tab banta jab wahi item do baar jud jaaye.
+
+Right-to-left: `c = 4` pe `dp[2]` abhi `0` hai, take `0+3 = 3`. `c = 2` baad mein `3` likhta hai, `dp[4]` use dobara nahi padhta. Left-to-right: `c = 2` pehle `dp[2] = 3`, phir `c = 4` pe `3+3 = 6`. Ek item ki value `3` hai, `6` do copies hain.
+
+```java Dsa20Q5.java run
+public class Dsa20Q5 {
+    static int backward(int cap) {
+        int[] dp = new int[cap + 1];
+        int w = 2, v = 3;
+        for (int c = cap; c >= w; c--) dp[c] = dp[c - w] + v;
+        return dp[4];
+    }
+    static int forward(int cap) {
+        int[] dp = new int[cap + 1];
+        int w = 2, v = 3;
+        for (int c = w; c <= cap; c++) dp[c] = dp[c - w] + v;
+        return dp[4];
+    }
+    public static void main(String[] args) {
+        // right to left reads a still-zero dp[2]; left to right reads the new 3
+        System.out.println(backward(5));
+        System.out.println(forward(5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+6
+```
+
+**Time and space:** Ek item ki capacity loop `O(W)` time aur `O(W)` space hai.
+
+**Edges:** Capacity `2` pe dono direction `3` deti hain, doosri copy ki jagah nahi. Capacity `1` pe item samaata hi nahi, `dp[1]` `0`. Khali item list pe saare `0`. Negative weight loop ki direction tod degi.
+:::
+
 6. Doosra item `c = 5` pe `dp[2]` ko kaise use karta hai, aur `7` kaun se do values ka jod hai?
+
+:::answer
+**Jawab:** `c = 5` pe doosra item `dp[2] + 4` padhta hai. `3` aur `4` ka jod `7` hai.
+
+Pehle item ke baad `dp[2] = 3`, weight `2` ki value. Doosra item weight `3`, value `4`. `2 + 3 = 5`, isliye capacity `5` pe chhoti jagah `dp[2]` hai. `3 + 4 = 7`, jo purane `dp[5] = 3` se bada hai, isliye `dp[5]` `7` ban jaata hai.
+
+```java Dsa20Q6.java run
+public class Dsa20Q6 {
+    public static void main(String[] args) {
+        // dp[2] still holds the first item when the second item reads it
+        int[] dp = {0, 0, 3, 4, 4, 7};
+        int fromFirst = dp[2];
+        int second = 4;
+        System.out.println(fromFirst);
+        System.out.println(second);
+        System.out.println(fromFirst + second);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+7
+```
+
+**Time and space:** Ek cell update `O(1)` hai. Poori table `O(nW)` time aur `O(W)` space hai.
+
+**Edges:** `dp[2]` zero ho to sirf doosra item `4` rehta hai. Capacity `4` pe `dp[1] + 4 = 4`, pehla item wahan nahi samaata. Khali pehla item ho to `7` banta hi nahi. Negative value `7` ko neeche kheench sakti hai.
+:::
+
 7. Left se right loop ek item ko do baar kaise jod deti hai? Weight `2` value `3` wala chhota example apne shabdon mein bolo.
+
+:::answer
+**Jawab:** left-to-right loop weight `2` value `3` ko do baar jod deti hai. `dp[2]` `3` banta hai, phir `dp[4]` `6`.
+
+`c = 2` pe take `dp[0] + 3 = 3`. `c = 4` usi round mein naye `dp[2]` ko padhta hai, `3 + 3 = 6`. `6` ka matlab wahi item do copies. 0/1 mein yeh galat hai. Right-to-left pe `c = 4` pehle aata, us waqt `dp[2]` abhi `0` hota, take sirf `3`.
+
+```java Dsa20Q7.java run
+public class Dsa20Q7 {
+    public static void main(String[] args) {
+        // left to right sees the value this same item just wrote
+        int[] dp = new int[5];
+        int w = 2, v = 3;
+        dp[2] = dp[0] + v;
+        dp[4] = dp[2] + v;
+        System.out.println(dp[2]);
+        System.out.println(dp[4]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+6
+```
+
+**Time and space:** Do cells `O(1)` hain. Capacity loop `O(W)` time aur `O(W)` space hai.
+
+**Edges:** Capacity `2` pe doosri copy ki jagah nahi, `dp[2]` `3` rehta hai. Capacity `0` pe loop chalti hi nahi. Ek hi item aur backward loop `6` nahi banne deti. Duplicate alag item ho to forward loop use bhi extra baar jod sakti hai.
+:::
 
 ## Assignment
 

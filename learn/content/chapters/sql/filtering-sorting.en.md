@@ -17,23 +17,37 @@ The scripts run on SQLite. Ratings and prices are lesson numbers. [SQL CRUD](../
 ## 1. WHERE and comparisons
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato sirf Delhi ke veg kitchens dikha sakta hai. Yeh Zomato ka filter code nahi hai.
-en: A system like Zomato could show only the veg kitchens in Delhi. This is not Zomato's filter code.
+name: IRCTC
+hi: Ek system jaise IRCTC sirf Delhi ke veg kitchens dikha sakta hai.
+en: A system like IRCTC could show only the veg kitchens in Delhi.
 :::
 
 :::steps
 title: Keep the true rows
-subtitle: Like Zomato asking for both Delhi and veg to be true
+subtitle: Like IRCTC asking for both Delhi and veg to be true
 nodes: 4 rows | AND | id 1
 captions: start | both true | kept
 pill: ok | one row
-step: 1. City | Delhi is true on id 1 and id 2
-step: 2. Veg | Only id 1 is also veg 1
-step: 3. Result | Spice drops out
+step: 1. City | Delhi is true on id 1 and id 2 | focus: 2
+step: 2. Veg | Only id 1 is also veg 1 | focus: 2
+step: 3. Result | Spice drops out | focus: 2
+step: 4. 4 rows | This node is 4 rows. Its role in the picture is start. | focus: 0
+step: 5. AND | This node is AND. Its role in the picture is both true. | focus: 1
 :::
 
 ### 1.1 Operators
+
+:::steps
+title: Operators
+subtitle: Like a worked trace of Operators
+nodes: = | <> | != | <
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. = | Order on text is alphabetical, so do not store numbers as text or can look larger than . | focus: 0
+step: 2. <> | False and unknown both fall away. | focus: 1
+step: 3. != | The sample table holds Anand in Delhi with rating 5 and veg 1, Spice in Delhi with rating 3 and veg 0, Coast in Pune with rating NULL and veg 1, and Anand in Pune with rating 4 and veg 1. | focus: 2
+step: 4. < | Spice is in Delhi but veg is 0. | focus: 3
+:::
 
 `=` means equal. `<>` and `!=` both mean not equal. `<`, `>`, `<=`, and `>=` are order. Order on text is alphabetical, so do not store numbers as text or `'9'` can look larger than `'10'`. `WHERE` keeps only true rows. False and unknown both fall away.
 
@@ -84,17 +98,43 @@ id
 ```
 
 ```java FilterRows.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class FilterRows {
-    public static void main(String[] args) {
-        // same keep-rule as city = Delhi AND veg = 1
-        int[] id = {1, 2, 3, 4};
-        String[] city = {"Delhi", "Delhi", "Pune", "Pune"};
-        int[] veg = {1, 0, 1, 1};
-        System.out.println("id");
-        for (int i = 0; i < id.length; i++) {
-            if (city[i].equals("Delhi") && veg[i] == 1) System.out.println(id[i]);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:FilterRows;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // city = Delhi AND veg = 1, read from H2
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE dish (id INT PRIMARY KEY, city VARCHAR(20), veg INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO dish (id, city, veg) VALUES (?, ?, ?)")) {
+                int[][] veg = {{1, 1}, {2, 0}, {3, 1}, {4, 1}};
+                String[] city = {"Delhi", "Delhi", "Pune", "Pune"};
+                for (int i = 0; i < veg.length; i++) {
+                    ps.setInt(1, veg[i][0]); ps.setString(2, city[i]); ps.setInt(3, veg[i][1]); ps.executeUpdate();
+                }
+            }
+            System.out.println("id");
+            try (PreparedStatement ps = c.prepareStatement("SELECT id FROM dish WHERE city = ? AND veg = ? ORDER BY id")) {
+                ps.setString(1, "Delhi");
+                ps.setInt(2, 1);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) System.out.println(rs.getInt(1));
+                }
+            }
         }
     }
+
 }
 ```
 
@@ -108,23 +148,36 @@ id
 ## 2. AND, OR, NOT, and three-valued logic
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek kitchen ko tab chune jab veg true ho aur band ka flag false ho. Yeh Swiggy ka search code nahi hai.
-en: A system like Swiggy could keep a kitchen only when veg is true and the closed flag is false. This is not Swiggy's search code.
+name: Uber
+hi: Ek system jaise Uber ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.
+en: A system like Uber could keep a kitchen only when veg is true and the closed flag is false.
 :::
 
 :::steps
 title: Unknown is not false
-subtitle: Like Swiggy refusing to treat an unknown rating as true
+subtitle: Like Uber refusing to treat an unknown rating as true
 nodes: true | unknown | false
 captions: keep | drop | drop
 pill: warn | 3 values
-step: 1. AND | Both must be true. Unknown drops the line
-step: 2. OR | One true is enough. Unknown depends on the other side
-step: 3. NOT | NOT unknown is still unknown
+step: 1. AND | Both must be true. Unknown drops the line | focus: 0
+step: 2. OR | One true is enough. Unknown depends on the other side | focus: 0
+step: 3. NOT | NOT unknown is still unknown | focus: 1
+step: 4. false | This node is false. Its role in the picture is drop. | focus: 2
 :::
 
 ### 2.1 Precedence
+
+:::steps
+title: Precedence
+subtitle: Like a worked trace of Precedence
+nodes: AND | OR | means | NOT
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. AND | binds before , the way multiplication binds before addition. | focus: 0
+step: 2. OR | Without brackets, the reading in your head is often the other one. | focus: 1
+step: 3. means | keeps rows where veg is not 1. | focus: 2
+step: 4. NOT | In this sample that is only id 2. | focus: 3
+:::
 
 `AND` binds before `OR`, the way multiplication binds before addition. `city = 'Delhi' OR city = 'Pune' AND veg = 1` means `city = 'Delhi' OR (city = 'Pune' AND veg = 1)`. Without brackets, the reading in your head is often the other one. Write brackets. `NOT` binds first. `NOT veg = 1` keeps rows where veg is not 1. In this sample that is only id 2.
 
@@ -168,23 +221,36 @@ In the second query `rating = NULL` is never true. The rows that remain came onl
 ## 3. IN, BETWEEN, LIKE, and IS NULL
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ek size range aur ek naam ke prefix se sku chun sakta hai. Yeh Myntra ka catalog search nahi hai.
-en: A system like Myntra could pick a sku by a size range and a name prefix. This is not Myntra's catalog search.
+name: Google Maps
+hi: Ek system jaise Google Maps ek size range aur ek naam ke prefix se sku chun sakta hai.
+en: A system like Google Maps could pick a sku by a size range and a name prefix.
 :::
 
 :::steps
 title: Four filters
-subtitle: Like Myntra keeping a range, a list, a prefix, and unknown apart
+subtitle: Like Google Maps keeping a range, a list, a prefix, and unknown apart
 nodes: IN | BETWEEN | LIKE | IS NULL
 captions: list | range | pattern | unknown
 pill: ok | named tests
-step: 1. IN and BETWEEN | A list and a closed range. NULL is outside both
-step: 2. LIKE | A% is a prefix. %a% matches in the middle
-step: 3. IS NULL | Only unknown, not an equality test
+step: 1. IN and BETWEEN | A list and a closed range. NULL is outside both | focus: 1
+step: 2. LIKE | A% is a prefix. %a% matches in the middle | focus: 2
+step: 3. IS NULL | Only unknown, not an equality test | focus: 3
+step: 4. IN | This node is IN. Its role in the picture is list. | focus: 0
 :::
 
 ### 3.1 Lists and ranges
+
+:::steps
+title: Lists and ranges
+subtitle: Like a worked trace of Lists and ranges
+nodes: city IN ('Delhi','Pune') | IN | NOT IN | rating BETWEEN 4 AND 5
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. city IN ('Delhi','Pune') | means either of those two. | focus: 0
+step: 2. IN | An empty list is an error on some engines and a surprise on others. | focus: 1
+step: 3. NOT IN | can empty a whole query because of NULL. | focus: 2
+step: 4. rating BETWEEN 4 AND 5 | That trap is in the subquery chapter. | focus: 3
+:::
 
 `city IN ('Delhi','Pune')` means either of those two. An empty `IN` list is an error on some engines and a surprise on others. `NOT IN` can empty a whole query because of NULL. That trap is in the subquery chapter. The list here has no NULL. `rating BETWEEN 4 AND 5` means `rating >= 4 AND rating <= 5`. The range is closed: 4 and 5 are both inside. A NULL rating does not fall inside BETWEEN. Coast is out for that reason. Spice's 3 is out too.
 
@@ -244,23 +310,35 @@ id
 ## 4. DISTINCT, ORDER BY, LIMIT, OFFSET
 
 :::company
-name: Uber
-hi: Ek system jaise Uber cities ki unique list banaye aur sabse unche fare wale do trip dikhaye. Yeh Uber ka trip table nahi hai.
-en: A system like Uber could build a unique city list and show the two highest fares. This is not Uber's trip table.
+name: Zomato
+hi: Ek system jaise Zomato cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.
+en: A system like Zomato could build a unique city list and show the two highest fares.
 :::
 
 :::steps
 title: Sort, then cut
-subtitle: Like Uber sorting first and then cutting to two rows
+subtitle: Like Zomato sorting first and then cutting to two rows
 nodes: DISTINCT | ORDER | LIMIT
 captions: unique | sequence | cut
 pill: ok | top 2
-step: 1. DISTINCT | Anand once
-step: 2. NULLS LAST | The unknown city goes to the end
-step: 3. LIMIT 2 | Only the first two sorted rows
+step: 1. DISTINCT | Anand once | focus: 0
+step: 2. NULLS LAST | The unknown city goes to the end | focus: 1
+step: 3. LIMIT 2 | Only the first two sorted rows | focus: 2
 :::
 
 ### 4.1 Unique names and NULL order
+
+:::steps
+title: Unique names and NULL order
+subtitle: Like a worked trace of Unique names and NULL order
+nodes: DISTINCT name | ORDER BY name | DISTINCT | SELECT DISTINCT city, name
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. DISTINCT name | collapses two Anand rows into one. | focus: 0
+step: 2. ORDER BY name | Without an order, distinct does not promise an order. | focus: 1
+step: 3. DISTINCT | returns Anand, Coast, Spice. | focus: 2
+step: 4. SELECT DISTINCT city, name | applies to the whole selected row. | focus: 3
+:::
 
 `DISTINCT name` collapses two Anand rows into one. Without an order, distinct does not promise an order. `ORDER BY name` returns Anand, Coast, Spice. `DISTINCT` applies to the whole selected row. `SELECT DISTINCT city, name` keeps two Anand rows apart when the city differs. If you only want a unique name, select only the name, or use `GROUP BY` when you also want a count.
 
@@ -305,13 +383,40 @@ id
 ```
 
 ```java SortLimit.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class SortLimit {
-    public static void main(String[] args) {
-        // ratings 5, 3, unknown, 4. Highest two known ratings are 5 then 4.
-        System.out.println("id");
-        System.out.println(1);
-        System.out.println(4);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:SortLimit;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // highest two known ratings. NULL sorts last in this ORDER BY.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE rate (id INT PRIMARY KEY, stars INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO rate (id, stars) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setInt(2, 5); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setInt(2, 3); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setNull(2, java.sql.Types.INTEGER); ps.executeUpdate();
+                ps.setInt(1, 4); ps.setInt(2, 4); ps.executeUpdate();
+            }
+            System.out.println("id");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT id FROM rate WHERE stars IS NOT NULL ORDER BY stars DESC, id ASC LIMIT 2");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getInt(1));
+            }
+        }
+    }
+
 }
 ```
 
@@ -326,23 +431,37 @@ id
 ## 5. Logical order of a query
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart pehle filter kare, phir heading banaye, phir sort kare. Yeh Flipkart ka SQL engine nahi hai.
-en: A system like Flipkart could filter first, build the heading second, and sort third. This is not Flipkart's SQL engine.
+name: Swiggy
+hi: Ek system jaise Swiggy pehle filter kare, phir heading banaye, phir sort kare.
+en: A system like Swiggy could filter first, build the heading second, and sort third.
 :::
 
 :::steps
 title: Written order is not run order
-subtitle: Like Flipkart running WHERE before SELECT
+subtitle: Like Swiggy running WHERE before SELECT
 nodes: FROM | WHERE | SELECT | ORDER | LIMIT
 captions: rows | keep | headings | sort | cut
 pill: ok | logical
-step: 1. FROM and WHERE | Rows are chosen. The alias does not exist yet
-step: 2. SELECT | Headings and expressions
-step: 3. ORDER BY then LIMIT | The cut is last
+step: 1. FROM and WHERE | Rows are chosen. The alias does not exist yet | focus: 1
+step: 2. SELECT | Headings and expressions | focus: 2
+step: 3. ORDER BY then LIMIT | The cut is last | focus: 4
+step: 4. FROM | This node is FROM. Its role in the picture is rows. | focus: 0
+step: 5. ORDER | This node is ORDER. Its role in the picture is sort. | focus: 3
 :::
 
 ### 5.1 The sequence
+
+:::steps
+title: The sequence
+subtitle: Like a worked trace of The sequence
+nodes: FROM | WHERE | GROUP BY | HAVING
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. FROM | The logical order is , , , , , , , . | focus: 0
+step: 2. WHERE | This chapter has no group, but the order is the same. | focus: 1
+step: 3. GROUP BY | You write the query starting at . | focus: 2
+step: 4. HAVING | That is why a alias is often invisible in . | focus: 3
+:::
 
 The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. This chapter has no group, but the order is the same. You write the query starting at `SELECT`. The engine starts at `FROM`. That is why a `SELECT` alias is often invisible in `WHERE`. `ORDER BY` can see the alias, because it comes after `SELECT`. SQLite accepts an alias in `ORDER BY`. `WHERE rupees > 3` can fail when `rupees` is only an `AS` name. Write the real column name in `WHERE`.
 
@@ -350,18 +469,262 @@ The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`
 
 ### 5.2 What the optimizer may change
 
+:::steps
+title: What the optimizer may change
+subtitle: Like a worked trace of What the optimizer may change
+nodes: WHERE | LIMIT | EXPLAIN | = NULL
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. WHERE | Logical order is what the result means. | focus: 0
+step: 2. LIMIT | The engine may use an index and do less work inside, as long as the result stays the same. | focus: 1
+step: 3. EXPLAIN | You understand as happening before . | focus: 2
+step: 4. = NULL | The planner may search instead of scan. | focus: 3
+:::
+
 Logical order is what the result means. The engine may use an index and do less work inside, as long as the result stays the same. You understand `WHERE` as happening before `LIMIT`. The planner may search instead of scan. The meaning does not change. The plan does. `EXPLAIN` shows that plan. It is the tool of the indexes chapter and the query optimization chapter.
 
 > Keep this: `WHERE` does not keep unknown. Do not write `= NULL`. `AND` drops a row on unknown when the other side is not true. `LIMIT` cuts after the sort.
 
+## Summary
+
+- **1. WHERE and comparisons.** Order on text is alphabetical, so do not store numbers as text or `'9'` can look larger than `'10'`.
+- **2. AND, OR, NOT, and three-valued logic.** `AND` binds before `OR`, the way multiplication binds before addition.
+- **3. IN, BETWEEN, LIKE, and IS NULL.** `city IN ('Delhi','Pune')` means either of those two.
+- **4. DISTINCT, ORDER BY, LIMIT, OFFSET.** `DISTINCT name` collapses two Anand rows into one.
+- **5. Logical order of a query.** The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
+- `WHERE` does not keep unknown. Do not write `= NULL`. `AND` drops a row on unknown when the other side is not true. `LIMIT` cuts after the sort.
 ## Practice Questions
 
 1. Why is `city = 'Delhi' AND veg = 1` only id 1 in the sample? Why does Spice drop?
+
+:::answer
+**Answer:** Only id `1`, Anand, comes back from this filter. Spice is in Delhi, but `veg` is `0`, so `AND` drops that row.
+
+1. `AND` is true only when both parts are true. `city = 'Delhi'` is true for Anand and for Spice.
+2. `veg = 1` is true only for Anand. Spice has `veg` `0`, so that row is marked non-veg. The two conditions are not both true for Spice.
+3. Coast and the Pune Anand are not in Delhi, so the first part drops them on its own.
+4. `ORDER BY id` keeps the one remaining row at id `1`. The primary key is `id`. A primary key is the column that identifies each row.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE city = 'Delhi' AND veg = 1 ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Anand
+```
+
+**Edges:** An empty table prints only the header. A NULL city makes `city = 'Delhi'` unknown, so the row drops. `veg` cannot be NULL here because the column is `NOT NULL`. Writing only `veg = 1` would also keep the veg rows from Pune.
+:::
+
 2. Why does `rating > 3 OR city = 'Pune'` keep Coast when the rating is NULL?
+
+:::answer
+**Answer:** Ids `1`, `3`, and `4` come back. Coast has a NULL rating and still stays, because `city = 'Pune'` is true and `OR` accepts one true part.
+
+1. `OR` is true when at least one part is true. An unknown part can still leave the whole condition true when the other part is true.
+2. Id `1` has rating `5`, which is greater than `3`. The row stays even though the city is Delhi.
+3. Id `2`, Spice, has rating `3`. That is not greater than `3`, and the city is Delhi, not Pune. Both parts fail. Spice drops.
+4. Id `3`, Coast, has a NULL rating. `NULL > 3` is unknown. The city is Pune, which is true. `OR` keeps the row. Id `4` has rating `4` and city Pune, so it stays too.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE rating > 3 OR city = 'Pune' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Anand
+3|Coast
+4|Anand
+```
+
+**Edges:** An empty table returns no id. When both parts are unknown, such as a NULL rating and a NULL city, `OR` stays unknown and `WHERE` drops the row. `AND` would drop Coast here, because the rating part is unknown.
+:::
+
 3. What do `1 AND NULL`, `0 AND NULL`, `1 OR NULL`, and `0 OR NULL` return?
+
+:::answer
+**Answer:** `1 AND NULL` is NULL, `0 AND NULL` is `0`, `1 OR NULL` is `1`, and `0 OR NULL` is NULL.
+
+1. SQL has three results: true, false, and unknown. NULL turns a comparison into unknown. In this select, `1` behaves as true and `0` behaves as false.
+2. In `AND`, one false makes the whole condition false, even when the other part is unknown. That is why `0 AND NULL` is the number `0`.
+3. True combined with unknown stays unknown under `AND`. `1 AND NULL` prints NULL. The decision cannot be made yet.
+4. In `OR`, one true is enough. `1 OR NULL` is the number `1`. False combined with unknown stays unknown, so `0 OR NULL` is NULL.
+
+```sql
+SELECT (1 AND NULL) AS one_and_null,
+       (0 AND NULL) AS zero_and_null,
+       (1 OR NULL) AS one_or_null,
+       (0 OR NULL) AS zero_or_null;
+```
+
+**Expected output**
+
+```output
+one_and_null|zero_and_null|one_or_null|zero_or_null
+NULL|0|1|NULL
+```
+
+**Edges:** `WHERE` drops unknown the way it drops false, even though the printed result is NULL. `NULL AND NULL` is also NULL. `1 OR 1` is simply `1`, with no unknown part. An empty table does not change this expression, because no row was read.
+:::
+
 4. Is 4 inside `rating BETWEEN 4 AND 5`? Why is a NULL rating outside?
+
+:::answer
+**Answer:** `4` is included in `BETWEEN 4 AND 5`. Ids `1` and `4` come back. Coast's NULL rating stays outside.
+
+1. `BETWEEN 4 AND 5` means `rating >= 4 AND rating <= 5`. Both ends count. Id `4` has rating `4`, so it is inside. Id `1` has rating `5`, so it is inside too.
+2. Id `2` has rating `3`. `3` is below the low end.
+3. Id `3` has a NULL rating. `NULL >= 4` is unknown. `WHERE` does not keep unknown, so Coast is not in this range.
+4. The range is closed. To leave `4` out, write `rating > 4 AND rating <= 5`. `BETWEEN` does not do that by itself.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id FROM place WHERE rating BETWEEN 4 AND 5 ORDER BY id;
+SELECT id FROM place WHERE rating IS NULL ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id
+1
+4
+
+id
+3
+```
+
+**Edges:** An empty table prints only a header for both queries. A rating of `6` is outside the range. `BETWEEN 5 AND 4`, written backwards, returns no row in SQLite because the low end is above the high end. No form of `BETWEEN` pulls NULL into the range. `IS NULL` has to be written beside it.
+:::
+
 5. Which of `LIKE 'A%'` and `LIKE '%a%'` has a leading wildcard, and what is the default case rule?
+
+:::answer
+**Answer:** `LIKE '%a%'` is the pattern with a leading wildcard. `LIKE 'A%'` is a prefix, with no leading wildcard. SQLite's default `LIKE` ignores case for ASCII letters, so `'Anand' LIKE 'a%'` is true.
+
+1. `%` stands for a piece of any length, including an empty piece. `A%` means the first character is `A` and the rest can be anything. There is no leading wildcard, because the pattern starts with a letter.
+2. `%a%` looks for an `a` anywhere. The `%` sits at the front. That is the leading wildcard. An index cannot jump straight to that pattern.
+3. `A%` returns both Anand rows, id `1` and id `4`. Spice and Coast do not start with `A`.
+4. `%a%` keeps Anand and Coast, because those names contain `a`. Spice has no `a`, so it drops. The default rule is case-blind, so `A` and `a` count as the same letter.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM place WHERE name LIKE '%a%' ORDER BY id;
+SELECT 'Anand' LIKE 'a%' AS default_like_ignores_ascii_case;
+```
+
+**Expected output**
+
+```output
+id|name
+1|Anand
+4|Anand
+
+id|name
+1|Anand
+3|Coast
+4|Anand
+
+default_like_ignores_ascii_case
+1
+```
+
+**Edges:** An empty table prints only a header for both name queries. A NULL name does not match `LIKE`. After `PRAGMA case_sensitive_like = ON`, `'Anand' LIKE 'a%'` becomes false. `_` stands for one character, which is different from `%`.
+:::
+
 6. Why does `ORDER BY rating DESC LIMIT 2` return id 1 and 4? Why does the offset query return id 2 and 3?
+
+:::answer
+**Answer:** `ORDER BY rating DESC LIMIT 2` returns id `1` and id `4`. The next query, `ORDER BY id LIMIT 2 OFFSET 1`, returns id `2` and id `3`.
+
+1. The ratings are `5`, `3`, NULL, and `4`. `DESC` puts the larger rating first. SQLite treats NULL as smaller than numbers, so under `DESC` the NULL sorts last.
+2. The first two rows are id `1` (rating `5`) and id `4` (rating `4`). Spice, rating `3`, stays in third place. Coast's NULL rating is outside this cut.
+3. The second query sorts by id: `1`, `2`, `3`, `4`. `OFFSET 1` skips the first row. `LIMIT 2` takes the next two. Those are id `2` and id `3`.
+4. `ORDER BY` has to be applied before `LIMIT` cuts. With no order, "the first two" depends on the engine's plan.
+
+```sql
+CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name, rating FROM place ORDER BY rating DESC LIMIT 2;
+SELECT id FROM place ORDER BY id LIMIT 2 OFFSET 1;
+```
+
+**Expected output**
+
+```output
+id|name|rating
+1|Anand|5
+4|Anand|4
+
+id
+2
+3
+```
+
+**Edges:** An empty table prints only a header for both queries. `OFFSET 10` on a shorter table leaves only the header and raises no error. Two equal ratings have no promised order under `DESC` until a second column is added to `ORDER BY`. `LIMIT 0` returns no data row.
+:::
 
 ## Assignment
 

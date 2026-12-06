@@ -19,24 +19,37 @@ Backend mein ek list hoti hai jisme kai roles hote hain. Har object apni body le
 ## 1. extends
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka bike ko Vehicle se extend karke parent behaviour rakh sakta hai. Yeh Ola ka secret design nahi hai.
-en: A system like Ola's could let a bike extend a vehicle and keep the parent behavior. This is a plausible analogy, not Ola's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka bike ko Vehicle se extend karke parent behaviour rakh sakta hai.
+en: A system like IRCTC's could let a bike extend a vehicle and keep the parent behavior.
 :::
 
 :::steps
 title: Child keeps parent
-subtitle: Jaise Ola ek bike ko vehicle family mein rakhe
+subtitle: Jaise IRCTC ek bike ko vehicle family mein rakhe
 nodes: Vehicle | Bike | fuel
 captions: parent | child | shared method
 pill: ok | inherited
-step: 1. Bike extends Vehicle | Child parent ka fuel method rakh leti hai
-step: 2. Override na ho to parent body | Call unknown return kar sakti hai
+step: 1. Bike extends Vehicle | Child parent ka fuel method rakh leti hai | focus: 0
+step: 2. Override na ho to parent body | Call unknown return kar sakti hai | focus: 1
+step: 3. fuel | Yeh node fuel hai. Picture mein iska kaam shared method hai. | focus: 2
 :::
 
 `class Bike extends Vehicle` padho: Bike, Vehicle ki child hai. Jo method Vehicle ke paas hai, Bike use rakh leti hai, jab tak Bike khud us naam ki nayi body na de. Is relationship ko is-a kehte hain. Bike ek vehicle hai. Yeh sentence jhoot lage to `extends` mat lagana. Sirf code reuse ke liye family mat banao.
 
 ### 1.1 Child keeps parent behaviour
+
+:::steps
+title: Child keeps parent behaviour
+subtitle: Jaise Child keeps parent behaviour ko chhote example se trace karo
+nodes: Vehicle | fuel | "unknown" | Bike
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Vehicle | ki method return karti hai. | focus: 0
+step: 2. fuel | ne apni likhi hai, isliye Bike pe call deti hai. | focus: 1
+step: 3. "unknown" | Maan lo Bike likhti hi nahi. | focus: 2
+step: 4. Bike | Phir Bike ko Vehicle wali method milti. | focus: 3
+:::
 
 `Vehicle` ki `fuel` method `"unknown"` return karti hai. `Bike` ne apni `fuel` likhi hai, isliye Bike pe call `"petrol"` deti hai. Maan lo Bike `fuel` likhti hi nahi. Phir Bike ko Vehicle wali method milti. `parked.fuel()` `"unknown"` print karta. Child khali nahi hoti. Parent ka behaviour uske paas pehle se hota hai.
 
@@ -70,24 +83,37 @@ Is sketch mein `fuel` parent ka `"unknown"` hi degi, kyunki body `super.fuel()` 
 ## 2. Overriding
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka har vehicle type ko apna fuel rule de sakta hai, naam same rakh ke. Yeh Ola ka secret design nahi hai.
-en: A system like Ola's could give each vehicle type its own fuel rule while keeping the same method name. This is a plausible analogy, not Ola's source code.
+name: Uber
+hi: Ek system jaise Uber ka har vehicle type ko apna fuel rule de sakta hai, naam same rakh ke.
+en: A system like Uber's could give each vehicle type its own fuel rule while keeping the same method name.
 :::
 
 :::steps
 title: Same method new body
-subtitle: Jaise Ola bike ka fuel rule car se alag rakhe
+subtitle: Jaise Uber bike ka fuel rule car se alag rakhe
 nodes: Vehicle | Bike | @Override
 captions: old body | new body | compiler check
 pill: ok | overridden
-step: 1. Signature same rehti hai | Bike fuel ki body petrol kar deti hai
-step: 2. @Override typo pakadta hai | Galat naam compile pe ruk jaata hai
+step: 1. Signature same rehti hai | Bike fuel ki body petrol kar deti hai | focus: 1
+step: 2. @Override typo pakadta hai | Galat naam compile pe ruk jaata hai | focus: 2
+step: 3. Vehicle | Yeh node Vehicle hai. Picture mein iska kaam old body hai. | focus: 0
 :::
 
 Child same method ko naya matlab de sakti hai. Naam wahi, parameters wahi, body nayi. Isi ko overriding kehte hain. Overloading se iska naam milta hai. Kaam alag hai. Dono ko ek saath yaad rakho, mix mat karo.
 
 ### 2.1 Same method new body
+
+:::steps
+title: Same method new body
+subtitle: Jaise Same method new body ko chhote example se trace karo
+nodes: Vehicle.fuel() | String | Bike.fuel() | "unknown"
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Vehicle.fuel() | ka signature hai: koi parameter nahi, return . | focus: 0
+step: 2. String | Kyunki signature same hai, Bike ne naya method add nahi kiya. | focus: 1
+step: 3. Bike.fuel() | Usne parent wali method ki body replace kar di, calls ke liye jo Bike pe aati hain. | focus: 2
+step: 4. "unknown" | Agar Bike likhe, to woh override nahi hai. | focus: 3
+:::
 
 `Vehicle.fuel()` ka signature hai: koi parameter nahi, return `String`. `Bike.fuel()` ka signature wahi hai. Body alag hai. Vehicle `"unknown"` deti hai. Bike `"petrol"` deti hai. Kyunki signature same hai, Bike ne naya method add nahi kiya. Usne parent wali method ki body replace kar di, calls ke liye jo Bike pe aati hain.
 
@@ -108,24 +134,37 @@ Dono programs yeh annotation lagate hain. `Bike.fuel` pe bhi, `Manager.role` pe 
 ## 3. Polymorphism
 
 :::company
-name: Ola
-hi: Ek system jaise Ola ka alag vehicle types ko ek parent type se chala sakta hai. Yeh Ola ka secret design nahi hai.
-en: A system like Ola's could treat bikes and cars as one vehicle type. This is a plausible analogy, not Ola's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka alag vehicle types ko ek parent type se chala sakta hai.
+en: A system like Google Maps's could treat bikes and cars as one vehicle type.
 :::
 
 :::steps
 title: Parent reference
-subtitle: Jaise Ola ek cab ya bike ko Vehicle maan le
+subtitle: Jaise Google Maps ek cab ya bike ko Vehicle maan le
 nodes: Vehicle | Bike | Car
 captions: parent | child | child
 pill: ok | dispatched
-step: 1. Type Vehicle hai | Caller ko sirf ride chahiye
-step: 2. Asli object Bike hai | Fuel method bike wala chalta hai
+step: 1. Type Vehicle hai | Caller ko sirf ride chahiye | focus: 0
+step: 2. Asli object Bike hai | Fuel method bike wala chalta hai | focus: 1
+step: 3. Car | Yeh node Car hai. Picture mein iska kaam child hai. | focus: 2
 :::
 
 Polymorphism ka seedha matlab yahan yeh hai: ek reference type, kai object shapes. Variable `Vehicle` hai. Object `Bike` bhi ho sakta hai, aur baad mein koi aur child bhi. Call `fuel()` same likhi rehti hai. Body object ke hisaab se badalti hai.
 
 ### 3.1 Parent reference
+
+:::steps
+title: Parent reference
+subtitle: Jaise Parent reference ko chhote example se trace karo
+nodes: Vehicle parked = new Bike(); | parked | Vehicle | fuel()
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Vehicle parked = new Bike(); | do types ek line mein rakhta hai. | focus: 0
+step: 2. parked | Left side reference type hai. | focus: 1
+step: 3. Vehicle | Woh compile time ka contract hai. | focus: 2
+step: 4. fuel() | Aap pe wahi methods likh sakte ho jo ke paas hain. | focus: 3
+:::
 
 `Vehicle parked = new Bike();` do types ek line mein rakhta hai. Left side reference type hai. Woh compile time ka contract hai. Aap `parked` pe wahi methods likh sakte ho jo `Vehicle` ke paas hain. `fuel()` Vehicle pe hai, isliye call compile hoti hai. Maan lo Bike ke paas ek aur method `ringBell()` hai jo Vehicle pe nahi hai. `parked.ringBell()` compile nahi hoga. Reference type permission deta hai. Object ke paas extra method ho, tab bhi parent wale variable se woh method nahi dikhti.
 
@@ -167,6 +206,18 @@ true
 `petrol` override ki body hai. `true` object ki class hai. `unknown` is run mein nahi aata, kyunki Java ne Vehicle wali body nahi chuni. Woh choice agle subsection ka topic hai.
 
 ### 3.2 The real method that runs
+
+:::steps
+title: The real method that runs
+subtitle: Jaise The real method that runs ko chhote example se trace karo
+nodes: parked.fuel() | fuel() | Bike | "petrol"
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. parked.fuel() | Dynamic dispatch ka matlab simple hai. | focus: 0
+step: 2. fuel() | Java variable ke type se yeh to maan leti hai ki allowed hai. | focus: 1
+step: 3. Bike | Body choose karte waqt woh variable ko nahi dekhti. | focus: 2
+step: 4. "petrol" | Woh object ko dekhti hai jo reference point kar raha hai. | focus: 3
+:::
 
 Dynamic dispatch ka matlab simple hai. Call `parked.fuel()` aati hai. Java variable ke type se yeh to maan leti hai ki `fuel()` allowed hai. Body choose karte waqt woh variable ko nahi dekhti. Woh object ko dekhti hai jo reference point kar raha hai. Object `Bike` hai. Bike ne `fuel()` override ki hai. Bike wali body chalti hai. Result `"petrol"` hai.
 
@@ -211,15 +262,306 @@ manager
 
 `employee` tab print hota jab object sach mein `Employee` hota, `new Employee()`, ya jab Manager override bhool jaata. Is file mein object `Manager` hai aur `@Override` lagi hai. Body wahi chalti hai.
 
+## Summary
+
+- **1. extends.** `class Bike extends Vehicle` padho: Bike, Vehicle ki child hai.
+- **2. Overriding.** Child same method ko naya matlab de sakti hai.
+- **3. Polymorphism.** Polymorphism ka seedha matlab yahan yeh hai: ek reference type, kai object shapes.
+- variable ka type batata hai kaun si method call kar sakte ho. Object ki class batati hai kaun si body chalegi. Isi ko dynamic dispatch kehte hain.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `Bike` agar `fuel` na likhe to `new Bike().fuel()` kya return karega, aur kyun?
+
+:::answer
+**Jawab:** `Bike` agar `fuel` na likhe to `new Bike().fuel()` `"unknown"` return karta hai, kyunki Bike ko Vehicle wali body pehle se milti hai.
+
+1. `extends` ka matlab hai Bike, Vehicle ki child hai. Child parent ke methods use kar sakti hai jab tak khud nayi body na likhe.
+2. Vehicle ki `fuel` koi parameter nahi leti aur `"unknown"` return karti hai.
+3. Bike ke andar `fuel` likha hi nahi. Call `new Bike().fuel()` Bike pe method dhoondhti hai, nahi milta, to parent ki body chalti hai.
+4. Result `"unknown"` hai. Bike khali class nahi hoti. Parent ka method uske paas hota hai.
+
+```java InhFuelAnswer.java run
+public class InhFuelAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+    }
+
+    public static void main(String[] args) {
+        // Bike writes no fuel method, so the parent body answers
+        System.out.println(new Bike().fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+```
+
+**Edges:** Bike khud `"petrol"` likhe to yahi call `"petrol"` degi. `new Vehicle().fuel()` bhi `"unknown"` hai, kyunki object hi parent hai. Koi Bike object na ho to call hai hi nahi. `fuel` ka return `null` tab hoga jab parent `null` return kare. Yahan parent `"unknown"` return karti hai, `null` nahi.
+:::
+
 2. `super.fuel()` Bike ke andar se kaun si body chalata hai?
+
+:::answer
+**Jawab:** `super.fuel()` Bike ke andar se Vehicle wali body chalata hai. Result `"unknown"` hai, chahe call Bike ke code mein likhi ho.
+
+1. `super` parent ko kehta hai. Yahan parent `Vehicle` hai.
+2. Bike ka method `fromParent` andar `super.fuel()` likhta hai. Woh line Bike ki apni `"petrol"` body nahi chalti. Woh seedha parent ki body mein jaati hai.
+3. Vehicle `return "unknown"` karti hai. Wahi String wapas aata hai.
+4. Agar Bike `super` ki jagah apna `"petrol"` return karti, to parent ki body is call mein chalti hi nahi.
+
+```java InhSuperAnswer.java run
+public class InhSuperAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        String fromParent() {
+            return super.fuel();
+        }
+    }
+
+    public static void main(String[] args) {
+        // super.fuel() starts in Vehicle even though the call sits inside Bike
+        System.out.println(new Bike().fromParent());
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+```
+
+**Edges:** Parent ke paas `fuel` na ho to `super.fuel()` compile nahi hota. Bike `super.fuel()` ko apne text ke saath jod sakti hai, jaise parent ka word plus `" petrol"`. Ek hi object pe `super` phir bhi parent ki body hi chalata hai. `null` return tab aayega jab parent `null` de. Yahan text `"unknown"` hai.
+:::
+
 3. `fuel(int litres)` `fuel()` ko override kyun nahi karta?
+
+:::answer
+**Jawab:** `fuel(int litres)` `fuel()` ko override nahi karta, kyunki parameter list alag hai. Bina argument wali call parent ki body chalati hai aur `"unknown"` deti hai.
+
+1. Override tab hota hai jab naam same ho aur parameters same hon. Signature ka matlab hai naam plus parameter list.
+2. `fuel()` ki list khali hai. `fuel(int litres)` ki list ek `int` hai. Yeh do alag methods hain.
+3. `Vehicle parked = new Bike()` ke baad `parked.fuel()` bina argument ke parent wali body chalti hai. Print `"unknown"`.
+4. `new Bike().fuel(2)` Bike ki nayi method chalati hai aur `"petrol"` deti hai. Aap sochoge override ho gaya. Hua nahi. `2` sirf us doosri method tak pahuncha.
+
+```java InhSigAnswer.java run
+public class InhSigAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        String fuel(int litres) {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // no-argument fuel() is still the parent; the int method is a different list
+        Vehicle parked = new Bike();
+        System.out.println(parked.fuel());
+        System.out.println(new Bike().fuel(2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+petrol
+```
+
+**Edges:** `fuel(0)` bhi nayi method hai, override nahi. `fuel()` hataoge to bina argument wali call phir bhi parent se `"unknown"` degi. Do methods same list ki hon, dono `fuel()`, tab override hai. `null` litres yahan nahi, type `int` hai. Galat naam `fueL()` bhi override nahi hai.
+:::
+
 4. Overloading compile time pe choose hoti hai. Overriding kab choose hoti hai?
+
+:::answer
+**Jawab:** Overriding run time pe choose hoti hai, jab call hoti hai aur Java dekhti hai ki object asal mein kaun si class ka hai. Overload compile time pe arguments se choose hota hai.
+
+1. `plain` ek `Vehicle` object hai. `plain.fuel()` Vehicle ki body chalata hai, `"unknown"`.
+2. `parked` variable ka type `Vehicle` hai, par `new Bike()` ne Bike object banaya. Override ka matlab hai child ne same `fuel()` ki body badal di.
+3. Call likhte waqt dono lines `fuel()` hi dikhti hain. Compiler itna check karta hai ki `Vehicle` pe `fuel()` hai.
+4. Body chunte waqt Java variable ka type nahi dekhti. Woh object dekhti hai. Bike object pe Bike ki body chalti hai, `"petrol"`. Isi ko dynamic dispatch kehte hain: run time pe asli object body chunta hai.
+
+```java InhWhenAnswer.java run
+public class InhWhenAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        @Override
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // the call is written once; the object present at run time picks the body
+        Vehicle plain = new Vehicle();
+        Vehicle parked = new Bike();
+        System.out.println(plain.fuel());
+        System.out.println(parked.fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+unknown
+petrol
+```
+
+**Edges:** Dono variables `Vehicle` hon aur dono objects `Vehicle` hon to dono calls `"unknown"` deti hain. Ek hi Bike object do `Vehicle` variables se pakdo to dono calls `"petrol"` deti hain. Bike `fuel` likhe hi nahi to Bike object bhi `"unknown"` deta hai. `null` reference pe `fuel()` crash karta hai, dispatch tak pahunchta hi nahi.
+:::
+
 5. `@Override` hataoge aur naam sahi ho to output kyun nahi badalta? Naam galat ho to annotation kya bachata hai?
+
+:::answer
+**Jawab:** `@Override` hataoge aur naam `fuel` plus khali parameter list sahi ho to output nahi badalta, `"petrol"` hi rehta hai. Naam galat ho to annotation compile error dekar aapko nayi method se bachata hai.
+
+1. Annotation ek check hai. Woh behaviour nahi badalta jab signature pehle se parent se match karta ho.
+2. Bina `@Override` ke bhi `String fuel()` Bike pe parent ki `fuel()` ko replace karti hai. `parked.fuel()` `"petrol"` deta hai.
+3. Naam `fueL` likh doge aur annotation na ho to compiler nayi method maan leta hai. `parked.fuel()` parent ki body chalata hai aur `"unknown"` print hota hai. Program chal jaata hai, override hota nahi.
+4. `@Override` us galat naam pe ruk jaata hai. Error compile pe aata hai, galat output ke ghante baad nahi.
+
+```java InhAnnAnswer.java run
+public class InhAnnAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // the name and parameter list already match, so the annotation is only a check
+        Vehicle parked = new Bike();
+        System.out.println(parked.fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+petrol
+```
+
+**Edges:** Annotation sahi signature pe lagao ya hatao, ek Bike object ka result `"petrol"` rehta hai. Parent object pe annotation ki koi zaroorat nahi, call `"unknown"` deti hai. Extra parameter ke saath annotation lagao to compile fail. Annotation hatao aur parameter jod do to program chalega aur purani `fuel()` parent wali rahegi.
+:::
+
 6. `Vehicle parked = new Bike()` mein `parked.fuel()` `"petrol"` kyun deta hai, `"unknown"` kyun nahi?
+
+:::answer
+**Jawab:** `Vehicle parked = new Bike()` mein `parked.fuel()` `"petrol"` deta hai, `"unknown"` nahi, kyunki object Bike hai aur Bike ne `fuel()` override ki hai.
+
+1. Left side `Vehicle` permission hai: aap `fuel()` call kar sakte ho, kyunki parent pe yeh method hai.
+2. Right side `new Bike()` heap pe Bike banata hai. Variable ka type object ko Vehicle mein nahi badalta.
+3. Call aati hai. Java object ki class dekhti hai. Bike ki body `return "petrol"` hai.
+4. `"unknown"` tab aata jab Bike override na kare, ya object sach mein `Vehicle` ho. Is run mein object Bike hai.
+
+```java InhParkAnswer.java run
+public class InhParkAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        @Override
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // parked is typed as Vehicle, but the object on the heap is a Bike
+        Vehicle parked = new Bike();
+        System.out.println(parked.fuel());
+    }
+}
+```
+
+**Expected output**
+
+```output
+petrol
+```
+
+**Edges:** `Vehicle parked = new Vehicle()` `"unknown"` deta hai. `Bike parkedBike = new Bike()` bhi `"petrol"` deta hai, variable ka type Bike hone se result nahi badalta. `parked` `null` ho to `fuel()` crash karta hai. Do Bike objects dono `"petrol"` dete hain. Ek aur child jo `fuel` na likhe, woh `"unknown"` degi.
+:::
+
 7. `parked instanceof Bike` true kyun hai jab variable ka type `Vehicle` hai?
+
+:::answer
+**Jawab:** `parked instanceof Bike` true hai kyunki heap pe object Bike hai. Variable pe `Vehicle` likha hone se yeh check false nahi hota.
+
+1. `instanceof` poochta hai: kya yeh object is class ka hai, ya is class ki child ka hai? Yeh variable ke likhe hue type se nahi poochta.
+2. `new Bike()` ne Bike banaya. `parked` usi ka reference hai, type `Vehicle` hone ke bawajood.
+3. Bike, Bike hai, isliye pehla check true. Bike, Vehicle ki child hai, isliye `parked instanceof Vehicle` bhi true hai.
+4. Reference type sirf itna kahta hai kaun si methods call ho sakti hain. Asli class `instanceof` dekhta hai.
+
+```java InhInstAnswer.java run
+public class InhInstAnswer {
+    static class Vehicle {
+        String fuel() {
+            return "unknown";
+        }
+    }
+
+    static class Bike extends Vehicle {
+        @Override
+        String fuel() {
+            return "petrol";
+        }
+    }
+
+    public static void main(String[] args) {
+        // instanceof looks at the object, not at the type written on the variable
+        Vehicle parked = new Bike();
+        System.out.println(parked instanceof Bike);
+        System.out.println(parked instanceof Vehicle);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+true
+```
+
+**Edges:** `new Vehicle()` pe `instanceof Bike` false hai aur `instanceof Vehicle` true hai. `parked` `null` ho to `instanceof` false deta hai, crash nahi. Ek hi Bike do variables se check karo to dono true dete hain. Koi aur child, jo Bike na ho, `instanceof Bike` false degi.
+:::
 
 ## Assignment
 

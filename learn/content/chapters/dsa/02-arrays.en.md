@@ -19,20 +19,21 @@ In a backend these ideas show up in a running total on a bill, and in moving the
 ## 1. Prefix sums
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart cart ki running total pehle se rakh sakta hai, taaki ek price range ek subtraction se nikal aaye. Yeh Flipkart ka checkout code nahi hai.
-en: A system like Flipkart could store a cart's running total so one price range comes out with a subtraction. This is not Flipkart's checkout code.
+name: IRCTC
+hi: Ek system jaise IRCTC cart ki running total pehle se rakh sakta hai, taaki ek price range ek subtraction se nikal aaye.
+en: A system like IRCTC could store a cart's running total so one price range comes out with a subtraction.
 :::
 
 :::steps
 title: Cart prefix
-subtitle: Like Flipkart taking a range bill from cart prefix totals
+subtitle: Like IRCTC taking a range bill from cart prefix totals
 nodes: [2] | [3] | [6] | [10]
 captions: start | so far | so far | all
 pill: ok | one subtract
-step: 1. First item | The prefix is that item's price
-step: 2. Add forward | Left total plus this price
-step: 3. Range bill | The end minus the slot before the start
+step: 1. First item | The prefix is that item's price | focus: 0
+step: 2. Add forward | Left total plus this price | focus: 1
+step: 3. Range bill | The end minus the slot before the start | focus: 2
+step: 4. [10] | This node is [10]. Its role in the picture is all. | focus: 3
 :::
 
 Adding a range from scratch every time becomes expensive. A prefix keeps that sum in advance. One slot remembers the total up to here.
@@ -40,6 +41,18 @@ Adding a range from scratch every time becomes expensive. A prefix keeps that su
 A system like Flipkart could keep a running total of a cart so a later question about a slice of prices does not walk the cart again. The sample numbers below are the chapter's own array, not a Flipkart receipt. The idea is the prefix.
 
 ### 1.1 Build the prefix
+
+:::steps
+title: Build the prefix
+subtitle: Like a worked trace of Build the prefix
+nodes: pre[i] | a[0] | a[i] | 2, 1, 3, 4
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. pre[i] | means the sum from through , including both ends. | focus: 0
+step: 2. a[0] | It is the accumulated total up to that point. | focus: 1
+step: 3. a[i] | Like a scoreboard that shows the total after each over, not the runs of that over alone. | focus: 2
+step: 4. 2, 1, 3, 4 | The next question comes out of the total. | focus: 3
+:::
 
 `pre[i]` means the sum from `a[0]` through `a[i]`, including both ends. It is not only `a[i]`. It is the accumulated total up to that point. Like a scoreboard that shows the total after each over, not the runs of that over alone. The next question comes out of the total. You do not count again from the start.
 
@@ -69,7 +82,7 @@ Why is this one step? Without a prefix, `1 + 3 + 4` needs three additions. A lon
 ```java PrefixSum.java run
 public class PrefixSum {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {2, 1, 3, 4};
         int[] pre = new int[a.length];
         pre[0] = a[0];
@@ -93,25 +106,39 @@ The first line is `pre[3]`. `2 + 1 + 3 + 4 = 10`. The second line is `pre[3] - p
 ## 2. Rotate
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart cart ki aakhri item ko front pe la sakta hai aur baaki items ko ek kadam right khiska sakta hai. Yeh Flipkart ka cart engine nahi hai.
-en: A system like Flipkart could move the last cart item to the front and shift every other item one step to the right. This is not Flipkart's cart engine.
+name: Uber
+hi: Ek system jaise Uber cart ki aakhri item ko front pe la sakta hai aur baaki items ko ek kadam right khiska sakta hai.
+en: A system like Uber could move the last cart item to the front and shift every other item one step to the right.
 :::
 
 :::steps
 title: Right by one
-subtitle: Like Flipkart moving the last cart item to the front
+subtitle: Like Uber moving the last cart item to the front
 nodes: 4 | 1 | 2 | 3
 captions: front | shifted | shifted | end
 pill: ok | in place
-step: 1. Save the last | Hold 4 before any overwrite
-step: 2. Write from the end | Each slot takes its left neighbor
-step: 3. Front | The saved 4 lands at index 0
+step: 1. Save the last | Hold 4 before any overwrite | focus: 0
+step: 2. Write from the end | Each slot takes its left neighbor | focus: 1
+step: 3. Front | The saved 4 lands at index 0 | focus: 0
+step: 4. 2 | This node is 2. Its role in the picture is shifted. | focus: 2
+step: 5. 3 | This node is 3. Its role in the picture is end. | focus: 3
 :::
 
 A right rotate by one means every value moves one index forward. The value that sat in the last slot comes to the front. The length of the array does not grow. Only the values turn.
 
 ### 2.1 Right by one
+
+:::steps
+title: Right by one
+subtitle: Like a worked trace of Right by one
+nodes: 1, 2, 3, 4 | 4, 1, 2, 3 | 4 | 3
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 3, 4 | After a right rotate by one we want . | focus: 0
+step: 2. 4, 1, 2, 3 | The that was at index is at index . | focus: 1
+step: 3. 4 | The that was at index is at index . | focus: 2
+step: 4. 3 | The same four are there, only their places changed. | focus: 3
+:::
 
 The array is `1, 2, 3, 4`. After a right rotate by one we want `4, 1, 2, 3`. The `4` that was at index `3` is at index `0`. The `1` that was at index `0` is at index `1`. `2` moves one step right. `3` moves one step right. No number is new. No number is deleted. The same four are there, only their places changed.
 
@@ -142,7 +169,7 @@ Turning more than one step to the right is the older sibling of this idea. The n
 ```java RotateRight.java run
 public class RotateRight {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 3, 4};
         int last = a[a.length - 1];
         for (int i = a.length - 1; i > 0; i--) a[i] = a[i - 1];
@@ -167,25 +194,38 @@ The starting line was `1, 2, 3, 4`. After a right rotate by one the line is `4, 
 ## 3. Habits
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi. Yeh Flipkart ki memory limit nahi hai.
-en: A system like Flipkart could write a fixed cart only from index 0 through length minus one, because the next slot does not exist. This is not a Flipkart memory limit.
+name: Google Maps
+hi: Ek system jaise Google Maps fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi.
+en: A system like Google Maps could write a fixed cart only from index 0 through length minus one, because the next slot does not exist.
 :::
 
 :::steps
 title: Safe slots
-subtitle: Like Flipkart keeping cart indexes from 0 through the last slot
+subtitle: Like Google Maps keeping cart indexes from 0 through the last slot
 nodes: [0] | [1] | [2] | [3]
 captions: ok | ok | ok | last
 pill: bad | no [4]
-step: 1. Length 4 | Valid indexes are 0, 1, 2, and 3
-step: 2. One past the end | Slot 4 does not exist and crashes
-step: 3. Range edge | Remove the index one step before the start
+step: 1. Length 4 | Valid indexes are 0, 1, 2, and 3 | focus: 3
+step: 2. One past the end | Slot 4 does not exist and crashes | focus: 1
+step: 3. Range edge | Remove the index one step before the start | focus: 2
+step: 4. [0] | This node is [0]. Its role in the picture is ok. | focus: 0
 :::
 
 These two programs do not teach new syntax. They catch two old mistakes. The size is fixed. The index slips by one.
 
 ### 3.1 Fixed size
+
+:::steps
+title: Fixed size
+subtitle: Like a worked trace of Fixed size
+nodes: new int[a.length] | a[4] | 4 | 0, 1, 2, 3
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. new int[a.length] | builds as many slots as exist right now. | focus: 0
+step: 2. a[4] | Four numbers, four slots. | focus: 1
+step: 3. 4 | You cannot write when the length is . | focus: 2
+step: 4. 0, 1, 2, 3 | A rotate does not open a fifth slot. | focus: 3
+:::
 
 `new int[a.length]` builds as many slots as exist right now. Four numbers, four slots. You cannot write `a[4]` when the length is `4`. The valid indexes are `0, 1, 2, 3`. A rotate does not open a fifth slot. It turns the values inside the four slots. A prefix also asks for the same length in a second tray. The longer tray does not grow by itself.
 
@@ -210,26 +250,40 @@ Run these mistakes once on paper. Build the prefix of `2, 1, 3, 4` yourself. The
 ## 4. Kadane's algorithm
 
 :::company
-name: Uber
-hi: Ek system jaise Uber roz ke trip profit ki line se sabse bada lagatar hissa nikal sakta hai. Kadane wahi running sum rakhta hai. Yeh Uber ka private profit number nahi hai.
-en: A system like Uber could scan a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum. This is not a private Uber profit figure.
+name: Zomato
+hi: Ek system jaise Zomato roz ke trip profit ki line se sabse bada lagatar hissa nikal sakta hai. Kadane wahi running sum rakhta hai.
+en: A system like Zomato could scan a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum.
 :::
 
 :::steps
 title: Best consecutive profit
-subtitle: Like Uber choosing the best stretch of daily profit
+subtitle: Like Zomato choosing the best stretch of daily profit
 nodes: -2 | 1 | 6 | -1
 captions: start | restart | best window | all negative
 pill: ok | O(n)
-step: 1. Start | The first day is -2, and that is the best so far
-step: 2. Restart | 1 is better than joining it to -2
-step: 3. Best window | 4, -1, 2 and 1 add up to 6
-step: 4. All negative | Among -3, -1 and -2 the least bad is -1
+step: 1. Start | The first day is -2, and that is the best so far | focus: 0
+step: 2. Restart | 1 is better than joining it to -2 | focus: 0
+step: 3. Best window | 4, -1, 2 and 1 add up to 6 | focus: 3
+step: 4. All negative | Among -3, -1 and -2 the least bad is -1 | focus: 3
+step: 5. 1 | This node is 1. Its role in the picture is restart. | focus: 1
+step: 6. 6 | This node is 6. Its role in the picture is best window. | focus: 2
 :::
 
 Kadane finds the contiguous stretch of an array whose sum is the largest. Contiguous means no index in the middle may be skipped. The sum of the whole array is a different question. Here you may choose any start and any end, as long as the stretch between them stays whole.
 
 ### 4.1 The running sum
+
+:::steps
+title: The running sum
+subtitle: Like a worked trace of The running sum
+nodes: -2, 1, -3, 4, -1, 2, 1, -5,  | cur | best | -2
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. -2, 1, -3, 4, -1, 2, 1, -5, | is the sum of the stretch you are standing in. | focus: 0
+step: 2. cur | is the largest sum seen so far. | focus: 1
+step: 3. best | Both start at the first element, here . | focus: 2
+step: 4. -2 | At every later index there is one choice. | focus: 3
+:::
 
 The sample is `-2, 1, -3, 4, -1, 2, 1, -5, 4`. Remember two numbers. `cur` is the sum of the stretch you are standing in. `best` is the largest sum seen so far. Both start at the first element, here `-2`.
 
@@ -258,6 +312,18 @@ Every index is seen once. A nested loop that tries every start with every end is
 An empty array is not allowed for this method. Reading `a[0]` would crash. The caller should check the length first. On one element the loop never runs. That element is the best, even when it is negative.
 
 ### 4.2 All negative, and a zero
+
+:::steps
+title: All negative, and a zero
+subtitle: Like a worked trace of All negative, and a zero
+nodes: -3, -1, -2 | cur | best | -3
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. -3, -1, -2 | is , which is smaller than alone. | focus: 0
+step: 2. cur | becomes , because is larger than . | focus: 1
+step: 3. best | Alone, is smaller, so becomes . | focus: 2
+step: 4. -3 | The shortcut "if the sum falls below zero, drop the stretch" is incomplete here. | focus: 3
+:::
 
 The second sample is `-3, -1, -2`. The first `cur` and `best` are `-3`. `-1` arrives. `-3 + -1` is `-4`, which is smaller than `-1` alone. `cur` becomes `-1`. `best` becomes `-1`, because `-1` is larger than `-3`. `-2` arrives. `-1 + -2` is `-3`. Alone, `-2` is smaller, so `cur` becomes `-2`. `best` stays at `-1`.
 
@@ -319,21 +385,542 @@ Kadane returns `6` in one walk on `-2, 1, -3, 4, -1, 2, 1, -5, 4`. The time is `
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane is `O(n)`. Trace the all-negative line and the one-element line separately.
+
+:::answer
+**Answer:** `6` on the mixed row, and `-1` when every value is negative.
+
+On `{4, -1, 2, 1}` the piece starts at `4`. Joining `-1` makes `3`, which beats starting over at `-1`, so the piece stays `3` and the best is still `4`. Joining `2` makes `5`. Joining `1` makes `6`. The best is `6`.
+
+On `{-5, -1, -3}` an empty piece is not allowed. `-1` alone is less damaging than `-5`. `-3` is worse than `-1`. The best stays `-1`. Every start and end pair would be a square. Here each index makes one choice: extend the old piece, or open a new piece here.
+
+```java Dsa02I1.java run
+public class Dsa02I1 {
+    static int maxSum(int[] a) {
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            int joined = cur + a[i];
+            cur = a[i] > joined ? a[i] : joined;
+            if (cur > best) best = cur;
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // mixed stretch, then a row where every value is negative
+        System.out.println(maxSum(new int[]{4, -1, 2, 1}));
+        System.out.println(maxSum(new int[]{-5, -1, -3}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+```
+
+**Time and space:** One walk is `O(n)` time and `O(1)` space.
+
+**Edges:** Do not read `a[0]` on an empty array. One element is the answer even when it is negative. Do not return zero for an all-negative row.
+:::
+
 2. [Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/). The build is `O(n)` and each query is `O(1)`. Without a prefix each query is `O(n)`.
+
+:::answer
+**Answer:** The sum from indexes `1` through `3` is `8`.
+
+A prefix with a leading zero is `0, 2, 3, 6, 10`. For `left = 1` and `right = 3`, `pre[4] - pre[1] = 10 - 2 = 8`, which is `1 + 3 + 4`. The build happens once. Each later query is one subtraction. Without a prefix, every query runs its own loop.
+
+```java Dsa02I2.java run
+public class Dsa02I2 {
+    public static void main(String[] args) {
+        // prefix with a leading zero, then one subtraction
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length + 1];
+        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];
+        int left = 1;
+        int right = 3;
+        System.out.println(pre[right + 1] - pre[left]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+```
+
+**Time and space:** The build is `O(n)` time and `O(n)` space, and each query is `O(1)` time.
+
+**Edges:** A left of `0` subtracts the leading zero. A right on the last index reads `pre[n]`, the full total. A query on an empty array is invalid.
+:::
+
 3. [Rotate Array](https://leetcode.com/problems/rotate-array/). When `k` is large, take `k % n`. An extra array is `O(n)` space. Three reverses are `O(1)` space.
+
+:::answer
+**Answer:** With `k = 2` the line is `4, 5, 1, 2, 3`.
+
+Reverse `{1, 2, 3, 4, 5}` fully into `5, 4, 3, 2, 1`. Reverse the first `k` slots into `4, 5, 3, 2, 1`. Reverse the rest into `4, 5, 1, 2, 3`. Three reverses do not ask for a second row. When `k` is larger than the length, take `k % n` first, or the extra full turns do nothing. Writing `(i + k) % n` into a new array is direct, and it costs `n` space.
+
+```java Dsa02I3.java run
+public class Dsa02I3 {
+    static void reverse(int[] a, int lo, int hi) {
+        while (lo < hi) {
+            int t = a[lo];
+            a[lo] = a[hi];
+            a[hi] = t;
+            lo++;
+            hi--;
+        }
+    }
+    public static void main(String[] args) {
+        // three reverses move every value k steps to the right
+        int[] a = {1, 2, 3, 4, 5};
+        int k = 2 % a.length;
+        reverse(a, 0, a.length - 1);
+        reverse(a, 0, k - 1);
+        reverse(a, k, a.length - 1);
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+5
+1
+2
+3
+```
+
+**Time and space:** Three reverses are `O(n)` time and `O(1)` extra space.
+
+**Edges:** A multiple of `n` for `k` restores the same order. One element does not move. Do not reverse an empty array.
+:::
+
 4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/). One minimum and one best are `O(n)` time and `O(1)` space. Every pair is `O(n^2)`.
+
+:::answer
+**Answer:** The profit is `5`.
+
+Prices are `7, 1, 5, 3, 6, 4`. The lowest price so far falls from `7` to `1`. After that, `5 - 1` is `4` and `6 - 1` is `5`. Selling at `4` only yields `3`. Comparing every day with every earlier day is `O(n^2)`. One minimum and one best are a single walk.
+
+```java Dsa02I4.java run
+public class Dsa02I4 {
+    public static void main(String[] args) {
+        // one lowest price, one best gap after it
+        int[] price = {7, 1, 5, 3, 6, 4};
+        int low = price[0];
+        int best = 0;
+        for (int i = 1; i < price.length; i++) {
+            if (price[i] < low) low = price[i];
+            else if (price[i] - low > best) best = price[i] - low;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** The walk is `O(n)` time and `O(1)` space.
+
+**Edges:** One price answers `0`. A falling row also stays at `0`, because a sell cannot come before its buy. Equal prices give a gap of `0`.
+:::
+
 5. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). Two prefix walks are `O(n)`. Do not cut a zero out with division.
+
+:::answer
+**Answer:** `0, 0, 9, 0, 0`.
+
+The row is `-1, 1, 0, -3, 3`. The left products are `1, -1, -1, 0, 0`. Multiplying from the right turns index `2` from `-1` into `9`, because the product on its right is `-9`. The other indexes stay `0` because of the zero. Division cannot cut that zero out, so the two prefix walks are the path. The index that holds zero receives the product of the other numbers.
+
+```java Dsa02I5.java run
+public class Dsa02I5 {
+    public static void main(String[] args) {
+        // left product then right product, including a zero
+        int[] a = {-1, 1, 0, -3, 3};
+        int[] out = new int[a.length];
+        int left = 1;
+        for (int i = 0; i < a.length; i++) {
+            out[i] = left;
+            left *= a[i];
+        }
+        int right = 1;
+        for (int i = a.length - 1; i >= 0; i--) {
+            out[i] *= right;
+            right *= a[i];
+        }
+        for (int x : out) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+0
+9
+0
+0
+```
+
+**Time and space:** Two walks are `O(n)` time, and the output is `O(n)` space.
+
+**Edges:** One element answers `1`. Two zeros make every index `0`. An empty input writes an empty output.
+:::
+
 6. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). In place is `O(n)` time and `O(1)` space. Do not break the order of the non-zero values.
+
+:::answer
+**Answer:** `1, 3, 12, 0, 0`.
+
+Pack the non-zero values of `{0, 1, 0, 3, 12}` toward the left, in the order they appear. The writes are `1`, then `3`, then `12`. The two leftover slots become `0`. The non-zero order stays intact. A second array can hold the same result and costs `O(n)` space. This version keeps one write pointer.
+
+```java Dsa02I6.java run
+public class Dsa02I6 {
+    public static void main(String[] args) {
+        // stable pack of non-zeros, zeros fill the tail
+        int[] a = {0, 1, 0, 3, 12};
+        int w = 0;
+        for (int x : a) {
+            if (x != 0) a[w++] = x;
+        }
+        while (w < a.length) a[w++] = 0;
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+3
+12
+0
+0
+```
+
+**Time and space:** In place this is `O(n)` time and `O(1)` extra space.
+
+**Edges:** An empty input leaves the loop idle. An all-zero row stays as it is. A row with no zeros skips the tail fill.
+:::
+
 7. [Plus One](https://leetcode.com/problems/plus-one/). A walk from the end is `O(n)`. `999` asks for a new length.
+
+:::answer
+**Answer:** `1, 0, 0`.
+
+Walk `{9, 9}` from the end. Both digits are `9`, both become `0`, and the index falls to `-1`. The old length has nowhere to keep the carry. The new row has length `3`, a leading `1`, and zeros after it. On `{1, 2, 9}` only the last digit would become `0` and the digit before it would become `3`, with the same length.
+
+```java Dsa02I7.java run
+public class Dsa02I7 {
+    public static void main(String[] args) {
+        // 99 grows into a longer row
+        int[] a = {9, 9};
+        int i = a.length - 1;
+        while (i >= 0 && a[i] == 9) {
+            a[i] = 0;
+            i--;
+        }
+        if (i < 0) {
+            int[] bigger = new int[a.length + 1];
+            bigger[0] = 1;
+            a = bigger;
+        } else {
+            a[i]++;
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+0
+0
+```
+
+**Time and space:** The walk from the end is `O(n)` time. A new length costs `O(n)` space, and the no-carry case is `O(1)` extra space.
+
+**Edges:** A single digit `9` also needs a new length, `1` then `0`. A lone `0` becomes `1`. Leading zero digits are part of the number here, and they stay.
+:::
+
 8. [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/). The total once is `O(n)`, then the left sum is `O(n)`. When nothing fits, return `-1`.
+
+:::answer
+**Answer:** The pivot index is `3`.
+
+The total is `1 + 7 + 3 + 6 + 5 + 6 = 28`. At index `0` the left is `0` and the right is `27`. At index `1` the left is `1` and the right is `20`. At index `2` the left is `8` and the right is `17`. At index `3` the value is `6`, the left is `11`, and the right is `28 - 11 - 6 = 11`. They match. That is the pivot. Later indexes can stay unread when the first pivot is enough. If nothing matches, return `-1`.
+
+```java Dsa02I8.java run
+public class Dsa02I8 {
+    public static void main(String[] args) {
+        // left sum equals the total minus left minus this slot
+        int[] a = {1, 7, 3, 6, 5, 6};
+        int total = 0;
+        for (int x : a) total += x;
+        int left = 0;
+        int pivot = -1;
+        for (int i = 0; i < a.length; i++) {
+            int right = total - left - a[i];
+            if (left == right) {
+                pivot = i;
+                break;
+            }
+            left += a[i];
+        }
+        System.out.println(pivot);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** The total plus the left sum are `O(n)` time and `O(1)` extra space.
+
+**Edges:** One element has a left of `0` and a right of `0`, so the pivot is `0`. An empty array returns `-1`. No balance also returns `-1`. Zero values do not break the comparison.
+:::
+## Summary
+
+- **1. Prefix sums.** Adding a range from scratch every time becomes expensive.
+- **2. Rotate.** A right rotate by one means every value moves one index forward.
+- **3. Habits.** These two programs do not teach new syntax.
+- **4. Kadane's algorithm.** Kadane finds the contiguous stretch of an array whose sum is the largest.
+- an index starts at `0`. The total before a range is `pre[L - 1]`, not `pre[L]`. In a rotate, save the last value first, and start the shift from the end.
+- at each index, either add the old sum or start a new stretch here. `best` never falls because a later `cur` got smaller. Do not read `a[0]` on an empty array.
 ## Practice Questions
 
 1. On the array `2, 1, 3, 4`, what is `pre[2]`, and which indexes does that sum cover?
+
+:::answer
+**Answer:** `pre[2]` is `6`. That sum covers indexes `0`, `1`, and `2`: `2 + 1 + 3`.
+
+`a` is `{2, 1, 3, 4}`. `pre[0]` is `2` by itself. `pre[1]` is `2 + 1 = 3`. `pre[2]` is `3 + 3 = 6`. The `4` at index `3` is outside this slot. `pre[i]` is always the total from `0` through `i`, and `i` is included.
+
+```java Dsa02Q1.java run
+public class Dsa02Q1 {
+    public static void main(String[] args) {
+        // prefix at index 2 covers slots 0, 1, and 2
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        System.out.println(pre[2]);
+        System.out.println(a[0] + a[1] + a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+6
+```
+
+**Time and space:** Building the prefix is `O(n)` time and `O(n)` space.
+
+**Edges:** Do not write `pre[0]` on an empty array. One element makes `pre[0]` equal to that element. Duplicate values are added twice, and they still occupy one slot each.
+:::
+
 2. Why is the sum from indexes `1` through `3` equal to `pre[3] - pre[0]`? Why is `pre[3] - pre[1]` wrong?
+
+:::answer
+**Answer:** `8` is right. `pre[3] - pre[1]` is `7`, and that is wrong.
+
+The prefix is `2, 3, 6, 10`. Indexes `1` through `3` hold `1, 3, 4`, and a direct add is `8`. `pre[3]` is the whole line, `10`. Remove only the piece before the range, which is index `0` alone, the value `2`. `10 - 2 = 8`.
+
+`pre[1]` is already `3`, and that `3` includes the `1` at index `1`. `10 - 3 = 7` drops that `1` as well, leaving `3 + 4`. The index you subtract is the one before the start, not the start itself.
+
+```java Dsa02Q2.java run
+public class Dsa02Q2 {
+    public static void main(String[] args) {
+        // subtract the slot before the range, not the range start
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        System.out.println(pre[3] - pre[0]);
+        System.out.println(pre[3] - pre[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+7
+```
+
+**Time and space:** The build is `O(n)` time and `O(n)` space, and one range after that is `O(1)` time and `O(1)` extra space.
+
+**Edges:** When the left index is `0`, nothing sits before it, so the answer is `pre[right]` alone. A one-element range `pre[i] - pre[i - 1]` equals that element.
+:::
+
 3. Why should the prefix loop not start at `i = 0`?
+
+:::answer
+**Answer:** A loop from `i = 0` asks for `pre[-1]`, and that slot does not exist.
+
+The safe start writes `pre[0] = a[0] = 2`, then lets `i` begin at `1`. `pre[1] = 2 + 1 = 3`, `pre[2] = 3 + 3 = 6`, `pre[3] = 6 + 4 = 10`. The update `pre[i] = pre[i - 1] + a[i]` is valid only when `i - 1` is at least zero. At `i = 0` that neighbour is negative. Fill the first slot by hand and start the loop after it.
+
+```java Dsa02Q3.java run
+public class Dsa02Q3 {
+    public static void main(String[] args) {
+        // seed index 0 by hand, then add from index 1
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        System.out.println(pre[0]);
+        System.out.println(pre[1]);
+        System.out.println(pre[2]);
+        System.out.println(pre[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+3
+6
+10
+```
+
+**Time and space:** The build is `O(n)` time and `O(n)` space.
+
+**Edges:** An empty array makes the seed line read `a[0]`, so check the length first. One element never enters the loop, and `pre[0]` stays equal to that element.
+:::
+
 4. What full line does `1, 2, 3, 4` become after a right rotate by one? Why does `2` not appear in the output?
+
+:::answer
+**Answer:** The full line is `4, 1, 2, 3`. The `2` sits at index `2`. The chapter print shows indexes `0`, `1`, and `3`, so `2` never appears in those three lines.
+
+`last` is `4` before any write. Shifting from the end puts `3` at index `3`, and the line is `1, 2, 3, 3`. Index `2` then receives `2`, so the line is `1, 2, 2, 3`. Index `1` receives `1`, so the line is `1, 1, 2, 3`. Index `0` receives the saved `4`. The end state is `4, 1, 2, 3`. The middle `2` was not deleted. It was simply not one of the three printed indexes.
+
+```java Dsa02Q4.java run
+public class Dsa02Q4 {
+    public static void main(String[] args) {
+        // save the tail, then shift from the end
+        int[] a = {1, 2, 3, 4};
+        int last = a[a.length - 1];
+        for (int i = a.length - 1; i > 0; i--) a[i] = a[i - 1];
+        a[0] = last;
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+        System.out.println(a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+1
+2
+3
+```
+
+**Time and space:** A right rotate by one is `O(n)` time and `O(1)` extra space, with `last` as one variable.
+
+**Edges:** One element stores that same number in `last`, and the shift loop does not run. An empty array crashes if you read `last`. Two equal numbers each move one step to the right.
+:::
+
 5. If the rotate loop walks left to right, which value is erased first?
+
+:::answer
+**Answer:** The first erased value is `2`, the number that sat at index `1`.
+
+Walking left to right, the first write is `a[1] = a[0]`. `a[0]` is `1`, so the original `2` at index `1` is overwritten on that step. The line becomes `1, 1, 3, 4`. Index `2` later needs the original `2`. That number is no longer anywhere. Later shifts keep throwing this wrong `1` forward. Walking from the end copies a slot's old value further right before that slot is overwritten.
+
+```java Dsa02Q5.java run
+public class Dsa02Q5 {
+    public static void main(String[] args) {
+        // the first left-to-right write wipes index 1
+        int[] a = {1, 2, 3, 4};
+        int erased = a[1];
+        a[1] = a[0];
+        System.out.println(erased);
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+        System.out.println(a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+1
+3
+4
+```
+
+**Time and space:** The wrong direction is still `O(n)` time and `O(1)` space, and the result is damaged.
+
+**Edges:** One element has no left neighbour, so the loop should not run. On two elements the first write erases the right-hand number.
+:::
+
 6. What is the last valid index of an array whose length is `4`? What does `a[4]` do?
+
+:::answer
+**Answer:** The last valid index is `3`. `a[4]` crashes.
+
+Length `4` means four slots: `0, 1, 2, 3`. `4` equals the length, and it is not an index. Java throws `ArrayIndexOutOfBoundsException` on that read. A rotate does not open a fifth slot. A new number needs a new array. Do not try to grow the old length.
+
+```java Dsa02Q6.java run
+public class Dsa02Q6 {
+    public static void main(String[] args) {
+        // length 4 allows indexes 0 through 3 only
+        int[] a = {1, 2, 3, 4};
+        System.out.println(a.length - 1);
+        try {
+            int ignored = a[4];
+            System.out.println(ignored);
+        } catch (ArrayIndexOutOfBoundsException ex) {
+            System.out.println("crash");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+crash
+```
+
+**Time and space:** A bounds check is `O(1)` time and `O(1)` space, and a bad index fails in `O(1)` as well.
+
+**Edges:** Length `0` has no valid index. Length `1` allows only index `0`, and `a[1]` crashes. Duplicates do not change which indexes exist.
+:::
 
 ## Assignment
 

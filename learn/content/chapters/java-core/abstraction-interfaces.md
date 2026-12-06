@@ -19,22 +19,35 @@ Pehle har program ko aise padho jaise aap khud likh rahe ho. Output soch lo. Phi
 ## 1. Abstraction
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka charge ka naam dikha sakta hai aur fee ka hisaab andar chhupa sakta hai. Yeh Razorpay ka secret design nahi hai.
-en: A system like Razorpay's could show the name charge and hide the fee formula inside. This is a plausible analogy, not Razorpay's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka charge ka naam dikha sakta hai aur fee ka hisaab andar chhupa sakta hai.
+en: A system like Google Maps's could show the name charge and hide the fee formula inside.
 :::
 
 :::steps
 title: Hide the how
-subtitle: Jaise Razorpay caller ko sirf charge dikhaye
+subtitle: Jaise Google Maps caller ko sirf charge dikhaye
 nodes: Caller | charge | Fee
 captions: outside | method name | hidden rule
 pill: ok | abstracted
-step: 1. Caller charge maange | Side ka formula bahar nahi aata
-step: 2. Fee andar badle | Jo lines charge call karti hain woh nahi badalti
+step: 1. Caller charge maange | Side ka formula bahar nahi aata | focus: 1
+step: 2. Fee andar badle | Jo lines charge call karti hain woh nahi badalti | focus: 2
+step: 3. Caller | Yeh node Caller hai. Picture mein iska kaam outside hai. | focus: 0
 :::
 
 ### 1.1 Hide the how
+
+:::steps
+title: Hide the how
+subtitle: Jaise Hide the how ko chhote example se trace karo
+nodes: side * side | Square | area() | Card
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. side * side | Abstraction ek design ka faisla hai. | focus: 0
+step: 2. Square | Woh pehle soch hai, baad mein keyword. | focus: 1
+step: 3. area() | Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega. | focus: 2
+step: 4. Card | Yeh hisaab ke andar rehna chahiye. | focus: 3
+:::
 
 Abstraction ek design ka faisla hai. Woh pehle soch hai, baad mein keyword. Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega. Square ka area `side * side` hai. Yeh hisaab `Square` ke andar rehna chahiye. Bahar wala code sirf `area()` maange. Use side ka formula yaad rakhne ki zaroorat nahi.
 
@@ -103,22 +116,35 @@ Abstract class ke andar ordinary fields, constructor, aur ordinary methods bhi h
 ## 2. Interfaces in Java
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka UPI aur card ko ek Payment interface ke peeche rakh sakta hai. Yeh Razorpay ka secret design nahi hai.
-en: A system like Razorpay's could keep UPI and card behind one Payment interface. This is a plausible analogy, not Razorpay's source code.
+name: Zomato
+hi: Ek system jaise Zomato ka UPI aur card ko ek Payment interface ke peeche rakh sakta hai.
+en: A system like Zomato's could keep UPI and card behind one Payment interface.
 :::
 
 :::steps
 title: One Payment contract
-subtitle: Jaise Razorpay UPI aur card ko Payment maan le
+subtitle: Jaise Zomato UPI aur card ko Payment maan le
 nodes: Payment | UPI | Card
 captions: interface | implements | implements
 pill: ok | charged
-step: 1. Dono charge likhte hain | Contract ka naam same hai
-step: 2. Object badalta hai | UPI 200 deta hai aur card 210
+step: 1. Dono charge likhte hain | Contract ka naam same hai | focus: 0
+step: 2. Object badalta hai | UPI 200 deta hai aur card 210 | focus: 1
+step: 3. Card | Yeh node Card hai. Picture mein iska kaam implements hai. | focus: 2
 :::
 
 ### 2.1 Interface methods
+
+:::steps
+title: Interface methods
+subtitle: Jaise Interface methods ko chhote example se trace karo
+nodes: Payment | int charge(int amount) | public | abstract
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Payment | Interface ek contract hai. | focus: 0
+step: 2. int charge(int amount) | Usme aap method ka naam, parameters, aur return type likhte ho. | focus: 1
+step: 3. public | Jo class yeh contract legi, woh body likhegi. | focus: 2
+step: 4. abstract | UPI is kaam ko ek tareeke se karega. | focus: 3
+:::
 
 Interface ek contract hai. Usme aap method ka naam, parameters, aur return type likhte ho. Jo class yeh contract legi, woh body likhegi. `Payment` ek aisa contract hai. Usme ek hi kaam hai: `int charge(int amount)`. UPI is kaam ko ek tareeke se karega. Card doosre tareeke se. Dono ko manzoor hai, asal contract same hai.
 
@@ -203,22 +229,35 @@ Do parent classes mein same naam ke methods aur alag fields ho sakte hain. Langu
 ## 3. Inheritance in interfaces
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka ek payment contract ko doosre contract ke upar chadha sakta hai. Yeh Razorpay ka secret design nahi hai.
-en: A system like Razorpay's could stack one payment contract on top of another contract. This is a plausible analogy, not Razorpay's source code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka ek payment contract ko doosre contract ke upar chadha sakta hai.
+en: A system like Swiggy's could stack one payment contract on top of another contract.
 :::
 
 :::steps
 title: Contract on contract
-subtitle: Jaise Razorpay printable slip ko readable contract se jode
+subtitle: Jaise Swiggy printable slip ko readable contract se jode
 nodes: Readable | Printable | Note
 captions: parent interface | child interface | class
 pill: ok | both
-step: 1. Printable Readable extend kare | read ka wada saath aa jaata hai
-step: 2. Note dono methods likhe | read aur print dono print hote hain
+step: 1. Printable Readable extend kare | read ka wada saath aa jaata hai | focus: 1
+step: 2. Note dono methods likhe | read aur print dono print hote hain | focus: 2
+step: 3. Readable | Yeh node Readable hai. Picture mein iska kaam parent interface hai. | focus: 0
 :::
 
 ### 3.1 interface extends interface
+
+:::steps
+title: interface extends interface
+subtitle: Jaise interface extends interface ko chhote example se trace karo
+nodes: extends | implements | Printable extends Readable | Printable
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. extends | Interface doosre interface ko extend kar sakta hai. | focus: 0
+step: 2. implements | ka matlab hai: jo hai, woh bhi hai. | focus: 1
+step: 3. Printable extends Readable | ka wada automatically ke saath aa jaata hai, aur ka naya wada jud jaata hai. | focus: 2
+step: 4. Printable | Expected output sirf implement karta hai. | focus: 3
+:::
 
 Interface doosre interface ko extend kar sakta hai. Yahan keyword `extends` hai, `implements` nahi. `implements` class ka kaam hai. `Printable extends Readable` ka matlab hai: jo `Printable` hai, woh `Readable` bhi hai. `read` ka wada automatically `Printable` ke saath aa jaata hai, aur `print` ka naya wada jud jaata hai.
 
@@ -275,6 +314,18 @@ Variable ko parent interface pe bhi rakh sakte ho. `Readable page = new Note();`
 
 ### 3.2 Abstract class versus interface
 
+:::steps
+title: Abstract class versus interface
+subtitle: Jaise Abstract class versus interface ko chhote example se trace karo
+nodes: new | Square | Shape | extends
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. new | Dono tools kaam chhupate hain. | focus: 0
+step: 2. Square | Dono ka seedha object nahi banata. | focus: 1
+step: 3. Shape | Farak unke iraade mein hai. | focus: 2
+step: 4. extends | Abstract class ek family ka parent hai. | focus: 3
+:::
+
 Dono tools kaam chhupate hain. Dono ka `new` seedha object nahi banata. Farak unke iraade mein hai. Abstract class ek family ka parent hai. Interface ek role ka contract hai. `Square` ek `Shape` hai, isliye `extends` theek baithta hai. `Upi` aur `Card` ek dusre ke parent nahi hain. Dono sirf charge kar sakte hain, isliye `Payment` ek interface hai.
 
 | Sawal | Abstract class | Interface |
@@ -301,15 +352,323 @@ Ek aur practical rule. Interface ke method ka naam caller ki bhasha mein rakho, 
 
 Jab compile error aaye ki method missing hai, to interface ki poori chain padho. `Note` pe error aaya to sirf `Printable` mat dekho. `Readable` bhi dekho. Jab error aaye ki weaker access, to implementing method pe `public` lagao. Jab error aaye ki class cannot extend more than one class, to doosre parent ko interface banao, ya us parent ka object field banao. Yeh teen errors is chapter ke teen rules ki ulat side hain.
 
+## Summary
+
+- **1. Abstraction.** Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega.
+- **2. Interfaces in Java.** Usme aap method ka naam, parameters, aur return type likhte ho.
+- **3. Inheritance in interfaces.** Interface doosre interface ko extend kar sakta hai.
+- abstract class ka object nahi banta. Variable us type ka ho sakta hai. Asal object us child ka hota hai jisne adhoore method ka body likha hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `ShapeDemo` mein `Shape shape = new Square(6)` allowed hai, aur `new Shape()` allowed kyun nahi hai?
+
+:::answer
+**Jawab:** `Shape shape = new Square(6)` allowed hai kyunki variable abstract type ka ho sakta hai aur object concrete Square ka hai. `new Shape()` allowed nahi, kyunki `Shape` ka `area` adhoora hai aur uska object nahi banta.
+
+1. Abstract class ka matlab hai class adhoori hai. `area` pe body nahi, sirf yeh wada ki ek `int` return hoga.
+2. `new Shape()` compiler rok deta hai. JVM ko us method ki body nahi milti, isliye adhoora object chal hi nahi sakta.
+3. `new Square(6)` Square banata hai. Square ne `area` likh diya, `side * side`. Yeh object poora hai.
+4. Variable ka type `Shape` hai, to aap `area()` call kar sakte ho. Run pe body Square ki chalti hai. `6 * 6` se `36`.
+
+```java AbsShapeAnswer.java run
+public class AbsShapeAnswer {
+    static abstract class Shape {
+        abstract int area();
+    }
+
+    static class Square extends Shape {
+        int side;
+
+        Square(int side) {
+            this.side = side;
+        }
+
+        int area() {
+            return side * side;
+        }
+    }
+
+    public static void main(String[] args) {
+        // the variable type is Shape, but the object built with new is a Square
+        Shape shape = new Square(6);
+        System.out.println(shape.area());
+    }
+}
+```
+
+**Expected output**
+
+```output
+36
+```
+
+**Edges:** `new Square(0)` object banata hai aur `area` `0` deta hai. `new Square(1)` `1` deta hai. Square bhi `area` na likhe to Square ko bhi `abstract` banana padega, aur `new Square` band ho jayega. `shape` `null` ho to `area()` crash karta hai. Do Square objects, side `6` aur side `6`, dono `36` dete hain, objects alag rehte hain.
+:::
+
 2. `Square` ka `area` 6 side pe 36 kyun deta hai? Formula kis class ke andar hai?
+
+:::answer
+**Jawab:** Side `6` pe `area` `36` hai kyunki Square `side * side` karta hai. Formula Square ke andar hai. `Shape` ke paas formula nahi hai.
+
+1. `new Square(6)` field `side` mein `6` rakhta hai. `this.side = side` wahi assignment hai.
+2. `shape` ka type `Shape` hai. `Shape` sirf itna kehti hai ki `area()` ek number dega. Body wahan khali hai.
+3. Call `shape.area()` object ki class dekhti hai. Object `Square` hai, `getClass().getSimpleName()` wahi naam deta hai.
+4. Square ki body `6 * 6` karti hai. `36` print hota hai. Circle ka formula yahan nahi hai, aur Shape use jaanti bhi nahi.
+
+```java AbsAreaAnswer.java run
+public class AbsAreaAnswer {
+    static abstract class Shape {
+        abstract int area();
+    }
+
+    static class Square extends Shape {
+        int side;
+
+        Square(int side) {
+            this.side = side;
+        }
+
+        int area() {
+            return side * side;
+        }
+    }
+
+    public static void main(String[] args) {
+        // side times side is written inside Square, not inside Shape
+        Shape shape = new Square(6);
+        System.out.println(shape.getClass().getSimpleName());
+        System.out.println(shape.area());
+    }
+}
+```
+
+**Expected output**
+
+```output
+Square
+36
+```
+
+**Edges:** Side `0` pe area `0` hai, formula wahi Square mein. Side `1` pe area `1`. Negative side, jaise `-6`, `36` hi degi, kyunki minus guna minus plus hota hai. `null` shape pe `area()` crash karti hai. Do alag formulas tab aayenge jab doosri child class apni body likhe. Ek hi Square do baar `36` dega.
+:::
+
 3. Interface ke method pe `public` aur `abstract` na likho to compiler unhe kaun sa access aur kaun sa type de deta hai?
+
+:::answer
+**Jawab:** Interface ke method pe `public` aur `abstract` na likho to compiler unhe khud laga deta hai. Bina body wala method public hota hai aur abstract hota hai.
+
+1. Interface ek contract hai. Contract ka matlab hai method ka naam, parameters, aur return type. Body class likhegi.
+2. `int charge(int amount);` chhoti likhai hai. Compiler use `public abstract int charge(int amount);` ki tarah padhta hai.
+3. Public ka matlab hai method bahar se call ho sake. Abstract ka matlab hai is interface ke paas body nahi, class ko deni hogi.
+4. `Upi` ne `public int charge` likha aur `amount` wapas kiya. `method.charge(200)` `200` deta hai. Bina `public` ke class ka method kamzor ho jaata, compiler rokta hai.
+
+```java AbsIfaceAnswer.java run
+public class AbsIfaceAnswer {
+    interface Payment {
+        int charge(int amount);
+    }
+
+    static class Upi implements Payment {
+        public int charge(int amount) {
+            return amount;
+        }
+    }
+
+    public static void main(String[] args) {
+        // the short declaration is still a public abstract method, so main may call it
+        Payment method = new Upi();
+        System.out.println(method.charge(200));
+    }
+}
+```
+
+**Expected output**
+
+```output
+200
+```
+
+**Edges:** Amount `0` pe UPI `0` deta hai. Amount `1` pe `1`. `new Payment()` compile nahi hota, interface ka object nahi banta. `method` `null` ho to `charge` crash karta hai. Do classes same contract likhen to dono ke methods public hone chahiye, chahe interface pe `public` dikhe ya na dikhe.
+:::
+
 4. Interface ka field ordinary instance field kyun nahi hota? `public static final` ka matlab apne shabdon mein likho.
+
+:::answer
+**Jawab:** Interface ka field ordinary instance field nahi hota. Compiler use `public static final` bana deta hai: ek shared constant, har object ki alag copy nahi, aur baad mein assignment band.
+
+1. `int FEE = 10` aur `public static final int FEE = 10` ka matlab ek hai jab yeh interface ke andar ho.
+2. Public ka matlab hai naam bahar se dikhe. Static ka matlab hai value class ya interface pe ek baar hai, object pe nahi. Final ka matlab hai doosri assignment compile nahi hogi.
+3. `Payment.FEE` seedha `10` padhta hai. Koi `new` zaroori nahi, kyunki yeh object ka data nahi hai.
+4. `Payment.FEE = 11` compiler rokta hai. Badalta balance interface pe mat rakho. Balance object ka data hai.
+
+```java AbsFieldAnswer.java run
+public class AbsFieldAnswer {
+    interface Payment {
+        int FEE = 10;
+    }
+
+    public static void main(String[] args) {
+        // FEE is one shared constant, read through the interface name
+        System.out.println(Payment.FEE);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+```
+
+**Edges:** `FEE` `0` ho to read `0` hai, phir bhi badal nahi sakta. Do variables `Payment.FEE` padhein to dono `10` dekhte hain, copy do nahi. `null` object is constant ko nahi mitaata. Instance field chahiye ho to woh class mein rakho, interface mein nahi. Do interfaces same naam ka constant rakh sakte hain, par ek class unhe mix kare to naam clearly `Payment.FEE` likho.
+:::
+
 5. `Checkout` mein pehla print 200 hai aur doosra 210. Variable ka type dono baar `Payment` hai, phir result alag kyun hai?
+
+:::answer
+**Jawab:** Pehla print `200` hai aur doosra `210`, kyunki variable ka type dono baar `Payment` hai par object badal gaya. UPI amount wapas karta hai, Card `10` jodta hai.
+
+1. `Payment method = new Upi()` variable `Payment` rakhta hai aur object UPI banata hai.
+2. `method.charge(200)` object ki body chalata hai. UPI `return amount` karti hai. `200` print hota hai.
+3. `method = new Card()` usi variable ko naye object pe le jaata hai. Type ab bhi `Payment` hai.
+4. `method.charge(200)` ab Card ki body hai. `200 + 10` se `210`. Type nahi badla. Object badla, isliye result badla.
+
+```java AbsPayAnswer.java run
+public class AbsPayAnswer {
+    interface Payment {
+        int charge(int amount);
+    }
+
+    static class Upi implements Payment {
+        public int charge(int amount) {
+            return amount;
+        }
+    }
+
+    static class Card implements Payment {
+        public int charge(int amount) {
+            return amount + 10;
+        }
+    }
+
+    public static void main(String[] args) {
+        // same Payment variable, two objects, two bodies
+        Payment method = new Upi();
+        System.out.println(method.charge(200));
+        method = new Card();
+        System.out.println(method.charge(200));
+    }
+}
+```
+
+**Expected output**
+
+```output
+200
+210
+```
+
+**Edges:** Amount `0` pe UPI `0` deta hai aur Card `10`. Amount `1` pe UPI `1` aur Card `11`. `method` `null` ho to `charge` crash karta hai. Do baar UPI assign karoge to dono prints `200` rahenge. Card ki fee `10` yahan fixed hai. Doosra amount `200` hi hai, fee alag se amount ko double nahi karti.
+:::
+
 6. `Note` sirf `Printable` implement karta hai, phir bhi `read` kyun likhna padta hai?
+
+:::answer
+**Jawab:** `Note` sirf `Printable` implement karta hai, phir bhi `read` likhna padta hai kyunki `Printable` ne `Readable` extend kiya hai. `read` ka wada `Printable` ke saath aa jaata hai.
+
+1. `Readable` ka method `read` hai. `Printable extends Readable` ka matlab hai jo Printable hai woh Readable bhi hai.
+2. `print` naya wada hai. `read` purana wada hai jo child interface pe chala aata hai.
+3. `class Note implements Printable` dono methods maangta hai. Sirf `print` likhoge to compile rukega, `read` missing hai.
+4. Note dono bodies deta hai. `note.read()` `"read"` aur `note.print()` `"print"`.
+
+```java AbsNoteAnswer.java run
+public class AbsNoteAnswer {
+    interface Readable {
+        String read();
+    }
+
+    interface Printable extends Readable {
+        String print();
+    }
+
+    static class Note implements Printable {
+        public String read() {
+            return "read";
+        }
+
+        public String print() {
+            return "print";
+        }
+    }
+
+    public static void main(String[] args) {
+        // Printable includes Readable, so Note must supply read as well as print
+        Note note = new Note();
+        System.out.println(note.read());
+        System.out.println(note.print());
+    }
+}
+```
+
+**Expected output**
+
+```output
+read
+print
+```
+
+**Edges:** `read` khali string return kare to print `""` hoga, method phir bhi likhni padegi. Ek hi method likho aur doosri chhod do to compile fail. `note` `null` ho to dono calls crash karti hain. Do Note objects dono methods de sakte hain. `Readable` ko alag implement karoge to sirf `read` chahiye, `print` nahi.
+:::
+
 7. Ek class do classes extend kyun nahi kar sakti, aur do interfaces implement kaise kar sakti hai?
+
+:::answer
+**Jawab:** Ek class do classes extend nahi kar sakti, kyunki Java class pe ek hi parent rakhti hai. Do interfaces implement ho sakti hain, kyunki woh do contracts hain, do parent classes nahi.
+
+1. `class Card extends Upi, Audit` compile nahi hoti. Do parents mein same naam ke methods aur alag fields ho sakte hain. Language yeh class inheritance mein allow nahi karti.
+2. `class Card implements Payment, Receipt` allowed hai. Card ko `charge` bhi likhna hai aur `slip` bhi.
+3. `charge(200)` Card ki body `200 + 10` se `210` deti hai. `slip()` `"slip"` deti hai.
+4. Shared state chahiye ho to ek parent class rakho, ya ek object ke andar doosra object rakho. Doosra contract interface se aata hai.
+
+```java AbsTwoAnswer.java run
+public class AbsTwoAnswer {
+    interface Payment {
+        int charge(int amount);
+    }
+
+    interface Receipt {
+        String slip();
+    }
+
+    static class Card implements Payment, Receipt {
+        public int charge(int amount) {
+            return amount + 10;
+        }
+
+        public String slip() {
+            return "slip";
+        }
+    }
+
+    public static void main(String[] args) {
+        // one class may implement two interfaces; it may extend only one class
+        Card card = new Card();
+        System.out.println(card.charge(200));
+        System.out.println(card.slip());
+    }
+}
+```
+
+**Expected output**
+
+```output
+210
+slip
+```
+
+**Edges:** Sirf `Payment` implement karoge to `slip` nahi milta. Dono interfaces same `charge(int)` rakhen to ek method dono contracts poore kar sakta hai. `card` `null` ho to dono calls crash karti hain. Do Card objects alag hain, fee dono pe `10` hai kyunki body same hai. Ek class ek class extend karke saath mein kai interfaces implement kar sakti hai. Do `extends` ek saath nahi.
+:::
 
 ## Assignment
 

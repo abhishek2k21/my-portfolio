@@ -17,23 +17,26 @@ Scripts SQLite pe chalti hain. Scores aur salaries lesson numbers hain. [Filteri
 ## 1. Read the slow query
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart slow query ka plan padh kar scan aur search alag kar sakta hai. Yeh Flipkart ka planner log nahi hai.
-en: A system like Flipkart could read a slow query plan and separate a scan from a search. This is not Flipkart's planner log.
+name: Google Maps
+hi: Ek system jaise Google Maps slow query ka plan padh kar scan aur search alag kar sakta hai.
+en: A system like Google Maps could read a slow query plan and separate a scan from a search.
 :::
 
 :::steps
 title: Read the plan
-subtitle: Jaise Flipkart plan mein scan aur search alag kare
+subtitle: Jaise Google Maps plan mein scan aur search alag kare
 nodes: SCAN | SEARCH | sort
 captions: whole table | index | temp tree
 pill: ok | idx_city
-step: 1. Filter | city = Delhi index se search hai
-step: 2. Order | ORDER BY id temp b-tree maangta hai
-step: 3. Next index | (city, id) dono kaam kar sakta hai
+step: 1. Filter | city = Delhi index se search hai | focus: 0
+step: 2. Order | ORDER BY id temp b-tree maangta hai | focus: 1
+step: 3. Next index | (city, id) dono kaam kar sakta hai | focus: 2
 :::
 
 ### 1.1 Scan, search, and rows you throw away
+
+![Ek indexed lookup, kai chhoti queries ke bajaye](../../../assets/linkedin/n-plus-one-indexing.png)
+
 
 Slow query padhte waqt teen cheezein dekho. Pehli, time. Doosri, kitni rows padhi gayin aur kitni rows result mein aayi. Teesri, plan: `SCAN` poori table hai, `SEARCH ... USING INDEX` index se kam rows hai. Bahut rows padhna aur thodi rows dena aksar slow ka matlab hai. Is lesson mein company ka timer nahi hai. Plan hi padhai hai.
 
@@ -81,23 +84,37 @@ SEARCH t USING COVERING INDEX idx_city_id (city=?)
 ## 2. The cost of SELECT *
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra screen ke liye sirf naam maange, poori salary row nahi. Yeh Myntra ka catalog query nahi hai.
-en: A system like Myntra could ask only for the name the screen needs, not every salary column. This is not Myntra's catalog query.
+name: Zomato
+hi: Ek system jaise Zomato screen ke liye sirf naam maange, poori salary row nahi.
+en: A system like Zomato could ask only for the name the screen needs, not every salary column.
 :::
 
 :::steps
 title: Ask for the columns you show
-subtitle: Jaise Myntra sirf naam maange, salary nahi
+subtitle: Jaise Zomato sirf naam maange, salary nahi
 nodes: SELECT * | name | ordinal
 captions: extra columns | screen | position
 pill: warn | salary rides along
-step: 1. Star | id, name, aur salary teeno aate hain
-step: 2. Need | Screen ko sirf name chahiye
-step: 3. Ordinal | Column 2 tab tak name hai jab list na badle
+step: 1. Star | id, name, aur salary teeno aate hain | focus: 1
+step: 2. Need | Screen ko sirf name chahiye | focus: 1
+step: 3. Ordinal | Column 2 tab tak name hai jab list na badle | focus: 1
+step: 4. SELECT * | Yeh node SELECT * hai. Picture mein iska kaam extra columns hai. | focus: 0
+step: 5. ordinal | Yeh node ordinal hai. Picture mein iska kaam position hai. | focus: 2
 :::
 
 ### 2.1 Extra columns travel with the row
+
+:::steps
+title: Extra columns travel with the row
+subtitle: Jaise Extra columns travel with the row ko chhote example se trace karo
+nodes: SELECT * | id | name | salary
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SELECT * | table ke saare columns laata hai. | focus: 0
+step: 2. id | Is sample mein , , aur hain. | focus: 1
+step: 3. name | Screen agar sirf naam dikhati hai, to salary phir bhi result mein aati hai. | focus: 2
+step: 4. salary | Woh network pe, memory mein, aur log mein extra hain. | focus: 3
+:::
 
 `SELECT *` table ke saare columns laata hai. Is sample mein `id`, `name`, aur `salary` hain. Screen agar sirf naam dikhati hai, to salary phir bhi result mein aati hai. `900` aur `400` lesson numbers hain. Woh network pe, memory mein, aur log mein extra hain. Chhoti table pe farak chhota hai. Lambi row aur bahut pages pe yahi star mehnga ho jaata hai, kyunki aap woh bytes padhte ho jo screen use nahi karti.
 
@@ -131,20 +148,20 @@ Rahul
 ## 3. N plus one round trips
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn teen orders ke users ek join se laa sakta hai. Yeh LinkedIn ka feed query nahi hai.
-en: A system like LinkedIn could load the users for three orders with one join. This is not LinkedIn's feed query.
+name: Swiggy
+hi: Ek system jaise Swiggy teen orders ke users ek join se laa sakta hai.
+en: A system like Swiggy could load the users for three orders with one join.
 :::
 
 :::steps
 title: One join, one trip
-subtitle: Jaise LinkedIn teen orders ke users ek join se laaye
+subtitle: Jaise Swiggy teen orders ke users ek join se laaye
 nodes: 1 list | 3 lookups | 1 join
 captions: orders | per user | together
 pill: bad | 4 trips
-step: 1. Parents | Teen orders ek query hai
-step: 2. Loop | Har user ki alag query teen aur hai
-step: 3. Join | Wahi rows ek round trip mein
+step: 1. Parents | Teen orders ek query hai | focus: 0
+step: 2. Loop | Har user ki alag query teen aur hai | focus: 1
+step: 3. Join | Wahi rows ek round trip mein | focus: 2
 :::
 
 ### 3.1 Four trips, then one
@@ -164,17 +181,54 @@ Correlated subquery ek SQL statement hai, lekin andar ka `SELECT` bahar ki row s
 App wala N+1 alag hai. Wahan client teen extra statements bhejta hai. Yahan client ek statement bhejta hai, chahe andar correlation ho. Rewrite isliye join hai: ek plan, ek trip, wahi rows. JDBC chapter us Java loop ko alag dikhata hai. Yahan SQL dono shapes ko same output pe milaata hai.
 
 ```java RoundTrips.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class RoundTrips {
-    public static void main(String[] args) {
-        // 3 parents: one list query plus one query each is 4. One join is 1.
-        int parents = 3;
-        int nplus1 = 1 + parents;
-        int join = 1;
-        System.out.println("nplus1");
-        System.out.println(nplus1);
-        System.out.println("join");
-        System.out.println(join);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:RoundTrips;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // 3 parents: one list query plus one query each is 4. One join is 1.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))");
+            st.execute("CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amt INT)");
+            st.execute("INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')");
+            st.execute("INSERT INTO ord VALUES (10,1,50),(11,2,20),(12,1,30)");
+            int trips = 0;
+            try (PreparedStatement list = c.prepareStatement("SELECT id FROM usr ORDER BY id");
+                 ResultSet ids = list.executeQuery()) {
+                trips++;
+                try (PreparedStatement one = c.prepareStatement("SELECT COUNT(*) FROM ord WHERE uid = ?")) {
+                    while (ids.next()) {
+                        one.setInt(1, ids.getInt(1));
+                        try (ResultSet rs = one.executeQuery()) { rs.next(); }
+                        trips++;
+                    }
+                }
+            }
+            int joins = 0;
+            try (PreparedStatement join = c.prepareStatement(
+                    "SELECT u.name, o.id FROM usr u JOIN ord o ON u.id = o.uid");
+                 ResultSet rs = join.executeQuery()) {
+                while (rs.next()) { /* walk the one result */ }
+                joins++;
+            }
+            System.out.println("nplus1");
+            System.out.println(trips);
+            System.out.println("join");
+            System.out.println(joins);
+        }
+    }
+
 }
 ```
 
@@ -213,23 +267,35 @@ id|name
 ## 4. Do not hide the indexed column
 
 :::company
-name: Uber
-hi: Ek system jaise Uber city column ko function mein lapet kar index chhod sakta hai. Yeh Uber ka search index nahi hai.
-en: A system like Uber could wrap a city column in a function and miss the index. This is not Uber's search index.
+name: Netflix
+hi: Ek system jaise Netflix city column ko function mein lapet kar index chhod sakta hai.
+en: A system like Netflix could wrap a city column in a function and miss the index.
 :::
 
 :::steps
 title: Keep the column bare
-subtitle: Jaise Uber function se index na chhode
+subtitle: Jaise Netflix function se index na chhode
 nodes: bare column | UPPER | %ha
 captions: search | scan | scan
 pill: warn | index missed
-step: 1. Equal | city = Delhi idx_city se search hai
-step: 2. Function | UPPER(city) poori table scan karti hai
-step: 3. Wildcard | Leading % index ki shuruaat chhupa deta hai
+step: 1. Equal | city = Delhi idx_city se search hai | focus: 0
+step: 2. Function | UPPER(city) poori table scan karti hai | focus: 1
+step: 3. Wildcard | Leading % index ki shuruaat chhupa deta hai | focus: 2
 :::
 
 ### 4.1 UPPER turns a search into a scan
+
+:::steps
+title: UPPER turns a search into a scan
+subtitle: Jaise UPPER turns a search into a scan ko chhote example se trace karo
+nodes: city = 'Delhi' | SEARCH t USING INDEX idx_cit | UPPER(city) = 'DELHI' | SCAN t
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. city = 'Delhi' | Index stored value pe sorted hai. | focus: 0
+step: 2. SEARCH t USING INDEX idx_cit | us value ko seedha dhoondhti hai, isliye plan hai. | focus: 1
+step: 3. UPPER(city) = 'DELHI' | har row pe function chalaati hai. | focus: 2
+step: 4. SCAN t | Stored city ab key nahi rahi. | focus: 3
+:::
 
 Index stored value pe sorted hai. `city = 'Delhi'` us value ko seedha dhoondhti hai, isliye plan `SEARCH t USING INDEX idx_city` hai. `UPPER(city) = 'DELHI'` har row pe function chalaati hai. Stored city ab key nahi rahi. Plan `SCAN t` hai. Matlab index maujood hai aur phir bhi use nahi hua. Function ko column se hatao. Value ko query side pe badlo, column ko mat lapeto.
 
@@ -300,8 +366,8 @@ id|name
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC agli page ek id ke baad se shuru kar sakta hai. Yeh IRCTC ka paging code nahi hai.
-en: A system like IRCTC could start the next page after an id. This is not IRCTC's paging code.
+hi: Ek system jaise IRCTC agli page ek id ke baad se shuru kar sakta hai.
+en: A system like IRCTC could start the next page after an id.
 :::
 
 :::steps
@@ -310,18 +376,43 @@ subtitle: Jaise IRCTC agli page id ke baad se shuru kare
 nodes: OFFSET | skip | id >
 captions: walk | thrown away | keyset
 pill: ok | ids 3 and 4
-step: 1. Offset | Pehli do rows padhi jaati hain, phir phenk di jaati hain
-step: 2. Keyset | id > 2 seedha agle id pe jaata hai
-step: 3. Page | Neha aur Kabir, id 3 phir 4
+step: 1. Offset | Pehli do rows padhi jaati hain, phir phenk di jaati hain | focus: 0
+step: 2. Keyset | id > 2 seedha agle id pe jaata hai | focus: 2
+step: 3. Page | Neha aur Kabir, id 3 phir 4 | focus: 2
+step: 4. skip | Yeh node skip hai. Picture mein iska kaam thrown away hai. | focus: 1
 :::
 
 ### 5.1 OFFSET still walks the skipped rows
+
+:::steps
+title: OFFSET still walks the skipped rows
+subtitle: Jaise OFFSET still walks the skipped rows ko chhote example se trace karo
+nodes: LIMIT 2 OFFSET 2 | 3 | 4 | OFFSET 2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. LIMIT 2 OFFSET 2 | is chaar-row table pe id aur deta hai, Neha aur Kabir. | focus: 0
+step: 2. 3 | Wahi do rows keyset bhi deta hai. | focus: 1
+step: 3. 4 | pehle sorted rows banata hai, do ko chhodta hai, phir agli do rakhta hai. | focus: 2
+step: 4. OFFSET 2 | Engine chhodi hui rows phir bhi padhta hai. | focus: 3
+:::
 
 `LIMIT 2 OFFSET 2` is chaar-row table pe id `3` aur `4` deta hai, Neha aur Kabir. Wahi do rows keyset bhi deta hai. Printed result same hai. Kaam same nahi hai. `OFFSET 2` pehle sorted rows banata hai, do ko chhodta hai, phir agli do rakhta hai. Engine chhodi hui rows phir bhi padhta hai. Page jitni aage, utna pheka hua kaam. Is chhoti table pe time ka farak dikhta nahi. Shape dikhta hai.
 
 Bada offset isi wajah se dheema hota hai. `OFFSET 10000` ka matlab hai das hazaar rows sort karke phenkna, phir agli page dena. Yeh lesson number hai, kisi listing ka page size nahi. Filtering chapter ne chhota offset dikhaya tha. Yahan uska cost wala hissa hai.
 
 ### 5.2 The next page is id greater than the last one
+
+:::steps
+title: The next page is id greater than the last one
+subtitle: Jaise The next page is id greater than the last one ko chhote example se trace karo
+nodes: id > 2 | ORDER BY id | LIMIT 2 | 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. id > 2 | Id Asha aur id Rahul pehle page man lo. | focus: 0
+step: 2. ORDER BY id | Agli page unke baad shuru hoti hai. | focus: 1
+step: 3. LIMIT 2 | Result id Neha aur id Kabir hai. | focus: 2
+step: 4. 1 | Index primary key pe seedha us id ke baad ja sakta hai. | focus: 3
+:::
 
 Keyset kehta hai: `id > 2`, `ORDER BY id`, `LIMIT 2`. Id `1` Asha aur id `2` Rahul pehle page man lo. Agli page unke baad shuru hoti hai. Result id `3` Neha aur id `4` Kabir hai. Index primary key pe seedha us id ke baad ja sakta hai. Skipped rows ko banakar phenkna nahi padta. Yeh tab chalta hai jab order ek stable key ho. Sirf naam pe keyset hil sakta hai, kyunki do logon ka naam same ho sakta hai. Id stable hai.
 
@@ -356,18 +447,37 @@ id|name
 ```
 
 ```java KeysetPage.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class KeysetPage {
-    public static void main(String[] args) {
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:KeysetPage;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
         // keyset page: id greater than 2, limit 2, in id order
-        int[] ids = {1, 2, 3, 4};
-        int shown = 0;
-        for (int id : ids) {
-            if (id > 2 && shown < 2) {
-                System.out.println(id);
-                shown = shown + 1;
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE item (id INT PRIMARY KEY)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO item (id) VALUES (?)")) {
+                for (int id : new int[]{1, 2, 3, 4}) { ps.setInt(1, id); ps.executeUpdate(); }
+            }
+            try (PreparedStatement ps = c.prepareStatement("SELECT id FROM item WHERE id > ? ORDER BY id LIMIT 2")) {
+                ps.setInt(1, 2);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) System.out.println(rs.getInt(1));
+                }
             }
         }
     }
+
 }
 ```
 
@@ -380,14 +490,295 @@ public class KeysetPage {
 
 > Yaad rakho: `idx_city` search karta hai, `ORDER BY id` temp b-tree maangta hai. `SELECT *` salary bhi laata hai. Teen orders ka loop chaar trips hai, join ek. Function aur leading `%` scan karte hain. Keyset `id > 2` hai.
 
+## Summary
+
+- **1. Read the slow query.** ![Ek indexed lookup, kai chhoti queries ke bajaye](../../../assets/linkedin/n-plus-one-indexing.png)
+- **2. The cost of SELECT *.** `SELECT *` table ke saare columns laata hai.
+- **3. N plus one round trips.** Phir loop har order ke user ke liye alag query chalaata hai.
+- **4. Do not hide the indexed column.** `city = 'Delhi'` us value ko seedha dhoondhti hai, isliye plan `SEARCH t USING INDEX idx_city` hai.
+- **5. Keyset pages instead of OFFSET.** `LIMIT 2 OFFSET 2` is chaar-row table pe id `3` aur `4` deta hai, Neha aur Kabir.
+- `idx_city` search karta hai, `ORDER BY id` temp b-tree maangta hai. `SELECT *` salary bhi laata hai. Teen orders ka loop chaar trips hai, join ek. Function aur leading `%` scan karte hain. Keyset `id > 2` hai.
 ## Practice Questions
 
 1. Pehli plan line `SEARCH t USING INDEX idx_city` kyun hai, aur doosri plan mein temp b-tree kyun hai?
+
+:::answer
+**Jawab:** Pehli plan line `SEARCH t USING INDEX idx_city (city=?)` hai, kyunki `city = 'Delhi'` index ke column se milta hai. Doosri plan mein temp b-tree hai, kyunki wahi filter `ORDER BY id` maangta hai aur `idx_city` id ka order nahi rakhta.
+
+1. Index `idx_city` sirf `city` pe hai. Index woh structure hai jo column ki value se row tak jump karta hai. `Delhi` us jump se mil sakta hai, isliye pehli line search hai, scan nahi.
+2. Doosri query wahi city filter rakhti hai aur `ORDER BY id` jodti hai. Search phir `idx_city` se hota hai.
+3. Us index ke andar Delhi ki rows id ke order mein hone ka wada nahi. Engine alag se sort karta hai. Agli line `USE TEMP B-TREE FOR ORDER BY` hai.
+4. Temp b-tree us sort ki temporary structure hai. Woh index nahi jo aapne `CREATE INDEX` se banaya. Primary key `id` alag index hai. Primary key woh column hai jo row ko pehchanta hai.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Delhi', 80), (3, 'Pune', 70);
+CREATE INDEX idx_city ON t(city);
+EXPLAIN QUERY PLAN SELECT id, city FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_city (city=?)
+
+plan
+SEARCH t USING INDEX idx_city (city=?)
+USE TEMP B-TREE FOR ORDER BY
+```
+
+**Edges:** Khali table pe bhi yahi do plans chhapte hain. `ORDER BY city` is index pe temp b-tree na maange, kyunki order index ke barabar hai. `UPPER(city)` search ko scan bana deta hai. Bahut saari Delhi rows pe bhi sort ki line reh sakti hai. Plan yeh nahi batata ki result mein kitni rows aayengi.
+:::
+
 2. `(city, id)` wale plan mein temp b-tree ki line kyun nahi hai?
+
+:::answer
+**Jawab:** `(city, id)` wale plan mein temp b-tree ki line nahi hai, kyunki index pehle city se Delhi chunta hai aur uske andar id ka order pehle se hai.
+
+1. `idx_city_id` do columns pe hai, pehle `city`, phir `id`. Left prefix `city = 'Delhi'` search karta hai.
+2. Us prefix ke andar rows id ke hisaab se rakhi hain. `ORDER BY id` wahi order maangta hai. Alag sort ki zaroorat nahi.
+3. Plan `SEARCH t USING COVERING INDEX idx_city_id (city=?)` hai. Covering ka matlab hai yeh query jo columns maangti hai, woh index mein hi hain, table pe wapas jaane ki zaroorat nahi.
+4. `USE TEMP B-TREE FOR ORDER BY` is plan mein nahi aata. Sirf city wala index yeh line maangta tha, kyunki usme id ka order nahi tha.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Delhi', 80), (3, 'Pune', 70);
+CREATE INDEX idx_city_id ON t(city, id);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING COVERING INDEX idx_city_id (city=?)
+```
+
+**Edges:** `ORDER BY id DESC` is covering index pe bhi temp b-tree laa sakta hai, kyunki stored order ulta hai. `SELECT score` covering tod sakta hai, kyunki score index mein nahi. Khali table pe plan wahi rehta hai. `WHERE id = 1` bina city ke is index ka left prefix nahi hai, scan ho sakta hai.
+:::
+
 3. `SELECT *` salary kyun laata hai jab screen ko naam chahiye, aur column `2` kab galat field ban jaata hai?
+
+:::answer
+**Jawab:** `SELECT *` salary laata hai, chahe screen ko sirf naam chahiye. Aaj column `2` naam hai. Beech mein naya column aa jaaye to number `2` galat field ban jaata hai.
+
+1. Table ke columns `id`, `name`, `salary` hain. `SELECT *` teeno laata hai. Pehli result mein Asha ki salary `900` aur Rahul ki `400` bhi hain.
+2. Screen naam chahati hai. Doosri query `SELECT name` sirf `Asha` aur `Rahul` deti hai. Salary network pe nahi jaati.
+3. Star result mein column `1` id hai, column `2` name hai, column `3` salary hai. Reader agar number `2` ko hamesha naam maane, to aaj sahi hai.
+4. `ALTER` se `id` aur `name` ke beech naya column aa jaaye to number `2` us naye column pe khisak jaata hai. Naam se padhna is khisak se bachata hai.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, name TEXT, salary INT);
+INSERT INTO t VALUES (1, 'Asha', 900), (2, 'Rahul', 400);
+SELECT * FROM t ORDER BY id;
+SELECT name FROM t ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|salary
+1|Asha|900
+2|Rahul|400
+
+name
+Asha
+Rahul
+```
+
+**Edges:** Khali table pe star sirf teen columns ka header deta hai, salary phir bhi us shape mein hai. Ek hi column ki table pe `SELECT *` aur naam wali query ek jaisi hoti hain. NULL salary star result mein `NULL` chhapti hai. `SELECT *` view pe view ke columns deta hai, base table ke chhupe columns nahi.
+:::
+
 4. Teen orders pe N+1 `4` kyun hai aur join `1` kyun hai? Do orders ka user same ho to naive loop kya karta hai?
+
+:::answer
+**Jawab:** Teen orders pe N+1 `4` hai, kyunki ek list query aur har order ki ek lookup mil kar chaar trips hain. Join `1` hai, kyunki ek statement teen naam laati hai. Do orders ka user Asha ho to naive loop Asha ko do baar poochta hai. `asha_lookups` `2` hai.
+
+1. Orders `10` aur `12` uid `1` Asha pe hain. Order `11` uid `2` Rahul pe hai. Neha ka order nahi.
+2. Naive loop pehle orders ki list leta hai, yeh ek trip hai. Phir har uid ki alag query chalata hai. Teen orders, teen lookups. Kul `4`.
+3. Asha do orders pe hai. Loop yaad nahi rakhta. Woh uid `1` do baar poochta hai, isliye `asha_lookups` `2` hai.
+4. Join do tables ki rows ko condition pe jodata hai. Ek `JOIN` teen lines laata hai: `10` Asha, `11` Rahul, `12` Asha. Client ki trips `1` hain. SQL wahi teen lines do shapes se dikhata hai, ginnti Java model dikhati hai.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, user_id INT, amt INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 50), (11, 2, 20), (12, 1, 30);
+SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id ORDER BY o.id;
+```
+
+**Expected output**
+
+```output
+id|name
+10|Asha
+11|Rahul
+12|Asha
+```
+
+```java OptAnsTrips.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class OptAnsTrips {
+    public static void main(String[] args) throws Exception {
+        // Three orders: one list plus one lookup each is 4. Orders 10 and 12 both ask for Asha.
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:OptAnsTrips");
+             Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))");
+            st.execute("CREATE TABLE ord (id INT PRIMARY KEY, uid INT)");
+            st.execute("INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')");
+            st.execute("INSERT INTO ord VALUES (10,1),(11,2),(12,1)");
+            int trips = 0;
+            int ashaLookups = 0;
+            try (PreparedStatement list = c.prepareStatement("SELECT uid FROM ord ORDER BY id");
+                 ResultSet ids = list.executeQuery()) {
+                trips++;
+                try (PreparedStatement one = c.prepareStatement(
+                        "SELECT name FROM usr WHERE id = ?")) {
+                    while (ids.next()) {
+                        int uid = ids.getInt(1);
+                        one.setInt(1, uid);
+                        try (ResultSet rs = one.executeQuery()) {
+                            rs.next();
+                        }
+                        trips++;
+                        if (uid == 1) {
+                            ashaLookups++;
+                        }
+                    }
+                }
+            }
+            int joins = 0;
+            try (PreparedStatement join = c.prepareStatement(
+                    "SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.uid");
+                 ResultSet rs = join.executeQuery()) {
+                while (rs.next()) {
+                    // one statement walks every order name
+                }
+                joins++;
+            }
+            System.out.println("nplus1");
+            System.out.println(trips);
+            System.out.println("asha_lookups");
+            System.out.println(ashaLookups);
+            System.out.println("join");
+            System.out.println(joins);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+nplus1
+4
+asha_lookups
+2
+join
+1
+```
+
+**Edges:** Zero orders pe loop sirf ek list trip hai, `1`, lookups `0`. Khali `usr` pe join koi naam nahi deta, statement phir bhi ek hai. Loop agar user id ko map mein rakh le to Asha ki doosri lookup nahi jaati, trips `3` ho jaati hain: list aur do alag users. Index har lookup ko tez kar sakta hai, trips ki ginnti nahi mitaata.
+:::
+
 5. `UPPER(city)` scan kyun hai, aur `LIKE '%ha'` case-sensitive like on hone ke baad bhi scan kyun rehta hai?
+
+:::answer
+**Jawab:** `UPPER(city)` scan hai, kyunki function column ko dhak deta hai aur `idx_city` `Delhi` store karta hai, `DELHI` nahi. `LIKE '%ha'` case-sensitive like on hone ke baad bhi scan rehta hai, kyunki leading `%` prefix nahi deta.
+
+1. `city = 'Delhi'` search hai: `SEARCH t USING INDEX idx_city`. Index stored value se jump karta hai.
+2. `UPPER(city) = 'DELHI'` pehle har city ko badalta hai. Index ki entry `Delhi` hai. Plan `SCAN t` hai.
+3. `PRAGMA case_sensitive_like = ON` ke baad `LIKE 'As%'` range search hai, `name>? AND name<?`. Prefix `As` Asha ko chunta hai.
+4. `LIKE '%ha'` shuru mein `%` rakhta hai. Case-sensitive setting range tab banati hai jab pattern letter se shuru ho. Leading wildcard pe plan `SCAN t` rehta hai. Rows phir bhi Asha aur Neha hain, kyunki dono `ha` pe khatam hote hain.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Delhi', 'Neha', 80), (3, 'Pune', 'Rahul', 70);
+CREATE INDEX idx_city ON t(city);
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(city) = 'DELHI';
+PRAGMA case_sensitive_like = ON;
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'As%';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
+SELECT id, name FROM t WHERE name LIKE 'As%' ORDER BY id;
+SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_city (city=?)
+
+plan
+SCAN t
+
+plan
+SEARCH t USING INDEX idx_name (name>? AND name<?)
+
+plan
+SCAN t
+
+id|name
+1|Asha
+
+id|name
+1|Asha
+2|Neha
+```
+
+**Edges:** Khali table pe scan aur search wahi rehte hain, selects sirf header dete hain. `LIKE 'as%'` case-sensitive mode mein Asha ko nahi chunta. NULL city pe `UPPER` NULL hai aur `= 'DELHI'` use nahi rakhta. Beech ka `%`, jaise `A%a`, prefix se shuru ho to search reh sakta hai.
+:::
+
 6. `OFFSET 2` aur `id > 2` is chhoti table pe same rows kyun dete hain, aur bada offset dheema kyun hai?
+
+:::answer
+**Jawab:** Is chhoti table pe `OFFSET 2` aur `id > 2` dono id `3` Neha aur id `4` Kabir dete hain. Ids `1, 2, 3, 4` mein koi gap nahi, isliye pehli do rows chhodna aur `id > 2` ek jaise hain. Bada offset dheema hai kyunki engine chhodi hui rows phir bhi padhta hai.
+
+1. Rows id order mein Asha, Rahul, Neha, Kabir hain. `LIMIT 2 OFFSET 2` do rows chhod kar agle do leta hai. `id > 2` bhi Neha aur Kabir deta hai.
+2. Barabar isliye hai kyunki pehli do ids exactly woh hain jo `2` se bade nahi. Gap nahi hai.
+3. Id `2` delete ke baad order `1, 3, 4` hai. `OFFSET 2` Asha aur Neha chhod kar sirf Kabir deta hai. `id > 2` Neha aur Kabir deta hai. Ab dono alag hain.
+4. Bada offset, jaise `OFFSET 10000`, un das hazaar rows ko walk karke phenkta hai. Keyset `id > last` seedha agle id se shuru hota hai, chhodi hui pages ko nahi ginta.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha'), (4, 'Kabir');
+SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;
+SELECT id, name FROM t WHERE id > 2 ORDER BY id LIMIT 2;
+DELETE FROM t WHERE id = 2;
+SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;
+SELECT id, name FROM t WHERE id > 2 ORDER BY id LIMIT 2;
+```
+
+**Expected output**
+
+```output
+id|name
+3|Neha
+4|Kabir
+
+id|name
+3|Neha
+4|Kabir
+
+id|name
+4|Kabir
+
+id|name
+3|Neha
+4|Kabir
+```
+
+**Edges:** Khali table chaaron queries pe sirf header deti hai. `OFFSET` rows se bada ho to sirf header, error nahi. Duplicate id primary key reject karti hai, isliye do rows ek id pe offset ko confuse nahi karti. `ORDER BY` hata do to offset ka matlab plan pe depend karta hai. NULL id is table mein allowed nahi.
+:::
 
 ## Assignment
 

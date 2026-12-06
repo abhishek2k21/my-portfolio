@@ -19,22 +19,35 @@ Backend code mein yeh roz dikhega. Filter ka rule, map ka badlav, sort ki key. P
 ## 1. The problem lambdas solve
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could write a discount rule as a lambda, without a whole new class. This is an analogy, not Amazon's source.
+name: Google Maps
+hi: Ek system jaise Google Maps ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: A system like Google Maps's could write a discount rule as a lambda, without a whole new class.
 :::
 
 :::steps
 title: A small discount rule
-subtitle: Jaise Amazon price wale rule ko lambda mein likhe
+subtitle: Jaise Google Maps price wale rule ko lambda mein likhe
 nodes: Price | Lambda | Answer
 captions: 150 | rule | true
 pill: ok | one method
-step: 1. Rule chhota hai | Poori nayi class ke bina expression
-step: 2. Ek abstract method | Lambda usi method ki body hai
+step: 1. Rule chhota hai | Poori nayi class ke bina expression | focus: 0
+step: 2. Ek abstract method | Lambda usi method ki body hai | focus: 1
+step: 3. Answer | Yeh node Answer hai. Picture mein iska kaam true hai. | focus: 2
 :::
 
 ### 1.1 A tiny behaviour
+
+:::steps
+title: A tiny behaviour
+subtitle: Jaise A tiny behaviour ko chhote example se trace karo
+nodes: true | false | price -> price > 100 | price -> price - 10
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. true | Ek behaviour ek sawal ya ek badlav hai. | focus: 0
+step: 2. false | "Kya yeh price badi hai?" Ek sawal hai, jawab ya . | focus: 1
+step: 3. price -> price > 100 | "Is price mein se 10 hatao." Ek badlav hai, jawab naya number. | focus: 2
+step: 4. price -> price - 10 | "Is naam ko hello bolo." Ek badlav hai, jawab naya text. | focus: 3
+:::
 
 Ek behaviour ek sawal ya ek badlav hai. "Kya yeh price badi hai?" Ek sawal hai, jawab `true` ya `false`. "Is price mein se 10 hatao." Ek badlav hai, jawab naya number. "Is naam ko hello bolo." Ek badlav hai, jawab naya text. In teeno ko ek method mein likh sakte ho. Woh kaafi hai jab aap hi us method ko call karte ho.
 
@@ -57,22 +70,35 @@ Purani anonymous class wahi ek method likhti thi, `new Predicate<Integer>() { ..
 ## 2. Lambda syntax
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could write a discount rule as a lambda, without a whole new class. This is an analogy, not Amazon's source.
+name: Zomato
+hi: Ek system jaise Zomato ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: A system like Zomato's could write a discount rule as a lambda, without a whole new class.
 :::
 
 :::steps
 title: Test, then take ten off
-subtitle: Jaise Amazon pehle costly pooche, phir das rupaye hataye
+subtitle: Jaise Zomato pehle costly pooche, phir das rupaye hataye
 nodes: Costly | Arrow | Ten off
 captions: test | -> | apply
 pill: ok | typed
-step: 1. 150 costly hai | test true deta hai
-step: 2. 50 se das hatao | apply 40 deta hai
+step: 1. 150 costly hai | test true deta hai | focus: 0
+step: 2. 50 se das hatao | apply 40 deta hai | focus: 1
+step: 3. Ten off | Yeh node Ten off hai. Picture mein iska kaam apply hai. | focus: 2
 :::
 
 ### 2.1 Parameters and arrow
+
+:::steps
+title: Parameters and arrow
+subtitle: Jaise Parameters and arrow ko chhote example se trace karo
+nodes: -> | price -> price > 100 | () -> "Hello" | (name) -> "Hello " + name
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. -> | Uske left pe parameter hain. | focus: 0
+step: 2. price -> price > 100 | Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: . | focus: 1
+step: 3. () -> "Hello" | Do parameter hon to bracket chahiye. | focus: 2
+step: 4. (name) -> "Hello " + name | Zero parameter ho to khaali bracket: . | focus: 3
+:::
 
 Arrow `->` hai. Uske left pe parameter hain. Uske right pe kaam hai. Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: `price -> price > 100`. Do parameter hon to bracket chahiye. Zero parameter ho to khaali bracket: `() -> "Hello"`. Sample mein greeting wale lambda pe bracket hain, `(name) -> "Hello " + name`, ek parameter ke saath bhi bracket sahi hain. Dono forms ek parameter pe chalte hain.
 
@@ -126,22 +152,35 @@ java DiscountRules
 ## 3. Method references
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could write a discount rule as a lambda, without a whole new class. This is an analogy, not Amazon's source.
+name: Swiggy
+hi: Ek system jaise Swiggy ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: A system like Swiggy's could write a discount rule as a lambda, without a whole new class.
 :::
 
 :::steps
 title: Greeting by method name
-subtitle: Jaise Amazon greeting ko method ke naam se jode
+subtitle: Jaise Swiggy greeting ko method ke naam se jode
 nodes: Name | Reference | Hello
 captions: Riya | ::hello | text
 pill: ok | same shape
-step: 1. Lambda greeting likhe | Hello aur naam judte hain
-step: 2. Reference wahi method hai | Shape mile to :: baithta hai
+step: 1. Lambda greeting likhe | Hello aur naam judte hain | focus: 2
+step: 2. Reference wahi method hai | Shape mile to :: baithta hai | focus: 1
+step: 3. Name | Yeh node Name hai. Picture mein iska kaam Riya hai. | focus: 0
 :::
 
 ### 3.1 Class::method
+
+:::steps
+title: Class::method
+subtitle: Jaise Class::method ko chhote example se trace karo
+nodes: GreeterDemo::hello | GreeterDemo | hello | (name) -> GreeterDemo.hello(
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. GreeterDemo::hello | Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta. | focus: 0
+step: 2. GreeterDemo | Tab method reference chhota hota hai. | focus: 1
+step: 3. hello | ka matlab hai: class ka static method use karo. | focus: 2
+step: 4. (name) -> GreeterDemo.hello( | Reference us lambda ka seedha naam hai jab shapes milte hon. | focus: 3
+:::
 
 Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta. Tab method reference chhota hota hai. `GreeterDemo::hello` ka matlab hai: `GreeterDemo` class ka static method `hello` use karo. Lambda `(name) -> GreeterDemo.hello(name)` wahi kaam karta. Reference us lambda ka seedha naam hai jab shapes milte hon.
 
@@ -152,6 +191,18 @@ Static method pe class ka naam aata hai, phir `::`, phir method ka naam. Object 
 Method reference tab padhta hai jab method ka naam khud behaviour bata de. `hello` greeting hai, isliye reference saaf hai. Jab lambda ke andar thodi aur likhai ho, jaise `"Hello " + name` ko upper case karna, tab reference chhota nahi padta. Lambda rakho. Chhota form tab lo jab woh zyada saaf ho, har jagah nahi.
 
 ### 3.2 Your own @FunctionalInterface
+
+:::steps
+title: Your own @FunctionalInterface
+subtitle: Jaise Your own @FunctionalInterface ko chhote example se trace karo
+nodes: Greeter | greet | @FunctionalInterface | greet("Abhishek")
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Greeter | Aap apna interface likh sakte ho. | focus: 0
+step: 2. greet | compiler se kehta hai: is interface mein abstract method ek hi rehna chahiye. | focus: 1
+step: 3. @FunctionalInterface | Aap kal ek doosra abstract method jod doge to yeh file compile nahi hogi. | focus: 2
+step: 4. greet("Abhishek") | Bina annotation ke doosra method compile ho sakta hai, aur phir lambda baithna band ho jayega, error ka sentence kam saaf hoga. | focus: 3
+:::
 
 Aap apna interface likh sakte ho. `Greeter` mein ek method hai, `greet`. `@FunctionalInterface` compiler se kehta hai: is interface mein abstract method ek hi rehna chahiye. Aap kal ek doosra abstract method jod doge to yeh file compile nahi hogi. Bina annotation ke doosra method compile ho sakta hai, aur phir lambda baithna band ho jayega, error ka sentence kam saaf hoga. Annotation woh galti turant dikhata hai.
 
@@ -193,14 +244,257 @@ Pehli line lambda se hai. `greet("Abhishek")` arrow ke right pe naam jodta hai. 
 
 Agar `greet` checked exception throw karta aur `hello` use handle na kare, to reference nahi baithta. Is sample mein koi checked exception nahi hai. Jab aage koi file wala method lambda mein aaye, yeh rule yaad rahega. Abhi greeting text hai, exception nahi.
 
+## Summary
+
+- **1. The problem lambdas solve.** "Kya yeh price badi hai?" Ek sawal hai, jawab `true` ya `false`.
+- **2. Lambda syntax.** Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: `price -> price > 100`.
+- **3. Method references.** Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta.
+- lambda tab baithta hai jab interface mein ek hi abstract method ho. Method reference wahi lambda hai jab woh seedha ek method ko call karta hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Lambda poori class ki jagah kab leta hai, aur kab class behtar rehti hai?
+
+:::answer
+**Jawab:** Lambda poori class ki jagah tab leta hai jab behaviour ek chhota sawal ya ek chhota badlav ho, jaise `price > 100`, aur koi doosra method woh rule object maange. Class tab behtar rehti hai jab kaam ko fields, kai methods, ya ek aisa naam chahiye jo kai files share karein. Lambda class ka replacement nahi hai. Woh chhoti behaviour ka form hai.
+
+1. `Predicate<Integer> costly` bolta hai: input `Integer`, result boolean.
+2. `price -> price > 100` us ek abstract method ka body hai. Nayi class ka naam nahi sochna pada.
+3. `test(150)` mein `150 > 100` true hai. Pehli line `true`.
+4. `test(80)` mein `80 > 100` false hai. Doosri line `false`.
+5. `test(100)` kinare pe false hai, kyunki operator `>` hai, `>=` nahi. Teesri line `false`.
+
+Sort comparator maange ya stream filter maange, wahi chhota rule lambda mein diya ja sakta hai.
+
+```java TinyRuleAnswer.java run
+import java.util.function.Predicate;
+
+public class TinyRuleAnswer {
+    public static void main(String[] args) {
+        // one comparison is small enough for a lambda
+        Predicate<Integer> costly = price -> price > 100;
+        System.out.println(costly.test(150));
+        System.out.println(costly.test(80));
+        System.out.println(costly.test(100));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+false
+```
+
+**Edges:** `null` price unbox pe girta hai, kyunki `price > 100` null `Integer` ko `int` banata hai. Ek hi price `150` hamesha true hai. Khali lambda, `() -> "Hello"`, tab hota hai jab parameter zero ho. Local `limit` jo lambda pakde, use baad mein assign mat karo. Woh effectively final rehna chahiye.
+:::
+
 2. Functional interface ki pehchan kya hai? Default method us ginati mein aata hai ya nahi?
+
+:::answer
+**Jawab:** Functional interface ki pehchan yeh hai ki usme abstract method ek hi ho. Abstract method woh hai jiska body interface mein nahi hai. Default method us ginati mein nahi aata, kyunki uska body pehle se likha hota hai. Kai default methods ho sakti hain, abstract phir bhi ek ho, to lambda baithta hai.
+
+1. `PriceRule` mein `test` ka koi body nahi. Yahi ek abstract method hai.
+2. `floor` `default` hai aur `100` return karta hai. Yeh ginati ke bahar hai.
+3. Lambda `price -> price > 100` sirf `test` bharta hai.
+4. `test(150)` true hai. Pehli line `true`.
+5. `floor()` lambda se nahi aata. Woh interface ka default hai. Doosri line `100`.
+
+Do abstract methods hon to compiler poochta hai: yeh lambda kaun sa bhare? Woh decide nahi kar sakta.
+
+```java DefaultMethodAnswer.java run
+@FunctionalInterface
+interface PriceRule {
+    boolean test(int price);
+
+    default int floor() {
+        return 100;
+    }
+}
+
+public class DefaultMethodAnswer {
+    public static void main(String[] args) {
+        // the default method stays out of the abstract-method count
+        PriceRule costly = price -> price > 100;
+        System.out.println(costly.test(150));
+        System.out.println(costly.floor());
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+100
+```
+
+**Edges:** Annotation hatao aur abstract method ek hi rehne do, to output wahi rehta hai. Doosra abstract method jodte hi lambda compile pe rukta hai. Zero abstract methods pe `@FunctionalInterface` bhi rukta hai. Ek hi price `100` pe `test` false hai, `floor` phir bhi `100` deta hai. Static method bhi is ginati mein nahi aata.
+:::
+
 3. `costly.test(150)` true kyun hai aur `costly.test(80)` false kyun? `test` naam kahan se aaya?
+
+:::answer
+**Jawab:** `costly.test(150)` true hai kyunki `150 > 100`. `costly.test(80)` false hai kyunki `80 > 100` nahi hai. `test` naam `Predicate` ke abstract method se aaya hai. Lambda ka arrow khud method ka naam nahi hai. Aap `test` hi call karte ho, aur lambda us method ka body hai.
+
+1. `Predicate<Integer>` ka contract `boolean test(T value)` hai. `T` yahan `Integer` hai.
+2. `price -> price > 100` padho: price lo, `100` se compare karo, boolean do.
+3. `150` box hokar `test` mein jaata hai, phir compare ke liye unbox hota hai. `150 > 100` true. Pehli line `true`.
+4. `80` usi body mein jaata hai. `80 > 100` false. Doosri line `false`.
+5. Variable ka type yeh check karta hai ki body boolean de. Number return karoge to yeh `Predicate` compile nahi hoga.
+
+`Function` ka naam `apply` hai. `test` uska naam nahi hai.
+
+```java CostlyTestAnswer.java run
+import java.util.function.Predicate;
+
+public class CostlyTestAnswer {
+    public static void main(String[] args) {
+        // test is Predicate's abstract method; the lambda is only the body
+        Predicate<Integer> costly = price -> price > 100;
+        System.out.println(costly.test(150));
+        System.out.println(costly.test(80));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Edges:** `100` pe `test` false hai, kyunki sign `>` hai. Ek hi call `test(150)` hamesha true hai. `null` argument unbox pe `NullPointerException` deta hai. Khali predicate, jo hamesha false de, `price -> false` likh sakte ho. Doosra abstract method is interface pe nahi hai, isliye lambda baithta hai.
+:::
+
 4. `tenOff.apply(50)` 40 kyun deta hai? `apply` aur `test` ek doosre ki jagah kyun nahi chal sakte?
+
+:::answer
+**Jawab:** `tenOff.apply(50)` `40` deta hai kyunki body `price - 10` hai aur `50 - 10` hai `40`. `apply` aur `test` ek doosre ki jagah nahi chal sakte, kyunki `apply` `Function` ka method hai aur number return karta hai, jabki `test` `Predicate` ka method hai aur boolean return karta hai. Target type alag hai.
+
+1. `Function<Integer, Integer>` input bhi `Integer` hai aur output bhi `Integer`.
+2. `apply(50)` lambda ko `50` deta hai. `50 - 10` hai `40`. Pehli line `40`.
+3. Yeh purani variable ko badalta nahi. Naya number return hota hai. `50` kahin store hokar `40` nahi bani.
+4. `costly.test(50)` sawal poochta hai: kya `50 > 100`? Nahi. Doosri line `false`.
+5. `apply(0)` hai `0 - 10`, matlab `-10`. Teesri line `-10`.
+
+`tenOff` ko `Predicate` variable mein daaloge to compile rukega. Boolean aur number exchange nahi hote.
+
+```java TenOffApplyAnswer.java run
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+public class TenOffApplyAnswer {
+    public static void main(String[] args) {
+        // apply returns a number; test returns a boolean
+        Function<Integer, Integer> tenOff = price -> price - 10;
+        Predicate<Integer> costly = price -> price > 100;
+        System.out.println(tenOff.apply(50));
+        System.out.println(costly.test(50));
+        System.out.println(tenOff.apply(0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+40
+false
+-10
+```
+
+**Edges:** `apply(10)` kinare pe `0` deta hai. Ek hi call `apply(50)` hamesha `40` hai. `null` pe `price - 10` unbox crash karta hai. Khali `Function` jo input wapas de, `price -> price`, number ko nahi badalta. `test(50)` kabhi `40` nahi dega, chahe aap dono ko discount bolo.
+:::
+
 5. `GreeterDemo::hello` lambdas se chhota kab hai? Method ke parameter match na karein to kya hoga?
+
+:::answer
+**Jawab:** `GreeterDemo::hello` lambdas se chhota tab hai jab lambda sirf us method ko call karta hai aur kuch nahi jodta. `(name) -> HelloRefAnswer.hello(name)` aur `HelloRefAnswer::hello` same kaam hain. Method ke parameter match na karein to reference baithta nahi. `greet` `String` leta hai aur `String` deta hai. `hello` bhi wahi shape hai. `hello` agar `int` leta, to compiler yeh `Hello` nahi banne deta.
+
+1. Lambda `(name) -> "Hello " + name` space ke saath jodta hai.
+2. `greet("Abhishek")` pehli line `Hello Abhishek` banata hai.
+3. `HelloRefAnswer::hello` static method ka reference hai. Object banane ki zaroorat nahi, kyunki `hello` static hai.
+4. `shorter.greet("Riya")` asal mein `hello("Riya")` chalata hai. Doosri line `Hello Riya`.
+5. `greet(null)` concatenation null ko word `null` bana deta hai. `"Hello "` ke end pe space pehle se hai, isliye teesri line `Hello null` hai.
+
+Shape na mile to `::` galat method chhipa nahi sakta. Compile rukta hai.
+
+```java HelloRefAnswer.java run
+@FunctionalInterface
+interface Hello {
+    String greet(String name);
+}
+
+public class HelloRefAnswer {
+    static String hello(String name) {
+        return "Hello " + name;
+    }
+
+    public static void main(String[] args) {
+        // the reference is the lambda that only calls hello
+        Hello greeter = (name) -> "Hello " + name;
+        Hello shorter = HelloRefAnswer::hello;
+        System.out.println(greeter.greet("Abhishek"));
+        System.out.println(shorter.greet("Riya"));
+        System.out.println(shorter.greet(null));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello Abhishek
+Hello Riya
+Hello null
+```
+
+**Edges:** Khali naam `""` result `Hello ` banata hai, length `6`, kyunki space bacha rehta hai. Ek character `"A"` `Hello A` banata hai. Doosra abstract method `Hello` pe aa jaye to reference bhi ruk jayega, lambda ki tarah. Checked exception `hello` pe ho aur `greet` use declare na kare, to reference nahi baithta.
+:::
+
 6. `@FunctionalInterface` hatane se greeting ka output badalta hai ya compile-time check hatt jaata hai? Do abstract methods hone pe lambda kyun rukta hai?
+
+:::answer
+**Jawab:** `@FunctionalInterface` hatane se greeting ka output nahi badalta. Annotation behaviour nahi banata. Woh compile-time check hai: abstract method ek hi rehna chahiye. Output `greet` ke body se aata hai. Do abstract methods hone pe lambda rukta hai, kyunki compiler decide nahi kar sakta ki arrow kaun sa method bhar raha hai.
+
+1. `Welcome` mein abstract method sirf `greet` hai. Annotation yeh baat compiler se check karwata hai.
+2. Lambda `(name) -> "Hello " + name` usi `greet` ka body hai.
+3. `greet("Abhishek")` pehli line `Hello Abhishek` chapta hai.
+4. Doosri line wahi text seedha concatenation se hai. Dono `Hello Abhishek` hain. Annotation beech mein nahi aaya.
+5. Annotation ki line hatao aur `greet` akela rehne do. Compile chalega, print wahi rahega.
+6. Doosra abstract method jod do. Annotation ho to error seedha hai. Annotation na ho tab bhi lambda nahi baithta, bas error ka sentence kam saaf hota hai.
+
+Check aur output alag cheezein hain.
+
+```java AnnotationCheckAnswer.java run
+@FunctionalInterface
+interface Welcome {
+    String greet(String name);
+}
+
+public class AnnotationCheckAnswer {
+    public static void main(String[] args) {
+        // the annotation is a compile check; the text comes from greet
+        Welcome greeter = (name) -> "Hello " + name;
+        System.out.println(greeter.greet("Abhishek"));
+        System.out.println("Hello " + "Abhishek");
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello Abhishek
+Hello Abhishek
+```
+
+**Edges:** Khali naam pe line `Hello ` hoti hai, annotation use nahi badalta. Ek hi method bina annotation ke bhi functional rehta hai. Doosri default method output nahi badalti, kyunki woh abstract count mein nahi aati. `null` naam `Hello null` banata hai, annotation ke rehte hue bhi.
+:::
 
 ## Assignment
 

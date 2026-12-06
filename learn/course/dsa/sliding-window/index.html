@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Sliding Window — DSA in Java" data-title-en="Sliding Window — DSA in Java" data-desc-hi="Fixed window maximum sum, aur longest substring without a repeated letter." data-desc-en="Fixed window maximum sum, and the longest substring without a repeated letter.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Sliding Window — DSA in Java</title>
   <meta name="description" content="Fixed window maximum sum, aur longest substring without a repeated letter.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,25 +66,26 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Sliding Window</span><span class="lang-en">Sliding Window</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 8 of 23</p>
-      <h1>Sliding Window</h1>
       <p class="lede">Fixed window maximum sum, aur longest substring without a repeated letter.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>37 min read</li>
         <li><a class="tag" href="../../../search/?tag=sliding-window">sliding-window</a> <a class="tag" href="../../../search/?tag=substring">substring</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-fixed-size">1. Fixed size</a><ol><li><a href="#hi-11-first-window">1.1 First window</a></li><li><a href="#hi-12-slide">1.2 Slide</a></li></ol></li><li><a href="#hi-2-a-moving-start">2. A moving start</a><ol><li><a href="#hi-21-no-repeat">2.1 No repeat</a></li><li><a href="#hi-22-last-index-of-a-letter">2.2 Last index of a letter</a></li></ol></li><li><a href="#hi-3-name-the-difference">3. Name the difference</a><ol><li><a href="#hi-31-fixed-versus-grow-shrink">3.1 Fixed versus grow-shrink</a></li><li><a href="#hi-32-what-you-store">3.2 What you store</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-fixed-size">1. Fixed size</a><ol><li><a href="#hi-11-first-window">1.1 First window</a></li><li><a href="#hi-12-slide">1.2 Slide</a></li></ol></li><li><a href="#hi-2-a-moving-start">2. A moving start</a><ol><li><a href="#hi-21-no-repeat">2.1 No repeat</a></li><li><a href="#hi-22-last-index-of-a-letter">2.2 Last index of a letter</a></li></ol></li><li><a href="#hi-3-name-the-difference">3. Name the difference</a><ol><li><a href="#hi-31-fixed-versus-grow-shrink">3.1 Fixed versus grow-shrink</a></li><li><a href="#hi-32-what-you-store">3.2 What you store</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Ek lambi line hai, aur aapko usme ek chhota tukda dekhna hai. Tukda lagataar hota hai. Beech mein se ek number chhod kar doosra nahi utha sakte. Is tukde ko window kehte hain. Window array pe ho to woh subarray hai. Window string pe ho to woh substring hai. Dono mein edges hain: ek start, ek end. Sawal yeh hai ki edges ko kaise hilana hai bina poori line ko har baar shuru se jode.</p>
 <p>Is chapter mein teen sawal hain. Fixed size ki window pe pehla sum kaise banta hai, aur agla sum purane sum se kaise slide hota hai? Repeat letter na ho, to start kaise aage kudti hai? Fixed window aur grow-shrink window ek doosre se kaise alag hain, aur aap memory mein kya rakhte ho?</p>
 <p>Array <code>2, 1, 5, 1, 3</code> hai aur window ki size <code>3</code> hai. Teen lagataar numbers ke sums <code>8</code>, <code>7</code>, aur <code>9</code> hain. Sabse bada <code>9</code> hai, woh <code>5 + 1 + 3</code> hai. String <code>abca</code> mein sabse lambi substring jisme koi letter do baar na ho, uski length <code>3</code> hai. <code>abc</code> bhi <code>3</code> hai aur <code>bca</code> bhi <code>3</code> hai. String <code>bbbb</code> mein har window ek hi letter tak rukti hai, isliye length <code>1</code> hai. Program yahi numbers print karega. Pehle khidki ko haath se shift karo, phir output se milao.</p>
 <p>Main window ko ek bus ki khidki ki tarah sochta hoon. Khidki ki chaudai kabhi fixed hoti hai, jaise hamesha teen seats. Kabhi khidki kisi seat se tab tak khulti hai jab tak rule na toote, jaise ek letter do baar na dikhe. Dono mein aap poori bus ko har second dobara nahi ginte. Aap sirf woh seat dekhte ho jo khidki mein aayi, aur woh seat jo khidki se bahar gayi.</p>
 <h2 id="hi-1-fixed-size"><a href="#hi-1-fixed-size">1. Fixed size</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de. Yeh Swiggy ka private bill nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could keep the sum of the last three orders by adding the newest order and removing the oldest. This is not Swiggy's private bill.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Sum of the last three orders</p><p class="diagram__sub">Jaise Swiggy ke last 3 orders ka sum</p><p class="diagram__pill diagram__pill--ok">best 9</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Sum 8</strong><span>2+1+5</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Sum 7</strong><span>drop 2 add 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Sum 9</strong><span>drop 1 add 3</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Pehli window","line":"indexes 0, 1, 2 ka sum 8 hai, yahi shuru ka best hai"},{"title":"2. Slide","line":"2 nikalta hai aur 1 aata hai, sum 7 best ko nahi haraata"},{"title":"3. Jeet","line":"1 nikalta hai aur 3 aata hai, 5+1+3 ka sum 9 best ban jaata hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.</p><p class="company__line lang-en">A system like IRCTC could keep the sum of the last three orders by adding the newest order and removing the oldest.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Sum of the last three orders</p><p class="diagram__sub">Jaise IRCTC ke last 3 orders ka sum</p><p class="diagram__pill diagram__pill--ok">best 9</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Sum 8</strong><span>2+1+5</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Sum 7</strong><span>drop 2 add 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Sum 9</strong><span>drop 1 add 3</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Pehli window","line":"indexes 0, 1, 2 ka sum 8 hai, yahi shuru ka best hai","focus":0},{"title":"2. Slide","line":"2 nikalta hai aur 1 aata hai, sum 7 best ko nahi haraata","focus":1},{"title":"3. Jeet","line":"1 nikalta hai aur 3 aata hai, 5+1+3 ka sum 9 best ban jaata hai","focus":2}]</script></figure>
 <p>Fixed window ki width pehle se pata hai. Is program mein width <code>k</code> hai, aur <code>k</code> ki value <code>3</code> hai. Teen numbers andar hain. Ek naya number right se aata hai to ek purana number left se nikalta hai. Width <code>3</code> hi rehti hai.</p>
 <h3 id="hi-11-first-window"><a href="#hi-11-first-window">1.1 First window</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">First window</p><p class="diagram__sub">Jaise First window ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>0</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>1</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>5</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 0","line":"Pehli window indexes , , aur pe hai.","focus":0},{"title":"2. 1","line":"Yeh sum ek baar seedha jod kar banta hai.","focus":1},{"title":"3. 2","line":"zero se shuru hota hai, phir loop se tak chalta hai.","focus":2},{"title":"4. 5","line":"Teen se zyada slots is loop mein nahi chhute, kyunki hi teen hai.","focus":3}]</script></figure>
 <p>Pehli window indexes <code>0</code>, <code>1</code>, aur <code>2</code> pe hai. Values <code>2</code>, <code>1</code>, aur <code>5</code> hain. Inka sum <code>8</code> hai. Yeh sum ek baar seedha jod kar banta hai. <code>sum</code> zero se shuru hota hai, phir loop <code>i = 0</code> se <code>i &lt; k</code> tak chalta hai. Pehle <code>2</code> judta hai, sum <code>2</code>. Phir <code>1</code> judta hai, sum <code>3</code>. Phir <code>5</code> judta hai, sum <code>8</code>. Teen se zyada slots is loop mein nahi chhute, kyunki <code>k</code> hi teen hai.</p>
 <p><code>best</code> isi pehli window ke sum se shuru hota hai. Woh zero se shuru nahi hota. Zero is array ki koi window nahi hai. Agar baad ki windows chhoti hon, to pehli window hi jeetti rehni chahiye. <code>best = 0</code> rakhoge aur saari windows negative hon, to zero jhootha jeet jaayega, kyunki koi window zero nahi thi. Is array mein numbers positive hain, isliye woh jhooth yahan dikhta nahi. Aadat phir bhi sahi rakho: pehli poori window ka sum hi shuru ka best hai.</p>
 <p>Is loop ke baad aapke paas do numbers hain. <code>sum</code> abhi ki window hai. <code>best</code> ab tak ki sabse badi window hai. Abhi dono <code>8</code> hain, kyunki aur koi window dekhi hi nahi. Array ki length <code>5</code> hai. Width <code>3</code> hai. Iska matlab do aur windows baaki hain. Unhe alag se poora jodna ho to aap <code>1 + 5 + 1</code> likhoge aur phir <code>5 + 1 + 3</code> likhoge. Beech ke numbers do baar jude hain. Slide un do baar ko hata deta hai.</p>
@@ -85,7 +98,7 @@
 <p>Galti yahan <code>i - k</code> ko <code>i - k + 1</code> samajh lene ki hai. <code>i - k + 1</code> nayi window ka start hai, woh abhi andar hai. Use sum se mat hatao. Hataane wala index usse ek peeche hai, <code>i - k</code>. Is sample mein <code>i = 4</code> pe start index <code>2</code> hai aur hatne wala index <code>1</code> hai. <code>a[1]</code> hatta hai. <code>a[2]</code> window mein rehta hai.</p>
 <figure class="code"><figcaption><span>WindowSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> WindowSum {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
         <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
         <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
@@ -102,10 +115,11 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9</code></pre></figure>
 <p>Ek hi line hai, kyunki sawal sabse bada sum maangta hai, windows ki list nahi. Array <code>2, 1, 5, 1, 3</code> aur window <code>3</code> pe teen sums <code>8</code>, <code>7</code>, aur <code>9</code> hain. <code>9</code> jeetta hai. Woh aakhri window <code>5, 1, 3</code> hai. Pehli window <code>8</code> best ki shuruaat thi. Beech ki window <code>7</code> use hara nahi paayi.</p>
 <h2 id="hi-2-a-moving-start"><a href="#hi-2-a-moving-start">2. A moving start</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye. Yeh Swiggy ka asli coupon nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could grow an order-note window until a letter appears twice, then jump the start past the older copy. This is not a real Swiggy coupon.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Window until a letter repeats</p><p class="diagram__sub">Jaise Swiggy ke order note mein repeat na ho</p><p class="diagram__pill diagram__pill--ok">length 3</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a</strong><span>start 0</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>b</strong><span>length 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>c</strong><span>length 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>a</strong><span>start jumps</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Window badhti hai","line":"abc tak koi letter do baar nahi, length 3, best 3"},{"title":"2. Start kudti hai","line":"doosra a index 0 pe pada hai, start 1 pe chali jaati hai, bca ki length 3"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.</p><p class="company__line lang-en">A system like Uber could grow an order-note window until a letter appears twice, then jump the start past the older copy.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Window until a letter repeats</p><p class="diagram__sub">Jaise Uber ke order note mein repeat na ho</p><p class="diagram__pill diagram__pill--ok">length 3</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a</strong><span>start 0</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>b</strong><span>length 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>c</strong><span>length 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>a</strong><span>start jumps</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Window badhti hai","line":"abc tak koi letter do baar nahi, length 3, best 3","focus":0},{"title":"2. Start kudti hai","line":"doosra a index 0 pe pada hai, start 1 pe chali jaati hai, bca ki length 3","focus":3},{"title":"3. b","line":"Yeh node b hai. Picture mein iska kaam length 2 hai.","focus":1},{"title":"4. c","line":"Yeh node c hai. Picture mein iska kaam length 3 hai.","focus":2}]</script></figure>
 <p>Agli window ki width koi <code>k</code> nahi deta. Rule yeh hai: substring mein koi letter do baar nahi aana chahiye. End har step ek aage badhta hai. Start wahin rehti hai jab tak rule poora ho, aur aage kud jaati hai jab koi letter window ke andar doosri baar dikhe.</p>
 <h3 id="hi-21-no-repeat"><a href="#hi-21-no-repeat">2.1 No repeat</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">No repeat</p><p class="diagram__sub">Jaise No repeat ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>longest</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>abca</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>abc</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. longest","line":"method length return karta hai, substring khud nahi.","focus":0},{"title":"2. abca","line":"Aap bhi keh sakte ho aur bhi.","focus":1},{"title":"3. 3","line":"Program letters print nahi karta, sirf woh length.","focus":2},{"title":"4. abc","line":"Do ek window mein nahi reh sakte, isliye sabse lambi safe window ek character ki hai.","focus":3}]</script></figure>
 <p><code>longest</code> method length return karta hai, substring khud nahi. <code>abca</code> ka answer <code>3</code> hai. Aap <code>abc</code> bhi keh sakte ho aur <code>bca</code> bhi. Dono ki length <code>3</code> hai. Program letters print nahi karta, sirf woh length. <code>bbbb</code> ka answer <code>1</code> hai. Do <code>b</code> ek window mein nahi reh sakte, isliye sabse lambi safe window ek character ki hai.</p>
 <p>End index <code>i</code> hai. Woh <code>0</code> se string ke end tak ek ek karke badhta hai. Start <code>0</code> se shuru hoti hai. Window woh characters hain jo <code>start</code> se <code>i</code> tak hain, dono ends samet. Length <code>i - start + 1</code> hai. <code>+ 1</code> isliye hai kyunki dono ends count hote hain. Index <code>1</code> se <code>3</code> tak teen characters hain, <code>3 - 1</code> sirf <code>2</code> deta hai, <code>3 - 1 + 1</code> teen deta hai. Yeh <code>+ 1</code> bhoolte hi answer ek kam ho jaata hai.</p>
 <p><code>best</code> zero se shuru hota hai. Khali string pe loop nahi chalta aur <code>0</code> sahi length hai. Is file ki dono strings khali nahi hain. Jaise hi pehla letter aata hai, length kam se kam <code>1</code> ho jaati hai. <code>best</code> sirf tab badalta hai jab abhi ki length purani <code>best</code> se badi ho. Window baad mein chhoti ho sakti hai. <code>best</code> uske saath chhoti nahi hoti. Humein sabse lambi chahiye, abhi ki nahi.</p>
@@ -132,7 +146,7 @@
         <span class="tok-k">return</span> best;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         System.out.println(longest(<span class="tok-s">&quot;abca&quot;</span>));
         System.out.println(longest(<span class="tok-s">&quot;bbbb&quot;</span>));
     }
@@ -142,15 +156,17 @@
 1</code></pre></figure>
 <p>Pehli line <code>abca</code> hai. Sabse lambi unique window ki length <code>3</code> hai. Doosri line <code>bbbb</code> hai. Wahan length <code>1</code> hai. Program substring print nahi karta. <code>abc</code> aur <code>bca</code> dono <code>3</code> hain, isliye sirf number kaafi hai. <code>best</code> chhoti window ke saath neeche nahi aata, isliye <code>bbbb</code> ke beech mein length <code>1</code> hi rehti hai aur wahi print hoti hai.</p>
 <h2 id="hi-3-name-the-difference"><a href="#hi-3-name-the-difference">3. Name the difference</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start. Yeh Swiggy ka internal design nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could store a fixed sum of three orders, or a moving start when the window grows until a repeat. This is not Swiggy's internal design.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Fixed width or a moving start</p><p class="diagram__sub">Jaise Swiggy ki fixed aur badhti order window</p><p class="diagram__pill diagram__pill--ok">one pass</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>k = 3</strong><span>width stays</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>start</strong><span>jumps forward</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>best</strong><span>longest kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Fixed slide","line":"naya order judta hai, purana a[i - k] sum se nikalta hai"},{"title":"2. Start jump","line":"repeat pe start purani copy ke agle index pe chali jaati hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.</p><p class="company__line lang-en">A system like Google Maps could store a fixed sum of three orders, or a moving start when the window grows until a repeat.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Fixed width or a moving start</p><p class="diagram__sub">Jaise Google Maps ki fixed aur badhti order window</p><p class="diagram__pill diagram__pill--ok">one pass</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>k = 3</strong><span>width stays</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>start</strong><span>jumps forward</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>best</strong><span>longest kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Fixed slide","line":"naya order judta hai, purana a[i - k] sum se nikalta hai","focus":0},{"title":"2. Start jump","line":"repeat pe start purani copy ke agle index pe chali jaati hai","focus":1},{"title":"3. best","line":"Yeh node best hai. Picture mein iska kaam longest kept hai.","focus":2}]</script></figure>
 <p>Dono programs ek line pe chalte hain. Dono mein right edge aage badhti hai. Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.</p>
 <h3 id="hi-31-fixed-versus-grow-shrink"><a href="#hi-31-fixed-versus-grow-shrink">3.1 Fixed versus grow-shrink</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Fixed versus grow-shrink</p><p class="diagram__sub">Jaise Fixed versus grow-shrink ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>k</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>WindowSum</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>i - k + 1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. k","line":"Fixed window mein har step ke baad bhi rehta hai.","focus":0},{"title":"2. WindowSum","line":"Naya number aaya, purana number gaya, width nahi badli.","focus":1},{"title":"3. 3","line":"Aap start ko alag variable mein rakhte bhi nahi.","focus":2},{"title":"4. i - k + 1","line":"Start se nikal jaati hai jab zaroorat ho.","focus":3}]</script></figure>
 <p>Fixed window mein <code>k</code> har step ke baad bhi <code>k</code> rehta hai. <code>WindowSum</code> mein <code>k</code> <code>3</code> hai. Naya number aaya, purana number gaya, width nahi badli. Aap start ko alag variable mein rakhte bhi nahi. Start <code>i - k + 1</code> se nikal jaati hai jab zaroorat ho. Is sample mein start pehle <code>0</code> hai, phir <code>1</code>, phir <code>2</code>. Har baar exactly ek kadam.</p>
 <p>Grow-shrink window mein koi fixed <code>k</code> nahi hai. End <code>i</code> hai, aur <code>i</code> sirf aage jaata hai. Start tab tak nahi hilti jab tak window safe hai, isliye window badi hoti hai. <code>abca</code> mein start <code>0</code> pe ruki aur <code>i</code> <code>2</code> tak pahuncha, length <code>1</code> se <code>3</code> ho gayi. Repeat aaya to start aage kudi. Us jump ki lambai <code>1</code> bhi ho sakti hai aur usse zyada bhi. <code>bbbb</code> mein har baar start ek kadam kudti hai aur length <code>1</code> pe chipak jaati hai. <code>abca</code> ke aakhri step mein start <code>0</code> se <code>1</code> gayi aur <code>i</code> <code>2</code> se <code>3</code> gaya, isliye length <code>3</code> hi rahi. Na badi, na chhoti.</p>
 <p>Dono mein end peeche nahi aata. Yahi inhe har index ko baar baar shuru se dekhne se alag rakhta hai. Fixed window har step exactly ek leaving value aur ek entering value dekhti hai. Grow-shrink window start ko seedha us index pe rakh deti hai jahan se window phir safe ho. Beech ke indexes ek ek karke start se aage nahi dhakelte, kyunki <code>last</code> array pehle se bata deta hai ki letter ki purani copy kahan thi.</p>
 <p>Agar aap fixed window ko grow-shrink ki tarah start se poora jodte raho, to answer same aa sakta hai aur kaam zyada hota hai. <code>2, 1, 5</code> ko jodo, phir <code>1, 5, 1</code> ko shuru se jodo. Beech ka hissa do baar juda. Slide us dohraane ko hataata hai. Chhoti list pe dono tarike <code>9</code> dete hain. Aadat slide ki rakho, taaki lambi list pe bhi har number ek baar jude aur ek baar ghate.</p>
 <h3 id="hi-32-what-you-store"><a href="#hi-32-what-you-store">3.2 What you store</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">What you store</p><p class="diagram__sub">Jaise What you store ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>WindowSum</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>int</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>sum</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>best</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. WindowSum","line":"poori window ki copy nahi rakhta.","focus":0},{"title":"2. int","line":"Woh do rakhta hai: abhi ka , aur ab tak ka .","focus":1},{"title":"3. sum","line":"Window ka matlab indexes se nikal jaata hai.","focus":2},{"title":"4. best","line":"pata hai, pata hai, isliye kaun se teen numbers andar hain, yeh alag list mein likhne ki zaroorat nahi.","focus":3}]</script></figure>
 <p><code>WindowSum</code> poori window ki copy nahi rakhta. Woh do <code>int</code> rakhta hai: abhi ka <code>sum</code>, aur ab tak ka <code>best</code>. Window ka matlab indexes se nikal jaata hai. <code>i</code> pata hai, <code>k</code> pata hai, isliye kaun se teen numbers andar hain, yeh alag list mein likhne ki zaroorat nahi. Sum add aur subtract se update ho jaata hai. Max sum ke sawal mein yahi store kaafi hai.</p>
 <p><code>UniqueWindow</code> sum nahi rakhta. Woh <code>start</code> rakhta hai, <code>best</code> rakhta hai, aur har letter ka aakhri index rakhta hai. Substring ka naya <code>String</code> har step pe nahi banta. Range <code>start</code> se <code>i</code> tak hi window hai. <code>26</code> slots isliye kaafi hain kyunki sample <code>a</code> se <code>z</code> hai. Har slot mein count nahi, index pada hai. Count rakhoge to repeat pe start ko ek ek kadam aage le jaakar count ghatate raho, jab tak woh letter window mein ek baar na reh jaye. Last index us walk ko ek assignment bana deta hai: start purani copy ke agle index pe chali jaati hai.</p>
 <p>Jo cheez update ho sake, use store karo. Sum update ho jaata hai, isliye fixed window numbers ki list nahi maangti. &quot;Sabse bada letter&quot; add-subtract se nahi nikalta, kyunki bada letter nikal jaaye to agla bada letter aapne phenk diya hota hai agar aapne sirf ek max rakha ho. Woh sawal baad ke deque chapter ka hai. Yahan unique letters ka sawal index se nikalta hai, isliye last index store hota hai. Naam sliding window dono pe lagta hai. Andar ka store sawal ke hisaab se badalta hai.</p>
@@ -161,9 +177,374 @@
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Fixed window sum</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Pehli window <code>O(k)</code>, har agla slide <code>O(1)</code>.</td></tr><tr><td>Recompute every window</td><td><code>O(nk)</code></td><td><code>O(1)</code></td><td>Sahi jawab, bekar kaam. Slide yahi kaam hatata hai.</td></tr><tr><td>Longest unique substring</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>26 last indexes. Start sirf aage. Open alphabet pe space <code>O(k)</code>.</td></tr><tr><td>Window maximum, naive</td><td><code>O(nk)</code></td><td><code>O(1)</code></td><td>Har window ka max alag se. Deque isko <code>O(n)</code> banata hai, agle chapter mein.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a>. Fixed window ka sum <code>O(n)</code>. Average ke liye sum ko <code>k</code> se baanto. <code>k</code> length se bada ho to input galat hai.</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a>. Last index <code>O(n)</code>. Khali string <code>0</code>. Poori unique string <code>n</code>.</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a>. Grow aur shrink <code>O(n)</code>. Na bane to <code>0</code>. Sab positive maana gaya hai.</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a>. Fixed window counts <code>O(n)</code>. Length <code>1</code> se chhoti ho to false.</li><li><a href="https://leetcode.com/problems/fruit-into-baskets/" rel="noopener noreferrer" target="_blank">Fruit Into Baskets</a>. Do types ki window <code>O(n)</code>. Teesri type aate hi start aage.</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a>. Window <code>O(n)</code>. <code>k</code> replacements. Max frequency window ke andar.</li><li><a href="https://leetcode.com/problems/sliding-window-maximum/" rel="noopener noreferrer" target="_blank">Sliding Window Maximum</a>. Naive <code>O(nk)</code>. Deque of indexes <code>O(n)</code>. <code>k</code> 1 ho to array khud hi answer hai.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a>. Fixed window ka sum <code>O(n)</code>. Average ke liye sum ko <code>k</code> se baanto. <code>k</code> length se bada ho to input galat hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> average <code>12.75</code> hai.</p>
+<p><code>1, 12, -5, -6, 50, 3</code>, <code>k = 4</code>. Windows: <code>1+12-5-6 = 2</code>, <code>12-5-6+50 = 51</code>, <code>-5-6+50+3 = 42</code>. Best sum <code>51</code>. Average <code>51 / 4 = 12.75</code>. Har window ko shuru se jodna <code>O(nk)</code> hai. Slide <code>O(n)</code> hai. <code>k</code> length se bada ho to input invalid hai.</p>
+<figure class="code"><figcaption><span>Dsa08I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// keep the best sum, then divide by k</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">12</span>, -<span class="tok-n">5</span>, -<span class="tok-n">6</span>, <span class="tok-n">50</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; k; i++) sum += a[i];
+        <span class="tok-k">int</span> best = sum;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = k; i &lt; a.length; i++) {
+            sum += a[i] - a[i - k];
+            <span class="tok-k">if</span> (sum &gt; best) best = sum;
+        }
+        System.out.println(best / <span class="tok-n">4.0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12.75</code></pre></figure>
+<p><strong>Time and space:</strong> Window <code>O(n)</code> time aur <code>O(1)</code> extra space hai.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> pe average sabse bada element hai. Ek window ho to wahi average hai. Khali array ya <code>k &gt; n</code> pe window ban hi nahi sakti.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a>. Last index <code>O(n)</code>. Khali string <code>0</code>. Poori unique string <code>n</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> length <code>3</code> hai.</p>
+<p><code>abcabcbb</code> pe <code>abc</code> length <code>3</code> tak jaati hai. Doosra <code>a</code> start ko purane <code>a</code> ke baad le jaata hai, window phir <code>bca</code> jitni rehti hai. Aage repeats length ko <code>3</code> se upar nahi jaane dete. Last index <code>O(n)</code>. Khali string <code>0</code>. Poori unique string <code>n</code>.</p>
+<figure class="code"><figcaption><span>Dsa08I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// last index, start only moves forward</span>
+        String s = <span class="tok-s">&quot;abcabcbb&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">128</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i);
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> space hai fixed character range pe.</p>
+<p><strong>Edges:</strong> Khali string <code>0</code>. Ek character <code>1</code>. Sab same characters <code>1</code>. Space ya unicode ho to <code>128</code> slots kam pad sakte hain, map use karo.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a>. Grow aur shrink <code>O(n)</code>. Na bane to <code>0</code>. Sab positive maana gaya hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> sabse chhoti length <code>2</code> hai. <code>4 + 3</code> target <code>7</code> ko chhoota hai.</p>
+<p><code>2, 3, 1, 2</code> sum <code>8</code>, length <code>4</code>. Shrink karte hue <code>4 + 3</code> length <code>2</code> pe sum <code>7</code> rehta hai. Usse chhoti window <code>7</code> nahi banati. Grow aur shrink dono sirf aage jaate hain, total <code>O(n)</code>. Na bane to <code>0</code>. Values positive maani gayi hain, negative pe shrink ka rule toot jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa08I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// grow until the sum fits, then shrink from the left</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">7</span>;
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = Integer.MAX_VALUE;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            sum += a[i];
+            <span class="tok-k">while</span> (sum &gt;= target) {
+                <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+                <span class="tok-k">if</span> (len &lt; best) best = len;
+                sum -= a[start];
+                start++;
+            }
+        }
+        System.out.println(best == Integer.MAX_VALUE ? <span class="tok-n">0</span> : best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> Grow aur shrink <code>O(n)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali array <code>0</code>. Ek element target se bada ya barabar ho to length <code>1</code>, warna <code>0</code>. Target <code>0</code> positive array pe alag se sochna, yahan target positive hai.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a>. Fixed window counts <code>O(n)</code>. Length <code>1</code> se chhoti ho to false.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>.</p>
+<p>Pattern <code>ab</code>. Text <code>eidbaooo</code> mein window <code>ba</code> counts <code>a:1, b:1</code> pattern se milte hain. Fixed window har step pe ek letter jodti hai aur ek purana hatati hai. Text pattern se chhota ho to <code>false</code>. Counts <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa08I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// fixed window of counts, compare with the pattern</span>
+        String s1 = <span class="tok-s">&quot;ab&quot;</span>;
+        String s2 = <span class="tok-s">&quot;eidbaooo&quot;</span>;
+        <span class="tok-k">int</span>[] need = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">int</span>[] win = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s1.length(); i++) need[s1.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s2.length(); i++) {
+            win[s2.charAt(i) - <span class="tok-s">'a'</span>]++;
+            <span class="tok-k">if</span> (i &gt;= s1.length()) win[s2.charAt(i - s1.length()) - <span class="tok-s">'a'</span>]--;
+            <span class="tok-k">if</span> (i &gt;= s1.length() - <span class="tok-n">1</span> &amp;&amp; java.util.Arrays.equals(need, win)) ok = <span class="tok-l">true</span>;
+        }
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> Fixed counts <code>O(n)</code> time aur <code>O(1)</code> space hain <code>26</code> pe.</p>
+<p><strong>Edges:</strong> Khali pattern <code>true</code> maan sakte ho. Text chhota ho to <code>false</code>. Pattern mein repeat ho to count <code>1</code> se zyada match karna zaroori hai.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/fruit-into-baskets/" rel="noopener noreferrer" target="_blank">Fruit Into Baskets</a>. Do types ki window <code>O(n)</code>. Teesri type aate hi start aage.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> length <code>3</code> hai.</p>
+<p><code>1, 2, 1</code> mein do hi types hain, poori line ek window hai. Teesri type aati to start aage badhti jab tak types wapas do na ho jaayein. Map type ka count rakhta hai. Window <code>O(n)</code> hai kyunki start sirf aage jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa08I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// at most two types, start moves when a third arrives</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>};
+        java.util.Map&lt;Integer, Integer&gt; count = <span class="tok-k">new</span> java.util.HashMap&lt;&gt;();
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            count.put(a[i], count.getOrDefault(a[i], <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+            <span class="tok-k">while</span> (count.size() &gt; <span class="tok-n">2</span>) {
+                <span class="tok-k">int</span> left = a[start];
+                count.put(left, count.get(left) - <span class="tok-n">1</span>);
+                <span class="tok-k">if</span> (count.get(left) == <span class="tok-n">0</span>) count.remove(left);
+                start++;
+            }
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time hai aur map <code>O(1)</code> space hai jab types do pe atki hon, worst distinct types <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> Khali array <code>0</code>. Ek fruit <code>1</code>. Ek hi type poori length. Teesri type ke aate hi purani type bahar nikal sakti hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a>. Window <code>O(n)</code>. <code>k</code> replacements. Max frequency window ke andar.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> length <code>4</code> hai.</p>
+<p><code>ABAB</code>, <code>k = 2</code>. Poori string mein sabse frequent letter do baar hai. <code>4 - 2 = 2</code>, replacements <code>k</code> ke barabar hain, isliye poori string ek window ban sakti hai. Max frequency window ke andar wali hai, poori string ki alag ginti nahi. Window <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa08I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// window length minus the most frequent char must fit in k</span>
+        String s = <span class="tok-s">&quot;ABAB&quot;</span>;
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> maxFreq = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i) - <span class="tok-s">'A'</span>;
+            count[c]++;
+            <span class="tok-k">if</span> (count[c] &gt; maxFreq) maxFreq = count[c];
+            <span class="tok-k">while</span> (i - start + <span class="tok-n">1</span> - maxFreq &gt; k) {
+                count[s.charAt(start) - <span class="tok-s">'A'</span>]--;
+                start++;
+                maxFreq = <span class="tok-n">0</span>;
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> f : count) <span class="tok-k">if</span> (f &gt; maxFreq) maxFreq = f;
+            }
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time hai <code>26</code> frequency refresh ke saath, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> <code>k = 0</code> pe longest same-letter run. Khali string <code>0</code>. <code>k</code> length se bada ho to poori string. Ek character <code>1</code>.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/sliding-window-maximum/" rel="noopener noreferrer" target="_blank">Sliding Window Maximum</a>. Naive <code>O(nk)</code>. Deque of indexes <code>O(n)</code>. <code>k</code> 1 ho to array khud hi answer hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>3, 3, 5, 5, 6, 7</code>.</p>
+<p>Har window ka max alag se nikalna <code>O(nk)</code> hai. Deque indexes rakhta hai, bade se chhote candidates, front current max. Window se bahar index front se hatao. Naye number se chhote peeche wale indexes hatao. <code>k = 1</code> pe array khud hi answer hai.</p>
+<figure class="code"><figcaption><span>Dsa08I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// deque stores indexes, front is the max of this window</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">7</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        java.util.ArrayDeque&lt;Integer&gt; dq = <span class="tok-k">new</span> java.util.ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dq.pollFirst();
+            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[i]) dq.pollLast();
+            dq.addLast(i);
+            <span class="tok-k">if</span> (i &gt;= k - <span class="tok-n">1</span>) System.out.println(a[dq.peekFirst()]);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+3
+5
+5
+6
+7</code></pre></figure>
+<p><strong>Time and space:</strong> Deque walk <code>O(n)</code> time aur <code>O(k)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe koi window nahi. <code>k = 1</code> pe har element print hota hai. <code>k</code> length ke barabar ho to ek hi max. Negative numbers compare ko nahi todte.</p></div></details>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. Fixed size.</strong> Is program mein width <code>k</code> hai, aur <code>k</code> ki value <code>3</code> hai.</li><li><strong>2. A moving start.</strong> Rule yeh hai: substring mein koi letter do baar nahi aana chahiye.</li><li><strong>3. Name the difference.</strong> Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.</li><li>fixed window ki width nahi badalti. Naya number aata hai aur purana <code>a[i - k]</code> nikalta hai. Repeat wale letter wali window ki start aage kudti hai, end peeche nahi aata, aur answer length hai, substring ki poori copy nahi.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Array <code>2, 1, 5, 1, 3</code> aur <code>k = 3</code> pe teeno windows ka sum kya hai, aur <code>best</code> pehle <code>8</code> kyun banta hai?</li><li><code>i = 4</code> pe sum mein se <code>a[1]</code> kyun ghatta hai? <code>a[2]</code> us waqt window ke andar kyun rehta hai?</li><li><code>best</code> ko zero se shuru karna is program mein kyun zaroori nahi, aur negative windows pe woh shuruaat kyun jhoothi ho sakti hai?</li><li><code>abca</code> mein doosra <code>a</code> aane pe start <code>0</code> se <code>1</code> kyun chali jaati hai, aur length <code>3</code> hi kyun rehti hai?</li><li><code>last</code> array mein <code>-1</code> kyun bhara hai? Zero bharne se index <code>0</code> ka kya matlab bigad jaata?</li><li><code>bbbb</code> pe <code>best</code> <code>2</code> kyun nahi hota, jabki string mein <code>b</code> char baar hai?</li><li>Fixed window sum store karti hai. Unique window last index kyun store karti hai, poori substring kyun nahi?</li></ol>
+<ol><li>Array <code>2, 1, 5, 1, 3</code> aur <code>k = 3</code> pe teeno windows ka sum kya hai, aur <code>best</code> pehle <code>8</code> kyun banta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> teen sums <code>8</code>, <code>7</code>, aur <code>9</code> hain. <code>best</code> pehle <code>8</code> banta hai kyunki pehli window hi shuruaat hai.</p>
+<p>Indexes <code>0..2</code>: <code>2 + 1 + 5 = 8</code>. Slide: <code>8 + 1 - 2 = 7</code>, window <code>1, 5, 1</code>. Slide: <code>7 + 3 - 1 = 9</code>, window <code>5, 1, 3</code>. <code>best</code> ko <code>8</code> se seed karo, zero se nahi. <code>7</code> use nahi haraata. <code>9</code> baad mein jeetta hai. Pehla number isliye <code>8</code> hai kyunki abhi koi doosri window dekhi hi nahi gayi.</p>
+<figure class="code"><figcaption><span>Dsa08Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first window seeds best, later windows are 7 then 9</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> sum = a[<span class="tok-n">0</span>] + a[<span class="tok-n">1</span>] + a[<span class="tok-n">2</span>];
+        System.out.println(sum);
+        sum += a[<span class="tok-n">3</span>] - a[<span class="tok-n">0</span>];
+        System.out.println(sum);
+        sum += a[<span class="tok-n">4</span>] - a[<span class="tok-n">1</span>];
+        System.out.println(sum);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+7
+9</code></pre></figure>
+<p><strong>Time and space:</strong> Slides <code>O(n)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> <code>k</code> length se bada ho to pehli window ban hi nahi sakti. <code>k = 1</code> pe har element khud window hai. Khali array pe sum <code>0</code> mat maan lena jab koi window hai hi nahi. Negative numbers pe bhi pehli window se seed karo.</p></div></details>
+<ol start="2"><li><code>i = 4</code> pe sum mein se <code>a[1]</code> kyun ghatta hai? <code>a[2]</code> us waqt window ke andar kyun rehta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>a[1]</code> isliye ghatta hai kyunki <code>i - k = 1</code>, woh slot ab window se bahar hai. <code>a[2]</code> andar rehta hai kyunki nayi window ka start <code>i - k + 1 = 2</code> hai.</p>
+<p><code>i = 4</code>, <code>k = 3</code>. End index <code>4</code> hai, value <code>3</code> andar aati hai. Hatne wala index <code>1</code> hai, value <code>1</code>. Start index <code>2</code> hai, value <code>5</code>, woh abhi zinda hai. <code>i - k + 1</code> ko ghata doge to <code>5</code> sum se nikal jaayega aur <code>9</code> bigad jaayega.</p>
+<figure class="code"><figcaption><span>Dsa08Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// i-k leaves, i-k+1 is the new start and stays</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        System.out.println(i - k);
+        System.out.println(i - k + <span class="tok-n">1</span>);
+        System.out.println(a[<span class="tok-n">1</span>]);
+        System.out.println(a[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+1
+5</code></pre></figure>
+<p><strong>Time and space:</strong> Ek slide <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Pehli window pe <code>i - k</code> negative ho sakta hai, isliye slide <code>i = k</code> se shuru karo. <code>k = 1</code> pe hatne wala index <code>i - 1</code> hai aur start khud <code>i</code> hai. Khali array pe yeh index hai hi nahi.</p></div></details>
+<ol start="3"><li><code>best</code> ko zero se shuru karna is program mein kyun zaroori nahi, aur negative windows pe woh shuruaat kyun jhoothi ho sakti hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> is positive program mein zero se shuru karna zaroori nahi, pehli window ka sum hi best hai. Negative windows pe zero jhoot bolta hai.</p>
+<p><code>{-3, -1, -2}</code>, <code>k = 2</code>. Pehli window <code>-4</code>. Doosri <code>-3</code>. Asli best <code>-3</code> hai. <code>0</code> usse bada hai, aur <code>0</code> kisi window ka sum nahi. <code>best = 0</code> rakhoge to koi negative window jeet hi nahi paayegi. Positive sample mein yeh jhoot chhup jaata hai, isliye aadat pehli poori window se seed karne ki rakho.</p>
+<figure class="code"><figcaption><span>Dsa08Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// real best is -3, and 0 would beat every real window</span>
+        <span class="tok-k">int</span>[] a = {-<span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">2</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> sum = a[<span class="tok-n">0</span>] + a[<span class="tok-n">1</span>];
+        <span class="tok-k">int</span> best = sum;
+        sum += a[<span class="tok-n">2</span>] - a[<span class="tok-n">0</span>];
+        <span class="tok-k">if</span> (sum &gt; best) best = sum;
+        System.out.println(best);
+        System.out.println(<span class="tok-n">0</span> &gt; best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-3
+true</code></pre></figure>
+<p><strong>Time and space:</strong> Fixed window <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe koi window nahi, alag se <code>0</code> ya invalid decide karo. Ek element <code>k = 1</code> pe wahi element best hai, chahe negative ho. <code>k</code> length se bada ho to seed line crash kar sakti hai.</p></div></details>
+<ol start="4"><li><code>abca</code> mein doosra <code>a</code> aane pe start <code>0</code> se <code>1</code> kyun chali jaati hai, aur length <code>3</code> hi kyun rehti hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> doosra <code>a</code> start ko <code>0</code> se <code>1</code> le jaata hai. Length <code>3</code> rehti hai, best bhi <code>3</code>.</p>
+<p><code>abca</code>. <code>i = 0, 1, 2</code> pe <code>a b c</code>, start <code>0</code>, length <code>3</code>. <code>i = 3</code> pe <code>a</code> ka purana index <code>0</code> hai, aur <code>0 &gt;= start</code>. Start <code>0 + 1 = 1</code> ho jaati hai. Nayi window indexes <code>1..3</code> hai, letters <code>bca</code>, length <code>3 - 1 + 1 = 3</code>. Best pehle se <code>3</code> tha, upar nahi jaata. Purana <code>a</code> bahar hai, do <code>a</code> ek window mein nahi.</p>
+<figure class="code"><figcaption><span>Dsa08Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// second a pushes start to 1, length stays 3</span>
+        String s = <span class="tok-s">&quot;abca&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> seenStart = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> seenLen = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+            <span class="tok-k">if</span> (i == <span class="tok-n">3</span>) {
+                seenStart = start;
+                seenLen = len;
+            }
+        }
+        System.out.println(seenStart);
+        System.out.println(seenLen);
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Last-index walk <code>O(n)</code> time aur <code>O(1)</code> space hai <code>26</code> slots pe.</p>
+<p><strong>Edges:</strong> Khali string best <code>0</code>. Ek letter length <code>1</code>. Poori unique string length <code>n</code>. Do same letters lagatar hon to length <code>1</code> pe atak jaati hai.</p></div></details>
+<ol start="5"><li><code>last</code> array mein <code>-1</code> kyun bhara hai? Zero bharne se index <code>0</code> ka kya matlab bigad jaata?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>-1</code> ka matlab letter abhi dekha nahi gaya. Zero bharoge to index <code>0</code> &quot;pehle se dekha&quot; ban jaata hai.</p>
+<p><code>last[0]</code> shuru mein <code>-1</code> hai. <code>0 &gt;= start</code> jab start <code>0</code> ho to <code>true</code> hai. Matlab har letter ka fake purana index <code>0</code> hai, chahe pehla character abhi aaya ho. Start us letter ke baad kud jaayegi aur pehli window kharab ho jaayegi. <code>-1</code> string se pehle ki jagah hai, <code>0</code> asli slot hai. Dono alag rehne chahiye.</p>
+<figure class="code"><figcaption><span>Dsa08Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// -1 means unseen, 0 would look like index 0</span>
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        System.out.println(last[<span class="tok-n">0</span>]);
+        <span class="tok-k">int</span> filledWithZero = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        System.out.println(filledWithZero &gt;= start);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+true</code></pre></figure>
+<p><strong>Time and space:</strong> Fill <code>O(1)</code> time hai fixed <code>26</code> pe, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Khali string loop nahi chalti, <code>-1</code> unused rehta hai. Pehla character index <code>0</code> pe baithta hai, isliye unseen marker <code>0</code> nahi ho sakta. Alphabet <code>26</code> se bahar ho to yeh array chhota padta hai.</p></div></details>
+<ol start="6"><li><code>bbbb</code> pe <code>best</code> <code>2</code> kyun nahi hota, jabki string mein <code>b</code> char baar hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>best</code> <code>1</code> hai, <code>2</code> nahi. String mein <code>b</code> chaar baar hai, ek window mein do <code>b</code> nahi reh sakte.</p>
+<p><code>i = 0</code> pe length <code>1</code>, best <code>1</code>, last index <code>0</code>. <code>i = 1</code> pe purana index start ke barabar hai, start <code>1</code> ho jaati hai, length phir <code>1</code>. <code>i = 2</code> pe start <code>2</code>. <code>i = 3</code> pe start <code>3</code>. Har window sirf current <code>b</code> hai. Chaar <code>b</code> poori string ki ginti hai, unique window ki lambai nahi.</p>
+<figure class="code"><figcaption><span>Dsa08Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each new b jumps start, so the window length stays 1</span>
+        String s = <span class="tok-s">&quot;bbbb&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+        System.out.println(s.length());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali string <code>0</code>. Ek <code>b</code> length <code>1</code>. <code>abab</code> jaisi mixed line <code>2</code> tak ja sakti hai. Yahan char repeats length ko <code>1</code> pe rokte hain.</p></div></details>
+<ol start="7"><li>Fixed window sum store karti hai. Unique window last index kyun store karti hai, poori substring kyun nahi?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> fixed window sum rakhti hai kyunki naya number jodna aur purana ghatana ek number se ho jaata hai. Unique window last index rakhti hai kyunki sawal yeh hai ki letter andar pehle se hai ya nahi. Poori substring ki copy jawab nahi badalti.</p>
+<p>Sum wala best <code>9</code> hai, <code>5 + 1 + 3</code>. Unique wala best <code>3</code> hai, <code>abca</code> ki lambai. Letters khud store karoge to har slide pe string copy <code>O(k)</code> ho jaayegi. Index aur start se lambai <code>i - start + 1</code> nikal aati hai.</p>
+<figure class="code"><figcaption><span>Dsa08Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one number for the sum, one length for the unique window</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> sum = a[<span class="tok-n">0</span>] + a[<span class="tok-n">1</span>] + a[<span class="tok-n">2</span>];
+        <span class="tok-k">int</span> best = sum;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = k; i &lt; a.length; i++) {
+            sum += a[i] - a[i - k];
+            <span class="tok-k">if</span> (sum &gt; best) best = sum;
+        }
+        String s = <span class="tok-s">&quot;abca&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> longest = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; longest) longest = len;
+        }
+        System.out.println(best);
+        System.out.println(longest);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Dono walks <code>O(n)</code> time hain. Sum <code>O(1)</code> extra space hai. Last index <code>O(1)</code> space hai fixed alphabet pe.</p>
+<p><strong>Edges:</strong> Khali input pe sum window nahi banti aur unique length <code>0</code> hai. Ek element dono mein wahi ek value hai. Duplicates sum mein judte hain, unique window mein start aage kudti hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>WindowPractice.java</code> likho. Public class ka naam file se milao. Pehla hissa fixed window ka hai. Array <code>4, 2, 6, 1</code> rakho aur <code>k</code> ko <code>2</code> rakho. Pehli window <code>4 + 2</code> hai, sum <code>6</code>. Agli window <code>2 + 6</code> hai, sum <code>8</code>. Aakhri window <code>6 + 1</code> hai, sum <code>7</code>. <code>main</code> sabse bada sum print kare, yaani <code>8</code>. Purani window ko shuru se mat jodna. Naya number jodo aur jo number nikal gaya use ghatao. <code>best</code> pehli window ke sum se shuru ho.</p>
 <p>Doosra hissa unique substring ki length ka hai. Method <code>abcabc</code> pe <code>3</code> de, kyunki <code>abc</code> se lambi koi unique window nahi banti. Doosra <code>a</code> aate hi start purane <code>a</code> ke baad chali jaati hai, aur window phir <code>bca</code>, <code>cab</code>, ya <code>abc</code> jitni hi rehti hai. Length <code>3</code> se upar nahi jaati. <code>aaaa</code> pe method <code>1</code> de. <code>last</code> ko <code>-1</code> se bharo, aur sirf small <code>a</code> se <code>z</code> maano. <code>main</code> pehle <code>8</code> print kare, phir <code>3</code>, phir <code>1</code>. Teen lines hon. Substring khud print mat karna.</p>
@@ -184,23 +565,23 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 8 of 23</p>
-      <h1>Sliding Window</h1>
       <p class="lede">Fixed window maximum sum, and the longest substring without a repeated letter.</p>
       <ul class="meta">
-        <li>23 min read</li>
+        <li>39 min read</li>
         <li><a class="tag" href="../../../search/?tag=sliding-window">sliding-window</a> <a class="tag" href="../../../search/?tag=substring">substring</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-fixed-size">1. Fixed size</a><ol><li><a href="#en-11-first-window">1.1 First window</a></li><li><a href="#en-12-slide">1.2 Slide</a></li></ol></li><li><a href="#en-2-a-moving-start">2. A moving start</a><ol><li><a href="#en-21-no-repeat">2.1 No repeat</a></li><li><a href="#en-22-last-index-of-a-letter">2.2 Last index of a letter</a></li></ol></li><li><a href="#en-3-name-the-difference">3. Name the difference</a><ol><li><a href="#en-31-fixed-versus-grow-shrink">3.1 Fixed versus grow-shrink</a></li><li><a href="#en-32-what-you-store">3.2 What you store</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-fixed-size">1. Fixed size</a><ol><li><a href="#en-11-first-window">1.1 First window</a></li><li><a href="#en-12-slide">1.2 Slide</a></li></ol></li><li><a href="#en-2-a-moving-start">2. A moving start</a><ol><li><a href="#en-21-no-repeat">2.1 No repeat</a></li><li><a href="#en-22-last-index-of-a-letter">2.2 Last index of a letter</a></li></ol></li><li><a href="#en-3-name-the-difference">3. Name the difference</a><ol><li><a href="#en-31-fixed-versus-grow-shrink">3.1 Fixed versus grow-shrink</a></li><li><a href="#en-32-what-you-store">3.2 What you store</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>There is a long line, and you have to look at a small piece of it. The piece is contiguous. You cannot pick one number from the middle and skip the one beside it. That piece is called a window. When the window sits on an array, it is a subarray. When the window sits on a string, it is a substring. Both have edges: one start, one end. The question is how to move the edges without adding the whole line again from the start every time.</p>
 <p>This chapter asks three questions. On a fixed-size window, how is the first sum built, and how does the next sum slide out of the old sum? When no letter may repeat, how does the start jump forward? How are a fixed window and a grow-shrink window different from each other, and what do you keep in memory?</p>
 <p>The array is <code>2, 1, 5, 1, 3</code> and the window size is <code>3</code>. The sums of three contiguous numbers are <code>8</code>, <code>7</code>, and <code>9</code>. The largest is <code>9</code>, which is <code>5 + 1 + 3</code>. In the string <code>abca</code>, the longest substring with no letter twice has length <code>3</code>. <code>abc</code> is <code>3</code> and <code>bca</code> is <code>3</code>. In the string <code>bbbb</code> every window stops at a single letter, so the length is <code>1</code>. The programs print these numbers. Shift the window by hand first, then match it with the output.</p>
 <p>I think of the window as a bus window. Sometimes the width is fixed, such as always three seats. Sometimes the window opens from a seat until a rule breaks, such as the same letter showing twice. In both, you do not count the whole bus again every second. You look only at the seat that entered the window, and the seat that left the window.</p>
 <h2 id="en-1-fixed-size"><a href="#en-1-fixed-size">1. Fixed size</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de. Yeh Swiggy ka private bill nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could keep the sum of the last three orders by adding the newest order and removing the oldest. This is not Swiggy's private bill.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Sum of the last three orders</p><p class="diagram__sub">Like Swiggy adding the last three orders</p><p class="diagram__pill diagram__pill--ok">best 9</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Sum 8</strong><span>2+1+5</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Sum 7</strong><span>drop 2 add 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Sum 9</strong><span>drop 1 add 3</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. First window","line":"Indexes 0, 1, and 2 sum to 8, and that sum is the starting best"},{"title":"2. Slide","line":"2 leaves and 1 enters, so the sum is 7 and best stays 8"},{"title":"3. Winner","line":"1 leaves and 3 enters, and 5+1+3 makes 9 the new best"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.</p><p class="company__line lang-en">A system like IRCTC could keep the sum of the last three orders by adding the newest order and removing the oldest.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Sum of the last three orders</p><p class="diagram__sub">Like IRCTC adding the last three orders</p><p class="diagram__pill diagram__pill--ok">best 9</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Sum 8</strong><span>2+1+5</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Sum 7</strong><span>drop 2 add 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Sum 9</strong><span>drop 1 add 3</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. First window","line":"Indexes 0, 1, and 2 sum to 8, and that sum is the starting best","focus":0},{"title":"2. Slide","line":"2 leaves and 1 enters, so the sum is 7 and best stays 8","focus":1},{"title":"3. Winner","line":"1 leaves and 3 enters, and 5+1+3 makes 9 the new best","focus":2}]</script></figure>
 <p>The width of a fixed window is known in advance. In this program the width is <code>k</code>, and the value of <code>k</code> is <code>3</code>. Three numbers are inside. When a new number arrives from the right, an old number leaves from the left. The width stays <code>3</code>.</p>
 <h3 id="en-11-first-window"><a href="#en-11-first-window">1.1 First window</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">First window</p><p class="diagram__sub">Like a worked trace of First window</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>0</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>1</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>5</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 0","line":"The first window is at indexes , , and .","focus":0},{"title":"2. 1","line":"That sum is built once by adding directly.","focus":1},{"title":"3. 2","line":"starts at zero, then the loop runs from while .","focus":2},{"title":"4. 5","line":"First is added, and the sum is .","focus":3}]</script></figure>
 <p>The first window is at indexes <code>0</code>, <code>1</code>, and <code>2</code>. The values are <code>2</code>, <code>1</code>, and <code>5</code>. Their sum is <code>8</code>. That sum is built once by adding directly. <code>sum</code> starts at zero, then the loop runs from <code>i = 0</code> while <code>i &lt; k</code>. First <code>2</code> is added, and the sum is <code>2</code>. Then <code>1</code> is added, and the sum is <code>3</code>. Then <code>5</code> is added, and the sum is <code>8</code>. This loop does not touch more than three slots, because <code>k</code> itself is three.</p>
 <p><code>best</code> starts from the sum of this first window. It does not start from zero. Zero is not a window of this array. If later windows are smaller, the first window should remain the winner. If you keep <code>best = 0</code> and every window is negative, zero would win falsely, because no window was zero. The numbers in this array are positive, so that lie does not show up here. Keep the habit correct anyway: the sum of the first full window is the starting best.</p>
 <p>After this loop you have two numbers. <code>sum</code> is the window right now. <code>best</code> is the largest window so far. Right now both are <code>8</code>, because no other window has been seen. The length of the array is <code>5</code>. The width is <code>3</code>. That means two more windows remain. If you had to add them in full as separate work, you would write <code>1 + 5 + 1</code> and then <code>5 + 1 + 3</code>. The middle numbers would be added twice. The slide removes that double work.</p>
@@ -213,7 +594,7 @@
 <p>The mistake here is to treat <code>i - k</code> as <code>i - k + 1</code>. <code>i - k + 1</code> is the start of the new window, and it is still inside. Do not remove it from the sum. The index to remove is one step before that, <code>i - k</code>. In this sample, at <code>i = 4</code> the start index is <code>2</code> and the index that leaves is <code>1</code>. <code>a[1]</code> leaves. <code>a[2]</code> stays in the window.</p>
 <figure class="code"><figcaption><span>WindowSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> WindowSum {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
         <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
         <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
@@ -230,10 +611,11 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9</code></pre></figure>
 <p>There is one line, because the question asks for the largest sum, not a list of windows. On the array <code>2, 1, 5, 1, 3</code> and window <code>3</code> the three sums are <code>8</code>, <code>7</code>, and <code>9</code>. <code>9</code> wins. That is the last window <code>5, 1, 3</code>. The first window <code>8</code> was the start of best. The middle window <code>7</code> could not beat it.</p>
 <h2 id="en-2-a-moving-start"><a href="#en-2-a-moving-start">2. A moving start</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye. Yeh Swiggy ka asli coupon nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could grow an order-note window until a letter appears twice, then jump the start past the older copy. This is not a real Swiggy coupon.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Window until a letter repeats</p><p class="diagram__sub">Like a Swiggy order note with no repeated letter</p><p class="diagram__pill diagram__pill--ok">length 3</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a</strong><span>start 0</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>b</strong><span>length 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>c</strong><span>length 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>a</strong><span>start jumps</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Window grows","line":"Through abc no letter appears twice, the length is 3, and best is 3"},{"title":"2. Start jumps","line":"The second a was at index 0, so start moves to 1 and bca still has length 3"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.</p><p class="company__line lang-en">A system like Uber could grow an order-note window until a letter appears twice, then jump the start past the older copy.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Window until a letter repeats</p><p class="diagram__sub">Like a Uber order note with no repeated letter</p><p class="diagram__pill diagram__pill--ok">length 3</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a</strong><span>start 0</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>b</strong><span>length 2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>c</strong><span>length 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>a</strong><span>start jumps</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Window grows","line":"Through abc no letter appears twice, the length is 3, and best is 3","focus":0},{"title":"2. Start jumps","line":"The second a was at index 0, so start moves to 1 and bca still has length 3","focus":3},{"title":"3. b","line":"This node is b. Its role in the picture is length 2.","focus":1},{"title":"4. c","line":"This node is c. Its role in the picture is length 3.","focus":2}]</script></figure>
 <p>Nobody hands the next window a width <code>k</code>. The rule is this: no letter may appear twice inside the substring. The end grows by one at every step. The start stays where it is while the rule holds, and it jumps forward when some letter shows up a second time inside the window.</p>
 <h3 id="en-21-no-repeat"><a href="#en-21-no-repeat">2.1 No repeat</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">No repeat</p><p class="diagram__sub">Like a worked trace of No repeat</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>longest</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>abca</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>abc</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. longest","line":"The method returns a length, not the substring itself.","focus":0},{"title":"2. abca","line":"You can say or you can say .","focus":1},{"title":"3. 3","line":"The program does not print letters, only that length.","focus":2},{"title":"4. abc","line":"Two characters cannot stay in one window, so the longest safe window is one character.","focus":3}]</script></figure>
 <p>The <code>longest</code> method returns a length, not the substring itself. The answer for <code>abca</code> is <code>3</code>. You can say <code>abc</code> or you can say <code>bca</code>. Both have length <code>3</code>. The program does not print letters, only that length. The answer for <code>bbbb</code> is <code>1</code>. Two <code>b</code> characters cannot stay in one window, so the longest safe window is one character.</p>
 <p>The end index is <code>i</code>. It grows one by one from <code>0</code> to the end of the string. The start begins at <code>0</code>. The window is the characters from <code>start</code> through <code>i</code>, both ends included. The length is <code>i - start + 1</code>. The <code>+ 1</code> is there because both ends are counted. From index <code>1</code> through <code>3</code> there are three characters. <code>3 - 1</code> gives only <code>2</code>, and <code>3 - 1 + 1</code> gives three. Forget that <code>+ 1</code> and the answer comes out one short.</p>
 <p><code>best</code> starts at zero. On an empty string the loop does not run and <code>0</code> is the correct length. Neither string in this file is empty. As soon as the first letter arrives, the length becomes at least <code>1</code>. <code>best</code> changes only when the current length is larger than the old <code>best</code>. The window can get smaller later. <code>best</code> does not get smaller with it. The goal is the longest length, not the length right now.</p>
@@ -260,7 +642,7 @@
         <span class="tok-k">return</span> best;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         System.out.println(longest(<span class="tok-s">&quot;abca&quot;</span>));
         System.out.println(longest(<span class="tok-s">&quot;bbbb&quot;</span>));
     }
@@ -270,15 +652,17 @@
 1</code></pre></figure>
 <p>The first line is <code>abca</code>. The length of the longest unique window is <code>3</code>. The second line is <code>bbbb</code>. There the length is <code>1</code>. The program does not print the substring. <code>abc</code> and <code>bca</code> are both <code>3</code>, so the number alone is enough. <code>best</code> does not come down with a shorter window, so in the middle of <code>bbbb</code> the length stays <code>1</code> and that is what gets printed.</p>
 <h2 id="en-3-name-the-difference"><a href="#en-3-name-the-difference">3. Name the difference</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start. Yeh Swiggy ka internal design nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could store a fixed sum of three orders, or a moving start when the window grows until a repeat. This is not Swiggy's internal design.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Fixed width or a moving start</p><p class="diagram__sub">Like a Swiggy window that is fixed or still growing</p><p class="diagram__pill diagram__pill--ok">one pass</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>k = 3</strong><span>width stays</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>start</strong><span>jumps forward</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>best</strong><span>longest kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Fixed slide","line":"The new order is added and the old a[i - k] leaves the sum"},{"title":"2. Start jump","line":"On a repeat, start moves to the index just after the older copy"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.</p><p class="company__line lang-en">A system like Google Maps could store a fixed sum of three orders, or a moving start when the window grows until a repeat.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Fixed width or a moving start</p><p class="diagram__sub">Like a Google Maps window that is fixed or still growing</p><p class="diagram__pill diagram__pill--ok">one pass</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>k = 3</strong><span>width stays</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>start</strong><span>jumps forward</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>best</strong><span>longest kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Fixed slide","line":"The new order is added and the old a[i - k] leaves the sum","focus":0},{"title":"2. Start jump","line":"On a repeat, start moves to the index just after the older copy","focus":1},{"title":"3. best","line":"This node is best. Its role in the picture is longest kept.","focus":2}]</script></figure>
 <p>Both programs walk one line. In both, the right edge moves forward. The difference is the width, and the thing you keep in the extra variables.</p>
 <h3 id="en-31-fixed-versus-grow-shrink"><a href="#en-31-fixed-versus-grow-shrink">3.1 Fixed versus grow-shrink</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Fixed versus grow-shrink</p><p class="diagram__sub">Like a worked trace of Fixed versus grow-shrink</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>k</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>WindowSum</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>i - k + 1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. k","line":"In a fixed window, is still after every step.","focus":0},{"title":"2. WindowSum","line":"A new number arrived, an old number left, and the width did not change.","focus":1},{"title":"3. 3","line":"You do not even keep the start in a separate variable.","focus":2},{"title":"4. i - k + 1","line":"The start comes out as when you need it.","focus":3}]</script></figure>
 <p>In a fixed window, <code>k</code> is still <code>k</code> after every step. In <code>WindowSum</code>, <code>k</code> is <code>3</code>. A new number arrived, an old number left, and the width did not change. You do not even keep the start in a separate variable. The start comes out as <code>i - k + 1</code> when you need it. In this sample the start is <code>0</code> first, then <code>1</code>, then <code>2</code>. Each time it is exactly one step.</p>
 <p>A grow-shrink window has no fixed <code>k</code>. The end is <code>i</code>, and <code>i</code> only moves forward. The start does not move while the window is safe, so the window gets larger. In <code>abca</code> the start stayed at <code>0</code> and <code>i</code> reached <code>2</code>, and the length went from <code>1</code> to <code>3</code>. When a repeat arrived, the start jumped forward. The length of that jump can be <code>1</code>, and it can be more. In <code>bbbb</code> the start jumps one step every time and the length sticks at <code>1</code>. On the last step of <code>abca</code> the start went from <code>0</code> to <code>1</code> and <code>i</code> went from <code>2</code> to <code>3</code>, so the length stayed <code>3</code>. It did not grow, and it did not shrink.</p>
 <p>In both, the end does not move backward. That is what keeps them apart from looking at every index again from the start. A fixed window looks at exactly one leaving value and one entering value at each step. A grow-shrink window places the start directly on the index where the window is safe again. The indexes in between are not pushed forward one by one from the start, because the <code>last</code> array already says where the old copy of the letter was.</p>
 <p>If you keep adding a fixed window from the start the way a grow-shrink window might, the answer can come out the same and the work is larger. Add <code>2, 1, 5</code>, then add <code>1, 5, 1</code> from the start. The middle part is added twice. The slide removes that repetition. On a short list both ways give <code>9</code>. Keep the slide habit, so that on a long list each number is added once and subtracted once.</p>
 <h3 id="en-32-what-you-store"><a href="#en-32-what-you-store">3.2 What you store</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">What you store</p><p class="diagram__sub">Like a worked trace of What you store</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>WindowSum</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>int</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>sum</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>best</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. WindowSum","line":"does not keep a copy of the whole window.","focus":0},{"title":"2. int","line":"It keeps two values: the current , and the so far.","focus":1},{"title":"3. sum","line":"The meaning of the window comes out of the indexes.","focus":2},{"title":"4. best","line":"is known, is known, so which three numbers are inside does not need a separate list.","focus":3}]</script></figure>
 <p><code>WindowSum</code> does not keep a copy of the whole window. It keeps two <code>int</code> values: the current <code>sum</code>, and the <code>best</code> so far. The meaning of the window comes out of the indexes. <code>i</code> is known, <code>k</code> is known, so which three numbers are inside does not need a separate list. The sum updates by add and subtract. For a max-sum question that store is enough.</p>
 <p><code>UniqueWindow</code> does not keep a sum. It keeps <code>start</code>, it keeps <code>best</code>, and it keeps the last index of every letter. A new <code>String</code> for the substring is not built at every step. The range from <code>start</code> through <code>i</code> is the window. <code>26</code> slots are enough because the sample is <code>a</code> through <code>z</code>. Each slot holds an index, not a count. If you kept a count, on a repeat you would walk the start forward one step at a time and decrease the count, until that letter remained once in the window. The last index turns that walk into one assignment: the start moves to the index after the old copy.</p>
 <p>Store the thing that can be updated. A sum can be updated, so a fixed window does not ask for a list of numbers. &quot;The largest letter&quot; does not come out of add and subtract, because if the large letter leaves, the next large letter has already been thrown away if you kept only one max. That question belongs to the later deque chapter. Here the question about unique letters comes out of an index, so the last index is what gets stored. The name sliding window fits both. The store inside changes with the question.</p>
@@ -289,9 +673,374 @@
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Fixed window sum</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>The first window is <code>O(k)</code>, and each later slide is <code>O(1)</code>.</td></tr><tr><td>Recompute every window</td><td><code>O(nk)</code></td><td><code>O(1)</code></td><td>A correct answer with wasted work. The slide removes that work.</td></tr><tr><td>Longest unique substring</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Twenty-six last indexes. Start only moves forward. An open alphabet makes the space <code>O(k)</code>.</td></tr><tr><td>Window maximum, naive</td><td><code>O(nk)</code></td><td><code>O(1)</code></td><td>Each window max is separate. A deque makes this <code>O(n)</code>, in the queue chapter.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a>. The fixed-window sum is <code>O(n)</code>. Divide the sum by <code>k</code> for the average. If <code>k</code> is larger than the length, the input is invalid.</li><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a>. The last index is <code>O(n)</code>. An empty string is <code>0</code>. A fully unique string is <code>n</code>.</li><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a>. Grow and shrink are <code>O(n)</code>. If it cannot be built, return <code>0</code>. The values are assumed positive.</li><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a>. Fixed-window counts are <code>O(n)</code>. If the text is shorter than the pattern, return false.</li><li><a href="https://leetcode.com/problems/fruit-into-baskets/" rel="noopener noreferrer" target="_blank">Fruit Into Baskets</a>. A window of two types is <code>O(n)</code>. When a third type arrives, start moves forward.</li><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a>. The window is <code>O(n)</code>. <code>k</code> replacements. The max frequency sits inside the window.</li><li><a href="https://leetcode.com/problems/sliding-window-maximum/" rel="noopener noreferrer" target="_blank">Sliding Window Maximum</a>. The naive form is <code>O(nk)</code>. A deque of indexes is <code>O(n)</code>. When <code>k</code> is 1 the array itself is the answer.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/maximum-average-subarray-i/" rel="noopener noreferrer" target="_blank">Maximum Average Subarray I</a>. The fixed-window sum is <code>O(n)</code>. Divide the sum by <code>k</code> for the average. If <code>k</code> is larger than the length, the input is invalid.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The average is <code>12.75</code>.</p>
+<p>On <code>1, 12, -5, -6, 50, 3</code> with <code>k = 4</code>, the windows are <code>1+12-5-6 = 2</code>, <code>12-5-6+50 = 51</code>, and <code>-5-6+50+3 = 42</code>. The best sum is <code>51</code>. The average is <code>51 / 4 = 12.75</code>. Adding every window from scratch is <code>O(nk)</code>. The slide is <code>O(n)</code>. If <code>k</code> is larger than the length, the input is invalid.</p>
+<figure class="code"><figcaption><span>Dsa08I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// keep the best sum, then divide by k</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">12</span>, -<span class="tok-n">5</span>, -<span class="tok-n">6</span>, <span class="tok-n">50</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; k; i++) sum += a[i];
+        <span class="tok-k">int</span> best = sum;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = k; i &lt; a.length; i++) {
+            sum += a[i] - a[i - k];
+            <span class="tok-k">if</span> (sum &gt; best) best = sum;
+        }
+        System.out.println(best / <span class="tok-n">4.0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12.75</code></pre></figure>
+<p><strong>Time and space:</strong> The window is <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
+<p><strong>Edges:</strong> <code>k = 1</code> makes the average the largest element. One window is itself the average. An empty array or <code>k &gt; n</code> cannot build a window.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" rel="noopener noreferrer" target="_blank">Longest Substring Without Repeating Characters</a>. The last index is <code>O(n)</code>. An empty string is <code>0</code>. A fully unique string is <code>n</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The length is <code>3</code>.</p>
+<p>On <code>abcabcbb</code>, <code>abc</code> reaches length <code>3</code>. The second <code>a</code> moves the start past the old <code>a</code>, and the window stays as long as <code>bca</code>. Later repeats never push the length above <code>3</code>. The last index is <code>O(n)</code>. An empty string is <code>0</code>. A fully unique string is <code>n</code>.</p>
+<figure class="code"><figcaption><span>Dsa08I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// last index, start only moves forward</span>
+        String s = <span class="tok-s">&quot;abcabcbb&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">128</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i);
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> space on a fixed character range.</p>
+<p><strong>Edges:</strong> An empty string is <code>0</code>. One character is <code>1</code>. All identical characters are <code>1</code>. Spaces or a wider character set can overflow <code>128</code> slots, so use a map.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" rel="noopener noreferrer" target="_blank">Minimum Size Subarray Sum</a>. Grow and shrink are <code>O(n)</code>. If it cannot be built, return <code>0</code>. The values are assumed positive.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The shortest length is <code>2</code>. <code>4 + 3</code> meets target <code>7</code>.</p>
+<p><code>2, 3, 1, 2</code> sums to <code>8</code> with length <code>4</code>. Shrinking reaches <code>4 + 3</code>, length <code>2</code>, and the sum is still <code>7</code>. No shorter window builds <code>7</code>. Grow and shrink both move only forward, so the total is <code>O(n)</code>. If it cannot be built, return <code>0</code>. The values are assumed positive. A negative breaks the shrink rule.</p>
+<figure class="code"><figcaption><span>Dsa08I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// grow until the sum fits, then shrink from the left</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">7</span>;
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = Integer.MAX_VALUE;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            sum += a[i];
+            <span class="tok-k">while</span> (sum &gt;= target) {
+                <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+                <span class="tok-k">if</span> (len &lt; best) best = len;
+                sum -= a[start];
+                start++;
+            }
+        }
+        System.out.println(best == Integer.MAX_VALUE ? <span class="tok-n">0</span> : best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> Grow and shrink are <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array returns <code>0</code>. One element returns <code>1</code> when it is at least the target, otherwise <code>0</code>. A target of <code>0</code> on a positive array needs a separate decision. This target is positive.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/permutation-in-string/" rel="noopener noreferrer" target="_blank">Permutation in String</a>. Fixed-window counts are <code>O(n)</code>. If the text is shorter than the pattern, return false.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>.</p>
+<p>The pattern is <code>ab</code>. Inside <code>eidbaooo</code> the window <code>ba</code> has counts <code>a:1, b:1</code>, which match the pattern. A fixed window adds one letter and drops one old letter on each step. If the text is shorter than the pattern, return false. The counts are <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa08I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// fixed window of counts, compare with the pattern</span>
+        String s1 = <span class="tok-s">&quot;ab&quot;</span>;
+        String s2 = <span class="tok-s">&quot;eidbaooo&quot;</span>;
+        <span class="tok-k">int</span>[] need = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">int</span>[] win = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s1.length(); i++) need[s1.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s2.length(); i++) {
+            win[s2.charAt(i) - <span class="tok-s">'a'</span>]++;
+            <span class="tok-k">if</span> (i &gt;= s1.length()) win[s2.charAt(i - s1.length()) - <span class="tok-s">'a'</span>]--;
+            <span class="tok-k">if</span> (i &gt;= s1.length() - <span class="tok-n">1</span> &amp;&amp; java.util.Arrays.equals(need, win)) ok = <span class="tok-l">true</span>;
+        }
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> The fixed counts are <code>O(n)</code> time and <code>O(1)</code> space on <code>26</code>.</p>
+<p><strong>Edges:</strong> An empty pattern can be treated as <code>true</code>. A shorter text is <code>false</code>. A repeated letter in the pattern must match a count above <code>1</code>.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/fruit-into-baskets/" rel="noopener noreferrer" target="_blank">Fruit Into Baskets</a>. A window of two types is <code>O(n)</code>. When a third type arrives, start moves forward.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The length is <code>3</code>.</p>
+<p><code>1, 2, 1</code> has only two types, so the whole line is one window. A third type would move the start forward until the types are back to two. A map stores the count of each type. The window is <code>O(n)</code> because the start only moves forward.</p>
+<figure class="code"><figcaption><span>Dsa08I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// at most two types, start moves when a third arrives</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>};
+        java.util.Map&lt;Integer, Integer&gt; count = <span class="tok-k">new</span> java.util.HashMap&lt;&gt;();
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            count.put(a[i], count.getOrDefault(a[i], <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+            <span class="tok-k">while</span> (count.size() &gt; <span class="tok-n">2</span>) {
+                <span class="tok-k">int</span> left = a[start];
+                count.put(left, count.get(left) - <span class="tok-n">1</span>);
+                <span class="tok-k">if</span> (count.get(left) == <span class="tok-n">0</span>) count.remove(left);
+                start++;
+            }
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time, and the map is <code>O(1)</code> space while the types stay at two. Distinct types in the worst row are <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array is <code>0</code>. One fruit is <code>1</code>. A single type keeps the full length. A third type can push an older type out.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" rel="noopener noreferrer" target="_blank">Longest Repeating Character Replacement</a>. The window is <code>O(n)</code>. <code>k</code> replacements. The max frequency sits inside the window.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The length is <code>4</code>.</p>
+<p>On <code>ABAB</code> with <code>k = 2</code>, the most frequent letter in the whole string appears twice. <code>4 - 2 = 2</code>, which equals <code>k</code>, so the whole string can be one window. The max frequency is the one inside the window, not a separate count of the whole string. The window is <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa08I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// window length minus the most frequent char must fit in k</span>
+        String s = <span class="tok-s">&quot;ABAB&quot;</span>;
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> maxFreq = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i) - <span class="tok-s">'A'</span>;
+            count[c]++;
+            <span class="tok-k">if</span> (count[c] &gt; maxFreq) maxFreq = count[c];
+            <span class="tok-k">while</span> (i - start + <span class="tok-n">1</span> - maxFreq &gt; k) {
+                count[s.charAt(start) - <span class="tok-s">'A'</span>]--;
+                start++;
+                maxFreq = <span class="tok-n">0</span>;
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> f : count) <span class="tok-k">if</span> (f &gt; maxFreq) maxFreq = f;
+            }
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time with a <code>26</code>-slot refresh, and the space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> <code>k = 0</code> keeps the longest run of one letter. An empty string is <code>0</code>. If <code>k</code> is at least the length, the whole string fits. One character is <code>1</code>.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/sliding-window-maximum/" rel="noopener noreferrer" target="_blank">Sliding Window Maximum</a>. The naive form is <code>O(nk)</code>. A deque of indexes is <code>O(n)</code>. When <code>k</code> is 1 the array itself is the answer.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>3, 3, 5, 5, 6, 7</code>.</p>
+<p>Computing each window max from scratch is <code>O(nk)</code>. A deque stores indexes, large candidates toward the front, and the front is the current max. Drop an index that has fallen out of the window. Drop smaller indexes at the back when a new number arrives. When <code>k</code> is <code>1</code>, the array itself is the answer.</p>
+<figure class="code"><figcaption><span>Dsa08I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// deque stores indexes, front is the max of this window</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">7</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        java.util.ArrayDeque&lt;Integer&gt; dq = <span class="tok-k">new</span> java.util.ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dq.pollFirst();
+            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[i]) dq.pollLast();
+            dq.addLast(i);
+            <span class="tok-k">if</span> (i &gt;= k - <span class="tok-n">1</span>) System.out.println(a[dq.peekFirst()]);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+3
+5
+5
+6
+7</code></pre></figure>
+<p><strong>Time and space:</strong> The deque walk is <code>O(n)</code> time and <code>O(k)</code> space.</p>
+<p><strong>Edges:</strong> An empty array has no window. <code>k = 1</code> prints every element. <code>k</code> equal to the length prints one max. Negative numbers do not break the compare.</p></div></details>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. Fixed size.</strong> The width of a fixed window is known in advance.</li><li><strong>2. A moving start.</strong> Nobody hands the next window a width <code>k</code>.</li><li><strong>3. Name the difference.</strong> The difference is the width, and the thing you keep in the extra variables.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>On the array <code>2, 1, 5, 1, 3</code> and <code>k = 3</code>, what is the sum of each of the three windows, and why does <code>best</code> become <code>8</code> first?</li><li>At <code>i = 4</code>, why is <code>a[1]</code> subtracted from the sum? Why does <code>a[2]</code> stay inside the window at that moment?</li><li>Why is it unnecessary to start <code>best</code> at zero in this program, and why can that start be a lie on negative windows?</li><li>In <code>abca</code>, when the second <code>a</code> arrives, why does the start move from <code>0</code> to <code>1</code>, and why does the length stay <code>3</code>?</li><li>Why is the <code>last</code> array filled with <code>-1</code>? What meaning of index <code>0</code> breaks if you fill it with zero?</li><li>Why is <code>best</code> not <code>2</code> on <code>bbbb</code>, even though the string holds <code>b</code> four times?</li><li>A fixed window stores a sum. Why does the unique window store a last index, and not the whole substring?</li></ol>
+<ol><li>On the array <code>2, 1, 5, 1, 3</code> and <code>k = 3</code>, what is the sum of each of the three windows, and why does <code>best</code> become <code>8</code> first?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The three sums are <code>8</code>, <code>7</code>, and <code>9</code>. <code>best</code> becomes <code>8</code> first because the first window is the seed.</p>
+<p>Indexes <code>0..2</code>: <code>2 + 1 + 5 = 8</code>. Slide: <code>8 + 1 - 2 = 7</code>, the window <code>1, 5, 1</code>. Slide: <code>7 + 3 - 1 = 9</code>, the window <code>5, 1, 3</code>. Seed <code>best</code> from <code>8</code>, not from zero. <code>7</code> does not beat it. <code>9</code> wins later. The first stored best is <code>8</code> because no other window has been seen yet.</p>
+<figure class="code"><figcaption><span>Dsa08Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first window seeds best, later windows are 7 then 9</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> sum = a[<span class="tok-n">0</span>] + a[<span class="tok-n">1</span>] + a[<span class="tok-n">2</span>];
+        System.out.println(sum);
+        sum += a[<span class="tok-n">3</span>] - a[<span class="tok-n">0</span>];
+        System.out.println(sum);
+        sum += a[<span class="tok-n">4</span>] - a[<span class="tok-n">1</span>];
+        System.out.println(sum);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+7
+9</code></pre></figure>
+<p><strong>Time and space:</strong> The slides are <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> If <code>k</code> is larger than the length, the first window cannot be built. <code>k = 1</code> makes every element its own window. Do not treat an empty array as sum <code>0</code> when no window exists. Seed from the first window on negative numbers too.</p></div></details>
+<ol start="2"><li>At <code>i = 4</code>, why is <code>a[1]</code> subtracted from the sum? Why does <code>a[2]</code> stay inside the window at that moment?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>a[1]</code> is subtracted because <code>i - k = 1</code>, and that slot is now outside the window. <code>a[2]</code> stays inside because the new start is <code>i - k + 1 = 2</code>.</p>
+<p><code>i = 4</code> and <code>k = 3</code>. The end index is <code>4</code>, so <code>3</code> comes in. The leaving index is <code>1</code>, value <code>1</code>. The start index is <code>2</code>, value <code>5</code>, and it is still live. Subtract <code>i - k + 1</code> and <code>5</code> leaves the sum, which breaks the <code>9</code>.</p>
+<figure class="code"><figcaption><span>Dsa08Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// i-k leaves, i-k+1 is the new start and stays</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        System.out.println(i - k);
+        System.out.println(i - k + <span class="tok-n">1</span>);
+        System.out.println(a[<span class="tok-n">1</span>]);
+        System.out.println(a[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+1
+5</code></pre></figure>
+<p><strong>Time and space:</strong> One slide is <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> On the first window <code>i - k</code> can be negative, so the slide starts at <code>i = k</code>. With <code>k = 1</code> the leaving index is <code>i - 1</code> and the start is <code>i</code> itself. An empty array has no such index.</p></div></details>
+<ol start="3"><li>Why is it unnecessary to start <code>best</code> at zero in this program, and why can that start be a lie on negative windows?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> This positive program does not need a zero start. The first window's sum is the best. On negative windows a zero start is a lie.</p>
+<p>On <code>{-3, -1, -2}</code> with <code>k = 2</code>, the first window is <code>-4</code>. The second is <code>-3</code>. The real best is <code>-3</code>. <code>0</code> is larger than that, and <code>0</code> is not the sum of any window. <code>best = 0</code> means no negative window can win. The positive sample hides that lie, so keep the habit of seeding from the first full window.</p>
+<figure class="code"><figcaption><span>Dsa08Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// real best is -3, and 0 would beat every real window</span>
+        <span class="tok-k">int</span>[] a = {-<span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">2</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> sum = a[<span class="tok-n">0</span>] + a[<span class="tok-n">1</span>];
+        <span class="tok-k">int</span> best = sum;
+        sum += a[<span class="tok-n">2</span>] - a[<span class="tok-n">0</span>];
+        <span class="tok-k">if</span> (sum &gt; best) best = sum;
+        System.out.println(best);
+        System.out.println(<span class="tok-n">0</span> &gt; best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-3
+true</code></pre></figure>
+<p><strong>Time and space:</strong> A fixed window is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array has no window, so decide <code>0</code> or invalid separately. One element with <code>k = 1</code> is itself the best, even when it is negative. If <code>k</code> is larger than the length, the seed line can crash.</p></div></details>
+<ol start="4"><li>In <code>abca</code>, when the second <code>a</code> arrives, why does the start move from <code>0</code> to <code>1</code>, and why does the length stay <code>3</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The second <code>a</code> moves the start from <code>0</code> to <code>1</code>. The length stays <code>3</code>, and the best stays <code>3</code>.</p>
+<p>On <code>abca</code>, indexes <code>0, 1, 2</code> are <code>a b c</code>, the start is <code>0</code>, and the length is <code>3</code>. At <code>i = 3</code> the old index of <code>a</code> is <code>0</code>, and <code>0 &gt;= start</code>. The start becomes <code>0 + 1 = 1</code>. The new window is indexes <code>1..3</code>, letters <code>bca</code>, length <code>3 - 1 + 1 = 3</code>. The best was already <code>3</code> and does not grow. The old <code>a</code> is outside, so two copies of <code>a</code> are not in one window.</p>
+<figure class="code"><figcaption><span>Dsa08Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// second a pushes start to 1, length stays 3</span>
+        String s = <span class="tok-s">&quot;abca&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> seenStart = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> seenLen = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+            <span class="tok-k">if</span> (i == <span class="tok-n">3</span>) {
+                seenStart = start;
+                seenLen = len;
+            }
+        }
+        System.out.println(seenStart);
+        System.out.println(seenLen);
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3
+3</code></pre></figure>
+<p><strong>Time and space:</strong> The last-index walk is <code>O(n)</code> time and <code>O(1)</code> space on <code>26</code> slots.</p>
+<p><strong>Edges:</strong> An empty string has best <code>0</code>. One letter has length <code>1</code>. A fully unique string has length <code>n</code>. Two identical letters in a row keep the length at <code>1</code>.</p></div></details>
+<ol start="5"><li>Why is the <code>last</code> array filled with <code>-1</code>? What meaning of index <code>0</code> breaks if you fill it with zero?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>-1</code> means the letter has not been seen. Filling with zero makes index <code>0</code> look like &quot;already seen&quot;.</p>
+<p><code>last[0]</code> begins at <code>-1</code>. <code>0 &gt;= start</code> is <code>true</code> when start is <code>0</code>. That means every letter has a fake old index of <code>0</code>, even when the first character is arriving now. The start would jump past that letter and the first window would break. <code>-1</code> is a place before the string. <code>0</code> is a real slot. The two have to stay different.</p>
+<figure class="code"><figcaption><span>Dsa08Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// -1 means unseen, 0 would look like index 0</span>
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        System.out.println(last[<span class="tok-n">0</span>]);
+        <span class="tok-k">int</span> filledWithZero = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        System.out.println(filledWithZero &gt;= start);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+true</code></pre></figure>
+<p><strong>Time and space:</strong> The fill is <code>O(1)</code> time on a fixed <code>26</code>, and the space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> An empty string never enters the loop, so <code>-1</code> stays unused. The first character can sit at index <code>0</code>, so the unseen marker cannot be <code>0</code>. An alphabet beyond <code>26</code> makes this array too small.</p></div></details>
+<ol start="6"><li>Why is <code>best</code> not <code>2</code> on <code>bbbb</code>, even though the string holds <code>b</code> four times?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>best</code> is <code>1</code>, not <code>2</code>. The string holds <code>b</code> four times, and one window cannot hold two of them.</p>
+<p>At <code>i = 0</code> the length is <code>1</code>, the best is <code>1</code>, and the last index is <code>0</code>. At <code>i = 1</code> the old index equals the start, so the start becomes <code>1</code> and the length is <code>1</code> again. At <code>i = 2</code> the start becomes <code>2</code>. At <code>i = 3</code> the start becomes <code>3</code>. Every window is only the current <code>b</code>. Four <code>b</code>s are the length of the whole string, not the length of a unique window.</p>
+<figure class="code"><figcaption><span>Dsa08Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each new b jumps start, so the window length stays 1</span>
+        String s = <span class="tok-s">&quot;bbbb&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; best) best = len;
+        }
+        System.out.println(best);
+        System.out.println(s.length());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+4</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty string is <code>0</code>. One <code>b</code> has length <code>1</code>. A mixed line such as <code>abab</code> can reach <code>2</code>. Here the four repeats hold the length at <code>1</code>.</p></div></details>
+<ol start="7"><li>A fixed window stores a sum. Why does the unique window store a last index, and not the whole substring?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A fixed window stores a sum because adding the new number and subtracting the old one updates one number. A unique window stores a last index because the question is whether the letter is already inside. A full copy of the substring does not change the answer.</p>
+<p>The sum best is <code>9</code>, from <code>5 + 1 + 3</code>. The unique best is <code>3</code>, the length on <code>abca</code>. Storing the letters themselves would copy a string on every slide, about <code>O(k)</code>. The index and the start already give the length <code>i - start + 1</code>.</p>
+<figure class="code"><figcaption><span>Dsa08Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa08Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one number for the sum, one length for the unique window</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> sum = a[<span class="tok-n">0</span>] + a[<span class="tok-n">1</span>] + a[<span class="tok-n">2</span>];
+        <span class="tok-k">int</span> best = sum;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = k; i &lt; a.length; i++) {
+            sum += a[i] - a[i - k];
+            <span class="tok-k">if</span> (sum &gt; best) best = sum;
+        }
+        String s = <span class="tok-s">&quot;abca&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        java.util.Arrays.fill(last, -<span class="tok-n">1</span>);
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> longest = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">int</span> c = s.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (last[c] &gt;= start) start = last[c] + <span class="tok-n">1</span>;
+            last[c] = i;
+            <span class="tok-k">int</span> len = i - start + <span class="tok-n">1</span>;
+            <span class="tok-k">if</span> (len &gt; longest) longest = len;
+        }
+        System.out.println(best);
+        System.out.println(longest);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Both walks are <code>O(n)</code> time. The sum is <code>O(1)</code> extra space. The last index is <code>O(1)</code> space on a fixed alphabet.</p>
+<p><strong>Edges:</strong> An empty input builds no sum window and the unique length is <code>0</code>. One element is that same single value for both. Duplicates are added into the sum, and they jump the start of a unique window.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>WindowPractice.java</code>. Match the public class name to the file. The first part is a fixed window. Keep the array <code>4, 2, 6, 1</code> and keep <code>k</code> at <code>2</code>. The first window is <code>4 + 2</code>, sum <code>6</code>. The next window is <code>2 + 6</code>, sum <code>8</code>. The last window is <code>6 + 1</code>, sum <code>7</code>. <code>main</code> should print the largest sum, which is <code>8</code>. Do not add the old window from the start. Add the new number and subtract the number that left. <code>best</code> should start from the sum of the first window.</p>
 <p>The second part is the length of a unique substring. The method should return <code>3</code> on <code>abcabc</code>, because no unique window longer than <code>abc</code> is formed. As soon as the second <code>a</code> arrives, the start moves past the old <code>a</code>, and the window stays as long as <code>bca</code>, <code>cab</code>, or <code>abc</code>. The length never goes above <code>3</code>. On <code>aaaa</code> the method should return <code>1</code>. Fill <code>last</code> with <code>-1</code>, and assume only small letters from <code>a</code> to <code>z</code>. <code>main</code> should print <code>8</code> first, then <code>3</code>, then <code>1</code>. There should be three lines. Do not print the substring itself.</p>
@@ -310,6 +1059,7 @@
 <p>The same rule holds for <code>bbbb</code>. There are four <code>b</code> characters, but two <code>b</code> characters cannot stay in one window, so the length is <code>1</code>. The program writes <code>1</code> on the second line, not <code>bbbb</code>. When you read the output, treat the number as a length. Do not go looking for a substring.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../two-pointers/"><span>Previous</span><strong>Two Pointers</strong></a><a class="pager__next" href="../hashing/"><span>Next</span><strong>Hashing</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -317,7 +1067,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

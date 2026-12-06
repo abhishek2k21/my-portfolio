@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Stack — DSA in Java" data-title-en="Stack — DSA in Java" data-desc-hi="Valid parentheses, aur next greater element with a stack." data-desc-en="Valid parentheses, and next greater element with a stack.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Stack — DSA in Java</title>
   <meta name="description" content="Valid parentheses, aur next greater element with a stack.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,25 +66,26 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Stack</span><span class="lang-en">Stack</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 11 of 23</p>
-      <h1>Stack</h1>
       <p class="lede">Valid parentheses, aur next greater element with a stack.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>35 min read</li>
         <li><a class="tag" href="../../../search/?tag=stack">stack</a> <a class="tag" href="../../../search/?tag=parentheses">parentheses</a> <a class="tag" href="../../../search/?tag=next-greater">next-greater</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-last-in-first-out">1. Last in first out</a><ol><li><a href="#hi-11-push-and-pop">1.1 Push and pop</a></li><li><a href="#hi-12-parentheses">1.2 Parentheses</a></li></ol></li><li><a href="#hi-2-next-greater">2. Next greater</a><ol><li><a href="#hi-21-scan-from-the-right">2.1 Scan from the right</a></li><li><a href="#hi-22-drop-smaller-candidates">2.2 Drop smaller candidates</a></li></ol></li><li><a href="#hi-3-empty-stack">3. Empty stack</a><ol><li><a href="#hi-31-no-match">3.1 No match</a></li><li><a href="#hi-32-1-means-none">3.2 -1 means none</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-last-in-first-out">1. Last in first out</a><ol><li><a href="#hi-11-push-and-pop">1.1 Push and pop</a></li><li><a href="#hi-12-parentheses">1.2 Parentheses</a></li></ol></li><li><a href="#hi-2-next-greater">2. Next greater</a><ol><li><a href="#hi-21-scan-from-the-right">2.1 Scan from the right</a></li><li><a href="#hi-22-drop-smaller-candidates">2.2 Drop smaller candidates</a></li></ol></li><li><a href="#hi-3-empty-stack">3. Empty stack</a><ol><li><a href="#hi-31-no-match">3.1 No match</a></li><li><a href="#hi-32-1-means-none">3.2 -1 means none</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Stack ek line nahi hai jisme aap kahin se bhi nikaal lo. Yeh plates ka dher hai. Jo plate aapne sabse baad mein rakhi, woh sabse pehle uthegi. Is rule ka naam last in, first out hai. <code>push</code> plate rakhta hai. <code>pop</code> upar wali plate hataata hai. <code>peek</code> upar wali plate dekhta hai, use hataye bina. Beech ki plate seedha nahi nikalta, jab tak upar ki plates na hatt jaayein.</p>
 <p>Is chapter mein teen sawal hain. Parentheses mein <code>(</code> push kyun hota hai aur <code>)</code> pop kyun hota hai? Next greater element right se scan kyun hota hai, aur chhote candidates stack se kyun girte hain? Khali stack do programs mein do alag matlab kyun rakhta hai, aur <code>-1</code> kab likha jaata hai?</p>
 <p>Pehli string <code>(())</code> hai. Har open ka close milta hai, aur end pe stack khali hai, isliye <code>true</code>. Doosri string <code>(()</code> hai. Ek <code>(</code> bina close ke reh jaata hai, isliye <code>false</code>. Array <code>2, 1, 3</code> hai. <code>2</code> ke right mein usse bada pehla number <code>3</code> hai. <code>1</code> ke right mein bhi <code>3</code> hai. <code>3</code> ke right mein kuch nahi hai, isliye <code>-1</code>. Program teen lines deta hai: <code>3</code>, <code>3</code>, <code>-1</code>.</p>
 <p>Java mein stack ke liye yeh files <code>ArrayDeque</code> use karti hain. Purani <code>Stack</code> class yahan nahi hai. <code>ArrayDeque</code> ek deque hai, lekin <code>push</code> aur <code>pop</code> use ek side se stack bana dete hain. <code>push</code> upar rakhta hai. <code>pop</code> upar se hataata hai. Agla chapter isi class ko queue ki tarah chalayega, doosre method names se. Yahan method names last in first out pakadte hain. Khali deque pe <code>pop</code> karna crash hai. Dono programs pehle yeh dekhte hain ki stack khali to nahi.</p>
 <h2 id="hi-1-last-in-first-out"><a href="#hi-1-last-in-first-out">1. Last in first out</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe. Yeh Zomato ka private button nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could undo the last action first, the same way nested offers close the latest open offer before the outer one. This is not Zomato's private button.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Undo the latest nested offer</p><p class="diagram__sub">Jaise Zomato last action pehle undo kare</p><p class="diagram__pill diagram__pill--ok">empty at end</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>push (</strong><span>first open</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>push (</strong><span>latest open</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>pop</strong><span>close one</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Do open","line":"(()) ke do ( stack pe hain, upar wala naya hai"},{"title":"2. Do close","line":"har ) upar wala ( hatata hai, end pe stack khali, true"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe.</p><p class="company__line lang-en">A system like IRCTC could undo the last action first, the same way nested offers close the latest open offer before the outer one.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Undo the latest nested offer</p><p class="diagram__sub">Jaise IRCTC last action pehle undo kare</p><p class="diagram__pill diagram__pill--ok">empty at end</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>push (</strong><span>first open</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>push (</strong><span>latest open</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>pop</strong><span>close one</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Do open","line":"(()) ke do ( stack pe hain, upar wala naya hai","focus":0},{"title":"2. Do close","line":"har ) upar wala ( hatata hai, end pe stack khali, true","focus":1},{"title":"3. pop","line":"Yeh node pop hai. Picture mein iska kaam close one hai.","focus":2}]</script></figure>
 <p>Upar wali cheez pehle nikalti hai. Parentheses is rule pe baithe hain, kyunki sabse baad wala open sabse pehle close hona chahiye.</p>
 <h3 id="hi-11-push-and-pop"><a href="#hi-11-push-and-pop">1.1 Push and pop</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Push and pop</p><p class="diagram__sub">Jaise Push and pop ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Deque&lt;Character&gt;</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>stack.push(c)</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>(</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>stack.pop()</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Deque\u003cCharacter>","line":"parentheses wale program mein characters rakhta hai.","focus":0},{"title":"2. stack.push(c)","line":"current ko upar rakh deta hai.","focus":1},{"title":"3. (","line":"upar wala character hata deta hai aur use return bhi karta hai.","focus":2},{"title":"4. stack.pop()","line":"Is file mein return value use nahi hoti, kyunki sample mein sirf ek type ka close hai, .","focus":3}]</script></figure>
 <p><code>Deque&lt;Character&gt;</code> parentheses wale program mein characters rakhta hai. <code>stack.push(c)</code> current <code>(</code> ko upar rakh deta hai. <code>stack.pop()</code> upar wala character hata deta hai aur use return bhi karta hai. Is file mein return value use nahi hoti, kyunki sample mein sirf ek type ka close hai, <code>)</code>. Pop ka matlab hai &quot;ek open ka hisaab chukta ho gaya&quot;. <code>peek</code> is program mein nahi hai. Next greater wala program <code>peek</code> use karega, kyunki use upar wala number dekhna hai bina hataye, jab tak woh number kaam ka ho.</p>
 <p>Socho do plates. Pehle <code>(</code> rakha, phir ek aur <code>(</code>. Upar wali doosri plate hai. Pehla <code>)</code> upar wali plate hatata hai. Ab neeche wali pehli plate upar aa gayi. Doosra <code>)</code> use hatata hai. Dher khali hai. Yahi <code>(())</code> ki kahani hai. Agar aap queue ki tarah pehli plate pehle nikalte, to andar wala open pehle close ho jaata, jo parentheses ka order nahi hai. Last in first out yahan isliye fit hai.</p>
 <p><code>(()</code> mein do push hote hain aur ek hi pop. End pe ek plate reh jaati hai. Khali nahi hua, isliye string galat hai. <code>)</code> se shuru hone wali string, jaise <code>)(</code>, pehle hi pop maangti hai jab dher khali hai. Code pop se pehle <code>isEmpty</code> dekhta hai. Khali ho to <code>false</code> return kar deta hai. Bina check ke <code>pop</code> exception deta hai. Sample strings <code>)(</code> nahi hain. Check phir bhi code mein hai, kyunki pehla character close ho sakta hai.</p>
@@ -98,7 +111,7 @@
         <span class="tok-k">return</span> stack.isEmpty();
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         System.out.println(ok(<span class="tok-s">&quot;(())&quot;</span>));
         System.out.println(ok(<span class="tok-s">&quot;(()&quot;</span>));
     }
@@ -108,10 +121,11 @@
 false</code></pre></figure>
 <p>Pehli line <code>(())</code> hai, <code>true</code>. Doosri line <code>(()</code> hai, <code>false</code>. <code>(())</code> valid hai kyunki do open aur do close sahi order mein hain, aur end pe stack khali hai. <code>(()</code> valid nahi hai kyunki ek <code>(</code> bina close ke reh jaata hai. <code>true</code> aur <code>false</code> quotes ke bina print hote hain.</p>
 <h2 id="hi-2-next-greater"><a href="#hi-2-next-greater">2. Next greater</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de. Yeh Zomato ka bill nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could scan amounts from the right and keep the next greater amount on a stack while smaller candidates drop. This is not a Zomato bill.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Next greater amount</p><p class="diagram__sub">Jaise Zomato right se agla bada amount</p><p class="diagram__pill diagram__pill--ok">right to left</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>3</strong><span>ans -1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>1</strong><span>ans 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>pop 1 keep 3</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Rightmost","line":"3 ke right mein kuch nahi, answer -1, phir 3 push"},{"title":"2. Chhota girta hai","line":"2 aate hi upar ka 1 pop hota hai, 3 reh kar answer banta hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de.</p><p class="company__line lang-en">A system like Uber could scan amounts from the right and keep the next greater amount on a stack while smaller candidates drop.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Next greater amount</p><p class="diagram__sub">Jaise Uber right se agla bada amount</p><p class="diagram__pill diagram__pill--ok">right to left</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>3</strong><span>ans -1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>1</strong><span>ans 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>pop 1 keep 3</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Rightmost","line":"3 ke right mein kuch nahi, answer -1, phir 3 push","focus":0},{"title":"2. Chhota girta hai","line":"2 aate hi upar ka 1 pop hota hai, 3 reh kar answer banta hai","focus":0},{"title":"3. 1","line":"Yeh node 1 hai. Picture mein iska kaam ans 3 hai.","focus":1},{"title":"4. 2","line":"Yeh node 2 hai. Picture mein iska kaam pop 1 keep 3 hai.","focus":2}]</script></figure>
 <p>Agle sawal mein stack characters nahi, numbers rakhta hai. Har index ke liye right side pe pehla strictly bada number chahiye. Na mile to <code>-1</code>.</p>
 <h3 id="hi-21-scan-from-the-right"><a href="#hi-21-scan-from-the-right">2.1 Scan from the right</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Scan from the right</p><p class="diagram__sub">Jaise Scan from the right ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>2, 1, 3</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 2, 1, 3","line":"Left se dekho to ka next greater hai, chahe beech mein pada ho, kyunki se bada nahi hai.","focus":0},{"title":"2. 2","line":"ke right mein koi index nahi, isliye .","focus":1},{"title":"3. 3","line":"Yeh teen jawab array mein likhe jaate hain, phir teen unhe order mein dikhate hain.","focus":2},{"title":"4. 1","line":"Right se isliye, kyunki \"next\" ka matlab right side hai.","focus":3}]</script></figure>
 <p>Array <code>2, 1, 3</code> hai. Left se dekho to <code>2</code> ka next greater <code>3</code> hai, chahe beech mein <code>1</code> pada ho, kyunki <code>1</code> <code>2</code> se bada nahi hai. <code>1</code> ka next greater bhi <code>3</code> hai. <code>3</code> ke right mein koi index nahi, isliye <code>-1</code>. Yeh teen jawab <code>ans</code> array mein likhe jaate hain, phir teen <code>println</code> unhe order mein dikhate hain.</p>
 <p>Scan right se left hai. <code>i</code> <code>a.length - 1</code> se <code>0</code> tak ghatta hai. Right se isliye, kyunki &quot;next&quot; ka matlab right side hai. Jab aap index <code>i</code> pe khade ho, tab <code>i</code> ke right wale numbers pehle hi dekh chuke ho. Stack un candidates ko rakhta hai jo abhi bhi kisi left wale number ke kaam aa sakte hain. Khali stack se shuru karte hain, kyunki sabse right index ke right mein kuch nahi hai.</p>
 <p><code>i = 2</code>, value <code>3</code>. Stack khali hai. Koi bada candidate nahi. <code>ans[2] = -1</code>. Phir <code>3</code> push hota hai. Stack upar <code>3</code>. <code>i = 1</code>, value <code>1</code>. Upar <code>3</code> hai. <code>3 &lt;= 1</code> false hai, isliye <code>3</code> nahi hatta. <code>1</code> se bada candidate <code>3</code> hai. <code>ans[1] = 3</code>. Phir <code>1</code> push hota hai. Upar <code>1</code> hai, uske neeche <code>3</code>. <code>i = 0</code>, value <code>2</code>. Upar <code>1</code> hai. <code>1 &lt;= 2</code> sach hai, isliye <code>1</code> pop ho jaata hai. Ab upar <code>3</code> hai. <code>3 &lt;= 2</code> false hai. <code>ans[0] = 3</code>. Phir <code>2</code> push hota hai. Loop khatam.</p>
@@ -125,7 +139,7 @@ false</code></pre></figure>
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> NextGreater {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
         <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
         Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
@@ -145,15 +159,17 @@ false</code></pre></figure>
 -1</code></pre></figure>
 <p><code>2</code> ka next greater <code>3</code> hai. <code>1</code> ka next greater <code>3</code> hai. <code>3</code> ka next greater nahi hai, isliye <code>-1</code>. Teen lines <code>ans[0]</code>, <code>ans[1]</code>, aur <code>ans[2]</code> hain. Beech ka <code>1</code> <code>2</code> ka answer nahi banta, kyunki <code>1</code> chhota hai.</p>
 <h2 id="hi-3-empty-stack"><a href="#hi-3-empty-stack">3. Empty stack</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe. Yeh Zomato ka error code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could treat an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains. This is not a Zomato error code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Empty stack, two meanings</p><p class="diagram__sub">Jaise Zomato ki khali undo stack</p><p class="diagram__pill diagram__pill--warn">check before pop</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>empty</strong><span>no plate</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>true</strong><span>offers done</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>-1</strong><span>no greater</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Nested offers","line":"string khatam aur stack khali ho to har open close ho chuka, true"},{"title":"2. Amounts","line":"chhote hatne ke baad stack khali ho to us index ka answer -1 hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe.</p><p class="company__line lang-en">A system like Google Maps could treat an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Empty stack, two meanings</p><p class="diagram__sub">Jaise Google Maps ki khali undo stack</p><p class="diagram__pill diagram__pill--warn">check before pop</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>empty</strong><span>no plate</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>true</strong><span>offers done</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>-1</strong><span>no greater</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Nested offers","line":"string khatam aur stack khali ho to har open close ho chuka, true","focus":1},{"title":"2. Amounts","line":"chhote hatne ke baad stack khali ho to us index ka answer -1 hai","focus":2},{"title":"3. empty","line":"Yeh node empty hai. Picture mein iska kaam no plate hai.","focus":0}]</script></figure>
 <p>Khali stack dono programs mein aata hai. Matlab same shabd se mat jod dena. Pehle dekho sawal kya poochh raha hai.</p>
 <h3 id="hi-31-no-match"><a href="#hi-31-no-match">3.1 No match</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">No match</p><p class="diagram__sub">Jaise No match ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>false</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>true</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>isEmpty</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>stack.isEmpty() ? -1 : stack</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. false","line":"Parentheses mein khali stack do jagah dikhta hai.","focus":0},{"title":"2. true","line":"Close aaya aur stack khali hai, to us close ka open nahi mila.","focus":1},{"title":"3. isEmpty","line":"String khatam hui aur stack khali hai, to koi open bacha nahi.","focus":2},{"title":"4. stack.isEmpty() ? -1 : stack","line":"Waqt bataata hai ki khali hona achha hai ya bura.","focus":3}]</script></figure>
 <p>Parentheses mein khali stack do jagah dikhta hai. Close aaya aur stack khali hai, to us close ka open nahi mila. Yeh failure hai. Method turant <code>false</code> deta hai. String khatam hui aur stack khali hai, to koi open bacha nahi. Yeh success hai. Method <code>true</code> deta hai. Ek hi <code>isEmpty</code>, do waqt. Waqt bataata hai ki khali hona achha hai ya bura.</p>
 <p>Next greater mein khali stack ka matlab hai current number ke right mein koi bacha hua candidate nahi hai jo usse bada ho. Chhote candidates pehle hi pop ho chuke hote hain. Jo bache hi nahi, unme se bada chunna mumkin nahi. Yeh crash nahi hai. Yeh jawab hai. Code <code>stack.isEmpty() ? -1 : stack.peek()</code> likhta hai. Khali ho to <code>-1</code>. Khali na ho to upar wala number answer hai, use hataye bina.</p>
 <p>Dono mein khali pe <code>pop</code> ya andha <code>peek</code> nahi karte. Parentheses <code>pop</code> se pehle <code>isEmpty</code> dekhte hain. Next greater <code>while</code> bhi pehle <code>isEmpty</code> dekhta hai, <code>&amp;&amp;</code> ki wajah se, aur answer choose karte waqt phir dekhta hai. <code>peek</code> khali deque pe theek nahi hota. Check us crash ko jawab mein badal deta hai.</p>
 <p><code>(())</code> end pe khali hai, isliye match poora hai. <code>(()</code> end pe khali nahi hai, isliye ek open ka match bacha hai. <code>2, 1, 3</code> mein index <code>2</code> pe stack shuru se khali hai, isliye <code>3</code> ka match nahi hai. Index <code>0</code> aur <code>1</code> pe stack khali nahi rehta, <code>3</code> wahan pada milta hai. Khali hona kabhi poori string ka faisla hai, kabhi ek index ka faisla. Program alag hain, isliye dono ko ek <code>if</code> mein mat mila dena.</p>
 <h3 id="hi-32-1-means-none"><a href="#hi-32-1-means-none">3.2 -1 means none</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">-1 means none</p><p class="diagram__sub">Jaise -1 means none ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>-1</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>3</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. -1","line":"Iska matlab hai is index ka next greater maujood nahi.","focus":0},{"title":"2. 2","line":"Yeh array ki value ki tarah mat padhna.","focus":1},{"title":"3. 1","line":"Agar array mein khud hota, to sentinel aur value ulajh sakte the.","focus":2},{"title":"4. 3","line":"Is sample ki values , , aur hain.","focus":3}]</script></figure>
 <p><code>-1</code> ek sentinel hai. Iska matlab hai is index ka next greater maujood nahi. Yeh array ki value ki tarah mat padhna. Agar array mein khud <code>-1</code> hota, to sentinel aur value ulajh sakte the. Is sample ki values <code>2</code>, <code>1</code>, aur <code>3</code> hain. <code>-1</code> unme se koi nahi hai. Woh sirf <code>ans</code> mein aata hai, aur sirf us index pe jiske right mein bada number nahi mila. Yahan woh index <code>2</code> hai.</p>
 <p>Rightmost index hamesha is scan ki shuruaat mein khali stack dekhta hai. Isliye <code>ans[2]</code> <code>-1</code> hai, phir <code>3</code> push hota hai taaki left use dekh sake. <code>-1</code> ka matlab yeh nahi ki poora array bekaar hai. Doosre indexes ka answer <code>3</code> hai. Teen lines alag alag indexes ki hain. Pehli line ko dekh kar yeh mat kehna ki sab ka answer <code>3</code> hai. Teesri line <code>-1</code> hai.</p>
 <p>Parentheses wala program <code>-1</code> print nahi karta. Woh <code>boolean</code> print karta hai. Wahan &quot;koi match nahi&quot; <code>false</code> hai, number nahi. Next greater mein har index ka jawab chahiye, chahe woh number ho ya &quot;nahi mila&quot;. &quot;Nahi mila&quot; ko <code>-1</code> likh dete hain taaki <code>ans</code> ek <code>int</code> array reh sake. <code>int</code> mein <code>null</code> nahi jaata. Sentinel wahi kaam karta hai.</p>
@@ -166,9 +182,407 @@ false</code></pre></figure>
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Push, pop, peek</td><td><code>O(1) amortized</code></td><td><code>O(n)</code></td><td>Ant pe kaam. Grow kabhi-kabhi <code>O(n)</code> copy karta hai.</td></tr><tr><td>Valid parentheses</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Har char ek baar. Khali stack pe close false hai.</td></tr><tr><td>Next greater</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Har index ek push, ek pop. Decreasing pe stack <code>n</code> tak bharti hai.</td></tr><tr><td>Empty check</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Wahi check do matlab rakhta hai: beech mein failure, ant mein success.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/valid-parentheses/" rel="noopener noreferrer" target="_blank">Valid Parentheses</a>. Teen types of brackets. Galat order <code>([)]</code> false hai. Khali string true hai.</li><li><a href="https://leetcode.com/problems/min-stack/" rel="noopener noreferrer" target="_blank">Min Stack</a>. Get-min bhi <code>O(1)</code>. Doosri stack minimum rakhti hai. Khali pe pop illegal hai.</li><li><a href="https://leetcode.com/problems/daily-temperatures/" rel="noopener noreferrer" target="_blank">Daily Temperatures</a>. Next greater wahi <code>O(n)</code>. Koi garam din na ho to <code>0</code>.</li><li><a href="https://leetcode.com/problems/next-greater-element-i/" rel="noopener noreferrer" target="_blank">Next Greater Element I</a>. Pehle nums2 ka map <code>O(n)</code>, phir nums1 ke sawal <code>O(m)</code>.</li><li><a href="https://leetcode.com/problems/evaluate-reverse-polish-notation/" rel="noopener noreferrer" target="_blank">Evaluate Reverse Polish Notation</a>. Ek stack <code>O(n)</code>. Operator do pop maangta hai. Divide zero alag se.</li><li><a href="https://leetcode.com/problems/largest-rectangle-in-histogram/" rel="noopener noreferrer" target="_blank">Largest Rectangle in Histogram</a>. Monotonic stack <code>O(n)</code>. Sentinel <code>0</code> ant mein bache bars nikalta hai.</li><li><a href="https://leetcode.com/problems/decode-string/" rel="noopener noreferrer" target="_blank">Decode String</a>. Stack <code>O(n)</code>. Nested <code>3[a2[c]]</code> andar se bahar khulta hai.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/valid-parentheses/" rel="noopener noreferrer" target="_blank">Valid Parentheses</a>. Teen types of brackets. Galat order <code>([)]</code> false hai. Khali string true hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>([)]</code> <code>false</code> hai. <code>()[]{}</code> <code>true</code> hai.</p>
+<p><code>([)]</code> pe <code>(</code> push, <code>[</code> push. <code>)</code> upar <code>[</code> dekhta hai, <code>(</code> nahi. Order galat, <code>false</code>. <code>()[]{}</code> har close apna open pop karta hai. End pe stack khali, <code>true</code>. Teen types <code>()</code>, <code>[]</code>, <code>{}</code> hain. Khali string pe loop nahi chalti, stack khali rehta hai, <code>true</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I1 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> ok(String s) {
+        Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            <span class="tok-k">if</span> (c == <span class="tok-s">'('</span> || c == <span class="tok-s">'['</span> || c == <span class="tok-s">'{'</span>) stack.push(c);
+            <span class="tok-k">else</span> {
+                <span class="tok-k">if</span> (stack.isEmpty()) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">char</span> open = stack.pop();
+                <span class="tok-k">if</span> (c == <span class="tok-s">')'</span> &amp;&amp; open != <span class="tok-s">'('</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">if</span> (c == <span class="tok-s">']'</span> &amp;&amp; open != <span class="tok-s">'['</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">if</span> (c == <span class="tok-s">'}'</span> &amp;&amp; open != <span class="tok-s">'{'</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            }
+        }
+        <span class="tok-k">return</span> stack.isEmpty();
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a close must match the latest open, then the stack must be empty</span>
+        System.out.println(ok(<span class="tok-s">&quot;([)]&quot;</span>));
+        System.out.println(ok(<span class="tok-s">&quot;()[]{}&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
+<p><strong>Time and space:</strong> Har character ek baar, <code>O(n)</code> time. Stack worst <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali string <code>true</code>. Ek <code>)</code> <code>false</code>, pop se pehle. Ek bacha <code>(</code> <code>false</code>. <code>([)]</code> type match ke bagair bhi <code>false</code> hai.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/min-stack/" rel="noopener noreferrer" target="_blank">Min Stack</a>. Get-min bhi <code>O(1)</code>. Doosri stack minimum rakhti hai. Khali pe pop illegal hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>getMin</code> pehle <code>-3</code>, <code>top</code> <code>0</code>, phir <code>getMin</code> <code>-2</code>.</p>
+<p>Push <code>-2</code>, <code>0</code>, <code>-3</code>. Min stack har push pe ab tak ka minimum rakhti hai: <code>-2</code>, <code>-2</code>, <code>-3</code>. <code>getMin</code> upar se <code>-3</code> padhti hai, <code>O(1)</code>. Pop <code>-3</code> hatata hai, min bhi <code>-3</code> hatata hai. <code>top</code> <code>0</code> hai. <code>getMin</code> ab <code>-2</code> hai. Khali stack pe pop illegal hai.</p>
+<figure class="code"><figcaption><span>Dsa11I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the second stack stores the minimum after every push</span>
+        Deque&lt;Integer&gt; vals = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        Deque&lt;Integer&gt; mins = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">int</span>[] pushes = {-<span class="tok-n">2</span>, <span class="tok-n">0</span>, -<span class="tok-n">3</span>};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : pushes) {
+            vals.push(x);
+            <span class="tok-k">if</span> (mins.isEmpty() || x &lt; mins.peek()) mins.push(x);
+            <span class="tok-k">else</span> mins.push(mins.peek());
+        }
+        System.out.println(mins.peek());
+        vals.pop();
+        mins.pop();
+        System.out.println(vals.peek());
+        System.out.println(mins.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-3
+0
+-2</code></pre></figure>
+<p><strong>Time and space:</strong> Push, pop, top, aur getMin <code>O(1)</code> hain. Do stacks <code>O(n)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali pe pop ya top illegal hai. Ek value pe min wahi value hai. Barabar minimum pe <code>&lt;=</code> se naya min push karo, warna pop purana min jaldi hata deta hai. Yahan <code>&lt;</code> ke saath purana min dobara push hota hai, barabar bhi safe hai.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/daily-temperatures/" rel="noopener noreferrer" target="_blank">Daily Temperatures</a>. Next greater wahi <code>O(n)</code>. Koi garam din na ho to <code>0</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1 1 4 2 1 1 0 0</code>.</p>
+<p><code>73, 74, 75, 71, 69, 72, 76, 73</code>. Stack indexes rakhti hai, thande din. <code>74</code> <code>73</code> ko <code>1</code> din mein haraata hai. <code>75</code> <code>74</code> ko <code>1</code> din mein. <code>72</code> <code>69</code> ko <code>1</code> din aur <code>71</code> ko <code>2</code> din mein. <code>76</code> <code>72</code> ko <code>1</code> din aur <code>75</code> ko <code>4</code> din mein. <code>76</code> aur aakhri <code>73</code> ke baad koi garam din nahi, <code>0</code>. Har index ek baar push aur ek baar pop, <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pop colder days when a warmer day arrives, else leave 0</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">73</span>, <span class="tok-n">74</span>, <span class="tok-n">75</span>, <span class="tok-n">71</span>, <span class="tok-n">69</span>, <span class="tok-n">72</span>, <span class="tok-n">76</span>, <span class="tok-n">73</span>};
+        <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; a[stack.peek()] &lt; a[i]) {
+                <span class="tok-k">int</span> j = stack.pop();
+                ans[j] = i - j;
+            }
+            stack.push(i);
+        }
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : ans) {
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(v);
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 1 4 2 1 1 0 0</code></pre></figure>
+<p><strong>Time and space:</strong> Monotonic stack <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe koi din nahi. Ek din <code>0</code>. Decreasing run sab <code>0</code>. Barabar temperature warmer nahi hai, <code>0</code> wait badhta nahi.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/next-greater-element-i/" rel="noopener noreferrer" target="_blank">Next Greater Element I</a>. Pehle nums2 ka map <code>O(n)</code>, phir nums1 ke sawal <code>O(m)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>-1 3 -1</code>.</p>
+<p><code>nums2</code> <code>1, 3, 4, 2</code> right se. <code>2</code> ka next nahi, <code>-1</code>. <code>4</code> us <code>2</code> se bada hai, <code>2</code> hatta hai, <code>4</code> ka next <code>-1</code>. <code>3</code> ke upar <code>4</code> hai, next <code>4</code>. <code>1</code> ke upar <code>3</code> hai, next <code>3</code>. Map: <code>1→3</code>, <code>3→4</code>, <code>4→-1</code>, <code>2→-1</code>. <code>nums1</code> <code>4, 1, 2</code> inhi se <code>-1</code>, <code>3</code>, <code>-1</code> padhta hai. Map <code>O(n)</code>, sawal <code>O(m)</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// build the next-greater map of nums2, then answer nums1</span>
+        <span class="tok-k">int</span>[] nums1 = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span>[] nums2 = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">2</span>};
+        Map&lt;Integer, Integer&gt; next = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = nums2.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; stack.peek() &lt;= nums2[i]) stack.pop();
+            next.put(nums2[i], stack.isEmpty() ? -<span class="tok-n">1</span> : stack.peek());
+            stack.push(nums2[i]);
+        }
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : nums1) {
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(next.get(v));
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1 3 -1</code></pre></figure>
+<p><strong>Time and space:</strong> <code>nums2</code> ka map <code>O(n)</code> time hai, <code>nums1</code> <code>O(m)</code> time hai, space <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> <code>nums1</code> khali ho to koi line nahi. Ek element ka next <code>-1</code>. Barabar value strictly greater nahi, <code>&lt;=</code> use hataata hai. Missing key is sample mein nahi aati.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/evaluate-reverse-polish-notation/" rel="noopener noreferrer" target="_blank">Evaluate Reverse Polish Notation</a>. Ek stack <code>O(n)</code>. Operator do pop maangta hai. Divide zero alag se.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>9</code>.</p>
+<p><code>2, 1, +, 3, *</code>. Push <code>2</code>, push <code>1</code>. <code>+</code> pehle <code>1</code> pop karta hai, phir <code>2</code>. Left <code>2</code>, right <code>1</code>, sum <code>3</code>, push. Push <code>3</code>. <code>*</code> dono <code>3</code> pop karke <code>9</code> push karta hai. Stack pe ek number rehta hai. Operator do pop maangta hai. Divide by zero alag se illegal hai.</p>
+<figure class="code"><figcaption><span>Dsa11I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// an operator pops the right value first, then the left value</span>
+        String[] tokens = {<span class="tok-s">&quot;2&quot;</span>, <span class="tok-s">&quot;1&quot;</span>, <span class="tok-s">&quot;+&quot;</span>, <span class="tok-s">&quot;3&quot;</span>, <span class="tok-s">&quot;*&quot;</span>};
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (String t : tokens) {
+            <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;+&quot;</span>) || t.equals(<span class="tok-s">&quot;-&quot;</span>) || t.equals(<span class="tok-s">&quot;*&quot;</span>) || t.equals(<span class="tok-s">&quot;/&quot;</span>)) {
+                <span class="tok-k">int</span> right = stack.pop();
+                <span class="tok-k">int</span> left = stack.pop();
+                <span class="tok-k">int</span> value = <span class="tok-n">0</span>;
+                <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;+&quot;</span>)) value = left + right;
+                <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;-&quot;</span>)) value = left - right;
+                <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;*&quot;</span>)) value = left * right;
+                <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;/&quot;</span>)) value = left / right;
+                stack.push(value);
+            } <span class="tok-k">else</span> stack.push(Integer.parseInt(t));
+        }
+        System.out.println(stack.pop());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9</code></pre></figure>
+<p><strong>Time and space:</strong> Ek stack <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Ek number pe operator nahi, wahi jawab. Khali tokens pe pop illegal hai. <code>/</code> pe right <code>0</code> alag se rokna hai. Java ka integer divide zero ki taraf kat-ta hai, <code>5/2</code> <code>2</code> hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/largest-rectangle-in-histogram/" rel="noopener noreferrer" target="_blank">Largest Rectangle in Histogram</a>. Monotonic stack <code>O(n)</code>. Sentinel <code>0</code> ant mein bache bars nikalta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> area <code>10</code> hai.</p>
+<p><code>2, 1, 5, 6, 2, 3</code>, ant mein sentinel <code>0</code>. Jab chhota bar aata hai, usse lambi bars pop hoti hain. <code>6</code> aur <code>5</code> mil kar height <code>5</code> width <code>2</code> se area <code>10</code> banate hain. Sentinel <code>0</code> bachi hui bars nikalta hai, warna ant ki bar area mein aati hi nahi. Monotonic stack <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a final 0 flushes every bar that is still on the stack</span>
+        <span class="tok-k">int</span>[] h = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] a = <span class="tok-k">new</span> <span class="tok-k">int</span>[h.length + <span class="tok-n">1</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; h.length; i++) a[i] = h[i];
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; a[stack.peek()] &gt; a[i]) {
+                <span class="tok-k">int</span> height = a[stack.pop()];
+                <span class="tok-k">int</span> width = stack.isEmpty() ? i : i - stack.peek() - <span class="tok-n">1</span>;
+                <span class="tok-k">int</span> area = height * width;
+                <span class="tok-k">if</span> (area &gt; best) best = area;
+            }
+            stack.push(i);
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
+<p><strong>Time and space:</strong> Monotonic stack <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali histogram <code>0</code>. Ek bar ka area uski height hai. Height <code>0</code> width ko kaat-ti hai. Sentinel na ho to aakhri bar stack pe reh jaati hai.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/decode-string/" rel="noopener noreferrer" target="_blank">Decode String</a>. Stack <code>O(n)</code>. Nested <code>3[a2[c]]</code> andar se bahar khulta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>accaccacc</code>.</p>
+<p><code>3[a2[c]]</code>. <code>3</code> count hai, <code>[</code> naya hissa kholta hai, <code>a</code> usme jaata hai. <code>2[c]</code> andar pehle khulta hai: <code>c</code> do baar, <code>cc</code>. Woh <code>a</code> se jud kar <code>acc</code> banta hai. Bahar wala <code>]</code> <code>acc</code> ko teen baar jodta hai. Nested string andar se bahar khulti hai. Stack <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a closing bracket repeats the inner piece, then joins it outside</span>
+        String s = <span class="tok-s">&quot;3[a2[c]]&quot;</span>;
+        Deque&lt;Integer&gt; counts = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        Deque&lt;StringBuilder&gt; parts = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        parts.push(<span class="tok-k">new</span> StringBuilder());
+        <span class="tok-k">int</span> num = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            <span class="tok-k">if</span> (c &gt;= <span class="tok-s">'0'</span> &amp;&amp; c &lt;= <span class="tok-s">'9'</span>) num = num * <span class="tok-n">10</span> + (c - <span class="tok-s">'0'</span>);
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (c == <span class="tok-s">'['</span>) {
+                counts.push(num);
+                parts.push(<span class="tok-k">new</span> StringBuilder());
+                num = <span class="tok-n">0</span>;
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (c == <span class="tok-s">']'</span>) {
+                StringBuilder inner = parts.pop();
+                <span class="tok-k">int</span> times = counts.pop();
+                StringBuilder outer = parts.peek();
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> t = <span class="tok-n">0</span>; t &lt; times; t++) outer.append(inner);
+            } <span class="tok-k">else</span> parts.peek().append(c);
+        }
+        System.out.println(parts.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>accaccacc</code></pre></figure>
+<p><strong>Time and space:</strong> Stack <code>O(n)</code> time aur <code>O(n)</code> space hai output ki lambai ke saath.</p>
+<p><strong>Edges:</strong> Khali string khali rehti hai. Bracket ke bina <code>abc</code> waisa hi rehta hai. <code>10[a]</code> count ko ek digit mat samajhna, <code>num * 10</code> chahiye. Count <code>0</code> khali hissa jodta hai.</p></div></details>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. Last in first out.</strong> Parentheses is rule pe baithe hain, kyunki sabse baad wala open sabse pehle close hona chahiye.</li><li><strong>2. Next greater.</strong> Agle sawal mein stack characters nahi, numbers rakhta hai.</li><li><strong>3. Empty stack.</strong></li><li>parentheses mein end pe khali stack success hai, aur close aate waqt khali stack failure hai. Next greater mein khali stack ka matlab <code>-1</code> hai. <code>2, 1, 3</code> ke jawab <code>3</code>, <code>3</code>, aur <code>-1</code> hain.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>(())</code> mein push aur pop kis order mein hote hain, aur end pe stack khali kyun hai?</li><li><code>(()</code> end pe <code>false</code> kyun hai, jabki ek <code>)</code> ne pop kar liya?</li><li>Khali stack pe <code>)</code> aaye to <code>pop</code> se pehle <code>isEmpty</code> kyun dekhte hain?</li><li><code>2, 1, 3</code> ko right se scan karo. <code>3</code> ka answer <code>-1</code> kyun hai, aur woh stack pe kab push hota hai?</li><li>Index <code>0</code> pe value <code>2</code> aati hai to <code>1</code> stack se kyun nikalta hai, aur <code>3</code> kyun reh jaata hai?</li><li><code>&lt;=</code> barabar candidate ko bhi kyun hataata hai, jabki sample mein barabar numbers hain hi nahi?</li><li>Parentheses ka khali stack aur next greater ka khali stack same shabd hokar bhi alag faisla kyun dete hain?</li></ol>
+<ol><li><code>(())</code> mein push aur pop kis order mein hote hain, aur end pe stack khali kyun hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> order push, push, pop, pop hai. End pe stack khali hai, isliye <code>true</code>.</p>
+<p><code>(())</code>. Index <code>0</code> <code>(</code> push. Index <code>1</code> <code>(</code> push. Stack pe do open. Index <code>2</code> <code>)</code> pop, andar wala open hat-ta hai. Index <code>3</code> <code>)</code> pop, bahar wala open hat-ta hai. Size <code>0</code>. Koi <code>(</code> nahi bacha.</p>
+<figure class="code"><figcaption><span>Dsa11Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// two pushes then two pops leave the stack empty</span>
+        String s = <span class="tok-s">&quot;(())&quot;</span>;
+        Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) stack.push(<span class="tok-s">'('</span>);
+            <span class="tok-k">else</span> stack.pop();
+        }
+        System.out.println(stack.isEmpty());
+        System.out.println(stack.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Char walk <code>O(n)</code> time hai aur stack <code>O(n)</code> space worst hai.</p>
+<p><strong>Edges:</strong> Khali string size <code>0</code>, <code>true</code>. Ek <code>(</code> size <code>1</code>, <code>false</code>. <code>)</code> khali stack pe <code>pop</code> crash karta hai, pehle <code>isEmpty</code> dekho.</p></div></details>
+<ol start="2"><li><code>(()</code> end pe <code>false</code> kyun hai, jabki ek <code>)</code> ne pop kar liya?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>false</code>, kyunki ek <code>(</code> reh jaata hai. Ek pop hua, do push hue the.</p>
+<p><code>(()</code>. Push, push, pop. Size <code>1</code>. Beech mein close ka open maujood tha, isliye crash nahi. Galti end ki bachi hui plate hai. <code>isEmpty</code> <code>false</code> hai.</p>
+<figure class="code"><figcaption><span>Dsa11Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one open remains after a single pop</span>
+        String s = <span class="tok-s">&quot;(()&quot;</span>;
+        Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) stack.push(<span class="tok-s">'('</span>);
+            <span class="tok-k">else</span> stack.pop();
+        }
+        System.out.println(stack.isEmpty());
+        System.out.println(stack.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time hai aur bacha hua open <code>O(1)</code> space hai is string pe.</p>
+<p><strong>Edges:</strong> Khali string <code>true</code>. <code>())</code> pe doosra <code>)</code> khali stack pe aata hai, pop se pehle <code>false</code>. Ek <code>(</code> <code>false</code>, size <code>1</code>.</p></div></details>
+<ol start="3"><li>Khali stack pe <code>)</code> aaye to <code>pop</code> se pehle <code>isEmpty</code> kyun dekhte hain?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>isEmpty</code> pehle isliye hai kyunki khali <code>ArrayDeque</code> pe <code>pop</code> exception deta hai. <code>)</code> ka jawab <code>false</code> hai, crash nahi.</p>
+<p><code>)</code> aata hai, stack khali hai, method turant <code>false</code> return karta hai. <code>pop</code> chalta hi nahi. Bina check ke <code>NoSuchElementException</code> aata hai.</p>
+<figure class="code"><figcaption><span>Dsa11Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// empty close returns false and never pops</span>
+        Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        String s = <span class="tok-s">&quot;)&quot;</span>;
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length() &amp;&amp; ok; i++) {
+            <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) stack.push(<span class="tok-s">'('</span>);
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (stack.isEmpty()) ok = <span class="tok-l">false</span>;
+            <span class="tok-k">else</span> stack.pop();
+        }
+        <span class="tok-k">if</span> (ok) ok = stack.isEmpty();
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false</code></pre></figure>
+<p><strong>Time and space:</strong> Check <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali string pop nahi karti, <code>true</code>. Ek <code>(</code> end pe <code>false</code>, pop hua hi nahi. <code>()</code> pe pop tabhi hota hai jab stack khali na ho.</p></div></details>
+<ol start="4"><li><code>2, 1, 3</code> ko right se scan karo. <code>3</code> ka answer <code>-1</code> kyun hai, aur woh stack pe kab push hota hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>3</code> ka answer <code>-1</code> hai, kyunki uske right mein kuch nahi. Push uske baad hota hai, stack pe <code>3</code> baithta hai.</p>
+<p><code>i = 2</code>, value <code>3</code>. Stack khali hai, chhota candidate hatane ko kuch nahi. <code>ans[2] = -1</code>. Phir <code>push(3)</code>. Agle left indexes isi <code>3</code> ko candidate ki tarah dekhte hain.</p>
+<figure class="code"><figcaption><span>Dsa11Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 has nothing to its right, then it becomes the candidate</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">int</span> i = <span class="tok-n">2</span>;
+        <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; stack.peek() &lt;= a[i]) stack.pop();
+        <span class="tok-k">int</span> ans = stack.isEmpty() ? -<span class="tok-n">1</span> : stack.peek();
+        stack.push(a[i]);
+        System.out.println(ans);
+        System.out.println(stack.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Ek index <code>O(1)</code> time hai. Poora scan <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe koi index nahi. Ek element hamesha <code>-1</code>, phir wahi push. <code>0</code> sentinel mat banao, <code>0</code> array ki value ho sakti hai.</p></div></details>
+<ol start="5"><li>Index <code>0</code> pe value <code>2</code> aati hai to <code>1</code> stack se kyun nikalta hai, aur <code>3</code> kyun reh jaata hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> nikalta hai kyunki <code>1 &lt;= 2</code>. <code>3</code> reh jaata hai kyunki <code>3 &lt;= 2</code> false hai. Answer <code>3</code> hai.</p>
+<p>Right se pehle <code>3</code> push ho chuka hai, answer <code>-1</code>. Phir <code>1</code> aaya, <code>3</code> usse bada hai, <code>1</code> bhi push hua. Index <code>0</code> pe upar <code>1</code> hai. <code>1</code> strictly bada nahi, pop. Upar ab <code>3</code> hai. <code>3</code> bada hai, peek answer ban jaata hai. <code>1</code> left ke liye bhi bekaar ho chuka hai.</p>
+<figure class="code"><figcaption><span>Dsa11Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 1 is not greater than 2, so it pops, and 3 stays</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">int</span> popped = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; stack.peek() &lt;= a[i]) {
+                <span class="tok-k">int</span> gone = stack.pop();
+                <span class="tok-k">if</span> (i == <span class="tok-n">0</span>) popped = gone;
+            }
+            ans[i] = stack.isEmpty() ? -<span class="tok-n">1</span> : stack.peek();
+            stack.push(a[i]);
+        }
+        System.out.println(popped);
+        System.out.println(ans[<span class="tok-n">0</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Scan <code>O(n)</code> time aur stack <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe koi pop nahi. Ek element pe pop nahi, answer <code>-1</code>. Barabar number bhi <code>&lt;=</code> se nikalta hai, strictly greater nahi banta.</p></div></details>
+<ol start="6"><li><code>&lt;=</code> barabar candidate ko bhi kyun hataata hai, jabki sample mein barabar numbers hain hi nahi?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>&lt;=</code> barabar ko hatata hai kyunki next greater strictly bada maangta hai. <code>2, 2</code> pe dono answers <code>-1</code> hain. Sirf <code>&lt;</code> left wale ko galat <code>2</code> de deta.</p>
+<p>Sample <code>2, 1, 3</code> mein barabar value nahi, isliye farak chhupta hai. <code>2, 2</code> pe right wala <code>-1</code>, push. Left wala upar wale <code>2</code> ko dekhta hai. <code>2 &lt;= 2</code> true, pop, stack khali, answer <code>-1</code>. Agar sirf chhota pop ho to barabar <code>2</code> peek pe reh jaata hai aur answer <code>2</code> ban jaata hai, jo bada nahi hai.</p>
+<figure class="code"><figcaption><span>Dsa11Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span>[] nextGreater(<span class="tok-k">int</span>[] a, <span class="tok-k">boolean</span> dropEqual) {
+        <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; (dropEqual ? stack.peek() &lt;= a[i] : stack.peek() &lt; a[i])) stack.pop();
+            ans[i] = stack.isEmpty() ? -<span class="tok-n">1</span> : stack.peek();
+            stack.push(a[i]);
+        }
+        <span class="tok-k">return</span> ans;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// equals are not strictly greater, so both answers stay -1</span>
+        <span class="tok-k">int</span>[] strict = nextGreater(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">2</span>}, <span class="tok-l">true</span>);
+        <span class="tok-k">int</span>[] keepEqual = nextGreater(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">2</span>}, <span class="tok-l">false</span>);
+        System.out.println(strict[<span class="tok-n">0</span>]);
+        System.out.println(strict[<span class="tok-n">1</span>]);
+        System.out.println(keepEqual[<span class="tok-n">0</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+-1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Scan <code>O(n)</code> time aur stack <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe koi candidate nahi. Ek <code>2</code> <code>-1</code>. Teen barabar <code>2, 2, 2</code> bhi sab <code>-1</code>. <code>2, 3</code> pe left <code>3</code> hai, <code>&lt;=</code> use nahi hatata.</p></div></details>
+<ol start="7"><li>Parentheses ka khali stack aur next greater ka khali stack same shabd hokar bhi alag faisla kyun dete hain?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> parentheses ke end pe khali stack <code>true</code> hai. Close aate waqt khali stack <code>false</code> hai. Next greater mein khali stack <code>-1</code> hai.</p>
+<p><code>(())</code> end pe koi open nahi bacha, success. <code>)</code> shuru mein hi khali stack pe aaya, failure, pop nahi. <code>3</code> ke right mein koi bada number nahi, sentinel <code>-1</code>. Shabd <code>empty</code> same hai. Uske baad wali line sawal decide karti hai.</p>
+<figure class="code"><figcaption><span>Dsa11Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// empty is success at the end, failure on a close, and -1 for next greater</span>
+        Deque&lt;Character&gt; parens = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        String s = <span class="tok-s">&quot;(())&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) parens.push(<span class="tok-s">'('</span>);
+            <span class="tok-k">else</span> parens.pop();
+        }
+        Deque&lt;Character&gt; bad = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">boolean</span> closeOnEmpty = bad.isEmpty();
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>};
+        <span class="tok-k">int</span> next = -<span class="tok-n">1</span>;
+        Deque&lt;Integer&gt; nums = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">if</span> (!nums.isEmpty()) next = nums.peek();
+        System.out.println(parens.isEmpty());
+        System.out.println(!closeOnEmpty);
+        System.out.println(next);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Teen checks <code>O(n)</code> time worst parentheses pe, aur <code>O(1)</code> extra space in chhote samples pe.</p>
+<p><strong>Edges:</strong> Khali string parentheses <code>true</code>. Khali array next greater pe koi <code>-1</code> line nahi. Ek <code>)</code> <code>false</code>. Ek number <code>-1</code>. Dono mein khali pe <code>pop</code> ya <code>peek</code> mat karna.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>StackPractice.java</code> likho. Public class file se milao, aur stack ke liye <code>ArrayDeque</code> use karo. Pehla method parentheses check kare, isi chapter ki tarah: <code>(</code> push, baaki character pe khali ho to <code>false</code>, warna pop, end pe khali ho to <code>true</code>. <code>main</code> <code>()()</code> pe <code>true</code> print kare. Woh do baar push aur pop karke khali hota hai. Phir <code>())</code> pe <code>false</code> print kare. Doosra <code>(</code> ke baad do <code>)</code> hain, doosra <code>)</code> khali stack pe aata hai.</p>
 <p>Doosra hissa next greater ka hai. Array <code>4, 5, 2</code> rakho. Right se chalo. <code>2</code> ke right mein kuch nahi, answer <code>-1</code>, phir <code>2</code> push. <code>5</code> us <code>2</code> se bada hai, <code>2</code> hatt jaata hai, stack khali, answer <code>-1</code>, phir <code>5</code> push. <code>4</code> ke upar <code>5</code> hai, <code>5</code> bada hai, answer <code>5</code>. Teen lines <code>5</code>, <code>-1</code>, <code>-1</code> hon. Chhote ya barabar candidates <code>peek</code> se pehchaan kar <code>pop</code> karo. Khali stack pe <code>-1</code> likho, <code>peek</code> mat karo. <code>main</code> pehle do boolean lines print kare, phir yeh teen numbers.</p>
@@ -189,23 +603,23 @@ false</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 11 of 23</p>
-      <h1>Stack</h1>
       <p class="lede">Valid parentheses, and next greater element with a stack.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>38 min read</li>
         <li><a class="tag" href="../../../search/?tag=stack">stack</a> <a class="tag" href="../../../search/?tag=parentheses">parentheses</a> <a class="tag" href="../../../search/?tag=next-greater">next-greater</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-last-in-first-out">1. Last in first out</a><ol><li><a href="#en-11-push-and-pop">1.1 Push and pop</a></li><li><a href="#en-12-parentheses">1.2 Parentheses</a></li></ol></li><li><a href="#en-2-next-greater">2. Next greater</a><ol><li><a href="#en-21-scan-from-the-right">2.1 Scan from the right</a></li><li><a href="#en-22-drop-smaller-candidates">2.2 Drop smaller candidates</a></li></ol></li><li><a href="#en-3-empty-stack">3. Empty stack</a><ol><li><a href="#en-31-no-match">3.1 No match</a></li><li><a href="#en-32-1-means-none">3.2 -1 means none</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-last-in-first-out">1. Last in first out</a><ol><li><a href="#en-11-push-and-pop">1.1 Push and pop</a></li><li><a href="#en-12-parentheses">1.2 Parentheses</a></li></ol></li><li><a href="#en-2-next-greater">2. Next greater</a><ol><li><a href="#en-21-scan-from-the-right">2.1 Scan from the right</a></li><li><a href="#en-22-drop-smaller-candidates">2.2 Drop smaller candidates</a></li></ol></li><li><a href="#en-3-empty-stack">3. Empty stack</a><ol><li><a href="#en-31-no-match">3.1 No match</a></li><li><a href="#en-32-1-means-none">3.2 -1 means none</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>A stack is not a line where you can pull something out from anywhere. It is a pile of plates. The plate you put down last is the plate that comes off first. The name of this rule is last in, first out. <code>push</code> puts a plate down. <code>pop</code> removes the top plate. <code>peek</code> looks at the top plate without removing it. A plate in the middle does not come out directly, until the plates above it leave.</p>
 <p>This chapter asks three questions. In parentheses, why is <code>(</code> pushed and why is <code>)</code> popped? Why is the next greater element scanned from the right, and why do smaller candidates fall off the stack? Why does an empty stack hold two different meanings in the two programs, and when is <code>-1</code> written?</p>
 <p>The first string is <code>(())</code>. Every open finds its close, and the stack is empty at the end, so <code>true</code>. The second string is <code>(()</code>. One <code>(</code> remains without a close, so <code>false</code>. The array is <code>2, 1, 3</code>. The first number to the right of <code>2</code> that is larger than it is <code>3</code>. To the right of <code>1</code>, it is also <code>3</code>. To the right of <code>3</code> there is nothing, so <code>-1</code>. The program gives three lines: <code>3</code>, <code>3</code>, <code>-1</code>.</p>
 <p>In Java these files use <code>ArrayDeque</code> for a stack. The old <code>Stack</code> class is not here. <code>ArrayDeque</code> is a deque, but <code>push</code> and <code>pop</code> turn it into a stack from one side. <code>push</code> puts something on top. <code>pop</code> removes it from the top. The next chapter will run this same class as a queue, with other method names. Here the method names hold last in, first out. Calling <code>pop</code> on an empty deque is a crash. Both programs first check that the stack is not empty.</p>
 <h2 id="en-1-last-in-first-out"><a href="#en-1-last-in-first-out">1. Last in first out</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe. Yeh Zomato ka private button nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could undo the last action first, the same way nested offers close the latest open offer before the outer one. This is not Zomato's private button.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Undo the latest nested offer</p><p class="diagram__sub">Like Zomato undoing the last action on nested offers</p><p class="diagram__pill diagram__pill--ok">empty at end</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>push (</strong><span>first open</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>push (</strong><span>latest open</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>pop</strong><span>close one</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Two opens","line":"Both ( characters of (()) sit on the stack, and the top one is the newer one"},{"title":"2. Two closes","line":"Each ) removes the top (, the stack is empty at the end, and the result is true"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe.</p><p class="company__line lang-en">A system like IRCTC could undo the last action first, the same way nested offers close the latest open offer before the outer one.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Undo the latest nested offer</p><p class="diagram__sub">Like IRCTC undoing the last action on nested offers</p><p class="diagram__pill diagram__pill--ok">empty at end</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>push (</strong><span>first open</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>push (</strong><span>latest open</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>pop</strong><span>close one</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Two opens","line":"Both ( characters of (()) sit on the stack, and the top one is the newer one","focus":0},{"title":"2. Two closes","line":"Each ) removes the top (, the stack is empty at the end, and the result is true","focus":1},{"title":"3. pop","line":"This node is pop. Its role in the picture is close one.","focus":2}]</script></figure>
 <p>The thing on top comes out first. Parentheses sit on this rule, because the open that came last should be the one that closes first.</p>
 <h3 id="en-11-push-and-pop"><a href="#en-11-push-and-pop">1.1 Push and pop</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Push and pop</p><p class="diagram__sub">Like a worked trace of Push and pop</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Deque&lt;Character&gt;</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>stack.push(c)</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>(</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>stack.pop()</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Deque\u003cCharacter>","line":"holds characters in the parentheses program.","focus":0},{"title":"2. stack.push(c)","line":"removes the top character and also returns it.","focus":1},{"title":"3. (","line":"The return value is not used in this file, because the sample has only one kind of close, .","focus":2},{"title":"4. stack.pop()","line":"Pop means \"the account of one open has been settled.\" is not in this program.","focus":3}]</script></figure>
 <p><code>Deque&lt;Character&gt;</code> holds characters in the parentheses program. <code>stack.push(c)</code> puts the current <code>(</code> on top. <code>stack.pop()</code> removes the top character and also returns it. The return value is not used in this file, because the sample has only one kind of close, <code>)</code>. Pop means &quot;the account of one open has been settled.&quot; <code>peek</code> is not in this program. The next-greater program will use <code>peek</code>, because it needs to see the top number without removing it, for as long as that number is useful.</p>
 <p>Picture two plates. First a <code>(</code> was put down, then another <code>(</code>. The top plate is the second one. The first <code>)</code> removes the top plate. Now the first plate, which was below, has come to the top. The second <code>)</code> removes it. The pile is empty. That is the story of <code>(())</code>. If you took the first plate out first, the way a queue does, the inner open would close first, which is not the order of parentheses. Last in, first out fits here.</p>
 <p>In <code>(()</code> there are two pushes and only one pop. One plate remains at the end. It did not become empty, so the string is wrong. A string that starts with <code>)</code>, such as <code>)(</code>, asks for a pop while the pile is still empty. The code looks at <code>isEmpty</code> before pop. If it is empty, it returns <code>false</code>. Without the check, <code>pop</code> throws an exception. The sample strings are not <code>)(</code>. The check is still in the code, because the first character can be a close.</p>
@@ -231,7 +645,7 @@ false</code></pre></figure>
         <span class="tok-k">return</span> stack.isEmpty();
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         System.out.println(ok(<span class="tok-s">&quot;(())&quot;</span>));
         System.out.println(ok(<span class="tok-s">&quot;(()&quot;</span>));
     }
@@ -241,10 +655,11 @@ false</code></pre></figure>
 false</code></pre></figure>
 <p>The first line is <code>(())</code>, <code>true</code>. The second line is <code>(()</code>, <code>false</code>. <code>(())</code> is valid because two opens and two closes are in the right order, and the stack is empty at the end. <code>(()</code> is not valid because one <code>(</code> remains without a close. <code>true</code> and <code>false</code> are printed without quotes.</p>
 <h2 id="en-2-next-greater"><a href="#en-2-next-greater">2. Next greater</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de. Yeh Zomato ka bill nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could scan amounts from the right and keep the next greater amount on a stack while smaller candidates drop. This is not a Zomato bill.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Next greater amount</p><p class="diagram__sub">Like Zomato scanning for the next greater amount</p><p class="diagram__pill diagram__pill--ok">right to left</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>3</strong><span>ans -1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>1</strong><span>ans 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>pop 1 keep 3</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Rightmost","line":"Nothing sits to the right of 3, the answer is -1, then 3 is pushed"},{"title":"2. Smaller drops","line":"When 2 arrives, the top 1 is popped, and 3 stays as the answer"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de.</p><p class="company__line lang-en">A system like Uber could scan amounts from the right and keep the next greater amount on a stack while smaller candidates drop.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Next greater amount</p><p class="diagram__sub">Like Uber scanning for the next greater amount</p><p class="diagram__pill diagram__pill--ok">right to left</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>3</strong><span>ans -1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>1</strong><span>ans 3</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>pop 1 keep 3</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Rightmost","line":"Nothing sits to the right of 3, the answer is -1, then 3 is pushed","focus":0},{"title":"2. Smaller drops","line":"When 2 arrives, the top 1 is popped, and 3 stays as the answer","focus":0},{"title":"3. 1","line":"This node is 1. Its role in the picture is ans 3.","focus":1},{"title":"4. 2","line":"This node is 2. Its role in the picture is pop 1 keep 3.","focus":2}]</script></figure>
 <p>In the next question the stack holds numbers, not characters. For each index, the first strictly larger number on the right side is required. If none is found, <code>-1</code>.</p>
 <h3 id="en-21-scan-from-the-right"><a href="#en-21-scan-from-the-right">2.1 Scan from the right</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Scan from the right</p><p class="diagram__sub">Like a worked trace of Scan from the right</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>2, 1, 3</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 2, 1, 3","line":"Looking from the left, the next greater of is , even though sits in between, because is not larger than .","focus":0},{"title":"2. 2","line":"The next greater of is also .","focus":1},{"title":"3. 3","line":"There is no index to the right of , so .","focus":2},{"title":"4. 1","line":"These three answers are written into the array, then three calls show them in order.","focus":3}]</script></figure>
 <p>The array is <code>2, 1, 3</code>. Looking from the left, the next greater of <code>2</code> is <code>3</code>, even though <code>1</code> sits in between, because <code>1</code> is not larger than <code>2</code>. The next greater of <code>1</code> is also <code>3</code>. There is no index to the right of <code>3</code>, so <code>-1</code>. These three answers are written into the <code>ans</code> array, then three <code>println</code> calls show them in order.</p>
 <p>The scan goes from right to left. <code>i</code> shrinks from <code>a.length - 1</code> down to <code>0</code>. It goes from the right because &quot;next&quot; means the right side. When you stand at index <code>i</code>, the numbers to the right of <code>i</code> have already been seen. The stack keeps the candidates that can still be useful to some number on the left. Start from an empty stack, because nothing sits to the right of the rightmost index.</p>
 <p>At <code>i = 2</code>, the value is <code>3</code>. The stack is empty. There is no larger candidate. <code>ans[2] = -1</code>. Then <code>3</code> is pushed. The top of the stack is <code>3</code>. At <code>i = 1</code>, the value is <code>1</code>. The top is <code>3</code>. <code>3 &lt;= 1</code> is false, so <code>3</code> does not leave. The candidate larger than <code>1</code> is <code>3</code>. <code>ans[1] = 3</code>. Then <code>1</code> is pushed. The top is <code>1</code>, and <code>3</code> is below it. At <code>i = 0</code>, the value is <code>2</code>. The top is <code>1</code>. <code>1 &lt;= 2</code> is true, so <code>1</code> is popped. Now the top is <code>3</code>. <code>3 &lt;= 2</code> is false. <code>ans[0] = 3</code>. Then <code>2</code> is pushed. The loop ends.</p>
@@ -258,7 +673,7 @@ false</code></pre></figure>
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> NextGreater {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
         <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
         Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
@@ -278,15 +693,17 @@ false</code></pre></figure>
 -1</code></pre></figure>
 <p>The next greater of <code>2</code> is <code>3</code>. The next greater of <code>1</code> is <code>3</code>. <code>3</code> has no next greater, so <code>-1</code>. The three lines are <code>ans[0]</code>, <code>ans[1]</code>, and <code>ans[2]</code>. The middle <code>1</code> does not become the answer for <code>2</code>, because <code>1</code> is smaller.</p>
 <h2 id="en-3-empty-stack"><a href="#en-3-empty-stack">3. Empty stack</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe. Yeh Zomato ka error code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could treat an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains. This is not a Zomato error code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Empty stack, two meanings</p><p class="diagram__sub">Like an empty Zomato undo stack</p><p class="diagram__pill diagram__pill--warn">check before pop</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>empty</strong><span>no plate</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>true</strong><span>offers done</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>-1</strong><span>no greater</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Nested offers","line":"If the string is over and the stack is empty, every open was closed, so the result is true"},{"title":"2. Amounts","line":"If the stack is empty after smaller values drop, that index is answered with -1"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe.</p><p class="company__line lang-en">A system like Google Maps could treat an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Empty stack, two meanings</p><p class="diagram__sub">Like an empty Google Maps undo stack</p><p class="diagram__pill diagram__pill--warn">check before pop</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>empty</strong><span>no plate</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>true</strong><span>offers done</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>-1</strong><span>no greater</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Nested offers","line":"If the string is over and the stack is empty, every open was closed, so the result is true","focus":0},{"title":"2. Amounts","line":"If the stack is empty after smaller values drop, that index is answered with -1","focus":0},{"title":"3. true","line":"This node is true. Its role in the picture is offers done.","focus":1},{"title":"4. -1","line":"This node is -1. Its role in the picture is no greater.","focus":2}]</script></figure>
 <p>An empty stack appears in both programs. Do not join the meaning with the same word. First look at what the question is asking.</p>
 <h3 id="en-31-no-match"><a href="#en-31-no-match">3.1 No match</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">No match</p><p class="diagram__sub">Like a worked trace of No match</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>false</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>true</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>isEmpty</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>stack.isEmpty() ? -1 : stack</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. false","line":"In parentheses an empty stack shows up in two places.","focus":0},{"title":"2. true","line":"A close arrived and the stack is empty, so that close found no open.","focus":1},{"title":"3. isEmpty","line":"The method returns at once.","focus":2},{"title":"4. stack.isEmpty() ? -1 : stack","line":"The string ended and the stack is empty, so no open remains.","focus":3}]</script></figure>
 <p>In parentheses an empty stack shows up in two places. A close arrived and the stack is empty, so that close found no open. That is failure. The method returns <code>false</code> at once. The string ended and the stack is empty, so no open remains. That is success. The method returns <code>true</code>. One <code>isEmpty</code>, two times. The time tells you whether empty is good or bad.</p>
 <p>In next greater, an empty stack means there is no remaining candidate to the right of the current number that is larger than it. The smaller candidates have already been popped. If none remain, choosing a larger one among them is impossible. This is not a crash. This is the answer. The code writes <code>stack.isEmpty() ? -1 : stack.peek()</code>. If it is empty, <code>-1</code>. If it is not empty, the top number is the answer, without removing it.</p>
 <p>In both, you do not <code>pop</code> or peek blindly on empty. Parentheses look at <code>isEmpty</code> before <code>pop</code>. Next greater looks at <code>isEmpty</code> first in the <code>while</code> as well, because of <code>&amp;&amp;</code>, and looks again when choosing the answer. <code>peek</code> is not fine on an empty deque. The check turns that crash into an answer.</p>
 <p><code>(())</code> is empty at the end, so the match is complete. <code>(()</code> is not empty at the end, so one open still needs a match. In <code>2, 1, 3</code> the stack is empty from the start at index <code>2</code>, so <code>3</code> has no match. At indexes <code>0</code> and <code>1</code> the stack does not stay empty, and <code>3</code> is found sitting there. Being empty is sometimes a decision about the whole string, and sometimes a decision about one index. The programs are separate, so do not mix both into one <code>if</code>.</p>
 <h3 id="en-32-1-means-none"><a href="#en-32-1-means-none">3.2 -1 means none</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">-1 means none</p><p class="diagram__sub">Like a worked trace of -1 means none</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>-1</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>3</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. -1","line":"It means the next greater of this index does not exist.","focus":0},{"title":"2. 2","line":"Do not read it as a value of the array.","focus":1},{"title":"3. 1","line":"If the array itself held , the sentinel and the value could get mixed up.","focus":2},{"title":"4. 3","line":"The values in this sample are , , and .","focus":3}]</script></figure>
 <p><code>-1</code> is a sentinel. It means the next greater of this index does not exist. Do not read it as a value of the array. If the array itself held <code>-1</code>, the sentinel and the value could get mixed up. The values in this sample are <code>2</code>, <code>1</code>, and <code>3</code>. <code>-1</code> is none of them. It arrives only in <code>ans</code>, and only at the index whose right side never found a larger number. Here that index is <code>2</code>.</p>
 <p>The rightmost index always sees an empty stack at the start of this scan. So <code>ans[2]</code> is <code>-1</code>, and then <code>3</code> is pushed so the left can see it. <code>-1</code> does not mean the whole array is useless. The answer of the other indexes is <code>3</code>. The three lines belong to three different indexes. Do not look at the first line and say that everyone's answer is <code>3</code>. The third line is <code>-1</code>.</p>
 <p>The parentheses program does not print <code>-1</code>. It prints a <code>boolean</code>. There, &quot;no match&quot; is <code>false</code>, not a number. In next greater every index needs an answer, whether that is a number or &quot;not found.&quot; &quot;Not found&quot; is written as <code>-1</code> so that <code>ans</code> can stay an <code>int</code> array. <code>null</code> does not go into an <code>int</code>. The sentinel does that job.</p>
@@ -299,9 +716,407 @@ false</code></pre></figure>
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Push, pop, peek</td><td><code>O(1) amortized</code></td><td><code>O(n)</code></td><td>Work at the end. A grow sometimes copies <code>O(n)</code>.</td></tr><tr><td>Valid parentheses</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Each character once. A close on an empty stack is false.</td></tr><tr><td>Next greater</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Each index is one push and one pop. A decreasing run fills the stack up to <code>n</code>.</td></tr><tr><td>Empty check</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>The same check has two meanings: failure in the middle, success at the end.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/valid-parentheses/" rel="noopener noreferrer" target="_blank">Valid Parentheses</a>. Three kinds of brackets. A wrong order such as <code>([)]</code> is false. An empty string is true.</li><li><a href="https://leetcode.com/problems/min-stack/" rel="noopener noreferrer" target="_blank">Min Stack</a>. Get-min is also <code>O(1)</code>. A second stack keeps the minimum. Pop on empty is illegal.</li><li><a href="https://leetcode.com/problems/daily-temperatures/" rel="noopener noreferrer" target="_blank">Daily Temperatures</a>. This is the same next-greater <code>O(n)</code>. When no warmer day exists the answer is <code>0</code>.</li><li><a href="https://leetcode.com/problems/next-greater-element-i/" rel="noopener noreferrer" target="_blank">Next Greater Element I</a>. First build the map of nums2 in <code>O(n)</code>, then answer nums1 in <code>O(m)</code>.</li><li><a href="https://leetcode.com/problems/evaluate-reverse-polish-notation/" rel="noopener noreferrer" target="_blank">Evaluate Reverse Polish Notation</a>. One stack is <code>O(n)</code>. An operator asks for two pops. Division by zero is separate.</li><li><a href="https://leetcode.com/problems/largest-rectangle-in-histogram/" rel="noopener noreferrer" target="_blank">Largest Rectangle in Histogram</a>. A monotonic stack is <code>O(n)</code>. A sentinel <code>0</code> at the end flushes the bars that remain.</li><li><a href="https://leetcode.com/problems/decode-string/" rel="noopener noreferrer" target="_blank">Decode String</a>. The stack is <code>O(n)</code>. A nested <code>3[a2[c]]</code> opens from the inside outward.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/valid-parentheses/" rel="noopener noreferrer" target="_blank">Valid Parentheses</a>. Three kinds of brackets. A wrong order such as <code>([)]</code> is false. An empty string is true.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>([)]</code> is <code>false</code>. <code>()[]{}</code> is <code>true</code>.</p>
+<p>On <code>([)]</code>, push <code>(</code>, then push <code>[</code>. The <code>)</code> sees <code>[</code> on top, not <code>(</code>. The order is wrong, so <code>false</code>. On <code>()[]{}</code> every close pops its own open. The stack is empty at the end, so <code>true</code>. The three kinds are <code>()</code>, <code>[]</code>, and <code>{}</code>. An empty string never enters the loop, the stack stays empty, and the result is <code>true</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I1 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> ok(String s) {
+        Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            <span class="tok-k">if</span> (c == <span class="tok-s">'('</span> || c == <span class="tok-s">'['</span> || c == <span class="tok-s">'{'</span>) stack.push(c);
+            <span class="tok-k">else</span> {
+                <span class="tok-k">if</span> (stack.isEmpty()) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">char</span> open = stack.pop();
+                <span class="tok-k">if</span> (c == <span class="tok-s">')'</span> &amp;&amp; open != <span class="tok-s">'('</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">if</span> (c == <span class="tok-s">']'</span> &amp;&amp; open != <span class="tok-s">'['</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">if</span> (c == <span class="tok-s">'}'</span> &amp;&amp; open != <span class="tok-s">'{'</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            }
+        }
+        <span class="tok-k">return</span> stack.isEmpty();
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a close must match the latest open, then the stack must be empty</span>
+        System.out.println(ok(<span class="tok-s">&quot;([)]&quot;</span>));
+        System.out.println(ok(<span class="tok-s">&quot;()[]{}&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
+<p><strong>Time and space:</strong> Each character is handled once, <code>O(n)</code> time. The stack is <code>O(n)</code> space in the worst case.</p>
+<p><strong>Edges:</strong> An empty string is <code>true</code>. One <code>)</code> is <code>false</code>, before any pop. One leftover <code>(</code> is <code>false</code>. <code>([)]</code> is <code>false</code> even though the bracket kinds could have matched in another order.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/min-stack/" rel="noopener noreferrer" target="_blank">Min Stack</a>. Get-min is also <code>O(1)</code>. A second stack keeps the minimum. Pop on empty is illegal.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>getMin</code> is <code>-3</code> first, <code>top</code> is <code>0</code>, then <code>getMin</code> is <code>-2</code>.</p>
+<p>Push <code>-2</code>, <code>0</code>, <code>-3</code>. The min stack stores the minimum so far on every push: <code>-2</code>, <code>-2</code>, <code>-3</code>. <code>getMin</code> reads <code>-3</code> from the top, in <code>O(1)</code>. Pop removes <code>-3</code>, and the min stack removes <code>-3</code> too. <code>top</code> is <code>0</code>. <code>getMin</code> is now <code>-2</code>. Pop on an empty stack is illegal.</p>
+<figure class="code"><figcaption><span>Dsa11I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the second stack stores the minimum after every push</span>
+        Deque&lt;Integer&gt; vals = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        Deque&lt;Integer&gt; mins = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">int</span>[] pushes = {-<span class="tok-n">2</span>, <span class="tok-n">0</span>, -<span class="tok-n">3</span>};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : pushes) {
+            vals.push(x);
+            <span class="tok-k">if</span> (mins.isEmpty() || x &lt; mins.peek()) mins.push(x);
+            <span class="tok-k">else</span> mins.push(mins.peek());
+        }
+        System.out.println(mins.peek());
+        vals.pop();
+        mins.pop();
+        System.out.println(vals.peek());
+        System.out.println(mins.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-3
+0
+-2</code></pre></figure>
+<p><strong>Time and space:</strong> Push, pop, top, and getMin are <code>O(1)</code>. The two stacks are <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> Pop or top on empty is illegal. One value is its own minimum. On an equal minimum, push the old minimum again. A single <code>&lt;=</code> push without that copy can drop the old minimum too early.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/daily-temperatures/" rel="noopener noreferrer" target="_blank">Daily Temperatures</a>. This is the same next-greater <code>O(n)</code>. When no warmer day exists the answer is <code>0</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1 1 4 2 1 1 0 0</code>.</p>
+<p>On <code>73, 74, 75, 71, 69, 72, 76, 73</code> the stack holds indexes of colder days. <code>74</code> beats <code>73</code> in <code>1</code> day. <code>75</code> beats <code>74</code> in <code>1</code> day. <code>72</code> beats <code>69</code> in <code>1</code> day and <code>71</code> in <code>2</code> days. <code>76</code> beats <code>72</code> in <code>1</code> day and <code>75</code> in <code>4</code> days. <code>76</code> and the last <code>73</code> have no warmer day, so <code>0</code>. Each index is pushed once and popped once, <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pop colder days when a warmer day arrives, else leave 0</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">73</span>, <span class="tok-n">74</span>, <span class="tok-n">75</span>, <span class="tok-n">71</span>, <span class="tok-n">69</span>, <span class="tok-n">72</span>, <span class="tok-n">76</span>, <span class="tok-n">73</span>};
+        <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; a[stack.peek()] &lt; a[i]) {
+                <span class="tok-k">int</span> j = stack.pop();
+                ans[j] = i - j;
+            }
+            stack.push(i);
+        }
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : ans) {
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(v);
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 1 4 2 1 1 0 0</code></pre></figure>
+<p><strong>Time and space:</strong> The monotonic stack is <code>O(n)</code> time and <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array has no day. One day is <code>0</code>. A decreasing run is all <code>0</code>. An equal temperature is not warmer, so the wait does not grow.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/next-greater-element-i/" rel="noopener noreferrer" target="_blank">Next Greater Element I</a>. First build the map of nums2 in <code>O(n)</code>, then answer nums1 in <code>O(m)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>-1 3 -1</code>.</p>
+<p><code>nums2</code> is <code>1, 3, 4, 2</code>, scanned from the right. <code>2</code> has no next, so <code>-1</code>. <code>4</code> is larger than that <code>2</code>, <code>2</code> leaves, and the next of <code>4</code> is <code>-1</code>. <code>4</code> sits above <code>3</code>, so the next of <code>3</code> is <code>4</code>. <code>3</code> sits above <code>1</code>, so the next of <code>1</code> is <code>3</code>. The map is <code>1→3</code>, <code>3→4</code>, <code>4→-1</code>, <code>2→-1</code>. <code>nums1</code> is <code>4, 1, 2</code>, which reads <code>-1</code>, <code>3</code>, <code>-1</code>. The map is <code>O(n)</code>, and the questions are <code>O(m)</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.Map;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// build the next-greater map of nums2, then answer nums1</span>
+        <span class="tok-k">int</span>[] nums1 = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span>[] nums2 = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">2</span>};
+        Map&lt;Integer, Integer&gt; next = <span class="tok-k">new</span> HashMap&lt;&gt;();
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = nums2.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; stack.peek() &lt;= nums2[i]) stack.pop();
+            next.put(nums2[i], stack.isEmpty() ? -<span class="tok-n">1</span> : stack.peek());
+            stack.push(nums2[i]);
+        }
+        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : nums1) {
+            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
+            sb.append(next.get(v));
+        }
+        System.out.println(sb);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1 3 -1</code></pre></figure>
+<p><strong>Time and space:</strong> The map of <code>nums2</code> is <code>O(n)</code> time, <code>nums1</code> is <code>O(m)</code> time, and the space is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> An empty <code>nums1</code> prints no line. One element has next <code>-1</code>. An equal value is not strictly greater, so <code>&lt;=</code> removes it. This sample has no missing key.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/evaluate-reverse-polish-notation/" rel="noopener noreferrer" target="_blank">Evaluate Reverse Polish Notation</a>. One stack is <code>O(n)</code>. An operator asks for two pops. Division by zero is separate.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>9</code>.</p>
+<p>The tokens are <code>2, 1, +, 3, *</code>. Push <code>2</code>, push <code>1</code>. <code>+</code> pops <code>1</code> first, then <code>2</code>. The left value is <code>2</code>, the right value is <code>1</code>, the sum is <code>3</code>, and that sum is pushed. Push <code>3</code>. <code>*</code> pops both <code>3</code>s and pushes <code>9</code>. One number remains. An operator asks for two pops. Division by zero is a separate illegal case.</p>
+<figure class="code"><figcaption><span>Dsa11I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// an operator pops the right value first, then the left value</span>
+        String[] tokens = {<span class="tok-s">&quot;2&quot;</span>, <span class="tok-s">&quot;1&quot;</span>, <span class="tok-s">&quot;+&quot;</span>, <span class="tok-s">&quot;3&quot;</span>, <span class="tok-s">&quot;*&quot;</span>};
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (String t : tokens) {
+            <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;+&quot;</span>) || t.equals(<span class="tok-s">&quot;-&quot;</span>) || t.equals(<span class="tok-s">&quot;*&quot;</span>) || t.equals(<span class="tok-s">&quot;/&quot;</span>)) {
+                <span class="tok-k">int</span> right = stack.pop();
+                <span class="tok-k">int</span> left = stack.pop();
+                <span class="tok-k">int</span> value = <span class="tok-n">0</span>;
+                <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;+&quot;</span>)) value = left + right;
+                <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;-&quot;</span>)) value = left - right;
+                <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;*&quot;</span>)) value = left * right;
+                <span class="tok-k">if</span> (t.equals(<span class="tok-s">&quot;/&quot;</span>)) value = left / right;
+                stack.push(value);
+            } <span class="tok-k">else</span> stack.push(Integer.parseInt(t));
+        }
+        System.out.println(stack.pop());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9</code></pre></figure>
+<p><strong>Time and space:</strong> One stack is <code>O(n)</code> time and <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> One number and no operator is that number. Empty tokens make pop illegal. A right value of <code>0</code> under <code>/</code> has to be rejected on its own. Java integer division truncates toward zero, so <code>5/2</code> is <code>2</code>.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/largest-rectangle-in-histogram/" rel="noopener noreferrer" target="_blank">Largest Rectangle in Histogram</a>. A monotonic stack is <code>O(n)</code>. A sentinel <code>0</code> at the end flushes the bars that remain.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The area is <code>10</code>.</p>
+<p>On <code>2, 1, 5, 6, 2, 3</code> a sentinel <code>0</code> sits at the end. When a shorter bar arrives, taller bars are popped. <code>6</code> and <code>5</code> together give height <code>5</code> and width <code>2</code>, area <code>10</code>. The sentinel <code>0</code> flushes the bars that remain. Without it, the last bar can sit on the stack and never enter an area. The monotonic stack is <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a final 0 flushes every bar that is still on the stack</span>
+        <span class="tok-k">int</span>[] h = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] a = <span class="tok-k">new</span> <span class="tok-k">int</span>[h.length + <span class="tok-n">1</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; h.length; i++) a[i] = h[i];
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; a[stack.peek()] &gt; a[i]) {
+                <span class="tok-k">int</span> height = a[stack.pop()];
+                <span class="tok-k">int</span> width = stack.isEmpty() ? i : i - stack.peek() - <span class="tok-n">1</span>;
+                <span class="tok-k">int</span> area = height * width;
+                <span class="tok-k">if</span> (area &gt; best) best = area;
+            }
+            stack.push(i);
+        }
+        System.out.println(best);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
+<p><strong>Time and space:</strong> The monotonic stack is <code>O(n)</code> time and <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty histogram is <code>0</code>. One bar has area equal to its height. A height of <code>0</code> cuts the width. Without the sentinel, the last bar can remain on the stack.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/decode-string/" rel="noopener noreferrer" target="_blank">Decode String</a>. The stack is <code>O(n)</code>. A nested <code>3[a2[c]]</code> opens from the inside outward.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>accaccacc</code>.</p>
+<p>On <code>3[a2[c]]</code>, <code>3</code> is a count and <code>[</code> opens a new piece, then <code>a</code> joins that piece. The inner <code>2[c]</code> opens first: <code>c</code> twice, <code>cc</code>. That joins <code>a</code> and becomes <code>acc</code>. The outer <code>]</code> repeats <code>acc</code> three times. A nested string opens from the inside outward. The stack is <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa11I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a closing bracket repeats the inner piece, then joins it outside</span>
+        String s = <span class="tok-s">&quot;3[a2[c]]&quot;</span>;
+        Deque&lt;Integer&gt; counts = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        Deque&lt;StringBuilder&gt; parts = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        parts.push(<span class="tok-k">new</span> StringBuilder());
+        <span class="tok-k">int</span> num = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> c = s.charAt(i);
+            <span class="tok-k">if</span> (c &gt;= <span class="tok-s">'0'</span> &amp;&amp; c &lt;= <span class="tok-s">'9'</span>) num = num * <span class="tok-n">10</span> + (c - <span class="tok-s">'0'</span>);
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (c == <span class="tok-s">'['</span>) {
+                counts.push(num);
+                parts.push(<span class="tok-k">new</span> StringBuilder());
+                num = <span class="tok-n">0</span>;
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (c == <span class="tok-s">']'</span>) {
+                StringBuilder inner = parts.pop();
+                <span class="tok-k">int</span> times = counts.pop();
+                StringBuilder outer = parts.peek();
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> t = <span class="tok-n">0</span>; t &lt; times; t++) outer.append(inner);
+            } <span class="tok-k">else</span> parts.peek().append(c);
+        }
+        System.out.println(parts.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>accaccacc</code></pre></figure>
+<p><strong>Time and space:</strong> The stack is <code>O(n)</code> time and <code>O(n)</code> space, counting the length of the output.</p>
+<p><strong>Edges:</strong> An empty string stays empty. <code>abc</code> with no brackets stays <code>abc</code>. <code>10[a]</code> must use <code>num * 10</code>, not a single digit. A count of <code>0</code> appends an empty piece.</p></div></details>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. Last in first out.</strong> Parentheses sit on this rule, because the open that came last should be the one that closes first.</li><li><strong>2. Next greater.</strong> In the next question the stack holds numbers, not characters.</li><li><strong>3. Empty stack.</strong> Do not join the meaning with the same word.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>In <code>(())</code>, in what order do push and pop happen, and why is the stack empty at the end?</li><li>Why is <code>(()</code> false at the end, even though one <code>)</code> did a pop?</li><li>When <code>)</code> arrives on an empty stack, why is <code>isEmpty</code> checked before <code>pop</code>?</li><li>Scan <code>2, 1, 3</code> from the right. Why is the answer for <code>3</code> equal to <code>-1</code>, and when is it pushed onto the stack?</li><li>When value <code>2</code> arrives at index <code>0</code>, why does <code>1</code> leave the stack, and why does <code>3</code> stay?</li><li>Why does <code>&lt;=</code> also remove an equal candidate, even though the sample has no equal numbers at all?</li><li>Why do the empty stack of parentheses and the empty stack of next greater use the same word and still give different decisions?</li></ol>
+<ol><li>In <code>(())</code>, in what order do push and pop happen, and why is the stack empty at the end?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The order is push, push, pop, pop. The stack is empty at the end, so <code>true</code>.</p>
+<p>On <code>(())</code>, index <code>0</code> pushes <code>(</code>. Index <code>1</code> pushes <code>(</code>. Two opens sit on the stack. Index <code>2</code> is <code>)</code> and pops the inner open. Index <code>3</code> is <code>)</code> and pops the outer open. The size is <code>0</code>. No <code>(</code> remains.</p>
+<figure class="code"><figcaption><span>Dsa11Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// two pushes then two pops leave the stack empty</span>
+        String s = <span class="tok-s">&quot;(())&quot;</span>;
+        Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) stack.push(<span class="tok-s">'('</span>);
+            <span class="tok-k">else</span> stack.pop();
+        }
+        System.out.println(stack.isEmpty());
+        System.out.println(stack.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+0</code></pre></figure>
+<p><strong>Time and space:</strong> The character walk is <code>O(n)</code> time and the stack is <code>O(n)</code> space in the worst case.</p>
+<p><strong>Edges:</strong> An empty string has size <code>0</code> and is <code>true</code>. One <code>(</code> has size <code>1</code> and is <code>false</code>. A <code>)</code> on an empty stack crashes on <code>pop</code>, so check <code>isEmpty</code> first.</p></div></details>
+<ol start="2"><li>Why is <code>(()</code> false at the end, even though one <code>)</code> did a pop?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>false</code>, because one <code>(</code> remains. There was one pop and there were two pushes.</p>
+<p>On <code>(()</code> the steps are push, push, pop. The size is <code>1</code>. The close had an open available, so there is no crash in the middle. The mistake is the plate left at the end. <code>isEmpty</code> is <code>false</code>.</p>
+<figure class="code"><figcaption><span>Dsa11Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one open remains after a single pop</span>
+        String s = <span class="tok-s">&quot;(()&quot;</span>;
+        Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) stack.push(<span class="tok-s">'('</span>);
+            <span class="tok-k">else</span> stack.pop();
+        }
+        System.out.println(stack.isEmpty());
+        System.out.println(stack.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+1</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and the leftover open is <code>O(1)</code> space on this string.</p>
+<p><strong>Edges:</strong> An empty string is <code>true</code>. On <code>())</code> the second <code>)</code> arrives on an empty stack and returns <code>false</code> before pop. One <code>(</code> is <code>false</code> with size <code>1</code>.</p></div></details>
+<ol start="3"><li>When <code>)</code> arrives on an empty stack, why is <code>isEmpty</code> checked before <code>pop</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>isEmpty</code> comes first because <code>pop</code> on an empty <code>ArrayDeque</code> throws. The answer for <code>)</code> is <code>false</code>, not a crash.</p>
+<p><code>)</code> arrives and the stack is empty, so the method returns <code>false</code> at once. <code>pop</code> never runs. Without the check the result is <code>NoSuchElementException</code>.</p>
+<figure class="code"><figcaption><span>Dsa11Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// empty close returns false and never pops</span>
+        Deque&lt;Character&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        String s = <span class="tok-s">&quot;)&quot;</span>;
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length() &amp;&amp; ok; i++) {
+            <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) stack.push(<span class="tok-s">'('</span>);
+            <span class="tok-k">else</span> <span class="tok-k">if</span> (stack.isEmpty()) ok = <span class="tok-l">false</span>;
+            <span class="tok-k">else</span> stack.pop();
+        }
+        <span class="tok-k">if</span> (ok) ok = stack.isEmpty();
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false</code></pre></figure>
+<p><strong>Time and space:</strong> The check is <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty string does not pop and is <code>true</code>. One <code>(</code> is <code>false</code> at the end, and no pop ran. On <code>()</code> the pop runs only when the stack is not empty.</p></div></details>
+<ol start="4"><li>Scan <code>2, 1, 3</code> from the right. Why is the answer for <code>3</code> equal to <code>-1</code>, and when is it pushed onto the stack?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The answer for <code>3</code> is <code>-1</code>, because nothing sits to its right. The push happens after that, and <code>3</code> sits on the stack.</p>
+<p><code>i = 2</code>, value <code>3</code>. The stack is empty, so there is no smaller candidate to remove. <code>ans[2] = -1</code>. Then <code>push(3)</code>. Later indexes on the left see this <code>3</code> as a candidate.</p>
+<figure class="code"><figcaption><span>Dsa11Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 has nothing to its right, then it becomes the candidate</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">int</span> i = <span class="tok-n">2</span>;
+        <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; stack.peek() &lt;= a[i]) stack.pop();
+        <span class="tok-k">int</span> ans = stack.isEmpty() ? -<span class="tok-n">1</span> : stack.peek();
+        stack.push(a[i]);
+        System.out.println(ans);
+        System.out.println(stack.peek());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> One index is <code>O(1)</code> time. The full scan is <code>O(n)</code> time and <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array has no index. One element is always <code>-1</code>, and then that same value is pushed. Do not use <code>0</code> as the sentinel. <code>0</code> can be a real array value.</p></div></details>
+<ol start="5"><li>When value <code>2</code> arrives at index <code>0</code>, why does <code>1</code> leave the stack, and why does <code>3</code> stay?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> leaves because <code>1 &lt;= 2</code>. <code>3</code> stays because <code>3 &lt;= 2</code> is false. The answer is <code>3</code>.</p>
+<p>From the right, <code>3</code> was pushed first with answer <code>-1</code>. Then <code>1</code> arrived, <code>3</code> was larger, and <code>1</code> was pushed too. At index <code>0</code> the top is <code>1</code>. <code>1</code> is not strictly larger, so it pops. The top is now <code>3</code>. <code>3</code> is larger, and the peek becomes the answer. <code>1</code> is also useless for anything farther left.</p>
+<figure class="code"><figcaption><span>Dsa11Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 1 is not greater than 2, so it pops, and 3 stays</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>};
+        <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">int</span> popped = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; stack.peek() &lt;= a[i]) {
+                <span class="tok-k">int</span> gone = stack.pop();
+                <span class="tok-k">if</span> (i == <span class="tok-n">0</span>) popped = gone;
+            }
+            ans[i] = stack.isEmpty() ? -<span class="tok-n">1</span> : stack.peek();
+            stack.push(a[i]);
+        }
+        System.out.println(popped);
+        System.out.println(ans[<span class="tok-n">0</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> The scan is <code>O(n)</code> time and the stack is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array has no pop. One element has no pop and the answer is <code>-1</code>. An equal number also leaves under <code>&lt;=</code>. It is not strictly greater.</p></div></details>
+<ol start="6"><li>Why does <code>&lt;=</code> also remove an equal candidate, even though the sample has no equal numbers at all?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>&lt;=</code> removes an equal candidate because next greater asks for a strictly larger value. On <code>2, 2</code> both answers are <code>-1</code>. Using only <code>&lt;</code> gives the left index the wrong answer <code>2</code>.</p>
+<p>The sample <code>2, 1, 3</code> has no equal value, so the difference stays hidden. On <code>2, 2</code> the right answer is <code>-1</code>, then that <code>2</code> is pushed. The left <code>2</code> sees that top. <code>2 &lt;= 2</code> is true, so it pops, the stack is empty, and the answer is <code>-1</code>. If only a smaller value is popped, the equal <code>2</code> stays on the peek and the answer becomes <code>2</code>, which is not larger.</p>
+<figure class="code"><figcaption><span>Dsa11Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span>[] nextGreater(<span class="tok-k">int</span>[] a, <span class="tok-k">boolean</span> dropEqual) {
+        <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
+        Deque&lt;Integer&gt; stack = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
+            <span class="tok-k">while</span> (!stack.isEmpty() &amp;&amp; (dropEqual ? stack.peek() &lt;= a[i] : stack.peek() &lt; a[i])) stack.pop();
+            ans[i] = stack.isEmpty() ? -<span class="tok-n">1</span> : stack.peek();
+            stack.push(a[i]);
+        }
+        <span class="tok-k">return</span> ans;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// equals are not strictly greater, so both answers stay -1</span>
+        <span class="tok-k">int</span>[] strict = nextGreater(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">2</span>}, <span class="tok-l">true</span>);
+        <span class="tok-k">int</span>[] keepEqual = nextGreater(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">2</span>}, <span class="tok-l">false</span>);
+        System.out.println(strict[<span class="tok-n">0</span>]);
+        System.out.println(strict[<span class="tok-n">1</span>]);
+        System.out.println(keepEqual[<span class="tok-n">0</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+-1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> The scan is <code>O(n)</code> time and the stack is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty array has no candidate. One <code>2</code> is <code>-1</code>. Three equals <code>2, 2, 2</code> are also all <code>-1</code>. On <code>2, 3</code> the left answer is <code>3</code>, and <code>&lt;=</code> does not remove it.</p></div></details>
+<ol start="7"><li>Why do the empty stack of parentheses and the empty stack of next greater use the same word and still give different decisions?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An empty stack at the end of parentheses is <code>true</code>. An empty stack when a close arrives is <code>false</code>. An empty stack in next greater is <code>-1</code>.</p>
+<p>On <code>(())</code> no open remains at the end, which is success. <code>)</code> arrives on an empty stack at the start, which is failure, and there is no pop. Nothing to the right of <code>3</code> is larger, so the sentinel is <code>-1</code>. The word empty is the same. The line after it is what the question decides.</p>
+<figure class="code"><figcaption><span>Dsa11Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
+<span class="tok-k">import</span> java.util.Deque;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa11Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// empty is success at the end, failure on a close, and -1 for next greater</span>
+        Deque&lt;Character&gt; parens = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        String s = <span class="tok-s">&quot;(())&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (s.charAt(i) == <span class="tok-s">'('</span>) parens.push(<span class="tok-s">'('</span>);
+            <span class="tok-k">else</span> parens.pop();
+        }
+        Deque&lt;Character&gt; bad = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">boolean</span> closeOnEmpty = bad.isEmpty();
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>};
+        <span class="tok-k">int</span> next = -<span class="tok-n">1</span>;
+        Deque&lt;Integer&gt; nums = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
+        <span class="tok-k">if</span> (!nums.isEmpty()) next = nums.peek();
+        System.out.println(parens.isEmpty());
+        System.out.println(!closeOnEmpty);
+        System.out.println(next);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> The three checks are <code>O(n)</code> time in the worst parentheses string, and <code>O(1)</code> extra space on these small samples.</p>
+<p><strong>Edges:</strong> An empty parentheses string is <code>true</code>. An empty array has no <code>-1</code> line for next greater. One <code>)</code> is <code>false</code>. One number is <code>-1</code>. In both questions, do not <code>pop</code> or <code>peek</code> while empty.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>StackPractice.java</code>. Match the public class to the file, and use <code>ArrayDeque</code> for the stack. The first method should check parentheses, in the same way as this chapter: push <code>(</code>, and on any other character return <code>false</code> if empty, otherwise pop, and return <code>true</code> if empty at the end. <code>main</code> should print <code>true</code> for <code>()()</code>. That one empties itself with two pushes and two pops. Then print <code>false</code> for <code>())</code>. After the second <code>(</code>, there are two <code>)</code> characters, and the second <code>)</code> arrives on an empty stack.</p>
 <p>The second part is next greater. Keep the array <code>4, 5, 2</code>. Walk from the right. Nothing is to the right of <code>2</code>, so the answer is <code>-1</code>, then push <code>2</code>. <code>5</code> is larger than that <code>2</code>, <code>2</code> leaves, the stack is empty, the answer is <code>-1</code>, then push <code>5</code>. Above <code>4</code> sits <code>5</code>, <code>5</code> is larger, and the answer is <code>5</code>. The three lines should be <code>5</code>, <code>-1</code>, <code>-1</code>. Recognize smaller or equal candidates with <code>peek</code> and <code>pop</code> them. On an empty stack write <code>-1</code>, and do not <code>peek</code>. <code>main</code> should print the two boolean lines first, then these three numbers.</p>
@@ -320,6 +1135,7 @@ false</code></pre></figure>
 <p>In next greater an empty stack is not a failure exception. It is the answer of that index: no larger number was found. Then <code>-1</code> is written. At <code>2</code> and <code>1</code> the stack does not stay empty, so their answer is <code>3</code>. The method <code>isEmpty</code> is the same. What you write after it is decided by the question.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../linked-list/"><span>Previous</span><strong>Linked List</strong></a><a class="pager__next" href="../queue-deque/"><span>Next</span><strong>Queue/Deque</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -327,7 +1143,7 @@ false</code></pre></figure>
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

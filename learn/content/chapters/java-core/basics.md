@@ -20,8 +20,8 @@ Backend job mein yahi base baar baar aata hai. API ka code bhi class mein hota h
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka har passenger ke liye ek ticket program chala sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC's could run one ticket flow per passenger. This is not a private fact about IRCTC.
+hi: Ek system jaise IRCTC ka har passenger ke liye ek ticket program chala sakta hai.
+en: A system like IRCTC's could run one ticket flow per passenger.
 :::
 
 :::steps
@@ -30,17 +30,42 @@ subtitle: Jaise IRCTC ek ticket ko compile karke chalaaye
 nodes: Source | Bytecode | JVM
 captions: .java | .class | run
 pill: ok | ticket printed
-step: 1. File likhi | Passenger ka data source file mein hai
-step: 2. JVM chalaati hai | Bytecode se ticket print hoti hai
+step: 1. File likhi | Passenger ka data source file mein hai | focus: 0
+step: 2. JVM chalaati hai | Bytecode se ticket print hoti hai | focus: 2
+step: 3. Bytecode | Yeh node Bytecode hai. Picture mein iska kaam .class hai. | focus: 1
 :::
 
 ### 1.1 Aap ek .java file likhte ho
+
+:::steps
+title: Aap ek .java file likhte ho
+subtitle: Jaise Aap ek .java file likhte ho ko chhote example se trace karo
+nodes: .java | public | HelloJava | HelloJava.java
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. .java | Source code ek text file hai. | focus: 0
+step: 2. public | Class ka naam aur file ka naam same hona chahiye jab class ho. | focus: 1
+step: 3. HelloJava | Aap Notepad, VS Code, ya IntelliJ mein likh sakte ho. | focus: 2
+step: 4. HelloJava.java | Tool badalta hai, rule nahi badalta. | focus: 3
+:::
 
 Source code ek text file hai. Naam `.java` pe khatam hota hai. Andar ek class hoti hai. Class ka naam aur file ka naam same hona chahiye jab class `public` ho. `HelloJava` class `HelloJava.java` file mein rahegi.
 
 Aap Notepad, VS Code, ya IntelliJ mein likh sakte ho. Tool badalta hai, rule nahi badalta. File ke andar words hote hain jo Java samajhta hai: `class`, `public`, `static`, `void`. In words ko keyword kehte hain. Inka matlab fixed hai. Aap inhe variable ka naam nahi bana sakte.
 
 ### 1.2 javac bytecode banata hai
+
+:::steps
+title: javac bytecode banata hai
+subtitle: Jaise javac bytecode banata hai ko chhote example se trace karo
+nodes: javac | .class | HelloJava.class | .java
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. javac | Woh aapki file padhta hai. | focus: 0
+step: 2. .class | Agar likhai galat hai, to error deta hai aur file nahi banata. | focus: 1
+step: 3. HelloJava.class | Agar likhai sahi hai, to ban jaati hai. | focus: 2
+step: 4. .java | file ke andar bytecode hota hai. | focus: 3
+:::
 
 `javac` compiler hai. Woh aapki file padhta hai. Agar likhai galat hai, to error deta hai aur `.class` file nahi banata. Agar likhai sahi hai, to `HelloJava.class` ban jaati hai.
 
@@ -83,22 +108,35 @@ Agar `javac` nahi milta, to JDK install nahi hai, ya PATH mein nahi hai. Agle se
 ## 2. JDK, JRE, aur JVM
 
 :::company
-name: Google
-hi: Ek system jaise Google ka ek baar compile kiya hua program kai machines pe chal sakta hai, har machine apni runtime laati hai. Yeh Google ka private design nahi hai.
-en: A system like Google's could compile a program once and run it on many machines, each with its own runtime. This is not a private fact about Google.
+name: Uber
+hi: Ek system jaise Uber ka ek baar compile kiya hua program kai machines pe chal sakta hai, har machine apni runtime laati hai.
+en: A system like Uber's could compile a program once and run it on many machines, each with its own runtime.
 :::
 
 :::steps
 title: Ek baar likho, kahin bhi chalao
-subtitle: Jaise Google ek build ko kai machines pe chalaaye
+subtitle: Jaise Uber ek build ko kai machines pe chalaaye
 nodes: Source | Bytecode | Kai machines
 captions: JDK compile | same .class | har JVM
 pill: ok | same program
-step: 1. JDK compile karti hai | Source se ek bytecode banti hai
-step: 2. Har machine ki JVM | Alag OS, wahi .class file chalti hai
+step: 1. JDK compile karti hai | Source se ek bytecode banti hai | focus: 0
+step: 2. Har machine ki JVM | Alag OS, wahi .class file chalti hai | focus: 1
+step: 3. Kai machines | Yeh node Kai machines hai. Picture mein iska kaam har JVM hai. | focus: 2
 :::
 
 ### 2.1 JVM kya karti hai
+
+:::steps
+title: JVM kya karti hai
+subtitle: Jaise JVM kya karti hai ko chhote example se trace karo
+nodes: .class | JVM | kya | karti
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. .class | JVM ek program hai jo bytecode chalaati hai. | focus: 0
+step: 2. JVM | Java ka bada wada yahi hai: aap ek baar compile karo, JVM jahan hai wahan chalao. | focus: 1
+step: 3. kya | Is wade ko "write once, run anywhere" kehte hain. | focus: 2
+step: 4. karti | Sach yeh hai ki JVM har OS ke liye alag hoti hai, lekin aapka file same rehta hai. | focus: 3
+:::
 
 JVM ek program hai jo bytecode chalaati hai. Java ka bada wada yahi hai: aap ek baar compile karo, JVM jahan hai wahan chalao. Is wade ko "write once, run anywhere" kehte hain. Sach yeh hai ki JVM har OS ke liye alag hoti hai, lekin aapka `.class` file same rehta hai.
 
@@ -106,9 +144,33 @@ JVM memory bhi sambhalti hai. Objects heap pe bante hain. Method calls stack pe 
 
 ### 2.2 JRE kya hai
 
+:::steps
+title: JRE kya hai
+subtitle: Jaise JRE kya hai ko chhote example se trace karo
+nodes: java.lang | java.util | JRE | kya
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. java.lang | JRE ka matlab Java Runtime Environment. | focus: 0
+step: 2. java.util | Iske andar JVM hoti hai, aur libraries hoti hain jinpe aapka program depend karta hai. | focus: 1
+step: 3. JRE | , jaise packages isi runtime ke saath aate hain. | focus: 2
+step: 4. kya | JRE se aap program chala sakte ho. | focus: 3
+:::
+
 JRE ka matlab Java Runtime Environment. Iske andar JVM hoti hai, aur libraries hoti hain jinpe aapka program depend karta hai. `java.lang`, `java.util` jaise packages isi runtime ke saath aate hain. JRE se aap program **chala** sakte ho. Naya program **compile** karne ka tool JRE ka main kaam nahi hai.
 
 ### 2.3 JDK kya hai
+
+:::steps
+title: JDK kya hai
+subtitle: Jaise JDK kya hai ko chhote example se trace karo
+nodes: javac | HelloJava.java | JDK | kya
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. javac | JDK ka matlab Java Development Kit. | focus: 0
+step: 2. HelloJava.java | Iske andar JRE hota hai, aur bhi hota hai. | focus: 1
+step: 3. JDK | Debugger aur jar tool bhi isi family mein aate hain. | focus: 2
+step: 4. kya | Aap seekh rahe ho, isliye aapko JDK chahiye. | focus: 3
+:::
 
 JDK ka matlab Java Development Kit. Iske andar JRE hota hai, aur `javac` bhi hota hai. Debugger aur jar tool bhi isi family mein aate hain. Aap seekh rahe ho, isliye aapko JDK chahiye. Sirf JRE se aap `HelloJava.java` compile nahi kar paoge.
 
@@ -123,28 +185,53 @@ Java 21 LTS ek accha target hai. Is site ke examples Java 21 pe check hue hain. 
 ## 3. Pehla program: class aur main
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka ticket screen ek public class se shuru ho sakta hai, jisme main pehli line chalaaye. Yeh IRCTC ka private code nahi hai.
-en: A system like IRCTC's could start a ticket screen from one public class whose main method prints the first line. This is not a private fact about IRCTC.
+name: Google Maps
+hi: Ek system jaise Google Maps ka ticket screen ek public class se shuru ho sakta hai, jisme main pehli line chalaaye.
+en: A system like Google Maps's could start a ticket screen from one public class whose main method prints the first line.
 :::
 
 :::steps
 title: Class aur main
-subtitle: Jaise IRCTC ticket class ka main chalaaye
+subtitle: Jaise Google Maps ticket class ka main chalaaye
 nodes: Public class | main | Printed line
 captions: file name | entry | output
 pill: ok | line printed
-step: 1. Naam milta hai | File aur public class ka naam same hota hai
-step: 2. JVM main se aati hai | Pehli ticket line usi method se print hoti hai
+step: 1. Naam milta hai | File aur public class ka naam same hota hai | focus: 0
+step: 2. JVM main se aati hai | Pehli ticket line usi method se print hoti hai | focus: 1
+step: 3. Printed line | Yeh node Printed line hai. Picture mein iska kaam output hai. | focus: 2
 :::
 
 ### 3.1 Class yahan kya hai
+
+:::steps
+title: Class yahan kya hai
+subtitle: Jaise Class yahan kya hai ko chhote example se trace karo
+nodes: public class HelloJava | public | java | main
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. public class HelloJava | Is chapter mein class ko sirf program ka dabba samjho. | focus: 0
+step: 2. public | Poora OOP agle chapters mein hai. | focus: 1
+step: 3. java | Dabbe ka naam file ke naam se match karta hai. | focus: 2
+step: 4. main | ka matlab hai yeh class file ke bahar se bhi dikhe. | focus: 3
+:::
 
 `public class HelloJava` ek type ka naam hai. Is chapter mein class ko sirf program ka dabba samjho. Poora OOP agle chapters mein hai. Dabbe ka naam file ke naam se match karta hai. `public` ka matlab hai yeh class file ke bahar se bhi dikhe. `java` command isi public class ko dhundhti hai.
 
 Ek file mein ek hi public class rakhna. Warna compiler error dega. Chhoti helper class baad mein same file mein ho sakti hai, lekin woh public nahi hogi. Abhi ek file, ek public class, ek `main`.
 
 ### 3.2 main method ka shape
+
+:::steps
+title: main method ka shape
+subtitle: Jaise main method ka shape ko chhote example se trace karo
+nodes: public static void main(Stri | public | static | new
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. public static void main(Stri | JVM isi signature ko dhundhti hai. | focus: 0
+step: 2. public | - taaki JVM is method ko call kar sake. | focus: 1
+step: 3. static | - taaki object banaye bina method chale. | focus: 2
+step: 4. new | ka matlab hai: class se juda hua, object se nahi. | focus: 3
+:::
 
 `public static void main(String[] args)` ek fixed shape hai. JVM isi signature ko dhundhti hai.
 
@@ -164,22 +251,35 @@ Jab program chal jaye, tab ek value badal kar phir se compile karo. Yeh habit aa
 ## 4. Variables
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka ticket seats aur fare ko alag named boxes mein rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC's could keep seats and fare in separate named boxes on one ticket. This is not a private fact about IRCTC.
+name: Zomato
+hi: Ek system jaise Zomato ka ticket seats aur fare ko alag named boxes mein rakh sakta hai.
+en: A system like Zomato's could keep seats and fare in separate named boxes on one ticket.
 :::
 
 :::steps
 title: Ticket ke named boxes
-subtitle: Jaise IRCTC seats aur fare alag boxes mein rakhe
+subtitle: Jaise Zomato seats aur fare alag boxes mein rakhe
 nodes: Seats | Fare | Total
 captions: int box | int box | product
 pill: ok | total stored
-step: 1. Declare | Har box ka type aur naam pehle likha jaata hai
-step: 2. Assign | Nayi value usi box mein purani value ki jagah aati hai
+step: 1. Declare | Har box ka type aur naam pehle likha jaata hai | focus: 0
+step: 2. Assign | Nayi value usi box mein purani value ki jagah aati hai | focus: 1
+step: 3. Total | Yeh node Total hai. Picture mein iska kaam product hai. | focus: 2
 :::
 
 ### 4.1 Declare aur assign
+
+:::steps
+title: Declare aur assign
+subtitle: Jaise Declare aur assign ko chhote example se trace karo
+nodes: int | cups | 3 | =
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. int | Variable ek naam hai jispe value rakhi hai. | focus: 0
+step: 2. cups | Pehle type batao, phir naam, phir value. | focus: 1
+step: 3. 3 | Yeh maths wala "barabar" nahi hai. | focus: 2
+step: 4. = | Yeh "daalne" ka sign hai. | focus: 3
+:::
 
 Variable ek naam hai jispe value rakhi hai. Pehle type batao, phir naam, phir value.
 
@@ -217,6 +317,18 @@ public class TeaOrder {
 
 ### 4.2 Naam rakhne ke rules
 
+:::steps
+title: Naam rakhne ke rules
+subtitle: Jaise Naam rakhne ke rules ko chhote example se trace karo
+nodes: _ | $ | 2ndOrder | order2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. _ | Naam letter, , ya se shuru ho sakta hai. | focus: 0
+step: 2. $ | Number se shuru nahi ho sakta. | focus: 1
+step: 3. 2ndOrder | Java mein aam taur pe camelCase use hota hai: pehla word chhota, baad ke words ka pehla letter bada. | focus: 2
+step: 4. order2 | Class ka naam PascalCase mein hota hai: . | focus: 3
+:::
+
 Naam letter, `_`, ya `$` se shuru ho sakta hai. Number se shuru nahi ho sakta. `2ndOrder` galat hai. `order2` sahi hai. Beech mein space nahi. `order total` galat hai. `orderTotal` sahi hai.
 
 Java mein aam taur pe camelCase use hota hai: pehla word chhota, baad ke words ka pehla letter bada. `teaPrice`, `cupCount`. Class ka naam PascalCase mein hota hai: `TeaOrder`. Variable aur class ko same style mat do. Padhte waqt farak dikhna chahiye.
@@ -234,22 +346,35 @@ Local variable method ke andar hota hai. Usse method ke bahar nahi padh sakte. `
 ## 5. Data types
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC ka ticket count, naam, aur paid flag alag types mein rakh sakta hai. Yeh IRCTC ka private number nahi hai.
-en: A system like IRCTC's could store a seat count, a passenger name, and a paid flag in different types. This is not a private fact about IRCTC.
+name: Swiggy
+hi: Ek system jaise Swiggy ka ticket count, naam, aur paid flag alag types mein rakh sakta hai.
+en: A system like Swiggy's could store a seat count, a passenger name, and a paid flag in different types.
 :::
 
 :::steps
 title: Ticket pe alag types
-subtitle: Jaise IRCTC count, naam, aur paid flag alag rakhe
+subtitle: Jaise Swiggy count, naam, aur paid flag alag rakhe
 nodes: Count | Name | Paid flag
 captions: int | String | boolean
 pill: ok | types fit
-step: 1. Poora number | Seat count int box mein rehta hai
-step: 2. Text aur flag | Naam String hai, paid true ya false hai
+step: 1. Poora number | Seat count int box mein rehta hai | focus: 0
+step: 2. Text aur flag | Naam String hai, paid true ya false hai | focus: 1
+step: 3. Paid flag | Yeh node Paid flag hai. Picture mein iska kaam boolean hai. | focus: 2
 :::
 
 ### 5.1 Eight primitive types
+
+:::steps
+title: Eight primitive types
+subtitle: Jaise Eight primitive types ko chhote example se trace karo
+nodes: int | double | boolean | long
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. int | Primitive type seedha value rakhta hai, object ka address nahi. | focus: 0
+step: 2. double | Java mein aath primitive types hain. | focus: 1
+step: 3. boolean | Roz ke code mein , , , aur kabhi bahut aate hain. | focus: 2
+step: 4. long | Baaki ko pehchaan lo, taaki error padh sako. | focus: 3
+:::
 
 Primitive type seedha value rakhta hai, object ka address nahi. Java mein aath primitive types hain. Roz ke code mein `int`, `double`, `boolean`, aur kabhi `long` bahut aate hain. Baaki ko pehchaan lo, taaki error padh sako.
 
@@ -270,6 +395,18 @@ Integer types (`byte`, `short`, `int`, `long`) mein point nahi hota. Paisa agar 
 
 ### 5.2 String aur null
 
+:::steps
+title: String aur null
+subtitle: Jaise String aur null ko chhote example se trace karo
+nodes: String | "Abhishek" | char | 'A'
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. String | Isliye text object hota hai. | focus: 0
+step: 2. "Abhishek" | Double quotes use hote hain: . | focus: 1
+step: 3. char | Single quotes sirf ke liye hain. | focus: 2
+step: 4. 'A' | ka matlab hai: variable hai, lekin woh kisi object ko point nahi karta. | focus: 3
+:::
+
 `String` primitive nahi hai. Yeh ek class hai. Isliye text object hota hai. Double quotes use hote hain: `"Abhishek"`. Single quotes sirf `char` ke liye hain. `'A'` ek character hai. `"A"` ek String hai. Dono same nahi.
 
 `String name = null` ka matlab hai: variable hai, lekin woh kisi object ko point nahi karta. Yeh empty string `""` nahi hai. Empty string ek object hai jiski length 0 hai. `null` pe aap `.length()` call karoge to program crash karega. `NullPointerException` aayega. Isliye `null` ko "khali text" mat kaho.
@@ -277,6 +414,18 @@ Integer types (`byte`, `short`, `int`, `long`) mein point nahi hota. Paisa agar 
 Reference type ka variable address rakhta hai. Primitive value khud rakhta hai. Yeh farak OOP chapter mein phir aayega. Abhi table yaad rakho: numbers aur `boolean` aur `char` primitive hain. `String` reference hai.
 
 ### 5.3 Ek program jo types print kare
+
+:::steps
+title: Ek program jo types print kare
+subtitle: Jaise Ek program jo types print kare ko chhote example se trace karo
+nodes: char | A | boolean | true
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. char | Neeche har primitive aur ek String print ho raha hai. | focus: 0
+step: 2. A | Output mein quotes nahi aate. | focus: 1
+step: 3. boolean | dikhta hai kyunki point ke baad zero bhi dikha deta hai jab value whole ho. | focus: 2
+step: 4. true | Expected output Is program ko compile karke chalao. | focus: 3
+:::
 
 Neeche har primitive aur ek String print ho raha hai. Output mein quotes nahi aate. `char` sirf `A` dikhta hai. `boolean` `true` dikhta hai. `float` `18.0` dikhta hai kyunki `println` point ke baad zero bhi dikha deta hai jab value whole ho.
 
@@ -322,14 +471,143 @@ Abhishek
 
 Is program ko compile karke chalao. Phir `paid` ko `false` karke phir chalao. Phir `name` ko `null` karke dekho. Print `null` likhega, crash nahi karega, kyunki `println` null ko handle kar leta hai. Method call `name.length()` crash karega. Dono ko try karna, lekin `length` wali line ko comment mein rakhna jab tak aap exception chapter na padh lo. Comment `//` se shuru hota hai. Compiler us line ko ignore karta hai.
 
+## Summary
+
+- **1. Java program kaise chalta hai.** Class ka naam aur file ka naam same hona chahiye jab class `public` ho.
+- **2. JDK, JRE, aur JVM.** JVM ek program hai jo bytecode chalaati hai.
+- **3. Pehla program: class aur main.** `public class HelloJava` ek type ka naam hai.
+- **4. Variables.** Variable ek naam hai jispe value rakhi hai.
+- **5. Data types.** Primitive type seedha value rakhta hai, object ka address nahi.
+- code likhna hai to JDK. Code sirf chalana hai to runtime kaafi hai. Seekhne wale ke laptop pe JDK hona chahiye.
 ## Practice Questions
 
 1. `.java` file aur `.class` file mein farak kya hai, aur kaun si file JVM chalaati hai?
+
+:::answer
+**Jawab:** `.java` file woh text hai jo aap khud likhte ho. `.class` file us text ka bytecode hai, aur JVM wahi `.class` file chalati hai.
+
+1. `HelloJava.java` kholo. Andar `public class HelloJava` likha hai. Source ka matlab hai woh program jo aap padh sakte ho.
+2. `javac HelloJava.java` us text ko padhta hai. Koi rule toota to compiler ruk jaata hai aur `.class` file banati hi nahi.
+3. Likhai theek ho to `HelloJava.class` ban jaati hai. Bytecode ka matlab hai chhoti instructions jo JVM samajhti hai. Yeh aapka original text nahi hota.
+4. `java HelloJava` JVM start karta hai. JVM `HelloJava.class` load karti hai aur `main` chalati hai. Woh `.java` file dubara nahi kholti.
+
+**Edges:** Khali file mein class nahi hoti, isliye compile ruk jaata hai. `.class` bina `main` ke ban sakti hai, par `java` command ko start karne ka method nahi milta. Public class ka naam file ke naam se alag ho to compiler file ko reject kar deta hai.
+:::
+
 2. Aapke laptop pe program likhna hai. JDK chahiye ya sirf JRE? Kyun?
+
+:::answer
+**Jawab:** Naya program likhna hai to JDK chahiye. Sirf JRE se `javac` nahi milta, isliye `HelloJava.java` compile nahi hogi.
+
+1. JRE ka matlab Java Runtime Environment hai: JVM aur libraries, taaki pehle se bani `.class` chal sake.
+2. JDK ka matlab Java Development Kit hai. Uske andar wahi runtime hota hai, aur `javac` compiler bhi hota hai.
+3. Aap laptop pe source likhte ho. Us source ko bytecode mein badalne wala command `javac` hai. Yeh command JDK ke saath aata hai.
+4. Sirf JRE ho to `java` mil sakta hai aur `javac` nahi. Bina `.class` ke JVM ke paas chalane ko kuch hai hi nahi.
+
+**Edges:** Kisi aur machine pe sirf pehle se compiled `.class` chalani ho to runtime kaafi hai. Aapka naya code, chahe ek hi line ka ho, compile ke liye JDK maangta hai. `javac` PATH pe na ho to command "not found" aata hai. Yeh program ki galti nahi hai.
+:::
+
 3. `int order = 10.5;` compile kyun nahi hota?
+
+:::answer
+**Jawab:** `10.5` mein point hai, isliye yeh `double` literal hai. `int` sirf poora number rakhta hai, isliye `int order = 10.5;` compile nahi hota.
+
+1. `order` ka type `int` hai. Is box mein sirf poora number baithta hai, jaise `10` ya `11`.
+2. `10.5` ka matlab das aur aadha hai. Java is number ko `double` maanti hai. `double` point wala number hai.
+3. Aadha hissa `int` box mein seedha nahi ja sakta. Java us aadhe hisse ko chupchaap nahi hataati. Compiler error dekar ruk jaata hai, program chalta hi nahi.
+4. Point rakhna ho to type badlo: `double order = 10.5;`. Poora number chahiye ho to `int order = 10;` likho.
+
+```java BasOrderAnswer.java run
+public class BasOrderAnswer {
+    public static void main(String[] args) {
+        // 10.5 has a fraction, so it lives in a double, not an int
+        double order = 10.5;
+        System.out.println(order);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10.5
+```
+
+**Edges:** `int order = 10;` chal jaata hai. `int order = 10.0;` phir bhi fail hota hai, kyunki `10.0` bhi `double` hai. `int` kabhi `null` nahi hota. Bahut bada number jo `int` ki limit se bahar ho, alag compile error hai.
+:::
+
 4. Variable ka naam `2ndOrder` allowed kyun nahi hai? Ek sahi naam likho.
+
+:::answer
+**Jawab:** `2ndOrder` digit `2` se shuru hota hai, aur Java naam ko digit se shuru nahi hone deti. Sahi naam `order2` hai.
+
+1. Compiler naam ka pehla character dekhta hai. Letter, `_`, ya `$` se shuruat allowed hai.
+2. `2` ek digit hai. `2ndOrder` pe compiler ruk jaata hai, kyunki yeh naam nahi, number jaisa token lagta hai.
+3. `order2` letter `o` se shuru hota hai. Baad ka `2` allowed hai. Beech mein space nahi hai.
+
+```java BasNameAnswer.java run
+public class BasNameAnswer {
+    public static void main(String[] args) {
+        // order2 starts with a letter, so the digit may sit later
+        int order2 = 2;
+        System.out.println(order2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Edges:** `_order` aur `$order` compile ho jaate hain, par aam program mein unhe chhodo. `order total` space ki wajah se do tukde ban jaata hai. Ek akshar ka naam `n` allowed hai. `class` ya `int` naam nahi ban sakte, kyunki woh keywords hain.
+:::
+
 5. `String city = null` aur `String city = ""` same kyun nahi hain?
+
+:::answer
+**Jawab:** `null` ka matlab hai `city` kisi String object ko point nahi karti. `""` ek asli object hai jiske andar zero characters hain.
+
+1. `String city = null` reference box ko khali chhodta hai. Reference ka matlab hai object tak pahunchne wala pata. Yahan pata hai hi nahi.
+2. `String city = ""` ek object banata hai. Us object ki length `0` hai. Yeh khali text hai, missing text nahi.
+3. `println` missing reference ko word `null` likh deta hai aur crash nahi karta. `"".length()` number `0` deta hai.
+4. `null` pe `.length()` call karoge to `NullPointerException` aayegi, kyunki call ke liye object chahiye.
+
+```java BasCityAnswer.java run
+public class BasCityAnswer {
+    public static void main(String[] args) {
+        // null prints as the word null; the empty string has length 0
+        String missing = null;
+        String blank = "";
+        System.out.println(missing);
+        System.out.println(blank.length());
+    }
+}
+```
+
+**Expected output**
+
+```output
+null
+0
+```
+
+**Edges:** Sirf ek space `" "` length `1` hai, empty nahi. `int` mein `null` likh hi nahi sakte. Do alag variables dono `""` pakad sakte hain. Farak yeh nahi ki letters alag hain. Farak yeh hai ki ek taraf object hai aur doosri taraf koi object nahi.
+:::
+
 6. `java HelloJava` command mein `.class` kyun nahi likhte?
+
+:::answer
+**Jawab:** `java` command class ka naam maangti hai, file ka suffix nahi. Aap `HelloJava` likhte ho, aur JVM khud `HelloJava.class` dhoondh leti hai.
+
+1. Compile ke baad disk pe file ka naam `HelloJava.class` hota hai.
+2. Run command `java HelloJava` hai. Pehla word tool hai. Doosra word class ka naam hai.
+3. `.class` laga doge to JVM us poore text ko class ka naam maan legi, jaise naam hi `HelloJava.class` ho. Aisi class nahi hoti, isliye error aata hai.
+4. `.java` bhi mat lagana. Run time pe source file nahi, class ka naam chahiye.
+
+**Edges:** Galat folder se command chalaoge to class missing lagegi, chahe file kisi aur folder mein ho. Public class ka naam file se alag ho to compile hi nahi hota. Package ho to naam `com.example.HelloJava` jaisa hota hai, phir bhi command pe `.class` nahi likhte.
+:::
 
 ## Assignment
 

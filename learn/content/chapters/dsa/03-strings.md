@@ -19,25 +19,38 @@ Yeh count baad mein hashing ka chhota bhai lagega. Abhi `HashMap` ki zaroorat na
 ## 1. A count of letters
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai. Yeh Zomato ka search code nahi hai.
-en: A system like Zomato could count the letters in a dish name with 26 slots and ignore the order of those letters. This is not Zomato's search code.
+name: Google Maps
+hi: Ek system jaise Google Maps dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai.
+en: A system like Google Maps could count the letters in a dish name with 26 slots and ignore the order of those letters.
 :::
 
 :::steps
 title: Letter counts
-subtitle: Jaise Zomato dish name ke har letter ki ginti rakhe
+subtitle: Jaise Google Maps dish name ke har letter ki ginti rakhe
 nodes: a | b | c
 captions: 2 | 2 | 1
 pill: ok | 26 slots
-step: 1. Slot | letter minus a, a ka index 0
-step: 2. aabbc | a do baar, b do baar, c ek baar
-step: 3. Baaki | Jo letter nahi aaya, uski ginti zero
+step: 1. Slot | letter minus a, a ka index 0 | focus: 0
+step: 2. aabbc | a do baar, b do baar, c ek baar | focus: 2
+step: 3. Baaki | Jo letter nahi aaya, uski ginti zero | focus: 2
+step: 4. b | Yeh node b hai. Picture mein iska kaam 2 hai. | focus: 1
 :::
 
 Frequency ka matlab hai ginti. Letter ka order bhool jao. Sirf yeh yaad rakho kaun kitni baar aaya. Order baad mein anagram ke liye bhi nahi chahiye.
 
 ### 1.1 26 slots
+
+:::steps
+title: 26 slots
+subtitle: Jaise 26 slots ko chhote example se trace karo
+nodes: a | z | 26 | new int[26]
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. a | English ke chhote letters se tak hain. | focus: 0
+step: 2. z | unke liye khane banata hai. | focus: 1
+step: 3. 26 | Naye slots se shuru hote hain. | focus: 2
+step: 4. new int[26] | Jo letter aaya hi nahi, uski ginti rehti hai. | focus: 3
+:::
 
 English ke chhote letters `a` se `z` tak `26` hain. `new int[26]` unke liye `26` khane banata hai. Index `0` ka matlab `a`. Index `1` ka matlab `b`. Index `25` ka matlab `z`. Naye `int` slots `0` se shuru hote hain. Jo letter aaya hi nahi, uski ginti `0` rehti hai. Aapko pehle se `0` bharne ki zaroorat nahi.
 
@@ -64,7 +77,7 @@ Agar word khali ho, to loop ek baar bhi nahi chalta. Teenon prints `0` rehte. Ye
 ```java CharFreq.java run
 public class CharFreq {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         String s = "aabbc";
         int[] count = new int[26];
         for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;
@@ -89,8 +102,8 @@ Word `aabbc` hai. `count[0]` letter `a` hai, do baar. `count[1]` letter `b` hai,
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho. Yeh Zomato ka menu rule nahi hai.
-en: A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs. This is not a Zomato menu rule.
+hi: Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho.
+en: A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs.
 :::
 
 :::steps
@@ -99,14 +112,29 @@ subtitle: Jaise Zomato do dish names ki letter ginti milaye
 nodes: l | i | s | t | e | n
 captions: slot | slot | slot | slot | slot | slot
 pill: ok | all zero
-step: 1. Pehla naam | Har letter ke slot mein plus ek
-step: 2. Doosra naam | Usi slot mein minus ek
-step: 3. Anagram | Har slot zero bache to true
+step: 1. Pehla naam | Har letter ke slot mein plus ek | focus: 0
+step: 2. Doosra naam | Usi slot mein minus ek | focus: 1
+step: 3. Anagram | Har slot zero bache to true | focus: 2
+step: 4. t | Yeh node t hai. Picture mein iska kaam slot hai. | focus: 3
+step: 5. e | Yeh node e hai. Picture mein iska kaam slot hai. | focus: 4
+step: 6. n | Yeh node n hai. Picture mein iska kaam slot hai. | focus: 5
 :::
 
 Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi. Jagah badal sakti hai. Extra letter nahi aa sakta. Letter kam nahi ho sakta.
 
 ### 2.1 Same letters
+
+:::steps
+title: Same letters
+subtitle: Jaise Same letters ko chhote example se trace karo
+nodes: listen | silent | l, i, s, t, e, n | rat
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. listen | aur ko alag order mein padho. | focus: 0
+step: 2. silent | Dono mein ek-ek baar hain. | focus: 1
+step: 3. l, i, s, t, e, n | Koi dohra nahi, koi gayab nahi. | focus: 2
+step: 4. rat | Sirf line ulti-sidhi hai. | focus: 3
+:::
 
 `listen` aur `silent` ko alag order mein padho. Dono mein `l, i, s, t, e, n` ek-ek baar hain. Koi dohra nahi, koi gayab nahi. Sirf line ulti-sidhi hai. Yeh anagram hai. `rat` aur `car` mein `a` aur `r` common lagte hain. Phir bhi `rat` ke paas `t` hai aur `car` ke paas `c` hai. Ginti match nahi karti. Yeh anagram nahi hai.
 
@@ -146,7 +174,7 @@ public class AnagramCheck {
         return true;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(isAnagram("listen", "silent"));
         System.out.println(isAnagram("rat", "car"));
     }
@@ -165,25 +193,37 @@ Pehli line `listen` aur `silent` hai. Same letters, same ginti. Anagram hai. Doo
 ## 3. Limits
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le. Yeh Zomato ka text stack nahi hai.
-en: A system like Zomato could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters. This is not Zomato's text stack.
+name: Swiggy
+hi: Ek system jaise Swiggy sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le.
+en: A system like Swiggy could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters.
 :::
 
 :::steps
 title: Alphabet promise
-subtitle: Jaise Zomato a se z pe array rakhe aur baaki pe map
+subtitle: Jaise Swiggy a se z pe array rakhe aur baaki pe map
 nodes: a–z | A | map
 captions: 26 slots | out of range | any key
 pill: warn | lowercase
-step: 1. Chhota letter | letter minus a seedha slot hai
-step: 2. Capital A | Index 0 se 25 ke bahar, array girti hai
-step: 3. Map | Anjaan character naya key ban jaata hai
+step: 1. Chhota letter | letter minus a seedha slot hai | focus: 0
+step: 2. Capital A | Index 0 se 25 ke bahar, array girti hai | focus: 1
+step: 3. Map | Anjaan character naya key ban jaata hai | focus: 2
 :::
 
 Yeh array ek wade pe khada hai. Wada toote to array galat slot pe jaata hai, ya seedha girta hai. Wada pehchaan na aana hi is tool ki seema hai.
 
 ### 3.1 Lowercase only here
+
+:::steps
+title: Lowercase only here
+subtitle: Jaise Lowercase only here ko chhote example se trace karo
+nodes: 'A' - 'a' | A | 0 | 25
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 'A' - 'a' | Bada chhote se pehle ki encoding mein baitha hai. | focus: 0
+step: 2. A | Farq negative hai, ya kam se kam se ke bahar. | focus: 1
+step: 3. 0 | Woh beech mein girta hai. | focus: 2
+step: 4. 25 | is method ke liye allowed input nahi hai. | focus: 3
+:::
 
 `'A' - 'a'` zero nahi hota. Bada `A` chhote `a` se pehle ki encoding mein baitha hai. Farq negative hai, ya kam se kam `0` se `25` ke bahar. `count[negative]` crash karta hai. `ArrayIndexOutOfBoundsException` aati hai. Program `false` nahi lautaata. Woh beech mein girta hai. `"Listen"` is method ke liye allowed input nahi hai.
 
@@ -194,6 +234,18 @@ Agar problem bole ki case matter nahi karta, to pehle dono strings ko chhote let
 Khali string do ho to length same hai, loop nahi chalta, saare slots zero hain, jawab `true` hai. Do khali strings anagram maan sakte ho. Koi letter nahi, isliye koi farak nahi. Yeh edge case method ke rule se nikalta hai. Alag se likhne ki zaroorat nahi padi.
 
 ### 3.2 When a map is safer
+
+:::steps
+title: When a map is safer
+subtitle: Jaise When a map is safer ko chhote example se trace karo
+nodes: HashMap | 26 | n | O(n)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. HashMap | Map tab lo jab aapko pata na ho kaun se characters aayenge. | focus: 0
+step: 2. 26 | key mein woh character rakhta hai jo sach mein dikha. | focus: 1
+step: 3. n | Uske liye ka wada nahi chahiye. | focus: 2
+step: 4. O(n) | Digit, space, Hindi letter, ya emoji, jo bhi aaye, ek entry ban sakti hai. | focus: 3
+:::
 
 Map tab lo jab aapko pata na ho kaun se characters aayenge. `HashMap` key mein woh character rakhta hai jo sach mein dikha. Uske liye `26` ka wada nahi chahiye. Digit, space, Hindi letter, ya emoji, jo bhi aaye, ek entry ban sakti hai. Array unpe girta hai. Map girta nahi. Woh naya key bana leta hai.
 
@@ -223,20 +275,504 @@ Sort karke compare karna sahi hai, lekin time `O(n log n)` hai. Map tab chahiye 
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Valid Anagram](https://leetcode.com/problems/valid-anagram/). Length alag ho to turant false, `O(1)` mein. Counts `O(n)`.
+
+:::answer
+**Jawab:** `true`.
+
+`eat` aur `tea` ki length `3` hai, gate pass. `e, a, t` plus hote hain aur `t, e, a` minus. Har slot zero. Length alag hoti to loop se pehle `false`. Sort bhi kaam karta hai, uska bill `n log n` hai.
+
+```java Dsa03I1.java run
+public class Dsa03I1 {
+    public static void main(String[] args) {
+        // length gate, then plus and minus
+        String a = "eat";
+        String b = "tea";
+        if (a.length() != b.length()) {
+            System.out.println(false);
+            return;
+        }
+        int[] count = new int[26];
+        for (int i = 0; i < a.length(); i++) {
+            count[a.charAt(i) - 'a']++;
+            count[b.charAt(i) - 'a']--;
+        }
+        boolean ok = true;
+        for (int c : count) if (c != 0) ok = false;
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Count `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali strings `true`. Ek letter ka farq `false`. Capital is fixed array se bahar gir sakta hai.
+:::
+
 2. [First Unique Character in a String](https://leetcode.com/problems/first-unique-character-in-a-string/). Do scans `O(n)`. Pehle ginti, phir left se pehla count `1`.
+
+:::answer
+**Jawab:** index `0`.
+
+`leetcode` pe pehli scan: `e` teen baar, `l, t, c, o, d` ek-ek. Doosri scan left se chalti hai. Index `0` ka `l` count `1` hai, wahin ruk jao. `e` baad mein aata hai aur uska count `3` hai, use chuno mat. Do scans isliye ki pehli unique tab pata chalti hai jab poori ginti ban chuki ho.
+
+```java Dsa03I2.java run
+public class Dsa03I2 {
+    public static void main(String[] args) {
+        // count, then the first index whose tally is 1
+        String s = "leetcode";
+        int[] count = new int[26];
+        for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;
+        int ans = -1;
+        for (int i = 0; i < s.length(); i++) {
+            if (count[s.charAt(i) - 'a'] == 1) {
+                ans = i;
+                break;
+            }
+        }
+        System.out.println(ans);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+```
+
+**Time and space:** Do scans `O(n)` time aur `O(1)` space hain fixed alphabet pe.
+
+**Edges:** Khali string `-1`. Sab repeat hon to `-1`. Ek letter usi ka index `0` hai.
+:::
+
 3. [Ransom Note](https://leetcode.com/problems/ransom-note/). Magazine ki ginti `O(n)`. Note usse zyada maange to false.
+
+:::answer
+**Jawab:** `true`.
+
+Magazine `aab` se `a` do aur `b` ek milta hai. Note `aa` do `a` maangta hai, dono maujood hain, `b` bachta hai. Note `aaa` hota to teesra `a` slot `0` pe maangta aur `false` hota. Magazine ki ginti pehle banao, phir note usse kharch kare.
+
+```java Dsa03I3.java run
+public class Dsa03I3 {
+    public static void main(String[] args) {
+        // magazine supplies letters, the note spends them
+        String magazine = "aab";
+        String note = "aa";
+        int[] count = new int[26];
+        for (int i = 0; i < magazine.length(); i++) count[magazine.charAt(i) - 'a']++;
+        boolean ok = true;
+        for (int i = 0; i < note.length(); i++) {
+            int slot = note.charAt(i) - 'a';
+            if (count[slot] == 0) ok = false;
+            else count[slot]--;
+        }
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Count `O(n)` time aur `O(1)` space hai `26` letters pe.
+
+**Edges:** Khali note `true` hai, kuch maanga hi nahi. Khali magazine aur non-empty note `false`. Extra magazine letters burai nahi karte.
+:::
+
 4. [Longest Common Prefix](https://leetcode.com/problems/longest-common-prefix/). Sab strings ke pehle characters. Khali list aur ek string alag hain.
+
+:::answer
+**Jawab:** `"fl"`.
+
+Column `0`: `f`, `f`, `f` milte hain. Column `1`: `l`, `l`, `l` milte hain. Column `2`: `o`, `o`, aur `i`. `i` alag hai, ruk jao. Prefix `fl` hai. Khali list pe koi pehla string nahi. Ek string poori khud hi prefix hai.
+
+```java Dsa03I4.java run
+public class Dsa03I4 {
+    public static void main(String[] args) {
+        // stop at the first column that disagrees
+        String[] words = {"flower", "flow", "flight"};
+        int i = 0;
+        while (i < words[0].length()) {
+            char c = words[0].charAt(i);
+            boolean same = true;
+            for (int w = 1; w < words.length; w++) {
+                if (i >= words[w].length() || words[w].charAt(i) != c) same = false;
+            }
+            if (!same) break;
+            i++;
+        }
+        System.out.println(words[0].substring(0, i));
+    }
+}
+```
+
+**Expected output**
+
+```output
+fl
+```
+
+**Time and space:** Columns `O(S)` time hain jahan `S` sab strings ki lambai ka jod hai, extra space `O(1)` hai prefix alag se banane se pehle.
+
+**Edges:** Khali list alag case hai. Ek string apna poora text return karti hai. Koi common column na ho to khali string.
+:::
+
 5. [Is Subsequence](https://leetcode.com/problems/is-subsequence/). Do pointers `O(n)`. Yeh substring nahi hai. Beech ke characters chhoot sakte hain.
+
+:::answer
+**Jawab:** `true`.
+
+Pattern `abc`, text `ahbgdc`. `a` index `0` pe milta hai, pattern pointer `1`. `b` text ke `b` pe milta hai, pointer `2`. Beech ka `h` skip. `c` aakhri `c` pe milta hai. Pointer pattern ki length ke barabar ho gaya. Yeh substring nahi: `abc` text mein lagatar nahi hai, beech ke letters chhoot sakte hain.
+
+```java Dsa03I5.java run
+public class Dsa03I5 {
+    public static void main(String[] args) {
+        // pattern pointer only moves on a hit, text pointer always moves
+        String pattern = "abc";
+        String text = "ahbgdc";
+        int p = 0;
+        for (int i = 0; i < text.length() && p < pattern.length(); i++) {
+            if (text.charAt(i) == pattern.charAt(p)) p++;
+        }
+        System.out.println(p == pattern.length());
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Do pointers `O(n)` time aur `O(1)` space hain.
+
+**Edges:** Khali pattern `true`. Khali text aur non-empty pattern `false`. Order bigad jaaye to pointer ant tak nahi pahunchta.
+:::
+
 6. [Longest Palindrome by concatenating](https://leetcode.com/problems/longest-palindrome/). Counts `O(n)`. Ek odd count beech mein baith sakta hai.
+
+:::answer
+**Jawab:** length `7`.
+
+`abccccdd`: `a` ek, `b` ek, `c` chaar, `d` do. Even hissa: `c` ke `4` aur `d` ke `2`, jod `6`. Odd counts `a` aur `b` hain. Unme se ek beech mein baith sakta hai, `+1`, total `7`. Doosra odd apna even hissa `0` deta hai. Counts ek walk mein ban jaate hain.
+
+```java Dsa03I6.java run
+public class Dsa03I6 {
+    public static void main(String[] args) {
+        // pairs from every count, plus one odd center
+        String s = "abccccdd";
+        int[] count = new int[26];
+        for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;
+        int length = 0;
+        boolean odd = false;
+        for (int c : count) {
+            length += c / 2 * 2;
+            if (c % 2 == 1) odd = true;
+        }
+        if (odd) length++;
+        System.out.println(length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+7
+```
+
+**Time and space:** Count `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali string length `0`. Ek letter length `1`. Sab even hon to beech wala extra `+1` nahi lagta.
+:::
+
 7. [Reverse String](https://leetcode.com/problems/reverse-string/). Do pointers in place `O(n)` time `O(1)` space.
+
+:::answer
+**Jawab:** `o, l, l, e, h`.
+
+`h e l l o` ke ends `h` aur `o` badalte hain: `o e l l h`. Phir `e` aur `l`: `o l l e h`. Pointers beech mein milte hain, teesra `l` apni jagah rehta hai. Doosri array nahi banti.
+
+```java Dsa03I7.java run
+public class Dsa03I7 {
+    public static void main(String[] args) {
+        // swap ends until they meet
+        char[] s = {'h', 'e', 'l', 'l', 'o'};
+        int i = 0;
+        int j = s.length - 1;
+        while (i < j) {
+            char t = s[i];
+            s[i] = s[j];
+            s[j] = t;
+            i++;
+            j--;
+        }
+        for (char c : s) System.out.println(c);
+    }
+}
+```
+
+**Expected output**
+
+```output
+o
+l
+l
+e
+h
+```
+
+**Time and space:** In-place reverse `O(n)` time aur `O(1)` extra space hai.
+
+**Edges:** Khali array pe loop nahi chalta. Ek character wahi rehta hai. Do characters ek swap mein palat jaate hain.
+:::
+## Summary
+
+- **1. A count of letters.** Sirf yeh yaad rakho kaun kitni baar aaya.
+- **2. Anagrams.** Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi.
+- **3. Limits.** Wada toote to array galat slot pe jaata hai, ya seedha girta hai.
+- `letter - 'a'` sirf `a` se `z` ke liye hai. Anagram se pehle length check karo. Plus aur minus ke baad har slot zero hona chahiye.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `'d' - 'a'` kaun sa index hai? `count` us index pe kya rakhta hai, letter ya ginti?
+
+:::answer
+**Jawab:** index `3` hai. `count` us slot pe ginti rakhta hai, letter nahi.
+
+`'d' - 'a'` char codes ka farq hai. `a` slot `0`, `b` slot `1`, `c` slot `2`, `d` slot `3`. Slot ke andar `++` ek number badhata hai. Demo ek baar `'d'` daalta hai, isliye print `3` phir `1`. Slot mein character `'d'` store nahi hota. Letter sirf index chunne ka kaam karta hai.
+
+```java Dsa03Q1.java run
+public class Dsa03Q1 {
+    public static void main(String[] args) {
+        // 'd' lands in slot 3, and the slot stores a tally
+        int index = 'd' - 'a';
+        int[] count = new int[26];
+        count[index]++;
+        System.out.println(index);
+        System.out.println(count[index]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+1
+```
+
+**Time and space:** Ek letter ka update `O(1)` time aur `O(1)` space hai, `26` slots fixed hain.
+
+**Edges:** Khali word pe koi increment nahi, har slot `0`. Ek letter ek slot ko `1` karta hai. Capital `'D'` is hisaab se `0` se `25` ke bahar chala jaata hai.
+:::
+
 2. `aabbc` mein `count[2]` `1` kyun hai, aur `count[3]` print kyun nahi hota?
+
+:::answer
+**Jawab:** `count[2]` `1` hai kyunki `c` ek baar aaya. `count[3]` `0` hai aur chapter ka program use print nahi karta.
+
+`aabbc` ki walk: index `0` pe `a` slot `0` ko `1`, index `1` pe `a` use `2` karta hai, index `2` pe `b` slot `1` ko `1`, index `3` pe `b` use `2` karta hai, index `4` pe `c` slot `2` ko `1`. `d` kabhi nahi aaya, slot `3` zero rehta hai. Lesson sirf pehle teen slots print karta hai, isliye `count[3]` output mein nahi dikhta. Woh missing letter nahi, unprinted zero hai.
+
+```java Dsa03Q2.java run
+public class Dsa03Q2 {
+    public static void main(String[] args) {
+        // c is slot 2 once, d is slot 3 and stays zero
+        String s = "aabbc";
+        int[] count = new int[26];
+        for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;
+        System.out.println(count[2]);
+        System.out.println(count[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+0
+```
+
+**Time and space:** Poora count `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali string pe teeno printed slots `0` rehte hain. Ek hi `c` ho to `count[2]` `1` hai. Do `c` hon to wahi slot `2` ho jaata hai.
+:::
+
 3. `listen` aur `silent` anagram hain. Ek letter ki position alag hone se count kyun nahi bigadta?
+
+:::answer
+**Jawab:** position count ko nahi bigaadti. Jawab `true` hai. Pehle characters `l` aur `s` alag hain, phir bhi slots zero pe laut aate hain.
+
+`listen` ka `l` index `0` pe hai. `silent` ka `l` index `2` pe hai. Plus aur minus letter ka slot chunte hain, `i` ki jagah nahi. `l` ek baar `+1` aur ek baar `-1`, chahe dono events alag index pe hon. `s, i, t, e, n` ka bhi yahi hisaab hai. Ant mein koi slot non-zero nahi bachta.
+
+```java Dsa03Q3.java run
+public class Dsa03Q3 {
+    public static void main(String[] args) {
+        // position never enters the slot math
+        String a = "listen";
+        String b = "silent";
+        int[] count = new int[26];
+        for (int i = 0; i < a.length(); i++) {
+            count[a.charAt(i) - 'a']++;
+            count[b.charAt(i) - 'a']--;
+        }
+        boolean ok = true;
+        for (int c : count) if (c != 0) ok = false;
+        System.out.println(ok);
+        System.out.println(a.charAt(0));
+        System.out.println(b.charAt(0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+l
+s
+```
+
+**Time and space:** Plus-minus `O(n)` time aur `O(1)` space hai fixed `26` pe.
+
+**Edges:** Length alag ho to anagram nahi. Khali dono strings `true`. Ek extra repeat, jaise do `l`, ant mein woh slot `0` nahi rehta.
+:::
+
 4. `rat` aur `car` same length hain, phir bhi `false` kyun hai? Kaun se slots zero nahi bachte?
+
+:::answer
+**Jawab:** `false`. Non-zero slots `c` pe `-1` aur `t` pe `1` hain. `a` aur `r` wapas `0` hain.
+
+Length dono ki `3` hai, pehli gate pass ho jaati hai. `i = 0`: `r` plus, `c` minus. `i = 1`: `a` plus, `a` minus, `a` phir `0`. `i = 2`: `t` plus, `r` minus, `r` phir `0`, `t` `1` pe atka rehta hai, `c` `-1` pe. Ek bacha hua letter kaafi hai. Same length sirf total letters ka count milata hai, identity nahi.
+
+```java Dsa03Q4.java run
+public class Dsa03Q4 {
+    public static void main(String[] args) {
+        // same length, leftover c and t
+        String a = "rat";
+        String b = "car";
+        int[] count = new int[26];
+        for (int i = 0; i < a.length(); i++) {
+            count[a.charAt(i) - 'a']++;
+            count[b.charAt(i) - 'a']--;
+        }
+        boolean ok = true;
+        for (int c : count) if (c != 0) ok = false;
+        System.out.println(ok);
+        System.out.println(count['c' - 'a']);
+        System.out.println(count['t' - 'a']);
+        System.out.println(count['a' - 'a']);
+        System.out.println(count['r' - 'a']);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+-1
+1
+0
+0
+```
+
+**Time and space:** Check `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali strings `true` deti hain. Ek letter `a` aur `b` length mein barabar hain aur `false` dete hain. Do same words `true` dete hain.
+:::
+
 5. Length check hata do aur `b` ko chhota kar do. Code galat `false` dega, ya gir sakta hai? Kyun?
+
+:::answer
+**Jawab:** code galat `false` nahi deta, crash karta hai.
+
+`a` `"abc"` hai, `b` `"ab"` hai. Length check hataoge to loop `i` ko `0, 1, 2` tak le jaata hai kyunki woh `a.length()` dekhta hai. `i = 2` pe `b.charAt(2)` padhta hai. `b` mein index `2` hai hi nahi. `StringIndexOutOfBoundsException` aati hai. Lambi `b` hoti to crash ki jagah aakhri extra letters kabhi minus nahi hote, aur jawab chup chaap galat ho sakta tha. Chhoti `b` seedha girti hai.
+
+```java Dsa03Q5.java run
+public class Dsa03Q5 {
+    public static void main(String[] args) {
+        // shorter second word, index walks off its end
+        String a = "abc";
+        String b = "ab";
+        int[] count = new int[26];
+        try {
+            for (int i = 0; i < a.length(); i++) {
+                count[a.charAt(i) - 'a']++;
+                count[b.charAt(i) - 'a']--;
+            }
+            System.out.println("ran");
+        } catch (StringIndexOutOfBoundsException ex) {
+            System.out.println("crash");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+crash
+```
+
+**Time and space:** Length check khud `O(1)` time aur `O(1)` space hai. Bina uske chhoti string pe crash `O(1)` mein hi ho sakta hai.
+
+**Edges:** Dono khali hon to loop chalta hi nahi. Ek letter aur khali string length gate pe `false` honi chahiye, gate hataoge to `charAt` gir sakta hai.
+:::
+
 6. `"Ab"` is `26` slot wale count pe kyun unsafe hai? Map us case mein kya alag karta hai?
+
+:::answer
+**Jawab:** `"Ab"` is `26` array pe crash hai. Map `'A'` aur `'b'` ko alag keys pe `1` aur `1` rakhta hai.
+
+`'A' - 'a'` negative number hai, `0` se `25` ke bahar. `count[negative]` `ArrayIndexOutOfBoundsException` deta hai. Map key ke taur pe asli character rakhta hai. `'A'` aur `'a'` alag keys hain jab tak aap khud lower na karo. Fixed array tabhi safe hai jab wada ho ki har letter `a` se `z` hai.
+
+```java Dsa03Q6.java run
+public class Dsa03Q6 {
+    public static void main(String[] args) {
+        // capital A is outside 0..25, a map keeps the real char
+        String s = "Ab";
+        int[] count = new int[26];
+        try {
+            count[s.charAt(0) - 'a']++;
+            System.out.println("ok");
+        } catch (ArrayIndexOutOfBoundsException ex) {
+            System.out.println("crash");
+        }
+        java.util.Map<Character, Integer> map = new java.util.HashMap<>();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            map.put(ch, map.getOrDefault(ch, 0) + 1);
+        }
+        System.out.println(map.get('A'));
+        System.out.println(map.get('b'));
+    }
+}
+```
+
+**Expected output**
+
+```output
+crash
+1
+1
+```
+
+**Time and space:** Array update `O(1)` time aur `O(1)` space hai. Map average `O(n)` time aur `O(k)` space hai, `k` alag characters.
+
+**Edges:** Khali string dono tools pe khaali count hai. Ek capital akela array ko gira deta hai. Sirf lowercase pe array aur map same jawab dete hain.
+:::
 
 ## Assignment
 

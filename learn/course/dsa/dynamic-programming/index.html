@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Dynamic Programming — DSA in Java" data-title-en="Dynamic Programming — DSA in Java" data-desc-hi="Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane." data-desc-en="Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Dynamic Programming — DSA in Java</title>
   <meta name="description" content="Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,24 +66,25 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Dynamic Programming</span><span class="lang-en">Dynamic Programming</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 20 of 23</p>
-      <h1>Dynamic Programming</h1>
       <p class="lede">Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.</p>
       <ul class="meta">
-        <li>26 min read</li>
+        <li>42 min read</li>
         <li><a class="tag" href="../../../search/?tag=dp">dp</a> <a class="tag" href="../../../search/?tag=knapsack">knapsack</a> <a class="tag" href="../../../search/?tag=stairs">stairs</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a><ol><li><a href="#hi-11-overlap">1.1 Overlap</a></li><li><a href="#hi-12-store-it">1.2 Store it</a></li></ol></li><li><a href="#hi-2-stairs">2. Stairs</a><ol><li><a href="#hi-21-one-step-or-two">2.1 One step or two</a></li><li><a href="#hi-22-two-variables">2.2 Two variables</a></li></ol></li><li><a href="#hi-3-knapsack">3. Knapsack</a><ol><li><a href="#hi-31-weight-and-value">3.1 Weight and value</a></li><li><a href="#hi-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></li></ol></li><li><a href="#hi-4-memoization-and-tabulation">4. Memoization and tabulation</a><ol><li><a href="#hi-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></li><li><a href="#hi-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></li></ol></li><li><a href="#hi-5-kadane-the-third-classic">5. Kadane, the third classic</a><ol><li><a href="#hi-51-the-choice-at-each-index">5.1 The choice at each index</a></li><li><a href="#hi-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a><ol><li><a href="#hi-11-overlap">1.1 Overlap</a></li><li><a href="#hi-12-store-it">1.2 Store it</a></li></ol></li><li><a href="#hi-2-stairs">2. Stairs</a><ol><li><a href="#hi-21-one-step-or-two">2.1 One step or two</a></li><li><a href="#hi-22-two-variables">2.2 Two variables</a></li></ol></li><li><a href="#hi-3-knapsack">3. Knapsack</a><ol><li><a href="#hi-31-weight-and-value">3.1 Weight and value</a></li><li><a href="#hi-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></li></ol></li><li><a href="#hi-4-memoization-and-tabulation">4. Memoization and tabulation</a><ol><li><a href="#hi-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></li><li><a href="#hi-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></li></ol></li><li><a href="#hi-5-kadane-the-third-classic">5. Kadane, the third classic</a><ol><li><a href="#hi-51-the-choice-at-each-index">5.1 The choice at each index</a></li><li><a href="#hi-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Dynamic programming ka seedha matlab yeh hai: bada jawab chhote jawabon se banta hai, aur wahi chhota jawab baar baar maanga jaata hai. Aap use ek baar nikal kar rakh lete ho. Agli baar tree ko phir se nahi chalate. Rakhne ki jagah ek variable bhi ho sakti hai, ek array bhi.</p>
 <p>Abhishek, aap recursion dekh chuke ho. Wahan method chhote input pe khud ko call karti thi. Stairs ke sawal mein bhi chhota input hai: <code>n</code> seedhiyon tak pahunchne ke tareeke, <code>n - 1</code> aur <code>n - 2</code> ke tareekon ka jod hain. Farq yeh hai ki is chapter ka code woh tree banata nahi. Woh do numbers ko aage sarkata hai. Doosra program ek chhota knapsack hai. Har capacity ka best value ek <code>int</code> array mein pada rehta hai.</p>
 <p>Is chapter ke do numbers yaad rakhne layak hain. <code>ways(4)</code> ki value <code>5</code> hai. <code>ways(2)</code> ki value <code>2</code> hai. Knapsack mein do items hain. Pehle ka weight <code>2</code> aur value <code>3</code> hai. Doosre ka weight <code>3</code> aur value <code>4</code> hai. Capacity <code>5</code> hai. Best value <code>7</code> hai, kyunki dono items ek saath samaate hain. Output neeche hai. Pehle haath se jod kar dekho, phir print se milao.</p>
 <p>Naam dynamic programming lamba hai. Kaam lamba nahi hai. Chhota jawab likho, use dobara use karo, aur loop ko us direction mein chalao jo purane jawab ko bigade nahi. Knapsack mein woh direction right se left hai. Us direction ka reason section 3 mein numbers ke saath hai.</p>
 <h2 id="hi-1-reuse-a-smaller-answer"><a href="#hi-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Google ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale. Yeh Google ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Google's could store a smaller answer and reuse it instead of computing it again. This is an analogy, not Google's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Reuse the answer</p><p class="diagram__sub">Jaise Google chhota jawab dobara use kare</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask</strong><span>overlap</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Store</strong><span>save</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Read</strong><span>reuse</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Same sawal","line":"Chhota jawab kai branches mein wapas aata hai"},{"title":"2. Padh lo","line":"Ek baar likha hua number agli baar compute nahi hota"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale.</p><p class="company__line lang-en">A system like IRCTC's could store a smaller answer and reuse it instead of computing it again.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Reuse the answer</p><p class="diagram__sub">Jaise IRCTC chhota jawab dobara use kare</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask</strong><span>overlap</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Store</strong><span>save</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Read</strong><span>reuse</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Same sawal","line":"Chhota jawab kai branches mein wapas aata hai","focus":0},{"title":"2. Padh lo","line":"Ek baar likha hua number agli baar compute nahi hota","focus":1},{"title":"3. Read","line":"Yeh node Read hai. Picture mein iska kaam reuse hai.","focus":2}]</script></figure>
 <h3 id="hi-11-overlap"><a href="#hi-11-overlap">1.1 Overlap</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Overlap</p><p class="diagram__sub">Jaise Overlap ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>n</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>n - 1</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>n - 2</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ways(4)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. n","line":"Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai.","focus":0},{"title":"2. n - 1","line":"seedhiyon tak aakhri kadam ya to ek seedhi ka hota hai, ya do seedhi ka.","focus":1},{"title":"3. n - 2","line":"Ek seedhi wale kadam se pehle aap pe the.","focus":2},{"title":"4. ways(4)","line":"Do seedhi wale kadam se pehle aap pe the.","focus":3}]</script></figure>
 <p>Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai. Stairs pe socho. <code>n</code> seedhiyon tak aakhri kadam ya to ek seedhi ka hota hai, ya do seedhi ka. Ek seedhi wale kadam se pehle aap <code>n - 1</code> pe the. Do seedhi wale kadam se pehle aap <code>n - 2</code> pe the. Dono groups alag hain, kyunki aakhri kadam alag hai. Isliye unki ginti judti hai.</p>
 <p><code>ways(4)</code> ko <code>ways(3)</code> aur <code>ways(2)</code> chahiye. <code>ways(3)</code> ko khud <code>ways(2)</code> aur <code>ways(1)</code> chahiye. <code>ways(2)</code> do jagah maanga gaya. Ek baar seedha <code>ways(4)</code> ke liye, ek baar <code>ways(3)</code> ke andar. Yahi overlap hai. Do seedhiyon pe yeh dohrava chhota lagta hai. <code>n</code> bada hote hi wahi <code>ways(2)</code> sau branches mein wapas aayega, agar aap har baar recursion se nikaloge.</p>
 <p>Recursion wala tree galat jawab nahi deta. Woh same jod ko baar baar karta hai. Dynamic programming ka faisla yeh hai ki same jod ko doosri baar compute mat karo. Jo number ek baar nikal chuka hai, use padh lo. Stairs mein woh number do variables mein rehta hai. Knapsack mein woh number <code>dp[c]</code> mein rehta hai, jahan <code>c</code> capacity hai.</p>
@@ -82,9 +95,10 @@
 <p>Stairs wala code array nahi banata. Use sirf do pichle answers chahiye, poori history nahi. <code>a</code> purana hai, <code>b</code> naya hai. Naya jod <code>a + b</code> hai. Phir <code>a</code> us jagah aa jaata hai jahan <code>b</code> tha, aur <code>b</code> naya jod ban jaata hai. Do dabbe aage sarakte hain. Isse memory chhoti rehti hai, aur <code>n = 4</code> jaisa chhota case haath se chal jaata hai.</p>
 <p>Store karte waqt yeh sawal zaroori hai: main jo padh raha hoon, woh kis round ka jawab hai? Stairs mein <code>a</code> aur <code>b</code> hamesha pichle do steps ke answers hain, current step se pehle ke. Knapsack mein <code>dp[c - weight]</code> ko is item se update ho chuka hona chahiye ya nahi, yeh loop ki direction batati hai. Galat direction same item ko do baar jod deti hai. Sahi direction pichle items ka jawab padhti hai. Yeh baat section 3.2 ka poora kaam hai.</p>
 <h2 id="hi-2-stairs"><a href="#hi-2-stairs">2. Stairs</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Google ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai. Yeh Google ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Google's could add the two previous stair counts to get the next one. This is an analogy, not Google's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Stair counts</p><p class="diagram__sub">Jaise Google do pichle seedhi-count jode</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>One</strong><span>earlier</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Two</strong><span>previous</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Next</strong><span>sum</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Do purane","line":"ways(1) ki value 1 hai aur ways(2) ki value 2 hai"},{"title":"2. Jod","line":"ways(4) un do pichle counts ka sum hai, value 5"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai.</p><p class="company__line lang-en">A system like Uber's could add the two previous stair counts to get the next one.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Stair counts</p><p class="diagram__sub">Jaise Uber do pichle seedhi-count jode</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>One</strong><span>earlier</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Two</strong><span>previous</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Next</strong><span>sum</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Do purane","line":"ways(1) ki value 1 hai aur ways(2) ki value 2 hai","focus":0},{"title":"2. Jod","line":"ways(4) un do pichle counts ka sum hai, value 5","focus":1},{"title":"3. Next","line":"Yeh node Next hai. Picture mein iska kaam sum hai.","focus":2}]</script></figure>
 <h3 id="hi-21-one-step-or-two"><a href="#hi-21-one-step-or-two">2.1 One step or two</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">One step or two</p><p class="diagram__sub">Jaise One step or two ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>n</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>1</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ways(1)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. n","line":"Seedhiyan ek line mein hain.","focus":0},{"title":"2. 1","line":"Ek kadam ek seedhi chadhta hai.","focus":1},{"title":"3. 2","line":"Doosra kadam do seedhi chadhta hai.","focus":2},{"title":"4. ways(1)","line":"Zero se tak pahunchna hai.","focus":3}]</script></figure>
 <p>Seedhiyan ek line mein hain. Ek kadam ek seedhi chadhta hai. Doosra kadam do seedhi chadhta hai. Zero se <code>n</code> tak pahunchna hai. Order matter karta hai. <code>1</code> phir <code>2</code> alag raasta hai, <code>2</code> phir <code>1</code> alag raasta hai.</p>
 <p><code>ways(1)</code> ek hai. Sirf ek single step. Code mein <code>n &lt;= 2</code> pe seedha <code>n</code> return hota hai, isliye <code>ways(1)</code> ki value <code>1</code> hai. <code>ways(2)</code> do hain. Do single steps: <code>1+1</code>. Ya ek double step: <code>2</code>. Isliye return value <code>2</code> hai. Yahi do numbers baad ke loop ki shuruaat hain.</p>
 <p><code>ways(3)</code> un do ka jod hai. Aakhri kadam single ho to pehle <code>ways(2)</code> raaste. Aakhri kadam double ho to pehle <code>ways(1)</code> raasta. <code>2 + 1 = 3</code>. Teen raaste yeh hain: <code>1+1+1</code>, <code>1+2</code>, aur <code>2+1</code>.</p>
@@ -113,7 +127,7 @@
         <span class="tok-k">return</span> b;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         System.out.println(ways(<span class="tok-n">4</span>));
         System.out.println(ways(<span class="tok-n">2</span>));
     }
@@ -124,9 +138,10 @@
 <p><code>int a = 1, b = 2</code> ek hi line mein do declare hain. Dono <code>int</code> hain. <code>c</code> loop ke andar hai, isliye har chakkar mein naya local variable banta hai. <code>a</code> aur <code>b</code> loop ke bahar hain, isliye woh sarakte rehte hain. Return <code>b</code> hai, <code>c</code> nahi, kyunki <code>c</code> loop ke block mein hi zinda hai. Aakhri jod <code>b</code> mein copy ho chuka hota hai.</p>
 <p>Agar <code>n = 5</code> poochho, to ek aur chakkar chalega. <code>a = 3</code>, <code>b = 5</code> se <code>c = 8</code>, aur <code>b</code> ban ke <code>8</code>. Aath raaste honge. Code wahi rahega. Sirf loop ek baar aur ghoomega. Assignment mein yeh aath aap variables se nikaloge, list likhna optional hai.</p>
 <h2 id="hi-3-knapsack"><a href="#hi-3-knapsack">3. Knapsack</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo. Yeh Flipkart ka private cart nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could fill a cart up to a budget and keep the best value. Take a whole item or leave it. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Cart and budget</p><p class="diagram__sub">Jaise Flipkart cart budget tak bhare</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Item</strong><span>once</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Budget</strong><span>capacity</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Value</strong><span>best</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Dono items","line":"Weight 2 aur 3 capacity 5 mein samaate hain"},{"title":"2. Best value","line":"Values 3 aur 4 milkar dp ke last slot ko 7 banate hain"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo.</p><p class="company__line lang-en">A system like Google Maps's could fill a cart up to a budget and keep the best value. Take a whole item or leave it.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Cart and budget</p><p class="diagram__sub">Jaise Google Maps cart budget tak bhare</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Item</strong><span>once</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Budget</strong><span>capacity</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Value</strong><span>best</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Dono items","line":"Weight 2 aur 3 capacity 5 mein samaate hain","focus":0},{"title":"2. Best value","line":"Values 3 aur 4 milkar dp ke last slot ko 7 banate hain","focus":1},{"title":"3. Value","line":"Yeh node Value hai. Picture mein iska kaam best hai.","focus":2}]</script></figure>
 <h3 id="hi-31-weight-and-value"><a href="#hi-31-weight-and-value">3.1 Weight and value</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Weight and value</p><p class="diagram__sub">Jaise Weight and value ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>5</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>4</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 5","line":"Item ka weight bag mein jagah leta hai.","focus":0},{"title":"2. 2","line":"Item ki value woh faayda hai jo aap rakhna chahte ho.","focus":1},{"title":"3. 3","line":"Is demo mein bag ki capacity hai.","focus":2},{"title":"4. 4","line":"Item ka tukda allowed nahi.","focus":3}]</script></figure>
 <p>Knapsack ek bag hai. Item ka weight bag mein jagah leta hai. Item ki value woh faayda hai jo aap rakhna chahte ho. Is demo mein bag ki capacity <code>5</code> hai. Do items hain. Pehla weight <code>2</code>, value <code>3</code>. Doosra weight <code>3</code>, value <code>4</code>. Item ka tukda allowed nahi. Poora lo, ya chhodo. Isi ko 0/1 knapsack kehte hain. <code>0</code> chhodna hai. <code>1</code> ek baar lena hai. Same item do baar nahi jaata.</p>
 <p>Chaar choices haath se likh lo.</p>
 <p>Kuch na lo. Weight <code>0</code>, value <code>0</code>.</p>
@@ -155,7 +170,7 @@
 <blockquote><p>Yaad rakho: capacity ki loop right se left chalti hai, taaki <code>dp[c - weight]</code> abhi is item se update na hua ho. Warna wahi item do baar jud jaata hai.</p></blockquote>
 <figure class="code"><figcaption><span>KnapsackDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KnapsackDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] w = {<span class="tok-n">2</span>, <span class="tok-n">3</span>};
         <span class="tok-k">int</span>[] v = {<span class="tok-n">3</span>, <span class="tok-n">4</span>};
         <span class="tok-k">int</span> cap = <span class="tok-n">5</span>;
@@ -174,10 +189,11 @@
 <p><code>if (take &gt; dp[c])</code> tab hi likhta hai jab lena behtar ho. Barabar hone pe purana number rehta hai. Is input pe barabar ka case nahi hai. Dono items milke <code>7</code> hai, jo sirf pehle item ke <code>3</code> se bada hai aur sirf doosre ke <code>4</code> se bhi bada hai. <code>main</code> sirf <code>dp[5]</code> print karti hai. Beech ka array print nahi hota. Use upar wali table se padho.</p>
 <p>Agar capacity <code>4</code> hoti, to best <code>4</code> hota, sirf doosra item. Dono nahi samaate. Code ko badle bina yeh table se dikh jaata hai. Capacity badalne pe <code>dp</code> ki length badlegi aur right se left wahi rule rahega.</p>
 <h2 id="hi-4-memoization-and-tabulation"><a href="#hi-4-memoization-and-tabulation">4. Memoization and tabulation</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Netflix ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale. Yeh Netflix ka private cache nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Netflix could compute a small answer once and keep it, so the same question does not run again on the next branch. This is not a private Netflix cache.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Save the small answer</p><p class="diagram__sub">Jaise Netflix chhota jawab ek baar rakh kar padhe</p><p class="diagram__pill diagram__pill--ok">two styles</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask n</strong><span>top-down</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Memo</strong><span>saved</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Table</strong><span>bottom-up</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Read</strong><span>same 5</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Ask","line":"ways(4) chhote 3 aur 2 ko maangta hai"},{"title":"2. Memo","line":"Ek baar likha number dobara compute nahi hota"},{"title":"3. Table","line":"Loop 1 se n tak array bharti hai"},{"title":"4. Read","line":"Dono style ways(4) ko 5 dete hain"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale.</p><p class="company__line lang-en">A system like Zomato could compute a small answer once and keep it, so the same question does not run again on the next branch.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Save the small answer</p><p class="diagram__sub">Jaise Zomato chhota jawab ek baar rakh kar padhe</p><p class="diagram__pill diagram__pill--ok">two styles</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask n</strong><span>top-down</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Memo</strong><span>saved</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Table</strong><span>bottom-up</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Read</strong><span>same 5</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Ask","line":"ways(4) chhote 3 aur 2 ko maangta hai","focus":0},{"title":"2. Memo","line":"Ek baar likha number dobara compute nahi hota","focus":1},{"title":"3. Table","line":"Loop 1 se n tak array bharti hai","focus":2},{"title":"4. Read","line":"Dono style ways(4) ko 5 dete hain","focus":3}]</script></figure>
 <p>Upar wala stairs code pehle se bottom-up hai, do variables ke saath. Is section ka naya hissa do naam hain. Memoization top-down hai: recursion chhoti call karti hai, aur jawab ek array mein likh aati hai. Tabulation bottom-up hai: loop chhote index se bade index tak table bharti hai. Dono ka jawab same hona chahiye. Farq order ka hai, aur farq stack ka hai.</p>
 <h3 id="hi-41-top-down-on-the-stairs"><a href="#hi-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Top-down on the stairs</p><p class="diagram__sub">Jaise Top-down on the stairs ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ways(4)</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ways(3)</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ways(2)</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ways(1)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. ways(4)","line":"Bina memory ke do branches mein alag se chalta.","focus":0},{"title":"2. ways(3)","line":"Chhote pe yeh chhupa rehta hai.","focus":1},{"title":"3. ways(2)","line":"Bada wahi chhote sawal baar baar poochta hai.","focus":2},{"title":"4. ways(1)","line":"Memo array us dohraane ko rokta hai.","focus":3}]</script></figure>
 <p><code>ways(4)</code> ko <code>ways(3)</code> aur <code>ways(2)</code> chahiye. <code>ways(3)</code> ko <code>ways(2)</code> aur <code>ways(1)</code> chahiye. Bina memory ke <code>ways(2)</code> do branches mein alag se chalta. Chhote <code>n</code> pe yeh chhupa rehta hai. Bada <code>n</code> wahi chhote sawal baar baar poochta hai. Memo array us dohraane ko rokta hai.</p>
 <p><code>memo[n] != 0</code> ka matlab yeh slot pehle se bhara hai. Stairs ke answers <code>1</code> se shuru hote hain, zero valid answer nahi hai, isliye zero ko &quot;abhi khali&quot; maan sakte ho. <code>ways(1)</code> aur <code>ways(2)</code> seedhe <code>1</code> aur <code>2</code> return karte hain, memo ki zaroorat nahi. <code>ways(4)</code> pehle <code>ways(3)</code> ko call karta hai. <code>ways(3)</code> <code>ways(2) + ways(1)</code> likhta hai, yaani <code>2 + 1 = 3</code>, aur <code>memo[3] = 3</code>. Phir <code>ways(4)</code> <code>ways(2)</code> jodta hai. <code>memo[4] = 3 + 2 = 5</code>. Agar koi aur branch <code>ways(3)</code> pooche, array <code>3</code> de deti hai. Doosri recursion nahi chalti.</p>
 <p>Time <code>O(n)</code> hai, kyunki har index ek baar compute hota hai. Bina memo ke yahi recursion lagbhag <code>O(2^n)</code> calls karti hai, Fibonacci ki tarah. Space do jagah hai: <code>memo</code> array <code>O(n)</code>, aur recursion stack <code>O(n)</code> gehrai, kyunki pehli branch <code>n</code> se <code>1</code> tak jaati hai usse pehle ki koi return ho. Top-down stack maangta hai. Chhote <code>n = 4</code> pe stack chhoti hai. Bade <code>n</code> pe stack overflow ka khayal rakho.</p>
@@ -239,12 +255,14 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
 <p>Ek edge case: capacity <code>0</code> turant <code>0</code> return karti hai. Item bacha ho tab bhi bag khali hai. Doosra edge: weight capacity se bada ho to sirf skip chalti hai. <code>take</code> branch band rehti hai. Teesra edge: memo ko <code>0</code> se mat bharo jab <code>0</code> valid answer ho. Knapsack mein yahi galti purani call ko nayi call bana deti hai.</p>
 <h2 id="hi-5-kadane-the-third-classic"><a href="#hi-5-kadane-the-third-classic">5. Kadane, the third classic</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Uber roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai. Yeh Uber ka private profit nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Uber could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers. This is not a private Uber profit.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">One choice at each day</p><p class="diagram__sub">Jaise Uber har din purana sum ya naya start chune</p><p class="diagram__pill diagram__pill--ok">O(n)</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Day -2</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Restart 1</strong><span>drop the past</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Window 6</strong><span>4 to 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Best 6</strong><span>stays</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Start","line":"Pehla din -2 best bhi hai aur current bhi"},{"title":"2. Restart","line":"1 akela, -2 ke saath judne se behtar hai"},{"title":"3. Window","line":"4, -1, 2, 1 ka sum 6 hai"},{"title":"4. Best","line":"-5 ke baad bhi best 6 pe rukta hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai.</p><p class="company__line lang-en">A system like Swiggy could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One choice at each day</p><p class="diagram__sub">Jaise Swiggy har din purana sum ya naya start chune</p><p class="diagram__pill diagram__pill--ok">O(n)</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Day -2</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Restart 1</strong><span>drop the past</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Window 6</strong><span>4 to 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Best 6</strong><span>stays</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Start","line":"Pehla din -2 best bhi hai aur current bhi","focus":0},{"title":"2. Restart","line":"1 akela, -2 ke saath judne se behtar hai","focus":1},{"title":"3. Window","line":"4, -1, 2, 1 ka sum 6 hai","focus":2},{"title":"4. Best","line":"-5 ke baad bhi best 6 pe rukta hai","focus":3}]</script></figure>
 <h3 id="hi-51-the-choice-at-each-index"><a href="#hi-51-the-choice-at-each-index">5.1 The choice at each index</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The choice at each index</p><p class="diagram__sub">Jaise The choice at each index ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>i</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>-2, 1, -3, 4, -1, 2, 1, -5,</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>4, -1, 2, 1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>6</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. i","line":"Kadane wahi DP hai jisme state chhoti hai.","focus":0},{"title":"2. -2, 1, -3, 4, -1, 2, 1, -5,","line":"Index pe do choices hain.","focus":1},{"title":"3. 4, -1, 2, 1","line":"Is element ko purane hisse ke saath jodo, ya yahin se naya hissa shuru karo.","focus":2},{"title":"4. 6","line":"Purana hissa sirf tab useful hai jab uska sum is element ke saath bada pade.","focus":3}]</script></figure>
 <p>Kadane wahi DP hai jisme state chhoti hai. Index <code>i</code> pe do choices hain. Is element ko purane hisse ke saath jodo, ya yahin se naya hissa shuru karo. Purana hissa sirf tab useful hai jab uska sum is element ke saath bada pade. Sample <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code> pe best window <code>4, -1, 2, 1</code> hai, sum <code>6</code>.</p>
 <p>Yeh top-down bhi likha ja sakta hai: <code>best(i)</code> aakhri index <code>i</code> wale best sum ko kahe. <code>best(i) = a[i] + max(0, best(i - 1))</code> jab aap zero se neeche nahi girna chahte, lekin all-negative array pe zero galat hai kyunki kam se kam ek element chahiye. Is file ka code <code>Math.max(a[i], cur + a[i])</code> rakhta hai. All-negative <code>-3, -1, -2</code> ka jawab <code>-1</code> hai, zero nahi.</p>
 <h3 id="hi-52-why-the-space-is-o1"><a href="#hi-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Why the space is O(1)</p><p class="diagram__sub">Jaise Why the space is O(1) ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>dp[i]</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>cur</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>best</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>O(n)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. dp[i]","line":"Poori table rakhne ki zaroorat nahi, kyunki agle index ko sirf pichla chahiye.","focus":0},{"title":"2. cur","line":"Do variables, aur , kaafi hain.","focus":1},{"title":"3. best","line":"Stairs ke do variables jaisa hi sikodna hai.","focus":2},{"title":"4. O(n)","line":"Farq yeh hai ki Kadane max rakhta hai, stairs jod rakhti hai.","focus":3}]</script></figure>
 <p>Poori table <code>dp[i]</code> rakhne ki zaroorat nahi, kyunki agle index ko sirf pichla <code>cur</code> chahiye. Do variables, <code>cur</code> aur <code>best</code>, kaafi hain. Time <code>O(n)</code> hai, ek walk. Space <code>O(1)</code> hai. Stairs ke do variables jaisa hi sikodna hai. Farq yeh hai ki Kadane max rakhta hai, stairs jod rakhti hai.</p>
 <p>Khali array pe <code>a[0]</code> crash hai. Ek element pe loop nahi chalti, wahi element best hai. Zero akela <code>{0}</code> print <code>0</code> hai.</p>
 <figure class="code"><figcaption><span>KadaneDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KadaneDemo {
@@ -274,9 +292,364 @@
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Stairs, plain recursion</td><td><code>O(2^n)</code></td><td><code>O(n)</code></td><td>Same chhota sawal baar baar. <code>n = 4</code> pe chhupa rehta hai.</td></tr><tr><td>Stairs, memo top-down</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Har index ek baar. Stack bhi <code>O(n)</code>.</td></tr><tr><td>Stairs, table or two variables</td><td><code>O(n)</code></td><td><code>O(n) or O(1)</code></td><td>Table <code>O(n)</code> space. Do variables <code>O(1)</code> space.</td></tr><tr><td>0/1 knapsack memo</td><td><code>O(nW)</code></td><td><code>O(nW)</code></td><td>State <code>(item, capacity)</code>. <code>-1</code> khali slot, <code>0</code> valid value.</td></tr><tr><td>0/1 knapsack one array</td><td><code>O(nW)</code></td><td><code>O(W)</code></td><td>Right to left. Left to right item ko do baar le leta hai.</td></tr><tr><td>Kadane</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Ek choice per index. All-negative pe least bad element.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. Do variables <code>O(n)</code> time <code>O(1)</code> space. <code>n = 1</code> aur <code>n = 2</code> base hain.</li><li><a href="https://leetcode.com/problems/house-robber/" rel="noopener noreferrer" target="_blank">House Robber</a>. Pichle do ghar <code>O(n)</code> time <code>O(1)</code> space. Padosi ek saath nahi. Khali array <code>0</code>.</li><li><a href="https://leetcode.com/problems/coin-change/" rel="noopener noreferrer" target="_blank">Coin Change</a>. Bottom-up <code>O(amount * coins)</code>. Impossible pe <code>-1</code>. Amount <code>0</code> pe <code>0</code> coins.</li><li><a href="https://leetcode.com/problems/partition-equal-subset-sum/" rel="noopener noreferrer" target="_blank">Partition Equal Subset Sum</a>. 0/1 knapsack <code>O(n * sum/2)</code>. Odd total false.</li><li><a href="https://leetcode.com/problems/longest-increasing-subsequence/" rel="noopener noreferrer" target="_blank">Longest Increasing Subsequence</a>. DP <code>O(n^2)</code>. Tails wala patience <code>O(n log n)</code>.</li><li><a href="https://leetcode.com/problems/unique-paths/" rel="noopener noreferrer" target="_blank">Unique Paths</a>. Grid DP <code>O(m * n)</code>. Ek row <code>O(n)</code> space mein sikod sakte ho.</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Kadane <code>O(n)</code> <code>O(1)</code>. All-negative aur ek element.</li><li><a href="https://leetcode.com/problems/edit-distance/" rel="noopener noreferrer" target="_blank">Edit Distance</a>. Do strings <code>O(n * m)</code> time aur space. Khali string doosri ki lambai hai.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. Do variables <code>O(n)</code> time <code>O(1)</code> space. <code>n = 1</code> aur <code>n = 2</code> base hain.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ways(5)</code> <code>8</code> hai. <code>ways(1)</code> <code>1</code> hai aur <code>ways(2)</code> <code>2</code> hai.</p>
+<p><code>1</code> aur <code>2</code> base hain, loop unpe chalti hi nahi. <code>ways(3) = 2+1 = 3</code>, <code>ways(4) = 3+2 = 5</code>, <code>ways(5) = 5+3 = 8</code>. Do variables <code>a</code> aur <code>b</code> poori table ki jagah yahi do pichle answers rakhte hain.</p>
+<figure class="code"><figcaption><span>Dsa20I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I1 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
+        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
+        <span class="tok-k">int</span> a = <span class="tok-n">1</span>, b = <span class="tok-n">2</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">3</span>; i &lt;= n; i++) {
+            <span class="tok-k">int</span> c = a + b;
+            a = b;
+            b = c;
+        }
+        <span class="tok-k">return</span> b;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// two variables keep ways(n-2) and ways(n-1)</span>
+        System.out.println(ways(<span class="tok-n">5</span>));
+        System.out.println(ways(<span class="tok-n">1</span>));
+        System.out.println(ways(<span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Loop <code>O(n)</code> time hai. Do variables <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> aur <code>n = 2</code> seedha return. <code>n = 0</code> is code mein <code>0</code> dega, seedhiyan nahi. Negative <code>n</code> bhi <code>n</code> return karega, sawal ka case nahi. Ek hi step allowed ho to yeh do-step wala jod galat ho jaata hai.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/house-robber/" rel="noopener noreferrer" target="_blank">House Robber</a>. Pichle do ghar <code>O(n)</code> time <code>O(1)</code> space. Padosi ek saath nahi. Khali array <code>0</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>[1, 2, 3, 1]</code> ka best <code>4</code> hai. Khali array <code>0</code> hai.</p>
+<p><code>1</code>: best <code>1</code>. <code>2</code>: <code>max(1, 2) = 2</code>. <code>3</code>: <code>max(2, 1+3) = 4</code>. Aakhri <code>1</code>: <code>max(4, 2+1) = 4</code>. Ghar <code>1</code> aur ghar <code>3</code> saath hain, padosi <code>2</code> aur <code>4</code> nahi. Khali loop ek baar nahi chalti, <code>prev1</code> <code>0</code> rehta hai.</p>
+<figure class="code"><figcaption><span>Dsa20I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> rob(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> prev2 = <span class="tok-n">0</span>, prev1 = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
+            <span class="tok-k">int</span> cur = Math.max(prev1, prev2 + x);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        <span class="tok-k">return</span> prev1;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// take this house plus the one before last, or skip it</span>
+        System.out.println(rob(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}));
+        System.out.println(rob(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai. Do pichle ghar <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali array <code>0</code>. Ek ghar usi ki value. Saare <code>0</code> pe <code>0</code>. Negative loot is problem mein nahi, max phir bhi chhota number chhod dega. Duplicate values padosi rule nahi todte.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/coin-change/" rel="noopener noreferrer" target="_blank">Coin Change</a>. Bottom-up <code>O(amount * coins)</code>. Impossible pe <code>-1</code>. Amount <code>0</code> pe <code>0</code> coins.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> amount <code>11</code> pe <code>3</code> coins hain, <code>5+5+1</code>. Amount <code>0</code> pe <code>0</code> coins. Sirf <code>2</code> se <code>3</code> ban hi nahi sakta, <code>-1</code>.</p>
+<p><code>dp[0] = 0</code>. <code>5</code> do baar aur <code>1</code> ek baar. <code>dp[11]</code> <code>3</code> tak girta hai. Amount <code>0</code> pe loop <code>x = coin</code> se shuru hota hai aur <code>0</code> se pehle nahi jaata, <code>dp[0]</code> <code>0</code> rehta hai. Coin <code>2</code> amount <code>3</code> ko chhoo hi nahi paata, sentinel <code>amount+1</code> reh jaata hai, print <code>-1</code>.</p>
+<figure class="code"><figcaption><span>Dsa20I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> coin(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[amount + <span class="tok-n">1</span>];
+        Arrays.fill(dp, amount + <span class="tok-n">1</span>);
+        dp[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> x = coin; x &lt;= amount; x++) {
+                dp[x] = Math.min(dp[x], dp[x - coin] + <span class="tok-n">1</span>);
+            }
+        }
+        <span class="tok-k">return</span> dp[amount] &gt; amount ? -<span class="tok-n">1</span> : dp[amount];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left to right is correct here because a coin may be reused</span>
+        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>}, <span class="tok-n">11</span>));
+        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>}, <span class="tok-n">0</span>));
+        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+0
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Bottom-up <code>O(amount * coins)</code> time hai. <code>dp</code> array <code>O(amount)</code> space hai.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> hamesha <code>0</code>. Khali coin list aur amount <code>&gt; 0</code> pe <code>-1</code>. Ek coin jo amount ko divide kare, count <code>amount / coin</code>. Duplicate coin same <code>dp</code> ko dobara behtar nahi banata.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/partition-equal-subset-sum/" rel="noopener noreferrer" target="_blank">Partition Equal Subset Sum</a>. 0/1 knapsack <code>O(n * sum/2)</code>. Odd total false.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>[1, 5, 11, 5]</code> true hai. <code>[1, 2, 3, 5]</code> false hai kyunki total <code>11</code> odd hai.</p>
+<p>Pehla total <code>22</code>, aadha <code>11</code>. <code>11</code> ek taraf aur <code>1+5+5</code> doosri taraf. Doosra total <code>11</code> do barabar hisson mein nahi toot-ta. Even case 0/1 knapsack hai, target <code>sum/2</code>, right-to-left taaki item do baar na jude.</p>
+<figure class="code"><figcaption><span>Dsa20I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I4 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) sum += x;
+        <span class="tok-k">if</span> ((sum &amp; <span class="tok-n">1</span>) == <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">int</span> t = sum / <span class="tok-n">2</span>;
+        <span class="tok-k">boolean</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[t + <span class="tok-n">1</span>];
+        dp[<span class="tok-n">0</span>] = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = t; c &gt;= x; c--) dp[c] = dp[c] || dp[c - x];
+        }
+        <span class="tok-k">return</span> dp[t];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// odd totals cannot split; even totals use a 0/1 knapsack</span>
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">11</span>, <span class="tok-n">5</span>}));
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> <code>O(n * sum/2)</code> time hai. Boolean row <code>O(sum/2)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array total <code>0</code>, even, <code>dp[0]</code> true. Ek element odd ho to false, even <code>2</code> ho to do <code>1</code> nahi bante kyunki item ek hi hai, false. Duplicate <code>5, 5</code> target <code>5</code> pe true. Negative number sum ko odd/even ulta kar sakta hai.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/longest-increasing-subsequence/" rel="noopener noreferrer" target="_blank">Longest Increasing Subsequence</a>. DP <code>O(n^2)</code>. Tails wala patience <code>O(n log n)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> lambai <code>4</code> hai. Ek sequence <code>2, 3, 7, 101</code> hai.</p>
+<p><code>10</code> aur <code>9</code> lambai <code>1</code> se shuru hote hain. <code>2</code> bhi <code>1</code>. <code>5</code> <code>2</code> ke baad <code>2</code>. <code>3</code> <code>2</code> ke baad <code>2</code>. <code>7</code> <code>3</code> ya <code>5</code> ke baad <code>3</code>. <code>101</code> uske baad <code>4</code>. <code>18</code> <code>7</code> ke baad <code>4</code> nahi badalta, <code>101</code> se chhota hai. Best <code>4</code>.</p>
+<figure class="code"><figcaption><span>Dsa20I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I5 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lis(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> n = a.length;
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">int</span> best = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
+            dp[i] = <span class="tok-n">1</span>;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; i; j++) {
+                <span class="tok-k">if</span> (a[j] &lt; a[i]) dp[i] = Math.max(dp[i], dp[j] + <span class="tok-n">1</span>);
+            }
+            best = Math.max(best, dp[i]);
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every earlier smaller value can extend by one</span>
+        System.out.println(lis(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">10</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>, <span class="tok-n">101</span>, <span class="tok-n">18</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> Do loops <code>O(n^2)</code> time hain. <code>dp</code> array <code>O(n)</code> space hai. Patience tails <code>O(n log n)</code> time kar sakta hai.</p>
+<p><strong>Edges:</strong> Khali array is code <code>best = 1</code> se galat shuru karega, length <code>0</code> alag se rakho. Ek element <code>1</code>. Saare decreasing pe <code>1</code>. Duplicates strict <code>&lt;</code> ki wajah se lambai nahi badhate.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/unique-paths/" rel="noopener noreferrer" target="_blank">Unique Paths</a>. Grid DP <code>O(m * n)</code>. Ek row <code>O(n)</code> space mein sikod sakte ho.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>3</code> rows aur <code>2</code> columns pe <code>3</code> raaste hain.</p>
+<p>Moves sirf right ya down. Do down aur ek right. Order: down down right, down right down, right down down. Ek row ka <code>dp</code> pehle <code>[1, 1]</code> hai. Doosri row pe right cell <code>1+1 = 2</code>. Teesri row pe <code>2+1 = 3</code>.</p>
+<figure class="code"><figcaption><span>Dsa20I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> paths(<span class="tok-k">int</span> m, <span class="tok-k">int</span> n) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        Arrays.fill(dp, <span class="tok-n">1</span>);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">1</span>; r &lt; m; r++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">1</span>; c &lt; n; c++) dp[c] += dp[c - <span class="tok-n">1</span>];
+        }
+        <span class="tok-k">return</span> dp[n - <span class="tok-n">1</span>];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one row: each cell adds the left neighbour onto the cell above</span>
+        System.out.println(paths(<span class="tok-n">3</span>, <span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> Grid <code>O(m * n)</code> time hai. Ek row <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>1 by 1</code> pe <code>1</code> raasta, kuch move nahi. <code>1</code> row pe sirf right, <code>1</code> raasta. <code>m</code> ya <code>n</code> zero ho to grid hai hi nahi. Duplicate cells nahi hote, har cell ek baar judta hai.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Kadane <code>O(n)</code> <code>O(1)</code>. All-negative aur ek element.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> best window <code>4, -1, 2, 1</code> ka sum <code>6</code> hai. All-negative <code>-3, -1, -2</code> pe jawab <code>-1</code> hai, zero nahi.</p>
+<p><code>-2</code> se start. <code>1</code> akela behtar hai. <code>-3</code> us <code>1</code> ko todta hai. <code>4</code> naya start hai, phir <code>-1</code>, <code>2</code>, <code>1</code> milkar <code>6</code>. <code>-5</code> current ko giraata hai, best <code>6</code> rehta hai. Aakhri <code>4</code> akela <code>6</code> ko nahi haraata. All-negative mein sabse kam bura element <code>-1</code> hai.</p>
+<figure class="code"><figcaption><span>Dsa20I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> best = a[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> cur = a[<span class="tok-n">0</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            cur = Math.max(a[i], cur + a[i]);
+            best = Math.max(best, cur);
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// restart when the running sum is worse than the element alone</span>
+        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">4</span>, -<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">5</span>, <span class="tok-n">4</span>}));
+        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">2</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai. <code>cur</code> aur <code>best</code> <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali array <code>a[0]</code> pe girta hai. Ek element wahi best hai. Saare negative pe zero mat likhna. Duplicate max values mein pehli best rehti hai jab tak koi badi na aaye.</p></div></details>
+<ol start="8"><li><a href="https://leetcode.com/problems/edit-distance/" rel="noopener noreferrer" target="_blank">Edit Distance</a>. Do strings <code>O(n * m)</code> time aur space. Khali string doosri ki lambai hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>cat</code> se <code>cut</code> ek replace hai, cost <code>1</code>. Khali string se <code>ab</code> do inserts hain, cost <code>2</code>.</p>
+<p><code>c</code> same, <code>a</code> aur <code>u</code> alag, <code>t</code> same. Beech wala letter badalna hi kaafi hai. Khali pehli string ki row <code>0, 1, 2</code> hai, aakhri cell doosri string ki lambai.</p>
+<figure class="code"><figcaption><span>Dsa20I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I8 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> edit(String a, String b) {
+        <span class="tok-k">int</span> n = a.length(), m = b.length();
+        <span class="tok-k">int</span>[][] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n + <span class="tok-n">1</span>][m + <span class="tok-n">1</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt;= n; i++) dp[i][<span class="tok-n">0</span>] = i;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt;= m; j++) dp[<span class="tok-n">0</span>][j] = j;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= n; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">1</span>; j &lt;= m; j++) {
+                <span class="tok-k">if</span> (a.charAt(i - <span class="tok-n">1</span>) == b.charAt(j - <span class="tok-n">1</span>)) dp[i][j] = dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>];
+                <span class="tok-k">else</span> dp[i][j] = <span class="tok-n">1</span> + Math.min(dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>], Math.min(dp[i - <span class="tok-n">1</span>][j], dp[i][j - <span class="tok-n">1</span>]));
+            }
+        }
+        <span class="tok-k">return</span> dp[n][m];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// replace, delete, or insert, and an empty string costs the other length</span>
+        System.out.println(edit(<span class="tok-s">&quot;cat&quot;</span>, <span class="tok-s">&quot;cut&quot;</span>));
+        System.out.println(edit(<span class="tok-s">&quot;&quot;</span>, <span class="tok-s">&quot;ab&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Do strings <code>O(n * m)</code> time aur <code>O(n * m)</code> space hain.</p>
+<p><strong>Edges:</strong> Dono khali hon to <code>0</code>. Ek khali ho to doosri ki lambai. Same strings pe <code>0</code>. Duplicate letters diagonal copy karte hain jab match ho.</p></div></details>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. Reuse a smaller answer.</strong> Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai.</li><li><strong>2. Stairs.</strong> <code>1</code> phir <code>2</code> alag raasta hai, <code>2</code> phir <code>1</code> alag raasta hai.</li><li><strong>3. Knapsack.</strong> Item ki value woh faayda hai jo aap rakhna chahte ho.</li><li><strong>4. Memoization and tabulation.</strong> Upar wala stairs code pehle se bottom-up hai, do variables ke saath.</li><li><strong>5. Kadane, the third classic.</strong> Kadane wahi DP hai jisme state chhoti hai.</li><li>capacity ki loop right se left chalti hai, taaki <code>dp[c - weight]</code> abhi is item se update na hua ho. Warna wahi item do baar jud jaata hai.</li><li>memoization recursion ko yaad dilati hai. Tabulation chhote index se table bharti hai. Stairs dono se <code>5</code> deti hai. Knapsack memo <code>7</code> deta hai, <code>O(nW)</code>. Kadane ek walk mein <code>6</code> deta hai, space <code>O(1)</code>, aur all-negative pe sabse kam bura element.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>ways(1)</code>, <code>ways(2)</code>, <code>ways(3)</code>, aur <code>ways(4)</code> ki values kya hain? <code>ways(4)</code> ke paanch raaste likho.</li><li>ClimbStairs mein <code>a</code> aur <code>b</code> shuru mein <code>1</code> aur <code>2</code> kyun hain?</li><li><code>ways(2)</code> loop mein enter kyun nahi karta?</li><li>Do items, weights <code>2</code> aur <code>3</code>, values <code>3</code> aur <code>4</code>, capacity <code>5</code>. Sirf pehla, sirf doosra, aur dono ki value kya hai?</li><li>Pehla item ke baad <code>dp[4]</code> <code>6</code> kyun nahi hota?</li><li>Doosra item <code>c = 5</code> pe <code>dp[2]</code> ko kaise use karta hai, aur <code>7</code> kaun se do values ka jod hai?</li><li>Left se right loop ek item ko do baar kaise jod deti hai? Weight <code>2</code> value <code>3</code> wala chhota example apne shabdon mein bolo.</li></ol>
+<ol><li><code>ways(1)</code>, <code>ways(2)</code>, <code>ways(3)</code>, aur <code>ways(4)</code> ki values kya hain? <code>ways(4)</code> ke paanch raaste likho.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ways(1) = 1</code>, <code>ways(2) = 2</code>, <code>ways(3) = 3</code>, <code>ways(4) = 5</code>.</p>
+<p><code>ways(4)</code> ke paanch raaste: <code>1+1+1+1</code>, <code>1+1+2</code>, <code>1+2+1</code>, <code>2+1+1</code>, aur <code>2+2</code>. <code>ways(3)</code> ke teen <code>1+1+1</code>, <code>1+2</code>, <code>2+1</code> hain. <code>3 + 2 = 5</code>. Koi raasta do baar nahi hai. <code>1+1+2</code> aur <code>2+1+1</code> alag hain.</p>
+<figure class="code"><figcaption><span>Dsa20Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
+        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
+        <span class="tok-k">int</span> a = <span class="tok-n">1</span>, b = <span class="tok-n">2</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">3</span>; i &lt;= n; i++) {
+            <span class="tok-k">int</span> c = a + b;
+            a = b;
+            b = c;
+        }
+        <span class="tok-k">return</span> b;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// ways(4) is ways(3) + ways(2)</span>
+        System.out.println(ways(<span class="tok-n">1</span>));
+        System.out.println(ways(<span class="tok-n">2</span>));
+        System.out.println(ways(<span class="tok-n">3</span>));
+        System.out.println(ways(<span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+3
+5</code></pre></figure>
+<p><strong>Time and space:</strong> <code>n = 4</code> tak loop <code>O(n)</code> time hai. Do variables <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> sirf <code>1</code>. <code>n = 2</code> <code>1+1</code> aur <code>2</code>. <code>n = 0</code> is function mein <code>0</code>. Negative return seedha <code>n</code> hai, seedhi ka case nahi.</p></div></details>
+<ol start="2"><li>ClimbStairs mein <code>a</code> aur <code>b</code> shuru mein <code>1</code> aur <code>2</code> kyun hain?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>a = 1</code> aur <code>b = 2</code> isliye hain kyunki yeh <code>ways(1)</code> aur <code>ways(2)</code> hain.</p>
+<p>Loop <code>i = 3</code> se chalti hai. Pehle chakkar se pehle do base answers haath mein hone chahiye. <code>a</code> purana chhota hai, <code>b</code> usse ek seedhi aage. <code>i = 3</code> pe <code>c = 1+2 = 3</code>, phir <code>a</code> <code>2</code> ban jaata hai aur <code>b</code> <code>3</code>.</p>
+<figure class="code"><figcaption><span>Dsa20Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a is ways(1) and b is ways(2) before i starts at 3</span>
+        <span class="tok-k">int</span> a = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> b = <span class="tok-n">2</span>;
+        System.out.println(a);
+        System.out.println(b);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Do assigns <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> in variables tak aata hi nahi, seedha <code>1</code> return. <code>n = 2</code> bhi loop skip. <code>a</code> ko <code>0</code> se seed karoge to <code>ways(3)</code> <code>2</code> ban jaayega, jo teen raaston se kam hai. Negative seed is recurrence ko tod dega.</p></div></details>
+<ol start="3"><li><code>ways(2)</code> loop mein enter kyun nahi karta?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ways(2)</code> loop mein enter nahi karta kyunki <code>n &lt;= 2</code> true hai aur method turant <code>2</code> return karti hai.</p>
+<p>Loop ki shuruaat <code>i = 3</code> hai. <code>3 &lt;= 2</code> false hai, isliye <code>i = 3</code> wala chakkar <code>n = 2</code> pe chalta hi nahi. Return value <code>n</code> khud hai, yaani <code>2</code>: do single steps, ya ek double step.</p>
+<figure class="code"><figcaption><span>Dsa20Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// n &lt;= 2 returns before i = 3</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">2</span>;
+        System.out.println(<span class="tok-n">3</span> &lt;= n);
+        System.out.println(n);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Base check <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> bhi yahi return, value <code>1</code>. <code>n = 3</code> check fail karta hai aur loop ek baar chalti hai. <code>n = 0</code> bhi <code>&lt;= 2</code> mein aa jaata hai aur <code>0</code> return karta hai. Negative bhi loop se pehle return ho jaata hai.</p></div></details>
+<ol start="4"><li>Do items, weights <code>2</code> aur <code>3</code>, values <code>3</code> aur <code>4</code>, capacity <code>5</code>. Sirf pehla, sirf doosra, aur dono ki value kya hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> sirf pehla <code>3</code> hai, sirf doosra <code>4</code> hai, dono <code>7</code> hain.</p>
+<p>Pehla weight <code>2</code> capacity <code>5</code> mein samaata hai, value <code>3</code>. Doosra weight <code>3</code> bhi samaata hai, value <code>4</code>. Dono ka weight <code>2+3 = 5</code>, value <code>3+4 = 7</code>. Capacity ke barabar hai, isliye allowed hai. Kuch na lo to value <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa20Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first item, second item, then both, all fit in capacity 5</span>
+        <span class="tok-k">int</span> first = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> second = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> both = <span class="tok-n">3</span> + <span class="tok-n">4</span>;
+        System.out.println(first);
+        System.out.println(second);
+        System.out.println(both);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4
+7</code></pre></figure>
+<p><strong>Time and space:</strong> Teen choices <code>O(1)</code> hain. Knapsack table <code>O(nW)</code> time aur is demo mein <code>O(W)</code> space hai.</p>
+<p><strong>Edges:</strong> Capacity <code>0</code> pe teeno choices mein se koi item nahi, value <code>0</code>. Capacity <code>4</code> pe dono nahi samaate, best <code>4</code>. Ek item ho to doosra aur dono gayab. Negative value max ko ulta kar sakti hai. Duplicate item 0/1 mein do baar nahi jaata.</p></div></details>
+<ol start="5"><li>Pehla item ke baad <code>dp[4]</code> <code>6</code> kyun nahi hota?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehle item ke baad <code>dp[4]</code> <code>3</code> hai, <code>6</code> nahi. <code>6</code> tab banta jab wahi item do baar jud jaaye.</p>
+<p>Right-to-left: <code>c = 4</code> pe <code>dp[2]</code> abhi <code>0</code> hai, take <code>0+3 = 3</code>. <code>c = 2</code> baad mein <code>3</code> likhta hai, <code>dp[4]</code> use dobara nahi padhta. Left-to-right: <code>c = 2</code> pehle <code>dp[2] = 3</code>, phir <code>c = 4</code> pe <code>3+3 = 6</code>. Ek item ki value <code>3</code> hai, <code>6</code> do copies hain.</p>
+<figure class="code"><figcaption><span>Dsa20Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> backward(<span class="tok-k">int</span> cap) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[cap + <span class="tok-n">1</span>];
+        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = cap; c &gt;= w; c--) dp[c] = dp[c - w] + v;
+        <span class="tok-k">return</span> dp[<span class="tok-n">4</span>];
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> forward(<span class="tok-k">int</span> cap) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[cap + <span class="tok-n">1</span>];
+        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = w; c &lt;= cap; c++) dp[c] = dp[c - w] + v;
+        <span class="tok-k">return</span> dp[<span class="tok-n">4</span>];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// right to left reads a still-zero dp[2]; left to right reads the new 3</span>
+        System.out.println(backward(<span class="tok-n">5</span>));
+        System.out.println(forward(<span class="tok-n">5</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+6</code></pre></figure>
+<p><strong>Time and space:</strong> Ek item ki capacity loop <code>O(W)</code> time aur <code>O(W)</code> space hai.</p>
+<p><strong>Edges:</strong> Capacity <code>2</code> pe dono direction <code>3</code> deti hain, doosri copy ki jagah nahi. Capacity <code>1</code> pe item samaata hi nahi, <code>dp[1]</code> <code>0</code>. Khali item list pe saare <code>0</code>. Negative weight loop ki direction tod degi.</p></div></details>
+<ol start="6"><li>Doosra item <code>c = 5</code> pe <code>dp[2]</code> ko kaise use karta hai, aur <code>7</code> kaun se do values ka jod hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>c = 5</code> pe doosra item <code>dp[2] + 4</code> padhta hai. <code>3</code> aur <code>4</code> ka jod <code>7</code> hai.</p>
+<p>Pehle item ke baad <code>dp[2] = 3</code>, weight <code>2</code> ki value. Doosra item weight <code>3</code>, value <code>4</code>. <code>2 + 3 = 5</code>, isliye capacity <code>5</code> pe chhoti jagah <code>dp[2]</code> hai. <code>3 + 4 = 7</code>, jo purane <code>dp[5] = 3</code> se bada hai, isliye <code>dp[5]</code> <code>7</code> ban jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa20Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// dp[2] still holds the first item when the second item reads it</span>
+        <span class="tok-k">int</span>[] dp = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
+        <span class="tok-k">int</span> fromFirst = dp[<span class="tok-n">2</span>];
+        <span class="tok-k">int</span> second = <span class="tok-n">4</span>;
+        System.out.println(fromFirst);
+        System.out.println(second);
+        System.out.println(fromFirst + second);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4
+7</code></pre></figure>
+<p><strong>Time and space:</strong> Ek cell update <code>O(1)</code> hai. Poori table <code>O(nW)</code> time aur <code>O(W)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>dp[2]</code> zero ho to sirf doosra item <code>4</code> rehta hai. Capacity <code>4</code> pe <code>dp[1] + 4 = 4</code>, pehla item wahan nahi samaata. Khali pehla item ho to <code>7</code> banta hi nahi. Negative value <code>7</code> ko neeche kheench sakti hai.</p></div></details>
+<ol start="7"><li>Left se right loop ek item ko do baar kaise jod deti hai? Weight <code>2</code> value <code>3</code> wala chhota example apne shabdon mein bolo.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> left-to-right loop weight <code>2</code> value <code>3</code> ko do baar jod deti hai. <code>dp[2]</code> <code>3</code> banta hai, phir <code>dp[4]</code> <code>6</code>.</p>
+<p><code>c = 2</code> pe take <code>dp[0] + 3 = 3</code>. <code>c = 4</code> usi round mein naye <code>dp[2]</code> ko padhta hai, <code>3 + 3 = 6</code>. <code>6</code> ka matlab wahi item do copies. 0/1 mein yeh galat hai. Right-to-left pe <code>c = 4</code> pehle aata, us waqt <code>dp[2]</code> abhi <code>0</code> hota, take sirf <code>3</code>.</p>
+<figure class="code"><figcaption><span>Dsa20Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left to right sees the value this same item just wrote</span>
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">5</span>];
+        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
+        dp[<span class="tok-n">2</span>] = dp[<span class="tok-n">0</span>] + v;
+        dp[<span class="tok-n">4</span>] = dp[<span class="tok-n">2</span>] + v;
+        System.out.println(dp[<span class="tok-n">2</span>]);
+        System.out.println(dp[<span class="tok-n">4</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+6</code></pre></figure>
+<p><strong>Time and space:</strong> Do cells <code>O(1)</code> hain. Capacity loop <code>O(W)</code> time aur <code>O(W)</code> space hai.</p>
+<p><strong>Edges:</strong> Capacity <code>2</code> pe doosri copy ki jagah nahi, <code>dp[2]</code> <code>3</code> rehta hai. Capacity <code>0</code> pe loop chalti hi nahi. Ek hi item aur backward loop <code>6</code> nahi banne deti. Duplicate alag item ho to forward loop use bhi extra baar jod sakti hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe <code>ways(5)</code> nikaalo, wahi do variables se. <code>a</code> aur <code>b</code> ki shuruaat <code>1</code> aur <code>2</code> rakho. <code>i = 3</code>, <code>i = 4</code>, aur <code>i = 5</code> ke liye <code>c</code>, phir naya <code>a</code>, phir naya <code>b</code> likho. Aakhri <code>b</code> ko <code>ways(5)</code> kaho. Phir ek sentence mein likho ki <code>ways(5)</code> pichle do answers ka jod kyun hai.</p>
 <p>Uske baad knapsack ki table dobara banao, capacity <code>5</code>, wahi do items. Har item ke liye <code>c</code> ki values us order mein likho jis order mein loop chalti hai: badi capacity se chhoti capacity. Har <code>c</code> pe <code>take</code> ka hisaab likho aur batao <code>dp[c]</code> badla ya nahi. Aakhri line mein <code>dp[5]</code> hona chahiye <code>7</code>. Alag se chaar sentences likho: agar capacity ki loop <code>2</code> se <code>5</code> ki taraf badhe, pehle item pe <code>dp[4]</code> <code>6</code> kyun ban sakta hai, aur right se left chalne pe wahi slot <code>3</code> kyun rehta hai. Nayi Java file mat jodo. Table aur woh chaar sentences assignment hain.</p>
@@ -297,22 +670,22 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 20 of 23</p>
-      <h1>Dynamic Programming</h1>
       <p class="lede">Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.</p>
       <ul class="meta">
-        <li>27 min read</li>
+        <li>44 min read</li>
         <li><a class="tag" href="../../../search/?tag=dp">dp</a> <a class="tag" href="../../../search/?tag=knapsack">knapsack</a> <a class="tag" href="../../../search/?tag=stairs">stairs</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a><ol><li><a href="#en-11-overlap">1.1 Overlap</a></li><li><a href="#en-12-store-it">1.2 Store it</a></li></ol></li><li><a href="#en-2-stairs">2. Stairs</a><ol><li><a href="#en-21-one-step-or-two">2.1 One step or two</a></li><li><a href="#en-22-two-variables">2.2 Two variables</a></li></ol></li><li><a href="#en-3-knapsack">3. Knapsack</a><ol><li><a href="#en-31-weight-and-value">3.1 Weight and value</a></li><li><a href="#en-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></li></ol></li><li><a href="#en-4-memoization-and-tabulation">4. Memoization and tabulation</a><ol><li><a href="#en-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></li><li><a href="#en-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></li></ol></li><li><a href="#en-5-kadane-the-third-classic">5. Kadane, the third classic</a><ol><li><a href="#en-51-the-choice-at-each-index">5.1 The choice at each index</a></li><li><a href="#en-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a><ol><li><a href="#en-11-overlap">1.1 Overlap</a></li><li><a href="#en-12-store-it">1.2 Store it</a></li></ol></li><li><a href="#en-2-stairs">2. Stairs</a><ol><li><a href="#en-21-one-step-or-two">2.1 One step or two</a></li><li><a href="#en-22-two-variables">2.2 Two variables</a></li></ol></li><li><a href="#en-3-knapsack">3. Knapsack</a><ol><li><a href="#en-31-weight-and-value">3.1 Weight and value</a></li><li><a href="#en-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></li></ol></li><li><a href="#en-4-memoization-and-tabulation">4. Memoization and tabulation</a><ol><li><a href="#en-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></li><li><a href="#en-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></li></ol></li><li><a href="#en-5-kadane-the-third-classic">5. Kadane, the third classic</a><ol><li><a href="#en-51-the-choice-at-each-index">5.1 The choice at each index</a></li><li><a href="#en-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>The plain meaning of dynamic programming is this: a larger answer is built from smaller answers, and that same smaller answer is asked for again and again. You compute it once and keep it. The next time you do not run the tree again. The place you keep it can be one variable, or it can be an array.</p>
 <p>Abhishek, you have already seen recursion. There a method called itself on a smaller input. The stair question also has a smaller input: the number of ways to reach <code>n</code> stairs is the sum of the ways for <code>n - 1</code> and the ways for <code>n - 2</code>. The difference is that the code in this chapter does not build that tree. It slides two numbers forward. The second program is a small knapsack. The best value for each capacity sits in an <code>int</code> array.</p>
 <p>Two numbers in this chapter are worth keeping. The value of <code>ways(4)</code> is <code>5</code>. The value of <code>ways(2)</code> is <code>2</code>. The knapsack has two items. The first has weight <code>2</code> and value <code>3</code>. The second has weight <code>3</code> and value <code>4</code>. The capacity is <code>5</code>. The best value is <code>7</code>, because both items fit together. The output is below. Add it by hand first, then match it with the print.</p>
 <p>The name dynamic programming is long. The work is not long. Write the smaller answer, use it again, and run the loop in the direction that does not spoil the older answer. In the knapsack that direction is right to left. The reason for that direction, with the numbers, is in section 3.</p>
 <h2 id="en-1-reuse-a-smaller-answer"><a href="#en-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Google ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale. Yeh Google ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Google's could store a smaller answer and reuse it instead of computing it again. This is an analogy, not Google's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Reuse the answer</p><p class="diagram__sub">Like Google reading a smaller answer again</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask</strong><span>overlap</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Store</strong><span>save</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Read</strong><span>reuse</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Same question","line":"The smaller answer comes back in several branches"},{"title":"2. Read it","line":"A number written once is not computed again next time"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale.</p><p class="company__line lang-en">A system like IRCTC's could store a smaller answer and reuse it instead of computing it again.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Reuse the answer</p><p class="diagram__sub">Like IRCTC reading a smaller answer again</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask</strong><span>overlap</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Store</strong><span>save</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Read</strong><span>reuse</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Same question","line":"The smaller answer comes back in several branches","focus":0},{"title":"2. Read it","line":"A number written once is not computed again next time","focus":2},{"title":"3. Store","line":"This node is Store. Its role in the picture is save.","focus":1}]</script></figure>
 <h3 id="en-11-overlap"><a href="#en-11-overlap">1.1 Overlap</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Overlap</p><p class="diagram__sub">Like a worked trace of Overlap</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>n</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>n - 1</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>n - 2</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ways(4)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. n","line":"Overlap means the same smaller question comes back in many branches.","focus":0},{"title":"2. n - 1","line":"The last step that reaches stairs is either one stair or two stairs.","focus":1},{"title":"3. n - 2","line":"Before a one-stair step you were at .","focus":2},{"title":"4. ways(4)","line":"Before a two-stair step you were at .","focus":3}]</script></figure>
 <p>Overlap means the same smaller question comes back in many branches. Think about the stairs. The last step that reaches <code>n</code> stairs is either one stair or two stairs. Before a one-stair step you were at <code>n - 1</code>. Before a two-stair step you were at <code>n - 2</code>. The two groups are different, because the last step is different. That is why their counts are added.</p>
 <p><code>ways(4)</code> needs <code>ways(3)</code> and <code>ways(2)</code>. <code>ways(3)</code> itself needs <code>ways(2)</code> and <code>ways(1)</code>. <code>ways(2)</code> was asked for in two places. Once directly for <code>ways(4)</code>, and once inside <code>ways(3)</code>. That is the overlap. With two stairs this repeat looks small. As soon as <code>n</code> grows, that same <code>ways(2)</code> will come back in a hundred branches if you compute it with recursion every time.</p>
 <p>The recursion tree does not give a wrong answer. It does the same addition again and again. The decision in dynamic programming is: do not compute the same addition a second time. Read the number that has already been found once. In the stairs that number lives in two variables. In the knapsack that number lives in <code>dp[c]</code>, where <code>c</code> is the capacity.</p>
@@ -323,9 +696,10 @@
 <p>The stair code does not build an array. It needs only the two previous answers, not the whole history. <code>a</code> is the older one, and <code>b</code> is the newer one. The new sum is <code>a + b</code>. Then <code>a</code> moves into the place where <code>b</code> was, and <code>b</code> becomes the new sum. Two boxes slide forward. Memory stays small, and a small case such as <code>n = 4</code> can be walked by hand.</p>
 <p>While you store, this question matters: the number I am reading, which round does it belong to? In the stairs, <code>a</code> and <code>b</code> are always the answers of the two steps before the current step. In the knapsack, whether <code>dp[c - weight]</code> has already been updated by this item is told by the direction of the loop. The wrong direction adds the same item twice. The right direction reads the answer from the previous items. That is the whole job of section 3.2.</p>
 <h2 id="en-2-stairs"><a href="#en-2-stairs">2. Stairs</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Google ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai. Yeh Google ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Google's could add the two previous stair counts to get the next one. This is an analogy, not Google's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Stair counts</p><p class="diagram__sub">Like Google adding the two previous stair counts</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>One</strong><span>earlier</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Two</strong><span>previous</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Next</strong><span>sum</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Two older counts","line":"The value of ways(1) is 1 and the value of ways(2) is 2"},{"title":"2. Add them","line":"ways(4) is the sum of those two previous counts, and the value is 5"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai.</p><p class="company__line lang-en">A system like Uber's could add the two previous stair counts to get the next one.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Stair counts</p><p class="diagram__sub">Like Uber adding the two previous stair counts</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>One</strong><span>earlier</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Two</strong><span>previous</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Next</strong><span>sum</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Two older counts","line":"The value of ways(1) is 1 and the value of ways(2) is 2","focus":1},{"title":"2. Add them","line":"ways(4) is the sum of those two previous counts, and the value is 5","focus":1},{"title":"3. One","line":"This node is One. Its role in the picture is earlier.","focus":0},{"title":"4. Next","line":"This node is Next. Its role in the picture is sum.","focus":2}]</script></figure>
 <h3 id="en-21-one-step-or-two"><a href="#en-21-one-step-or-two">2.1 One step or two</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">One step or two</p><p class="diagram__sub">Like a worked trace of One step or two</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>n</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>1</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ways(1)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. n","line":"The stairs stand in one line.","focus":0},{"title":"2. 1","line":"One step climbs one stair.","focus":1},{"title":"3. 2","line":"The other step climbs two stairs.","focus":2},{"title":"4. ways(1)","line":"You must reach from zero.","focus":3}]</script></figure>
 <p>The stairs stand in one line. One step climbs one stair. The other step climbs two stairs. You must reach <code>n</code> from zero. Order matters. <code>1</code> then <code>2</code> is a different path from <code>2</code> then <code>1</code>.</p>
 <p><code>ways(1)</code> is one. Only a single step. In the code, when <code>n &lt;= 2</code> the method returns <code>n</code> directly, so the value of <code>ways(1)</code> is <code>1</code>. <code>ways(2)</code> has two ways. Two single steps: <code>1+1</code>. Or one double step: <code>2</code>. So the return value is <code>2</code>. These two numbers are the start of the later loop.</p>
 <p><code>ways(3)</code> is the sum of those two. If the last step is single, the paths before it are <code>ways(2)</code>. If the last step is double, the path before it is <code>ways(1)</code>. <code>2 + 1 = 3</code>. The three paths are: <code>1+1+1</code>, <code>1+2</code>, and <code>2+1</code>.</p>
@@ -354,7 +728,7 @@
         <span class="tok-k">return</span> b;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         System.out.println(ways(<span class="tok-n">4</span>));
         System.out.println(ways(<span class="tok-n">2</span>));
     }
@@ -365,9 +739,10 @@
 <p><code>int a = 1, b = 2</code> declares two variables on one line. Both are <code>int</code>. <code>c</code> is inside the loop, so each turn builds a new local variable. <code>a</code> and <code>b</code> are outside the loop, so they keep sliding. The return is <code>b</code>, not <code>c</code>, because <code>c</code> lives only inside the loop block. The last sum has already been copied into <code>b</code>.</p>
 <p>If someone asks for <code>n = 5</code>, one more turn runs. From <code>a = 3</code> and <code>b = 5</code>, <code>c = 8</code>, and <code>b</code> becomes <code>8</code>. There will be eight paths. The code stays the same. The loop simply goes around once more. In the assignment you will get this eight from the variables. Writing the list is optional.</p>
 <h2 id="en-3-knapsack"><a href="#en-3-knapsack">3. Knapsack</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo. Yeh Flipkart ka private cart nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could fill a cart up to a budget and keep the best value. Take a whole item or leave it. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Cart and budget</p><p class="diagram__sub">Like Flipkart filling a cart up to a budget</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Item</strong><span>once</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Budget</strong><span>capacity</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Value</strong><span>best</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Both items","line":"Weights 2 and 3 fit inside capacity 5"},{"title":"2. Best value","line":"Values 3 and 4 together make the last slot 7"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo.</p><p class="company__line lang-en">A system like Google Maps's could fill a cart up to a budget and keep the best value. Take a whole item or leave it.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Cart and budget</p><p class="diagram__sub">Like Google Maps filling a cart up to a budget</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Item</strong><span>once</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Budget</strong><span>capacity</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Value</strong><span>best</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Both items","line":"Weights 2 and 3 fit inside capacity 5","focus":0},{"title":"2. Best value","line":"Values 3 and 4 together make the last slot 7","focus":1},{"title":"3. Value","line":"This node is Value. Its role in the picture is best.","focus":2}]</script></figure>
 <h3 id="en-31-weight-and-value"><a href="#en-31-weight-and-value">3.1 Weight and value</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Weight and value</p><p class="diagram__sub">Like a worked trace of Weight and value</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>5</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>4</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 5","line":"The weight of an item takes space in the bag.","focus":0},{"title":"2. 2","line":"The value of an item is the benefit you want to keep.","focus":1},{"title":"3. 3","line":"In this demo the capacity of the bag is .","focus":2},{"title":"4. 4","line":"The first has weight and value .","focus":3}]</script></figure>
 <p>A knapsack is a bag. The weight of an item takes space in the bag. The value of an item is the benefit you want to keep. In this demo the capacity of the bag is <code>5</code>. There are two items. The first has weight <code>2</code> and value <code>3</code>. The second has weight <code>3</code> and value <code>4</code>. A fraction of an item is not allowed. Take the whole item, or leave it. This is called 0/1 knapsack. <code>0</code> means leave it. <code>1</code> means take it once. The same item does not go in twice.</p>
 <p>Write the four choices by hand.</p>
 <p>Take nothing. Weight <code>0</code>, value <code>0</code>.</p>
@@ -396,7 +771,7 @@
 <blockquote><p>Remember this: the capacity loop runs from right to left, so that <code>dp[c - weight]</code> has not yet been updated by this item. Otherwise the same item gets added twice.</p></blockquote>
 <figure class="code"><figcaption><span>KnapsackDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KnapsackDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] w = {<span class="tok-n">2</span>, <span class="tok-n">3</span>};
         <span class="tok-k">int</span>[] v = {<span class="tok-n">3</span>, <span class="tok-n">4</span>};
         <span class="tok-k">int</span> cap = <span class="tok-n">5</span>;
@@ -415,10 +790,11 @@
 <p><code>if (take &gt; dp[c])</code> writes only when taking is better. If the values are equal, the old number stays. This input has no equal case. Together the two items make <code>7</code>, which is larger than <code>3</code> from the first item alone and larger than <code>4</code> from the second item alone. <code>main</code> prints only <code>dp[5]</code>. The array in the middle is not printed. Read it from the table above.</p>
 <p>If the capacity were <code>4</code>, the best would be <code>4</code>, only the second item. Both do not fit. You can see that from the table without changing the code. If the capacity changes, the length of <code>dp</code> changes, and the right-to-left rule stays the same.</p>
 <h2 id="en-4-memoization-and-tabulation"><a href="#en-4-memoization-and-tabulation">4. Memoization and tabulation</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Netflix ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale. Yeh Netflix ka private cache nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Netflix could compute a small answer once and keep it, so the same question does not run again on the next branch. This is not a private Netflix cache.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Save the small answer</p><p class="diagram__sub">Like Netflix storing a small answer and reading it back</p><p class="diagram__pill diagram__pill--ok">two styles</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask n</strong><span>top-down</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Memo</strong><span>saved</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Table</strong><span>bottom-up</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Read</strong><span>same 5</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Ask","line":"ways(4) asks for the smaller 3 and 2"},{"title":"2. Memo","line":"A number written once is not computed again"},{"title":"3. Table","line":"A loop fills the array from 1 up to n"},{"title":"4. Read","line":"Both styles give 5 for ways(4)"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale.</p><p class="company__line lang-en">A system like Zomato could compute a small answer once and keep it, so the same question does not run again on the next branch.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Save the small answer</p><p class="diagram__sub">Like Zomato storing a small answer and reading it back</p><p class="diagram__pill diagram__pill--ok">two styles</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Ask n</strong><span>top-down</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Memo</strong><span>saved</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Table</strong><span>bottom-up</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Read</strong><span>same 5</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Ask","line":"ways(4) asks for the smaller 3 and 2","focus":0},{"title":"2. Memo","line":"A number written once is not computed again","focus":1},{"title":"3. Table","line":"A loop fills the array from 1 up to n","focus":2},{"title":"4. Read","line":"Both styles give 5 for ways(4)","focus":3}]</script></figure>
 <p>The stairs code above is already bottom-up, with two variables. The new part of this section is two names. Memoization is top-down: recursion calls the smaller problem, and writes the answer into an array. Tabulation is bottom-up: a loop fills a table from the small index to the large index. Both answers should match. The difference is the order, and the difference is the stack.</p>
 <h3 id="en-41-top-down-on-the-stairs"><a href="#en-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Top-down on the stairs</p><p class="diagram__sub">Like a worked trace of Top-down on the stairs</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ways(4)</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ways(3)</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ways(2)</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ways(1)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. ways(4)","line":"Without memory, runs separately in two branches.","focus":0},{"title":"2. ways(3)","line":"On a small that stays hidden.","focus":1},{"title":"3. ways(2)","line":"A large asks the same small question again and again.","focus":2},{"title":"4. ways(1)","line":"A memo array stops that repeat.","focus":3}]</script></figure>
 <p><code>ways(4)</code> needs <code>ways(3)</code> and <code>ways(2)</code>. <code>ways(3)</code> needs <code>ways(2)</code> and <code>ways(1)</code>. Without memory, <code>ways(2)</code> runs separately in two branches. On a small <code>n</code> that stays hidden. A large <code>n</code> asks the same small question again and again. A memo array stops that repeat.</p>
 <p><code>memo[n] != 0</code> means this slot is already filled. Stair answers start at <code>1</code>, and zero is not a valid answer, so zero can mean &quot;still empty&quot;. <code>ways(1)</code> and <code>ways(2)</code> return <code>1</code> and <code>2</code> directly. They do not need the memo. On <code>ways(4)</code> the method first calls <code>ways(3)</code>. <code>ways(3)</code> writes <code>ways(2) + ways(1)</code>, which is <code>2 + 1 = 3</code>, and <code>memo[3] = 3</code>. Then <code>ways(4)</code> adds <code>ways(2)</code>. <code>memo[4] = 3 + 2 = 5</code>. If another branch asks for <code>ways(3)</code>, the array returns <code>3</code>. A second recursion does not run.</p>
 <p>The time is <code>O(n)</code>, because each index is computed once. Without the memo this same recursion makes about <code>O(2^n)</code> calls, in the Fibonacci shape. The space is in two places: the <code>memo</code> array is <code>O(n)</code>, and the recursion stack is <code>O(n)</code> deep, because the first branch walks from <code>n</code> down to <code>1</code> before any return. Top-down asks for a stack. On <code>n = 4</code> the stack is short. On a large <code>n</code>, keep stack overflow in mind.</p>
@@ -480,12 +856,14 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
 <p>One edge case: a capacity of <code>0</code> returns <code>0</code> at once. Even if items remain, the bag is empty. A second edge: when the weight is larger than the capacity, only the skip runs. The <code>take</code> branch stays closed. A third edge: do not fill the memo with <code>0</code> when <code>0</code> is a valid answer. On a knapsack that mistake turns an old call into a new call.</p>
 <h2 id="en-5-kadane-the-third-classic"><a href="#en-5-kadane-the-third-classic">5. Kadane, the third classic</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Uber roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai. Yeh Uber ka private profit nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Uber could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers. This is not a private Uber profit.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">One choice at each day</p><p class="diagram__sub">Like Uber choosing the old sum or a fresh start each day</p><p class="diagram__pill diagram__pill--ok">O(n)</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Day -2</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Restart 1</strong><span>drop the past</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Window 6</strong><span>4 to 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Best 6</strong><span>stays</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Start","line":"The first day -2 is both the best and the current sum"},{"title":"2. Restart","line":"1 alone is better than joining it to -2"},{"title":"3. Window","line":"The sum of 4, -1, 2 and 1 is 6"},{"title":"4. Best","line":"After -5 the best still stays at 6"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai.</p><p class="company__line lang-en">A system like Swiggy could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One choice at each day</p><p class="diagram__sub">Like Swiggy choosing the old sum or a fresh start each day</p><p class="diagram__pill diagram__pill--ok">O(n)</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Day -2</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Restart 1</strong><span>drop the past</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Window 6</strong><span>4 to 1</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Best 6</strong><span>stays</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Start","line":"The first day -2 is both the best and the current sum","focus":0},{"title":"2. Restart","line":"1 alone is better than joining it to -2","focus":1},{"title":"3. Window","line":"The sum of 4, -1, 2 and 1 is 6","focus":2},{"title":"4. Best","line":"After -5 the best still stays at 6","focus":3}]</script></figure>
 <h3 id="en-51-the-choice-at-each-index"><a href="#en-51-the-choice-at-each-index">5.1 The choice at each index</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The choice at each index</p><p class="diagram__sub">Like a worked trace of The choice at each index</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>i</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>-2, 1, -3, 4, -1, 2, 1, -5,</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>4, -1, 2, 1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>6</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. i","line":"Kadane is the DP whose state is small.","focus":0},{"title":"2. -2, 1, -3, 4, -1, 2, 1, -5,","line":"At index there are two choices.","focus":1},{"title":"3. 4, -1, 2, 1","line":"Add this element to the old stretch, or start a new stretch here.","focus":2},{"title":"4. 6","line":"The old stretch is useful only when its sum is larger together with this element.","focus":3}]</script></figure>
 <p>Kadane is the DP whose state is small. At index <code>i</code> there are two choices. Add this element to the old stretch, or start a new stretch here. The old stretch is useful only when its sum is larger together with this element. On the sample <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code> the best window is <code>4, -1, 2, 1</code>, and the sum is <code>6</code>.</p>
 <p>The same idea can be written top-down: let <code>best(i)</code> mean the best sum of a stretch that ends at index <code>i</code>. A formula <code>best(i) = a[i] + max(0, best(i - 1))</code> refuses to fall below zero, but that is wrong on an all-negative array, because at least one element is required. The code in this file keeps <code>Math.max(a[i], cur + a[i])</code>. The all-negative <code>-3, -1, -2</code> answers <code>-1</code>, not zero.</p>
 <h3 id="en-52-why-the-space-is-o1"><a href="#en-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Why the space is O(1)</p><p class="diagram__sub">Like a worked trace of Why the space is O(1)</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>dp[i]</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>cur</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>best</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>O(n)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. dp[i]","line":"There is no need to keep a full table , because the next index only needs the previous .","focus":0},{"title":"2. cur","line":"Two variables, and , are enough.","focus":1},{"title":"3. best","line":"It is the same fold as the two stair variables.","focus":2},{"title":"4. O(n)","line":"The difference is that Kadane keeps a max, and the stairs keep a sum.","focus":3}]</script></figure>
 <p>There is no need to keep a full table <code>dp[i]</code>, because the next index only needs the previous <code>cur</code>. Two variables, <code>cur</code> and <code>best</code>, are enough. The time is <code>O(n)</code>, one walk. The space is <code>O(1)</code>. It is the same fold as the two stair variables. The difference is that Kadane keeps a max, and the stairs keep a sum.</p>
 <p>On an empty array, <code>a[0]</code> crashes. On one element the loop does not run, and that element is the best.</p>
 <figure class="code"><figcaption><span>KadaneDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KadaneDemo {
@@ -515,9 +893,364 @@
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Stairs, plain recursion</td><td><code>O(2^n)</code></td><td><code>O(n)</code></td><td>The same small question, again and again. On <code>n = 4</code> it stays hidden.</td></tr><tr><td>Stairs, memo top-down</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Each index once. The stack is also <code>O(n)</code>.</td></tr><tr><td>Stairs, table or two variables</td><td><code>O(n)</code></td><td><code>O(n) or O(1)</code></td><td>The table is <code>O(n)</code> space. Two variables are <code>O(1)</code> space.</td></tr><tr><td>0/1 knapsack memo</td><td><code>O(nW)</code></td><td><code>O(nW)</code></td><td>State <code>(item, capacity)</code>. <code>-1</code> is an empty slot. <code>0</code> is a valid value.</td></tr><tr><td>0/1 knapsack one array</td><td><code>O(nW)</code></td><td><code>O(W)</code></td><td>Right to left. Left to right takes the item twice.</td></tr><tr><td>Kadane</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>One choice per index. All-negative keeps the least bad element.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. Two variables are <code>O(n)</code> time and <code>O(1)</code> space. <code>n = 1</code> and <code>n = 2</code> are the bases.</li><li><a href="https://leetcode.com/problems/house-robber/" rel="noopener noreferrer" target="_blank">House Robber</a>. The previous two houses are <code>O(n)</code> time and <code>O(1)</code> space. Neighbours cannot both be taken. An empty array is <code>0</code>.</li><li><a href="https://leetcode.com/problems/coin-change/" rel="noopener noreferrer" target="_blank">Coin Change</a>. Bottom-up is <code>O(amount * coins)</code>. Impossible returns <code>-1</code>. Amount <code>0</code> is <code>0</code> coins.</li><li><a href="https://leetcode.com/problems/partition-equal-subset-sum/" rel="noopener noreferrer" target="_blank">Partition Equal Subset Sum</a>. 0/1 knapsack is <code>O(n * sum/2)</code>. An odd total is false.</li><li><a href="https://leetcode.com/problems/longest-increasing-subsequence/" rel="noopener noreferrer" target="_blank">Longest Increasing Subsequence</a>. The DP is <code>O(n^2)</code>. The patience-tails version is <code>O(n log n)</code>.</li><li><a href="https://leetcode.com/problems/unique-paths/" rel="noopener noreferrer" target="_blank">Unique Paths</a>. Grid DP is <code>O(m * n)</code>. You can fold it to one row of <code>O(n)</code> space.</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Kadane is <code>O(n)</code> and <code>O(1)</code>. Cover all-negative and one element.</li><li><a href="https://leetcode.com/problems/edit-distance/" rel="noopener noreferrer" target="_blank">Edit Distance</a>. Two strings are <code>O(n * m)</code> time and space. An empty string costs the length of the other.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. Two variables are <code>O(n)</code> time and <code>O(1)</code> space. <code>n = 1</code> and <code>n = 2</code> are the bases.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ways(5)</code> is <code>8</code>. <code>ways(1)</code> is <code>1</code> and <code>ways(2)</code> is <code>2</code>.</p>
+<p><code>1</code> and <code>2</code> are the bases, so the loop does not run for them. <code>ways(3) = 2+1 = 3</code>, <code>ways(4) = 3+2 = 5</code>, and <code>ways(5) = 5+3 = 8</code>. The two variables <code>a</code> and <code>b</code> keep those previous answers instead of a full table.</p>
+<figure class="code"><figcaption><span>Dsa20I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I1 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
+        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
+        <span class="tok-k">int</span> a = <span class="tok-n">1</span>, b = <span class="tok-n">2</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">3</span>; i &lt;= n; i++) {
+            <span class="tok-k">int</span> c = a + b;
+            a = b;
+            b = c;
+        }
+        <span class="tok-k">return</span> b;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// two variables keep ways(n-2) and ways(n-1)</span>
+        System.out.println(ways(<span class="tok-n">5</span>));
+        System.out.println(ways(<span class="tok-n">1</span>));
+        System.out.println(ways(<span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
+1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> The loop is <code>O(n)</code> time. Two variables are <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> and <code>n = 2</code> return immediately. <code>n = 0</code> returns <code>0</code> in this code, and there are no stairs. A negative <code>n</code> would also return <code>n</code>, which is not a case here. If only one step size were allowed, this two-step sum would be the wrong recurrence.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/house-robber/" rel="noopener noreferrer" target="_blank">House Robber</a>. The previous two houses are <code>O(n)</code> time and <code>O(1)</code> space. Neighbours cannot both be taken. An empty array is <code>0</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The best for <code>[1, 2, 3, 1]</code> is <code>4</code>. An empty array is <code>0</code>.</p>
+<p>House <code>1</code> stores <code>1</code>. House <code>2</code> stores <code>max(1, 2) = 2</code>. House <code>3</code> stores <code>max(2, 1+3) = 4</code>. The last <code>1</code> stores <code>max(4, 2+1) = 4</code>. Houses <code>1</code> and <code>3</code> are taken together. Neighbours <code>2</code> and <code>4</code> are not. An empty loop never runs, so <code>prev1</code> stays <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa20I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> rob(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> prev2 = <span class="tok-n">0</span>, prev1 = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
+            <span class="tok-k">int</span> cur = Math.max(prev1, prev2 + x);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        <span class="tok-k">return</span> prev1;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// take this house plus the one before last, or skip it</span>
+        System.out.println(rob(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}));
+        System.out.println(rob(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+0</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. The previous two houses are <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array is <code>0</code>. One house is that house's value. All zeros stay <code>0</code>. A negative loot is not in this problem, and the max would still drop it. Duplicate values do not break the neighbour rule.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/coin-change/" rel="noopener noreferrer" target="_blank">Coin Change</a>. Bottom-up is <code>O(amount * coins)</code>. Impossible returns <code>-1</code>. Amount <code>0</code> is <code>0</code> coins.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Amount <code>11</code> takes <code>3</code> coins, <code>5+5+1</code>. Amount <code>0</code> takes <code>0</code> coins. A lone <code>2</code> cannot make <code>3</code>, so the result is <code>-1</code>.</p>
+<p><code>dp[0] = 0</code>. Two <code>5</code>s and one <code>1</code> pull <code>dp[11]</code> down to <code>3</code>. Amount <code>0</code> starts the inner loop at the coin, which is already past <code>0</code>, so <code>dp[0]</code> stays <code>0</code>. Coin <code>2</code> never lands on <code>3</code>, the sentinel <code>amount + 1</code> remains, and the print is <code>-1</code>.</p>
+<figure class="code"><figcaption><span>Dsa20I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> coin(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[amount + <span class="tok-n">1</span>];
+        Arrays.fill(dp, amount + <span class="tok-n">1</span>);
+        dp[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> x = coin; x &lt;= amount; x++) {
+                dp[x] = Math.min(dp[x], dp[x - coin] + <span class="tok-n">1</span>);
+            }
+        }
+        <span class="tok-k">return</span> dp[amount] &gt; amount ? -<span class="tok-n">1</span> : dp[amount];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left to right is correct here because a coin may be reused</span>
+        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>}, <span class="tok-n">11</span>));
+        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>}, <span class="tok-n">0</span>));
+        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+0
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Bottom-up is <code>O(amount * coins)</code> time. The <code>dp</code> array is <code>O(amount)</code> space.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> is always <code>0</code>. An empty coin list with amount <code>&gt; 0</code> is <code>-1</code>. One coin that divides the amount uses count <code>amount / coin</code>. A duplicate coin does not improve the same <code>dp</code> a second time beyond the first copy.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/partition-equal-subset-sum/" rel="noopener noreferrer" target="_blank">Partition Equal Subset Sum</a>. 0/1 knapsack is <code>O(n * sum/2)</code>. An odd total is false.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>[1, 5, 11, 5]</code> is true. <code>[1, 2, 3, 5]</code> is false because the total <code>11</code> is odd.</p>
+<p>The first total is <code>22</code>, half <code>11</code>. <code>11</code> is one side and <code>1+5+5</code> is the other. The second total <code>11</code> cannot break into two equal parts. The even case is a 0/1 knapsack on target <code>sum/2</code>, right to left so an item is not added twice.</p>
+<figure class="code"><figcaption><span>Dsa20I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I4 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) sum += x;
+        <span class="tok-k">if</span> ((sum &amp; <span class="tok-n">1</span>) == <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">int</span> t = sum / <span class="tok-n">2</span>;
+        <span class="tok-k">boolean</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[t + <span class="tok-n">1</span>];
+        dp[<span class="tok-n">0</span>] = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = t; c &gt;= x; c--) dp[c] = dp[c] || dp[c - x];
+        }
+        <span class="tok-k">return</span> dp[t];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// odd totals cannot split; even totals use a 0/1 knapsack</span>
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">11</span>, <span class="tok-n">5</span>}));
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Time is <code>O(n * sum/2)</code>. The boolean row is <code>O(sum/2)</code> space.</p>
+<p><strong>Edges:</strong> An empty array has total <code>0</code>, which is even, and <code>dp[0]</code> is true. One odd element is false. One even element such as <code>2</code> is still false, because the single item cannot sit on both sides. Duplicate values <code>5, 5</code> with target <code>5</code> are true. A negative number can flip the odd or even total.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/longest-increasing-subsequence/" rel="noopener noreferrer" target="_blank">Longest Increasing Subsequence</a>. The DP is <code>O(n^2)</code>. The patience-tails version is <code>O(n log n)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The length is <code>4</code>. One sequence is <code>2, 3, 7, 101</code>.</p>
+<p><code>10</code> and <code>9</code> start at length <code>1</code>. <code>2</code> is also <code>1</code>. <code>5</code> after <code>2</code> is <code>2</code>. <code>3</code> after <code>2</code> is <code>2</code>. <code>7</code> after <code>3</code> or <code>5</code> is <code>3</code>. <code>101</code> after that is <code>4</code>. <code>18</code> after <code>7</code> does not pass <code>4</code>, and it is smaller than <code>101</code>. The best is <code>4</code>.</p>
+<figure class="code"><figcaption><span>Dsa20I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I5 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lis(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> n = a.length;
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        <span class="tok-k">int</span> best = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
+            dp[i] = <span class="tok-n">1</span>;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; i; j++) {
+                <span class="tok-k">if</span> (a[j] &lt; a[i]) dp[i] = Math.max(dp[i], dp[j] + <span class="tok-n">1</span>);
+            }
+            best = Math.max(best, dp[i]);
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every earlier smaller value can extend by one</span>
+        System.out.println(lis(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">10</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>, <span class="tok-n">101</span>, <span class="tok-n">18</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> The two loops are <code>O(n^2)</code> time. The <code>dp</code> array is <code>O(n)</code> space. A patience-tails version can be <code>O(n log n)</code> time.</p>
+<p><strong>Edges:</strong> An empty array would wrongly keep <code>best = 1</code> in this code, so length <code>0</code> needs a separate guard. One element is <code>1</code>. A fully decreasing array is <code>1</code>. Duplicates do not extend the length because the test is strict <code>&lt;</code>.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/unique-paths/" rel="noopener noreferrer" target="_blank">Unique Paths</a>. Grid DP is <code>O(m * n)</code>. You can fold it to one row of <code>O(n)</code> space.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A grid of <code>3</code> rows and <code>2</code> columns has <code>3</code> paths.</p>
+<p>Moves are only right or down. That is two downs and one right. The orders are down down right, down right down, and right down down. One row starts as <code>[1, 1]</code>. On the second row the right cell becomes <code>1+1 = 2</code>. On the third row it becomes <code>2+1 = 3</code>.</p>
+<figure class="code"><figcaption><span>Dsa20I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> paths(<span class="tok-k">int</span> m, <span class="tok-k">int</span> n) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
+        Arrays.fill(dp, <span class="tok-n">1</span>);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">1</span>; r &lt; m; r++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">1</span>; c &lt; n; c++) dp[c] += dp[c - <span class="tok-n">1</span>];
+        }
+        <span class="tok-k">return</span> dp[n - <span class="tok-n">1</span>];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one row: each cell adds the left neighbour onto the cell above</span>
+        System.out.println(paths(<span class="tok-n">3</span>, <span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
+<p><strong>Time and space:</strong> The grid is <code>O(m * n)</code> time. One row is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> A <code>1 by 1</code> grid has <code>1</code> path and no move. One row is only rights, still <code>1</code> path. If <code>m</code> or <code>n</code> is zero, there is no grid. Cells are not duplicated. Each cell is added once per row.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Kadane is <code>O(n)</code> and <code>O(1)</code>. Cover all-negative and one element.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The best window <code>4, -1, 2, 1</code> sums to <code>6</code>. On the all-negative array <code>-3, -1, -2</code> the answer is <code>-1</code>, not zero.</p>
+<p>Start at <code>-2</code>. <code>1</code> alone is better. <code>-3</code> breaks that <code>1</code>. <code>4</code> is a new start, then <code>-1</code>, <code>2</code>, and <code>1</code> add up to <code>6</code>. <code>-5</code> drops the current sum, and the best stays <code>6</code>. The final <code>4</code> alone does not beat <code>6</code>. On all negatives the least bad element is <code>-1</code>.</p>
+<figure class="code"><figcaption><span>Dsa20I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> best = a[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> cur = a[<span class="tok-n">0</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            cur = Math.max(a[i], cur + a[i]);
+            best = Math.max(best, cur);
+        }
+        <span class="tok-k">return</span> best;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// restart when the running sum is worse than the element alone</span>
+        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">4</span>, -<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">5</span>, <span class="tok-n">4</span>}));
+        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">2</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. <code>cur</code> and <code>best</code> are <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array crashes on <code>a[0]</code>. One element is itself the best. Do not write zero for an all-negative array. Duplicate maximum values keep the first best until a larger one arrives.</p></div></details>
+<ol start="8"><li><a href="https://leetcode.com/problems/edit-distance/" rel="noopener noreferrer" target="_blank">Edit Distance</a>. Two strings are <code>O(n * m)</code> time and space. An empty string costs the length of the other.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>cat</code> to <code>cut</code> is one replace, cost <code>1</code>. An empty string to <code>ab</code> is two inserts, cost <code>2</code>.</p>
+<p><code>c</code> matches, <code>a</code> and <code>u</code> differ, and <code>t</code> matches. Changing the middle letter is enough. The row for an empty first string is <code>0, 1, 2</code>, and the last cell is the length of the other string.</p>
+<figure class="code"><figcaption><span>Dsa20I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I8 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> edit(String a, String b) {
+        <span class="tok-k">int</span> n = a.length(), m = b.length();
+        <span class="tok-k">int</span>[][] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n + <span class="tok-n">1</span>][m + <span class="tok-n">1</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt;= n; i++) dp[i][<span class="tok-n">0</span>] = i;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt;= m; j++) dp[<span class="tok-n">0</span>][j] = j;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= n; i++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">1</span>; j &lt;= m; j++) {
+                <span class="tok-k">if</span> (a.charAt(i - <span class="tok-n">1</span>) == b.charAt(j - <span class="tok-n">1</span>)) dp[i][j] = dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>];
+                <span class="tok-k">else</span> dp[i][j] = <span class="tok-n">1</span> + Math.min(dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>], Math.min(dp[i - <span class="tok-n">1</span>][j], dp[i][j - <span class="tok-n">1</span>]));
+            }
+        }
+        <span class="tok-k">return</span> dp[n][m];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// replace, delete, or insert, and an empty string costs the other length</span>
+        System.out.println(edit(<span class="tok-s">&quot;cat&quot;</span>, <span class="tok-s">&quot;cut&quot;</span>));
+        System.out.println(edit(<span class="tok-s">&quot;&quot;</span>, <span class="tok-s">&quot;ab&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Two strings are <code>O(n * m)</code> time and <code>O(n * m)</code> space.</p>
+<p><strong>Edges:</strong> Both empty is <code>0</code>. One empty string costs the length of the other. Equal strings cost <code>0</code>. Duplicate letters copy the diagonal when they match.</p></div></details>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. Reuse a smaller answer.</strong> Overlap means the same smaller question comes back in many branches.</li><li><strong>2. Stairs.</strong> <code>1</code> then <code>2</code> is a different path from <code>2</code> then <code>1</code>.</li><li><strong>3. Knapsack.</strong> The weight of an item takes space in the bag.</li><li><strong>4. Memoization and tabulation.</strong> The stairs code above is already bottom-up, with two variables.</li><li><strong>5. Kadane, the third classic.</strong> Add this element to the old stretch, or start a new stretch here.</li><li>memoization reminds the recursion. Tabulation fills a table from the small index. The stairs give <code>5</code> either way. The knapsack memo gives <code>7</code>, in <code>O(nW)</code>. Kadane gives <code>6</code> in one walk, in <code>O(1)</code> space, and on an all-negative line it keeps the least bad element.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>What are the values of <code>ways(1)</code>, <code>ways(2)</code>, <code>ways(3)</code>, and <code>ways(4)</code>? Write the five paths for <code>ways(4)</code>.</li><li>In ClimbStairs, why are <code>a</code> and <code>b</code> equal to <code>1</code> and <code>2</code> at the start?</li><li>Why does <code>ways(2)</code> never enter the loop?</li><li>Two items, weights <code>2</code> and <code>3</code>, values <code>3</code> and <code>4</code>, capacity <code>5</code>. What is the value of only the first, only the second, and both?</li><li>After the first item, why is <code>dp[4]</code> not <code>6</code>?</li><li>How does the second item use <code>dp[2]</code> at <code>c = 5</code>, and which two values add up to <code>7</code>?</li><li>How does a left-to-right loop add one item twice? Say the small example of weight <code>2</code> and value <code>3</code> in your own words.</li></ol>
+<ol><li>What are the values of <code>ways(1)</code>, <code>ways(2)</code>, <code>ways(3)</code>, and <code>ways(4)</code>? Write the five paths for <code>ways(4)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ways(1) = 1</code>, <code>ways(2) = 2</code>, <code>ways(3) = 3</code>, and <code>ways(4) = 5</code>.</p>
+<p>The five paths for <code>ways(4)</code> are <code>1+1+1+1</code>, <code>1+1+2</code>, <code>1+2+1</code>, <code>2+1+1</code>, and <code>2+2</code>. The three paths for <code>ways(3)</code> are <code>1+1+1</code>, <code>1+2</code>, and <code>2+1</code>. <code>3 + 2 = 5</code>. No path is listed twice. <code>1+1+2</code> and <code>2+1+1</code> differ.</p>
+<figure class="code"><figcaption><span>Dsa20Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
+        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
+        <span class="tok-k">int</span> a = <span class="tok-n">1</span>, b = <span class="tok-n">2</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">3</span>; i &lt;= n; i++) {
+            <span class="tok-k">int</span> c = a + b;
+            a = b;
+            b = c;
+        }
+        <span class="tok-k">return</span> b;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// ways(4) is ways(3) + ways(2)</span>
+        System.out.println(ways(<span class="tok-n">1</span>));
+        System.out.println(ways(<span class="tok-n">2</span>));
+        System.out.println(ways(<span class="tok-n">3</span>));
+        System.out.println(ways(<span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+3
+5</code></pre></figure>
+<p><strong>Time and space:</strong> The loop through <code>n = 4</code> is <code>O(n)</code> time. Two variables are <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> is only <code>1</code>. <code>n = 2</code> is <code>1+1</code> and <code>2</code>. <code>n = 0</code> returns <code>0</code> in this function. A negative input returns <code>n</code> directly, which is not a stair case.</p></div></details>
+<ol start="2"><li>In ClimbStairs, why are <code>a</code> and <code>b</code> equal to <code>1</code> and <code>2</code> at the start?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>a = 1</code> and <code>b = 2</code> because those are <code>ways(1)</code> and <code>ways(2)</code>.</p>
+<p>The loop starts at <code>i = 3</code>. The two base answers have to be in hand before the first pass. <code>a</code> is the older smaller one, and <code>b</code> is one stair ahead of it. At <code>i = 3</code>, <code>c = 1+2 = 3</code>, then <code>a</code> becomes <code>2</code> and <code>b</code> becomes <code>3</code>.</p>
+<figure class="code"><figcaption><span>Dsa20Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a is ways(1) and b is ways(2) before i starts at 3</span>
+        <span class="tok-k">int</span> a = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> b = <span class="tok-n">2</span>;
+        System.out.println(a);
+        System.out.println(b);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> The two assigns are <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> never reaches these variables. It returns <code>1</code> immediately. <code>n = 2</code> skips the loop too. Seed <code>a</code> with <code>0</code> and <code>ways(3)</code> becomes <code>2</code>, short of the three real paths. A negative seed would break the recurrence.</p></div></details>
+<ol start="3"><li>Why does <code>ways(2)</code> never enter the loop?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ways(2)</code> does not enter the loop because <code>n &lt;= 2</code> is true and the method returns <code>2</code> at once.</p>
+<p>The loop would start at <code>i = 3</code>. <code>3 &lt;= 2</code> is false, so the pass at <code>i = 3</code> never runs for <code>n = 2</code>. The returned value is <code>n</code> itself, which is <code>2</code>: two single steps, or one double step.</p>
+<figure class="code"><figcaption><span>Dsa20Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// n &lt;= 2 returns before i = 3</span>
+        <span class="tok-k">int</span> n = <span class="tok-n">2</span>;
+        System.out.println(<span class="tok-n">3</span> &lt;= n);
+        System.out.println(n);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+2</code></pre></figure>
+<p><strong>Time and space:</strong> The base check is <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> returns through the same door, value <code>1</code>. <code>n = 3</code> fails the check and the loop runs once. <code>n = 0</code> also satisfies <code>&lt;= 2</code> and returns <code>0</code>. A negative input returns before the loop as well.</p></div></details>
+<ol start="4"><li>Two items, weights <code>2</code> and <code>3</code>, values <code>3</code> and <code>4</code>, capacity <code>5</code>. What is the value of only the first, only the second, and both?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Only the first item is <code>3</code>, only the second is <code>4</code>, and both together are <code>7</code>.</p>
+<p>The first weight <code>2</code> fits in capacity <code>5</code>, value <code>3</code>. The second weight <code>3</code> also fits, value <code>4</code>. Both weigh <code>2+3 = 5</code> and are worth <code>3+4 = 7</code>. That equals the capacity, so it is allowed. Taking nothing is value <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa20Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first item, second item, then both, all fit in capacity 5</span>
+        <span class="tok-k">int</span> first = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> second = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> both = <span class="tok-n">3</span> + <span class="tok-n">4</span>;
+        System.out.println(first);
+        System.out.println(second);
+        System.out.println(both);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4
+7</code></pre></figure>
+<p><strong>Time and space:</strong> The three choices are <code>O(1)</code>. The knapsack table is <code>O(nW)</code> time and, in this demo, <code>O(W)</code> space.</p>
+<p><strong>Edges:</strong> Capacity <code>0</code> admits none of the three item choices, value <code>0</code>. Capacity <code>4</code> cannot hold both, so the best is <code>4</code>. One item removes the second-only and both choices. A negative value can turn the max around. A duplicate item is not taken twice in 0/1.</p></div></details>
+<ol start="5"><li>After the first item, why is <code>dp[4]</code> not <code>6</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After the first item, <code>dp[4]</code> is <code>3</code>, not <code>6</code>. <code>6</code> appears only when that same item is added twice.</p>
+<p>Right to left: at <code>c = 4</code>, <code>dp[2]</code> is still <code>0</code>, so the take is <code>0+3 = 3</code>. <code>c = 2</code> writes <code>3</code> later, and <code>dp[4]</code> does not read it again. Left to right: <code>c = 2</code> first sets <code>dp[2] = 3</code>, then <code>c = 4</code> computes <code>3+3 = 6</code>. One item is worth <code>3</code>. <code>6</code> is two copies.</p>
+<figure class="code"><figcaption><span>Dsa20Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> backward(<span class="tok-k">int</span> cap) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[cap + <span class="tok-n">1</span>];
+        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = cap; c &gt;= w; c--) dp[c] = dp[c - w] + v;
+        <span class="tok-k">return</span> dp[<span class="tok-n">4</span>];
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> forward(<span class="tok-k">int</span> cap) {
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[cap + <span class="tok-n">1</span>];
+        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = w; c &lt;= cap; c++) dp[c] = dp[c - w] + v;
+        <span class="tok-k">return</span> dp[<span class="tok-n">4</span>];
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// right to left reads a still-zero dp[2]; left to right reads the new 3</span>
+        System.out.println(backward(<span class="tok-n">5</span>));
+        System.out.println(forward(<span class="tok-n">5</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+6</code></pre></figure>
+<p><strong>Time and space:</strong> One item's capacity loop is <code>O(W)</code> time and <code>O(W)</code> space.</p>
+<p><strong>Edges:</strong> Capacity <code>2</code> gives <code>3</code> in both directions, because there is no room for a second copy. Capacity <code>1</code> cannot hold the item, so <code>dp[1]</code> stays <code>0</code>. An empty item list leaves every slot <code>0</code>. A negative weight would break the loop direction.</p></div></details>
+<ol start="6"><li>How does the second item use <code>dp[2]</code> at <code>c = 5</code>, and which two values add up to <code>7</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> At <code>c = 5</code> the second item reads <code>dp[2] + 4</code>. The sum of <code>3</code> and <code>4</code> is <code>7</code>.</p>
+<p>After the first item, <code>dp[2] = 3</code>, the value of weight <code>2</code>. The second item has weight <code>3</code> and value <code>4</code>. <code>2 + 3 = 5</code>, so capacity <code>5</code> looks at the smaller slot <code>dp[2]</code>. <code>3 + 4 = 7</code>, which is larger than the old <code>dp[5] = 3</code>, so <code>dp[5]</code> becomes <code>7</code>.</p>
+<figure class="code"><figcaption><span>Dsa20Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// dp[2] still holds the first item when the second item reads it</span>
+        <span class="tok-k">int</span>[] dp = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
+        <span class="tok-k">int</span> fromFirst = dp[<span class="tok-n">2</span>];
+        <span class="tok-k">int</span> second = <span class="tok-n">4</span>;
+        System.out.println(fromFirst);
+        System.out.println(second);
+        System.out.println(fromFirst + second);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4
+7</code></pre></figure>
+<p><strong>Time and space:</strong> One cell update is <code>O(1)</code>. The full table is <code>O(nW)</code> time and <code>O(W)</code> space.</p>
+<p><strong>Edges:</strong> If <code>dp[2]</code> were zero, only the second item <code>4</code> would remain. At capacity <code>4</code>, <code>dp[1] + 4 = 4</code>, and the first item does not fit there. Without the first item, <code>7</code> is never built. A negative value can pull <code>7</code> downward.</p></div></details>
+<ol start="7"><li>How does a left-to-right loop add one item twice? Say the small example of weight <code>2</code> and value <code>3</code> in your own words.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A left-to-right loop adds the weight <code>2</code> value <code>3</code> item twice. <code>dp[2]</code> becomes <code>3</code>, then <code>dp[4]</code> becomes <code>6</code>.</p>
+<p>At <code>c = 2</code> the take is <code>dp[0] + 3 = 3</code>. At <code>c = 4</code> the same round reads that new <code>dp[2]</code>, <code>3 + 3 = 6</code>. <code>6</code> means two copies of the same item. That is wrong for 0/1. Right to left visits <code>c = 4</code> first, while <code>dp[2]</code> is still <code>0</code>, so the take is only <code>3</code>.</p>
+<figure class="code"><figcaption><span>Dsa20Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// left to right sees the value this same item just wrote</span>
+        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">5</span>];
+        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
+        dp[<span class="tok-n">2</span>] = dp[<span class="tok-n">0</span>] + v;
+        dp[<span class="tok-n">4</span>] = dp[<span class="tok-n">2</span>] + v;
+        System.out.println(dp[<span class="tok-n">2</span>]);
+        System.out.println(dp[<span class="tok-n">4</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+6</code></pre></figure>
+<p><strong>Time and space:</strong> The two cells are <code>O(1)</code>. The capacity loop is <code>O(W)</code> time and <code>O(W)</code> space.</p>
+<p><strong>Edges:</strong> Capacity <code>2</code> has no room for a second copy, so <code>dp[2]</code> stays <code>3</code>. Capacity <code>0</code> never runs the loop. One item with a backward loop does not build <code>6</code>. A second distinct item can also be added extra times by a forward loop.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, compute <code>ways(5)</code> from the same two variables. Start <code>a</code> and <code>b</code> at <code>1</code> and <code>2</code>. For <code>i = 3</code>, <code>i = 4</code>, and <code>i = 5</code>, write <code>c</code>, then the new <code>a</code>, then the new <code>b</code>. Call the final <code>b</code> the value of <code>ways(5)</code>. Then, in one sentence, write why <code>ways(5)</code> is the sum of the two previous answers.</p>
 <p>After that, build the knapsack table again, capacity <code>5</code>, with the same two items. For each item, write the values of <code>c</code> in the order the loop runs: from the larger capacity to the smaller capacity. At each <code>c</code>, write the arithmetic for <code>take</code> and say whether <code>dp[c]</code> changed. The last line should have <code>dp[5]</code> equal to <code>7</code>. Separately, write four sentences: if the capacity loop moves from <code>2</code> toward <code>5</code>, why <code>dp[4]</code> can become <code>6</code> on the first item, and why that same slot stays <code>3</code> when the loop runs from right to left. Do not add a new Java file. The table and those four sentences are the assignment.</p>
@@ -536,6 +1269,7 @@
 <p>From left to right, the smaller index is updated first. The larger index reads that new number and adds the same item again. Weight <code>2</code> and value <code>3</code> can be turned into <code>6</code> at capacity <code>4</code> that way. <code>6</code> is two copies. The real loop of the demo runs from right to left, so after the first item <code>dp[2]</code> through <code>dp[5]</code> are <code>3</code>, not <code>6</code>, and after both items <code>dp[5]</code> is <code>7</code>.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../backtracking/"><span>Previous</span><strong>Backtracking</strong></a><a class="pager__next" href="../tries/"><span>Next</span><strong>Tries</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -543,7 +1277,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

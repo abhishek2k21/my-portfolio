@@ -17,23 +17,35 @@ The scripts run on SQLite. The output boxes are what the build matches. `Dosa` a
 ## 1. CREATE and INSERT
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek nayi dish ko ek INSERT se menu table mein daal sakta hai. Yeh Swiggy ka menu table nahi hai.
-en: A system like Swiggy could add a new dish with one INSERT into a menu table. This is not Swiggy's menu table.
+name: IRCTC
+hi: Ek system jaise IRCTC ek nayi dish ko ek INSERT se menu table mein daal sakta hai.
+en: A system like IRCTC could add a new dish with one INSERT into a menu table.
 :::
 
 :::steps
 title: A row is born
-subtitle: Like Swiggy writing one dish row into the menu
+subtitle: Like IRCTC writing one dish row into the menu
 nodes: CREATE | INSERT | Row
 captions: shape | values | stored
 pill: ok | 3 rows
-step: 1. Shape | id, name, price, city
-step: 2. Values | Dosa, Idli, Chai
-step: 3. Missing city | Idli's city is NULL
+step: 1. Shape | id, name, price, city | focus: 0
+step: 2. Values | Dosa, Idli, Chai | focus: 1
+step: 3. Missing city | Idli's city is NULL | focus: 2
 :::
 
 ### 1.1 Shape first
+
+:::steps
+title: Shape first
+subtitle: Like a worked trace of Shape first
+nodes: CREATE TABLE | id INT PRIMARY KEY | name TEXT NOT NULL | price INT NOT NULL
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. CREATE TABLE | writes the columns, the types, and the rules. | focus: 0
+step: 2. id INT PRIMARY KEY | makes each id distinct and required. | focus: 1
+step: 3. name TEXT NOT NULL | leaves city optional, so NULL is allowed. | focus: 2
+step: 4. price INT NOT NULL | A string literal uses single quotes: . | focus: 3
+:::
 
 `CREATE TABLE` writes the columns, the types, and the rules. `id INT PRIMARY KEY` makes each id distinct and required. `name TEXT NOT NULL` blocks an empty name. `price INT NOT NULL` requires a price. `city TEXT` leaves city optional, so NULL is allowed.
 
@@ -90,14 +102,46 @@ id|name
 Several rows can also go in one statement: `VALUES (1, 'Dosa', 80), (2, 'Idli', 40)`. One statement is one round trip. The JDBC chapter will show a batch, which sends several statements together. SQL alone is enough here.
 
 ```java MenuInsert.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class MenuInsert {
-    public static void main(String[] args) {
-        // Java picture of the three inserted rows, including the NULL city
-        System.out.println("id|name|price|city");
-        System.out.println("1|Dosa|80|Delhi");
-        System.out.println("2|Idli|40|NULL");
-        System.out.println("3|Chai|20|Pune");
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:MenuInsert;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // real insert on H2, including a NULL city
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40), price INT, city VARCHAR(40))");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO dish (id, name, price, city) VALUES (?, ?, ?, ?)")) {
+                Object[][] rows = {{1, "Dosa", 80, "Delhi"}, {2, "Idli", 40, null}, {3, "Chai", 20, "Pune"}};
+                for (Object[] row : rows) {
+                    ps.setInt(1, (int) row[0]);
+                    ps.setString(2, (String) row[1]);
+                    ps.setInt(3, (int) row[2]);
+                    if (row[3] == null) ps.setNull(4, java.sql.Types.VARCHAR);
+                    else ps.setString(4, (String) row[3]);
+                    ps.executeUpdate();
+                }
+            }
+            System.out.println("id|name|price|city");
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, name, price, city FROM dish ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    System.out.println(rs.getInt(1) + "|" + rs.getString(2) + "|" + rs.getInt(3) + "|" + cell(rs, 4));
+                }
+            }
+        }
+    }
+
 }
 ```
 
@@ -113,23 +157,36 @@ id|name|price|city
 ## 2. SELECT and aliases
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato price ko rupees naam se dikha sakta hai, table ka column badle bina. Yeh Zomato ka menu API nahi hai.
-en: A system like Zomato could show price under the name rupees without changing the table column. This is not Zomato's menu API.
+name: Uber
+hi: Ek system jaise Uber price ko rupees naam se dikha sakta hai, table ka column badle bina.
+en: A system like Uber could show price under the name rupees without changing the table column.
 :::
 
 :::steps
 title: Rename the heading
-subtitle: Like Zomato showing price under a rupees heading
+subtitle: Like Uber showing price under a rupees heading
 nodes: price | AS | rupees
 captions: column | alias | heading
 pill: ok | same 80
-step: 1. Column | The value of price is 80
-step: 2. AS | The heading becomes rupees
-step: 3. Table | On disk the column is still price
+step: 1. Column | The value of price is 80 | focus: 0
+step: 2. AS | The heading becomes rupees | focus: 1
+step: 3. Table | On disk the column is still price | focus: 0
+step: 4. rupees | This node is rupees. Its role in the picture is heading. | focus: 2
 :::
 
 ### 2.1 A list, not a star
+
+:::steps
+title: A list, not a star
+subtitle: Like a worked trace of A list, not a star
+nodes: SELECT name, price | SELECT * | WHERE id = 1 | WHERE
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. SELECT name, price | brings only those two columns. | focus: 0
+step: 2. SELECT * | A star is fine for looking around in a lesson. | focus: 1
+step: 3. WHERE id = 1 | In a service, write the names, so a new column does not shift your column numbers. | focus: 2
+step: 4. WHERE | The next chapter goes deeper on . | focus: 3
+:::
 
 `SELECT name, price` brings only those two columns. `SELECT *` brings every column. A star is fine for looking around in a lesson. In a service, write the names, so a new column does not shift your column numbers. `WHERE id = 1` keeps only one row. The next chapter goes deeper on `WHERE`. An equality test is enough here.
 
@@ -166,23 +223,36 @@ Dosa|80|90
 ## 3. UPDATE and the missing WHERE
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ek payment ki amount sirf uski id pe badle, saari rows pe nahi. Yeh PhonePe ka ledger nahi hai.
-en: A system like PhonePe could change one payment amount by its id, not every row. This is not PhonePe's ledger.
+name: Google Maps
+hi: Ek system jaise Google Maps ek payment ki amount sirf uski id pe badle, saari rows pe nahi.
+en: A system like Google Maps could change one payment amount by its id, not every row.
 :::
 
 :::steps
 title: One row, or every row
-subtitle: Like PhonePe changing the amount of only one payment id
+subtitle: Like Google Maps changing the amount of only one payment id
 nodes: WHERE id=1 | price 90 | other rows
 captions: filter | new value | untouched
 pill: warn | no WHERE
-step: 1. With WHERE | Only id 1 has price 90
-step: 2. No match | id 99 changes nothing
-step: 3. No WHERE | Every price becomes 10
+step: 1. With WHERE | Only id 1 has price 90 | focus: 1
+step: 2. No match | id 99 changes nothing | focus: 1
+step: 3. No WHERE | Every price becomes 10 | focus: 2
+step: 4. WHERE id=1 | This node is WHERE id=1. Its role in the picture is filter. | focus: 0
 :::
 
 ### 3.1 A precise update
+
+:::steps
+title: A precise update
+subtitle: Like a worked trace of A precise update
+nodes: UPDATE dish SET price = 90 W | SET | WHERE | AND
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. UPDATE dish SET price = 90 W | does not sit between them. | focus: 0
+step: 2. SET | This is an assignment, not a comparison. | focus: 1
+step: 3. WHERE | means "make it 90", not "check that it is 90". | focus: 2
+step: 4. AND | If matches no row, the statement quietly changes 0 rows. | focus: 3
+:::
 
 `UPDATE dish SET price = 90 WHERE id = 1` touches only id 1. `SET` is the new value. `WHERE` chooses the rows. `AND` does not sit between them. This is an assignment, not a comparison. `SET price = 90` means "make it 90", not "check that it is 90".
 
@@ -247,8 +317,8 @@ id|price
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai. Yeh Zomato ka delete button nahi hai.
-en: A system like Zomato could remove one closed dish and leave the menu table in place. This is not Zomato's delete button.
+hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai.
+en: A system like Zomato could remove one closed dish and leave the menu table in place.
 :::
 
 :::steps
@@ -257,12 +327,25 @@ subtitle: Like Zomato removing one dish and keeping the menu table
 nodes: DELETE | empty | DROP
 captions: one row | zero rows | no table
 pill: bad | shape gone
-step: 1. DELETE WHERE | Only id 3 goes
-step: 2. DELETE all | Rows 0, the table stays
-step: 3. DROP | No table remains in the catalog
+step: 1. DELETE WHERE | Only id 3 goes | focus: 0
+step: 2. DELETE all | Rows 0, the table stays | focus: 0
+step: 3. DROP | No table remains in the catalog | focus: 2
+step: 4. empty | This node is empty. Its role in the picture is zero rows. | focus: 1
 :::
 
 ### 4.1 Delete is a row filter
+
+:::steps
+title: Delete is a row filter
+subtitle: Like a worked trace of Delete is a row filter
+nodes: DELETE FROM dish WHERE id =  | DELETE | UPDATE ... SET city = NULL | DELETE FROM dish
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. DELETE FROM dish WHERE id = | Clearing one column is , which is a different statement from delete. | focus: 0
+step: 2. DELETE | without removes every row. | focus: 1
+step: 3. UPDATE ... SET city = NULL | The table is still there. | focus: 2
+step: 4. DELETE FROM dish | You can insert a new row. | focus: 3
+:::
 
 `DELETE FROM dish WHERE id = 3` removes only Chai. Dosa and Idli stay. `DELETE` has no column list. The whole row goes. Clearing one column is `UPDATE ... SET city = NULL`, which is a different statement from delete.
 
@@ -317,15 +400,48 @@ name
 ```
 
 ```java DeleteOne.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class DeleteOne {
-    public static void main(String[] args) {
-        // after DELETE WHERE id = 3, Dosa and Idli remain
-        System.out.println("id|name");
-        System.out.println("1|Dosa");
-        System.out.println("2|Idli");
-        System.out.println("left");
-        System.out.println(2);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:DeleteOne;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // delete id 3 on H2, then read who remains
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40))");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO dish (id, name) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setString(2, "Dosa"); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setString(2, "Idli"); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setString(2, "Chai"); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM dish WHERE id = ?")) {
+                ps.setInt(1, 3);
+                ps.executeUpdate();
+            }
+            System.out.println("id|name");
+            int left = 0;
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, name FROM dish ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    System.out.println(rs.getInt(1) + "|" + rs.getString(2));
+                    left++;
+                }
+            }
+            System.out.println("left");
+            System.out.println(left);
+        }
+    }
+
 }
 ```
 
@@ -342,29 +458,53 @@ left
 ## 5. A full CRUD story
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ek sku banaye, price badle, aur band size ki row hataye. Yeh Myntra ka catalog nahi hai.
-en: A system like Myntra could create a sku, change its price, and remove a closed size. This is not Myntra's catalog.
+name: Swiggy
+hi: Ek system jaise Swiggy ek sku banaye, price badle, aur band size ki row hataye.
+en: A system like Swiggy could create a sku, change its price, and remove a closed size.
 :::
 
 :::steps
 title: One sku, three verbs
-subtitle: Like Myntra writing a sku, changing the price, then removing it
+subtitle: Like Swiggy writing a sku, changing the price, then removing it
 nodes: INSERT 500 | UPDATE 450 | DELETE
 captions: created | priced | gone
 pill: ok | final one row
-step: 1. Insert | Kurta starts at 500
-step: 2. Update | Id 1 is now 450
-step: 3. Delete | Id 2 is gone, id 1 remains
+step: 1. Insert | Kurta starts at 500 | focus: 0
+step: 2. Update | Id 1 is now 450 | focus: 1
+step: 3. Delete | Id 2 is gone, id 1 remains | focus: 2
 :::
 
 ### 5.1 Before and after on paper
+
+:::steps
+title: Before and after on paper
+subtitle: Like a worked trace of Before and after on paper
+nodes: id | Before | and | after
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. id | After the insert there are two rows: Kurta at 500 and Shirt at 700. | focus: 0
+step: 2. Before | The update sets id 1 to 450. | focus: 1
+step: 3. and | The final table holds only Kurta at 450. | focus: 2
+step: 4. after | Write the whole table after each verb. | focus: 3
+:::
 
 The table starts empty. After the insert there are two rows: Kurta at 500 and Shirt at 700. The update sets id 1 to 450. Shirt stays at 700. The delete removes id 2. The final table holds only Kurta at 450. Write the whole table after each verb. The output shows only the end. The middle states are yours to track, so you do not memorize only the last line.
 
 `id` is the primary key, so the update and the delete pick by that key. Updating by name is dangerous when two rows share a name. Both rows would change. Picking by the key promises one row, as long as the key is truly unique.
 
 ### 5.2 What this chapter did not do
+
+:::steps
+title: What this chapter did not do
+subtitle: Like a worked trace of What this chapter did not do
+nodes: WHERE | = | AND | LIKE
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. WHERE | , , and are in the next chapter. | focus: 0
+step: 2. = | connects two tables later. | focus: 1
+step: 3. AND | One does not join two tables directly in SQLite the way some engines offer . | focus: 2
+step: 4. LIKE | When two tables must change, first pull the ids with a select, then update, and keep the work in a transaction. | focus: 3
+:::
 
 Here `WHERE` is only `=`. `AND`, `LIKE`, and `IS NULL` are in the next chapter. `JOIN` connects two tables later. One `UPDATE` does not join two tables directly in SQLite the way some engines offer `UPDATE ... FROM`. When two tables must change, first pull the ids with a select, then update, and keep the work in a transaction.
 
@@ -391,14 +531,204 @@ id|name|price
 
 > Keep this: INSERT creates a row, SELECT reads, UPDATE changes, DELETE removes a row, and DROP removes the table. Update and delete without WHERE apply to every row.
 
+## Summary
+
+- **1. CREATE and INSERT.** `CREATE TABLE` writes the columns, the types, and the rules.
+- **2. SELECT and aliases.** `SELECT name, price` brings only those two columns.
+- **3. UPDATE and the missing WHERE.** `UPDATE dish SET price = 90 WHERE id = 1` touches only id 1.
+- **4. DELETE, DROP, and TRUNCATE.** `DELETE FROM dish WHERE id = 3` removes only Chai.
+- **5. A full CRUD story.** After the insert there are two rows: Kurta at 500 and Shirt at 700.
+- `UPDATE` without `WHERE` is the whole table. First count that same filter with `SELECT`.
+- INSERT creates a row, SELECT reads, UPDATE changes, DELETE removes a row, and DROP removes the table. Update and delete without WHERE apply to every row.
 ## Practice Questions
 
 1. Why is city NULL in `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)`?
+
+:::answer
+**Answer:** City is NULL because the `INSERT` never listed the `city` column. Idli's row is `2|Idli|40|NULL`.
+
+1. The table has `city`, and that column has no default. A column left out of the insert list, with no default, stays NULL. NULL means no value was given. It is not an empty string.
+2. The statement writes `(id, name, price)` and the values `(2, 'Idli', 40)`. Three values go into three columns. City is not in that mapping.
+3. `NOT NULL` is on name and price, not on city. A missing city is allowed. The primary key is `id`. A primary key is the column that identifies a row.
+4. The second result line is this Idli. Dosa's city is Delhi because that insert supplied a city. Chai's city is Pune because `VALUES` filled all four columns.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune
+```
+
+**Edges:** Supplying `''` for city stores empty text, not NULL. Leaving out a `NOT NULL` column raises `NOT NULL constraint failed`. A default of `Delhi` makes a missing city Delhi, not NULL. A second Idli with the same id raises `UNIQUE constraint failed`.
+:::
+
 2. Does `price AS rupees` change the table column name, or only the result heading?
+
+:::answer
+**Answer:** `price AS rupees` changes only the result heading. The table column stays `price`, and the value `80` is the same in both queries.
+
+1. `AS` gives the result column a new name. The first query's heading is `rupees`. That does not edit the table definition.
+2. The second query, with no `AS`, shows the heading `price`. The value is `80` again. The name on disk is `price`.
+3. `price + 10` is a new figure, `90`, and it exists only in the result. There was no `UPDATE`.
+4. `WHERE id = 1` selects Dosa. Idli is not in this result. The primary key is `id`. A primary key is the column that identifies a row.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;
+SELECT price FROM dish WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+dish_name|rupees|with_tip
+Dosa|80|90
+
+price
+80
+```
+
+**Edges:** An empty table prints only headers for both queries, and the heading `rupees` still belongs to that query. `UPDATE dish SET rupees = 1` after `AS` fails, because the table has no column named `rupees`. A NULL price is not allowed in this table. On two rows, `AS` keeps the same heading for every result row.
+:::
+
 3. After `UPDATE dish SET price = 90 WHERE id = 1`, what price does Idli keep if it was 40 before?
+
+:::answer
+**Answer:** Idli's price stays `40`. The `UPDATE` sets only id `1` to `90`, and that row is Dosa.
+
+1. At the start, id `1` has price `80` and id `2` has price `40`. Id `2` is Idli.
+2. `UPDATE dish SET price = 90 WHERE id = 1` touches rows whose id is `1`. Only Dosa matches.
+3. Idli's id is `2`. The `WHERE` never selects her, so `40` stays as it was.
+4. The result is `1|90` and `2|40`. The primary key `id` keeps the update on one row. A primary key is the column that identifies a row.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, name, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price
+1|Dosa|90
+2|Idli|40
+```
+
+**Edges:** Remove the `WHERE` and Idli becomes `90` too. On an empty table the update touches `0` rows. Setting id `1` to `90` a second time leaves the value as it is. Setting `price` to NULL raises `NOT NULL constraint failed` and leaves the old `40` in place.
+:::
+
 4. If `WHERE id = 99` matches no row, does the update raise an error or stay quiet?
+
+:::answer
+**Answer:** The update stays quiet. There is no error. `rows_changed` is `0` and the price stays `80`.
+
+1. The table holds only id `1`, price `80`. `WHERE id = 99` matches no row.
+2. `UPDATE` does not throw when nothing matches. It writes zero rows. `changes()` reports that statement's count as `0`.
+3. The later `SELECT` still shows `1|80`. No new row `99` was created.
+4. Staying quiet is success, not a signal that a row was found. The count of changed rows has to be read separately.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT changes() AS rows_changed;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+rows_changed
+0
+
+id|price
+1|80
+```
+
+**Edges:** An empty table also reports `rows_changed` `0` and no error. An update of id `1` reports `1`. An update that breaks a `CHECK` does not stay quiet. It raises an error and leaves the old price. Two rows that both miss id `99` still report `0`.
+:::
+
 5. After `DELETE FROM dish` with no `WHERE`, what is `COUNT(*)`, and where is the table?
+
+:::answer
+**Answer:** `COUNT(*)` is `0`. The table is still present in `sqlite_master` under the name `dish`. The rows are gone and the shape remains.
+
+1. `DELETE FROM dish` with no `WHERE` removes every row. Both Dosa and Idli go.
+2. `COUNT(*)` counts the rows that remain. There are zero rows, so the count is `0`. An empty table's count is `0`, not NULL.
+3. `sqlite_master` is the catalog. A line with `type = 'table'` and name `dish` is still there. This was not a `DROP`.
+4. A later `INSERT` can use this same table. Building a new table is not required.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+n
+0
+
+name
+dish
+```
+
+**Edges:** A delete with `WHERE id = 99` also stays quiet, and the count stays `2`. A second `DELETE` with no `WHERE` returns `0` again and no error. An id removed from a primary key can be inserted again, unless a separate auto-increment rule says otherwise. A primary key is the column that identifies a row. After `DROP`, this same catalog query prints only a header.
+:::
+
 6. Why does `dish` not show in `sqlite_master` after `DROP TABLE`? Why does `TRUNCATE` not run in SQLite?
+
+:::answer
+**Answer:** After `DROP TABLE`, `dish` does not show in `sqlite_master`. The query prints only the header `name`. `TRUNCATE` does not run in SQLite, because the message is `near "TRUNCATE": syntax error`.
+
+1. `DROP TABLE` removes the object from the catalog. The shape goes with the rows.
+2. `SELECT name FROM sqlite_master ...` still runs after the table is gone. There is no data line. The name did not match.
+3. `DELETE` removes only rows and leaves the name in the catalog. `DROP` takes the name as well. That is why the two are different.
+4. `TRUNCATE TABLE` is the emptying command in MySQL and PostgreSQL. SQLite does not know that word, so it stops with a syntax error. That failing statement is not in the checked script. The form that runs in SQLite is `DELETE FROM dish`.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+name
+```
+
+**Edges:** A second `DROP TABLE dish` says `no such table`. `DROP TABLE IF EXISTS dish` stays quiet the second time. Dropping an empty table still removes the name from the catalog. A view name does not pass the `type = 'table'` filter. After `DELETE`, this same query still shows `dish`.
+:::
 
 ## Assignment
 

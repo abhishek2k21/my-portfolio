@@ -1,4 +1,7 @@
 lighthouse.json
+learn/tools/h2-*.jar
+learn/assets/linkedin/*.gif
+learn/assets/linkedin/*.mp4
 node_modules/
 .DS_Store
 Thumbs.db

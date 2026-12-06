@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Collections List &amp; Set — Java Core" data-title-en="Collections List and Set — Java Core" data-desc-hi="ArrayList, a little LinkedList, HashSet, aur why duplicates disappear." data-desc-en="ArrayList, a little LinkedList, HashSet, and why duplicates disappear.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Collections List &amp; Set — Java Core</title>
   <meta name="description" content="ArrayList, a little LinkedList, HashSet, aur why duplicates disappear.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,24 +66,25 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Collections List &amp; Set</span><span class="lang-en">Collections List and Set</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 14 of 27</p>
-      <h1>Collections List &amp; Set</h1>
       <p class="lede">ArrayList, a little LinkedList, HashSet, aur why duplicates disappear.</p>
       <ul class="meta">
-        <li>16 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=arraylist">arraylist</a> <a class="tag" href="../../../search/?tag=hashset">hashset</a> <a class="tag" href="../../../search/?tag=collections">collections</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-the-collection-idea">1. The collection idea</a><ol><li><a href="#hi-11-list-keeps-order-and-duplicates">1.1 List keeps order and duplicates</a></li><li><a href="#hi-12-set-keeps-unique-items">1.2 Set keeps unique items</a></li></ol></li><li><a href="#hi-2-list">2. List</a><ol><li><a href="#hi-21-arraylist-add-get-remove">2.1 ArrayList add get remove</a></li><li><a href="#hi-22-when-linkedlist-is-the-wrong-default">2.2 When LinkedList is the wrong default</a></li></ol></li><li><a href="#hi-3-set">3. Set</a><ol><li><a href="#hi-31-hashset">3.1 HashSet</a></li><li><a href="#hi-32-linkedhashset-order">3.2 LinkedHashSet order</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-the-collection-idea">1. The collection idea</a><ol><li><a href="#hi-11-list-keeps-order-and-duplicates">1.1 List keeps order and duplicates</a></li><li><a href="#hi-12-set-keeps-unique-items">1.2 Set keeps unique items</a></li></ol></li><li><a href="#hi-2-list">2. List</a><ol><li><a href="#hi-21-arraylist-add-get-remove">2.1 ArrayList add get remove</a></li><li><a href="#hi-22-when-linkedlist-is-the-wrong-default">2.2 When LinkedList is the wrong default</a></li></ol></li><li><a href="#hi-3-set">3. Set</a><ol><li><a href="#hi-31-hashset">3.1 HashSet</a></li><li><a href="#hi-32-linkedhashset-order">3.2 LinkedHashSet order</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Collection ek object hai jo kai values ek saath rakhta hai. Array ki length fixed hoti hai. Collection badh sakti hai. <code>List</code> order rakhti hai aur duplicate allow karti hai. <code>Set</code> duplicate hata deti hai. Abhishek, gaane ki playlist mein wahi gaana do baar aa sakta hai, isliye woh <code>List</code> hai. Tags mein <code>java</code> do baar likhne ka koi matlab nahi, isliye woh <code>Set</code> hai.</p>
 <p>Is chapter mein teen hisse hain. Pehle <code>List</code> aur <code>Set</code> ka idea, bina kisi lambi class ke. Phir <code>ArrayList</code>: <code>add</code>, <code>get</code>, <code>remove</code>, aur yeh baat ki <code>LinkedList</code> roz ki list ka default kyun nahi hai. Ant mein <code>HashSet</code> aur <code>LinkedHashSet</code>. Order wahan matter karta hai jahan user tags usi silsile mein dekhega jis silsile mein unhe pehli baar add kiya gaya.</p>
 <p><code>equals</code> aur <code>hashCode</code> set ke faisle ka asal rule hain. <code>String</code> yeh methods pehle se sahi rakhta hai, isliye doosri <code>&quot;java&quot;</code> gayab ho jaati hai. Aapka khud ka class, jaise UPI handle, tab tak set mein ek nahi banta jab tak aap yeh do methods usi field se na likho. Woh example prose mein hai. Alag Java file nahi.</p>
 <p>Programs <code>java.util</code> se aate hain, isliye import likha hai. <code>java.lang</code> ki tarah yeh package automatic nahi hai. Variable ka type interface rakho, <code>List</code> ya <code>Set</code>. Object <code>ArrayList</code> ya <code>LinkedHashSet</code> rakho. Kal ko implementation badle, to caller ka type na badle. Yeh wahi idea hai jo <code>Payment</code> variable pe UPI aur Card ke saath tha.</p>
 <h2 id="hi-1-the-collection-idea"><a href="#hi-1-the-collection-idea">1. The collection idea</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Cart list, tag set</p><p class="diagram__sub">Jaise Myntra cart mein do shirts rakhe aur tag ek baar</p><p class="diagram__pill diagram__pill--ok">choose</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Cart</strong><span>List</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Shirt</strong><span>order</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Tag</strong><span>Set</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Cart list hai","line":"Wahi shirt do baar reh sakti hai"},{"title":"2. Tag set hai","line":"Doosri copy chip nahi banti"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.</p><p class="company__line lang-en">A system like Google Maps's could keep a cart as a list and unique style tags as a set.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Cart list, tag set</p><p class="diagram__sub">Jaise Google Maps cart mein do shirts rakhe aur tag ek baar</p><p class="diagram__pill diagram__pill--ok">choose</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Cart</strong><span>List</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Shirt</strong><span>order</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Tag</strong><span>Set</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Cart list hai","line":"Wahi shirt do baar reh sakti hai","focus":0},{"title":"2. Tag set hai","line":"Doosri copy chip nahi banti","focus":2},{"title":"3. Shirt","line":"Yeh node Shirt hai. Picture mein iska kaam order hai.","focus":1}]</script></figure>
 <h3 id="hi-11-list-keeps-order-and-duplicates"><a href="#hi-11-list-keeps-order-and-duplicates">1.1 List keeps order and duplicates</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">List keeps order and duplicates</p><p class="diagram__sub">Jaise List keeps order and duplicates ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>List</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>add</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>&quot;Asha&quot;</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>new List</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. List","line":"ek ordered collection hai.","focus":0},{"title":"2. add","line":"Jo pehle hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi.","focus":1},{"title":"3. \"Asha\"","line":"Index 0 se shuru hota hai.","focus":2},{"title":"4. new List","line":"Doosri jagah index 1 hai.","focus":3}]</script></figure>
 <p><code>List</code> ek ordered collection hai. Jo pehle <code>add</code> hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi. Index 0 se shuru hota hai. Doosri jagah index 1 hai. Wahi value do baar add ho to list do baar rakhti hai. Playlist mein <code>&quot;Asha&quot;</code> do baar isliye size 3 hai, 2 nahi.</p>
 <p><code>List</code> ek interface hai. Aap <code>new List</code> nahi kar sakte. <code>ArrayList</code> us interface ki aam class hai. <code>LinkedList</code> doosri class hai. Dono <code>List</code> ke methods dete hain: <code>add</code>, <code>get</code>, <code>remove</code>, <code>size</code>, <code>contains</code>. Program variable ko <code>List&lt;String&gt;</code> rakhta hai aur object <code>ArrayList</code> banata hai. <code>get</code> index se value deta hai. <code>remove(0)</code> index 0 hataata hai, value <code>&quot;0&quot;</code> nahi.</p>
 <p>List tab chuno jab order kaam ka ho ya duplicate sach ho. Order ki items, gaane ki line, ek response ki rows. UPI aur Card dono ek hi user ke saved methods ho sakte hain, aur order wohi ho jo user ne unhe joda. Duplicate tab bhi list mein reh sakta hai jab business use allow kare, jaise wahi gaana do baar. Set us doosri Asha ko hata deta. Playlist ke liye yeh galat hota.</p>
@@ -82,9 +95,10 @@
 <p><code>HashSet</code> uniqueness rakhti hai, order ka wada nahi karti. <code>LinkedHashSet</code> uniqueness rakhti hai aur jis order mein pehli baar add hua, woh order walk karte waqt deti hai. <code>TreeSet</code> sorted order rakhti hai. Is chapter ke program ko stable print chahiye, isliye <code>LinkedHashSet</code> hai. <code>HashSet</code> ko prose mein samjho, taaki join ki line <code>java,sql</code> ko bharosa mil sake.</p>
 <p>Set tab chuno jab doosri copy ka koi matlab na ho. Tags, unique user ids, ek baar process ho chuke payment ids. Playlist ke liye set galat hai. Tag ke liye list tab galat hai jab doosri <code>&quot;java&quot;</code> screen pe do chip na ban jaye. Tool sawal se chuno, naam ki awaaz se nahi.</p>
 <h2 id="hi-2-list"><a href="#hi-2-list">2. List</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Cart index</p><p class="diagram__sub">Jaise Myntra cart ka pehla item hataye aur baaki khisak jaayein</p><p class="diagram__pill diagram__pill--ok">ArrayList</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>First</strong><span>remove 0</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Middle</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Shift</strong><span>left</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Teen items add","line":"Order aur duplicate dono rehte hain"},{"title":"2. Index 0 hatao","line":"Baaki items ek jagah aage aa jaate hain"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.</p><p class="company__line lang-en">A system like Zomato's could keep a cart as a list and unique style tags as a set.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Cart index</p><p class="diagram__sub">Jaise Zomato cart ka pehla item hataye aur baaki khisak jaayein</p><p class="diagram__pill diagram__pill--ok">ArrayList</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>First</strong><span>remove 0</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Middle</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Shift</strong><span>left</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Teen items add","line":"Order aur duplicate dono rehte hain","focus":0},{"title":"2. Index 0 hatao","line":"Baaki items ek jagah aage aa jaate hain","focus":1},{"title":"3. Shift","line":"Yeh node Shift hai. Picture mein iska kaam left hai.","focus":2}]</script></figure>
 <h3 id="hi-21-arraylist-add-get-remove"><a href="#hi-21-arraylist-add-get-remove">2.1 ArrayList add get remove</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">ArrayList add get remove</p><p class="diagram__sub">Jaise ArrayList add get remove ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ArrayList</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>add</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>get</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>remove(0)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. ArrayList","line":"andar ek array rakhti hai jo bharne pe badi array mein copy ho jaata hai.","focus":0},{"title":"2. add","line":"Aapko length pehle se nahi batani.","focus":1},{"title":"3. get","line":"ant mein lagana aam taur pe sasta hai.","focus":2},{"title":"4. remove(0)","line":"index se seedha hai, isliye beech ki value padhna tez hai.","focus":3}]</script></figure>
 <p><code>ArrayList</code> andar ek array rakhti hai jo bharne pe badi array mein copy ho jaata hai. Aapko length pehle se nahi batani. <code>add</code> ant mein lagana aam taur pe sasta hai. <code>get</code> index se seedha hai, isliye beech ki value padhna tez hai. <code>remove(0)</code> shuru ki value hataata hai aur baaki sab ko ek index aage khiskata hai. Lambi list pe shuru se hataana mehnga hai. Ant se hataana sasta hai.</p>
 <figure class="code"><figcaption><span>Playlist.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
@@ -116,15 +130,17 @@ Raga</code></pre></figure>
 <p><code>ArrayDeque</code> dono kinaron pe add aur remove ke liye aksar <code>LinkedList</code> se seedha hota hai. Use is chapter mein program nahi banana. Naam itna hai ki jab koi &quot;queue chahiye&quot; bole to pehla jawab <code>LinkedList</code> na ho. Roz ki list <code>ArrayList</code> hai. Nap lo, phir badlo. Bina nap ke <code>LinkedList</code> chunna ek aadat hai jo code review mein sawal ban jaati hai.</p>
 <p><code>LinkedList</code> <code>List</code> bhi hai aur deque bhi. Aap use <code>List</code> variable mein rakh sakte ho, jaise <code>ArrayList</code> ko rakha. Methods same dikhenge. Time same nahi hoga. Interface same hone ka matlab cost same hona nahi hai. <code>Playlist</code> ne <code>ArrayList</code> isliye chuna kyunki <code>get</code> aur ant mein <code>add</code> uska kaam hai. <code>remove(0)</code> us chhoti list pe theek hai. Hazaar gaano pe shuru se baar baar remove karna ho to design alag sochna, <code>LinkedList</code> ko andhe banakar nahi.</p>
 <h2 id="hi-3-set"><a href="#hi-3-set">3. Set</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Unique style tags</p><p class="diagram__sub">Jaise Myntra ek style tag ko do baar na dikhaye</p><p class="diagram__pill diagram__pill--ok">unique</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Tag</strong><span>java</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Equals</strong><span>hashCode</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Chip</strong><span>once</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. java do baar aata hai","line":"Set size nahi badhti"},{"title":"2. Pehli add ka order","line":"LinkedHashSet chip ka silsila rakhti hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.</p><p class="company__line lang-en">A system like Swiggy's could keep a cart as a list and unique style tags as a set.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Unique style tags</p><p class="diagram__sub">Jaise Swiggy ek style tag ko do baar na dikhaye</p><p class="diagram__pill diagram__pill--ok">unique</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Tag</strong><span>java</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Equals</strong><span>hashCode</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Chip</strong><span>once</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. java do baar aata hai","line":"Set size nahi badhti","focus":0},{"title":"2. Pehli add ka order","line":"LinkedHashSet chip ka silsila rakhti hai","focus":1},{"title":"3. Chip","line":"Yeh node Chip hai. Picture mein iska kaam once hai.","focus":2}]</script></figure>
 <h3 id="hi-31-hashset"><a href="#hi-31-hashset">3.1 HashSet</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">HashSet</p><p class="diagram__sub">Jaise HashSet ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>HashSet</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>add</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>hashCode</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>equals</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. HashSet","line":"andar hash table rakhti hai.","focus":0},{"title":"2. add","line":"value ka se bucket chunta hai, phir us bucket mein se dekhta hai ki wahi value pehle se hai ya nahi.","focus":1},{"title":"3. hashCode","line":"Dono methods ek dusre se jude hue hone chahiye.","focus":2},{"title":"4. equals","line":"true ho to same hona chahiye.","focus":3}]</script></figure>
 <p><code>HashSet</code> andar hash table rakhti hai. <code>add</code> value ka <code>hashCode</code> se bucket chunta hai, phir us bucket mein <code>equals</code> se dekhta hai ki wahi value pehle se hai ya nahi. Dono methods ek dusre se jude hue hone chahiye. <code>equals</code> true ho to <code>hashCode</code> same hona chahiye. <code>hashCode</code> same ho aur <code>equals</code> false ho, to woh do alag values ek bucket mein reh sakti hain. <code>equals</code> true ho aur <code>hashCode</code> alag ho, to set doosri copy ko dhoond hi nahi payegi aur duplicate reh jayega.</p>
 <p><code>String</code> yeh contract pehle se poora karta hai. Do <code>&quot;java&quot;</code> literals same text hain, <code>equals</code> true hai, <code>hashCode</code> same hai, isliye set ek hi rakhti hai. <code>Tags</code> isi wajah se size 2 karti, chahe usne <code>LinkedHashSet</code> chuna ho. <code>HashSet</code> bhi size 2 hi karti. Farak order ka hai. <code>HashSet</code> walk ka order nahi batati. Print <code>sql,java</code> bhi ho sakta hai aur <code>java,sql</code> bhi. Jo line stable honi ho, uspe <code>HashSet</code> ka order mat likho.</p>
 <p>Khud ka class is contract ke bina identity se chalta hai. Socho ek <code>UpiHandle</code> jisme sirf <code>String value</code> hai, aur aap <code>equals</code> aur <code>hashCode</code> nahi likhte. <code>new UpiHandle(&quot;abhi@upi&quot;)</code> do baar set mein daalo. Dono objects alag hain, chahe text same ho. Set size 2 rakhegi. Aap sochte ho ek user ek baar hai. Set do users dekhti hai. <code>equals</code> ko text se likho, aur <code>hashCode</code> ko usi text se. Phir doosra <code>add</code> size nahi badalta. <code>String</code> tags pe yeh kaam pehle se hota hai, isliye <code>Tags</code> ko extra methods nahi likhne pade.</p>
 <p><code>hashCode</code> ko <code>equals</code> ke bina, ya ulta, mat chhodna. Ek ko badla to doosre ko usi fields se badlo. Mutable field pe <code>hashCode</code> banaoge aur set mein daalne ke baad field badloge, to object galat bucket mein atak jayega. <code>contains</code> use nahi dhoondega. Set mein woh value rakho jo add ke baad badalti nahi, jaise <code>String</code>, ya <code>final</code> fields wala handle.</p>
 <p><code>HashSet</code> ek <code>null</code> allow karti hai. Doosra <code>null</code> naya item nahi banta. <code>List</code> kai <code>null</code> rakh sakti hai. <code>Tags</code> ke program mein null nahi hai. Payment id ko null set mein daalna aksar bug hota hai. Add se pehle check karo.</p>
 <h3 id="hi-32-linkedhashset-order"><a href="#hi-32-linkedhashset-order">3.2 LinkedHashSet order</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">LinkedHashSet order</p><p class="diagram__sub">Jaise LinkedHashSet order ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>LinkedHashSet</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>&quot;java&quot;</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>&quot;sql&quot;</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>String.join</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. LinkedHashSet","line":"hash table ke saath ek chain rakhti hai jo insertion order yaad rakhti hai.","focus":0},{"title":"2. \"java\"","line":"Doosri chain mein nahi judti, kyunki woh duplicate hai.","focus":1},{"title":"3. \"sql\"","line":"us chain ko chalta hai, isliye print hai.","focus":2},{"title":"4. String.join","line":"Comma ke aage space nahi hai, kyunki join ka separator hai.","focus":3}]</script></figure>
 <p><code>LinkedHashSet</code> hash table ke saath ek chain rakhti hai jo insertion order yaad rakhti hai. Pehli <code>&quot;java&quot;</code>, phir <code>&quot;sql&quot;</code>. Doosri <code>&quot;java&quot;</code> chain mein nahi judti, kyunki woh duplicate hai. <code>String.join</code> us chain ko chalta hai, isliye print <code>java,sql</code> hai. Comma ke aage space nahi hai, kyunki join ka separator <code>&quot;,&quot;</code> hai.</p>
 <figure class="code"><figcaption><span>Tags.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashSet;
 <span class="tok-k">import</span> java.util.Set;
@@ -150,8 +166,220 @@ java,sql</code></pre></figure>
 <p>Memory <code>HashSet</code> se thodi zyada hai, kyunki chain ke links extra hain. Tags ki screen, saved payment labels, ek form ke unique chips: yahan woh extra cost theek hai. Jab order kisi ko dikhta hi nahi aur sirf <code>contains</code> chahiye, <code>HashSet</code> kaafi hai. Sorted order chahiye ho to <code>TreeSet</code> alag choice hai. Is program ko sort nahi chahiye. Use pehli baar wala order chahiye.</p>
 <p>Variable <code>Set&lt;String&gt;</code> hai. <code>main</code> <code>LinkedHashSet</code> ke khaas methods pe depend nahi karta. Woh <code>add</code>, <code>size</code>, <code>contains</code>, aur ek walk karta hai. Walk ka order implementation ka wada hai. Type ko <code>Set</code> rakhne se aap galat method, jaise index wala <code>get</code>, likh hi nahi sakte. Compiler rok dega. Woh rok set ke idea ko code mein rakhti hai.</p>
 <blockquote><p>Yaad rakho: List order aur duplicate rakhti hai. Set duplicate hata deti hai. HashSet ka order wada nahi hai. LinkedHashSet pehli add ka order rakhti hai. Apne object ka set equals aur hashCode ke bina identity se chalta hai.</p></blockquote>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. The collection idea.</strong> Jo pehle <code>add</code> hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi.</li><li><strong>2. List.</strong> <code>ArrayList</code> andar ek array rakhti hai jo bharne pe badi array mein copy ho jaata hai.</li><li><strong>3. Set.</strong> <code>add</code> value ka <code>hashCode</code> se bucket chunta hai, phir us bucket mein <code>equals</code> se dekhta hai ki wahi value pehle se hai ya nahi.</li><li>List order aur duplicate rakhti hai. Set duplicate hata deti hai. HashSet ka order wada nahi hai. LinkedHashSet pehli add ka order rakhti hai. Apne object ka set equals aur hashCode ke bina identity se chalta hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>Playlist</code> size 3 kyun hai jab <code>&quot;Asha&quot;</code> do baar hai? <code>List</code> duplicate ko kyun nahi hatati?</li><li><code>get(1)</code> <code>Raga</code> kyun hai? <code>remove(0)</code> ke baad <code>get(0)</code> phir <code>Raga</code> kyun hai, doosri <code>Asha</code> kyun nahi?</li><li><code>remove(0)</code> index hataata hai ya value <code>&quot;0&quot;</code>? <code>List&lt;Integer&gt;</code> pe yeh farak kyun aur bada hai?</li><li><code>LinkedList</code> ko roz ki playlist ya order list ka default kyun nahi banana chahiye?</li><li><code>Tags</code> mein <code>add(&quot;java&quot;)</code> do baar hai aur size 2 kyun hai? <code>contains(&quot;sql&quot;)</code> kya poochhta hai?</li><li><code>HashSet</code> hota to size aur <code>contains</code> kya rehte, aur <code>String.join</code> ki line ka order kyun wada nahi hota?</li><li><code>UpiHandle</code> bina <code>equals</code> aur <code>hashCode</code> ke same text pe set size 2 kyun rakhegi?</li></ol>
+<ol><li><code>Playlist</code> size 3 kyun hai jab <code>&quot;Asha&quot;</code> do baar hai? <code>List</code> duplicate ko kyun nahi hatati?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Playlist</code> ka size <code>3</code> hai chahe <code>&quot;Asha&quot;</code> do baar hai, kyunki <code>List</code> duplicate nahi hatati. List order aur har add ko alag slot mein rakhti hai. <code>equals</code> yahan size nahi ghatata. Do <code>&quot;Asha&quot;</code> do jagah hain.</p>
+<ol><li>Pehla <code>add(&quot;Asha&quot;)</code> index <code>0</code> bharta hai.</li><li><code>add(&quot;Raga&quot;)</code> index <code>1</code> bharta hai.</li><li>Doosra <code>add(&quot;Asha&quot;)</code> index <code>2</code> bharta hai. Purani <code>Asha</code> hat-ti nahi.</li><li><code>size()</code> teen slots ginta hai. Pehli line <code>3</code>.</li><li><code>get(0)</code> pehli <code>Asha</code> hai. <code>get(2)</code> doosri <code>Asha</code> hai. Dono lines <code>Asha</code> hain, alag index pe.</li></ol>
+<p>Set hota to doosri <code>Asha</code> size nahi badhati. Yahan dabba list hai, isliye teesra add ginti mein aata hai.</p>
+<figure class="code"><figcaption><span>PlaylistSizeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PlaylistSizeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a list keeps both Asha entries</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.size());
+        System.out.println(songs.get(<span class="tok-n">0</span>));
+        System.out.println(songs.get(<span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+Asha
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> Khali list ka size <code>0</code> hai, <code>get(0)</code> uspe girta hai. Ek hi <code>add(&quot;Asha&quot;)</code> size <code>1</code> karta hai. Teesri baar wahi naam size <code>4</code> kar dega. <code>null</code> bhi list mein ek slot le sakta hai, aur do <code>null</code> do slots hain. Duplicate hatana set ka kaam hai.</p></div></details>
+<ol start="2"><li><code>get(1)</code> <code>Raga</code> kyun hai? <code>remove(0)</code> ke baad <code>get(0)</code> phir <code>Raga</code> kyun hai, doosri <code>Asha</code> kyun nahi?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>get(1)</code> <code>Raga</code> hai kyunki add ka order <code>0</code> pe <code>Asha</code>, <code>1</code> pe <code>Raga</code>, <code>2</code> pe doosri <code>Asha</code> hai. <code>remove(0)</code> ke baad <code>get(0)</code> phir <code>Raga</code> hai kyunki pehli <code>Asha</code> hat-ti hai aur baaki items ek index left khisak jaate hain. Doosri <code>Asha</code> gayab nahi hoti. Woh agle index <code>1</code> pe chali jaati hai.</p>
+<ol><li>Teen add ke baad size <code>3</code> hai. Pehli line <code>3</code>.</li><li>Index <code>1</code> seedha beech ki value hai. Doosri line <code>Raga</code>.</li><li><code>remove(0)</code> index <code>0</code> ki <code>Asha</code> hataata hai. Yeh value <code>&quot;0&quot;</code> nahi dhoondhta.</li><li>Shift ke baad list <code>Raga</code>, <code>Asha</code> hai. Naya index <code>0</code> <code>Raga</code> hai. Teesri line <code>Raga</code>.</li><li>Doosri <code>Asha</code> ab index <code>1</code> pe hai. Chauthi line <code>Asha</code>.</li></ol>
+<p>Log soch lete hain remove kaam nahi kara, kyunki <code>Raga</code> phir se dikha. Asal mein index <code>0</code> ka naya malik aa gaya.</p>
+<figure class="code"><figcaption><span>RemoveShiftAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RemoveShiftAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(0) shifts Raga into index 0 and the second Asha into index 1</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.size());
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+        songs.remove(<span class="tok-n">0</span>);
+        System.out.println(songs.get(<span class="tok-n">0</span>));
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+Raga
+Raga
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> Khali list pe <code>remove(0)</code> <code>IndexOutOfBoundsException</code> deta hai. Ek hi item pe <code>remove(0)</code> list khaali kar deta hai, aur uske baad <code>get(0)</code> girta hai. Do same naam ho aur beech wala hat jaaye to dono kinare wale apni jagah shift karte hain. <code>remove(&quot;Asha&quot;)</code> index nahi, pehli matching value hatata hai.</p></div></details>
+<ol start="3"><li><code>remove(0)</code> index hataata hai ya value <code>&quot;0&quot;</code>? <code>List&lt;Integer&gt;</code> pe yeh farak kyun aur bada hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>remove(0)</code> index hatata hai, value <code>&quot;0&quot;</code> nahi. Argument <code>int</code> hai, isliye overload index wala hai. <code>List&lt;Integer&gt;</code> pe yeh farak aur bada hai kyunki <code>0</code> number bhi ho sakta hai aur index bhi. <code>remove(0)</code> value <code>0</code> ko nahi dhoondhta. Woh slot <code>0</code> hataata hai.</p>
+<ol><li>Shuruaat <code>10</code>, <code>0</code>, <code>30</code> hai. Index <code>0</code> ki value <code>10</code> hai. Index <code>1</code> ki value number <code>0</code> hai.</li><li><code>nums.remove(0)</code> int literal hai. Index <code>0</code> se <code>10</code> nikalta hai. List ab <code>0</code>, <code>30</code> hai.</li><li><code>get(0)</code> ab number <code>0</code> hai. Pehli line <code>0</code>. Yeh woh zero hai jo pehle index <code>1</code> pe tha.</li><li>Value <code>0</code> hatani ho to <code>remove(Integer.valueOf(0))</code> likho. Yeh <code>Object</code> overload hai.</li><li>Number <code>0</code> hatta, <code>30</code> index <code>0</code> pe aa gaya. Doosri line <code>30</code>.</li></ol>
+<p><code>Playlist</code> ki list <code>String</code> ki thi, isliye <code>remove(0)</code> saaf index tha. Integer list pe wahi line dhokha de sakti hai.</p>
+<figure class="code"><figcaption><span>RemoveIndexAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RemoveIndexAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(0) deletes index 0; valueOf(0) deletes the number 0</span>
+        List&lt;Integer&gt; nums = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        nums.add(<span class="tok-n">10</span>);
+        nums.add(<span class="tok-n">0</span>);
+        nums.add(<span class="tok-n">30</span>);
+        nums.remove(<span class="tok-n">0</span>);
+        System.out.println(nums.get(<span class="tok-n">0</span>));
+        nums.remove(Integer.valueOf(<span class="tok-n">0</span>));
+        System.out.println(nums.get(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+30</code></pre></figure>
+<p><strong>Edges:</strong> Khali list pe index remove girta hai. Ek hi item <code>0</code> ho to <code>remove(0)</code> use index samajh kar hata deta hai, chahe aap value samajh rahe ho. <code>remove(Integer.valueOf(0))</code> khali list pe kuch nahi hatata aur false deta hai. Duplicate <code>0</code> ho to value wala remove pehla match hatata hai, baaki reh jaate hain.</p></div></details>
+<ol start="4"><li><code>LinkedList</code> ko roz ki playlist ya order list ka default kyun nahi banana chahiye?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Roz ki playlist ya order list ka default <code>LinkedList</code> nahi hona chahiye, kyunki wahan kaam index se padhna aur ant mein add karna hai. <code>ArrayList</code> ka <code>get(i)</code> seedha slot hai. <code>LinkedList</code> ka <code>get(i)</code> pehle node se <code>i</code> kadam chalti hai. Result same ho sakta hai. Mehnat same nahi hoti.</p>
+<ol><li>Teen naam dono lists mein same hain: <code>Asha</code>, <code>Raga</code>, <code>Asha</code>. Size <code>3</code>.</li><li><code>ArrayList.get(1)</code> index <code>1</code> seedha padhta hai. Pehli line <code>Raga</code>.</li><li><code>LinkedList.get(1)</code> head se ek link aage jaati hai, phir <code>Raga</code> padhti hai. Doosri line bhi <code>Raga</code>.</li><li>Chhoti list pe farak dikhta nahi. Index <code>500</code> pe <code>ArrayList</code> ek jump hai aur <code>LinkedList</code> <code>500</code> nodes chalti hai.</li><li>Har linked node value ke saath do links rakhti hai. Extra memory bhi hai. Ant mein <code>add</code> <code>ArrayList</code> pe aam taur pe sasta hai.</li></ol>
+<p>Dono kinare ki queue chahiye ho to pehla naam <code>ArrayDeque</code> rakho, <code>LinkedList</code> nahi. Interface <code>List</code> same hone ka matlab cost same hona nahi hai.</p>
+<figure class="code"><figcaption><span>ArrayListPickAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.LinkedList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ArrayListPickAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both lists return Raga; the cost of get is what differs</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        List&lt;String&gt; chain = <span class="tok-k">new</span> LinkedList&lt;&gt;();
+        chain.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        chain.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        chain.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+        System.out.println(chain.get(<span class="tok-n">1</span>));
+        System.out.println(songs.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Raga
+Raga
+3</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>LinkedList</code> pe <code>get(0)</code> girta hai, bilkul <code>ArrayList</code> ki tarah. Ek hi item pe dono <code>get(0)</code> wahi item dete hain, aur linked list ka walk shunya kadam hai. Duplicate <code>Asha</code> dono mein rehti hai, kyunki dono <code>List</code> hain. Set chahiye ho to list ki implementation mat badlo. Dabba hi badlo.</p></div></details>
+<ol start="5"><li><code>Tags</code> mein <code>add(&quot;java&quot;)</code> do baar hai aur size 2 kyun hai? <code>contains(&quot;sql&quot;)</code> kya poochhta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>add(&quot;java&quot;)</code> do baar hone pe size <code>2</code> isliye rehti hai kyunki <code>Set</code> duplicate nahi rakhti. Doosri <code>&quot;java&quot;</code> pehle se maujood value ke <code>equals</code> se milti hai, isliye naya item nahi banta. <code>contains(&quot;sql&quot;)</code> yeh poochta hai: kya yeh value set mein hai? Index nahi poochta.</p>
+<ol><li>Pehli <code>&quot;java&quot;</code> set mein aati hai. Size <code>1</code>.</li><li><code>&quot;sql&quot;</code> nayi value hai. Size <code>2</code>.</li><li>Doosri <code>&quot;java&quot;</code> match hai. Size <code>2</code> pe hi rehti hai. Pehli line <code>2</code>.</li><li><code>contains(&quot;sql&quot;)</code> true hai. Doosri line <code>true</code>. <code>&quot;sql&quot;</code> pehli add se maujood hai.</li><li><code>LinkedHashSet</code> pehli add ka order rakhti hai: <code>java</code>, phir <code>sql</code>. <code>String.join</code> beech mein comma lagata hai, space nahi. Teesri line <code>java,sql</code>.</li><li><code>&quot;mongo&quot;</code> kabhi add nahi hui. Chauthi line <code>false</code>.</li></ol>
+<p><code>String</code> ka <code>equals</code> aur <code>hashCode</code> pehle se text pe jude hain. Isliye doosri copy kat-ti hai.</p>
+<figure class="code"><figcaption><span>TagSetAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TagSetAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the second java is a duplicate, so the size stays 2</span>
+        Set&lt;String&gt; tags = <span class="tok-k">new</span> LinkedHashSet&lt;&gt;();
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        tags.add(<span class="tok-s">&quot;sql&quot;</span>);
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(tags.size());
+        System.out.println(tags.contains(<span class="tok-s">&quot;sql&quot;</span>));
+        System.out.println(String.join(<span class="tok-s">&quot;,&quot;</span>, tags));
+        System.out.println(tags.contains(<span class="tok-s">&quot;mongo&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+java,sql
+false</code></pre></figure>
+<p><strong>Edges:</strong> Khali set ka size <code>0</code> hai aur <code>contains</code> false hai. Ek hi <code>&quot;java&quot;</code> size <code>1</code> rakhti hai, join ki line sirf <code>java</code> hoti hai, comma nahi. Doosri <code>null</code> <code>HashSet</code> aur <code>LinkedHashSet</code> mein naya item nahi banti. Pehli <code>null</code> ek item hai. <code>contains</code> missing pe false hai, exception nahi.</p></div></details>
+<ol start="6"><li><code>HashSet</code> hota to size aur <code>contains</code> kya rehte, aur <code>String.join</code> ki line ka order kyun wada nahi hota?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>HashSet</code> hota to size aur <code>contains</code> wahi rehte. Size <code>2</code> hai, <code>contains(&quot;sql&quot;)</code> true hai, <code>contains(&quot;java&quot;)</code> true hai. <code>String.join</code> ki line ka order wada nahi hota. <code>HashSet</code> hash table hai. Walk ka order insertion order nahi hai, aur har run pe wahi rahe, yeh bhi wada nahi hai. Isliye yeh program join print nahi karta.</p>
+<ol><li>Pehli <code>&quot;java&quot;</code> ek bucket mein jaati hai.</li><li><code>&quot;sql&quot;</code> apne hash se bucket chunti hai. Size <code>2</code>.</li><li>Doosri <code>&quot;java&quot;</code> same hash aur <code>equals</code> true paati hai. Size nahi badhti. Pehli line <code>2</code>.</li><li><code>contains</code> wahi hash aur <code>equals</code> se dhoondhta hai. <code>&quot;sql&quot;</code> milti hai. Doosri line <code>true</code>.</li><li><code>&quot;java&quot;</code> bhi milti hai. Teesri line <code>true</code>.</li><li>Join <code>java,sql</code> bhi ho sakta hai aur <code>sql,java</code> bhi. Jo line stable honi ho, uspe yeh order mat likho.</li></ol>
+<p><code>LinkedHashSet</code> tab lo jab pehli add ka order screen pe chahiye.</p>
+<figure class="code"><figcaption><span>HashSetOrderAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HashSetOrderAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// size and contains stay stable; join order would not</span>
+        Set&lt;String&gt; tags = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        tags.add(<span class="tok-s">&quot;sql&quot;</span>);
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(tags.size());
+        System.out.println(tags.contains(<span class="tok-s">&quot;sql&quot;</span>));
+        System.out.println(tags.contains(<span class="tok-s">&quot;java&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> Khali <code>HashSet</code> pe <code>contains</code> false hai aur size <code>0</code> hai. Ek hi tag size <code>1</code> rakhti hai. Doosri <code>null</code> size nahi badhati. Pehli <code>null</code> ek item hai. Missing <code>&quot;mongo&quot;</code> false hai. Order ka koi edge print mat karo, kyunki wahi cheez wada nahi hai.</p></div></details>
+<ol start="7"><li><code>UpiHandle</code> bina <code>equals</code> aur <code>hashCode</code> ke same text pe set size 2 kyun rakhegi?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>UpiHandle</code> bina <code>equals</code> aur <code>hashCode</code> ke same text pe size <code>2</code> rakhegi, kyunki default identity hai. Do <code>new</code> do objects hain. Text same hone ka set ko pata hi nahi. <code>equals</code> true ho to <code>hashCode</code> bhi same hona chahiye. Dono text se likho, tab doosra <code>add</code> size nahi badalta.</p>
+<ol><li><code>PlainHandle</code> methods override nahi karta. Pehla <code>abhi@upi</code> ek object hai. Doosra <code>new</code> doosra object hai.</li><li>Identity alag hai, isliye set dono rakhti hai. Pehli line <code>2</code>.</li><li><code>KeyedHandle</code> <code>equals</code> ko <code>value</code> se likhta hai aur <code>hashCode</code> ko usi <code>value</code> se.</li><li>Doosra <code>abhi@upi</code> pehle wale ke barabar hai. Size <code>1</code> rehti hai. Doosri line <code>1</code>.</li><li>Wahi <code>PlainHandle</code> reference do baar add karo to identity match karti hai. Teesri line <code>1</code>. Bina <code>equals</code> ke bhi same object duplicate nahi banta.</li></ol>
+<p>Text same hai aur object naya hai, yahi asli dhokha hai.</p>
+<figure class="code"><figcaption><span>HandleEqualsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">class</span> PlainHandle {
+    <span class="tok-k">final</span> String value;
+
+    PlainHandle(String value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+}
+
+<span class="tok-k">class</span> KeyedHandle {
+    <span class="tok-k">final</span> String value;
+
+    KeyedHandle(String value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">boolean</span> equals(Object other) {
+        <span class="tok-k">if</span> (!(other <span class="tok-k">instanceof</span> KeyedHandle)) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> value.equals(((KeyedHandle) other).value);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> hashCode() {
+        <span class="tok-k">return</span> value.hashCode();
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HandleEqualsAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// identity keeps two objects; text equality keeps one</span>
+        Set&lt;PlainHandle&gt; plain = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        plain.add(<span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        plain.add(<span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        Set&lt;KeyedHandle&gt; keyed = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        keyed.add(<span class="tok-k">new</span> KeyedHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        keyed.add(<span class="tok-k">new</span> KeyedHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        Set&lt;PlainHandle&gt; same = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        PlainHandle one = <span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>);
+        same.add(one);
+        same.add(one);
+        System.out.println(plain.size());
+        System.out.println(keyed.size());
+        System.out.println(same.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+1</code></pre></figure>
+<p><strong>Edges:</strong> Do alag text, <code>abhi@upi</code> aur <code>riya@upi</code>, <code>KeyedHandle</code> pe bhi size <code>2</code> rakhte hain. Khali set size <code>0</code> hai. <code>value</code> null ho to <code>hashCode</code> aur <code>equals</code> dono ko null sambhalna chahiye, warna <code>add</code> gir sakta hai. Set mein daalne ke baad <code>value</code> badalna mat, warna object galat bucket mein atak jaata hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>Labels.java</code> likho. Ek <code>List&lt;String&gt;</code> banao aur usme yeh labels is order mein daalo: <code>&quot;upi&quot;</code>, <code>&quot;card&quot;</code>, <code>&quot;upi&quot;</code>, <code>&quot;card&quot;</code>, <code>&quot;upi&quot;</code>. Size print karo. Woh 5 hona chahiye, kyunki list duplicate rakhti hai.</p>
 <p>Phir ek <code>LinkedHashSet&lt;String&gt;</code> banao aur list ki har value usme <code>add</code> karo. Set ka size print karo. Woh 2 hona chahiye. <code>String.join(&quot;,&quot;, set)</code> print karo. Line <code>upi,card</code> honi chahiye, kyunki pehli baar <code>upi</code> pehle aaya aur <code>card</code> uske baad, aur doosri copies set mein nahi aati.</p>
@@ -175,22 +403,22 @@ java,sql</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 14 of 27</p>
-      <h1>Collections List and Set</h1>
       <p class="lede">ArrayList, a little LinkedList, HashSet, and why duplicates disappear.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>29 min read</li>
         <li><a class="tag" href="../../../search/?tag=arraylist">arraylist</a> <a class="tag" href="../../../search/?tag=hashset">hashset</a> <a class="tag" href="../../../search/?tag=collections">collections</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-collection-idea">1. The collection idea</a><ol><li><a href="#en-11-list-keeps-order-and-duplicates">1.1 List keeps order and duplicates</a></li><li><a href="#en-12-set-keeps-unique-items">1.2 Set keeps unique items</a></li></ol></li><li><a href="#en-2-list">2. List</a><ol><li><a href="#en-21-arraylist-add-get-remove">2.1 ArrayList add get remove</a></li><li><a href="#en-22-when-linkedlist-is-the-wrong-default">2.2 When LinkedList is the wrong default</a></li></ol></li><li><a href="#en-3-set">3. Set</a><ol><li><a href="#en-31-hashset">3.1 HashSet</a></li><li><a href="#en-32-linkedhashset-order">3.2 LinkedHashSet order</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-the-collection-idea">1. The collection idea</a><ol><li><a href="#en-11-list-keeps-order-and-duplicates">1.1 List keeps order and duplicates</a></li><li><a href="#en-12-set-keeps-unique-items">1.2 Set keeps unique items</a></li></ol></li><li><a href="#en-2-list">2. List</a><ol><li><a href="#en-21-arraylist-add-get-remove">2.1 ArrayList add get remove</a></li><li><a href="#en-22-when-linkedlist-is-the-wrong-default">2.2 When LinkedList is the wrong default</a></li></ol></li><li><a href="#en-3-set">3. Set</a><ol><li><a href="#en-31-hashset">3.1 HashSet</a></li><li><a href="#en-32-linkedhashset-order">3.2 LinkedHashSet order</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>A collection is an object that holds many values together. The length of an array is fixed. A collection can grow. A <code>List</code> keeps order and allows a duplicate. A <code>Set</code> removes a duplicate. Abhishek, the same song can appear twice in a playlist, so that playlist is a <code>List</code>. Writing <code>java</code> twice among tags has no purpose, so those tags are a <code>Set</code>.</p>
 <p>This chapter has three parts. First the idea of <code>List</code> and <code>Set</code>, without a long class. Then <code>ArrayList</code>: <code>add</code>, <code>get</code>, <code>remove</code>, and the reason <code>LinkedList</code> is the wrong default for an everyday list. Last, <code>HashSet</code> and <code>LinkedHashSet</code>. Order matters there when a user will see tags in the same sequence in which they were added the first time.</p>
 <p><code>equals</code> and <code>hashCode</code> are the real rule behind a set's decision. <code>String</code> already keeps these methods correct, so a second <code>&quot;java&quot;</code> disappears. Your own class, such as a UPI handle, does not become one item in a set until you write both methods from the same field. That example lives in the prose. There is no separate Java file for it.</p>
 <p>The programs come from <code>java.util</code>, so the import is written. This package is not automatic the way <code>java.lang</code> is. Keep the variable's type as the interface, <code>List</code> or <code>Set</code>. Keep the object as <code>ArrayList</code> or <code>LinkedHashSet</code>. If the implementation changes tomorrow, the caller's type stays. That is the same idea as a <code>Payment</code> variable that can hold UPI or Card.</p>
 <h2 id="en-1-the-collection-idea"><a href="#en-1-the-collection-idea">1. The collection idea</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Cart list, tag set</p><p class="diagram__sub">Like Myntra keeping two shirts in a cart and a tag only once</p><p class="diagram__pill diagram__pill--ok">choose</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Cart</strong><span>List</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Shirt</strong><span>order</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Tag</strong><span>Set</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. The cart is a list","line":"The same shirt can sit in the cart twice"},{"title":"2. The tag is a set","line":"A second copy never becomes a chip"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.</p><p class="company__line lang-en">A system like Google Maps's could keep a cart as a list and unique style tags as a set.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Cart list, tag set</p><p class="diagram__sub">Like Google Maps keeping two shirts in a cart and a tag only once</p><p class="diagram__pill diagram__pill--ok">choose</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Cart</strong><span>List</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Shirt</strong><span>order</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Tag</strong><span>Set</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. The cart is a list","line":"The same shirt can sit in the cart twice","focus":0},{"title":"2. The tag is a set","line":"A second copy never becomes a chip","focus":1},{"title":"3. Tag","line":"This node is Tag. Its role in the picture is Set.","focus":2}]</script></figure>
 <h3 id="en-11-list-keeps-order-and-duplicates"><a href="#en-11-list-keeps-order-and-duplicates">1.1 List keeps order and duplicates</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">List keeps order and duplicates</p><p class="diagram__sub">Like a worked trace of List keeps order and duplicates</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>List</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>add</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>&quot;Asha&quot;</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>new List</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. List","line":"A is an ordered collection.","focus":0},{"title":"2. add","line":"Whatever was ed first stays at the smaller index, until you remove or insert in the middle.","focus":1},{"title":"3. \"Asha\"","line":"The second place is index 1.","focus":2},{"title":"4. new List","line":"Add the same value twice and the list keeps it twice.","focus":3}]</script></figure>
 <p>A <code>List</code> is an ordered collection. Whatever was <code>add</code>ed first stays at the smaller index, until you remove or insert in the middle. The index starts at 0. The second place is index 1. Add the same value twice and the list keeps it twice. In the playlist, <code>&quot;Asha&quot;</code> appears twice, so the size is 3, and the size is 2 only after a removal.</p>
 <p><code>List</code> is an interface. You cannot write <code>new List</code>. <code>ArrayList</code> is the common class of that interface. <code>LinkedList</code> is another class. Both give the methods of <code>List</code>: <code>add</code>, <code>get</code>, <code>remove</code>, <code>size</code>, <code>contains</code>. The program keeps the variable as <code>List&lt;String&gt;</code> and builds the object as <code>ArrayList</code>. <code>get</code> returns the value at an index. <code>remove(0)</code> removes index 0, and it does not look for the value <code>&quot;0&quot;</code>.</p>
 <p>Choose a list when order is part of the work, or when a duplicate is true. The items of an order, the line of songs, the rows of a response. UPI and Card can both be saved methods of one user, and the order can be the order in which the user attached them. A duplicate can still stay in a list when the business allows it, such as the same song twice. A set would remove that second Asha. For a playlist, that removal would be the wrong tool.</p>
@@ -201,9 +429,10 @@ java,sql</code></pre></figure>
 <p><code>HashSet</code> keeps uniqueness, and it makes no promise about order. <code>LinkedHashSet</code> keeps uniqueness and, when you walk it, gives the order of the first <code>add</code>. <code>TreeSet</code> keeps a sorted order. The program in this chapter needs a stable print, so it uses <code>LinkedHashSet</code>. Understand <code>HashSet</code> in the prose, so the join line <code>java,sql</code> has something to trust.</p>
 <p>Choose a set when a second copy has no meaning. Tags, unique user ids, payment ids that have already been processed once. A set is the wrong tool for a playlist. A list is the wrong tool for a tag when a second <code>&quot;java&quot;</code> would become two chips on the screen. Choose the tool from the question, and choose it from the sound of the name only after the question is clear.</p>
 <h2 id="en-2-list"><a href="#en-2-list">2. List</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Cart index</p><p class="diagram__sub">Like Myntra removing the first cart item and shifting the rest</p><p class="diagram__pill diagram__pill--ok">ArrayList</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>First</strong><span>remove 0</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Middle</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Shift</strong><span>left</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Three items are added","line":"Order and a duplicate both stay"},{"title":"2. Remove index 0","line":"The later items move one place forward"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.</p><p class="company__line lang-en">A system like Zomato's could keep a cart as a list and unique style tags as a set.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Cart index</p><p class="diagram__sub">Like Zomato removing the first cart item and shifting the rest</p><p class="diagram__pill diagram__pill--ok">ArrayList</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>First</strong><span>remove 0</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Middle</strong><span>get</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Shift</strong><span>left</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Three items are added","line":"Order and a duplicate both stay","focus":0},{"title":"2. Remove index 0","line":"The later items move one place forward","focus":1},{"title":"3. Shift","line":"This node is Shift. Its role in the picture is left.","focus":2}]</script></figure>
 <h3 id="en-21-arraylist-add-get-remove"><a href="#en-21-arraylist-add-get-remove">2.1 ArrayList add get remove</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">ArrayList add get remove</p><p class="diagram__sub">Like a worked trace of ArrayList add get remove</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>ArrayList</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>get</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>remove(0)</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>add</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. ArrayList","line":"An keeps an array inside, and when that array fills it is copied into a larger array.","focus":0},{"title":"2. get","line":"You do not have to announce the length in advance.","focus":1},{"title":"3. remove(0)","line":"Adding at the end is usually cheap.","focus":2},{"title":"4. add","line":"by index is direct, so reading a value in the middle is fast.","focus":3}]</script></figure>
 <p>An <code>ArrayList</code> keeps an array inside, and when that array fills it is copied into a larger array. You do not have to announce the length in advance. Adding at the end is usually cheap. <code>get</code> by index is direct, so reading a value in the middle is fast. <code>remove(0)</code> removes the value at the start and shifts every later item one index forward. On a long list, removing from the start is expensive. Removing from the end is cheap.</p>
 <figure class="code"><figcaption><span>Playlist.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
@@ -235,15 +464,17 @@ Raga</code></pre></figure>
 <p><code>ArrayDeque</code> is often the more direct choice than <code>LinkedList</code> for add and remove at both ends. This chapter does not build a program for it. The name is enough so that the first answer to &quot;I need a queue&quot; is something other than <code>LinkedList</code>. The everyday list is <code>ArrayList</code>. Measure, then change. Choosing <code>LinkedList</code> without a measurement is a habit that becomes a question in code review.</p>
 <p><code>LinkedList</code> is both a <code>List</code> and a deque. You can keep it in a <code>List</code> variable, the way the playlist keeps an <code>ArrayList</code>. The methods will look the same. The time will not. The same interface does not mean the same cost. <code>Playlist</code> chose <code>ArrayList</code> because its work is <code>get</code> and <code>add</code> at the end. <code>remove(0)</code> is fine on that small list. If you must remove from the start again and again across a thousand songs, think about a different design, and do not reach for <code>LinkedList</code> with your eyes closed.</p>
 <h2 id="en-3-set"><a href="#en-3-set">3. Set</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de. Yeh Myntra ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra's could keep a cart as a list and unique style tags as a set. This is an analogy, not Myntra's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Unique style tags</p><p class="diagram__sub">Like Myntra showing a style tag only once</p><p class="diagram__pill diagram__pill--ok">unique</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Tag</strong><span>java</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Equals</strong><span>hashCode</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Chip</strong><span>once</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. java arrives twice","line":"The set size stays the same"},{"title":"2. First-add order","line":"LinkedHashSet keeps the chip sequence"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ka cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.</p><p class="company__line lang-en">A system like Swiggy's could keep a cart as a list and unique style tags as a set.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Unique style tags</p><p class="diagram__sub">Like Swiggy showing a style tag only once</p><p class="diagram__pill diagram__pill--ok">unique</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Tag</strong><span>java</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Equals</strong><span>hashCode</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Chip</strong><span>once</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. java arrives twice","line":"The set size stays the same","focus":0},{"title":"2. First-add order","line":"LinkedHashSet keeps the chip sequence","focus":1},{"title":"3. Chip","line":"This node is Chip. Its role in the picture is once.","focus":2}]</script></figure>
 <h3 id="en-31-hashset"><a href="#en-31-hashset">3.1 HashSet</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">HashSet</p><p class="diagram__sub">Like a worked trace of HashSet</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>HashSet</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>add</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>hashCode</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>equals</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. HashSet","line":"A keeps a hash table inside.","focus":0},{"title":"2. add","line":"picks a bucket from the value's , then uses inside that bucket to see whether the same value is already there.","focus":1},{"title":"3. hashCode","line":"The two methods must agree with each other.","focus":2},{"title":"4. equals","line":"If is true, must be the same.","focus":3}]</script></figure>
 <p>A <code>HashSet</code> keeps a hash table inside. <code>add</code> picks a bucket from the value's <code>hashCode</code>, then uses <code>equals</code> inside that bucket to see whether the same value is already there. The two methods must agree with each other. If <code>equals</code> is true, <code>hashCode</code> must be the same. The same <code>hashCode</code> with <code>equals</code> false means two different values can share a bucket. <code>equals</code> true with a different <code>hashCode</code> means the set will never find the second copy, and the duplicate will remain.</p>
 <p><code>String</code> already fulfills this contract. Two <code>&quot;java&quot;</code> literals are the same text, <code>equals</code> is true, <code>hashCode</code> is the same, so the set keeps one. <code>Tags</code> reports size 2 for that reason, even though it chose <code>LinkedHashSet</code>. A <code>HashSet</code> would also report size 2. The difference is order. <code>HashSet</code> does not announce the order of a walk. The print might be <code>sql,java</code> and it might be <code>java,sql</code>. On a line that must be stable, do not write down the order of a <code>HashSet</code>.</p>
 <p>Your own class runs on identity until it has this contract. Picture a <code>UpiHandle</code> that holds only a <code>String value</code>, and you never write <code>equals</code> and <code>hashCode</code>. Put <code>new UpiHandle(&quot;abhi@upi&quot;)</code> into the set twice. The two objects are different, even when the text is the same. The set will keep size 2. You think one user appears once. The set sees two users. Write <code>equals</code> from the text, and write <code>hashCode</code> from that same text. Then the second <code>add</code> does not grow the size. On <code>String</code> tags this work is already done, so <code>Tags</code> did not have to write extra methods.</p>
 <p>Do not leave <code>hashCode</code> without <code>equals</code>, or the other way around. Change one, and change the other from the same fields. If you build <code>hashCode</code> on a mutable field and change that field after the object is in the set, the object gets stuck in the wrong bucket. <code>contains</code> will not find it. Put a value into a set that does not change after <code>add</code>, such as a <code>String</code>, or a handle whose fields are <code>final</code>.</p>
 <p>A <code>HashSet</code> allows one <code>null</code>. A second <code>null</code> does not become a new item. A <code>List</code> can hold many <code>null</code> values. The <code>Tags</code> program has no null. Putting a null payment id into a set is often a bug. Check before you add.</p>
 <h3 id="en-32-linkedhashset-order"><a href="#en-32-linkedhashset-order">3.2 LinkedHashSet order</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">LinkedHashSet order</p><p class="diagram__sub">Like a worked trace of LinkedHashSet order</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>LinkedHashSet</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>&quot;java&quot;</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>&quot;sql&quot;</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>String.join</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. LinkedHashSet","line":"A keeps a hash table together with a chain that remembers insertion order.","focus":0},{"title":"2. \"java\"","line":"The second does not join the chain, because it is a duplicate.","focus":1},{"title":"3. \"sql\"","line":"walks that chain, so the print is .","focus":2},{"title":"4. String.join","line":"There is no space after the comma, because the join separator is .","focus":3}]</script></figure>
 <p>A <code>LinkedHashSet</code> keeps a hash table together with a chain that remembers insertion order. First <code>&quot;java&quot;</code>, then <code>&quot;sql&quot;</code>. The second <code>&quot;java&quot;</code> does not join the chain, because it is a duplicate. <code>String.join</code> walks that chain, so the print is <code>java,sql</code>. There is no space after the comma, because the join separator is <code>&quot;,&quot;</code>.</p>
 <figure class="code"><figcaption><span>Tags.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashSet;
 <span class="tok-k">import</span> java.util.Set;
@@ -269,8 +500,220 @@ java,sql</code></pre></figure>
 <p>Memory is a little higher than <code>HashSet</code>, because the links of the chain are extra. A tag screen, saved payment labels, the unique chips of a form: the extra cost is fine there. When nobody sees the order and you only need <code>contains</code>, <code>HashSet</code> is enough. When you need a sorted order, <code>TreeSet</code> is a different choice. This program does not need a sort. It needs the order of the first add.</p>
 <p>The variable is <code>Set&lt;String&gt;</code>. <code>main</code> does not depend on methods that belong only to <code>LinkedHashSet</code>. It uses <code>add</code>, <code>size</code>, <code>contains</code>, and one walk. The order of the walk is a promise of the implementation. Keeping the type as <code>Set</code> means you cannot write a wrong method such as an index-based <code>get</code>. The compiler will stop you. That stop keeps the idea of a set inside the code.</p>
 <blockquote><p>Remember: a list keeps order and a duplicate. A set removes a duplicate. HashSet makes no promise about order. LinkedHashSet keeps the order of the first add. A set of your own object runs on identity until equals and hashCode exist.</p></blockquote>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. The collection idea.</strong> Whatever was <code>add</code>ed first stays at the smaller index, until you remove or insert in the middle.</li><li><strong>2. List.</strong> An <code>ArrayList</code> keeps an array inside, and when that array fills it is copied into a larger array.</li><li><strong>3. Set.</strong> <code>add</code> picks a bucket from the value's <code>hashCode</code>, then uses <code>equals</code> inside that bucket to see whether the same value is already there.</li><li>a list keeps order and a duplicate. A set removes a duplicate. HashSet makes no promise about order. LinkedHashSet keeps the order of the first add. A set of your own object runs on identity until equals and hashCode exist.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why is the <code>Playlist</code> size 3 when <code>&quot;Asha&quot;</code> appears twice? Why does a <code>List</code> leave a duplicate in place?</li><li>Why is <code>get(1)</code> equal to <code>Raga</code>? After <code>remove(0)</code>, why is <code>get(0)</code> <code>Raga</code> again, and why is it the second <code>Asha</code> only at the next index?</li><li>Does <code>remove(0)</code> remove an index or the value <code>&quot;0&quot;</code>? Why is this difference larger on a <code>List&lt;Integer&gt;</code>?</li><li>Why should <code>LinkedList</code> stay off the default path for an everyday playlist or an order list?</li><li>In <code>Tags</code>, <code>add(&quot;java&quot;)</code> happens twice and the size is 2. Why? What does <code>contains(&quot;sql&quot;)</code> ask?</li><li>If this were a <code>HashSet</code>, what would stay the same for size and <code>contains</code>, and why would the order of the <code>String.join</code> line have no promise?</li><li>Why would a <code>UpiHandle</code> without <code>equals</code> and <code>hashCode</code> keep size 2 for the same text?</li></ol>
+<ol><li>Why is the <code>Playlist</code> size 3 when <code>&quot;Asha&quot;</code> appears twice? Why does a <code>List</code> leave a duplicate in place?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The <code>Playlist</code> size is <code>3</code> even though <code>&quot;Asha&quot;</code> appears twice, because a <code>List</code> leaves duplicates in place. A list keeps order and gives every <code>add</code> its own slot. <code>equals</code> does not shrink the size here. The two <code>&quot;Asha&quot;</code> values occupy two positions.</p>
+<ol><li>The first <code>add(&quot;Asha&quot;)</code> fills index <code>0</code>.</li><li><code>add(&quot;Raga&quot;)</code> fills index <code>1</code>.</li><li>The second <code>add(&quot;Asha&quot;)</code> fills index <code>2</code>. The earlier <code>Asha</code> stays.</li><li><code>size()</code> counts three slots. The first line is <code>3</code>.</li><li><code>get(0)</code> is the first <code>Asha</code>. <code>get(2)</code> is the second <code>Asha</code>. Both lines are <code>Asha</code>, at different indexes.</li></ol>
+<p>A set would refuse to grow on the second <code>Asha</code>. This container is a list, so the third add counts.</p>
+<figure class="code"><figcaption><span>PlaylistSizeAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> PlaylistSizeAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a list keeps both Asha entries</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.size());
+        System.out.println(songs.get(<span class="tok-n">0</span>));
+        System.out.println(songs.get(<span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+Asha
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> An empty list has size <code>0</code>, and <code>get(0)</code> throws on it. One <code>add(&quot;Asha&quot;)</code> makes the size <code>1</code>. A third copy of the same name would make the size <code>4</code>. <code>null</code> can take a slot too, and two nulls are two slots. Removing a duplicate is the set's job.</p></div></details>
+<ol start="2"><li>Why is <code>get(1)</code> equal to <code>Raga</code>? After <code>remove(0)</code>, why is <code>get(0)</code> <code>Raga</code> again, and why is it the second <code>Asha</code> only at the next index?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>get(1)</code> is <code>Raga</code> because the add order is <code>Asha</code> at <code>0</code>, <code>Raga</code> at <code>1</code>, and the second <code>Asha</code> at <code>2</code>. After <code>remove(0)</code>, <code>get(0)</code> is <code>Raga</code> again because the first <code>Asha</code> leaves and the later items shift one index left. The second <code>Asha</code> does not vanish. It moves to the next index, <code>1</code>.</p>
+<ol><li>After three adds the size is <code>3</code>. The first line is <code>3</code>.</li><li>Index <code>1</code> is the middle value. The second line is <code>Raga</code>.</li><li><code>remove(0)</code> deletes the <code>Asha</code> at index <code>0</code>. It does not search for the text <code>&quot;0&quot;</code>.</li><li>After the shift the list is <code>Raga</code>, then <code>Asha</code>. The new index <code>0</code> is <code>Raga</code>. The third line is <code>Raga</code>.</li><li>The second <code>Asha</code> is now at index <code>1</code>. The fourth line is <code>Asha</code>.</li></ol>
+<p>It is easy to think the remove did nothing, because <code>Raga</code> shows up again. What happened is that index <code>0</code> has a new owner.</p>
+<figure class="code"><figcaption><span>RemoveShiftAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RemoveShiftAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(0) shifts Raga into index 0 and the second Asha into index 1</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.size());
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+        songs.remove(<span class="tok-n">0</span>);
+        System.out.println(songs.get(<span class="tok-n">0</span>));
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+Raga
+Raga
+Asha</code></pre></figure>
+<p><strong>Edges:</strong> On an empty list, <code>remove(0)</code> throws <code>IndexOutOfBoundsException</code>. With one item, <code>remove(0)</code> leaves the list empty, and the next <code>get(0)</code> throws. If two copies share a name and the middle item leaves, the two ends shift into their new indexes. <code>remove(&quot;Asha&quot;)</code> is not an index delete. It removes the first matching value.</p></div></details>
+<ol start="3"><li>Does <code>remove(0)</code> remove an index or the value <code>&quot;0&quot;</code>? Why is this difference larger on a <code>List&lt;Integer&gt;</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>remove(0)</code> removes an index, not the value <code>&quot;0&quot;</code>. The argument is an <code>int</code>, so the overload is the index one. On a <code>List&lt;Integer&gt;</code> the difference is larger because <code>0</code> can be a stored number and an index at the same time. <code>remove(0)</code> does not search for the number <code>0</code>. It deletes slot <code>0</code>.</p>
+<ol><li>The list starts as <code>10</code>, <code>0</code>, <code>30</code>. Index <code>0</code> holds <code>10</code>. Index <code>1</code> holds the number <code>0</code>.</li><li><code>nums.remove(0)</code> is an int literal. It pulls <code>10</code> out of index <code>0</code>. The list is now <code>0</code>, <code>30</code>.</li><li><code>get(0)</code> is now the number <code>0</code>. The first line is <code>0</code>. That zero used to sit at index <code>1</code>.</li><li>To delete the value <code>0</code>, write <code>remove(Integer.valueOf(0))</code>. That is the <code>Object</code> overload.</li><li>The number <code>0</code> leaves, and <code>30</code> moves to index <code>0</code>. The second line is <code>30</code>.</li></ol>
+<p>The <code>Playlist</code> list held <code>String</code>, so <code>remove(0)</code> was clearly an index. On an integer list that same call can fool you.</p>
+<figure class="code"><figcaption><span>RemoveIndexAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RemoveIndexAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// remove(0) deletes index 0; valueOf(0) deletes the number 0</span>
+        List&lt;Integer&gt; nums = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        nums.add(<span class="tok-n">10</span>);
+        nums.add(<span class="tok-n">0</span>);
+        nums.add(<span class="tok-n">30</span>);
+        nums.remove(<span class="tok-n">0</span>);
+        System.out.println(nums.get(<span class="tok-n">0</span>));
+        nums.remove(Integer.valueOf(<span class="tok-n">0</span>));
+        System.out.println(nums.get(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+30</code></pre></figure>
+<p><strong>Edges:</strong> An index remove on an empty list throws. If the only item is <code>0</code>, <code>remove(0)</code> deletes it as an index, even when the caller meant the value. <code>remove(Integer.valueOf(0))</code> on an empty list removes nothing and returns false. With duplicate zeros, the value overload removes the first match and leaves the rest.</p></div></details>
+<ol start="4"><li>Why should <code>LinkedList</code> stay off the default path for an everyday playlist or an order list?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>LinkedList</code> should stay off the default path for an everyday playlist or an order list, because that work is index reads plus add at the end. <code>ArrayList.get(i)</code> is a direct slot. <code>LinkedList.get(i)</code> walks <code>i</code> steps from the first node. The result can match. The work does not.</p>
+<ol><li>Both lists hold the same three names: <code>Asha</code>, <code>Raga</code>, <code>Asha</code>. The size is <code>3</code>.</li><li><code>ArrayList.get(1)</code> reads index <code>1</code> directly. The first line is <code>Raga</code>.</li><li><code>LinkedList.get(1)</code> follows one link from the head and then reads <code>Raga</code>. The second line is <code>Raga</code> too.</li><li>On a tiny list the gap is invisible. At index <code>500</code>, <code>ArrayList</code> is one jump and <code>LinkedList</code> walks <code>500</code> nodes.</li><li>Each linked node stores the value plus two links. That is extra memory too. Add at the end is usually cheap on <code>ArrayList</code>.</li></ol>
+<p>When the work is a queue at both ends, reach for <code>ArrayDeque</code> before <code>LinkedList</code>. The same <code>List</code> interface does not mean the same cost.</p>
+<figure class="code"><figcaption><span>ArrayListPickAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.LinkedList;
+<span class="tok-k">import</span> java.util.List;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> ArrayListPickAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// both lists return Raga; the cost of get is what differs</span>
+        List&lt;String&gt; songs = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        songs.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        List&lt;String&gt; chain = <span class="tok-k">new</span> LinkedList&lt;&gt;();
+        chain.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        chain.add(<span class="tok-s">&quot;Raga&quot;</span>);
+        chain.add(<span class="tok-s">&quot;Asha&quot;</span>);
+        System.out.println(songs.get(<span class="tok-n">1</span>));
+        System.out.println(chain.get(<span class="tok-n">1</span>));
+        System.out.println(songs.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Raga
+Raga
+3</code></pre></figure>
+<p><strong>Edges:</strong> <code>get(0)</code> on an empty <code>LinkedList</code> throws, the same way it throws on an empty <code>ArrayList</code>. With one item, both <code>get(0)</code> calls return that item, and the linked walk is zero steps. A duplicate <code>Asha</code> stays in both, because both are lists. If the need is a set, do not swap the list implementation. Swap the container.</p></div></details>
+<ol start="5"><li>In <code>Tags</code>, <code>add(&quot;java&quot;)</code> happens twice and the size is 2. Why? What does <code>contains(&quot;sql&quot;)</code> ask?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The size stays <code>2</code> when <code>add(&quot;java&quot;)</code> happens twice because a <code>Set</code> does not keep a duplicate. The second <code>&quot;java&quot;</code> matches the value already stored, through <code>equals</code>, so no new item is added. <code>contains(&quot;sql&quot;)</code> asks whether that value is in the set. It does not ask for an index.</p>
+<ol><li>The first <code>&quot;java&quot;</code> enters the set. The size is <code>1</code>.</li><li><code>&quot;sql&quot;</code> is a new value. The size is <code>2</code>.</li><li>The second <code>&quot;java&quot;</code> matches. The size stays <code>2</code>. The first line is <code>2</code>.</li><li><code>contains(&quot;sql&quot;)</code> is true. The second line is <code>true</code>. <code>&quot;sql&quot;</code> has been present since its add.</li><li><code>LinkedHashSet</code> keeps the order of the first add: <code>java</code>, then <code>sql</code>. <code>String.join</code> puts a comma between them and no space. The third line is <code>java,sql</code>.</li><li><code>&quot;mongo&quot;</code> was never added. The fourth line is <code>false</code>.</li></ol>
+<p><code>String</code> already ties <code>equals</code> and <code>hashCode</code> to the text. That is why the second copy is dropped.</p>
+<figure class="code"><figcaption><span>TagSetAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.LinkedHashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TagSetAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the second java is a duplicate, so the size stays 2</span>
+        Set&lt;String&gt; tags = <span class="tok-k">new</span> LinkedHashSet&lt;&gt;();
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        tags.add(<span class="tok-s">&quot;sql&quot;</span>);
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(tags.size());
+        System.out.println(tags.contains(<span class="tok-s">&quot;sql&quot;</span>));
+        System.out.println(String.join(<span class="tok-s">&quot;,&quot;</span>, tags));
+        System.out.println(tags.contains(<span class="tok-s">&quot;mongo&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+java,sql
+false</code></pre></figure>
+<p><strong>Edges:</strong> An empty set has size <code>0</code> and <code>contains</code> is false. One <code>&quot;java&quot;</code> keeps the size at <code>1</code>, and the join line is only <code>java</code>, with no comma. A second <code>null</code> is not a new item in <code>HashSet</code> or <code>LinkedHashSet</code>. The first <code>null</code> is one item. <code>contains</code> on a missing value is false, not an exception.</p></div></details>
+<ol start="6"><li>If this were a <code>HashSet</code>, what would stay the same for size and <code>contains</code>, and why would the order of the <code>String.join</code> line have no promise?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> With a <code>HashSet</code>, size and <code>contains</code> stay as they are. The size is <code>2</code>, <code>contains(&quot;sql&quot;)</code> is true, and <code>contains(&quot;java&quot;)</code> is true. The order of a <code>String.join</code> line has no promise. A <code>HashSet</code> is a hash table. Its walk is not insertion order, and it does not promise the same order on every run. That is why this program does not print a join.</p>
+<ol><li>The first <code>&quot;java&quot;</code> lands in a bucket.</li><li><code>&quot;sql&quot;</code> picks a bucket from its hash. The size is <code>2</code>.</li><li>The second <code>&quot;java&quot;</code> finds the same hash and <code>equals</code> true. The size does not grow. The first line is <code>2</code>.</li><li><code>contains</code> searches with that same hash and <code>equals</code>. <code>&quot;sql&quot;</code> is found. The second line is <code>true</code>.</li><li><code>&quot;java&quot;</code> is found too. The third line is <code>true</code>.</li><li>A join might come out as <code>java,sql</code> or as <code>sql,java</code>. If a line must be stable, do not write that order down.</li></ol>
+<p>Choose <code>LinkedHashSet</code> when the screen needs the order of the first add.</p>
+<figure class="code"><figcaption><span>HashSetOrderAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HashSetOrderAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// size and contains stay stable; join order would not</span>
+        Set&lt;String&gt; tags = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        tags.add(<span class="tok-s">&quot;sql&quot;</span>);
+        tags.add(<span class="tok-s">&quot;java&quot;</span>);
+        System.out.println(tags.size());
+        System.out.println(tags.contains(<span class="tok-s">&quot;sql&quot;</span>));
+        System.out.println(tags.contains(<span class="tok-s">&quot;java&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+true
+true</code></pre></figure>
+<p><strong>Edges:</strong> On an empty <code>HashSet</code>, <code>contains</code> is false and the size is <code>0</code>. One tag keeps the size at <code>1</code>. A second <code>null</code> does not grow the size. The first <code>null</code> is one item. A missing <code>&quot;mongo&quot;</code> is false. Do not print an order edge, because that is the part with no promise.</p></div></details>
+<ol start="7"><li>Why would a <code>UpiHandle</code> without <code>equals</code> and <code>hashCode</code> keep size 2 for the same text?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A <code>UpiHandle</code> without <code>equals</code> and <code>hashCode</code> keeps size <code>2</code> for the same text, because the default is identity. Two <code>new</code> calls are two objects. The set never learns that the text matches. If <code>equals</code> is true, <code>hashCode</code> has to match too. Write both from the text, and the second <code>add</code> does not grow the size.</p>
+<ol><li><code>PlainHandle</code> overrides neither method. The first <code>abhi@upi</code> is one object. The second <code>new</code> is another object.</li><li>The identities differ, so the set keeps both. The first line is <code>2</code>.</li><li><code>KeyedHandle</code> writes <code>equals</code> from <code>value</code> and <code>hashCode</code> from that same <code>value</code>.</li><li>The second <code>abhi@upi</code> matches the first. The size stays <code>1</code>. The second line is <code>1</code>.</li><li>Add the same <code>PlainHandle</code> reference twice and identity matches. The third line is <code>1</code>. Even without <code>equals</code>, the same object is not a second item.</li></ol>
+<p>The trap is same text with a new object.</p>
+<figure class="code"><figcaption><span>HandleEqualsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+<span class="tok-k">import</span> java.util.Set;
+
+<span class="tok-k">class</span> PlainHandle {
+    <span class="tok-k">final</span> String value;
+
+    PlainHandle(String value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+}
+
+<span class="tok-k">class</span> KeyedHandle {
+    <span class="tok-k">final</span> String value;
+
+    KeyedHandle(String value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">boolean</span> equals(Object other) {
+        <span class="tok-k">if</span> (!(other <span class="tok-k">instanceof</span> KeyedHandle)) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> value.equals(((KeyedHandle) other).value);
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">int</span> hashCode() {
+        <span class="tok-k">return</span> value.hashCode();
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> HandleEqualsAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// identity keeps two objects; text equality keeps one</span>
+        Set&lt;PlainHandle&gt; plain = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        plain.add(<span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        plain.add(<span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        Set&lt;KeyedHandle&gt; keyed = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        keyed.add(<span class="tok-k">new</span> KeyedHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        keyed.add(<span class="tok-k">new</span> KeyedHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>));
+        Set&lt;PlainHandle&gt; same = <span class="tok-k">new</span> HashSet&lt;&gt;();
+        PlainHandle one = <span class="tok-k">new</span> PlainHandle(<span class="tok-s">&quot;abhi@upi&quot;</span>);
+        same.add(one);
+        same.add(one);
+        System.out.println(plain.size());
+        System.out.println(keyed.size());
+        System.out.println(same.size());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+1
+1</code></pre></figure>
+<p><strong>Edges:</strong> Two different texts, <code>abhi@upi</code> and <code>riya@upi</code>, stay at size <code>2</code> even on <code>KeyedHandle</code>. An empty set has size <code>0</code>. If <code>value</code> can be null, both <code>hashCode</code> and <code>equals</code> have to handle null, or <code>add</code> can throw. Do not change <code>value</code> after the object is in the set, or the object sticks in the wrong bucket.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>Labels.java</code>. Build a <code>List&lt;String&gt;</code> and put these labels in this order: <code>&quot;upi&quot;</code>, <code>&quot;card&quot;</code>, <code>&quot;upi&quot;</code>, <code>&quot;card&quot;</code>, <code>&quot;upi&quot;</code>. Print the size. It should be 5, because a list keeps a duplicate.</p>
 <p>Then build a <code>LinkedHashSet&lt;String&gt;</code> and <code>add</code> every value from the list into it. Print the size of the set. It should be 2. Print <code>String.join(&quot;,&quot;, set)</code>. The line should be <code>upi,card</code>, because the first time <code>upi</code> arrived before <code>card</code>, and the later copies do not enter the set.</p>
@@ -292,6 +735,7 @@ java,sql</code></pre></figure>
 <p><code>new List</code> does not compile, because <code>List</code> is an interface. <code>ArrayList</code> is a concrete class. The diamond reads <code>String</code> from the left side. <code>LinkedList</code> is absent here because the <code>get</code> work is direct on <code>ArrayList</code>. The interface is the same. The cost is different.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../generics/"><span>Previous</span><strong>Generics</strong></a><a class="pager__next" href="../collections-map/"><span>Next</span><strong>Collections Map</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -299,7 +743,7 @@ java,sql</code></pre></figure>
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

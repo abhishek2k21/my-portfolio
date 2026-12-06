@@ -19,22 +19,35 @@ Backend mein export, log, aur config file yahi se aate hain. Chhoti file seedhi 
 ## 1. Path and Files
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho. Yeh Zerodha ka private file layout nahi hai.
-en: A system like Zerodha could keep a trade-note path separate from the bytes and write those bytes only when the save succeeds. This is not Zerodha's private file layout.
+name: Swiggy
+hi: Ek system jaise Swiggy trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho.
+en: A system like Swiggy could keep a trade-note path separate from the bytes and write those bytes only when the save succeeds.
 :::
 
 :::steps
 title: Path then bytes
-subtitle: Jaise Zerodha trade note ka pata alag rakhe
+subtitle: Jaise Swiggy trade note ka pata alag rakhe
 nodes: Path | Write | Bytes
 captions: note.txt | save | text on disk
 pill: ok | path is not the file
-step: 1. Naam banao | Path.of file khud nahi banata
-step: 2. Bytes likho | Write ke baad hi note disk pe hota hai
+step: 1. Naam banao | Path.of file khud nahi banata | focus: 0
+step: 2. Bytes likho | Write ke baad hi note disk pe hota hai | focus: 2
+step: 3. Write | Yeh node Write hai. Picture mein iska kaam save hai. | focus: 1
 :::
 
 ### 1.1 Modern NIO.2
+
+:::steps
+title: Modern NIO.2
+subtitle: Jaise Modern NIO.2 ko chhote example se trace karo
+nodes: java.nio.file | Path | Files | java.io.File
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. java.nio.file | wala package NIO.2 kehte hain. | focus: 0
+step: 2. Path | us location pe kaam karne wale static methods hain: likho, padho, hai ya nahi. | focus: 1
+step: 3. Files | Purani ab bhi language mein hai. | focus: 2
+step: 4. java.io.File | Purana code usse milta rahega. | focus: 3
+:::
 
 `java.nio.file` wala package NIO.2 kehte hain. `Path` location hai. `Files` us location pe kaam karne wale static methods hain: likho, padho, hai ya nahi. Purani `java.io.File` ab bhi language mein hai. Purana code usse milta rahega. Naya code `Path` aur `Files` se likho. `File` ek hi type mein naam aur kai operations mila deti thi. Naya design naam ko `Path` rakhta hai aur kaam ko `Files` pe.
 
@@ -57,22 +70,35 @@ Text ka encoding `writeString` aur `readString` mein UTF-8 hai, jab tak aap alag
 ## 2. Write and read
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha chhota trade note writeString se likhe aur wahi text readString se wapas padhe. Yeh Zerodha ka private log format nahi hai.
-en: A system like Zerodha could write a short trade note with writeString and read the same text back with readString. This is not Zerodha's private log format.
+name: Netflix
+hi: Ek system jaise Netflix chhota trade note writeString se likhe aur wahi text readString se wapas padhe.
+en: A system like Netflix could write a short trade note with writeString and read the same text back with readString.
 :::
 
 :::steps
 title: Save a trade note
-subtitle: Jaise Zerodha ek note file mein likhe
+subtitle: Jaise Netflix ek note file mein likhe
 nodes: Note | File | Read
 captions: two lines | note.txt | same text
 pill: ok | written
-step: 1. Note likho | java aur sql disk pe chale jaate hain
-step: 2. Wapas padho | Screen wahi text dikhati hai aur exists true hai
+step: 1. Note likho | java aur sql disk pe chale jaate hain | focus: 0
+step: 2. Wapas padho | Screen wahi text dikhati hai aur exists true hai | focus: 1
+step: 3. Read | Yeh node Read hai. Picture mein iska kaam same text hai. | focus: 2
 :::
 
 ### 2.1 writeString and readString
+
+:::steps
+title: writeString and readString
+subtitle: Jaise writeString and readString ko chhote example se trace karo
+nodes: Files.writeString(path, "jav | \n | java | sql
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Files.writeString(path, "jav | poori string disk pe likh deta hai. | focus: 0
+step: 2. \n | File na ho to banata hai. | focus: 1
+step: 3. java | File pehle se ho to uska purana text hata kar yeh naya text rakh deta hai. | focus: 2
+step: 4. sql | Andar do lines hain kyunki newline hai. | focus: 3
+:::
 
 `Files.writeString(path, "java\nsql\n")` poori string disk pe likh deta hai. File na ho to banata hai. File pehle se ho to uska purana text hata kar yeh naya text rakh deta hai. Andar do lines hain kyunki `\n` newline hai. Pehle `java`, phir line khatam, phir `sql`, phir line khatam. Ant ki newline string ka hissa hai.
 
@@ -134,22 +160,35 @@ try (BufferedReader reader = Files.newBufferedReader(path)) {
 ## 3. Missing files
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi. Yeh Zerodha ka private error policy nahi hai.
-en: A system like Zerodha could treat a missing trade note as exists false and still surface an IOException instead of hiding it. This is not Zerodha's private error policy.
+name: IRCTC
+hi: Ek system jaise IRCTC missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi.
+en: A system like IRCTC could treat a missing trade note as exists false and still surface an IOException instead of hiding it.
 :::
 
 :::steps
 title: Missing note
-subtitle: Jaise Zerodha gayab note ko false maane
+subtitle: Jaise IRCTC gayab note ko false maane
 nodes: Name | Exists | Result
 captions: never written | check | false
 pill: warn | file missing
-step: 1. Naam poochho | Path ban sakta hai bina file ke
-step: 2. Jawab false | exists exception nahi deta
+step: 1. Naam poochho | Path ban sakta hai bina file ke | focus: 0
+step: 2. Jawab false | exists exception nahi deta | focus: 1
+step: 3. Result | Yeh node Result hai. Picture mein iska kaam false hai. | focus: 2
 :::
 
 ### 3.1 exists
+
+:::steps
+title: exists
+subtitle: Jaise exists ko chhote example se trace karo
+nodes: Files.exists(path) | no-such-note.txt | false | MissingFile
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Files.exists(path) | poochta hai ki yeh path is waqt ek maujood file hai ya nahi. | focus: 0
+step: 2. no-such-note.txt | is program ne kabhi likha nahi. | focus: 1
+step: 3. false | Yeh method missing ko normal jawab maanta hai, error nahi. | focus: 2
+step: 4. MissingFile | missing file pe checked exception nahi phenkta. | focus: 3
+:::
 
 `Files.exists(path)` poochta hai ki yeh path is waqt ek maujood file hai ya nahi. `no-such-note.txt` is program ne kabhi likha nahi. Jawab `false` hai. Exception nahi aati. Yeh method missing ko normal jawab maanta hai, error nahi. Isliye `MissingFile` ke `main` pe `throws` nahi hai. `exists` missing file pe checked exception nahi phenkta.
 
@@ -180,6 +219,18 @@ Agar aap pehle se us naam ki file bana chuke ho usi folder mein, to yeh line `tr
 
 ### 3.2 Do not hide IOException
 
+:::steps
+title: Do not hide IOException
+subtitle: Jaise Do not hide IOException ko chhote example se trace karo
+nodes: writeString | readString | IOException | catch
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. writeString | Disk full ho, folder permission na de, path ek directory ho file ki jagah, ya file beech mein gayab ho jaaye. | focus: 0
+step: 2. readString | Use khaali mein mat daalo. | focus: 1
+step: 3. IOException | Khaali catch ka matlab hai: humne error dekha aur chup ho gaye. | focus: 2
+step: 4. catch | Caller sochta hai note save ho gaya. | focus: 3
+:::
+
 `writeString` aur `readString` fail ho sakte hain. Disk full ho, folder permission na de, path ek directory ho file ki jagah, ya file beech mein gayab ho jaaye. Tab `IOException` aati hai. Use khaali `catch` mein mat daalo. Khaali catch ka matlab hai: humne error dekha aur chup ho gaye. Caller sochta hai note save ho gaya. Disk pe kuch nahi hai. Yeh bug shant rehta hai aur baad mein bada hota hai.
 
 Lesson ka `main` `throws Exception` rakhta hai. Compiler khush, aur fail hone pe JVM stack trace chhap deta hai. Aap seekh rahe ho, stack aapko line dikhata hai. Yeh asli app ka shape nahi hai. Asli app `IOException` pakadti hai, log mein wajah likhti hai, aur user ko bolti hai ki note save nahi hua. Success ka message tab print hota hai jab write return kar chuka ho, exception ke bina. `catch` ke andar kaam hona chahiye: log, message, ya aage throw. Khaali block kaam nahi hai.
@@ -190,14 +241,256 @@ Lesson ka `main` `throws Exception` rakhta hai. Compiler khush, aur fail hone pe
 
 Permission aur missing alag hain. Missing pe `exists` false de sakta hai. Permission pe read exception de sakta hai chahe naam maujood ho. Dono ko ek `if` se mat nibaah dena. `exists` false ho to file nahi bani. Exception aaye to kaam adhoora chhoot gaya, use dikhao.
 
+## Summary
+
+- **1. Path and Files.** `java.nio.file` wala package NIO.2 kehte hain.
+- **2. Write and read.** `Files.writeString(path, "java\nsql\n")` poori string disk pe likh deta hai.
+- **3. Missing files.** `Files.exists(path)` poochta hai ki yeh path is waqt ek maujood file hai ya nahi.
+- Path sirf pata hai, bytes write se aate hain. IOException ko khaali catch mein mat chhupana. Lesson ki main throws laga sakti hai. Asli app error pakad kar batati hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `Path.of("note.txt")` file kab banata hai? Kab nahi? Working directory ka matlab kya hai?
+
+:::answer
+**Jawab:** `Path.of("note.txt")` file nahi banata. Woh sirf `Path` banata hai, naam store karta hai. Bytes tab aate hain jab koi likhe, jaise `Files.writeString`. Working directory woh folder hai jahan se JVM start hua. Relative path usi folder se judta hai.
+
+`Path` pata hai. `Files.exists` poochta hai is waqt us pate pe file hai ya nahi.
+
+`Path.of("scratch-note.txt")` relative naam rakhta hai, likhta kuch nahi. Pehli line `exists` se `false`. Doosri line `isAbsolute()` se `false`, naam root pe nahi, working directory pe latka hai. Teesri line file ka naam `scratch-note.txt`. `writeString` phir `hi` aur newline likhta hai, chauthi line `true`.
+
+```java PathOnlyAnswer.java run
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class PathOnlyAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("scratch-note.txt");
+        // Path.of only stores the name. The file appears at writeString.
+        System.out.println(Files.exists(path));
+        System.out.println(path.isAbsolute());
+        System.out.println(path.getFileName());
+        Files.writeString(path, "hi\n");
+        System.out.println(Files.exists(path));
+    }
+}
+```
+
+```output
+false
+false
+scratch-note.txt
+true
+```
+
+**Edges:** Write se pehle path sirf naam hai, bytes nahi. Ek `writeString` ek file banata hai. Yahan `null` naam nahi diya; `Path.of` ko asli string chahiye. `exists` ki had agla pal hai: beech mein koi file hata de to baad ka `readString` phir bhi fail ho sakta hai.
+:::
+
 2. `writeString` purani file hone pe naya text kaise rakhta hai? String ke ant ki newline output mein kya karti hai?
+
+:::answer
+**Jawab:** `writeString` naya text is tarah rakhta hai ki poori file badal deta hai. Purane bytes append nahi hote, hat jaate hain. String `"java\nsql\n"` ke ant ki newline asli character hai, isliye agla print `sql` se chipakta nahi, agli line pe shuru hota hai.
+
+Overwrite ka matlab naya string hi poori file hai.
+
+Pehla `writeString` `old` aur newline rakhta hai. Doosra `writeString` `java`, newline, `sql`, newline rakhta hai. `readString` sirf doosra string laata hai. `print` use likhta hai. Ant mein newline pehle se hai, isliye `END` apni line pe aata hai. Screen `java`, phir `sql`, phir `END`. File mein `END` nahi hai.
+
+```java WriteReplaceAnswer.java run
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class WriteReplaceAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("twice.txt");
+        Files.writeString(path, "old\n");
+        Files.writeString(path, "java\nsql\n");
+        // The second write replaces the whole file. The string ends with a newline.
+        System.out.print(Files.readString(path));
+        System.out.println("END");
+    }
+}
+```
+
+```output
+java
+sql
+END
+```
+
+**Edges:** Pehli write missing file bana deti hai. Ek purani file extend nahi hoti, replace hoti hai. Khaali string likhoge to file khaali rahegi aur `END` pehli line pe chipkega. Had ant ki newline hai: hata doge to `END` `sql` ke saath jud jaayega.
+:::
+
 3. `print(text)` aur `println(text)` is note pe alag screen kyun dete? `true` file ke andar likhta hai ya screen pe?
+
+:::answer
+**Jawab:** `print(text)` characters likh kar ruk jaata hai. `println(text)` wahi characters likhta hai aur ek extra newline laga deta hai. Is note ke ant mein newline pehle se hai, isliye `println` ek khaali line bana deta hai. `true` screen pe `Files.exists` ka jawab hai. File ke andar woh character nahi likha jaata.
+
+`text` disk se padha hua string hai: `java`, newline, `sql`, newline.
+
+`print(text)` `java`, newline, `sql`, newline likhta hai, cursor agli line pe hai, tab pehla `MARKER` aata hai. `println(text)` note dubara likhta hai aur ek newline aur laga deta hai, isliye doosre `MARKER` se pehle khaali line dikhti hai. `exists` `true` hai kyunki write ho chuka hai. `contains("true")` `false` hai kyunki file mein sirf note hai.
+
+```java PrintVsPrintlnAnswer.java run
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class PrintVsPrintlnAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("screen-note.txt");
+        Files.writeString(path, "java\nsql\n");
+        String text = Files.readString(path);
+        System.out.print(text);
+        System.out.println("MARKER");
+        System.out.println(text);
+        System.out.println("MARKER");
+        // exists is a screen answer. The letters t-r-u-e are not in the file.
+        System.out.println(Files.exists(path));
+        System.out.println(Files.readString(path).contains("true"));
+    }
+}
+```
+
+```output
+java
+sql
+MARKER
+java
+sql
+
+MARKER
+true
+false
+```
+
+**Edges:** File ki ek ant newline kaafi hai ki `print` ke baad `MARKER` apni line pe aaye. Khaali file mein note ki koi line nahi hoti, aur `""` likhne ke baad bhi `exists` `true` ho sakta hai. Screen ka `true` file ka hissa nahi. Had yeh hai: jo string pehle se newline pe khatam ho, uspe `println` khaali line de deta hai.
+:::
+
 4. `writeString` reader kyun nahi maangta, aur `BufferedReader` `try-with-resources` kyun maangta hai?
+
+:::answer
+**Jawab:** `writeString` reader nahi maangta, kyunki woh file kholta hai, likhta hai, aur return se pehle band kar deta hai. `newBufferedReader` wala `BufferedReader` tab tak khula rehta hai jab tak `close` na ho, isliye `try-with-resources` chahiye. Block khatam ho ya exception bahar nikle, `close` chalega.
+
+`try-with-resources` ka matlab resource `try` ke bracket mein likha hai. `readLine` ek line deta hai, newline hata kar, aur line na bache to `null`.
+
+`writeString` `java\nsql\n` rakhta hai, us call pe `main` ke haath mein reader nahi. `try` ke andar pehla `readLine` `java` likhta hai, doosra `sql`, teesra `null` hai isliye teesri line `true`. Block khatam, reader band. Doosri file `""` hai, usme line nahi, pehla `readLine` `null`, aakhri line `true`.
+
+```java ReaderCloseAnswer.java run
+import java.io.BufferedReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class ReaderCloseAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("lines.txt");
+        Files.writeString(path, "java\nsql\n");
+        try (BufferedReader reader = Files.newBufferedReader(path)) {
+            // readLine drops the newline and returns null when the file is finished
+            System.out.println(reader.readLine());
+            System.out.println(reader.readLine());
+            System.out.println(reader.readLine() == null);
+        }
+        Path empty = Path.of("empty.txt");
+        Files.writeString(empty, "");
+        try (BufferedReader reader = Files.newBufferedReader(empty)) {
+            System.out.println(reader.readLine() == null);
+        }
+    }
+}
+```
+
+```output
+java
+sql
+true
+true
+```
+
+**Edges:** Khaali file pe pehla `readLine` `null` deta hai. Ek line pehle woh line aayegi, phir `null`. Yeh run `null` reader nahi kholta. Had yeh hai: `newBufferedReader` kholo aur `close` baad ki line pe chhod do, beech ki exception `close` ko chhod degi. `try` wala roop use nahi chhodta.
+:::
+
 5. `MissingFile` exception kyun nahi deta? `readString` usi missing path pe kya karega?
+
+:::answer
+**Jawab:** `MissingFile` exception nahi deta, kyunki `Files.exists` missing path ko ordinary jawab `false` maanta hai. Usi path pe `readString` `NoSuchFileException` deta hai, jo `IOException` ki family hai, kyunki bytes maange gaye aur wahin nahi the.
+
+`exists` haan ya na ka sawal hai. `readString` text ki demand hai. Naam gayab ho to "na" mil sakta hai, bytes phir bhi nahi milte.
+
+`Path.of("no-such-note.txt")` naam rakhta hai. Program use likhta nahi. `exists` `false` likhta hai, throw nahi karta. `readString` fail hota hai, `NoSuchFileException` wala catch chalta hai, doosri line `NoSuchFileException`. `read-ok` print nahi hota.
+
+```java MissingExistsAnswer.java run
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+
+public class MissingExistsAnswer {
+    public static void main(String[] args) {
+        Path path = Path.of("no-such-note.txt");
+        // exists treats a missing name as false. readString treats it as a failure.
+        System.out.println(Files.exists(path));
+        try {
+            Files.readString(path);
+            System.out.println("read-ok");
+        } catch (NoSuchFileException ex) {
+            System.out.println("NoSuchFileException");
+        } catch (Exception ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}
+```
+
+```output
+false
+NoSuchFileException
+```
+
+**Edges:** Missing path `exists` ke liye `false` hai, exception nahi. Usi naam ki ek file bana doge to `exists` `true` hoga. Yahan `null` path nahi diya. Had `readString` hai jab text zaroori ho: gayab hona `NoSuchFileException` ban jaata hai, aur khaali `catch` us failure ko chhupaye nahi.
+:::
+
 6. Khaali `catch` note save ko jhoot kaise banata hai? `throws Exception` lesson ki `main` pe theek kyun hai aur service method pe dhyaan kyun maangta hai?
+
+:::answer
+**Jawab:** Khaali `catch` note save ko jhoot bana deta hai, kyunki write throw karne ke baad bhi word `saved` wahi pada rehta hai. Caller success sunta hai. Disk pe note nahi hota. Lesson ki `main` pe `throws Exception` theek hai, kyunki wahi poora program hai aur fail hone pe stack trace dikhta hai. Service method ko zyada dhyaan chahiye: `throws IOException` likho, ya wahi catch karo jahan wajah log ho aur user ko pata chale save nahi hua.
+
+Khaali `catch` woh handler hai jo exception dekh kar kuch karta hi nahi.
+
+`createDirectory` `not-a-file` ko folder banata hai. Folder pe `writeString` `IOException` deta hai. Pehla `catch` khaali hai, `status` `"saved"` rehta hai. Pehli do lines `saved` aur `false` hain, kyunki directory pe `isRegularFile` false hai. Doosri koshish `catch` ke andar `honest` ko `not-saved` karti hai, teesri line sach bolti hai.
+
+```java EmptyCatchAnswer.java run
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class EmptyCatchAnswer {
+    public static void main(String[] args) throws Exception {
+        Path path = Path.of("not-a-file");
+        Files.createDirectory(path);
+        String status = "saved";
+        try {
+            Files.writeString(path, "note");
+        } catch (IOException ex) {
+            // Empty catch keeps the success word even though the write failed
+        }
+        System.out.println(status);
+        System.out.println(Files.isRegularFile(path));
+        String honest = "saved";
+        try {
+            Files.writeString(path, "note");
+        } catch (IOException ex) {
+            honest = "not-saved";
+        }
+        System.out.println(honest);
+    }
+}
+```
+
+```output
+saved
+false
+not-saved
+```
+
+**Edges:** Ek fail write success nahi keh sakti. Jo file sach mein likh gayi, woh saved keh sakti hai. Catch ke andar `null` log ho aur agli line saved kahe, to woh bhi jhoot hai. `throws Exception` ki had service method hai: caller ko pata nahi chalta kaun si checked failure sambhalni hai. Lesson ki `main` pe yahi chauda `throws` sirf shortcut hai taaki stack trace dikhe.
+:::
 
 ## Assignment
 

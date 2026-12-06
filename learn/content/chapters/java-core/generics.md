@@ -19,22 +19,36 @@ Programs do hain. Pehla dabba do types ke saath. Doosra ek method jo compare kar
 ## 1. Why generics
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.
+name: IRCTC
+hi: Ek system jaise IRCTC ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
+en: A system like IRCTC's could keep a typed box of items.
 :::
 
 :::steps
 title: A typed box
-subtitle: Jaise Amazon ek box ko sirf books ke liye lock kare
+subtitle: Jaise IRCTC ek box ko sirf books ke liye lock kare
 nodes: Box | Book | Count
 captions: T | String | Integer
 pill: ok | type safe
-step: 1. Box of books | Galat cheez andar nahi jaati
-step: 2. Box of counts | Integer alag box hai
+step: 1. Box of books | Galat cheez andar nahi jaati | focus: 0
+step: 2. Box of counts | Integer alag box hai | focus: 0
+step: 3. Book | Yeh node Book hai. Picture mein iska kaam String hai. | focus: 1
+step: 4. Count | Yeh node Count hai. Picture mein iska kaam Integer hai. | focus: 2
 :::
 
 ### 1.1 Raw types lose the type
+
+:::steps
+title: Raw types lose the type
+subtitle: Jaise Raw types lose the type ko chhote example se trace karo
+nodes: Object | String | ClassCastException | Box
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Object | Generics se pehle collections rakhte the. | focus: 0
+step: 2. String | Aap daalte, nikalte, aur khud cast karte. | focus: 1
+step: 3. ClassCastException | Cast galat ho to runtime pe aati. | focus: 2
+step: 4. Box | Program compile ho chuka hota tha. | focus: 3
+:::
 
 Generics se pehle collections `Object` rakhte the. Aap `String` daalte, `Object` nikalte, aur khud cast karte. Cast sahi ho to chalta. Cast galat ho to `ClassCastException` runtime pe aati. Program compile ho chuka hota tha. Customer ke request pe girta tha.
 
@@ -65,22 +79,35 @@ Warning ko ignore karke raw aur generic milaoge to compiler "unchecked" bolega. 
 ## 2. A generic class
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.
+name: Uber
+hi: Ek system jaise Uber ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
+en: A system like Uber's could keep a typed box of items.
 :::
 
 :::steps
 title: Store, do not construct
-subtitle: Jaise Amazon box ko value bahar se de, andar new T na ho
+subtitle: Jaise Uber box ko value bahar se de, andar new T na ho
 nodes: Caller | Box | Field
 captions: value | T | final
 pill: ok | stored
-step: 1. Caller value deta hai | String aur Integer pehle se bane hain
-step: 2. Box reference rakhta hai | new T() compile nahi hota
+step: 1. Caller value deta hai | String aur Integer pehle se bane hain | focus: 0
+step: 2. Box reference rakhta hai | new T() compile nahi hota | focus: 1
+step: 3. Field | Yeh node Field hai. Picture mein iska kaam final hai. | focus: 2
 :::
 
 ### 2.1 Box of T
+
+:::steps
+title: Box of T
+subtitle: Jaise Box of T ko chhote example se trace karo
+nodes: T | <T> | Box | String
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. T | Class ke naam ke baad likhte hi class ke andar ek type ki tarah chalta hai. | focus: 0
+step: 2. <T> | use store karti hai, return karti hai, aur yeh nahi jaanti ki hai ya . | focus: 1
+step: 3. Box | Constructor ko milta hai. | focus: 2
+step: 4. String | pehle autobox hoke banta hai, phir dabbe mein jaata hai. | focus: 3
+:::
 
 `T` type parameter hai. Class ke naam ke baad `<T>` likhte hi class ke andar `T` ek type ki tarah chalta hai. `Box` use store karti hai, return karti hai, aur yeh nahi jaanti ki `T` `String` hai ya `Integer`. Jo `new` karega, woh batayega.
 
@@ -142,22 +169,36 @@ Array bhi `new T[10]` se nahi banta. Erasure ko array ka runtime component type 
 ## 3. Bounds
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.
-en: A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.
+name: Google Maps
+hi: Ek system jaise Google Maps ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.
+en: A system like Google Maps's could keep a typed box of items.
 :::
 
 :::steps
 title: The bigger value
-subtitle: Jaise Amazon do prices mein se badi chune, bound ke saath
+subtitle: Jaise Google Maps do prices mein se badi chune, bound ke saath
 nodes: Left | Bound | Right
 captions: compare | extends | winner
 pill: ok | bounded
-step: 1. Bound compare kholta hai | Comparable type hi method mein aata hai
-step: 2. Bada result lautata hai | 8 aur jdk jeet te hain
+step: 1. Bound compare kholta hai | Comparable type hi method mein aata hai | focus: 1
+step: 2. Bada result lautata hai | 8 aur jdk jeet te hain | focus: 1
+step: 3. Left | Yeh node Left hai. Picture mein iska kaam compare hai. | focus: 0
+step: 4. Right | Yeh node Right hai. Picture mein iska kaam winner hai. | focus: 2
 :::
 
 ### 3.1 extends Comparable
+
+:::steps
+title: extends Comparable
+subtitle: Jaise extends Comparable ko chhote example se trace karo
+nodes: <T extends Comparable<T>> | T | Comparable | extends
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. <T extends Comparable<T>> | Bound type parameter ko seema deta hai. | focus: 0
+step: 2. T | ka matlab hai: aisa type ho jo apne jaise type se compare ho sake. | focus: 1
+step: 3. Comparable | Generic bound mein phir bhi likhte hain, nahi. | focus: 2
+step: 4. extends | negative deta hai jab baaya chhota ho, zero jab barabar ho, positive jab baaya bada ho. | focus: 3
+:::
 
 Bound type parameter ko seema deta hai. `<T extends Comparable<T>>` ka matlab hai: `T` aisa type ho jo apne jaise type se compare ho sake. `Comparable` ek interface hai. Generic bound mein phir bhi `extends` likhte hain, `implements` nahi. Yeh likhai ka rule hai. `implements` yahan compile nahi hoga.
 
@@ -197,21 +238,367 @@ Bina bound ke `T` pe `compareTo` nahi milta. Compiler sirf itna jaanta hai ki `T
 
 ### 3.2 A one-line note on wildcards
 
+:::steps
+title: A one-line note on wildcards
+subtitle: Jaise A one-line note on wildcards ko chhote example se trace karo
+nodes: ? | List<?> | String | ? extends Number
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. ? | Wildcard ka matlab hai "koi type, jiska naam main nahi le raha". | focus: 0
+step: 2. List<?> | ek aisi list hai jisme item ka type anjaan hai. | focus: 1
+step: 3. String | Aap size poochh sakte ho. | focus: 2
+step: 4. ? extends Number | Aap andar nahi daal sakte, kyunki compiler ko nahi pata us jagah legal hai ya nahi. | focus: 3
+:::
+
 Wildcard `?` ka matlab hai "koi type, jiska naam main nahi le raha". `List<?>` ek aisi list hai jisme item ka type anjaan hai. Aap size poochh sakte ho. Aap `String` andar nahi daal sakte, kyunki compiler ko nahi pata us jagah `String` legal hai ya nahi.
 
 `? extends Number` ka matlab hai list kisi `Number` ke subtype ki hai, jaise `Integer` ya `Double`. Aap padh sakte ho, `Number` ki tarah. Likhna phir bhi band rehta hai, kyunki subtype pata nahi. Is chapter mein aapka kaam `Box<T>` aur `<T extends Comparable<T>>` hai. Wildcard ko itna pehchaan kaafi hai. Lamba PECS abhi nahi.
 
 > Yaad rakho: Box<T> type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.
 
+## Summary
+
+- **1. Why generics.** Generics se pehle collections `Object` rakhte the.
+- **2. A generic class.** Class ke naam ke baad `<T>` likhte hi class ke andar `T` ek type ki tarah chalta hai.
+- **3. Bounds.** `<T extends Comparable<T>>` ka matlab hai: `T` aisa type ho jo apne jaise type se compare ho sake.
+- Box<T> type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Raw `Box` type ke saath `get` ka type kyun kho jaata hai? Galat cast runtime pe kya exception deti hai?
+
+:::answer
+**Jawab:** Raw `Box` pe `get` ka type kho jaata hai kyunki aap `<String>` likhte hi nahi. Compiler andar `String` ka wada nahi rakhta. `get` erasure ke baad `Object` jaisa loose result deta hai. Galat cast, jaise us text ko `Integer` banana, runtime pe `ClassCastException` deti hai.
+
+1. `new LooseBox("Abhishek")` value `String` hai, par variable raw hai. Brackets gayab hain.
+2. Sahi cast `(String) raw.get()` chalti hai. Pehli line `Abhishek`.
+3. `(Integer) raw.get()` compiler ko sirf warning deti hai, kyunki raw type pe woh zimmaari chhod chuka hai.
+4. Runtime pe object `String` hai aur cast `Integer` maangti hai. Doosri line `ClassCastException`.
+5. `null` ko `Integer` banana throw nahi karta. Teesri line `null` hai. Nuksan tab hai jab andar galat non-null type ho.
+
+Naye code mein raw type mat likho. `Box<String>` pe yeh galat cast compile hi nahi hoti.
+
+```java RawCastAnswer.java run
+class LooseBox<T> {
+    private final T value;
+
+    LooseBox(T value) {
+        this.value = value;
+    }
+
+    T get() {
+        return value;
+    }
+}
+
+public class RawCastAnswer {
+    public static void main(String[] args) {
+        // a raw box forgets the type, so a wrong cast fails at runtime
+        LooseBox raw = new LooseBox("Abhishek");
+        System.out.println((String) raw.get());
+        try {
+            Integer score = (Integer) raw.get();
+            System.out.println(score);
+        } catch (ClassCastException ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+        LooseBox rawNull = new LooseBox(null);
+        System.out.println(String.valueOf((Integer) rawNull.get()));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+ClassCastException
+null
+```
+
+**Edges:** Khali box `new LooseBox(null)` cast pe nahi girta. Ek hi sahi value ho to pehli line wahi value hai. Doosri galat cast har baar `ClassCastException` hai jab value `String` ho aur cast `Integer` ho. Warning ko "baad mein" mat chhodo. Wahi cast customer ke request pe girti hai.
+:::
+
 2. `Box<String>` ko `Box<Object>` ki jagah pass karna compiler kyun rokta hai?
+
+:::answer
+**Jawab:** Compiler `Box<String>` ko `Box<Object>` ki jagah pass nahi karne deta, kyunki generic type invariant hota hai. `String` `Object` ka subtype hai. `Box<String>` `Box<Object>` ka subtype nahi hai. Agar assignment chalne dete, to koi `Object` wale box mein `Integer` daal deta, aur jo code use `String` box samajh raha tha woh baad mein toot jaata.
+
+1. `Slot<String> name` sirf `String` rakhta hai. `get` ka type `String` hai. Pehli line `Abhishek`.
+2. `Slot<Object> slot` alag wada hai. Usme `Integer` `10` pada hai. Doosri line `10`.
+3. `slot = name` likhoge to compiler rukta hai. Dono brackets alag hain, isliye dono variables alag type hain.
+4. Andar `10` pehle se `Integer` bana hai. Yeh `name` wale box mein daalne ki koshish bhi compile pe rukti hai.
+5. Program dono boxes ko alag rakhta hai. Output do alag values hai, ek shared box nahi.
+
+Yahi rukawat lambi `charge` list ko `"UPI"` jaise text se bachati hai jab list `List<Integer>` ho.
+
+```java BoxInvarianceAnswer.java run
+class Slot<T> {
+    private final T value;
+
+    Slot(T value) {
+        this.value = value;
+    }
+
+    T get() {
+        return value;
+    }
+}
+
+public class BoxInvarianceAnswer {
+    public static void main(String[] args) {
+        // Box<String> and Box<Object> stay separate types
+        Slot<String> name = new Slot<>("Abhishek");
+        Slot<Object> slot = new Slot<>(Integer.valueOf(10));
+        System.out.println(name.get());
+        System.out.println(slot.get());
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+10
+```
+
+**Edges:** `null` `Slot<String>` mein ja sakta hai, aur woh phir bhi `Slot<Object>` nahi ban jaata. Ek hi item wale box ka `get` wahi item deta hai. Khali... box ka constructor value maangta hai, isliye bina value ke `new Slot<>()` compile nahi hota. Wildcard `Slot<?>` padhne ke liye alag sawal hai. Likhna usme bhi band rehta hai.
+:::
+
 3. `BoxDemo` mein `name.get()` `Abhishek` kyun deta hai, aur `score` ke `10` ko `Integer` kaun banata hai?
+
+:::answer
+**Jawab:** `name.get()` `Abhishek` isliye deta hai kyunki constructor ne wahi `String` store kiya aur `get` use lautata hai. `score` ke `10` ko `Integer` autobox banata hai. Constructor `T` maangta hai, `T` yahan `Integer` hai, aur `int` seedha type argument nahi ban sakta. Compiler `Integer.valueOf(10)` laga deta hai.
+
+1. `NameBox<String> name` ka `get` `String` return karta hai. Pehli line `Abhishek`.
+2. `10` source mein primitive literal hai.
+3. `new NameBox<>(10)` diamond se `Integer` padhta hai. Autobox `10` ko `Integer` object banata hai, phir field mein rakhta hai.
+4. `println` us object ko `10` dikhata hai. Doosri line `10`.
+5. `getClass().getSimpleName()` batata hai runtime class `Integer` hai. Teesri line wahi hai. Yeh `int` nahi raha.
+
+Do boxes ek hi class `NameBox` se bante hain. Wada brackets ka hai.
+
+```java TypedBoxAnswer.java run
+class NameBox<T> {
+    private final T value;
+
+    NameBox(T value) {
+        this.value = value;
+    }
+
+    T get() {
+        return value;
+    }
+}
+
+public class TypedBoxAnswer {
+    public static void main(String[] args) {
+        // 10 is autoboxed to Integer before the box stores it
+        NameBox<String> name = new NameBox<>("Abhishek");
+        NameBox<Integer> score = new NameBox<>(10);
+        System.out.println(name.get());
+        System.out.println(score.get());
+        System.out.println(score.get().getClass().getSimpleName());
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+10
+Integer
+```
+
+**Edges:** `new NameBox<Integer>(null)` store ho jata hai. `get` null deta hai, aur us null pe `getClass()` girta hai. Ek character ka naam, jaise `"A"`, bhi `String` hai. Doosri baar `get` wahi value dubara deta hai, copy ka alag number nahi. `NameBox<int>` compile nahi hota.
+:::
+
 4. Diamond `new Box<>("Abhishek")` baayi side ke type ko kaise padhta hai? Khaali `Box` bina brackets ke kya ban jaata hai?
+
+:::answer
+**Jawab:** Diamond `new Box<>("Abhishek")` baayi side ka type padhta hai. `Box<String> name` pehle hi keh chuka hai ki `T` `String` hai, isliye khaali `<>` ka matlab `Box<String>` hai. Bina brackets ke `Box` raw type ban jaata hai. Uspe `get` compiler ke liye loose `Object` hai, chahe andar ab bhi `String` ho.
+
+1. Baayi side `OpenBox<String>` hai.
+2. `new OpenBox<>("Abhishek")` brackets khaali hain. Compiler `String` baayi side se bhar deta hai.
+3. `get()` wahi text lautata hai. Pehli line `Abhishek`.
+4. `OpenBox raw = name` brackets hata deta hai. Yeh raw variable hai.
+5. `raw.get()` compile time pe `Object` jaisa hai. Runtime class phir bhi `String` hai. Doosri line `String`.
+
+Diamond dohraane ko hataata hai. Raw type wada hataata hai.
+
+```java DiamondReadAnswer.java run
+class OpenBox<T> {
+    private final T value;
+
+    OpenBox(T value) {
+        this.value = value;
+    }
+
+    T get() {
+        return value;
+    }
+}
+
+public class DiamondReadAnswer {
+    public static void main(String[] args) {
+        // the diamond copies the type argument from the left
+        OpenBox<String> name = new OpenBox<>("Abhishek");
+        OpenBox raw = name;
+        System.out.println(name.get());
+        System.out.println(raw.get().getClass().getSimpleName());
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+String
+```
+
+**Edges:** Baayi side pe `<>` khali nahi chhod sakte. `OpenBox name` bina brackets raw hai. Khali string `""` bhi `String` hai, `get` use hi dega. `null` store karoge to `getClass()` gir jayega, isliye upar wali doosri line non-null value pe hai. Ek hi box do variables se dikhe, typed aur raw, tab bhi object ek hai.
+:::
+
 5. `new T()` generic class ke andar compile kyun nahi hota? `Box` naya value kaise paata hai?
+
+:::answer
+**Jawab:** `new T()` generic class ke andar compile nahi hota kyunki erasure ke baad compiler ko `T` ka asli constructor nahi dikhta. `T` kisi bhi class ka naam ho sakta hai. Kisi ke paas khali constructor hota hai, kisi ke paas nahi. `Box` naya value isliye nahi banata. Caller value bana ke deta hai, aur constructor sirf `this.value = value` karta hai.
+
+1. `"Abhishek"` call se pehle hi `String` hai. `Held` use store karta hai.
+2. `get` wahi reference lautata hai. Pehli line `Abhishek`.
+3. `new T()` likhoge to compile rukta hai. `Integer` ka koi khali `new` nahi jo yahan chaho.
+4. Khali string `""` ek asli value hai. `isEmpty()` true hai. Doosri line `true`. Yeh null nahi hai.
+5. `null` bhi store ho sakta hai, kyunki `T` reference hai. Teesri line `null`. Box ne use banaya nahi. Caller ne diya.
+
+Store karna erasure ke baad bhi chalta hai. `new T()` nahi chalta.
+
+```java CallerValueAnswer.java run
+class Held<T> {
+    private final T value;
+
+    Held(T value) {
+        this.value = value;
+    }
+
+    T get() {
+        return value;
+    }
+}
+
+public class CallerValueAnswer {
+    public static void main(String[] args) {
+        // the caller builds the value; the box only stores the reference
+        Held<String> name = new Held<>("Abhishek");
+        System.out.println(name.get());
+        System.out.println(new Held<>("").get().isEmpty());
+        System.out.println(String.valueOf(new Held<String>(null).get()));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abhishek
+true
+null
+```
+
+**Edges:** Ek hi value do baar `get` karoge to wahi text aata hai. `new Held<Integer>(10)` mein `10` caller ki taraf autobox hota hai, box ke andar `new Integer` haath se nahi likha jata. Array `new T[10]` bhi isi erasure ki wajah se nahi banta. Factory chahiye ho to caller se factory lo, `new T()` se kaam mat chalao.
+:::
+
 6. Bound mein `Comparable` interface hai, phir bhi `extends` kyun likha hai? `bigger(3, 8)` `8` kyun deta hai?
+
+:::answer
+**Jawab:** Bound mein `Comparable` interface hai, phir bhi `extends` isliye likha hai kyunki type-parameter ki seema ka keyword `extends` hi hai. `implements` wahan compile nahi hota. `bigger(3, 8)` `8` deta hai kyunki `3.compareTo(8)` negative hai, `>= 0` fail hota hai, aur method `b` return karta hai.
+
+`compareTo` negative deta hai jab baaya chhota ho, zero jab barabar ho, positive jab baaya bada ho.
+
+1. `3` aur `8` `Integer` ban jaate hain. `Integer` `Comparable<Integer>` hai, isliye bound poori hoti hai.
+2. `Integer.valueOf(3).compareTo(8)` ka result `-1` hai. Pehli line `-1`. Baaya chhota hai.
+3. `bigger` mein `if (a.compareTo(b) >= 0)` false hai. `return b` chalta hai. Doosri line `8`.
+4. `bigger(8, 8)` pe `compareTo` zero hai. `>= 0` true hai, isliye baaya wala rehta hai. Teesri line `8`.
+5. Bina bound ke `T` pe `compareTo` milta hi nahi, kyunki `Object` pe woh method nahi hai.
+
+Barabar pe left isliye jeetta hai kyunki test `>` nahi, `>=` hai.
+
+```java BoundBiggerAnswer.java run
+public class BoundBiggerAnswer {
+    static <T extends Comparable<T>> T bigger(T a, T b) {
+        if (a.compareTo(b) >= 0) {
+            return a;
+        }
+        return b;
+    }
+
+    public static void main(String[] args) {
+        // 3 compared with 8 is negative, so the method returns 8
+        System.out.println(Integer.valueOf(3).compareTo(8));
+        System.out.println(bigger(3, 8));
+        System.out.println(bigger(8, 8));
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1
+8
+8
+```
+
+**Edges:** `null` pe `compareTo` `NullPointerException` deta hai. `bigger` null check nahi karta. Ek hi number `bigger(8, 8)` left ko rakhta hai. `String` bhi yeh bound poori karta hai, agla sawal usi pe hai. Jo class `Comparable` implement na kare, woh is method mein aati hi nahi.
+:::
+
 7. `"java"` aur `"jdk"` mein `bigger` `"jdk"` kyun chunta hai? `compareTo` pehla alag character kahan dekhta hai?
+
+:::answer
+**Jawab:** `bigger` `"jdk"` chunta hai kyunki `"java".compareTo("jdk")` negative hai. `compareTo` pehla character dekhta hai jo alag ho. Dono strings `j` se shuru hoti hain. Doosra character `a` aur `d` hai. `a` pehle aata hai, isliye `"java"` chhoti hai aur method daayi wali string return karta hai.
+
+1. Index `0` dono pe `j` hai. Pehli line `j`. Yahan farak nahi.
+2. Index `1` pe `"java"` ka character `a` hai. Doosri line `a`.
+3. Index `1` pe `"jdk"` ka character `d` hai. Teesri line `d`.
+4. Char codes mein `a` `d` se chhota hai. Farak `97 - 100` yani `-3` hai. Chauthi line `-3`.
+5. Negative hone se `>= 0` fail hota hai. `bigger` `"jdk"` return karta hai. Paanchvi line `jdk`.
+
+Case alag ho to order alag hoga, kyunki yeh compare character codes dekhta hai, dictionary ki narmi nahi.
+
+```java TextBiggerAnswer.java run
+public class TextBiggerAnswer {
+    static <T extends Comparable<T>> T bigger(T a, T b) {
+        if (a.compareTo(b) >= 0) {
+            return a;
+        }
+        return b;
+    }
+
+    public static void main(String[] args) {
+        // the first different character is a versus d
+        System.out.println("java".charAt(0));
+        System.out.println("java".charAt(1));
+        System.out.println("jdk".charAt(1));
+        System.out.println("java".compareTo("jdk"));
+        System.out.println(bigger("java", "jdk"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+j
+a
+d
+-3
+jdk
+```
+
+**Edges:** Dono strings barabar hon to `compareTo` zero hai aur `bigger` baayi wali rakhta hai. Ek character wala pair `"a"` aur `"d"` index `0` pe hi alag hai. Khali string `""` `"jdk"` se chhoti hoti hai, kyunki pehla string doosre ka prefix khatam ho chuka hota hai. `null` pe `compareTo` girta hai.
+:::
 
 ## Assignment
 

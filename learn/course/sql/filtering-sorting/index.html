@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Filtering &amp; Sorting — SQL &amp; Databases" data-title-en="Filtering &amp; Sorting — SQL &amp; Databases" data-desc-hi="WHERE, AND, OR, NULL, LIKE, ORDER BY, aur LIMIT ka dry run." data-desc-en="A dry run of WHERE, AND, OR, NULL, LIKE, ORDER BY, and LIMIT.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Filtering &amp; Sorting — SQL &amp; Databases</title>
   <meta name="description" content="WHERE, AND, OR, NULL, LIKE, ORDER BY, aur LIMIT ka dry run.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,23 +66,24 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Filtering &amp; Sorting</span><span class="lang-en">Filtering &amp; Sorting</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 3 of 15</p>
-      <h1>Filtering &amp; Sorting</h1>
       <p class="lede">WHERE, AND, OR, NULL, LIKE, ORDER BY, aur LIMIT ka dry run.</p>
       <ul class="meta">
-        <li>12 min read</li>
+        <li>22 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=where">where</a> <a class="tag" href="../../../search/?tag=like">like</a> <a class="tag" href="../../../search/?tag=order-by">order-by</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-where-and-comparisons">1. WHERE and comparisons</a><ol><li><a href="#hi-11-operators">1.1 Operators</a></li><li><a href="#hi-12-unknown-comparisons">1.2 Unknown comparisons</a></li></ol></li><li><a href="#hi-2-and-or-not-and-three-valued-logic">2. AND, OR, NOT, and three-valued logic</a><ol><li><a href="#hi-21-precedence">2.1 Precedence</a></li><li><a href="#hi-22-the-truth-table">2.2 The truth table</a></li></ol></li><li><a href="#hi-3-in-between-like-and-is-null">3. IN, BETWEEN, LIKE, and IS NULL</a><ol><li><a href="#hi-31-lists-and-ranges">3.1 Lists and ranges</a></li><li><a href="#hi-32-patterns-and-unknown">3.2 Patterns and unknown</a></li></ol></li><li><a href="#hi-4-distinct-order-by-limit-offset">4. DISTINCT, ORDER BY, LIMIT, OFFSET</a><ol><li><a href="#hi-41-unique-names-and-null-order">4.1 Unique names and NULL order</a></li><li><a href="#hi-42-pages">4.2 Pages</a></li></ol></li><li><a href="#hi-5-logical-order-of-a-query">5. Logical order of a query</a><ol><li><a href="#hi-51-the-sequence">5.1 The sequence</a></li><li><a href="#hi-52-what-the-optimizer-may-change">5.2 What the optimizer may change</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-where-and-comparisons">1. WHERE and comparisons</a><ol><li><a href="#hi-11-operators">1.1 Operators</a></li><li><a href="#hi-12-unknown-comparisons">1.2 Unknown comparisons</a></li></ol></li><li><a href="#hi-2-and-or-not-and-three-valued-logic">2. AND, OR, NOT, and three-valued logic</a><ol><li><a href="#hi-21-precedence">2.1 Precedence</a></li><li><a href="#hi-22-the-truth-table">2.2 The truth table</a></li></ol></li><li><a href="#hi-3-in-between-like-and-is-null">3. IN, BETWEEN, LIKE, and IS NULL</a><ol><li><a href="#hi-31-lists-and-ranges">3.1 Lists and ranges</a></li><li><a href="#hi-32-patterns-and-unknown">3.2 Patterns and unknown</a></li></ol></li><li><a href="#hi-4-distinct-order-by-limit-offset">4. DISTINCT, ORDER BY, LIMIT, OFFSET</a><ol><li><a href="#hi-41-unique-names-and-null-order">4.1 Unique names and NULL order</a></li><li><a href="#hi-42-pages">4.2 Pages</a></li></ol></li><li><a href="#hi-5-logical-order-of-a-query">5. Logical order of a query</a><ol><li><a href="#hi-51-the-sequence">5.1 The sequence</a></li><li><a href="#hi-52-what-the-optimizer-may-change">5.2 What the optimizer may change</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p><code>SELECT</code> bina filter ke poori table laata hai. Asal sawal ek hissa maangta hai: sirf Delhi, sirf veg, sirf top do. <code>WHERE</code> rows chunta hai. <code>ORDER BY</code> unhe lagata hai. <code>LIMIT</code> unki ginti kaat-ta hai. Teen kaam alag hain. Ek ko doosre ka kaam mat do.</p>
 <p>Is chapter mein paanch sawal hain. Comparison NULL pe unknown kyun ho jaata hai? <code>AND</code>, <code>OR</code>, aur <code>NOT</code> kis order mein chalte hain, aur unknown unhe kaise todta hai? <code>IN</code>, <code>BETWEEN</code>, <code>LIKE</code>, aur <code>IS NULL</code> kab galat row chhodte hain? <code>DISTINCT</code>, <code>NULLS LAST</code>, <code>LIMIT</code>, aur <code>OFFSET</code> result ko kaise kaat-te hain? Engine <code>WHERE</code> ko <code>SELECT</code> se pehle kyun chalati hai?</p>
 <p>Scripts SQLite pe chalti hain. Rating aur price lesson numbers hain. <a href="../sql-crud/">SQL CRUD</a> ne <code>=</code> dikhaya tha. Aggregation agle chapter <a href="../aggregation-groupby/">Aggregation &amp; GROUP BY</a> mein <code>WHERE</code> aur <code>HAVING</code> ka farak kholti hai.</p>
 <h2 id="hi-1-where-and-comparisons"><a href="#hi-1-where-and-comparisons">1. WHERE and comparisons</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato sirf Delhi ke veg kitchens dikha sakta hai. Yeh Zomato ka filter code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could show only the veg kitchens in Delhi. This is not Zomato's filter code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Keep the true rows</p><p class="diagram__sub">Jaise Zomato Delhi aur veg dono true maange</p><p class="diagram__pill diagram__pill--ok">one row</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>4 rows</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>AND</strong><span>both true</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>id 1</strong><span>kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. City","line":"Delhi true hai id 1 aur 2 pe"},{"title":"2. Veg","line":"Sirf id 1 pe veg bhi 1 hai"},{"title":"3. Result","line":"Spice gir jaati hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC sirf Delhi ke veg kitchens dikha sakta hai.</p><p class="company__line lang-en">A system like IRCTC could show only the veg kitchens in Delhi.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Keep the true rows</p><p class="diagram__sub">Jaise IRCTC Delhi aur veg dono true maange</p><p class="diagram__pill diagram__pill--ok">one row</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>4 rows</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>AND</strong><span>both true</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>id 1</strong><span>kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. City","line":"Delhi true hai id 1 aur 2 pe","focus":2},{"title":"2. Veg","line":"Sirf id 1 pe veg bhi 1 hai","focus":2},{"title":"3. Result","line":"Spice gir jaati hai","focus":2},{"title":"4. 4 rows","line":"Yeh node 4 rows hai. Picture mein iska kaam start hai.","focus":0},{"title":"5. AND","line":"Yeh node AND hai. Picture mein iska kaam both true hai.","focus":1}]</script></figure>
 <h3 id="hi-11-operators"><a href="#hi-11-operators">1.1 Operators</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Operators</p><p class="diagram__sub">Jaise Operators ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>=</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>&lt;&gt;</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>!=</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>&lt;</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. =","line":"aur dono \"barabar nahi\" hain.","focus":0},{"title":"2. \u003c>","line":"Text pe order alphabet jaisa hota hai, isliye numbers ko text mat banao warna kabhi se bada dikhta hai.","focus":1},{"title":"3. !=","line":"sirf true rows rakhta hai.","focus":2},{"title":"4. \u003c","line":"False aur unknown dono girte hain.","focus":3}]</script></figure>
 <p><code>=</code> barabar hai. <code>&lt;&gt;</code> aur <code>!=</code> dono &quot;barabar nahi&quot; hain. <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> order hain. Text pe order alphabet jaisa hota hai, isliye numbers ko text mat banao warna <code>'9'</code> kabhi <code>'10'</code> se bada dikhta hai. <code>WHERE</code> sirf true rows rakhta hai. False aur unknown dono girte hain.</p>
 <p>Sample table <code>place</code>: Anand Delhi rating 5 veg 1, Spice Delhi rating 3 veg 0, Coast Pune rating NULL veg 1, Anand Pune rating 4 veg 1. <code>city = 'Delhi' AND veg = 1</code> sirf pehli row hai. Spice Delhi hai lekin veg 0 hai. Coast veg hai lekin Pune hai.</p>
 <h3 id="hi-12-unknown-comparisons"><a href="#hi-12-unknown-comparisons">1.2 Unknown comparisons</a></h3>
@@ -100,25 +113,52 @@ SELECT id FROM place WHERE rating &gt; 3 OR city = 'Pune' ORDER BY id;</code></p
 1
 3
 4</code></pre></figure>
-<figure class="code"><figcaption><span>FilterRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FilterRows {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// same keep-rule as city = Delhi AND veg = 1</span>
-        <span class="tok-k">int</span>[] id = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        <span class="tok-k">int</span>[] veg = {<span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        System.out.println(<span class="tok-s">&quot;id&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">if</span> (city[i].equals(<span class="tok-s">&quot;Delhi&quot;</span>) &amp;&amp; veg[i] == <span class="tok-n">1</span>) System.out.println(id[i]);
+<figure class="code"><figcaption><span>FilterRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FilterRows {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:FilterRows;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// city = Delhi AND veg = 1, read from H2</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE dish (id INT PRIMARY KEY, city VARCHAR(20), veg INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO dish (id, city, veg) VALUES (?, ?, ?)&quot;</span>)) {
+                <span class="tok-k">int</span>[][] veg = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">2</span>, <span class="tok-n">0</span>}, {<span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">4</span>, <span class="tok-n">1</span>}};
+                String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; veg.length; i++) {
+                    ps.setInt(<span class="tok-n">1</span>, veg[i][<span class="tok-n">0</span>]); ps.setString(<span class="tok-n">2</span>, city[i]); ps.setInt(<span class="tok-n">3</span>, veg[i][<span class="tok-n">1</span>]); ps.executeUpdate();
+                }
+            }
+            System.out.println(<span class="tok-s">&quot;id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM dish WHERE city = ? AND veg = ? ORDER BY id&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>);
+                ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
 1</code></pre></figure>
 <h2 id="hi-2-and-or-not-and-three-valued-logic"><a href="#hi-2-and-or-not-and-three-valued-logic">2. AND, OR, NOT, and three-valued logic</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy ek kitchen ko tab chune jab veg true ho aur band ka flag false ho. Yeh Swiggy ka search code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could keep a kitchen only when veg is true and the closed flag is false. This is not Swiggy's search code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Unknown is not false</p><p class="diagram__sub">Jaise Swiggy unknown rating ko true na maane</p><p class="diagram__pill diagram__pill--warn">3 values</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>true</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>unknown</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>false</strong><span>drop</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. AND","line":"Dono true chahiye, unknown poori line gira deta hai"},{"title":"2. OR","line":"Ek true kaafi hai, unknown doosre pe depend karta hai"},{"title":"3. NOT","line":"NOT unknown bhi unknown hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.</p><p class="company__line lang-en">A system like Uber could keep a kitchen only when veg is true and the closed flag is false.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Unknown is not false</p><p class="diagram__sub">Jaise Uber unknown rating ko true na maane</p><p class="diagram__pill diagram__pill--warn">3 values</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>true</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>unknown</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>false</strong><span>drop</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. AND","line":"Dono true chahiye, unknown poori line gira deta hai","focus":1},{"title":"2. OR","line":"Ek true kaafi hai, unknown doosre pe depend karta hai","focus":1},{"title":"3. NOT","line":"NOT unknown bhi unknown hai","focus":1},{"title":"4. true","line":"Yeh node true hai. Picture mein iska kaam keep hai.","focus":0},{"title":"5. false","line":"Yeh node false hai. Picture mein iska kaam drop hai.","focus":2}]</script></figure>
 <h3 id="hi-21-precedence"><a href="#hi-21-precedence">2.1 Precedence</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Precedence</p><p class="diagram__sub">Jaise Precedence ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>AND</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>OR</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ka matlab hai</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>NOT</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. AND","line":"se pehle banta hai, jaise gunah jod se pehle.","focus":0},{"title":"2. OR","line":"Jo aap soch rahe ho agar brackets na hon, woh aksar ulta hota hai.","focus":1},{"title":"3. ka matlab hai","line":"un rows ko rakhta hai jahan veg 1 nahi hai.","focus":2},{"title":"4. NOT","line":"Is sample mein sirf id 2.","focus":3}]</script></figure>
 <p><code>AND</code> <code>OR</code> se pehle banta hai, jaise gunah jod se pehle. <code>city = 'Delhi' OR city = 'Pune' AND veg = 1</code> ka matlab hai <code>city = 'Delhi' OR (city = 'Pune' AND veg = 1)</code>. Jo aap soch rahe ho agar brackets na hon, woh aksar ulta hota hai. Brackets likho. <code>NOT</code> sabse pehle lagta hai. <code>NOT veg = 1</code> un rows ko rakhta hai jahan veg 1 nahi hai. Is sample mein sirf id 2.</p>
 <p><code>NOT</code> NULL pe unknown rehta hai. Agar veg NULL hota, <code>NOT veg = 1</code> us row ko nahi rakhta, kyunki result unknown hai. Log sochte hain NOT ka matlab &quot;baaki sab&quot;. NULL baaki sab mein nahi aata. Use <code>IS NULL</code> se alag pakdo.</p>
 <h3 id="hi-22-the-truth-table"><a href="#hi-22-the-truth-table">2.2 The truth table</a></h3>
@@ -140,9 +180,10 @@ id
 4</code></pre></figure>
 <p>Doosri query mein <code>rating = NULL</code> kabhi true nahi hota. Jo rows bachi hain woh sirf <code>rating &gt; 3</code> se aayi hain. Coast (id 3) ki rating NULL hai, isliye <code>&gt;</code> unknown hai aur <code>=</code> unknown hai. Dono milkar bhi unknown. Row girti hai. Yahi wajah hai ki NULL ko <code>OR</code> ke ek hisse mein <code>= NULL</code> se nahi pakad sakte. <code>rating IS NULL OR rating &gt; 3</code> likhna padta hai.</p>
 <h2 id="hi-3-in-between-like-and-is-null"><a href="#hi-3-in-between-like-and-is-null">3. IN, BETWEEN, LIKE, and IS NULL</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ek size range aur ek naam ke prefix se sku chun sakta hai. Yeh Myntra ka catalog search nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra could pick a sku by a size range and a name prefix. This is not Myntra's catalog search.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Four filters</p><p class="diagram__sub">Jaise Myntra range, list, prefix, aur unknown alag rakhe</p><p class="diagram__pill diagram__pill--ok">named tests</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>IN</strong><span>list</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>BETWEEN</strong><span>range</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIKE</strong><span>pattern</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>IS NULL</strong><span>unknown</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. IN aur BETWEEN","line":"List aur band range, NULL dono se bahar"},{"title":"2. LIKE","line":"A% prefix hai, %a% beech mein hai"},{"title":"3. IS NULL","line":"Sirf unknown, barabar wala test nahi"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ek size range aur ek naam ke prefix se sku chun sakta hai.</p><p class="company__line lang-en">A system like Google Maps could pick a sku by a size range and a name prefix.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Four filters</p><p class="diagram__sub">Jaise Google Maps range, list, prefix, aur unknown alag rakhe</p><p class="diagram__pill diagram__pill--ok">named tests</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>IN</strong><span>list</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>BETWEEN</strong><span>range</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIKE</strong><span>pattern</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>IS NULL</strong><span>unknown</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. IN aur BETWEEN","line":"List aur band range, NULL dono se bahar","focus":1},{"title":"2. LIKE","line":"A% prefix hai, %a% beech mein hai","focus":2},{"title":"3. IS NULL","line":"Sirf unknown, barabar wala test nahi","focus":3},{"title":"4. IN","line":"Yeh node IN hai. Picture mein iska kaam list hai.","focus":0}]</script></figure>
 <h3 id="hi-31-lists-and-ranges"><a href="#hi-31-lists-and-ranges">3.1 Lists and ranges</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Lists and ranges</p><p class="diagram__sub">Jaise Lists and ranges ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>city IN ('Delhi','Pune')</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>IN</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>NOT IN</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>rating BETWEEN 4 AND 5</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. city IN ('Delhi','Pune')","line":"un dono mein se koi bhi ho.","focus":0},{"title":"2. IN","line":"khali list pe alag engine alag error dete hain.","focus":1},{"title":"3. NOT IN","line":"agle subquery chapter mein NULL ki wajah se poori query khali kar sakta hai.","focus":2},{"title":"4. rating BETWEEN 4 AND 5","line":"Yahan list mein NULL nahi hai.","focus":3}]</script></figure>
 <p><code>city IN ('Delhi','Pune')</code> un dono mein se koi bhi ho. <code>IN</code> khali list pe alag engine alag error dete hain. <code>NOT IN</code> agle subquery chapter mein NULL ki wajah se poori query khali kar sakta hai. Yahan list mein NULL nahi hai. <code>rating BETWEEN 4 AND 5</code> ka matlab <code>rating &gt;= 4 AND rating &lt;= 5</code> hai. Range band hai: 4 aur 5 dono andar hain. NULL rating BETWEEN mein nahi aata. Coast isliye bahar hai. Spice ki 3 bhi bahar hai.</p>
 <p><code>IN</code> values ko <code>OR</code> ki tarah jodta hai. Lambi list readable rehti hai. Index tab madad karta hai jab column saaf ho. <code>IN</code> ke andar subquery hai to woh agla chapter hai.</p>
 <h3 id="hi-32-patterns-and-unknown"><a href="#hi-32-patterns-and-unknown">3.2 Patterns and unknown</a></h3>
@@ -179,9 +220,10 @@ id
 1
 2</code></pre></figure>
 <h2 id="hi-4-distinct-order-by-limit-offset"><a href="#hi-4-distinct-order-by-limit-offset">4. DISTINCT, ORDER BY, LIMIT, OFFSET</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Uber cities ki unique list banaye aur sabse unche fare wale do trip dikhaye. Yeh Uber ka trip table nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Uber could build a unique city list and show the two highest fares. This is not Uber's trip table.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Sort, then cut</p><p class="diagram__sub">Jaise Uber pehle sort kare, phir do rows kaate</p><p class="diagram__pill diagram__pill--ok">top 2</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>DISTINCT</strong><span>unique</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ORDER</strong><span>sequence</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIMIT</strong><span>cut</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. DISTINCT","line":"Anand ek baar"},{"title":"2. NULLS LAST","line":"Unknown city ant mein"},{"title":"3. LIMIT 2","line":"Sirf pehli do sorted rows"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.</p><p class="company__line lang-en">A system like Zomato could build a unique city list and show the two highest fares.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Sort, then cut</p><p class="diagram__sub">Jaise Zomato pehle sort kare, phir do rows kaate</p><p class="diagram__pill diagram__pill--ok">top 2</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>DISTINCT</strong><span>unique</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ORDER</strong><span>sequence</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIMIT</strong><span>cut</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. DISTINCT","line":"Anand ek baar","focus":0},{"title":"2. NULLS LAST","line":"Unknown city ant mein","focus":1},{"title":"3. LIMIT 2","line":"Sirf pehli do sorted rows","focus":2}]</script></figure>
 <h3 id="hi-41-unique-names-and-null-order"><a href="#hi-41-unique-names-and-null-order">4.1 Unique names and NULL order</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Unique names and NULL order</p><p class="diagram__sub">Jaise Unique names and NULL order ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>DISTINCT name</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ORDER BY name</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>DISTINCT</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>SELECT DISTINCT city, name</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. DISTINCT name","line":"do Anand ko ek kar deta hai.","focus":0},{"title":"2. ORDER BY name","line":"Order ke bina distinct ka order wada nahi hai.","focus":1},{"title":"3. DISTINCT","line":"Anand, Coast, Spice deta hai.","focus":2},{"title":"4. SELECT DISTINCT city, name","line":"poori selected row pe lagta hai.","focus":3}]</script></figure>
 <p><code>DISTINCT name</code> do Anand ko ek kar deta hai. Order ke bina distinct ka order wada nahi hai. <code>ORDER BY name</code> Anand, Coast, Spice deta hai. <code>DISTINCT</code> poori selected row pe lagta hai. <code>SELECT DISTINCT city, name</code> tab do Anand alag rehte hain jab city alag ho. Sirf naam unique chahiye to sirf naam select karo, ya <code>GROUP BY</code> use karo jab aap count bhi maangte ho.</p>
 <p>SQLite <code>ORDER BY city</code> mein NULL ko sabse chhota maanta hai, isliye ASC mein NULL pehle aata hai. <code>NULLS LAST</code> use ant mein le jaata hai. PostgreSQL mein aap <code>NULLS FIRST</code> ya <code>NULLS LAST</code> likh sakte ho. Default engine pe depend karta hai. Jo order chahiye, use likho. Andekha default test ko kal tod dega.</p>
 <h3 id="hi-42-pages"><a href="#hi-42-pages">4.2 Pages</a></h3>
@@ -212,29 +254,194 @@ id
 id
 2
 3</code></pre></figure>
-<figure class="code"><figcaption><span>SortLimit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SortLimit {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ratings 5, 3, unknown, 4. Highest two known ratings are 5 then 4.</span>
-        System.out.println(<span class="tok-s">&quot;id&quot;</span>);
-        System.out.println(<span class="tok-n">1</span>);
-        System.out.println(<span class="tok-n">4</span>);
+<figure class="code"><figcaption><span>SortLimit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SortLimit {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:SortLimit;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// highest two known ratings. NULL sorts last in this ORDER BY.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE rate (id INT PRIMARY KEY, stars INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO rate (id, stars) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">5</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">3</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setNull(<span class="tok-n">2</span>, java.sql.Types.INTEGER); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">4</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">4</span>); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT id FROM rate WHERE stars IS NOT NULL ORDER BY stars DESC, id ASC LIMIT 2&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
 1
 4</code></pre></figure>
 <h2 id="hi-5-logical-order-of-a-query"><a href="#hi-5-logical-order-of-a-query">5. Logical order of a query</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart pehle filter kare, phir heading banaye, phir sort kare. Yeh Flipkart ka SQL engine nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could filter first, build the heading second, and sort third. This is not Flipkart's SQL engine.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Written order is not run order</p><p class="diagram__sub">Jaise Flipkart WHERE ko SELECT se pehle chalaye</p><p class="diagram__pill diagram__pill--ok">logical</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>FROM</strong><span>rows</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>WHERE</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>SELECT</strong><span>headings</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ORDER</strong><span>sort</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>LIMIT</strong><span>cut</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. FROM aur WHERE","line":"Rows chunti hain, alias abhi nahi"},{"title":"2. SELECT","line":"Heading aur expression"},{"title":"3. ORDER BY phir LIMIT","line":"Ant mein kaatna"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy pehle filter kare, phir heading banaye, phir sort kare.</p><p class="company__line lang-en">A system like Swiggy could filter first, build the heading second, and sort third.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Written order is not run order</p><p class="diagram__sub">Jaise Swiggy WHERE ko SELECT se pehle chalaye</p><p class="diagram__pill diagram__pill--ok">logical</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>FROM</strong><span>rows</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>WHERE</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>SELECT</strong><span>headings</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ORDER</strong><span>sort</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>LIMIT</strong><span>cut</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. FROM aur WHERE","line":"Rows chunti hain, alias abhi nahi","focus":1},{"title":"2. SELECT","line":"Heading aur expression","focus":2},{"title":"3. ORDER BY phir LIMIT","line":"Ant mein kaatna","focus":4},{"title":"4. FROM","line":"Yeh node FROM hai. Picture mein iska kaam rows hai.","focus":0},{"title":"5. ORDER","line":"Yeh node ORDER hai. Picture mein iska kaam sort hai.","focus":3}]</script></figure>
 <h3 id="hi-51-the-sequence"><a href="#hi-51-the-sequence">5.1 The sequence</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The sequence</p><p class="diagram__sub">Jaise The sequence ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>FROM</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>WHERE</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>GROUP BY</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>HAVING</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. FROM","line":"Logical order yeh hai: , , , , , , , .","focus":0},{"title":"2. WHERE","line":"Is chapter mein group nahi hai, lekin order wahi hai.","focus":1},{"title":"3. GROUP BY","line":"Engine se shuru karti hai.","focus":2},{"title":"4. HAVING","line":"Isliye mein ka alias aksar nahi dikhta.","focus":3}]</script></figure>
 <p>Logical order yeh hai: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>. Is chapter mein group nahi hai, lekin order wahi hai. Aap query <code>SELECT</code> se likhte ho. Engine <code>FROM</code> se shuru karti hai. Isliye <code>WHERE</code> mein <code>SELECT</code> ka alias aksar nahi dikhta. <code>ORDER BY</code> alias dekh sakta hai, kyunki woh <code>SELECT</code> ke baad aata hai. SQLite <code>ORDER BY</code> mein alias maan leta hai. <code>WHERE rupees &gt; 3</code> fail ho sakta hai agar <code>rupees</code> sirf <code>AS</code> ho. Column ka asal naam <code>WHERE</code> mein likho.</p>
 <p><code>DISTINCT</code> <code>ORDER BY</code> se pehle hota hai. Aap unique rows banate ho, phir unhe sort karte ho. <code>LIMIT</code> sabse ant mein kaatta hai. Pehle sort, phir kaato. Ulta sochoge to &quot;koi bhi do&quot; milenge, &quot;sabse unche do&quot; nahi.</p>
 <h3 id="hi-52-what-the-optimizer-may-change"><a href="#hi-52-what-the-optimizer-may-change">5.2 What the optimizer may change</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">What the optimizer may change</p><p class="diagram__sub">Jaise What the optimizer may change ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>WHERE</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>LIMIT</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>EXPLAIN</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>= NULL</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. WHERE","line":"Logical order matlab hai result ka matlab kya hai.","focus":0},{"title":"2. LIMIT","line":"Engine andar se index use karke kaam chhota kar sakti hai, jab tak result wahi rahe.","focus":1},{"title":"3. EXPLAIN","line":"Aap ko se pehle maan ke samajhte ho.","focus":2},{"title":"4. = NULL","line":"Planner scan chhod kar search kar sakti hai.","focus":3}]</script></figure>
 <p>Logical order matlab hai result ka matlab kya hai. Engine andar se index use karke kaam chhota kar sakti hai, jab tak result wahi rahe. Aap <code>WHERE</code> ko <code>LIMIT</code> se pehle maan ke samajhte ho. Planner scan chhod kar search kar sakti hai. Matlab nahi badalta. Plan badalta hai. <code>EXPLAIN</code> yeh plan dikhata hai. Woh indexes aur query optimization ke chapters ka tool hai.</p>
 <blockquote><p>Yaad rakho: <code>WHERE</code> unknown ko nahi rakhta. <code>= NULL</code> mat likho. <code>AND</code> unknown se giraata hai jab doosra hissa true na ho. <code>LIMIT</code> sort ke baad kaatta hai.</p></blockquote>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. WHERE and comparisons.</strong> Text pe order alphabet jaisa hota hai, isliye numbers ko text mat banao warna <code>'9'</code> kabhi <code>'10'</code> se bada dikhta hai.</li><li><strong>2. AND, OR, NOT, and three-valued logic.</strong> <code>AND</code> <code>OR</code> se pehle banta hai, jaise gunah jod se pehle.</li><li><strong>3. IN, BETWEEN, LIKE, and IS NULL.</strong> <code>city IN ('Delhi','Pune')</code> un dono mein se koi bhi ho.</li><li><strong>4. DISTINCT, ORDER BY, LIMIT, OFFSET.</strong> <code>DISTINCT name</code> do Anand ko ek kar deta hai.</li><li><strong>5. Logical order of a query.</strong> Logical order yeh hai: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</li><li><code>WHERE</code> unknown ko nahi rakhta. <code>= NULL</code> mat likho. <code>AND</code> unknown se giraata hai jab doosra hissa true na ho. <code>LIMIT</code> sort ke baad kaatta hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>city = 'Delhi' AND veg = 1</code> sample mein sirf id 1 kyun hai? Spice kyun girti hai?</li><li><code>rating &gt; 3 OR city = 'Pune'</code> Coast ko kyun rakhta hai jab rating NULL hai?</li><li><code>1 AND NULL</code>, <code>0 AND NULL</code>, <code>1 OR NULL</code>, aur <code>0 OR NULL</code> kya dete hain?</li><li><code>rating BETWEEN 4 AND 5</code> mein 4 shamil hai ya nahi? NULL rating kyun bahar hai?</li><li><code>LIKE 'A%'</code> aur <code>LIKE '%a%'</code> mein kaun sa leading wildcard hai, aur default case rule kya hai?</li><li><code>ORDER BY rating DESC LIMIT 2</code> id 1 aur 4 kyun hai? <code>OFFSET 1</code> agli query mein id 2 aur 3 kyun hai?</li></ol>
+<ol><li><code>city = 'Delhi' AND veg = 1</code> sample mein sirf id 1 kyun hai? Spice kyun girti hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Sirf id <code>1</code>, naam Anand, is filter se aata hai. Spice Delhi mein hai, lekin <code>veg</code> <code>0</code> hai, isliye <code>AND</code> use gira deta hai.</p>
+<ol><li><code>AND</code> tab true hota hai jab dono hisse true hon. <code>city = 'Delhi'</code> Anand aur Spice dono pe true hai.</li><li><code>veg = 1</code> sirf Anand pe true hai. Spice ka <code>veg</code> <code>0</code> hai, yaani yeh row non-veg mark hai. Dono conditions ek saath Spice pe true nahi.</li><li>Coast aur Pune wala Anand Delhi nahi hain, isliye pehla hissa hi unhe gira deta hai.</li><li><code>ORDER BY id</code> ek hi bachi row pe id <code>1</code> rakhta hai. Primary key <code>id</code> hai. Primary key woh column hai jo har row ko alag pehchanta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE city = 'Delhi' AND veg = 1 ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand</code></pre></figure>
+<p><strong>Edges:</strong> Khali table sirf header deti hai. City NULL ho to <code>city = 'Delhi'</code> unknown hota hai aur row girti hai. <code>veg</code> NULL is table mein allowed nahi, kyunki column <code>NOT NULL</code> hai. Sirf <code>veg = 1</code> likhoge to Pune ki veg rows bhi aa jaayengi.</p></div></details>
+<ol start="2"><li><code>rating &gt; 3 OR city = 'Pune'</code> Coast ko kyun rakhta hai jab rating NULL hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ids <code>1</code>, <code>3</code>, aur <code>4</code> aate hain. Coast ki rating NULL hai, phir bhi woh rehta hai kyunki <code>city = 'Pune'</code> true hai aur <code>OR</code> ek true hissa kaafi maanta hai.</p>
+<ol><li><code>OR</code> true hota hai jab kam se kam ek hissa true ho. Unknown tab bhi poori condition true ho sakti hai, agar doosra hissa true ho.</li><li>Id <code>1</code> ki rating <code>5</code> hai, jo <code>3</code> se badi hai. Delhi hone ke bawajood yeh row rehti hai.</li><li>Id <code>2</code> Spice ki rating <code>3</code> hai, <code>3</code> se badi nahi, aur city Delhi hai, Pune nahi. Dono hisse fail. Spice girta hai.</li><li>Id <code>3</code> Coast ki rating NULL hai. <code>NULL &gt; 3</code> unknown hai. City Pune hai, jo true hai. <code>OR</code> row ko rakhta hai. Id <code>4</code> ki rating <code>4</code> hai aur city Pune hai, isliye woh bhi rehta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE rating &gt; 3 OR city = 'Pune' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand
+3|Coast
+4|Anand</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe koi id nahi aati. Dono hisse unknown hon, jaise rating NULL aur city NULL, to <code>OR</code> unknown rehta hai aur <code>WHERE</code> row gira deta hai. <code>AND</code> yahan Coast ko gira deta, kyunki rating wala hissa unknown hai.</p></div></details>
+<ol start="3"><li><code>1 AND NULL</code>, <code>0 AND NULL</code>, <code>1 OR NULL</code>, aur <code>0 OR NULL</code> kya dete hain?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1 AND NULL</code> NULL hai, <code>0 AND NULL</code> <code>0</code> hai, <code>1 OR NULL</code> <code>1</code> hai, aur <code>0 OR NULL</code> NULL hai.</p>
+<ol><li>SQL teen natije jaanta hai: true, false, aur unknown. NULL comparison ko unknown bana deta hai. Is select mein <code>1</code> true ki tarah hai aur <code>0</code> false ki tarah.</li><li><code>AND</code> mein ek false poori condition ko false kar deta hai, chahe doosra hissa unknown ho. Isliye <code>0 AND NULL</code> number <code>0</code> hai.</li><li><code>AND</code> mein true aur unknown milke unknown rehte hain. <code>1 AND NULL</code> NULL chhapta hai. Faisla abhi nahi ho sakta.</li><li><code>OR</code> mein ek true kaafi hai. <code>1 OR NULL</code> number <code>1</code> hai. False aur unknown milke unknown rehte hain, isliye <code>0 OR NULL</code> NULL hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT (1 AND NULL) AS one_and_null,
+       (0 AND NULL) AS zero_and_null,
+       (1 OR NULL) AS one_or_null,
+       (0 OR NULL) AS zero_or_null;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>one_and_null|zero_and_null|one_or_null|zero_or_null
+NULL|0|1|NULL</code></pre></figure>
+<p><strong>Edges:</strong> <code>WHERE</code> unknown ko false ki tarah gira deta hai, chahe result NULL dikhe. <code>NULL AND NULL</code> bhi NULL hai. <code>1 OR 1</code> seedha <code>1</code> hai, unknown aata hi nahi. Khali table is expression ko nahi badalti, kyunki yahan koi row padhi hi nahi.</p></div></details>
+<ol start="4"><li><code>rating BETWEEN 4 AND 5</code> mein 4 shamil hai ya nahi? NULL rating kyun bahar hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>BETWEEN 4 AND 5</code> mein <code>4</code> shamil hai. Ids <code>1</code> aur <code>4</code> aate hain. Coast ki NULL rating bahar hai.</p>
+<ol><li><code>BETWEEN 4 AND 5</code> ka matlab hai <code>rating &gt;= 4 AND rating &lt;= 5</code>. Dono kinare shamil hain. Id <code>4</code> ki rating <code>4</code> hai, isliye woh andar hai. Id <code>1</code> ki rating <code>5</code> hai, woh bhi andar hai.</li><li>Id <code>2</code> ki rating <code>3</code> hai. <code>3</code> chhote kinare se bahar hai.</li><li>Id <code>3</code> ki rating NULL hai. <code>NULL &gt;= 4</code> unknown hai. <code>WHERE</code> unknown ko nahi rakhta, isliye Coast is range mein nahi aata.</li><li>Range band hai. <code>4</code> ko chhodna ho to <code>rating &gt; 4 AND rating &lt;= 5</code> likho. <code>BETWEEN</code> yeh kaam khud nahi karta.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id FROM place WHERE rating BETWEEN 4 AND 5 ORDER BY id;
+SELECT id FROM place WHERE rating IS NULL ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
+1
+4
+
+id
+3</code></pre></figure>
+<p><strong>Edges:</strong> Khali table dono queries pe sirf header deti hai. Rating <code>6</code> range se bahar hai. <code>BETWEEN 5 AND 4</code> ulta likha ho to SQLite koi row nahi deta, kyunki neeche wala kinara upar wale se bada hai. NULL ko range mein laane ka koi <code>BETWEEN</code> nahi hai. Alag se <code>IS NULL</code> chahiye.</p></div></details>
+<ol start="5"><li><code>LIKE 'A%'</code> aur <code>LIKE '%a%'</code> mein kaun sa leading wildcard hai, aur default case rule kya hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>LIKE '%a%'</code> wale pattern mein leading wildcard hai. <code>LIKE 'A%'</code> prefix hai, leading wildcard nahi. SQLite ka default <code>LIKE</code> ASCII letters pe case nahi dekhta, isliye <code>'Anand' LIKE 'a%'</code> true hai.</p>
+<ol><li><code>%</code> koi bhi lambai ka tukda hai, khali tukda bhi. <code>A%</code> ka matlab hai pehla character <code>A</code> ho, baaki kuch bhi. Leading wildcard nahi hai, kyunki pattern letter se shuru hota hai.</li><li><code>%a%</code> kahin bhi <code>a</code> dhoondhta hai. Yahan <code>%</code> shuru mein hai, yahi leading wildcard hai. Index is pattern pe seedha jump nahi kar pata.</li><li><code>A%</code> dono Anand rows deta hai, id <code>1</code> aur <code>4</code>. Spice aur Coast <code>A</code> se shuru nahi hote.</li><li><code>%a%</code> Anand aur Coast rakhta hai, kyunki un naam mein <code>a</code> hai. Spice mein <code>a</code> nahi hai, isliye woh girta hai. Default rule case-blind hai, isliye <code>A</code> aur <code>a</code> ek jaise maane jaate hain.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM place WHERE name LIKE '%a%' ORDER BY id;
+SELECT 'Anand' LIKE 'a%' AS default_like_ignores_ascii_case;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand
+4|Anand
+
+id|name
+1|Anand
+3|Coast
+4|Anand
+
+default_like_ignores_ascii_case
+1</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe naam wali dono queries sirf header deti hain. NULL naam <code>LIKE</code> se match nahi hota. <code>PRAGMA case_sensitive_like = ON</code> ke baad <code>'Anand' LIKE 'a%'</code> false ho jaata hai. <code>_</code> sirf ek character hai, <code>%</code> se alag.</p></div></details>
+<ol start="6"><li><code>ORDER BY rating DESC LIMIT 2</code> id 1 aur 4 kyun hai? <code>OFFSET 1</code> agli query mein id 2 aur 3 kyun hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ORDER BY rating DESC LIMIT 2</code> id <code>1</code> aur id <code>4</code> deta hai. Agli query <code>ORDER BY id LIMIT 2 OFFSET 1</code> id <code>2</code> aur id <code>3</code> deti hai.</p>
+<ol><li>Ratings <code>5</code>, <code>3</code>, NULL, aur <code>4</code> hain. <code>DESC</code> badi rating pehle rakhta hai. SQLite NULL ko numbers se chhota maanta hai, isliye <code>DESC</code> mein NULL aakhri taraf jaata hai.</li><li>Pehli do rows id <code>1</code> (rating <code>5</code>) aur id <code>4</code> (rating <code>4</code>) hain. Spice rating <code>3</code> teesri jagah reh jaata hai. Coast ki NULL rating is cut mein nahi aati.</li><li>Doosri query id se sort karti hai: <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>. <code>OFFSET 1</code> pehli row chhodta hai. <code>LIMIT 2</code> agle do leta hai. Bachte hain id <code>2</code> aur id <code>3</code>.</li><li><code>LIMIT</code> kaatne se pehle <code>ORDER BY</code> lagna chahiye. Bina order ke &quot;pehli do&quot; ka matlab engine ke plan pe depend karta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name, rating FROM place ORDER BY rating DESC LIMIT 2;
+SELECT id FROM place ORDER BY id LIMIT 2 OFFSET 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|rating
+1|Anand|5
+4|Anand|4
+
+id
+2
+3</code></pre></figure>
+<p><strong>Edges:</strong> Khali table dono queries pe sirf header deti hai. <code>OFFSET 10</code> itni rows na hon to sirf header bachta hai, error nahi. Do rows ki rating same ho to <code>DESC</code> unka aapas ka order pakka nahi, jab tak doosra column <code>ORDER BY</code> mein na ho. <code>LIMIT 0</code> koi data row nahi deta.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>TopRated.java</code> likho. Chaar ratings socho: id 1 par 5, id 2 par 3, id 3 unknown, id 4 par 4. Unknown ko top list mein mat lo. Sabse bade do ids print karo, pehle 1 phir 4. Usse pehle ek line <code>kept</code> aur <code>2</code> print karo. Public class aur file ka naam same rakho. SQL wala <code>LIMIT</code> query khud chala ke milao.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kept
@@ -258,21 +465,21 @@ id
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 3 of 15</p>
-      <h1>Filtering &amp; Sorting</h1>
       <p class="lede">A dry run of WHERE, AND, OR, NULL, LIKE, ORDER BY, and LIMIT.</p>
       <ul class="meta">
-        <li>12 min read</li>
+        <li>22 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=where">where</a> <a class="tag" href="../../../search/?tag=like">like</a> <a class="tag" href="../../../search/?tag=order-by">order-by</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-where-and-comparisons">1. WHERE and comparisons</a><ol><li><a href="#en-11-operators">1.1 Operators</a></li><li><a href="#en-12-unknown-comparisons">1.2 Unknown comparisons</a></li></ol></li><li><a href="#en-2-and-or-not-and-three-valued-logic">2. AND, OR, NOT, and three-valued logic</a><ol><li><a href="#en-21-precedence">2.1 Precedence</a></li><li><a href="#en-22-the-truth-table">2.2 The truth table</a></li></ol></li><li><a href="#en-3-in-between-like-and-is-null">3. IN, BETWEEN, LIKE, and IS NULL</a><ol><li><a href="#en-31-lists-and-ranges">3.1 Lists and ranges</a></li><li><a href="#en-32-patterns-and-unknown">3.2 Patterns and unknown</a></li></ol></li><li><a href="#en-4-distinct-order-by-limit-offset">4. DISTINCT, ORDER BY, LIMIT, OFFSET</a><ol><li><a href="#en-41-unique-names-and-null-order">4.1 Unique names and NULL order</a></li><li><a href="#en-42-pages">4.2 Pages</a></li></ol></li><li><a href="#en-5-logical-order-of-a-query">5. Logical order of a query</a><ol><li><a href="#en-51-the-sequence">5.1 The sequence</a></li><li><a href="#en-52-what-the-optimizer-may-change">5.2 What the optimizer may change</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-where-and-comparisons">1. WHERE and comparisons</a><ol><li><a href="#en-11-operators">1.1 Operators</a></li><li><a href="#en-12-unknown-comparisons">1.2 Unknown comparisons</a></li></ol></li><li><a href="#en-2-and-or-not-and-three-valued-logic">2. AND, OR, NOT, and three-valued logic</a><ol><li><a href="#en-21-precedence">2.1 Precedence</a></li><li><a href="#en-22-the-truth-table">2.2 The truth table</a></li></ol></li><li><a href="#en-3-in-between-like-and-is-null">3. IN, BETWEEN, LIKE, and IS NULL</a><ol><li><a href="#en-31-lists-and-ranges">3.1 Lists and ranges</a></li><li><a href="#en-32-patterns-and-unknown">3.2 Patterns and unknown</a></li></ol></li><li><a href="#en-4-distinct-order-by-limit-offset">4. DISTINCT, ORDER BY, LIMIT, OFFSET</a><ol><li><a href="#en-41-unique-names-and-null-order">4.1 Unique names and NULL order</a></li><li><a href="#en-42-pages">4.2 Pages</a></li></ol></li><li><a href="#en-5-logical-order-of-a-query">5. Logical order of a query</a><ol><li><a href="#en-51-the-sequence">5.1 The sequence</a></li><li><a href="#en-52-what-the-optimizer-may-change">5.2 What the optimizer may change</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>A <code>SELECT</code> without a filter returns the whole table. A real question wants a slice: only Delhi, only veg, only the top two. <code>WHERE</code> chooses rows. <code>ORDER BY</code> lines them up. <code>LIMIT</code> cuts the count. The three jobs are separate. Do not give one the job of another.</p>
 <p>This chapter answers five questions. Why is a comparison against NULL unknown? In what order do <code>AND</code>, <code>OR</code>, and <code>NOT</code> run, and how does unknown break them? When do <code>IN</code>, <code>BETWEEN</code>, <code>LIKE</code>, and <code>IS NULL</code> drop the wrong row? How do <code>DISTINCT</code>, <code>NULLS LAST</code>, <code>LIMIT</code>, and <code>OFFSET</code> cut a result? Why does the engine run <code>WHERE</code> before <code>SELECT</code>?</p>
 <p>The scripts run on SQLite. Ratings and prices are lesson numbers. <a href="../sql-crud/">SQL CRUD</a> showed <code>=</code>. The next chapter, <a href="../aggregation-groupby/">Aggregation &amp; GROUP BY</a>, opens the gap between <code>WHERE</code> and <code>HAVING</code>.</p>
 <h2 id="en-1-where-and-comparisons"><a href="#en-1-where-and-comparisons">1. WHERE and comparisons</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato sirf Delhi ke veg kitchens dikha sakta hai. Yeh Zomato ka filter code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could show only the veg kitchens in Delhi. This is not Zomato's filter code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Keep the true rows</p><p class="diagram__sub">Like Zomato asking for both Delhi and veg to be true</p><p class="diagram__pill diagram__pill--ok">one row</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>4 rows</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>AND</strong><span>both true</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>id 1</strong><span>kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. City","line":"Delhi is true on id 1 and id 2"},{"title":"2. Veg","line":"Only id 1 is also veg 1"},{"title":"3. Result","line":"Spice drops out"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC sirf Delhi ke veg kitchens dikha sakta hai.</p><p class="company__line lang-en">A system like IRCTC could show only the veg kitchens in Delhi.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Keep the true rows</p><p class="diagram__sub">Like IRCTC asking for both Delhi and veg to be true</p><p class="diagram__pill diagram__pill--ok">one row</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>4 rows</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>AND</strong><span>both true</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>id 1</strong><span>kept</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. City","line":"Delhi is true on id 1 and id 2","focus":2},{"title":"2. Veg","line":"Only id 1 is also veg 1","focus":2},{"title":"3. Result","line":"Spice drops out","focus":2},{"title":"4. 4 rows","line":"This node is 4 rows. Its role in the picture is start.","focus":0},{"title":"5. AND","line":"This node is AND. Its role in the picture is both true.","focus":1}]</script></figure>
 <h3 id="en-11-operators"><a href="#en-11-operators">1.1 Operators</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Operators</p><p class="diagram__sub">Like a worked trace of Operators</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>=</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>&lt;&gt;</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>!=</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>&lt;</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. =","line":"Order on text is alphabetical, so do not store numbers as text or can look larger than .","focus":0},{"title":"2. \u003c>","line":"False and unknown both fall away.","focus":1},{"title":"3. !=","line":"The sample table holds Anand in Delhi with rating 5 and veg 1, Spice in Delhi with rating 3 and veg 0, Coast in Pune with rating NULL and veg 1, and Anand in Pune with rating 4 and veg 1.","focus":2},{"title":"4. \u003c","line":"Spice is in Delhi but veg is 0.","focus":3}]</script></figure>
 <p><code>=</code> means equal. <code>&lt;&gt;</code> and <code>!=</code> both mean not equal. <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, and <code>&gt;=</code> are order. Order on text is alphabetical, so do not store numbers as text or <code>'9'</code> can look larger than <code>'10'</code>. <code>WHERE</code> keeps only true rows. False and unknown both fall away.</p>
 <p>The sample table <code>place</code> holds Anand in Delhi with rating 5 and veg 1, Spice in Delhi with rating 3 and veg 0, Coast in Pune with rating NULL and veg 1, and Anand in Pune with rating 4 and veg 1. <code>city = 'Delhi' AND veg = 1</code> is only the first row. Spice is in Delhi but veg is 0. Coast is veg but the city is Pune.</p>
 <h3 id="en-12-unknown-comparisons"><a href="#en-12-unknown-comparisons">1.2 Unknown comparisons</a></h3>
@@ -302,25 +509,52 @@ SELECT id FROM place WHERE rating &gt; 3 OR city = 'Pune' ORDER BY id;</code></p
 1
 3
 4</code></pre></figure>
-<figure class="code"><figcaption><span>FilterRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FilterRows {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// same keep-rule as city = Delhi AND veg = 1</span>
-        <span class="tok-k">int</span>[] id = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        <span class="tok-k">int</span>[] veg = {<span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        System.out.println(<span class="tok-s">&quot;id&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">if</span> (city[i].equals(<span class="tok-s">&quot;Delhi&quot;</span>) &amp;&amp; veg[i] == <span class="tok-n">1</span>) System.out.println(id[i]);
+<figure class="code"><figcaption><span>FilterRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> FilterRows {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:FilterRows;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// city = Delhi AND veg = 1, read from H2</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE dish (id INT PRIMARY KEY, city VARCHAR(20), veg INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO dish (id, city, veg) VALUES (?, ?, ?)&quot;</span>)) {
+                <span class="tok-k">int</span>[][] veg = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">2</span>, <span class="tok-n">0</span>}, {<span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">4</span>, <span class="tok-n">1</span>}};
+                String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; veg.length; i++) {
+                    ps.setInt(<span class="tok-n">1</span>, veg[i][<span class="tok-n">0</span>]); ps.setString(<span class="tok-n">2</span>, city[i]); ps.setInt(<span class="tok-n">3</span>, veg[i][<span class="tok-n">1</span>]); ps.executeUpdate();
+                }
+            }
+            System.out.println(<span class="tok-s">&quot;id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM dish WHERE city = ? AND veg = ? ORDER BY id&quot;</span>)) {
+                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>);
+                ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
+            }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
 1</code></pre></figure>
 <h2 id="en-2-and-or-not-and-three-valued-logic"><a href="#en-2-and-or-not-and-three-valued-logic">2. AND, OR, NOT, and three-valued logic</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Swiggy ek kitchen ko tab chune jab veg true ho aur band ka flag false ho. Yeh Swiggy ka search code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Swiggy could keep a kitchen only when veg is true and the closed flag is false. This is not Swiggy's search code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Unknown is not false</p><p class="diagram__sub">Like Swiggy refusing to treat an unknown rating as true</p><p class="diagram__pill diagram__pill--warn">3 values</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>true</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>unknown</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>false</strong><span>drop</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. AND","line":"Both must be true. Unknown drops the line"},{"title":"2. OR","line":"One true is enough. Unknown depends on the other side"},{"title":"3. NOT","line":"NOT unknown is still unknown"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.</p><p class="company__line lang-en">A system like Uber could keep a kitchen only when veg is true and the closed flag is false.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Unknown is not false</p><p class="diagram__sub">Like Uber refusing to treat an unknown rating as true</p><p class="diagram__pill diagram__pill--warn">3 values</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>true</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>unknown</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>false</strong><span>drop</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. AND","line":"Both must be true. Unknown drops the line","focus":0},{"title":"2. OR","line":"One true is enough. Unknown depends on the other side","focus":0},{"title":"3. NOT","line":"NOT unknown is still unknown","focus":1},{"title":"4. false","line":"This node is false. Its role in the picture is drop.","focus":2}]</script></figure>
 <h3 id="en-21-precedence"><a href="#en-21-precedence">2.1 Precedence</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Precedence</p><p class="diagram__sub">Like a worked trace of Precedence</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>AND</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>OR</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>means</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>NOT</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. AND","line":"binds before , the way multiplication binds before addition.","focus":0},{"title":"2. OR","line":"Without brackets, the reading in your head is often the other one.","focus":1},{"title":"3. means","line":"keeps rows where veg is not 1.","focus":2},{"title":"4. NOT","line":"In this sample that is only id 2.","focus":3}]</script></figure>
 <p><code>AND</code> binds before <code>OR</code>, the way multiplication binds before addition. <code>city = 'Delhi' OR city = 'Pune' AND veg = 1</code> means <code>city = 'Delhi' OR (city = 'Pune' AND veg = 1)</code>. Without brackets, the reading in your head is often the other one. Write brackets. <code>NOT</code> binds first. <code>NOT veg = 1</code> keeps rows where veg is not 1. In this sample that is only id 2.</p>
 <p><code>NOT</code> of NULL stays unknown. If veg were NULL, <code>NOT veg = 1</code> would not keep that row, because the result is unknown. People think NOT means &quot;everyone else&quot;. NULL is not part of everyone else. Catch it with <code>IS NULL</code> on its own.</p>
 <h3 id="en-22-the-truth-table"><a href="#en-22-the-truth-table">2.2 The truth table</a></h3>
@@ -342,9 +576,10 @@ id
 4</code></pre></figure>
 <p>In the second query <code>rating = NULL</code> is never true. The rows that remain came only from <code>rating &gt; 3</code>. Coast (id 3) has a NULL rating, so <code>&gt;</code> is unknown and <code>=</code> is unknown. Together they are still unknown. The row drops. That is why you cannot catch NULL with <code>= NULL</code> in one side of <code>OR</code>. You have to write <code>rating IS NULL OR rating &gt; 3</code>.</p>
 <h2 id="en-3-in-between-like-and-is-null"><a href="#en-3-in-between-like-and-is-null">3. IN, BETWEEN, LIKE, and IS NULL</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra ek size range aur ek naam ke prefix se sku chun sakta hai. Yeh Myntra ka catalog search nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra could pick a sku by a size range and a name prefix. This is not Myntra's catalog search.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Four filters</p><p class="diagram__sub">Like Myntra keeping a range, a list, a prefix, and unknown apart</p><p class="diagram__pill diagram__pill--ok">named tests</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>IN</strong><span>list</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>BETWEEN</strong><span>range</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIKE</strong><span>pattern</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>IS NULL</strong><span>unknown</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. IN and BETWEEN","line":"A list and a closed range. NULL is outside both"},{"title":"2. LIKE","line":"A% is a prefix. %a% matches in the middle"},{"title":"3. IS NULL","line":"Only unknown, not an equality test"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ek size range aur ek naam ke prefix se sku chun sakta hai.</p><p class="company__line lang-en">A system like Google Maps could pick a sku by a size range and a name prefix.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Four filters</p><p class="diagram__sub">Like Google Maps keeping a range, a list, a prefix, and unknown apart</p><p class="diagram__pill diagram__pill--ok">named tests</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>IN</strong><span>list</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>BETWEEN</strong><span>range</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIKE</strong><span>pattern</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>IS NULL</strong><span>unknown</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. IN and BETWEEN","line":"A list and a closed range. NULL is outside both","focus":1},{"title":"2. LIKE","line":"A% is a prefix. %a% matches in the middle","focus":2},{"title":"3. IS NULL","line":"Only unknown, not an equality test","focus":3},{"title":"4. IN","line":"This node is IN. Its role in the picture is list.","focus":0}]</script></figure>
 <h3 id="en-31-lists-and-ranges"><a href="#en-31-lists-and-ranges">3.1 Lists and ranges</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Lists and ranges</p><p class="diagram__sub">Like a worked trace of Lists and ranges</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>city IN ('Delhi','Pune')</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>IN</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>NOT IN</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>rating BETWEEN 4 AND 5</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. city IN ('Delhi','Pune')","line":"means either of those two.","focus":0},{"title":"2. IN","line":"An empty list is an error on some engines and a surprise on others.","focus":1},{"title":"3. NOT IN","line":"can empty a whole query because of NULL.","focus":2},{"title":"4. rating BETWEEN 4 AND 5","line":"That trap is in the subquery chapter.","focus":3}]</script></figure>
 <p><code>city IN ('Delhi','Pune')</code> means either of those two. An empty <code>IN</code> list is an error on some engines and a surprise on others. <code>NOT IN</code> can empty a whole query because of NULL. That trap is in the subquery chapter. The list here has no NULL. <code>rating BETWEEN 4 AND 5</code> means <code>rating &gt;= 4 AND rating &lt;= 5</code>. The range is closed: 4 and 5 are both inside. A NULL rating does not fall inside BETWEEN. Coast is out for that reason. Spice's 3 is out too.</p>
 <p><code>IN</code> joins values the way <code>OR</code> does. A long list stays readable. An index helps when the column is clean. A subquery inside <code>IN</code> belongs to the next chapter.</p>
 <h3 id="en-32-patterns-and-unknown"><a href="#en-32-patterns-and-unknown">3.2 Patterns and unknown</a></h3>
@@ -381,9 +616,10 @@ id
 1
 2</code></pre></figure>
 <h2 id="en-4-distinct-order-by-limit-offset"><a href="#en-4-distinct-order-by-limit-offset">4. DISTINCT, ORDER BY, LIMIT, OFFSET</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Uber cities ki unique list banaye aur sabse unche fare wale do trip dikhaye. Yeh Uber ka trip table nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Uber could build a unique city list and show the two highest fares. This is not Uber's trip table.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Sort, then cut</p><p class="diagram__sub">Like Uber sorting first and then cutting to two rows</p><p class="diagram__pill diagram__pill--ok">top 2</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>DISTINCT</strong><span>unique</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ORDER</strong><span>sequence</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIMIT</strong><span>cut</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. DISTINCT","line":"Anand once"},{"title":"2. NULLS LAST","line":"The unknown city goes to the end"},{"title":"3. LIMIT 2","line":"Only the first two sorted rows"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.</p><p class="company__line lang-en">A system like Zomato could build a unique city list and show the two highest fares.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Sort, then cut</p><p class="diagram__sub">Like Zomato sorting first and then cutting to two rows</p><p class="diagram__pill diagram__pill--ok">top 2</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>DISTINCT</strong><span>unique</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ORDER</strong><span>sequence</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIMIT</strong><span>cut</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. DISTINCT","line":"Anand once","focus":0},{"title":"2. NULLS LAST","line":"The unknown city goes to the end","focus":1},{"title":"3. LIMIT 2","line":"Only the first two sorted rows","focus":2}]</script></figure>
 <h3 id="en-41-unique-names-and-null-order"><a href="#en-41-unique-names-and-null-order">4.1 Unique names and NULL order</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Unique names and NULL order</p><p class="diagram__sub">Like a worked trace of Unique names and NULL order</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>DISTINCT name</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ORDER BY name</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>DISTINCT</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>SELECT DISTINCT city, name</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. DISTINCT name","line":"collapses two Anand rows into one.","focus":0},{"title":"2. ORDER BY name","line":"Without an order, distinct does not promise an order.","focus":1},{"title":"3. DISTINCT","line":"returns Anand, Coast, Spice.","focus":2},{"title":"4. SELECT DISTINCT city, name","line":"applies to the whole selected row.","focus":3}]</script></figure>
 <p><code>DISTINCT name</code> collapses two Anand rows into one. Without an order, distinct does not promise an order. <code>ORDER BY name</code> returns Anand, Coast, Spice. <code>DISTINCT</code> applies to the whole selected row. <code>SELECT DISTINCT city, name</code> keeps two Anand rows apart when the city differs. If you only want a unique name, select only the name, or use <code>GROUP BY</code> when you also want a count.</p>
 <p>SQLite treats NULL as smaller than every value in <code>ORDER BY city</code>, so ASC puts NULL first. <code>NULLS LAST</code> sends it to the end. In PostgreSQL you can write <code>NULLS FIRST</code> or <code>NULLS LAST</code>. The default depends on the engine. Write the order you want. An unseen default will break a test later.</p>
 <h3 id="en-42-pages"><a href="#en-42-pages">4.2 Pages</a></h3>
@@ -414,29 +650,194 @@ id
 id
 2
 3</code></pre></figure>
-<figure class="code"><figcaption><span>SortLimit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SortLimit {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ratings 5, 3, unknown, 4. Highest two known ratings are 5 then 4.</span>
-        System.out.println(<span class="tok-s">&quot;id&quot;</span>);
-        System.out.println(<span class="tok-n">1</span>);
-        System.out.println(<span class="tok-n">4</span>);
+<figure class="code"><figcaption><span>SortLimit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SortLimit {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:SortLimit;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// highest two known ratings. NULL sorts last in this ORDER BY.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE rate (id INT PRIMARY KEY, stars INT)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO rate (id, stars) VALUES (?, ?)&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">5</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">3</span>); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setNull(<span class="tok-n">2</span>, java.sql.Types.INTEGER); ps.executeUpdate();
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">4</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">4</span>); ps.executeUpdate();
+            }
+            System.out.println(<span class="tok-s">&quot;id&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT id FROM rate WHERE stars IS NOT NULL ORDER BY stars DESC, id ASC LIMIT 2&quot;</span>);
+                 ResultSet rs = ps.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+            }
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
 1
 4</code></pre></figure>
 <h2 id="en-5-logical-order-of-a-query"><a href="#en-5-logical-order-of-a-query">5. Logical order of a query</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart pehle filter kare, phir heading banaye, phir sort kare. Yeh Flipkart ka SQL engine nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could filter first, build the heading second, and sort third. This is not Flipkart's SQL engine.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Written order is not run order</p><p class="diagram__sub">Like Flipkart running WHERE before SELECT</p><p class="diagram__pill diagram__pill--ok">logical</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>FROM</strong><span>rows</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>WHERE</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>SELECT</strong><span>headings</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ORDER</strong><span>sort</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>LIMIT</strong><span>cut</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. FROM and WHERE","line":"Rows are chosen. The alias does not exist yet"},{"title":"2. SELECT","line":"Headings and expressions"},{"title":"3. ORDER BY then LIMIT","line":"The cut is last"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy pehle filter kare, phir heading banaye, phir sort kare.</p><p class="company__line lang-en">A system like Swiggy could filter first, build the heading second, and sort third.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Written order is not run order</p><p class="diagram__sub">Like Swiggy running WHERE before SELECT</p><p class="diagram__pill diagram__pill--ok">logical</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>FROM</strong><span>rows</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>WHERE</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>SELECT</strong><span>headings</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>ORDER</strong><span>sort</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>LIMIT</strong><span>cut</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. FROM and WHERE","line":"Rows are chosen. The alias does not exist yet","focus":1},{"title":"2. SELECT","line":"Headings and expressions","focus":2},{"title":"3. ORDER BY then LIMIT","line":"The cut is last","focus":4},{"title":"4. FROM","line":"This node is FROM. Its role in the picture is rows.","focus":0},{"title":"5. ORDER","line":"This node is ORDER. Its role in the picture is sort.","focus":3}]</script></figure>
 <h3 id="en-51-the-sequence"><a href="#en-51-the-sequence">5.1 The sequence</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The sequence</p><p class="diagram__sub">Like a worked trace of The sequence</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>FROM</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>WHERE</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>GROUP BY</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>HAVING</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. FROM","line":"The logical order is , , , , , , , .","focus":0},{"title":"2. WHERE","line":"This chapter has no group, but the order is the same.","focus":1},{"title":"3. GROUP BY","line":"You write the query starting at .","focus":2},{"title":"4. HAVING","line":"That is why a alias is often invisible in .","focus":3}]</script></figure>
 <p>The logical order is <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>. This chapter has no group, but the order is the same. You write the query starting at <code>SELECT</code>. The engine starts at <code>FROM</code>. That is why a <code>SELECT</code> alias is often invisible in <code>WHERE</code>. <code>ORDER BY</code> can see the alias, because it comes after <code>SELECT</code>. SQLite accepts an alias in <code>ORDER BY</code>. <code>WHERE rupees &gt; 3</code> can fail when <code>rupees</code> is only an <code>AS</code> name. Write the real column name in <code>WHERE</code>.</p>
 <p><code>DISTINCT</code> happens before <code>ORDER BY</code>. You build the unique rows, then you sort them. <code>LIMIT</code> cuts last. Sort first, then cut. If you think of it backwards you get &quot;any two&quot;, not &quot;the highest two&quot;.</p>
 <h3 id="en-52-what-the-optimizer-may-change"><a href="#en-52-what-the-optimizer-may-change">5.2 What the optimizer may change</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">What the optimizer may change</p><p class="diagram__sub">Like a worked trace of What the optimizer may change</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>WHERE</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>LIMIT</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>EXPLAIN</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>= NULL</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. WHERE","line":"Logical order is what the result means.","focus":0},{"title":"2. LIMIT","line":"The engine may use an index and do less work inside, as long as the result stays the same.","focus":1},{"title":"3. EXPLAIN","line":"You understand as happening before .","focus":2},{"title":"4. = NULL","line":"The planner may search instead of scan.","focus":3}]</script></figure>
 <p>Logical order is what the result means. The engine may use an index and do less work inside, as long as the result stays the same. You understand <code>WHERE</code> as happening before <code>LIMIT</code>. The planner may search instead of scan. The meaning does not change. The plan does. <code>EXPLAIN</code> shows that plan. It is the tool of the indexes chapter and the query optimization chapter.</p>
 <blockquote><p>Keep this: <code>WHERE</code> does not keep unknown. Do not write <code>= NULL</code>. <code>AND</code> drops a row on unknown when the other side is not true. <code>LIMIT</code> cuts after the sort.</p></blockquote>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. WHERE and comparisons.</strong> Order on text is alphabetical, so do not store numbers as text or <code>'9'</code> can look larger than <code>'10'</code>.</li><li><strong>2. AND, OR, NOT, and three-valued logic.</strong> <code>AND</code> binds before <code>OR</code>, the way multiplication binds before addition.</li><li><strong>3. IN, BETWEEN, LIKE, and IS NULL.</strong> <code>city IN ('Delhi','Pune')</code> means either of those two.</li><li><strong>4. DISTINCT, ORDER BY, LIMIT, OFFSET.</strong> <code>DISTINCT name</code> collapses two Anand rows into one.</li><li><strong>5. Logical order of a query.</strong> The logical order is <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</li><li><code>WHERE</code> does not keep unknown. Do not write <code>= NULL</code>. <code>AND</code> drops a row on unknown when the other side is not true. <code>LIMIT</code> cuts after the sort.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why is <code>city = 'Delhi' AND veg = 1</code> only id 1 in the sample? Why does Spice drop?</li><li>Why does <code>rating &gt; 3 OR city = 'Pune'</code> keep Coast when the rating is NULL?</li><li>What do <code>1 AND NULL</code>, <code>0 AND NULL</code>, <code>1 OR NULL</code>, and <code>0 OR NULL</code> return?</li><li>Is 4 inside <code>rating BETWEEN 4 AND 5</code>? Why is a NULL rating outside?</li><li>Which of <code>LIKE 'A%'</code> and <code>LIKE '%a%'</code> has a leading wildcard, and what is the default case rule?</li><li>Why does <code>ORDER BY rating DESC LIMIT 2</code> return id 1 and 4? Why does the offset query return id 2 and 3?</li></ol>
+<ol><li>Why is <code>city = 'Delhi' AND veg = 1</code> only id 1 in the sample? Why does Spice drop?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Only id <code>1</code>, Anand, comes back from this filter. Spice is in Delhi, but <code>veg</code> is <code>0</code>, so <code>AND</code> drops that row.</p>
+<ol><li><code>AND</code> is true only when both parts are true. <code>city = 'Delhi'</code> is true for Anand and for Spice.</li><li><code>veg = 1</code> is true only for Anand. Spice has <code>veg</code> <code>0</code>, so that row is marked non-veg. The two conditions are not both true for Spice.</li><li>Coast and the Pune Anand are not in Delhi, so the first part drops them on its own.</li><li><code>ORDER BY id</code> keeps the one remaining row at id <code>1</code>. The primary key is <code>id</code>. A primary key is the column that identifies each row.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE city = 'Delhi' AND veg = 1 ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only the header. A NULL city makes <code>city = 'Delhi'</code> unknown, so the row drops. <code>veg</code> cannot be NULL here because the column is <code>NOT NULL</code>. Writing only <code>veg = 1</code> would also keep the veg rows from Pune.</p></div></details>
+<ol start="2"><li>Why does <code>rating &gt; 3 OR city = 'Pune'</code> keep Coast when the rating is NULL?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Ids <code>1</code>, <code>3</code>, and <code>4</code> come back. Coast has a NULL rating and still stays, because <code>city = 'Pune'</code> is true and <code>OR</code> accepts one true part.</p>
+<ol><li><code>OR</code> is true when at least one part is true. An unknown part can still leave the whole condition true when the other part is true.</li><li>Id <code>1</code> has rating <code>5</code>, which is greater than <code>3</code>. The row stays even though the city is Delhi.</li><li>Id <code>2</code>, Spice, has rating <code>3</code>. That is not greater than <code>3</code>, and the city is Delhi, not Pune. Both parts fail. Spice drops.</li><li>Id <code>3</code>, Coast, has a NULL rating. <code>NULL &gt; 3</code> is unknown. The city is Pune, which is true. <code>OR</code> keeps the row. Id <code>4</code> has rating <code>4</code> and city Pune, so it stays too.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE rating &gt; 3 OR city = 'Pune' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand
+3|Coast
+4|Anand</code></pre></figure>
+<p><strong>Edges:</strong> An empty table returns no id. When both parts are unknown, such as a NULL rating and a NULL city, <code>OR</code> stays unknown and <code>WHERE</code> drops the row. <code>AND</code> would drop Coast here, because the rating part is unknown.</p></div></details>
+<ol start="3"><li>What do <code>1 AND NULL</code>, <code>0 AND NULL</code>, <code>1 OR NULL</code>, and <code>0 OR NULL</code> return?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1 AND NULL</code> is NULL, <code>0 AND NULL</code> is <code>0</code>, <code>1 OR NULL</code> is <code>1</code>, and <code>0 OR NULL</code> is NULL.</p>
+<ol><li>SQL has three results: true, false, and unknown. NULL turns a comparison into unknown. In this select, <code>1</code> behaves as true and <code>0</code> behaves as false.</li><li>In <code>AND</code>, one false makes the whole condition false, even when the other part is unknown. That is why <code>0 AND NULL</code> is the number <code>0</code>.</li><li>True combined with unknown stays unknown under <code>AND</code>. <code>1 AND NULL</code> prints NULL. The decision cannot be made yet.</li><li>In <code>OR</code>, one true is enough. <code>1 OR NULL</code> is the number <code>1</code>. False combined with unknown stays unknown, so <code>0 OR NULL</code> is NULL.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>SELECT (1 AND NULL) AS one_and_null,
+       (0 AND NULL) AS zero_and_null,
+       (1 OR NULL) AS one_or_null,
+       (0 OR NULL) AS zero_or_null;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>one_and_null|zero_and_null|one_or_null|zero_or_null
+NULL|0|1|NULL</code></pre></figure>
+<p><strong>Edges:</strong> <code>WHERE</code> drops unknown the way it drops false, even though the printed result is NULL. <code>NULL AND NULL</code> is also NULL. <code>1 OR 1</code> is simply <code>1</code>, with no unknown part. An empty table does not change this expression, because no row was read.</p></div></details>
+<ol start="4"><li>Is 4 inside <code>rating BETWEEN 4 AND 5</code>? Why is a NULL rating outside?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>4</code> is included in <code>BETWEEN 4 AND 5</code>. Ids <code>1</code> and <code>4</code> come back. Coast's NULL rating stays outside.</p>
+<ol><li><code>BETWEEN 4 AND 5</code> means <code>rating &gt;= 4 AND rating &lt;= 5</code>. Both ends count. Id <code>4</code> has rating <code>4</code>, so it is inside. Id <code>1</code> has rating <code>5</code>, so it is inside too.</li><li>Id <code>2</code> has rating <code>3</code>. <code>3</code> is below the low end.</li><li>Id <code>3</code> has a NULL rating. <code>NULL &gt;= 4</code> is unknown. <code>WHERE</code> does not keep unknown, so Coast is not in this range.</li><li>The range is closed. To leave <code>4</code> out, write <code>rating &gt; 4 AND rating &lt;= 5</code>. <code>BETWEEN</code> does not do that by itself.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id FROM place WHERE rating BETWEEN 4 AND 5 ORDER BY id;
+SELECT id FROM place WHERE rating IS NULL ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
+1
+4
+
+id
+3</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only a header for both queries. A rating of <code>6</code> is outside the range. <code>BETWEEN 5 AND 4</code>, written backwards, returns no row in SQLite because the low end is above the high end. No form of <code>BETWEEN</code> pulls NULL into the range. <code>IS NULL</code> has to be written beside it.</p></div></details>
+<ol start="5"><li>Which of <code>LIKE 'A%'</code> and <code>LIKE '%a%'</code> has a leading wildcard, and what is the default case rule?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>LIKE '%a%'</code> is the pattern with a leading wildcard. <code>LIKE 'A%'</code> is a prefix, with no leading wildcard. SQLite's default <code>LIKE</code> ignores case for ASCII letters, so <code>'Anand' LIKE 'a%'</code> is true.</p>
+<ol><li><code>%</code> stands for a piece of any length, including an empty piece. <code>A%</code> means the first character is <code>A</code> and the rest can be anything. There is no leading wildcard, because the pattern starts with a letter.</li><li><code>%a%</code> looks for an <code>a</code> anywhere. The <code>%</code> sits at the front. That is the leading wildcard. An index cannot jump straight to that pattern.</li><li><code>A%</code> returns both Anand rows, id <code>1</code> and id <code>4</code>. Spice and Coast do not start with <code>A</code>.</li><li><code>%a%</code> keeps Anand and Coast, because those names contain <code>a</code>. Spice has no <code>a</code>, so it drops. The default rule is case-blind, so <code>A</code> and <code>a</code> count as the same letter.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name FROM place WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM place WHERE name LIKE '%a%' ORDER BY id;
+SELECT 'Anand' LIKE 'a%' AS default_like_ignores_ascii_case;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+1|Anand
+4|Anand
+
+id|name
+1|Anand
+3|Coast
+4|Anand
+
+default_like_ignores_ascii_case
+1</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only a header for both name queries. A NULL name does not match <code>LIKE</code>. After <code>PRAGMA case_sensitive_like = ON</code>, <code>'Anand' LIKE 'a%'</code> becomes false. <code>_</code> stands for one character, which is different from <code>%</code>.</p></div></details>
+<ol start="6"><li>Why does <code>ORDER BY rating DESC LIMIT 2</code> return id 1 and 4? Why does the offset query return id 2 and 3?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ORDER BY rating DESC LIMIT 2</code> returns id <code>1</code> and id <code>4</code>. The next query, <code>ORDER BY id LIMIT 2 OFFSET 1</code>, returns id <code>2</code> and id <code>3</code>.</p>
+<ol><li>The ratings are <code>5</code>, <code>3</code>, NULL, and <code>4</code>. <code>DESC</code> puts the larger rating first. SQLite treats NULL as smaller than numbers, so under <code>DESC</code> the NULL sorts last.</li><li>The first two rows are id <code>1</code> (rating <code>5</code>) and id <code>4</code> (rating <code>4</code>). Spice, rating <code>3</code>, stays in third place. Coast's NULL rating is outside this cut.</li><li>The second query sorts by id: <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>. <code>OFFSET 1</code> skips the first row. <code>LIMIT 2</code> takes the next two. Those are id <code>2</code> and id <code>3</code>.</li><li><code>ORDER BY</code> has to be applied before <code>LIMIT</code> cuts. With no order, &quot;the first two&quot; depends on the engine's plan.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE place (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT,
+  rating INT,
+  veg INT NOT NULL
+);
+INSERT INTO place VALUES
+  (1, 'Anand', 'Delhi', 5, 1),
+  (2, 'Spice', 'Delhi', 3, 0),
+  (3, 'Coast', 'Pune', NULL, 1),
+  (4, 'Anand', 'Pune', 4, 1);
+SELECT id, name, rating FROM place ORDER BY rating DESC LIMIT 2;
+SELECT id FROM place ORDER BY id LIMIT 2 OFFSET 1;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|rating
+1|Anand|5
+4|Anand|4
+
+id
+2
+3</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only a header for both queries. <code>OFFSET 10</code> on a shorter table leaves only the header and raises no error. Two equal ratings have no promised order under <code>DESC</code> until a second column is added to <code>ORDER BY</code>. <code>LIMIT 0</code> returns no data row.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>TopRated.java</code>. Picture four ratings: 5 on id 1, 3 on id 2, unknown on id 3, and 4 on id 4. Do not put unknown in the top list. Print the two biggest ids, 1 then 4. Before that, print a line <code>kept</code> and a line <code>2</code>. The public class and the file name must match. Run the SQL <code>LIMIT</code> query yourself and compare.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>kept
@@ -458,6 +859,7 @@ id
 <p>If an expression is long and you also need to filter on it, build the expression in a subquery or a CTE first, and write <code>WHERE</code> outside. The next chapter's CTE makes that easier.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sql-crud/"><span>Previous</span><strong>SQL CRUD</strong></a><a class="pager__next" href="../aggregation-groupby/"><span>Next</span><strong>Aggregation &amp; GROUP BY</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -465,7 +867,7 @@ id
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

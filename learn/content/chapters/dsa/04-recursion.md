@@ -19,25 +19,37 @@ Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane n
 ## 1. Base case
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon ek box ke andar chhota box rakh sakta hai aur sabse chhote box pe ruk jaata hai. Yeh Amazon ka warehouse code nahi hai.
-en: A system like Amazon could pack a smaller box inside a box and stop when it reaches the smallest box. This is not Amazon's warehouse code.
+name: Swiggy
+hi: Ek system jaise Swiggy ek request ko tab rokta hai jab sabse chhota case mil jaaye, aur uske baad aur request na khole.
+en: A system like Swiggy could stop a request when the smallest case is reached, and not open another request after that.
 :::
 
 :::steps
 title: Boxes inside boxes
-subtitle: Jaise Amazon box ke andar chhota box rakhe aur base pe ruke
+subtitle: Jaise Swiggy sabse chhote case pe request rok de
 nodes: Box 5 | Box 2 | Box 1
 captions: 5 times rest | smaller | stop
 pill: ok | base case
-step: 1. Bada box | Apna number times andar ka jawab
-step: 2. Chhota karo | Har call ek box chhota
-step: 3. Sabse chhota | 1 return, aur andar call nahi
+step: 1. Bada box | Apna number times andar ka jawab | focus: 0
+step: 2. Chhota karo | Har call ek box chhota | focus: 1
+step: 3. Sabse chhota | 1 return, aur andar call nahi | focus: 2
 :::
 
 Base case woh line hai jo dubara call nahi karti. Woh ek seedha jawab deti hai. Bina is line ke recursion ek hi sawal ko hamesha ke liye poochti rehti hai.
 
 ### 1.1 The stop
+
+:::steps
+title: The stop
+subtitle: Jaise The stop ko chhote example se trace karo
+nodes: fact | if (n <= 1) return 1 | n | 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. fact | Jaise aap ek chhote cousin se kehte ho, "yeh thoda chhota hisaab laga ke de." Woh apne aur chhote cousin se wahi kehta hai. | focus: 0
+step: 2. if (n <= 1) return 1 | Kisi ek ko kehna padega, "ab aur chhota kuch nahi, yeh raha jawab." Woh cousin base case hai. | focus: 1
+step: 3. n | ek ya usse chhota ho to method lautaata hai. | focus: 2
+step: 4. 1 | Rukna hi is line ka kaam hai. | focus: 3
+:::
 
 Jaise aap ek chhote cousin se kehte ho, "yeh thoda chhota hisaab laga ke de." Woh apne aur chhote cousin se wahi kehta hai. Kisi ek ko kehna padega, "ab aur chhota kuch nahi, yeh raha jawab." Woh cousin base case hai. Woh rukta hai.
 
@@ -72,7 +84,7 @@ public class FactorialDemo {
         return n * fact(n - 1);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(fact(5));
         System.out.println(fact(1));
     }
@@ -91,25 +103,37 @@ public class FactorialDemo {
 ## 2. The call stack
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de. Yeh Amazon ka call stack nahi hai.
-en: A system like Amazon could remember every open box on a stack until the inner box returns an answer. This is not Amazon's call stack.
+name: Netflix
+hi: Ek system jaise Netflix har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de.
+en: A system like Netflix could remember every open box on a stack until the inner box returns an answer.
 :::
 
 :::steps
 title: Open boxes wait
-subtitle: Jaise Amazon har khula box stack pe wait kare
+subtitle: Jaise Netflix har khula box stack pe wait kare
 nodes: Frame 5 | Frame 3 | Frame 1
 captions: waits | waits | returns 1
 pill: warn | depth n
-step: 1. Bahar ruka | Frame 5 tab tak wait jab tak 4 na aaye
-step: 2. Beech | Har frame apna n alag yaad rakhta hai
-step: 3. Wapas | Neeche se upar multiply hota hai
+step: 1. Bahar ruka | Frame 5 tab tak wait jab tak 4 na aaye | focus: 0
+step: 2. Beech | Har frame apna n alag yaad rakhta hai | focus: 1
+step: 3. Wapas | Neeche se upar multiply hota hai | focus: 2
 :::
 
 Har call ek frame hai. Frame apna `n` yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai. Frames ka dher stack hai.
 
 ### 2.1 Each call waits
+
+:::steps
+title: Each call waits
+subtitle: Jaise Each call waits ko chhote example se trace karo
+nodes: fact(5) | fact(4) | fact(1) | 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. fact(5) | multiply nahi kar sakta jab tak wapas na aaye. | focus: 0
+step: 2. fact(4) | Yeh wait khatam nahi hoti jab tak seedha na de. | focus: 1
+step: 3. fact(1) | Us pal paanch frames zinda hain. | focus: 2
+step: 4. 1 | Sabse upar wala, jo sabse pehle bana tha, abhi bhi yaad rakhe hue hai. | focus: 3
+:::
 
 `fact(5)` multiply nahi kar sakta jab tak `fact(4)` wapas na aaye. Woh wait karta hai. `fact(4)` bhi wait karta hai. Yeh wait khatam nahi hoti jab tak `fact(1)` seedha `1` na de. Us pal paanch frames zinda hain. Sabse upar wala, jo sabse pehle bana tha, abhi bhi `5` yaad rakhe hue hai. Neeche wala base hai.
 
@@ -140,25 +164,37 @@ Upar se neeche call jaati hai. Neeche se upar number aata hai. In dono dishaon k
 ## 3. Digit sum
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de. Yeh Amazon ka tracking code nahi hai.
-en: A system like Amazon could peel the last digit of a parcel id and hand the smaller id to an inner folder. This is not Amazon's tracking code.
+name: IRCTC
+hi: Ek system jaise IRCTC parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de.
+en: A system like IRCTC could peel the last digit of a parcel id and hand the smaller id to an inner folder.
 :::
 
 :::steps
 title: Peel one digit
-subtitle: Jaise Amazon parcel id ka aakhri digit alag kare
+subtitle: Jaise IRCTC parcel id ka aakhri digit alag kare
 nodes: 123 | 12 | 0
 captions: plus 3 | plus 2 | base 0
 pill: ok | digit sum
-step: 1. Aakhri digit | 123 ka 3, bacha hua 12
-step: 2. Andar ka folder | Chhoti id ka sum laata hai
-step: 3. Khali id | 0 ka sum 0, aur call nahi
+step: 1. Aakhri digit | 123 ka 3, bacha hua 12 | focus: 0
+step: 2. Andar ka folder | Chhoti id ka sum laata hai | focus: 1
+step: 3. Khali id | 0 ka sum 0, aur call nahi | focus: 2
 :::
 
 Digit sum wahi shape hai, alag jod. Multiply ki jagah aakhri digit plus bacha hua number. Base ab `0` hai, kyunki jod mein khali ka jawab `0` hota hai.
 
 ### 3.1 Last digit
+
+:::steps
+title: Last digit
+subtitle: Jaise Last digit ko chhote example se trace karo
+nodes: n % 10 | 123 % 10 | 3 | 9 % 10
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. n % 10 | Decimal number mein aakhri digit hai. | focus: 0
+step: 2. 123 % 10 | Bacha hua number hai, integer division. | focus: 1
+step: 3. 3 | Point ka hissa Java kaat deti hai. | focus: 2
+step: 4. 9 % 10 | alag se save ho chuka hai. | focus: 3
+:::
 
 Decimal number mein aakhri digit `n % 10` hai. `123 % 10` hai `3`. `9 % 10` hai `9`. Bacha hua number `n / 10` hai, integer division. `123 / 10` hai `12`. Point ka hissa Java kaat deti hai. Yahan wahi chahiye. `3` alag se save ho chuka hai. `12` mein woh nahi rehna chahiye.
 
@@ -167,6 +203,18 @@ Decimal number mein aakhri digit `n % 10` hai. `123 % 10` hai `3`. `9 % 10` hai 
 `sum(0)` hai `0`. Aur digits nahi hain. Unka sum zero hai. `return 0` multiply wale `1` se alag hai. Jod ka khali element `0` hota hai. Guna ka khali element `1` hota hai. Base case operation ke hisaab se badalta hai. Use copy karke mat chipka dena.
 
 ### 3.2 Trust the rest
+
+:::steps
+title: Trust the rest
+subtitle: Jaise Trust the rest ko chhote example se trace karo
+nodes: sum(123) | 3 | 1 | 2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. sum(123) | apne frame mein sirf dekhta hai. | focus: 0
+step: 2. 3 | aur ko woh pe chhod deta hai. | focus: 1
+step: 3. 1 | Use yakeen hai ki unka sum le aayega. | focus: 2
+step: 4. 2 | sirf dekhta hai aur pe bharosa karta hai. | focus: 3
+:::
 
 `sum(123)` apne frame mein sirf `3` dekhta hai. `1` aur `2` ko woh `sum(12)` pe chhod deta hai. Use yakeen hai ki `sum(12)` unka sum le aayega. `sum(12)` sirf `2` dekhta hai aur `sum(1)` pe bharosa karta hai. `sum(1)` sirf `1` dekhta hai aur `sum(0)` se `0` leta hai. Wapas: `1 + 0 = 1`, phir `2 + 1 = 3`, phir `3 + 3 = 6`. Program ki pehli line `6` hai.
 
@@ -192,7 +240,7 @@ public class DigitSum {
         return (n % 10) + sum(n / 10);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(sum(123));
         System.out.println(sum(9));
     }
@@ -226,20 +274,489 @@ Digit sum har call ek digit hataati hai. Digits `log10(n)` ke kareeb hote hain, 
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Fibonacci Number](https://leetcode.com/problems/fibonacci-number/). Seedhi recursion `O(2^n)` hai. Memo ya loop `O(n)` hai. `F(0)` aur `F(1)` base hain.
+
+:::answer
+**Jawab:** `F(6)` `8` hai.
+
+Seedhi recursion har number ko do baar todti hai, calls `2^n` ke kareeb. Loop do variables rakhta hai: `0` aur `1`, phir `1, 1, 2, 3, 5, 8`. `F(0)` aur `F(1)` base hain, loop unhe dobara nahi todta. Memo bhi har number ek baar likhta hai, `O(n)`.
+
+```java Dsa04I1.java run
+public class Dsa04I1 {
+    public static void main(String[] args) {
+        // two rolling numbers, not a tree of calls
+        int n = 6;
+        int a = 0;
+        int b = 1;
+        for (int i = 2; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        System.out.println(b);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+```
+
+**Time and space:** Loop `O(n)` time aur `O(1)` space hai. Bina memo recursion `O(2^n)` time hai.
+
+**Edges:** `F(0)` `0` hai, `F(1)` `1`. Negative index is sequence mein nahi. Duplicate subproblems wahi hain jinhe memo kaat-ta hai.
+:::
+
 2. [Power of Three](https://leetcode.com/problems/power-of-three/). Divide by 3 jab tak `1` na bane. Negative aur `0` false hain.
+
+:::answer
+**Jawab:** `true`. `27` teen ka power hai.
+
+`27 / 3 = 9`, `9 / 3 = 3`, `3 / 3 = 1`. `1` pe ruk jao. `1` khud `3^0` hai, `true`. `10` aise nahi toot-ta, `10 / 3` integer `3` bacha `1` ke saath nahi milta, `false`. Negative aur `0` shuru mein hi `false`.
+
+```java Dsa04I2.java run
+public class Dsa04I2 {
+    public static void main(String[] args) {
+        // divide by 3 until 1 remains
+        int n = 27;
+        boolean ok = n > 0;
+        while (ok && n % 3 == 0) n /= 3;
+        System.out.println(ok && n == 1);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** Divisions `O(log n)` time aur `O(1)` space hain.
+
+**Edges:** `1` `true` hai. `0` aur negative `false`. `3` `true` hai. Doosra factor, jaise `6`, `false` hai.
+:::
+
 3. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). Recursion bina memo `O(2^n)`. Do variables `O(n)` time `O(1)` space.
+
+:::answer
+**Jawab:** `5` seedhiyon ke `8` tarike.
+
+`n = 1` pe `1` tarika, `n = 2` pe `2`. Aage har step pichhli do sankhyaon ka jod hai: `3`, `5`, `8`. Seedhi recursion bina memo har branch ko do calls deti hai, `O(2^n)`. Do variables wahi jod `O(n)` time aur `O(1)` space mein rakhte hain.
+
+```java Dsa04I3.java run
+public class Dsa04I3 {
+    public static void main(String[] args) {
+        // each step is the sum of the two steps before it
+        int n = 5;
+        int a = 1;
+        int b = 1;
+        for (int i = 2; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        System.out.println(b);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+```
+
+**Time and space:** Loop `O(n)` time aur `O(1)` space hai.
+
+**Edges:** `n = 1` pe `1`. `n = 2` pe `2`. `n = 0` is sawal ka normal input nahi. Order matters: 1+1 aur 2 alag tarike hain, numbers same hone se tarike same nahi ho jaate.
+:::
+
 4. [Reverse Linked List recursion](https://leetcode.com/problems/reverse-linked-list/). Stack `O(n)`. Loop wala reverse `O(1)` extra space hai.
+
+:::answer
+**Jawab:** `3, 2, 1`.
+
+List `1 → 2 → 3`. Sabse gehra call `3` pe rukta hai, wahi naya head. Wapas aate hue `2.next` ko `2` ki taraf mod do, phir `2.next` ko null. Phir `1` ke saath wahi. Stack pe `n` frames hain. Loop wala reverse prev pointer se `O(1)` extra space mein yahi order de deta hai.
+
+```java Dsa04I4.java run
+public class Dsa04I4 {
+    static class Node {
+        int v;
+        Node next;
+        Node(int v, Node next) {
+            this.v = v;
+            this.next = next;
+        }
+    }
+    static Node rev(Node n) {
+        if (n == null || n.next == null) return n;
+        Node head = rev(n.next);
+        n.next.next = n;
+        n.next = null;
+        return head;
+    }
+    public static void main(String[] args) {
+        // the deepest node becomes the new head
+        Node head = rev(new Node(1, new Node(2, new Node(3, null))));
+        System.out.println(head.v);
+        System.out.println(head.next.v);
+        System.out.println(head.next.next.v);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+1
+```
+
+**Time and space:** Recursive reverse `O(n)` time aur `O(n)` stack space hai.
+
+**Edges:** Khali list `null` head rehti hai. Ek node khud head rehti hai. Cycle is code ka wada nahi.
+:::
+
 5. [Pow(x, n)](https://leetcode.com/problems/powx-n/). Aadha karke `O(log n)`. `n` negative ho to `1 / x` ka dhyan, aur `n` ka sabse chhota int overflow.
+
+:::answer
+**Jawab:** `2^10` `1024` hai.
+
+Exponent ko aadha karte jao. `10` even hai, `2^2 = 4` aur exponent `5`. `5` odd hai, answer mein `4` jodo, base `16`, exponent `2`. Phir `256` aur exponent `1`. Odd pe `256` answer mein jod do. `1 * 4 * 256 = 1024`. Har step exponent aadha hota hai, `O(log n)`. `n` negative ho to `1 / x^|n|`, aur sabse chhota int aadha karte waqt overflow karta hai.
+
+```java Dsa04I5.java run
+public class Dsa04I5 {
+    static long pow(long x, int e) {
+        long ans = 1;
+        while (e > 0) {
+            if ((e & 1) == 1) ans *= x;
+            x *= x;
+            e >>= 1;
+        }
+        return ans;
+    }
+    public static void main(String[] args) {
+        // square the base, halve the exponent
+        System.out.println(pow(2, 10));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1024
+```
+
+**Time and space:** Halving `O(log n)` time aur `O(1)` space hai is loop mein.
+
+**Edges:** Exponent `0` answer `1` hai, base kuch bhi ho (zero base alag). Negative exponent fraction hai. `x = 0` aur negative exponent divide by zero hai.
+:::
+
 6. [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/). Calls Catalan shape ki hain. Base open aur close ka count hai.
+
+:::answer
+**Jawab:** `n = 2` pe `(())` aur `()()`.
+
+Open tabhi lagao jab open `n` se kam ho. Close tabhi lagao jab close open se kam ho, taaki koi close akele aage na nikle. `n = 2` pe pehli branch do open phir do close: `(())`. Doosri branch ek pair band karke doosra pair: `()()`. Calls Catalan shape ki hain. Base tab hai jab string ki lambai `2n` ho.
+
+```java Dsa04I6.java run
+public class Dsa04I6 {
+    static void build(String cur, int open, int close, int n) {
+        if (cur.length() == n * 2) {
+            System.out.println(cur);
+            return;
+        }
+        if (open < n) build(cur + "(", open + 1, close, n);
+        if (close < open) build(cur + ")", open, close + 1, n);
+    }
+    public static void main(String[] args) {
+        // open stays ahead of close, and both end equal
+        build("", 0, 0, 2);
+    }
+}
+```
+
+**Expected output**
+
+```output
+(())
+()()
+```
+
+**Time and space:** Calls output ke size jitni hain, time Catalan number ke around `O(4^n / sqrt(n))` hai, space depth `O(n)` hai.
+
+**Edges:** `n = 0` ek khali string hai. `n = 1` sirf `()`. Close ko open se aage nikalne dena invalid lines banata hai.
+:::
+
 7. [Subsets](https://leetcode.com/problems/subsets/). Har element take ya skip. Time `O(n * 2^n)` kyunki har subset likhna padta hai.
+
+:::answer
+**Jawab:** chaar subsets: `[1, 2]`, `[1]`, `[2]`, aur `[]`.
+
+`1` lo phir `2` lo. `1` lo phir `2` chhodo. `1` chhodo phir `2` lo. Dono chhodo. Har element ki do choices hain, `2^n` subsets. Har subset likhna `n` tak ka kaam hai, isliye time `O(n * 2^n)`. Khali input ka ek subset khali list hai.
+
+```java Dsa04I7.java run
+public class Dsa04I7 {
+    static void pick(int[] a, int i, java.util.List<Integer> cur) {
+        if (i == a.length) {
+            System.out.println(cur);
+            return;
+        }
+        cur.add(a[i]);
+        pick(a, i + 1, cur);
+        cur.remove(cur.size() - 1);
+        pick(a, i + 1, cur);
+    }
+    public static void main(String[] args) {
+        // take this element, or skip it
+        pick(new int[]{1, 2}, 0, new java.util.ArrayList<>());
+    }
+}
+```
+
+**Expected output**
+
+```output
+[1, 2]
+[1]
+[2]
+[]
+```
+
+**Time and space:** Time `O(n * 2^n)` hai aur recursion depth `O(n)` hai, output space `O(n * 2^n)` hai.
+
+**Edges:** Khali array ek khali subset deta hai. Ek element do subsets deta hai: woh element, aur khali. Duplicates hon to yahi code repeated subsets dega.
+:::
+## Summary
+
+- **1. Base case.** Base case woh line hai jo dubara call nahi karti.
+- **2. The call stack.** Frame apna `n` yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai.
+- **3. Digit sum.** Multiply ki jagah aakhri digit plus bacha hua number.
+- base case ke bina recursion rukti nahi. Har call chhota sawal poochti hai aur stack pe wait karti hai. Digit sum mein aakhri digit `% 10` hai aur baaki `/ 10`.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `fact` base case `0` return kare to `fact(5)` kya banega? Kyun?
+
+:::answer
+**Jawab:** `fact(5)` `0` ban jaata hai.
+
+Base `n <= 1` pe `0` lautaaye to `fact(1)` `0` hai. Wapas chadhte hue `fact(2) = 2 * 0 = 0`, `fact(3) = 3 * 0 = 0`, `fact(4) = 0`, `fact(5) = 0`. Guna mein ek zero poori line ko zero kar deta hai. Base `1` isliye chahiye kyunki `1` se guna number ko waisa hi chhodta hai. `5 * 4 * 3 * 2 * 1` hi `120` hai.
+
+```java Dsa04Q1.java run
+public class Dsa04Q1 {
+    static int fact(int n) {
+        if (n <= 1) return 0;
+        return n * fact(n - 1);
+    }
+    public static void main(String[] args) {
+        // a zero base wipes every product above it
+        System.out.println(fact(5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+```
+
+**Time and space:** Calls `O(n)` time aur `O(n)` stack space hain, jawab `0` hone ke baad bhi.
+
+**Edges:** `n = 0` aur `n = 1` dono isi base se `0` denge, jo `0!` aur `1!` ke `1` se alag hai. Negative is base pe bhi `0` dega, woh factorial nahi.
+:::
+
 2. `fact(4)` ke wait ke dauran stack pe kaun kaun se `n` zinda hain?
+
+:::answer
+**Jawab:** stack pe `4`, `3`, `2`, aur `1` zinda hain.
+
+`fact(4)` `fact(3)` ka wait karta hai. `fact(3)` `fact(2)` ka wait karta hai. `fact(2)` `fact(1)` ka wait karta hai. Base `1` return karne se pehle chaaron frames khule hain. Har frame apna `n` alag yaad rakhta hai. `4` wala frame tab bhi `4` hai jab neeche `1` chal raha ho. Return ke baad neeche wala frame hatta hai, upar wala multiply karta hai.
+
+```java Dsa04Q2.java run
+public class Dsa04Q2 {
+    static int[] stack = new int[8];
+    static int top = 0;
+    static int fact(int n) {
+        stack[top++] = n;
+        if (n <= 1) {
+            for (int i = 0; i < top; i++) System.out.println(stack[i]);
+            top--;
+            return 1;
+        }
+        int ans = n * fact(n - 1);
+        top--;
+        return ans;
+    }
+    public static void main(String[] args) {
+        // print the frames that are open when the base is reached
+        fact(4);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+3
+2
+1
+```
+
+**Time and space:** Gehraai `O(n)` time aur `O(n)` stack space hai.
+
+**Edges:** `fact(1)` pe stack mein sirf `1` hai, koi wait nahi. `fact(0)` bhi isi base pe ek hi frame hai. Bahut bada `n` stack limit tod sakta hai.
+:::
+
 3. `fact(n)` agar `fact(n)` ko hi call kare to base case hone pe bhi rukta kyun nahi?
+
+:::answer
+**Jawab:** rukta nahi, kyunki `n` kabhi chhota nahi hota. Demo `4` calls ke baad `-1` dikha ke rukta hai, asal call base tak pahunchti hi nahi.
+
+`fact(4)` phir `fact(4)` bulata hai. `n` `4` hi rehta hai. `n <= 1` tabhi sach hota hai jab input pehle se `1` ya chhota ho. Bada start base line ke hote hue bhi us line tak walk nahi karta. Shrink `n - 1` wahi raasta hai. Bina shrink ke guard hataoge to stack badhti rahegi.
+
+```java Dsa04Q3.java run
+public class Dsa04Q3 {
+    static int calls = 0;
+    static int fact(int n) {
+        calls++;
+        if (calls > 4) return -1;
+        if (n <= 1) return 1;
+        return fact(n);
+    }
+    public static void main(String[] args) {
+        // same n forever, so the base line is never the reason we stop
+        System.out.println(fact(4));
+        System.out.println(calls);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1
+5
+```
+
+**Time and space:** Sahi shrink `O(n)` time aur `O(n)` space hai. Bina shrink ke time aur space dono unbounded hain.
+
+**Edges:** `n <= 1` se seedha start ho to base mil jaata hai, call khud ko na bulaaye. Negative aur same-n call dono base se door rehte hain.
+:::
+
 4. `123` pe `n % 10` aur `n / 10` kya dete hain? Agli call kaun si hai?
+
+:::answer
+**Jawab:** `n % 10` `3` deta hai, `n / 10` `12` deta hai. Agli call `sum(12)` hai.
+
+`123` ka aakhri digit `3` hai, remainder `10` se. Integer divide `12` chhodta hai, point ka hissa kat jaata hai. Frame `3` ko jodta hai aur `12` ko agle frame pe chhod deta hai. Agle frame ka aakhri digit `2` hoga aur uske baad `sum(1)`.
+
+```java Dsa04Q4.java run
+public class Dsa04Q4 {
+    public static void main(String[] args) {
+        // last digit, then the smaller integer
+        int n = 123;
+        System.out.println(n % 10);
+        System.out.println(n / 10);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+12
+```
+
+**Time and space:** Ek peel `O(1)` time hai. Poori digit sum `O(log n)` time aur `O(log n)` stack space hai.
+
+**Edges:** `0` pe `% 10` `0` hai aur `/ 10` bhi `0`, base yahin rukti hai. Ek digit `9` pe `% 10` `9` hai aur `/ 10` `0` hai. Negative remainder is method ka wada nahi.
+:::
+
 5. `sum(9)` seedha `9` kyun nahi return karta is code mein? Ant ka number phir `9` hi kyun rehta hai?
+
+:::answer
+**Jawab:** seedha `9` return nahi hota kyunki base `n == 0` hai, `n < 10` nahi. Ant `9` hi rehta hai kyunki `sum(0)` `0` jodta hai.
+
+`sum(9)` call `1` hai. `9` zero nahi, isliye `9 + sum(0)`. `sum(0)` call `2` hai aur `0` return karta hai. `9 + 0 = 9`. Do calls isliye hain. Number nahi badla. Ek alag rule "ek digit ho to khud return" bhi `9` deta, is file ka ek rule zero tak chhilta hai.
+
+```java Dsa04Q5.java run
+public class Dsa04Q5 {
+    static int calls = 0;
+    static int sum(int n) {
+        calls++;
+        if (n == 0) return 0;
+        return (n % 10) + sum(n / 10);
+    }
+    public static void main(String[] args) {
+        // 9 is not the base, the extra call adds 0
+        System.out.println(sum(9));
+        System.out.println(calls);
+    }
+}
+```
+
+**Expected output**
+
+```output
+9
+2
+```
+
+**Time and space:** Digits jitni calls `O(log n)` time aur `O(log n)` space hain.
+
+**Edges:** `sum(0)` seedha `0` hai, ek hi call. `sum(10)` `1 + sum(1)` phir `1 + sum(0)` hai, ant `1`. Khali number yahin `0` hai.
+:::
+
 6. Factorial recursion aur digit sum recursion mein base value `1` aur `0` alag kyun hai?
+
+:::answer
+**Jawab:** factorial ka base `1` hai kyunki khali product `1` hota hai. Digit sum ka base `0` hai kyunki khali jod `0` hota hai.
+
+`fact(3) = 3 * 2 * 1 = 6` jab base `1` ho. Base `0` hota to yahi `0` hota. `sum(123)` sahi base pe `1 + 2 + 3 = 6`. Wahi sum agar `sum(0)` ko `1` return karaaye to `6 + 1 = 7`. Ek extra `1` base ki value ka bug hai. Operation pehle chuno, phir khali value.
+
+```java Dsa04Q6.java run
+public class Dsa04Q6 {
+    static int fact(int n) {
+        if (n <= 1) return 1;
+        return n * fact(n - 1);
+    }
+    static int sumRight(int n) {
+        if (n == 0) return 0;
+        return (n % 10) + sumRight(n / 10);
+    }
+    static int sumWrong(int n) {
+        if (n == 0) return 1;
+        return (n % 10) + sumWrong(n / 10);
+    }
+    public static void main(String[] args) {
+        // multiply wants 1, addition wants 0
+        System.out.println(fact(3));
+        System.out.println(sumRight(123));
+        System.out.println(sumWrong(123));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+6
+7
+```
+
+**Time and space:** Factorial `O(n)` time aur `O(n)` space hai. Digit sum `O(log n)` time aur `O(log n)` space hai.
+
+**Edges:** `fact(0)` aur `fact(1)` dono `1` hone chahiye. `sum(0)` `0` hai. Galat base har input ko ek se shift kar deta hai, ek element ko bhi.
+:::
 
 ## Assignment
 

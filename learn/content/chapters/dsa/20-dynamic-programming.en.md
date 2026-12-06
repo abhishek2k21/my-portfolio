@@ -19,22 +19,35 @@ The name dynamic programming is long. The work is not long. Write the smaller an
 ## 1. Reuse a smaller answer
 
 :::company
-name: Google
-hi: Ek system jaise Google ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale. Yeh Google ka private code nahi hai.
-en: A system like Google's could store a smaller answer and reuse it instead of computing it again. This is an analogy, not Google's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka search chhota jawab ek baar nikal kar rakh sakta hai, taaki wahi hisaab dobara na chale.
+en: A system like IRCTC's could store a smaller answer and reuse it instead of computing it again.
 :::
 
 :::steps
 title: Reuse the answer
-subtitle: Like Google reading a smaller answer again
+subtitle: Like IRCTC reading a smaller answer again
 nodes: Ask | Store | Read
 captions: overlap | save | reuse
 pill: ok | ready
-step: 1. Same question | The smaller answer comes back in several branches
-step: 2. Read it | A number written once is not computed again next time
+step: 1. Same question | The smaller answer comes back in several branches | focus: 0
+step: 2. Read it | A number written once is not computed again next time | focus: 2
+step: 3. Store | This node is Store. Its role in the picture is save. | focus: 1
 :::
 
 ### 1.1 Overlap
+
+:::steps
+title: Overlap
+subtitle: Like a worked trace of Overlap
+nodes: n | n - 1 | n - 2 | ways(4)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. n | Overlap means the same smaller question comes back in many branches. | focus: 0
+step: 2. n - 1 | The last step that reaches stairs is either one stair or two stairs. | focus: 1
+step: 3. n - 2 | Before a one-stair step you were at . | focus: 2
+step: 4. ways(4) | Before a two-stair step you were at . | focus: 3
+:::
 
 Overlap means the same smaller question comes back in many branches. Think about the stairs. The last step that reaches `n` stairs is either one stair or two stairs. Before a one-stair step you were at `n - 1`. Before a two-stair step you were at `n - 2`. The two groups are different, because the last step is different. That is why their counts are added.
 
@@ -57,22 +70,36 @@ While you store, this question matters: the number I am reading, which round doe
 ## 2. Stairs
 
 :::company
-name: Google
-hi: Ek system jaise Google ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai. Yeh Google ka private code nahi hai.
-en: A system like Google's could add the two previous stair counts to get the next one. This is an analogy, not Google's source code.
+name: Uber
+hi: Ek system jaise Uber ka chhota planner seedhiyon ke do pichle jawab jod kar agla count nikaal sakta hai.
+en: A system like Uber's could add the two previous stair counts to get the next one.
 :::
 
 :::steps
 title: Stair counts
-subtitle: Like Google adding the two previous stair counts
+subtitle: Like Uber adding the two previous stair counts
 nodes: One | Two | Next
 captions: earlier | previous | sum
 pill: ok | ready
-step: 1. Two older counts | The value of ways(1) is 1 and the value of ways(2) is 2
-step: 2. Add them | ways(4) is the sum of those two previous counts, and the value is 5
+step: 1. Two older counts | The value of ways(1) is 1 and the value of ways(2) is 2 | focus: 1
+step: 2. Add them | ways(4) is the sum of those two previous counts, and the value is 5 | focus: 1
+step: 3. One | This node is One. Its role in the picture is earlier. | focus: 0
+step: 4. Next | This node is Next. Its role in the picture is sum. | focus: 2
 :::
 
 ### 2.1 One step or two
+
+:::steps
+title: One step or two
+subtitle: Like a worked trace of One step or two
+nodes: n | 1 | 2 | ways(1)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. n | The stairs stand in one line. | focus: 0
+step: 2. 1 | One step climbs one stair. | focus: 1
+step: 3. 2 | The other step climbs two stairs. | focus: 2
+step: 4. ways(1) | You must reach from zero. | focus: 3
+:::
 
 The stairs stand in one line. One step climbs one stair. The other step climbs two stairs. You must reach `n` from zero. Order matters. `1` then `2` is a different path from `2` then `1`.
 
@@ -119,7 +146,7 @@ public class ClimbStairs {
         return b;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(ways(4));
         System.out.println(ways(2));
     }
@@ -140,22 +167,35 @@ If someone asks for `n = 5`, one more turn runs. From `a = 3` and `b = 5`, `c = 
 ## 3. Knapsack
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo. Yeh Flipkart ka private cart nahi hai.
-en: A system like Flipkart's could fill a cart up to a budget and keep the best value. Take a whole item or leave it. This is an analogy, not Flipkart's source code.
+name: Google Maps
+hi: Ek system jaise Google Maps ka cart budget ke andar items ka best value rakh sakta hai. Item poora lo ya chhodo.
+en: A system like Google Maps's could fill a cart up to a budget and keep the best value. Take a whole item or leave it.
 :::
 
 :::steps
 title: Cart and budget
-subtitle: Like Flipkart filling a cart up to a budget
+subtitle: Like Google Maps filling a cart up to a budget
 nodes: Item | Budget | Value
 captions: once | capacity | best
 pill: ok | ready
-step: 1. Both items | Weights 2 and 3 fit inside capacity 5
-step: 2. Best value | Values 3 and 4 together make the last slot 7
+step: 1. Both items | Weights 2 and 3 fit inside capacity 5 | focus: 0
+step: 2. Best value | Values 3 and 4 together make the last slot 7 | focus: 1
+step: 3. Value | This node is Value. Its role in the picture is best. | focus: 2
 :::
 
 ### 3.1 Weight and value
+
+:::steps
+title: Weight and value
+subtitle: Like a worked trace of Weight and value
+nodes: 5 | 2 | 3 | 4
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 5 | The weight of an item takes space in the bag. | focus: 0
+step: 2. 2 | The value of an item is the benefit you want to keep. | focus: 1
+step: 3. 3 | In this demo the capacity of the bag is . | focus: 2
+step: 4. 4 | The first has weight and value . | focus: 3
+:::
 
 A knapsack is a bag. The weight of an item takes space in the bag. The value of an item is the benefit you want to keep. In this demo the capacity of the bag is `5`. There are two items. The first has weight `2` and value `3`. The second has weight `3` and value `4`. A fraction of an item is not allowed. Take the whole item, or leave it. This is called 0/1 knapsack. `0` means leave it. `1` means take it once. The same item does not go in twice.
 
@@ -216,7 +256,7 @@ Backward is safe because `dp[c - weight]` is a smaller index. The smaller index 
 ```java KnapsackDemo.java run
 public class KnapsackDemo {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] w = {2, 3};
         int[] v = {3, 4};
         int cap = 5;
@@ -245,26 +285,38 @@ If the capacity were `4`, the best would be `4`, only the second item. Both do n
 ## 4. Memoization and tabulation
 
 :::company
-name: Netflix
-hi: Ek system jaise Netflix ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale. Yeh Netflix ka private cache nahi hai.
-en: A system like Netflix could compute a small answer once and keep it, so the same question does not run again on the next branch. This is not a private Netflix cache.
+name: Zomato
+hi: Ek system jaise Zomato ek chhota jawab pehli baar nikal kar rakh sakta hai, taaki wahi sawal agli branch mein dobara na chale.
+en: A system like Zomato could compute a small answer once and keep it, so the same question does not run again on the next branch.
 :::
 
 :::steps
 title: Save the small answer
-subtitle: Like Netflix storing a small answer and reading it back
+subtitle: Like Zomato storing a small answer and reading it back
 nodes: Ask n | Memo | Table | Read
 captions: top-down | saved | bottom-up | same 5
 pill: ok | two styles
-step: 1. Ask | ways(4) asks for the smaller 3 and 2
-step: 2. Memo | A number written once is not computed again
-step: 3. Table | A loop fills the array from 1 up to n
-step: 4. Read | Both styles give 5 for ways(4)
+step: 1. Ask | ways(4) asks for the smaller 3 and 2 | focus: 0
+step: 2. Memo | A number written once is not computed again | focus: 1
+step: 3. Table | A loop fills the array from 1 up to n | focus: 2
+step: 4. Read | Both styles give 5 for ways(4) | focus: 3
 :::
 
 The stairs code above is already bottom-up, with two variables. The new part of this section is two names. Memoization is top-down: recursion calls the smaller problem, and writes the answer into an array. Tabulation is bottom-up: a loop fills a table from the small index to the large index. Both answers should match. The difference is the order, and the difference is the stack.
 
 ### 4.1 Top-down on the stairs
+
+:::steps
+title: Top-down on the stairs
+subtitle: Like a worked trace of Top-down on the stairs
+nodes: ways(4) | ways(3) | ways(2) | ways(1)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ways(4) | Without memory, runs separately in two branches. | focus: 0
+step: 2. ways(3) | On a small that stays hidden. | focus: 1
+step: 3. ways(2) | A large asks the same small question again and again. | focus: 2
+step: 4. ways(1) | A memo array stops that repeat. | focus: 3
+:::
 
 `ways(4)` needs `ways(3)` and `ways(2)`. `ways(3)` needs `ways(2)` and `ways(1)`. Without memory, `ways(2)` runs separately in two branches. On a small `n` that stays hidden. A large `n` asks the same small question again and again. A memo array stops that repeat.
 
@@ -353,30 +405,54 @@ One edge case: a capacity of `0` returns `0` at once. Even if items remain, the 
 ## 5. Kadane, the third classic
 
 :::company
-name: Uber
-hi: Ek system jaise Uber roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai. Yeh Uber ka private profit nahi hai.
-en: A system like Uber could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers. This is not a private Uber profit.
+name: Swiggy
+hi: Ek system jaise Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal sakta hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai.
+en: A system like Swiggy could keep the best consecutive stretch of daily profit. That is a small DP that stores only two numbers.
 :::
 
 :::steps
 title: One choice at each day
-subtitle: Like Uber choosing the old sum or a fresh start each day
+subtitle: Like Swiggy choosing the old sum or a fresh start each day
 nodes: Day -2 | Restart 1 | Window 6 | Best 6
 captions: start | drop the past | 4 to 1 | stays
 pill: ok | O(n)
-step: 1. Start | The first day -2 is both the best and the current sum
-step: 2. Restart | 1 alone is better than joining it to -2
-step: 3. Window | The sum of 4, -1, 2 and 1 is 6
-step: 4. Best | After -5 the best still stays at 6
+step: 1. Start | The first day -2 is both the best and the current sum | focus: 0
+step: 2. Restart | 1 alone is better than joining it to -2 | focus: 1
+step: 3. Window | The sum of 4, -1, 2 and 1 is 6 | focus: 2
+step: 4. Best | After -5 the best still stays at 6 | focus: 3
 :::
 
 ### 5.1 The choice at each index
+
+:::steps
+title: The choice at each index
+subtitle: Like a worked trace of The choice at each index
+nodes: i | -2, 1, -3, 4, -1, 2, 1, -5,  | 4, -1, 2, 1 | 6
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. i | Kadane is the DP whose state is small. | focus: 0
+step: 2. -2, 1, -3, 4, -1, 2, 1, -5, | At index there are two choices. | focus: 1
+step: 3. 4, -1, 2, 1 | Add this element to the old stretch, or start a new stretch here. | focus: 2
+step: 4. 6 | The old stretch is useful only when its sum is larger together with this element. | focus: 3
+:::
 
 Kadane is the DP whose state is small. At index `i` there are two choices. Add this element to the old stretch, or start a new stretch here. The old stretch is useful only when its sum is larger together with this element. On the sample `-2, 1, -3, 4, -1, 2, 1, -5, 4` the best window is `4, -1, 2, 1`, and the sum is `6`.
 
 The same idea can be written top-down: let `best(i)` mean the best sum of a stretch that ends at index `i`. A formula `best(i) = a[i] + max(0, best(i - 1))` refuses to fall below zero, but that is wrong on an all-negative array, because at least one element is required. The code in this file keeps `Math.max(a[i], cur + a[i])`. The all-negative `-3, -1, -2` answers `-1`, not zero.
 
 ### 5.2 Why the space is O(1)
+
+:::steps
+title: Why the space is O(1)
+subtitle: Like a worked trace of Why the space is O(1)
+nodes: dp[i] | cur | best | O(n)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. dp[i] | There is no need to keep a full table , because the next index only needs the previous . | focus: 0
+step: 2. cur | Two variables, and , are enough. | focus: 1
+step: 3. best | It is the same fold as the two stair variables. | focus: 2
+step: 4. O(n) | The difference is that Kadane keeps a max, and the stairs keep a sum. | focus: 3
+:::
 
 There is no need to keep a full table `dp[i]`, because the next index only needs the previous `cur`. Two variables, `cur` and `best`, are enough. The time is `O(n)`, one walk. The space is `O(1)`. It is the same fold as the two stair variables. The difference is that Kadane keeps a max, and the stairs keep a sum.
 
@@ -432,22 +508,579 @@ Kadane on `-2, 1, -3, 4, -1, 2, 1, -5, 4` is `6`. Time is `O(n)` and space is `O
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/). Two variables are `O(n)` time and `O(1)` space. `n = 1` and `n = 2` are the bases.
+
+:::answer
+**Answer:** `ways(5)` is `8`. `ways(1)` is `1` and `ways(2)` is `2`.
+
+`1` and `2` are the bases, so the loop does not run for them. `ways(3) = 2+1 = 3`, `ways(4) = 3+2 = 5`, and `ways(5) = 5+3 = 8`. The two variables `a` and `b` keep those previous answers instead of a full table.
+
+```java Dsa20I1.java run
+public class Dsa20I1 {
+    static int ways(int n) {
+        if (n <= 2) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+    public static void main(String[] args) {
+        // two variables keep ways(n-2) and ways(n-1)
+        System.out.println(ways(5));
+        System.out.println(ways(1));
+        System.out.println(ways(2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+1
+2
+```
+
+**Time and space:** The loop is `O(n)` time. Two variables are `O(1)` space.
+
+**Edges:** `n = 1` and `n = 2` return immediately. `n = 0` returns `0` in this code, and there are no stairs. A negative `n` would also return `n`, which is not a case here. If only one step size were allowed, this two-step sum would be the wrong recurrence.
+:::
+
 2. [House Robber](https://leetcode.com/problems/house-robber/). The previous two houses are `O(n)` time and `O(1)` space. Neighbours cannot both be taken. An empty array is `0`.
+
+:::answer
+**Answer:** The best for `[1, 2, 3, 1]` is `4`. An empty array is `0`.
+
+House `1` stores `1`. House `2` stores `max(1, 2) = 2`. House `3` stores `max(2, 1+3) = 4`. The last `1` stores `max(4, 2+1) = 4`. Houses `1` and `3` are taken together. Neighbours `2` and `4` are not. An empty loop never runs, so `prev1` stays `0`.
+
+```java Dsa20I2.java run
+public class Dsa20I2 {
+    static int rob(int[] a) {
+        int prev2 = 0, prev1 = 0;
+        for (int x : a) {
+            int cur = Math.max(prev1, prev2 + x);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+    public static void main(String[] args) {
+        // take this house plus the one before last, or skip it
+        System.out.println(rob(new int[]{1, 2, 3, 1}));
+        System.out.println(rob(new int[]{}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+0
+```
+
+**Time and space:** One walk is `O(n)` time. The previous two houses are `O(1)` space.
+
+**Edges:** An empty array is `0`. One house is that house's value. All zeros stay `0`. A negative loot is not in this problem, and the max would still drop it. Duplicate values do not break the neighbour rule.
+:::
+
 3. [Coin Change](https://leetcode.com/problems/coin-change/). Bottom-up is `O(amount * coins)`. Impossible returns `-1`. Amount `0` is `0` coins.
+
+:::answer
+**Answer:** Amount `11` takes `3` coins, `5+5+1`. Amount `0` takes `0` coins. A lone `2` cannot make `3`, so the result is `-1`.
+
+`dp[0] = 0`. Two `5`s and one `1` pull `dp[11]` down to `3`. Amount `0` starts the inner loop at the coin, which is already past `0`, so `dp[0]` stays `0`. Coin `2` never lands on `3`, the sentinel `amount + 1` remains, and the print is `-1`.
+
+```java Dsa20I3.java run
+import java.util.Arrays;
+public class Dsa20I3 {
+    static int coin(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, amount + 1);
+        dp[0] = 0;
+        for (int coin : coins) {
+            for (int x = coin; x <= amount; x++) {
+                dp[x] = Math.min(dp[x], dp[x - coin] + 1);
+            }
+        }
+        return dp[amount] > amount ? -1 : dp[amount];
+    }
+    public static void main(String[] args) {
+        // left to right is correct here because a coin may be reused
+        System.out.println(coin(new int[]{1, 2, 5}, 11));
+        System.out.println(coin(new int[]{1}, 0));
+        System.out.println(coin(new int[]{2}, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+0
+-1
+```
+
+**Time and space:** Bottom-up is `O(amount * coins)` time. The `dp` array is `O(amount)` space.
+
+**Edges:** Amount `0` is always `0`. An empty coin list with amount `> 0` is `-1`. One coin that divides the amount uses count `amount / coin`. A duplicate coin does not improve the same `dp` a second time beyond the first copy.
+:::
+
 4. [Partition Equal Subset Sum](https://leetcode.com/problems/partition-equal-subset-sum/). 0/1 knapsack is `O(n * sum/2)`. An odd total is false.
+
+:::answer
+**Answer:** `[1, 5, 11, 5]` is true. `[1, 2, 3, 5]` is false because the total `11` is odd.
+
+The first total is `22`, half `11`. `11` is one side and `1+5+5` is the other. The second total `11` cannot break into two equal parts. The even case is a 0/1 knapsack on target `sum/2`, right to left so an item is not added twice.
+
+```java Dsa20I4.java run
+public class Dsa20I4 {
+    static boolean can(int[] a) {
+        int sum = 0;
+        for (int x : a) sum += x;
+        if ((sum & 1) == 1) return false;
+        int t = sum / 2;
+        boolean[] dp = new boolean[t + 1];
+        dp[0] = true;
+        for (int x : a) {
+            for (int c = t; c >= x; c--) dp[c] = dp[c] || dp[c - x];
+        }
+        return dp[t];
+    }
+    public static void main(String[] args) {
+        // odd totals cannot split; even totals use a 0/1 knapsack
+        System.out.println(can(new int[]{1, 5, 11, 5}));
+        System.out.println(can(new int[]{1, 2, 3, 5}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** Time is `O(n * sum/2)`. The boolean row is `O(sum/2)` space.
+
+**Edges:** An empty array has total `0`, which is even, and `dp[0]` is true. One odd element is false. One even element such as `2` is still false, because the single item cannot sit on both sides. Duplicate values `5, 5` with target `5` are true. A negative number can flip the odd or even total.
+:::
+
 5. [Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/). The DP is `O(n^2)`. The patience-tails version is `O(n log n)`.
+
+:::answer
+**Answer:** The length is `4`. One sequence is `2, 3, 7, 101`.
+
+`10` and `9` start at length `1`. `2` is also `1`. `5` after `2` is `2`. `3` after `2` is `2`. `7` after `3` or `5` is `3`. `101` after that is `4`. `18` after `7` does not pass `4`, and it is smaller than `101`. The best is `4`.
+
+```java Dsa20I5.java run
+public class Dsa20I5 {
+    static int lis(int[] a) {
+        int n = a.length;
+        int[] dp = new int[n];
+        int best = 1;
+        for (int i = 0; i < n; i++) {
+            dp[i] = 1;
+            for (int j = 0; j < i; j++) {
+                if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+            }
+            best = Math.max(best, dp[i]);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // every earlier smaller value can extend by one
+        System.out.println(lis(new int[]{10, 9, 2, 5, 3, 7, 101, 18}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** The two loops are `O(n^2)` time. The `dp` array is `O(n)` space. A patience-tails version can be `O(n log n)` time.
+
+**Edges:** An empty array would wrongly keep `best = 1` in this code, so length `0` needs a separate guard. One element is `1`. A fully decreasing array is `1`. Duplicates do not extend the length because the test is strict `<`.
+:::
+
 6. [Unique Paths](https://leetcode.com/problems/unique-paths/). Grid DP is `O(m * n)`. You can fold it to one row of `O(n)` space.
+
+:::answer
+**Answer:** A grid of `3` rows and `2` columns has `3` paths.
+
+Moves are only right or down. That is two downs and one right. The orders are down down right, down right down, and right down down. One row starts as `[1, 1]`. On the second row the right cell becomes `1+1 = 2`. On the third row it becomes `2+1 = 3`.
+
+```java Dsa20I6.java run
+import java.util.Arrays;
+public class Dsa20I6 {
+    static int paths(int m, int n) {
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);
+        for (int r = 1; r < m; r++) {
+            for (int c = 1; c < n; c++) dp[c] += dp[c - 1];
+        }
+        return dp[n - 1];
+    }
+    public static void main(String[] args) {
+        // one row: each cell adds the left neighbour onto the cell above
+        System.out.println(paths(3, 2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** The grid is `O(m * n)` time. One row is `O(n)` space.
+
+**Edges:** A `1 by 1` grid has `1` path and no move. One row is only rights, still `1` path. If `m` or `n` is zero, there is no grid. Cells are not duplicated. Each cell is added once per row.
+:::
+
 7. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane is `O(n)` and `O(1)`. Cover all-negative and one element.
+
+:::answer
+**Answer:** The best window `4, -1, 2, 1` sums to `6`. On the all-negative array `-3, -1, -2` the answer is `-1`, not zero.
+
+Start at `-2`. `1` alone is better. `-3` breaks that `1`. `4` is a new start, then `-1`, `2`, and `1` add up to `6`. `-5` drops the current sum, and the best stays `6`. The final `4` alone does not beat `6`. On all negatives the least bad element is `-1`.
+
+```java Dsa20I7.java run
+public class Dsa20I7 {
+    static int maxSum(int[] a) {
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            cur = Math.max(a[i], cur + a[i]);
+            best = Math.max(best, cur);
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // restart when the running sum is worse than the element alone
+        System.out.println(maxSum(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}));
+        System.out.println(maxSum(new int[]{-3, -1, -2}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+```
+
+**Time and space:** One walk is `O(n)` time. `cur` and `best` are `O(1)` space.
+
+**Edges:** An empty array crashes on `a[0]`. One element is itself the best. Do not write zero for an all-negative array. Duplicate maximum values keep the first best until a larger one arrives.
+:::
+
 8. [Edit Distance](https://leetcode.com/problems/edit-distance/). Two strings are `O(n * m)` time and space. An empty string costs the length of the other.
+
+:::answer
+**Answer:** `cat` to `cut` is one replace, cost `1`. An empty string to `ab` is two inserts, cost `2`.
+
+`c` matches, `a` and `u` differ, and `t` matches. Changing the middle letter is enough. The row for an empty first string is `0, 1, 2`, and the last cell is the length of the other string.
+
+```java Dsa20I8.java run
+public class Dsa20I8 {
+    static int edit(String a, String b) {
+        int n = a.length(), m = b.length();
+        int[][] dp = new int[n + 1][m + 1];
+        for (int i = 0; i <= n; i++) dp[i][0] = i;
+        for (int j = 0; j <= m; j++) dp[0][j] = j;
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= m; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1];
+                else dp[i][j] = 1 + Math.min(dp[i - 1][j - 1], Math.min(dp[i - 1][j], dp[i][j - 1]));
+            }
+        }
+        return dp[n][m];
+    }
+    public static void main(String[] args) {
+        // replace, delete, or insert, and an empty string costs the other length
+        System.out.println(edit("cat", "cut"));
+        System.out.println(edit("", "ab"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** Two strings are `O(n * m)` time and `O(n * m)` space.
+
+**Edges:** Both empty is `0`. One empty string costs the length of the other. Equal strings cost `0`. Duplicate letters copy the diagonal when they match.
+:::
+
+## Summary
+
+- **1. Reuse a smaller answer.** Overlap means the same smaller question comes back in many branches.
+- **2. Stairs.** `1` then `2` is a different path from `2` then `1`.
+- **3. Knapsack.** The weight of an item takes space in the bag.
+- **4. Memoization and tabulation.** The stairs code above is already bottom-up, with two variables.
+- **5. Kadane, the third classic.** Add this element to the old stretch, or start a new stretch here.
+- memoization reminds the recursion. Tabulation fills a table from the small index. The stairs give `5` either way. The knapsack memo gives `7`, in `O(nW)`. Kadane gives `6` in one walk, in `O(1)` space, and on an all-negative line it keeps the least bad element.
 ## Practice Questions
 
 1. What are the values of `ways(1)`, `ways(2)`, `ways(3)`, and `ways(4)`? Write the five paths for `ways(4)`.
+
+:::answer
+**Answer:** `ways(1) = 1`, `ways(2) = 2`, `ways(3) = 3`, and `ways(4) = 5`.
+
+The five paths for `ways(4)` are `1+1+1+1`, `1+1+2`, `1+2+1`, `2+1+1`, and `2+2`. The three paths for `ways(3)` are `1+1+1`, `1+2`, and `2+1`. `3 + 2 = 5`. No path is listed twice. `1+1+2` and `2+1+1` differ.
+
+```java Dsa20Q1.java run
+public class Dsa20Q1 {
+    static int ways(int n) {
+        if (n <= 2) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+    public static void main(String[] args) {
+        // ways(4) is ways(3) + ways(2)
+        System.out.println(ways(1));
+        System.out.println(ways(2));
+        System.out.println(ways(3));
+        System.out.println(ways(4));
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+3
+5
+```
+
+**Time and space:** The loop through `n = 4` is `O(n)` time. Two variables are `O(1)` space.
+
+**Edges:** `n = 1` is only `1`. `n = 2` is `1+1` and `2`. `n = 0` returns `0` in this function. A negative input returns `n` directly, which is not a stair case.
+:::
+
 2. In ClimbStairs, why are `a` and `b` equal to `1` and `2` at the start?
+
+:::answer
+**Answer:** `a = 1` and `b = 2` because those are `ways(1)` and `ways(2)`.
+
+The loop starts at `i = 3`. The two base answers have to be in hand before the first pass. `a` is the older smaller one, and `b` is one stair ahead of it. At `i = 3`, `c = 1+2 = 3`, then `a` becomes `2` and `b` becomes `3`.
+
+```java Dsa20Q2.java run
+public class Dsa20Q2 {
+    public static void main(String[] args) {
+        // a is ways(1) and b is ways(2) before i starts at 3
+        int a = 1;
+        int b = 2;
+        System.out.println(a);
+        System.out.println(b);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+```
+
+**Time and space:** The two assigns are `O(1)` time and `O(1)` space.
+
+**Edges:** `n = 1` never reaches these variables. It returns `1` immediately. `n = 2` skips the loop too. Seed `a` with `0` and `ways(3)` becomes `2`, short of the three real paths. A negative seed would break the recurrence.
+:::
+
 3. Why does `ways(2)` never enter the loop?
+
+:::answer
+**Answer:** `ways(2)` does not enter the loop because `n <= 2` is true and the method returns `2` at once.
+
+The loop would start at `i = 3`. `3 <= 2` is false, so the pass at `i = 3` never runs for `n = 2`. The returned value is `n` itself, which is `2`: two single steps, or one double step.
+
+```java Dsa20Q3.java run
+public class Dsa20Q3 {
+    public static void main(String[] args) {
+        // n <= 2 returns before i = 3
+        int n = 2;
+        System.out.println(3 <= n);
+        System.out.println(n);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+2
+```
+
+**Time and space:** The base check is `O(1)` time and `O(1)` space.
+
+**Edges:** `n = 1` returns through the same door, value `1`. `n = 3` fails the check and the loop runs once. `n = 0` also satisfies `<= 2` and returns `0`. A negative input returns before the loop as well.
+:::
+
 4. Two items, weights `2` and `3`, values `3` and `4`, capacity `5`. What is the value of only the first, only the second, and both?
+
+:::answer
+**Answer:** Only the first item is `3`, only the second is `4`, and both together are `7`.
+
+The first weight `2` fits in capacity `5`, value `3`. The second weight `3` also fits, value `4`. Both weigh `2+3 = 5` and are worth `3+4 = 7`. That equals the capacity, so it is allowed. Taking nothing is value `0`.
+
+```java Dsa20Q4.java run
+public class Dsa20Q4 {
+    public static void main(String[] args) {
+        // first item, second item, then both, all fit in capacity 5
+        int first = 3;
+        int second = 4;
+        int both = 3 + 4;
+        System.out.println(first);
+        System.out.println(second);
+        System.out.println(both);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+7
+```
+
+**Time and space:** The three choices are `O(1)`. The knapsack table is `O(nW)` time and, in this demo, `O(W)` space.
+
+**Edges:** Capacity `0` admits none of the three item choices, value `0`. Capacity `4` cannot hold both, so the best is `4`. One item removes the second-only and both choices. A negative value can turn the max around. A duplicate item is not taken twice in 0/1.
+:::
+
 5. After the first item, why is `dp[4]` not `6`?
+
+:::answer
+**Answer:** After the first item, `dp[4]` is `3`, not `6`. `6` appears only when that same item is added twice.
+
+Right to left: at `c = 4`, `dp[2]` is still `0`, so the take is `0+3 = 3`. `c = 2` writes `3` later, and `dp[4]` does not read it again. Left to right: `c = 2` first sets `dp[2] = 3`, then `c = 4` computes `3+3 = 6`. One item is worth `3`. `6` is two copies.
+
+```java Dsa20Q5.java run
+public class Dsa20Q5 {
+    static int backward(int cap) {
+        int[] dp = new int[cap + 1];
+        int w = 2, v = 3;
+        for (int c = cap; c >= w; c--) dp[c] = dp[c - w] + v;
+        return dp[4];
+    }
+    static int forward(int cap) {
+        int[] dp = new int[cap + 1];
+        int w = 2, v = 3;
+        for (int c = w; c <= cap; c++) dp[c] = dp[c - w] + v;
+        return dp[4];
+    }
+    public static void main(String[] args) {
+        // right to left reads a still-zero dp[2]; left to right reads the new 3
+        System.out.println(backward(5));
+        System.out.println(forward(5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+6
+```
+
+**Time and space:** One item's capacity loop is `O(W)` time and `O(W)` space.
+
+**Edges:** Capacity `2` gives `3` in both directions, because there is no room for a second copy. Capacity `1` cannot hold the item, so `dp[1]` stays `0`. An empty item list leaves every slot `0`. A negative weight would break the loop direction.
+:::
+
 6. How does the second item use `dp[2]` at `c = 5`, and which two values add up to `7`?
+
+:::answer
+**Answer:** At `c = 5` the second item reads `dp[2] + 4`. The sum of `3` and `4` is `7`.
+
+After the first item, `dp[2] = 3`, the value of weight `2`. The second item has weight `3` and value `4`. `2 + 3 = 5`, so capacity `5` looks at the smaller slot `dp[2]`. `3 + 4 = 7`, which is larger than the old `dp[5] = 3`, so `dp[5]` becomes `7`.
+
+```java Dsa20Q6.java run
+public class Dsa20Q6 {
+    public static void main(String[] args) {
+        // dp[2] still holds the first item when the second item reads it
+        int[] dp = {0, 0, 3, 4, 4, 7};
+        int fromFirst = dp[2];
+        int second = 4;
+        System.out.println(fromFirst);
+        System.out.println(second);
+        System.out.println(fromFirst + second);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+4
+7
+```
+
+**Time and space:** One cell update is `O(1)`. The full table is `O(nW)` time and `O(W)` space.
+
+**Edges:** If `dp[2]` were zero, only the second item `4` would remain. At capacity `4`, `dp[1] + 4 = 4`, and the first item does not fit there. Without the first item, `7` is never built. A negative value can pull `7` downward.
+:::
+
 7. How does a left-to-right loop add one item twice? Say the small example of weight `2` and value `3` in your own words.
+
+:::answer
+**Answer:** A left-to-right loop adds the weight `2` value `3` item twice. `dp[2]` becomes `3`, then `dp[4]` becomes `6`.
+
+At `c = 2` the take is `dp[0] + 3 = 3`. At `c = 4` the same round reads that new `dp[2]`, `3 + 3 = 6`. `6` means two copies of the same item. That is wrong for 0/1. Right to left visits `c = 4` first, while `dp[2]` is still `0`, so the take is only `3`.
+
+```java Dsa20Q7.java run
+public class Dsa20Q7 {
+    public static void main(String[] args) {
+        // left to right sees the value this same item just wrote
+        int[] dp = new int[5];
+        int w = 2, v = 3;
+        dp[2] = dp[0] + v;
+        dp[4] = dp[2] + v;
+        System.out.println(dp[2]);
+        System.out.println(dp[4]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+6
+```
+
+**Time and space:** The two cells are `O(1)`. The capacity loop is `O(W)` time and `O(W)` space.
+
+**Edges:** Capacity `2` has no room for a second copy, so `dp[2]` stays `3`. Capacity `0` never runs the loop. One item with a backward loop does not build `6`. A second distinct item can also be added extra times by a forward loop.
+:::
 
 ## Assignment
 

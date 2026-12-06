@@ -19,24 +19,37 @@ Backend mein naam, email, aur city har request pe `String` hain. `==` se email c
 ## 1. String is an object
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ka dish name trim karke naya text bana sakta hai, purana naam chhedhe bina. Yeh Zomato ka private store nahi hai.
-en: A system like Zomato's could trim a dish name into new text and leave the old name as it was. This is not a private fact about Zomato.
+name: Swiggy
+hi: Ek system jaise Swiggy ka dish name trim karke naya text bana sakta hai, purana naam chhedhe bina.
+en: A system like Swiggy's could trim a dish name into new text and leave the old name as it was.
 :::
 
 :::steps
 title: Dish name saaf karo
-subtitle: Jaise Zomato dish name ke kinare saaf kare
+subtitle: Jaise Swiggy dish name ke kinare saaf kare
 nodes: Raw name | trim | Clean name
 captions: extra spaces | new object | letters only
 pill: ok | name clean
-step: 1. Purana object | Spaces wala naam wahi ka wahi rehta hai
-step: 2. Naya object | trim naya String return karta hai
+step: 1. Purana object | Spaces wala naam wahi ka wahi rehta hai | focus: 0
+step: 2. Naya object | trim naya String return karta hai | focus: 1
+step: 3. Clean name | Yeh node Clean name hai. Picture mein iska kaam letters only hai. | focus: 2
 :::
 
 Jab type class ho, value seedha box mein nahi baithti. Box mein reference hota hai. Reference batata hai object kahan hai. Do variables ek hi object ko point kar sakte hain. Do variables same letters ke do alag objects ko bhi point kar sakte hain. Yeh farak aage `==` mein kaam aayega.
 
 ### 1.1 Immutability
+
+:::steps
+title: Immutability
+subtitle: Jaise Immutability ko chhote example se trace karo
+nodes: trim | toLowerCase | substring | String
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. trim | Immutable ka matlab hai: object banne ke baad uske andar ke letters badalte nahi. | focus: 0
+step: 2. toLowerCase | , , aur purane ko edit nahi karte. | focus: 1
+step: 3. substring | Woh naya return karte hain. | focus: 2
+step: 4. String | Aap naya reference pakad ke rakhte ho. | focus: 3
+:::
 
 Immutable ka matlab hai: object banne ke baad uske andar ke letters badalte nahi. `trim`, `toLowerCase`, aur `substring` purane `String` ko edit nahi karte. Woh naya `String` return karte hain. Aap naya reference pakad ke rakhte ho. Purana reference purane object pe hi rehta hai.
 
@@ -86,24 +99,37 @@ Pehli line trimmed text hai, quotes ke bina. Doosri line method `length()` hai. 
 ## 2. Comparing text
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ka do dish names ko letters se compare kar sakta hai, yeh dekhe bina ki dono ek hi object hain. Yeh Zomato ka private check nahi hai.
-en: A system like Zomato's could compare two dish names by their letters, not by whether both boxes point at one object. This is not a private fact about Zomato.
+name: Netflix
+hi: Ek system jaise Netflix ka do dish names ko letters se compare kar sakta hai, yeh dekhe bina ki dono ek hi object hain.
+en: A system like Netflix's could compare two dish names by their letters, not by whether both boxes point at one object.
 :::
 
 :::steps
 title: Letters ya same object
-subtitle: Jaise Zomato do dish names ko equals se mile
+subtitle: Jaise Netflix do dish names ko equals se mile
 nodes: Dish one | Dish two | Letter match
 captions: new object | new object | equals
 pill: ok | same letters
-step: 1. == poochta hai | Dono boxes ek hi object pe hain ya nahi
-step: 2. equals poochta hai | Letters same hon to true milta hai
+step: 1. == poochta hai | Dono boxes ek hi object pe hain ya nahi | focus: 0
+step: 2. equals poochta hai | Letters same hon to true milta hai | focus: 1
+step: 3. Letter match | Yeh node Letter match hai. Picture mein iska kaam equals hai. | focus: 2
 :::
 
 Do naam same dikhte hain. Sawal yeh hai ki aap letters compare kar rahe ho, ya yeh ki dono variables ek hi object ko point kar rahe hain. Java mein yeh do alag operators aur methods hain.
 
 ### 2.1 equals
+
+:::steps
+title: equals
+subtitle: Jaise equals ko chhote example se trace karo
+nodes: equals | String | true | false
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. equals | usme letters compare karta hai. | focus: 0
+step: 2. String | Same characters, same order, same length ho to result hota hai. | focus: 1
+step: 3. true | Case bhi matter karta hai. | focus: 2
+step: 4. false | Case hatana ho to pehle se naya string lo, phir karo. | focus: 3
+:::
 
 `equals` ek method hai. `String` usme letters compare karta hai. Same characters, same order, same length ho to result `true` hota hai. Ek letter alag ho to `false`. Case bhi matter karta hai. `"Java".equals("java")` false hai. Case hatana ho to pehle `toLowerCase()` se naya string lo, phir `equals` karo.
 
@@ -131,24 +157,37 @@ boolean sameLetters = a.equals(b);
 ## 3. Building text
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato ka kitchen line dish ke tukde ek StringBuilder buffer mein jod sakta hai. Yeh Zomato ka private buffer nahi hai.
-en: A system like Zomato's could join pieces of a dish line in one StringBuilder buffer. This is not a private fact about Zomato.
+name: IRCTC
+hi: Ek system jaise IRCTC ka kitchen line dish ke tukde ek StringBuilder buffer mein jod sakta hai.
+en: A system like IRCTC's could join pieces of a dish line in one StringBuilder buffer.
 :::
 
 :::steps
 title: Dish line jodo
-subtitle: Jaise Zomato naam ke tukde ek buffer mein jode
+subtitle: Jaise IRCTC naam ke tukde ek buffer mein jode
 nodes: Start text | append | Full line
 captions: Ben | buffer grows | Bengaluru
 pill: ok | line built
-step: 1. Loop mein plus | Har jod naya String copy karta hai
-step: 2. Builder | append usi buffer mein letters rakhta hai
+step: 1. Loop mein plus | Har jod naya String copy karta hai | focus: 0
+step: 2. Builder | append usi buffer mein letters rakhta hai | focus: 1
+step: 3. Full line | Yeh node Full line hai. Picture mein iska kaam Bengaluru hai. | focus: 2
 :::
 
 Naam jodna, path jodna, aur log line jodna roz ka kaam hai. Chhoti jagah `+` theek hai. Loop mein wahi `+` naye objects ki line laga deta hai.
 
 ### 3.1 Why + in a loop is costly
+
+:::steps
+title: Why + in a loop is costly
+subtitle: Jaise Why + in a loop is costly ko chhote example se trace karo
+nodes: String | line + i | line | first + " " + last
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. String | immutable hai, isliye purane ko lamba nahi karta. | focus: 0
+step: 2. line + i | Purane saare letters naye object mein copy hote hain, phir naya hissa copy hota hai. | focus: 1
+step: 3. line | Purana object peeche chhoot jaata hai. | focus: 2
+step: 4. first + " " + last | Ek baar likhna theek hai. | focus: 3
+:::
 
 `String` immutable hai, isliye `line + i` purane `line` ko lamba nahi karta. Woh naya `String` banata hai. Purane saare letters naye object mein copy hote hain, phir naya hissa copy hota hai. Purana object peeche chhoot jaata hai.
 
@@ -164,6 +203,18 @@ for (int i = 0; i < 1000; i++) {
 Yeh sketch hai, poori file nahi. Har `+` naya `String` hai. `line` har baar naye object ko point karta hai. Purane objects baad mein garbage ho jaate hain. Result sahi hai. Raasta mehnga hai.
 
 ### 3.2 StringBuilder
+
+:::steps
+title: StringBuilder
+subtitle: Jaise StringBuilder ko chhote example se trace karo
+nodes: StringBuilder | append | String | "Ben"
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. StringBuilder | Uska buffer badal sakta hai. | focus: 0
+step: 2. append | usi builder mein letters jodta hai. | focus: 1
+step: 3. String | Har jod pe poora purana text naye mein copy nahi hota. | focus: 2
+step: 4. "Ben" | Sheher ke program mein builder se shuru hota hai. | focus: 3
+:::
 
 `StringBuilder` mutable hai. Uska buffer badal sakta hai. `append` usi builder mein letters jodta hai. Har jod pe poora purana text naye `String` mein copy nahi hota. Sheher ke program mein builder `"Ben"` se shuru hota hai. `append("galuru")` usi buffer mein baaki letters rakh deta hai. Print `Bengaluru` dikhata hai.
 
@@ -198,15 +249,251 @@ Bengaluru
 
 `false` reference ka jawab hai. `true` letters ka jawab hai. `Bengaluru` builder ka buffer hai. Teen line teen sawal hain. Unhe ek result mat samajhna.
 
+## Summary
+
+- **1. String is an object.** Jab type class ho, value seedha box mein nahi baithti.
+- **2. Comparing text.** Sawal yeh hai ki aap letters compare kar rahe ho, ya yeh ki dono variables ek hi object ko point kar rahe hain.
+- **3. Building text.** Naam jodna, path jodna, aur log line jodna roz ka kaam hai.
+- text compare karna ho to `equals` use karo. `==` poochta hai ki reference same object pe hai ya nahi.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `raw.trim()` call karke `raw` ko print karo to spaces kyun rehti hain? Result kahan jaata hai?
+
+:::answer
+**Jawab:** Spaces `raw` pe isliye rehti hain kyunki `trim` purane text ko edit nahi karta. Result ek naya String hai, aur us call ne use kisi variable mein rakha hi nahi.
+
+1. `raw` ki value `"  Abhishek  "` hai. Kinare pe do do spaces hain. Immutable ka matlab hai: object banne ke baad uske letters badalte nahi.
+2. `raw.trim()` naya String banata hai, `"Abhishek"`. Purana object wahi ka wahi rehta hai.
+3. Sirf call karne se `raw` ka reference nahi badla. Reference ka matlab hai variable kis object ko point karta hai. `raw` ab bhi purane object pe hai, isliye print pe spaces dikhti hain.
+4. `String clean = raw.trim();` naya reference pakadta hai. `clean` print karoge to spaces nahi dikhti. `raw` phir bhi spaces ke saath rehta hai.
+
+```java StrTrimAnswer.java run
+public class StrTrimAnswer {
+    public static void main(String[] args) {
+        // trim returns a new String; raw still points at the old text
+        String raw = "  Abhishek  ";
+        raw.trim();
+        System.out.println(raw);
+        String clean = raw.trim();
+        System.out.println(clean);
+    }
+}
+```
+
+**Expected output**
+
+```output
+  Abhishek  
+Abhishek
+```
+
+**Edges:** `""` pe `trim` khali text hi deta hai. Sirf spaces wala string `trim` ke baad `""` ban jaata hai. Beech ka space, jaise `"Abhi shek"`, nahi hat-ta. `null` pe `trim()` `NullPointerException` deta hai. Do same calls do naye results de sakte hain, purana `raw` ek hi rehta hai.
+:::
+
 2. `"Abhishek"` pe `substring(0, 3)` `"Abh"` kyun hai? Index `3` include kyun nahi hota?
+
+:::answer
+**Jawab:** `"Abhishek"` pe `substring(0, 3)` `"Abh"` hai kyunki end index `3` range mein shamil nahi. Indexes `0`, `1`, aur `2` aate hain: `A`, `b`, `h`.
+
+1. String ke characters zero se ginte hain. `A` index `0`, `b` index `1`, `h` index `2`, `i` index `3`.
+2. `substring` ka start andar hota hai aur end bahar. Exclusive end ka matlab hai: end index copy nahi hota, usse pehle ruk jaate ho.
+3. `3` pe `i` pada hai, isliye `"Abhi"` nahi banta. Result teen characters ka `"Abh"` hai.
+4. `charAt(3)` alag se `i` dikhata hai. Woh character range ke bahar chhoot gaya, string se gayab nahi hua.
+
+```java StrSubAnswer.java run
+public class StrSubAnswer {
+    public static void main(String[] args) {
+        // end index 3 is excluded, so only indexes 0, 1, and 2 are copied
+        String name = "Abhishek";
+        System.out.println(name.substring(0, 3));
+        System.out.println(name.charAt(3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+Abh
+i
+```
+
+**Edges:** `substring(0, 0)` khali string deta hai. `substring(0, 8)` poora `"Abhishek"` deta hai, kyunki end length ke barabar ho sakta hai. `substring(0, 9)` `StringIndexOutOfBoundsException` deta hai. Ek character ka string `"A"` pe `substring(0, 1)` `"A"` hai aur `substring(0, 2)` crash karta hai. `null` pe `substring` crash karta hai.
+:::
+
 3. `length()` parentheses maangta hai, array ka `length` nahi. Dono mein farak kya hai?
+
+:::answer
+**Jawab:** `length()` parentheses maangta hai kyunki String pe yeh method hai. Array ka `length` field hai, isliye `steps.length` parentheses ke bina likhte hain.
+
+1. Method call ka matlab hai: object se kaam karwao aur result lo. `"Abhishek".length()` aath characters gin kar `8` deta hai.
+2. Field ka matlab hai: object pe pada hua number seedha padho. Saat steps wale array ki `length` field `7` hai.
+3. `name.length` compile nahi hota, kyunki String pe us naam ki field nahi. `steps.length()` compile nahi hota, kyunki array pe us naam ka method nahi.
+4. Dono length batate hain. Ek call hai, doosra seedha read hai.
+
+```java StrLenAnswer.java run
+public class StrLenAnswer {
+    public static void main(String[] args) {
+        // length() is a method on the String; length on an array is a field
+        String name = "Abhishek";
+        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        System.out.println(name.length());
+        System.out.println(steps.length);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+7
+```
+
+**Edges:** `""` pe `length()` `0` hai. Ek character `"A"` pe `length()` `1` hai. Space bhi count hota hai, isliye `"  Abhishek  "` ki length `8` nahi, `12` hai. `null` pe `length()` crash karta hai. Array khali ho to field `0` hoti hai, parentheses phir bhi nahi lagte.
+:::
+
 4. `new String("java")` do baar banane pe `==` false kyun hai aur `equals` true kyun hai?
+
+:::answer
+**Jawab:** Do baar `new String("java")` do alag objects banata hai, isliye `==` false hai. Dono ke letters same hain, isliye `equals` true hai.
+
+1. `new` har baar heap pe naya object banata hai. `a` ek object hai, `b` doosra. Reference compare ka matlab hai: kya dono variables ek hi object ko point karte hain?
+2. `a == b` woh sawal poochta hai. Objects alag hain, isliye false.
+3. `equals` letters, order, aur length dekhta hai. Dono taraf `j`, `a`, `v`, `a` hain, length `4`, isliye true.
+4. Text ka faisla `equals` se karo. `==` sirf "same object?" poochta hai.
+
+```java StrEqAnswer.java run
+public class StrEqAnswer {
+    public static void main(String[] args) {
+        // new builds a fresh object each time, so the references differ
+        String a = new String("java");
+        String b = new String("java");
+        System.out.println(a == b);
+        System.out.println(a.equals(b));
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+true
+```
+
+**Edges:** `new String("")` do baar bhi `==` false de sakta hai, aur `equals` true. Ek taraf `null` ho to `a.equals(b)` crash karta hai jab `a` null ho. `"java".equals(null)` false deta hai, crash nahi. Case alag ho, `"Java"` aur `"java"`, to `equals` false hai. Same letters do objects pe `==` ko true nahi banate.
+:::
+
 5. String pool ko comparison ki rule kyun nahi banana chahiye?
+
+:::answer
+**Jawab:** String pool ko comparison ki rule mat banao, kyunki `==` kabhi same literal pe true ho jaata hai aur `new` pe false. Letters ka faisla `equals` karta hai, pool nahi.
+
+1. Pool ka matlab hai JVM same literal text ko ek object mein share kar sakti hai, taaki doosri baar naya object na bane.
+2. `String x = "java"` aur `String y = "java"` bina `new` ke likho. Dono aksar ek hi pooled object pakadte hain, isliye `x == y` true ho sakta hai.
+3. `String z = new String("java")` jaan ke alag object banata hai. Letters same hain, `x == z` false hai, `x.equals(z)` true hai.
+4. Login ya city check mein `==` is sharing pe depend karega to kabhi pass hoga aur kabhi fail. Rule hamesha `equals` rakho.
+
+```java StrPoolAnswer.java run
+public class StrPoolAnswer {
+    public static void main(String[] args) {
+        // the same literal may share one object; new refuses that share
+        String x = "java";
+        String y = "java";
+        String z = new String("java");
+        System.out.println(x == y);
+        System.out.println(x == z);
+        System.out.println(x.equals(z));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+true
+```
+
+**Edges:** Khali literal `""` bhi share ho sakta hai, phir bhi text check `equals` se karo. `new String("java")` do baar hamesha alag objects hain. `null` pe `==` true tab hai jab dono null hon, letters ka sawal nahi. Do alag literals, `"java"` aur `"Java"`, pool mein alag rehte hain aur `equals` false hai.
+:::
+
 6. Loop mein `line = line + i` har chakkar naya object kyun banata hai?
+
+:::answer
+**Jawab:** `line = line + i` har chakkar naya object banata hai kyunki String immutable hai. `+` purane letters naye String mein copy karta hai, purane `line` ko lamba nahi karta.
+
+1. Shuru mein `line` `""` hai. Pehle chakkar pe `i` `0` hai. `"" + 0` naya String `"0"` banata hai. Purana `""` aur naya `"0"` alag objects hain, isliye `==` false hai.
+2. Doosre chakkar pe purana `"0"` copy hota hai aur `1` judta hai. Naya object `"01"` hai. Purana `"0"` peeche chhoot jaata hai.
+3. Teesre chakkar pe `"01"` copy hoke `"012"` banta hai. Har baar `line` naya reference pakadta hai.
+4. Teen chhote chakkar yahan dikhte hain. Hazaar chakkar pe wahi copy `1 + 2 + 3 + ...` characters ki hoti hai.
+
+```java StrPlusAnswer.java run
+public class StrPlusAnswer {
+    public static void main(String[] args) {
+        // each + copies the old letters into a brand new String
+        String line = "";
+        for (int i = 0; i < 3; i++) {
+            String before = line;
+            line = line + i;
+            System.out.println(before == line);
+            System.out.println(line);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+0
+false
+01
+false
+012
+```
+
+**Time and space:** `n` tukde jodne pe copy ka kaam `O(n^2)` time hai, kyunki har naya String pehle wale saare letters dubara copy karta hai. Aakhri String `O(n)` space leta hai. Beech ke purane objects baad mein garbage hote hain.
+
+**Edges:** Zero chakkar pe `line` `""` rehta hai, koi naya jod nahi. Ek chakkar pe ek hi naya String banta hai. `line` `null` ho to `null + i` word `null` jod deta hai, crash nahi, aur result `"null0"` jaisa ho sakta hai. Same digit do baar aaye to dono copy hote hain, pehla object phir bhi edit nahi hota.
+:::
+
 7. `StringBuilder` mutable kaise hai, aur `append` purane `String` ko edit kyun nahi karta?
+
+:::answer
+**Jawab:** `StringBuilder` mutable hai kyunki uska buffer badal sakta hai. `append` usi buffer mein letters jodta hai. Purana `String` alag object hai, isliye woh edit nahi hota.
+
+1. Mutable ka matlab hai object ke andar ka data baad mein badal sakta hai. `String` aisa nahi hai. `StringBuilder` hai.
+2. `start` `"Ben"` hai, ek String. Builder us text ki copy apne buffer mein rakhta hai. Buffer ka matlab hai wahi jagah jahan builder letters rakhta hai.
+3. `append("galuru")` buffer ke aage letters lagata hai. Poora `"Ben"` kisi naye String mein har baar copy nahi hota.
+4. `start` print karoge to ab bhi `Ben` hai. Builder print karoge to `Bengaluru` hai. Dono alag cheezein hain.
+
+```java StrBuildAnswer.java run
+public class StrBuildAnswer {
+    public static void main(String[] args) {
+        // append edits the builder buffer and leaves the old String alone
+        String start = "Ben";
+        StringBuilder city = new StringBuilder(start);
+        city.append("galuru");
+        System.out.println(start);
+        System.out.println(city);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Ben
+Bengaluru
+```
+
+**Edges:** Khali builder pe `append("Ben")` sirf wahi letters rakhta hai. Ek character append karna bhi usi buffer ko badalta hai. `null` String ko `append` karoge to word `null` jud jaata hai. Do baar same `"ga"` append karoge to buffer mein `"ga"` do baar dikhega. Builder khud `null` ho to `append` crash karta hai.
+:::
 
 ## Assignment
 

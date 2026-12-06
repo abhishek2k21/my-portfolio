@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Backtracking — DSA in Java" data-title-en="Backtracking — DSA in Java" data-desc-hi="Subsets by take-or-skip, and permutations with a used flag." data-desc-en="Subsets by take-or-skip, and permutations with a used flag.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Backtracking — DSA in Java</title>
   <meta name="description" content="Subsets by take-or-skip, and permutations with a used flag.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,24 +66,25 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Backtracking</span><span class="lang-en">Backtracking</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 19 of 23</p>
-      <h1>Backtracking</h1>
       <p class="lede">Subsets by take-or-skip, and permutations with a used flag.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>36 min read</li>
         <li><a class="tag" href="../../../search/?tag=backtracking">backtracking</a> <a class="tag" href="../../../search/?tag=subsets">subsets</a> <a class="tag" href="../../../search/?tag=permutations">permutations</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-choose-explore-undo">1. Choose, explore, undo</a><ol><li><a href="#hi-11-three-steps">1.1 Three steps</a></li><li><a href="#hi-12-why-undo">1.2 Why undo</a></li></ol></li><li><a href="#hi-2-subsets">2. Subsets</a><ol><li><a href="#hi-21-skip-then-take">2.1 Skip then take</a></li><li><a href="#hi-22-how-to-read-the-print">2.2 How to read the print</a></li></ol></li><li><a href="#hi-3-permutations">3. Permutations</a><ol><li><a href="#hi-31-a-used-slot">3.1 A used slot</a></li><li><a href="#hi-32-put-the-choice-back">3.2 Put the choice back</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-choose-explore-undo">1. Choose, explore, undo</a><ol><li><a href="#hi-11-three-steps">1.1 Three steps</a></li><li><a href="#hi-12-why-undo">1.2 Why undo</a></li></ol></li><li><a href="#hi-2-subsets">2. Subsets</a><ol><li><a href="#hi-21-skip-then-take">2.1 Skip then take</a></li><li><a href="#hi-22-how-to-read-the-print">2.2 How to read the print</a></li></ol></li><li><a href="#hi-3-permutations">3. Permutations</a><ol><li><a href="#hi-31-a-used-slot">3.1 A used slot</a></li><li><a href="#hi-32-put-the-choice-back">3.2 Put the choice back</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Backtracking ek tarika hai choices ko try karne ka. Aap ek choice pakadte ho, us choice ke saath aage badhte ho, aur jab woh raasta khatam ho jaye to choice hata dete ho. Hataane ke baad agli choice saaf state se shuru hoti hai. Is chapter mein do chhote programs hain. Pehla subsets banata hai. Doosra permutations banata hai.</p>
 <p>Abhishek, aap basic Java jaante ho: class, <code>main</code>, array, <code>if</code>, aur method call. Yahan recursion bhi hai. Recursion ka matlab hai ek method khud ko call kare, chhote kaam ke saath, aur ek base case pe ruk jaye. Backtracking recursion ke upar ek aadat hai. Call se wapas aane ke baad shared state ko purani halat mein lao.</p>
 <p>SubsetDemo array <code>1, 2</code> ke subsets print karta hai. Order skip-first hai. Khali subset screen pe <code>-</code> dikhta hai. Uske baad <code>2</code>, phir <code>1</code>, phir <code>1,2</code>. PermDemo letters <code>A</code> aur <code>B</code> ke permutations print karta hai. Pehle <code>AB</code>, phir <code>BA</code>. Dono files poori hain. Output neeche likha hai. Pehle haath se order socho, phir print se match karo.</p>
 <p>Interview mein yeh sawal aksar &quot;saare answers lao&quot; ke roop mein aata hai. Ek answer nikaalna alag kaam hai. Saare answers tabhi saaf rehte hain jab undo bhoola na jaye. Isliye yahan formula ratne se pehle do programs ko line by line padho. Chhota input isliye rakha hai taaki poora call tree kaagaz pe sama sake.</p>
 <h2 id="hi-1-choose-explore-undo"><a href="#hi-1-choose-explore-undo">1. Choose, explore, undo</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai. Yeh Flipkart ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could choose one clothing item, look ahead, then undo that choice. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Outfit choice</p><p class="diagram__sub">Jaise Flipkart ek kapda try karke wapas rakh de</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Choose</strong><span>shirt</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Explore</strong><span>look</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Undo</strong><span>back</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Kapda lo","line":"Ek shirt is outfit path mein aa gayi"},{"title":"2. Wapas rakho","line":"Agli choice saaf state se shuru hoti hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai.</p><p class="company__line lang-en">A system like Swiggy's could choose one clothing item, look ahead, then undo that choice.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Outfit choice</p><p class="diagram__sub">Jaise Swiggy ek kapda try karke wapas rakh de</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Choose</strong><span>shirt</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Explore</strong><span>look</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Undo</strong><span>back</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Kapda lo","line":"Ek shirt is outfit path mein aa gayi","focus":0},{"title":"2. Wapas rakho","line":"Agli choice saaf state se shuru hoti hai","focus":1},{"title":"3. Undo","line":"Yeh node Undo hai. Picture mein iska kaam back hai.","focus":2}]</script></figure>
 <h3 id="hi-11-three-steps"><a href="#hi-11-three-steps">1.1 Three steps</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Three steps</p><p class="diagram__sub">Jaise Three steps ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>i == a.length</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>path.length() == a.length</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>StringBuilder</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>return</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. i == a.length","line":"Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai.","focus":0},{"title":"2. path.length() == a.length","line":"Har step ek sentence mein bola ja sakta hai.","focus":1},{"title":"3. StringBuilder","line":"Subset mein decision yeh hai: is index ka number path mein aayega, ya is number ko chhod denge.","focus":2},{"title":"4. return","line":"Permutation mein decision yeh hai: is letter ko abhi path ke end pe lagana hai, aur kya yeh letter pehle use ho chuka hai.","focus":3}]</script></figure>
 <p>Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai. Har step ek sentence mein bola ja sakta hai.</p>
 <p>Choose. Aap ek decision lete ho. Subset mein decision yeh hai: is index ka number path mein aayega, ya is number ko chhod denge. Permutation mein decision yeh hai: is letter ko abhi path ke end pe lagana hai, aur kya yeh letter pehle use ho chuka hai.</p>
 <p>Explore. Decision ke baad aap wahi method dobara call karte ho. Call ke andar index aage badhta hai, ya path lamba hota hai. Yeh recursion hai. Method tab tak call hoti rehti hai jab tak base case na aa jaye. SubsetDemo mein base case <code>i == a.length</code> hai. PermDemo mein base case <code>path.length() == a.length</code> hai. Base case pe answer <code>StringBuilder</code> mein likha jaata hai, phir <code>return</code>. Return ka matlab hai call stack se ek level upar aana.</p>
@@ -84,9 +97,10 @@
 <blockquote><p>Yaad rakho: choose, explore, undo. Shared <code>used</code> array pe <code>false</code> likhna undo hai. Naya <code>String</code> banane pe caller ka path khud waisa hi rehta hai.</p></blockquote>
 <p>Subset wale program mein bhi wahi teen steps hain, bas skip aur take do calls hain, aur path copy ki tarah aage jaata hai. Agle section mein un do calls ka order dekhte hain. Order yaad rakhna, kyunki print usi order mein banta hai.</p>
 <h2 id="hi-2-subsets"><a href="#hi-2-subsets">2. Subsets</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai. Yeh Flipkart ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could skip some clothes and keep others. An empty choice is still a subset. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Skip or take</p><p class="diagram__sub">Jaise Flipkart outfit ke hisse chune</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Skip</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Take</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Set</strong><span>group</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Pehle skip","line":"Is kapde ko is outfit se bahar rakho"},{"title":"2. Phir take","line":"Wahi kapda agli branch mein andar aata hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line lang-hi">Ek system jaise Netflix ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai.</p><p class="company__line lang-en">A system like Netflix's could skip some clothes and keep others. An empty choice is still a subset.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Skip or take</p><p class="diagram__sub">Jaise Netflix outfit ke hisse chune</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Skip</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Take</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Set</strong><span>group</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Pehle skip","line":"Is kapde ko is outfit se bahar rakho","focus":0},{"title":"2. Phir take","line":"Wahi kapda agli branch mein andar aata hai","focus":1},{"title":"3. Set","line":"Yeh node Set hai. Picture mein iska kaam group hai.","focus":2}]</script></figure>
 <h3 id="hi-21-skip-then-take"><a href="#hi-21-skip-then-take">2.1 Skip then take</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Skip then take</p><p class="diagram__sub">Jaise Skip then take ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>n</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>n = 2</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 1","line":"Subset ka matlab hai array ke kuch numbers ka group.","focus":0},{"title":"2. 2","line":"Order group ke andar matter nahi karta.","focus":1},{"title":"3. n","line":"Khali group bhi ek subset hai.","focus":2},{"title":"4. n = 2","line":"Do numbers aur ke chaar subsets hain: kuch nahi, sirf , sirf , aur dono.","focus":3}]</script></figure>
 <p>Subset ka matlab hai array ke kuch numbers ka group. Order group ke andar matter nahi karta. Khali group bhi ek subset hai. Do numbers <code>1</code> aur <code>2</code> ke chaar subsets hain: kuch nahi, sirf <code>2</code>, sirf <code>1</code>, aur dono. <code>2</code> ki power <code>n</code> yahi count hai. <code>n = 2</code> pe <code>4</code>.</p>
 <p><code>go</code> method chaar cheezein leti hai. <code>a</code> woh array hai. <code>i</code> woh index hai jiske baare mein abhi decision lena hai. <code>path</code> ab tak chune hue numbers ka text hai. <code>out</code> saare subsets ko ek string mein jodta hai. Shuru mein <code>i</code> zero hai aur <code>path</code> khali string hai.</p>
 <p>Base case tab chalta hai jab <code>i</code> array ke end ke barabar ho. Ab koi decision bacha nahi. Agar <code>out</code> pehle se khali nahi hai, to pehle <code>|</code> lagta hai. Phir path likha jaata hai. Path khali ho to <code>-</code> likha jaata hai. Khali string seedha print karoge to screen pe kuch dikhega nahi, isliye dash ek nishaan hai.</p>
@@ -107,7 +121,7 @@
         go(a, i + <span class="tok-n">1</span>, next, out);
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         StringBuilder out = <span class="tok-k">new</span> StringBuilder();
         go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
         System.out.println(out);
@@ -124,15 +138,17 @@
 <p>Ek naya number aane pe subsets ki ginti double hoti hai. <code>{1}</code> ke do subsets hote: <code>-</code> aur <code>1</code>. <code>{1, 2}</code> ke chaar. <code>{1, 2, 3}</code> ke aath. Assignment mein teesra number aap khud paper pe jodoge. Code ko abhi mat badalna. Pehle is line ko un chaar calls se match kar lo.</p>
 <p><code>StringBuilder</code> yahan ek hi dabba hai jisme saare subsets judte hain. Har base case usi dabbe mein append karti hai. Isliye output ek <code>println</code> se ek line hai, chaar alag lines nahi. Agar har subset pe alag <code>println</code> hota, to pipe ki zaroorat nahi padti. Is demo ne ek line chuni hai taaki order ek nazar mein dikhe.</p>
 <h2 id="hi-3-permutations"><a href="#hi-3-permutations">3. Permutations</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le. Yeh Flipkart ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could try clothing in different orders and mark a piece already used. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Order and undo</p><p class="diagram__sub">Jaise Flipkart pehne hue kapde ko wapas kare</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Used</strong><span>flag</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Order</strong><span>path</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Free</strong><span>undo</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Flag on","line":"Yeh kapda is order mein le liya gaya"},{"title":"2. Flag off","line":"Return ke baad wahi kapda agli order ke liye free hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le.</p><p class="company__line lang-en">A system like IRCTC's could try clothing in different orders and mark a piece already used.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Order and undo</p><p class="diagram__sub">Jaise IRCTC pehne hue kapde ko wapas kare</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Used</strong><span>flag</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Order</strong><span>path</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Free</strong><span>undo</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Flag on","line":"Yeh kapda is order mein le liya gaya","focus":0},{"title":"2. Flag off","line":"Return ke baad wahi kapda agli order ke liye free hai","focus":1},{"title":"3. Free","line":"Yeh node Free hai. Picture mein iska kaam undo hai.","focus":2}]</script></figure>
 <h3 id="hi-31-a-used-slot"><a href="#hi-31-a-used-slot">3.1 A used slot</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A used slot</p><p class="diagram__sub">Jaise A used slot ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>A</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>B</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>AB</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>BA</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. A","line":"Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai.","focus":0},{"title":"2. B","line":"Subset mein kuch chhod sakte ho.","focus":1},{"title":"3. AB","line":"Permutation mein chhodna allowed nahi.","focus":2},{"title":"4. BA","line":"aur ke do permutations hain: aur .","focus":3}]</script></figure>
 <p>Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai. Subset mein kuch chhod sakte ho. Permutation mein chhodna allowed nahi. <code>A</code> aur <code>B</code> ke do permutations hain: <code>AB</code> aur <code>BA</code>. Teen letters hon to <code>3 * 2 * 1</code>, yaani chhe. Ginti factorial se badhti hai. Do letters pe sirf do line ke tukde hain, isliye trace poora dikhta hai.</p>
 <p><code>go</code> yahan <code>char[] a</code>, <code>boolean[] used</code>, <code>String path</code>, aur <code>StringBuilder out</code> leti hai. <code>main</code> letters <code>A</code> aur <code>B</code> deti hai. <code>new boolean[2]</code> dono slots ko <code>false</code> se shuru karta hai. Java mein boolean array ka default <code>false</code> hota hai. <code>false</code> ka matlab hai yeh letter abhi path mein nahi hai.</p>
 <p>Base case tab hai jab path ki length array ki length ke barabar ho. Do letters ho to path mein do characters hone chahiye. Tab ek permutation taiyaar hai. <code>out</code> khali na ho to pehle ek space append hota hai, phir path. Isliye dono answers ek hi line pe hain, beech mein space: <code>AB BA</code>.</p>
 <p>Base case ke neeche ek <code>for</code> loop hai. Loop har index ko ek baar choice ki tarah dekhta hai. <code>if (used[i]) continue</code> ka matlab hai yeh letter is path mein pehle se hai, agli index pe jao. Warna <code>used[i] = true</code> karke letter path ke end pe jod do, aur <code>go</code> ko call karo. Call ke baad wali line agle subsection ka undo hai.</p>
 <p><code>path + a[i]</code> naya <code>String</code> banata hai. <code>A</code> ke baad <code>B</code> judne pe path <code>&quot;AB&quot;</code> hota hai, aur purana <code>&quot;A&quot;</code> caller ke paas rehta hai. Letter wapas kaatne ki line path pe nahi hai. Jo cheez shared hai, woh <code>used</code> array hai. Wahi undo maangta hai.</p>
 <h3 id="hi-32-put-the-choice-back"><a href="#hi-32-put-the-choice-back">3.2 Put the choice back</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Put the choice back</p><p class="diagram__sub">Jaise Put the choice back ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>used[i] = false</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>A</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>B</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>i = 0</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. used[i] = false","line":"Call se wapas aate hi chalta hai.","focus":0},{"title":"2. A","line":"Yahi \"put the choice back\" hai.","focus":1},{"title":"3. B","line":"Letter path se isliye gayab hai kyunki path naya string tha aur caller ke paas purana path pada hai.","focus":2},{"title":"4. i = 0","line":"Slot ko false isliye karna hai kyunki array share hai.","focus":3}]</script></figure>
 <p>Call se wapas aate hi <code>used[i] = false</code> chalta hai. Yahi &quot;put the choice back&quot; hai. Letter path se isliye gayab hai kyunki path naya string tha aur caller ke paas purana path pada hai. Slot ko false isliye karna hai kyunki array share hai. Dono ko ek saath samjho: path apne aap purana ho jaata hai, flag ko haath se purana karna padta hai.</p>
 <p><code>A</code> aur <code>B</code> ka trace yeh hai. Shuru mein dono flags false hain, path khali hai.</p>
 <p>Loop <code>i = 0</code> pe <code>A</code> ko leta hai. Flag zero true hota hai. Call path <code>&quot;A&quot;</code> ke saath jaati hai. Andar loop pehle <code>i = 0</code> ko skip karta hai, kyunki <code>A</code> use ho chuka hai. <code>i = 1</code> pe <code>B</code> free hai. Flag one true hota hai. Path <code>&quot;AB&quot;</code> base case pe pahunchta hai. <code>out</code> mein <code>AB</code> likha jaata hai. Wapas aate hi <code>B</code> ka flag false hota hai. <code>&quot;A&quot;</code> wali call ke loop mein aur koi letter nahi. Woh call bhi return karti hai, aur <code>A</code> ka flag false ho jaata hai.</p>
@@ -154,7 +170,7 @@
         }
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         StringBuilder out = <span class="tok-k">new</span> StringBuilder();
         go(<span class="tok-k">new</span> <span class="tok-k">char</span>[]{<span class="tok-s">'A'</span>, <span class="tok-s">'B'</span>}, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>, out);
         System.out.println(out);
@@ -171,9 +187,382 @@
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Subsets</td><td><code>O(n * 2^n)</code></td><td><code>O(n)</code></td><td>Take ya skip. Output ka size yahi hai.</td></tr><tr><td>Permutations</td><td><code>O(n * n!)</code></td><td><code>O(n)</code></td><td>Used flag. Undo zaroori. <code>n = 0</code> ek khali jawab.</td></tr><tr><td>Choose k of n</td><td><code>O(k * C(n, k))</code></td><td><code>O(k)</code></td><td>Subsets ka hissa. <code>k</code> lambai ki combinations.</td></tr><tr><td>No undo</td><td><code>wrong</code></td><td><code>O(n)</code></td><td>Branch ke baad state dirty rehti hai. Bill kam nahi hota, jawab galat hota hai.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/subsets/" rel="noopener noreferrer" target="_blank">Subsets</a>. <code>O(n * 2^n)</code>. Khali input ek khali subset. Duplicates hon to Subsets II.</li><li><a href="https://leetcode.com/problems/permutations/" rel="noopener noreferrer" target="_blank">Permutations</a>. <code>O(n * n!)</code>. Swap wala in-place bhi chalta hai. Undo ya swap back zaroori.</li><li><a href="https://leetcode.com/problems/combination-sum/" rel="noopener noreferrer" target="_blank">Combination Sum</a>. Same number dobara allowed hai is problem mein. Unlimited branch ko sort aur start index se kaato.</li><li><a href="https://leetcode.com/problems/word-search/" rel="noopener noreferrer" target="_blank">Word Search</a>. Board <code>O(rows * cols * 4^L)</code>. Visited cell undo karo.</li><li><a href="https://leetcode.com/problems/n-queens/" rel="noopener noreferrer" target="_blank">N-Queens</a>. Row by row. Columns aur diagonals <code>O(n)</code> space. <code>n = 1</code> ek solution.</li><li><a href="https://leetcode.com/problems/palindrome-partitioning/" rel="noopener noreferrer" target="_blank">Palindrome Partitioning</a>. Cuts <code>O(n * 2^n)</code> ke aas-paas. Beech ka substring palindrome check <code>O(n)</code> ho sakta hai.</li><li><a href="https://leetcode.com/problems/generate-parentheses/" rel="noopener noreferrer" target="_blank">Generate Parentheses</a>. Catalan calls. Open count close se kam na ho. <code>n = 0</code> ek khali string.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/subsets/" rel="noopener noreferrer" target="_blank">Subsets</a>. <code>O(n * 2^n)</code>. Khali input ek khali subset. Duplicates hon to Subsets II.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>{1, 2}</code> ke subsets <code>-|2|1|1,2</code> hain. Khali input ek dash hai.</p>
+<p>Skip pehle chalti hai, isliye dono numbers chhodne wala subset sabse pehle aata hai aur screen pe <code>-</code> dikhta hai. Phir sirf <code>2</code>, phir sirf <code>1</code>, phir <code>1,2</code>. Khali array pe index turant length ke barabar hai, ek hi dash.</p>
+<figure class="code"><figcaption><span>Dsa19I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I1 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (i == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">'|'</span>);
+            out.append(path.isEmpty() ? <span class="tok-s">&quot;-&quot;</span> : path);
+            <span class="tok-k">return</span>;
+        }
+        go(a, i + <span class="tok-n">1</span>, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + <span class="tok-s">&quot;,&quot;</span> + a[i];
+        go(a, i + <span class="tok-n">1</span>, next, out);
+    }
+    <span class="tok-k">static</span> String subsets(<span class="tok-k">int</span>[] a) {
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(a, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        <span class="tok-k">return</span> out.toString();
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// skip first, then take; an empty input is one dash</span>
+        System.out.println(subsets(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}));
+        System.out.println(subsets(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2
+-</code></pre></figure>
+<p><strong>Time and space:</strong> <code>n</code> elements pe <code>O(n * 2^n)</code> time hai. Recursion depth <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali input ek khali subset. Ek element <code>1</code> pe <code>-|1</code>. Duplicates hon to yahi code same subset do baar likhega, Subsets II chahiye. Negative numbers text mein waise hi judte hain.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/permutations/" rel="noopener noreferrer" target="_blank">Permutations</a>. <code>O(n * n!)</code>. Swap wala in-place bhi chalta hai. Undo ya swap back zaroori.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> aur <code>2</code> ke permutations <code>12 21</code> hain. Teen alag numbers pe ginti <code>6</code> hai.</p>
+<p>Pehle <code>1</code> phir free <code>2</code> se <code>12</code>. Undo <code>used[1]</code> aur <code>used[0]</code> ke baad <code>2</code> pehle aata hai aur <code>21</code> banta hai. Teen letters pe <code>3 * 2 * 1 = 6</code>. Undo na ho to doosri branch ke flags true reh jaate hain.</p>
+<figure class="code"><figcaption><span>Dsa19I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I2 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">boolean</span>[] used, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (path.length() == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+            out.append(path);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (used[i]) <span class="tok-k">continue</span>;
+            used[i] = <span class="tok-l">true</span>;
+            go(a, used, path + a[i], out);
+            used[i] = <span class="tok-l">false</span>;
+        }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> count(<span class="tok-k">int</span> n) {
+        <span class="tok-k">int</span> c = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">2</span>; i &lt;= n; i++) c *= i;
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// undo the used flag or the next branch cannot reuse the letter</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+        System.out.println(count(<span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12 21
+6</code></pre></figure>
+<p><strong>Time and space:</strong> Saare permutations <code>O(n * n!)</code> time hain. Used array aur stack <code>O(n)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali input ek khali permutation. Ek number pe sirf wahi number. Duplicates same line baar baar likhenge jab tak sorted skip na ho. Swap-back wala in-place version bhi undo maangta hai.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/combination-sum/" rel="noopener noreferrer" target="_blank">Combination Sum</a>. Same number dobara allowed hai is problem mein. Unlimited branch ko sort aur start index se kaato.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> target <code>6</code> pe do combinations hain: <code>3,3</code> aur <code>2,2,2</code>.</p>
+<p>Skip pehle <code>3</code> ko akela try karti hai. <code>3</code> dobara allowed hai, <code>3+3 = 6</code>. Phir <code>2</code> rehta hai: <code>2+2+2 = 6</code>. Start index aage hi badhta hai skip pe, isliye <code>3,2,2</code> alag order ban kar duplicate nahi hota. Same index pe rehna reuse hai.</p>
+<figure class="code"><figcaption><span>Dsa19I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I3 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, <span class="tok-k">int</span> left, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (left == <span class="tok-n">0</span>) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">'|'</span>);
+            out.append(path);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">if</span> (i == a.length || left &lt; <span class="tok-n">0</span>) <span class="tok-k">return</span>;
+        go(a, i + <span class="tok-n">1</span>, left, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + <span class="tok-s">&quot;,&quot;</span> + a[i];
+        go(a, i, left - a[i], next, out);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// stay on the same index so 2 can be chosen again</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>}, <span class="tok-n">0</span>, <span class="tok-n">6</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,3|2,2,2</code></pre></figure>
+<p><strong>Time and space:</strong> Branch target aur candidates pe depend karti hai. Is chhote input pe do answers hain. Stack depth amount jitni ho sakti hai, space <code>O(target)</code>.</p>
+<p><strong>Edges:</strong> Target <code>0</code> pe ek khali combination. Koi coin target se bada na ho aur target bacha reh jaaye to koi print nahi. Negative candidate infinite branch bana sakta hai. Duplicate candidates sorted skip maangte hain.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/word-search/" rel="noopener noreferrer" target="_blank">Word Search</a>. Board <code>O(rows * cols * 4^L)</code>. Visited cell undo karo.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ab</code> milta hai, true. <code>ad</code> diagonal hai, false.</p>
+<p>Board <code>a b / c d</code>. <code>a</code> se right <code>b</code> seedha padosi hai, <code>ab</code> ban jaata hai. <code>d</code> diagonal hai, chaar direction mein <code>a</code> ka neighbour nahi. Visit pe cell <code>#</code> ho jaata hai aur return pe purana letter wapas aa jaata hai, warna doosra word toot-ta board padhta.</p>
+<figure class="code"><figcaption><span>Dsa19I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I4 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> exist(<span class="tok-k">char</span>[][] b, String w) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; b.length; r++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; b[<span class="tok-n">0</span>].length; c++) {
+                <span class="tok-k">if</span> (dfs(b, w, r, c, <span class="tok-n">0</span>)) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+            }
+        }
+        <span class="tok-k">return</span> <span class="tok-l">false</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> dfs(<span class="tok-k">char</span>[][] b, String w, <span class="tok-k">int</span> r, <span class="tok-k">int</span> c, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (k == w.length()) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= b.length || c &gt;= b[<span class="tok-n">0</span>].length || b[r][c] != w.charAt(k)) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">char</span> save = b[r][c];
+        b[r][c] = <span class="tok-s">'#'</span>;
+        <span class="tok-k">boolean</span> ok = dfs(b, w, r + <span class="tok-n">1</span>, c, k + <span class="tok-n">1</span>) || dfs(b, w, r - <span class="tok-n">1</span>, c, k + <span class="tok-n">1</span>)
+            || dfs(b, w, r, c + <span class="tok-n">1</span>, k + <span class="tok-n">1</span>) || dfs(b, w, r, c - <span class="tok-n">1</span>, k + <span class="tok-n">1</span>);
+        b[r][c] = save;
+        <span class="tok-k">return</span> ok;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// mark the cell, then put the letter back for the next branch</span>
+        <span class="tok-k">char</span>[][] b = {{<span class="tok-s">'a'</span>, <span class="tok-s">'b'</span>}, {<span class="tok-s">'c'</span>, <span class="tok-s">'d'</span>}};
+        System.out.println(exist(b, <span class="tok-s">&quot;ab&quot;</span>));
+        System.out.println(exist(b, <span class="tok-s">&quot;ad&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Har cell se <code>4^L</code> jaisi branch. Time <code>O(rows * cols * 4^L)</code> hai. Stack <code>O(L)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali word true hai, length <code>0</code> turant mil jaati hai. Ek cell aur wahi letter true. Word board se lamba ho to false. Duplicate letter wahi cell do baar use nahi kar sakta jab tak undo ke baad naya path na ho.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/n-queens/" rel="noopener noreferrer" target="_blank">N-Queens</a>. Row by row. Columns aur diagonals <code>O(n)</code> space. <code>n = 1</code> ek solution.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>n = 1</code> pe <code>1</code> solution hai. <code>n = 4</code> pe <code>2</code> solutions hain.</p>
+<p>Ek row mein ek queen. <code>n = 1</code> pe ek hi column hai, koi clash nahi. <code>n = 4</code> pe columns aur dono diagonals <code>4</code> queens ko do alag tarikon se baithate hain. Undo na ho to pehli queen agle row ke columns ko galat lock kar deti hai.</p>
+<figure class="code"><figcaption><span>Dsa19I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I5 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> count(<span class="tok-k">int</span> n) {
+        <span class="tok-k">boolean</span>[] col = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[n];
+        <span class="tok-k">boolean</span>[] d1 = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span> * n];
+        <span class="tok-k">boolean</span>[] d2 = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span> * n];
+        <span class="tok-k">return</span> place(<span class="tok-n">0</span>, n, col, d1, d2);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> place(<span class="tok-k">int</span> r, <span class="tok-k">int</span> n, <span class="tok-k">boolean</span>[] col, <span class="tok-k">boolean</span>[] d1, <span class="tok-k">boolean</span>[] d2) {
+        <span class="tok-k">if</span> (r == n) <span class="tok-k">return</span> <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> ways = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; n; c++) {
+            <span class="tok-k">int</span> a = r - c + n, b = r + c;
+            <span class="tok-k">if</span> (col[c] || d1[a] || d2[b]) <span class="tok-k">continue</span>;
+            col[c] = d1[a] = d2[b] = <span class="tok-l">true</span>;
+            ways += place(r + <span class="tok-n">1</span>, n, col, d1, d2);
+            col[c] = d1[a] = d2[b] = <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> ways;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one queen per row, undo the column and both diagonals</span>
+        System.out.println(count(<span class="tok-n">1</span>));
+        System.out.println(count(<span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Row by row branch. Columns aur diagonals <code>O(n)</code> space hain. Time solutions jitni branches, roughly exponential.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> ek solution. <code>n = 2</code> aur <code>n = 3</code> pe <code>0</code>, do queens same chhoti board pe clash karti hain. <code>n = 0</code> ek khali placement, count <code>1</code>, lekin board nahi hai. Duplicate column flag true reh jaaye to doosra solution mar jaata hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/palindrome-partitioning/" rel="noopener noreferrer" target="_blank">Palindrome Partitioning</a>. Cuts <code>O(n * 2^n)</code> ke aas-paas. Beech ka substring palindrome check <code>O(n)</code> ho sakta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>aab</code> ke <code>2</code> partitions hain: <code>a|a|b</code> aur <code>aa|b</code>.</p>
+<p>Index <code>0</code> se <code>a</code> palindrome hai, phir <code>a</code>, phir <code>b</code>. Doosra cut <code>aa</code> palindrome hai, bacha <code>b</code>. <code>aab</code> poora palindrome nahi, kyunki pehla <code>a</code> aur aakhri <code>b</code> alag hain. Count <code>2</code>.</p>
+<figure class="code"><figcaption><span>Dsa19I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> count(String s) {
+        <span class="tok-k">return</span> cut(s, <span class="tok-n">0</span>);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> cut(String s, <span class="tok-k">int</span> i) {
+        <span class="tok-k">if</span> (i == s.length()) <span class="tok-k">return</span> <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> ways = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = i; j &lt; s.length(); j++) {
+            <span class="tok-k">if</span> (pal(s, i, j)) ways += cut(s, j + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">return</span> ways;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> pal(String s, <span class="tok-k">int</span> i, <span class="tok-k">int</span> j) {
+        <span class="tok-k">while</span> (i &lt; j) {
+            <span class="tok-k">if</span> (s.charAt(i) != s.charAt(j)) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            i++;
+            j--;
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a|a|b and aa|b are the two cuts of aab</span>
+        System.out.println(count(<span class="tok-s">&quot;aab&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> Cuts <code>O(n * 2^n)</code> ke aas-paas hain. Har palindrome check <code>O(n)</code> ho sakta hai. Stack <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali string ek khali partition, count <code>1</code>. Ek letter hamesha <code>1</code>. Saare same letters zyada cuts dete hain. Duplicate characters palindrome bana sakte hain, alag letters beech mein false.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/generate-parentheses/" rel="noopener noreferrer" target="_blank">Generate Parentheses</a>. Catalan calls. Open count close se kam na ho. <code>n = 0</code> ek khali string.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>n = 2</code> pe <code>(())</code> aur <code>()()</code> hain. <code>n = 0</code> pe ek khali string hai, count <code>1</code>.</p>
+<p>Pehle do open, phir do close: <code>(())</code>. Wapas aakar ek open ke baad close, phir open, phir close: <code>()()</code>. Close tabhi lagta hai jab <code>close &lt; open</code>. <code>n = 0</code> pe length <code>0</code> turant poori hai, ek khali jawab.</p>
+<figure class="code"><figcaption><span>Dsa19I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I7 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span> n, <span class="tok-k">int</span> open, <span class="tok-k">int</span> close, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (path.length() == <span class="tok-n">2</span> * n) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+            out.append(path);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">if</span> (open &lt; n) go(n, open + <span class="tok-n">1</span>, close, path + <span class="tok-s">&quot;(&quot;</span>, out);
+        <span class="tok-k">if</span> (close &lt; open) go(n, open, close + <span class="tok-n">1</span>, path + <span class="tok-s">&quot;)&quot;</span>, out);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> emptyCount(<span class="tok-k">int</span> n) {
+        <span class="tok-k">return</span> n == <span class="tok-n">0</span> ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// an open may be added while opens remain; a close only after an open</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-n">2</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+        System.out.println(emptyCount(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>(()) ()()
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Calls Catalan shape ki hain, <code>n = 2</code> pe do strings. Stack <code>O(n)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>n = 0</code> ek khali string. <code>n = 1</code> sirf <code>()</code>. Close pehle likhna galat hai, guard use rokta hai. Duplicate generation tab hoti hai jab open/close ka order check hat jaaye.</p></div></details>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. Choose, explore, undo.</strong> Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai.</li><li><strong>2. Subsets.</strong> Subset ka matlab hai array ke kuch numbers ka group.</li><li><strong>3. Permutations.</strong> Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai.</li><li>choose, explore, undo. Shared <code>used</code> array pe <code>false</code> likhna undo hai. Naya <code>String</code> banane pe caller ka path khud waisa hi rehta hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>{1, 2}</code> pe skip-first order mein chaar subsets kaun se hain, aur khali subset screen pe kaise dikhta hai?</li><li>SubsetDemo mein take wali call skip wali call ke baad kyun chalti hai?</li><li><code>path + &quot;,&quot; + a[i]</code> tab hi comma kyun lagata hai jab path pehle se khali nahi hai?</li><li>PermDemo mein <code>new boolean[2]</code> ke dono slots shuru mein true hain ya false?</li><li><code>AB</code> print hone ke baad <code>used[1] = false</code> na likho to <code>BA</code> kyun nahi banta?</li><li>Base case subset mein <code>i == a.length</code> hai aur permutation mein <code>path.length() == a.length</code> hai. Dono rukne ki shartein apne shabdon mein bolo.</li><li>Do letters ke do permutations hain. Teesra letter aane pe ginti chhe kyun ho jaati hai?</li></ol>
+<ol><li><code>{1, 2}</code> pe skip-first order mein chaar subsets kaun se hain, aur khali subset screen pe kaise dikhta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> char subsets <code>-</code>, <code>2</code>, <code>1</code>, aur <code>1,2</code> hain. Khali subset screen pe <code>-</code> hai.</p>
+<p>Skip <code>1</code>, skip <code>2</code>: path khali, dash. Skip <code>1</code>, take <code>2</code>: <code>2</code>. Take <code>1</code>, skip <code>2</code>: <code>1</code>. Take <code>1</code>, take <code>2</code>: <code>1,2</code>. Khali string seedha print karoge to dikhegi nahi, isliye dash.</p>
+<figure class="code"><figcaption><span>Dsa19Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (i == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">'|'</span>);
+            out.append(path.isEmpty() ? <span class="tok-s">&quot;-&quot;</span> : path);
+            <span class="tok-k">return</span>;
+        }
+        go(a, i + <span class="tok-n">1</span>, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + <span class="tok-s">&quot;,&quot;</span> + a[i];
+        go(a, i + <span class="tok-n">1</span>, next, out);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// empty path prints as a dash so the blank subset is visible</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure>
+<p><strong>Time and space:</strong> <code>n = 2</code> pe <code>4</code> subsets, time <code>O(n * 2^n)</code>. Stack <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> Khali array ek dash. Ek number <code>1</code> pe <code>-|1</code>. Duplicate <code>1, 1</code> same shape do baar likhega. Negative number path mein minus ke saath judega.</p></div></details>
+<ol start="2"><li>SubsetDemo mein take wali call skip wali call ke baad kyun chalti hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> take baad mein chalti hai kyunki skip wali call code mein upar hai aur poori return hone ke baad hi take shuru hoti hai.</p>
+<p>Isi wajah se print <code>-</code> aur <code>2</code> pehle aate hain. <code>1</code> aur <code>1,2</code> tab aate hain jab skip-<code>1</code> wali branch khatam ho chuki ho. Take ko upar likhoge to order ulta ho jaayega.</p>
+<figure class="code"><figcaption><span>Dsa19Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q2 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (i == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">'|'</span>);
+            out.append(path.isEmpty() ? <span class="tok-s">&quot;-&quot;</span> : path);
+            <span class="tok-k">return</span>;
+        }
+        go(a, i + <span class="tok-n">1</span>, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + <span class="tok-s">&quot;,&quot;</span> + a[i];
+        go(a, i + <span class="tok-n">1</span>, next, out);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the skip call is written above the take call, so it finishes first</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure>
+<p><strong>Time and space:</strong> Dono calls milkar <code>O(n * 2^n)</code> time hain. Stack <code>O(n)</code> hai.</p>
+<p><strong>Edges:</strong> Khali array pe koi take ya skip call nahi, seedha base case. Ek element pe skip dash pehle, take number baad mein. Duplicate element order nahi badalta, sirf text dohraata hai.</p></div></details>
+<ol start="3"><li><code>path + &quot;,&quot; + a[i]</code> tab hi comma kyun lagata hai jab path pehle se khali nahi hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> comma tab lagta hai jab path pehle se khali nahi hai. Khali path pe sirf <code>1</code>. Path <code>1</code> pe <code>1,2</code>.</p>
+<p>Pehla number akele hai, uske aage comma lagoge to <code>,1</code> ban jaayega, jo subset nahi dikhta. Doosra number judte waqt beech ka comma separator hai.</p>
+<figure class="code"><figcaption><span>Dsa19Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q3 {
+    <span class="tok-k">static</span> String next(String path, <span class="tok-k">int</span> value) {
+        <span class="tok-k">return</span> path.isEmpty() ? Integer.toString(value) : path + <span class="tok-s">&quot;,&quot;</span> + value;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a comma is only a separator between two numbers already chosen</span>
+        System.out.println(next(<span class="tok-s">&quot;&quot;</span>, <span class="tok-n">1</span>));
+        System.out.println(next(<span class="tok-s">&quot;1&quot;</span>, <span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+1,2</code></pre></figure>
+<p><strong>Time and space:</strong> Ek string jodna <code>O(L)</code> time hai, <code>L</code> path ki lambai. Space naya string <code>O(L)</code>.</p>
+<p><strong>Edges:</strong> Khali path aur koi value na ho to dash alag se likha jaata hai, comma nahi. Ek number pe comma nahi. Do same numbers <code>1,1</code> pe comma phir bhi lagta hai. Negative value <code>-1</code> path ke end pe judega, comma usse pehle.</p></div></details>
+<ol start="4"><li>PermDemo mein <code>new boolean[2]</code> ke dono slots shuru mein true hain ya false?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> dono slots <code>false</code> hain. <code>true</code> nahi.</p>
+<p><code>new boolean[2]</code> Java ka default <code>false</code> bharta hai. <code>false</code> ka matlab yeh letter abhi path mein nahi hai. <code>true</code> se shuru karte to pehla letter bhi <code>continue</code> se chhoot jaata aur <code>AB</code> banta hi nahi.</p>
+<figure class="code"><figcaption><span>Dsa19Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a new boolean array starts false, which means not used yet</span>
+        <span class="tok-k">boolean</span>[] used = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>];
+        System.out.println(used[<span class="tok-n">0</span>]);
+        System.out.println(used[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Do slots <code>O(1)</code> time aur <code>O(n)</code> space hain, yahan <code>n = 2</code>.</p>
+<p><strong>Edges:</strong> <code>new boolean[0]</code> pe koi slot nahi, khali permutation turant base case. <code>new boolean[1]</code> ek <code>false</code>. Slots ko haath se <code>true</code> kar doge to saare letters used dikhenge. Duplicate letters ke liye bhi shuru <code>false</code> hi rehta hai.</p></div></details>
+<ol start="5"><li><code>AB</code> print hone ke baad <code>used[1] = false</code> na likho to <code>BA</code> kyun nahi banta?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> undo ke saath <code>AB BA</code> banta hai. <code>used[1] = false</code> na likho to sirf <code>AB</code> bachta hai.</p>
+<p><code>AB</code> print hote waqt <code>B</code> ka flag true hai. Use false na karo to bahar wala loop <code>i = 1</code> pe <code>B</code> ko pehla letter nahi bana sakta, <code>continue</code> ho jaata hai. <code>A</code> ka flag bhi true reh jaata hai, isliye <code>BA</code> ke andar <code>A</code> bhi free nahi milta.</p>
+<figure class="code"><figcaption><span>Dsa19Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">char</span>[] a, <span class="tok-k">boolean</span>[] used, String path, StringBuilder out, <span class="tok-k">boolean</span> undo) {
+        <span class="tok-k">if</span> (path.length() == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+            out.append(path);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (used[i]) <span class="tok-k">continue</span>;
+            used[i] = <span class="tok-l">true</span>;
+            go(a, used, path + a[i], out, undo);
+            <span class="tok-k">if</span> (undo) used[i] = <span class="tok-l">false</span>;
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// without clearing used[1], B stays taken and BA never starts</span>
+        StringBuilder yes = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">char</span>[]{<span class="tok-s">'A'</span>, <span class="tok-s">'B'</span>}, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>, yes, <span class="tok-l">true</span>);
+        StringBuilder no = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">char</span>[]{<span class="tok-s">'A'</span>, <span class="tok-s">'B'</span>}, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>, no, <span class="tok-l">false</span>);
+        System.out.println(yes);
+        System.out.println(no);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>AB BA
+AB</code></pre></figure>
+<p><strong>Time and space:</strong> Do letters <code>O(n * n!)</code> chhote case mein do lines. Used array <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> Ek letter pe undo ke bina bhi wahi ek permutation, doosri branch hai hi nahi. Khali array pe flag ka khel nahi. Duplicate <code>A, A</code> pe bina undo dono slots true reh jaate hain. Teesra letter ho to saari <code>B</code> aur <code>C</code> se shuru hone wali lines gir jaati hain.</p></div></details>
+<ol start="6"><li>Base case subset mein <code>i == a.length</code> hai aur permutation mein <code>path.length() == a.length</code> hai. Dono rukne ki shartein apne shabdon mein bolo.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> subset rukta hai jab index array ke end <code>2</code> pe pahunch jaaye, har number ke skip ya take ka faisla ho chuka ho. Permutation rukta hai jab path ki lambai <code>2</code> ho, har slot bhar chuka ho.</p>
+<p>Dono numbers <code>2</code> hain, matlab alag hai. Subset mein <code>i == a.length</code> kuch numbers ko chhodne ke baad bhi true ho sakta hai. Permutation mein path tabhi poora hota hai jab koi letter bacha na ho.</p>
+<figure class="code"><figcaption><span>Dsa19Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// subset stops when every index is decided; perm stops when the path is full</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">2</span>;
+        String path = <span class="tok-s">&quot;AB&quot;</span>;
+        System.out.println(i);
+        System.out.println(path.length());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Dono checks <code>O(1)</code> hain. Subset time <code>O(n * 2^n)</code>, permutation <code>O(n * n!)</code>. Stack dono pe <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> Khali array pe subset ka <code>i</code> pehle se <code>0</code> hai aur length <code>0</code> hai, ek khali subset. Permutation ka path pehle se length <code>0</code> hai, ek khali line. Ek element pe dono ek faisle ke baad rukte hain. Duplicate se rukne ki shart nahi badalti.</p></div></details>
+<ol start="7"><li>Do letters ke do permutations hain. Teesra letter aane pe ginti chhe kyun ho jaati hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> do letters ke <code>2</code> permutations hain. Teesra letter ginti ko <code>6</code> kar deta hai.</p>
+<p><code>A</code> aur <code>B</code> se <code>AB</code> aur <code>BA</code>. Teesra letter <code>C</code> pehle, beech, ya aakhir mein baith sakta hai. Har purane permutation ke <code>3</code> jagah hain, <code>2 * 3 = 6</code>. Wahi <code>3 * 2 * 1</code> hai. Order <code>ABC</code>, <code>ACB</code>, <code>BAC</code>, <code>BCA</code>, <code>CAB</code>, <code>CBA</code> hota.</p>
+<figure class="code"><figcaption><span>Dsa19Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
+        <span class="tok-k">int</span> c = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">2</span>; i &lt;= n; i++) c *= i;
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 2! is 2, and 3! is 6 because the new letter can sit in any of three places</span>
+        System.out.println(fact(<span class="tok-n">2</span>));
+        System.out.println(fact(<span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+6</code></pre></figure>
+<p><strong>Time and space:</strong> Ginti <code>O(n)</code> mein nikal jaati hai. Saare permutations likhna <code>O(n * n!)</code> time aur output space hai.</p>
+<p><strong>Edges:</strong> Zero letters pe <code>1</code> khali permutation. Ek letter pe <code>1</code>. Duplicate letters factorial se zyada print karenge agar used index ko same letter maane. <code>n</code> bada ho to <code>int</code> overflow ho sakta hai, ginti ka shape phir bhi <code>n!</code> hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe <code>{1, 2, 3}</code> ke subsets usi skip-then-take order mein likho jo <code>go</code> use karti hai. Khali subset ko <code>-</code> likho. Beech mein pipe lagao, jaise SubsetDemo ek line banata hai. Har subset ke saath ek chhota note likho: kaun sa number skip hua aur kaun sa take hua. Aath subsets aane chahiye, kyunki har naya number ginti double karta hai.</p>
 <p>Uske baad permutations ka trace likho, code chalaye bina. Letters <code>A</code>, <code>B</code>, <code>C</code> hon to chhe permutations us order mein likho jo <code>for</code> loop degi: pehle <code>A</code> se shuru, phir <code>B</code> se, phir <code>C</code> se. Har permutation ke neeche teen flags ka haal likho jab base case chalta hai, aur likho ki return ke baad kaun sa index <code>false</code> hota hai. <code>used[i] = false</code> hatane pe sirf <code>ABC</code> kyun bachega, yeh do-teen sentences mein apne shabdon mein likho. Nayi Java file is assignment ka hissa nahi. Paper ka trace hi jawab hai.</p>
@@ -194,22 +583,22 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 19 of 23</p>
-      <h1>Backtracking</h1>
       <p class="lede">Subsets by take-or-skip, and permutations with a used flag.</p>
       <ul class="meta">
-        <li>20 min read</li>
+        <li>37 min read</li>
         <li><a class="tag" href="../../../search/?tag=backtracking">backtracking</a> <a class="tag" href="../../../search/?tag=subsets">subsets</a> <a class="tag" href="../../../search/?tag=permutations">permutations</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-choose-explore-undo">1. Choose, explore, undo</a><ol><li><a href="#en-11-three-steps">1.1 Three steps</a></li><li><a href="#en-12-why-undo">1.2 Why undo</a></li></ol></li><li><a href="#en-2-subsets">2. Subsets</a><ol><li><a href="#en-21-skip-then-take">2.1 Skip then take</a></li><li><a href="#en-22-how-to-read-the-print">2.2 How to read the print</a></li></ol></li><li><a href="#en-3-permutations">3. Permutations</a><ol><li><a href="#en-31-a-used-slot">3.1 A used slot</a></li><li><a href="#en-32-put-the-choice-back">3.2 Put the choice back</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-choose-explore-undo">1. Choose, explore, undo</a><ol><li><a href="#en-11-three-steps">1.1 Three steps</a></li><li><a href="#en-12-why-undo">1.2 Why undo</a></li></ol></li><li><a href="#en-2-subsets">2. Subsets</a><ol><li><a href="#en-21-skip-then-take">2.1 Skip then take</a></li><li><a href="#en-22-how-to-read-the-print">2.2 How to read the print</a></li></ol></li><li><a href="#en-3-permutations">3. Permutations</a><ol><li><a href="#en-31-a-used-slot">3.1 A used slot</a></li><li><a href="#en-32-put-the-choice-back">3.2 Put the choice back</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>Backtracking is a way to try choices. You take one choice, move forward with that choice, and when that path is finished you remove the choice. After the removal, the next choice starts from a clean state. This chapter has two small programs. The first builds subsets. The second builds permutations.</p>
 <p>Abhishek, you already know basic Java: a class, <code>main</code>, an array, <code>if</code>, and a method call. Recursion is here too. Recursion means a method calls itself with a smaller job and stops at a base case. Backtracking is a habit on top of recursion. After the call returns, you bring the shared state back to the state it had before that choice.</p>
 <p>SubsetDemo prints the subsets of the array <code>1, 2</code>. The order is skip-first. The empty subset shows on the screen as <code>-</code>. After that comes <code>2</code>, then <code>1</code>, then <code>1,2</code>. PermDemo prints the permutations of the letters <code>A</code> and <code>B</code>. First <code>AB</code>, then <code>BA</code>. Both files are complete. The output is written below each program. First walk the order by hand, then match it with the print.</p>
 <p>In an interview this question often arrives as &quot;bring every answer.&quot; Finding one answer is a different job. The full list stays clean only when the undo is not forgotten. Read these two programs line by line before you memorize a formula. The input is small so the whole call tree can fit on paper.</p>
 <h2 id="en-1-choose-explore-undo"><a href="#en-1-choose-explore-undo">1. Choose, explore, undo</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai. Yeh Flipkart ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could choose one clothing item, look ahead, then undo that choice. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Outfit choice</p><p class="diagram__sub">Like Flipkart trying one piece and putting it back</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Choose</strong><span>shirt</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Explore</strong><span>look</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Undo</strong><span>back</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Take the piece","line":"One shirt enters this outfit path"},{"title":"2. Put it back","line":"The next choice starts from a clean state"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ka outfit box ek kapda choose karke aage dekh sakta hai, phir use hata kar agla try kar sakta hai.</p><p class="company__line lang-en">A system like Swiggy's could choose one clothing item, look ahead, then undo that choice.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Outfit choice</p><p class="diagram__sub">Like Swiggy trying one piece and putting it back</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Choose</strong><span>shirt</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Explore</strong><span>look</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Undo</strong><span>back</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Take the piece","line":"One shirt enters this outfit path","focus":0},{"title":"2. Put it back","line":"The next choice starts from a clean state","focus":1},{"title":"3. Undo","line":"This node is Undo. Its role in the picture is back.","focus":2}]</script></figure>
 <h3 id="en-11-three-steps"><a href="#en-11-three-steps">1.1 Three steps</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Three steps</p><p class="diagram__sub">Like a worked trace of Three steps</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>i == a.length</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>path.length() == a.length</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>StringBuilder</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>used[i] = false</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. i == a.length","line":"Give the three steps names, and then the code is easier to read.","focus":0},{"title":"2. path.length() == a.length","line":"Each step can be said in one sentence.","focus":1},{"title":"3. StringBuilder","line":"In a subset the decision is this: does the number at this index enter the path, or do you leave that number out?","focus":2},{"title":"4. used[i] = false","line":"In a permutation the decision is this: should this letter be placed at the end of the path now, and has this letter already been used?","focus":3}]</script></figure>
 <p>Give the three steps names, and then the code is easier to read. Each step can be said in one sentence.</p>
 <p>Choose. You make one decision. In a subset the decision is this: does the number at this index enter the path, or do you leave that number out? In a permutation the decision is this: should this letter be placed at the end of the path now, and has this letter already been used?</p>
 <p>Explore. After the decision you call the same method again. Inside the call the index moves forward, or the path grows longer. That is recursion. The method keeps calling until a base case arrives. In SubsetDemo the base case is <code>i == a.length</code>. In PermDemo the base case is <code>path.length() == a.length</code>. At the base case the answer is written into a <code>StringBuilder</code>, then the method returns. A return means one level of the call stack goes back up.</p>
@@ -222,9 +611,10 @@
 <blockquote><p>Remember this: choose, explore, undo. Writing <code>false</code> on the shared <code>used</code> array is the undo. When a new <code>String</code> is built, the caller's path stays as it was.</p></blockquote>
 <p>The subset program has the same three steps. There are two calls, skip and take, and the path moves forward like a copy. The next section looks at the order of those two calls. Keep the order in mind, because the print is built in that same order.</p>
 <h2 id="en-2-subsets"><a href="#en-2-subsets">2. Subsets</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai. Yeh Flipkart ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could skip some clothes and keep others. An empty choice is still a subset. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Skip or take</p><p class="diagram__sub">Like Flipkart choosing pieces of an outfit</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Skip</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Take</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Set</strong><span>group</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Skip first","line":"Leave this piece out of this outfit"},{"title":"2. Take next","line":"The same piece enters on the next branch"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line lang-hi">Ek system jaise Netflix ka outfit box kuch kapde chhod kar kuch rakh sakta hai. Khali choice bhi ek subset hai.</p><p class="company__line lang-en">A system like Netflix's could skip some clothes and keep others. An empty choice is still a subset.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Skip or take</p><p class="diagram__sub">Like Netflix choosing pieces of an outfit</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Skip</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Take</strong><span>keep</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Set</strong><span>group</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Skip first","line":"Leave this piece out of this outfit","focus":0},{"title":"2. Take next","line":"The same piece enters on the next branch","focus":1},{"title":"3. Set","line":"This node is Set. Its role in the picture is group.","focus":2}]</script></figure>
 <h3 id="en-21-skip-then-take"><a href="#en-21-skip-then-take">2.1 Skip then take</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Skip then take</p><p class="diagram__sub">Like a worked trace of Skip then take</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>n</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>n = 2</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 1","line":"A subset is a group of some numbers from the array.","focus":0},{"title":"2. 2","line":"Order inside the group does not matter.","focus":1},{"title":"3. n","line":"The empty group is also a subset.","focus":2},{"title":"4. n = 2","line":"The two numbers and have four subsets: nothing, only , only , and both.","focus":3}]</script></figure>
 <p>A subset is a group of some numbers from the array. Order inside the group does not matter. The empty group is also a subset. The two numbers <code>1</code> and <code>2</code> have four subsets: nothing, only <code>2</code>, only <code>1</code>, and both. That count is <code>2</code> to the power <code>n</code>. At <code>n = 2</code> the count is <code>4</code>.</p>
 <p>The <code>go</code> method takes four things. <code>a</code> is the array. <code>i</code> is the index that needs a decision now. <code>path</code> is the text of the numbers chosen so far. <code>out</code> joins every subset into one string. At the start <code>i</code> is zero and <code>path</code> is the empty string.</p>
 <p>The base case runs when <code>i</code> equals the end of the array. No decision is left. If <code>out</code> is not already empty, a <code>|</code> is written first. Then the path is written. If the path is empty, <code>-</code> is written. If you print an empty string directly, nothing shows on the screen, so the dash is a marker.</p>
@@ -245,7 +635,7 @@
         go(a, i + <span class="tok-n">1</span>, next, out);
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         StringBuilder out = <span class="tok-k">new</span> StringBuilder();
         go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
         System.out.println(out);
@@ -262,15 +652,17 @@
 <p>When a new number arrives, the subset count doubles. <code>{1}</code> has two subsets: <code>-</code> and <code>1</code>. <code>{1, 2}</code> has four. <code>{1, 2, 3}</code> has eight. In the assignment you will add the third number on paper yourself. Do not change the code yet. First match this line with those four calls.</p>
 <p><code>StringBuilder</code> here is one box where every subset is joined. Each base case appends into that same box. That is why the output is one line from one <code>println</code>, not four separate lines. If each subset had its own <code>println</code>, the pipe would not be needed. This demo chose one line so the order is visible at a glance.</p>
 <h2 id="en-3-permutations"><a href="#en-3-permutations">3. Permutations</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le. Yeh Flipkart ka private code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart's could try clothing in different orders and mark a piece already used. This is an analogy, not Flipkart's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Order and undo</p><p class="diagram__sub">Like Flipkart putting a worn piece back</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Used</strong><span>flag</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Order</strong><span>path</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Free</strong><span>undo</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Flag on","line":"This piece is already in this order"},{"title":"2. Flag off","line":"After the return, that piece is free for the next order"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC ka outfit box kapdon ka order badal kar dekh sakta hai, aur pehna hua kapda dubara na le.</p><p class="company__line lang-en">A system like IRCTC's could try clothing in different orders and mark a piece already used.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Order and undo</p><p class="diagram__sub">Like IRCTC putting a worn piece back</p><p class="diagram__pill diagram__pill--ok">ready</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Used</strong><span>flag</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Order</strong><span>path</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Free</strong><span>undo</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Flag on","line":"This piece is already in this order","focus":0},{"title":"2. Flag off","line":"After the return, that piece is free for the next order","focus":1},{"title":"3. Free","line":"This node is Free. Its role in the picture is undo.","focus":2}]</script></figure>
 <h3 id="en-31-a-used-slot"><a href="#en-31-a-used-slot">3.1 A used slot</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A used slot</p><p class="diagram__sub">Like a worked trace of A used slot</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>A</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>B</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>AB</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>BA</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. A","line":"A permutation means every letter is used, and the order can differ.","focus":0},{"title":"2. B","line":"In a subset you may leave something out.","focus":1},{"title":"3. AB","line":"In a permutation leaving a letter out is not allowed.","focus":2},{"title":"4. BA","line":"and have two permutations: and .","focus":3}]</script></figure>
 <p>A permutation means every letter is used, and the order can differ. In a subset you may leave something out. In a permutation leaving a letter out is not allowed. <code>A</code> and <code>B</code> have two permutations: <code>AB</code> and <code>BA</code>. With three letters the count is <code>3 * 2 * 1</code>, which is six. The count grows by factorial. With two letters there are only two pieces of the line, so the whole trace is visible.</p>
 <p>Here <code>go</code> takes <code>char[] a</code>, <code>boolean[] used</code>, <code>String path</code>, and <code>StringBuilder out</code>. <code>main</code> gives the letters <code>A</code> and <code>B</code>. <code>new boolean[2]</code> starts both slots at <code>false</code>. In Java the default of a boolean array is <code>false</code>. <code>false</code> means this letter is not in the path yet.</p>
 <p>The base case is when the length of the path equals the length of the array. With two letters the path must hold two characters. Then one permutation is ready. If <code>out</code> is not empty, a space is appended first, then the path. That is why both answers are on one line, with a space between them: <code>AB BA</code>.</p>
 <p>Below the base case there is a <code>for</code> loop. The loop looks at each index once, as a choice. <code>if (used[i]) continue</code> means this letter is already in this path, so move to the next index. Otherwise set <code>used[i] = true</code>, join the letter onto the end of the path, and call <code>go</code>. The line after the call is the undo in the next subsection.</p>
 <p><code>path + a[i]</code> builds a new <code>String</code>. When <code>B</code> joins after <code>A</code>, the path becomes <code>&quot;AB&quot;</code>, and the old <code>&quot;A&quot;</code> stays with the caller. There is no line that cuts the letter back off the path. The thing that is shared is the <code>used</code> array. That is what asks for the undo.</p>
 <h3 id="en-32-put-the-choice-back"><a href="#en-32-put-the-choice-back">3.2 Put the choice back</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Put the choice back</p><p class="diagram__sub">Like a worked trace of Put the choice back</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>used[i] = false</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>A</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>B</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>i = 0</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. used[i] = false","line":"As soon as the call returns, runs.","focus":0},{"title":"2. A","line":"That is \"put the choice back.\" The letter disappears from the path because the path was a new string and the caller still holds the old path.","focus":1},{"title":"3. B","line":"The slot must be set to false because the array is shared.","focus":2},{"title":"4. i = 0","line":"Hold both facts together: the path becomes old by itself, and the flag must be made old by hand.","focus":3}]</script></figure>
 <p>As soon as the call returns, <code>used[i] = false</code> runs. That is &quot;put the choice back.&quot; The letter disappears from the path because the path was a new string and the caller still holds the old path. The slot must be set to false because the array is shared. Hold both facts together: the path becomes old by itself, and the flag must be made old by hand.</p>
 <p>Here is the trace for <code>A</code> and <code>B</code>. At the start both flags are false and the path is empty.</p>
 <p>The loop at <code>i = 0</code> takes <code>A</code>. Flag zero becomes true. The call goes with the path <code>&quot;A&quot;</code>. The inner loop first skips <code>i = 0</code>, because <code>A</code> has already been used. At <code>i = 1</code>, <code>B</code> is free. Flag one becomes true. The path <code>&quot;AB&quot;</code> reaches the base case. <code>AB</code> is written into <code>out</code>. On the way back, <code>B</code>'s flag becomes false. The loop of the <code>&quot;A&quot;</code> call has no other letter. That call also returns, and <code>A</code>'s flag becomes false.</p>
@@ -292,7 +684,7 @@
         }
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         StringBuilder out = <span class="tok-k">new</span> StringBuilder();
         go(<span class="tok-k">new</span> <span class="tok-k">char</span>[]{<span class="tok-s">'A'</span>, <span class="tok-s">'B'</span>}, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>, out);
         System.out.println(out);
@@ -309,9 +701,382 @@
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Subsets</td><td><code>O(n * 2^n)</code></td><td><code>O(n)</code></td><td>Take or skip. The output size is the same class.</td></tr><tr><td>Permutations</td><td><code>O(n * n!)</code></td><td><code>O(n)</code></td><td>A used flag. Undo is required. <code>n = 0</code> is one empty answer.</td></tr><tr><td>Choose k of n</td><td><code>O(k * C(n, k))</code></td><td><code>O(k)</code></td><td>A slice of subsets. Combinations of length <code>k</code>.</td></tr><tr><td>No undo</td><td><code>wrong</code></td><td><code>O(n)</code></td><td>After a branch the state stays dirty. The bill does not shrink. The answer goes wrong.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/subsets/" rel="noopener noreferrer" target="_blank">Subsets</a>. <code>O(n * 2^n)</code>. An empty input is one empty subset. With duplicates, use Subsets II.</li><li><a href="https://leetcode.com/problems/permutations/" rel="noopener noreferrer" target="_blank">Permutations</a>. <code>O(n * n!)</code>. An in-place swap version also works. Undo, or swap back, is required.</li><li><a href="https://leetcode.com/problems/combination-sum/" rel="noopener noreferrer" target="_blank">Combination Sum</a>. The same number may be reused in this problem. Cut the unlimited branch with a sort and a start index.</li><li><a href="https://leetcode.com/problems/word-search/" rel="noopener noreferrer" target="_blank">Word Search</a>. The board is <code>O(rows * cols * 4^L)</code>. Undo the visited cell.</li><li><a href="https://leetcode.com/problems/n-queens/" rel="noopener noreferrer" target="_blank">N-Queens</a>. Row by row. Columns and diagonals are <code>O(n)</code> space. <code>n = 1</code> has one solution.</li><li><a href="https://leetcode.com/problems/palindrome-partitioning/" rel="noopener noreferrer" target="_blank">Palindrome Partitioning</a>. The cuts sit near <code>O(n * 2^n)</code>. A palindrome check of the middle substring can be <code>O(n)</code>.</li><li><a href="https://leetcode.com/problems/generate-parentheses/" rel="noopener noreferrer" target="_blank">Generate Parentheses</a>. Catalan-shaped calls. The open count must not fall behind the close count. <code>n = 0</code> is one empty string.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/subsets/" rel="noopener noreferrer" target="_blank">Subsets</a>. <code>O(n * 2^n)</code>. An empty input is one empty subset. With duplicates, use Subsets II.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The subsets of <code>{1, 2}</code> are <code>-|2|1|1,2</code>. An empty input is one dash.</p>
+<p>Skip runs first, so the subset that drops both numbers is first and shows up as <code>-</code>. Then only <code>2</code>, then only <code>1</code>, then <code>1,2</code>. On an empty array the index is already the length, so there is a single dash.</p>
+<figure class="code"><figcaption><span>Dsa19I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I1 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (i == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">'|'</span>);
+            out.append(path.isEmpty() ? <span class="tok-s">&quot;-&quot;</span> : path);
+            <span class="tok-k">return</span>;
+        }
+        go(a, i + <span class="tok-n">1</span>, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + <span class="tok-s">&quot;,&quot;</span> + a[i];
+        go(a, i + <span class="tok-n">1</span>, next, out);
+    }
+    <span class="tok-k">static</span> String subsets(<span class="tok-k">int</span>[] a) {
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(a, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        <span class="tok-k">return</span> out.toString();
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// skip first, then take; an empty input is one dash</span>
+        System.out.println(subsets(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}));
+        System.out.println(subsets(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2
+-</code></pre></figure>
+<p><strong>Time and space:</strong> <code>n</code> elements take <code>O(n * 2^n)</code> time. The recursion depth is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty input is one empty subset. One element <code>1</code> prints <code>-|1</code>. Duplicates make this code write the same subset twice, which is a Subsets II problem. Negative numbers are appended as text the same way.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/permutations/" rel="noopener noreferrer" target="_blank">Permutations</a>. <code>O(n * n!)</code>. An in-place swap version also works. Undo, or swap back, is required.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The permutations of <code>1</code> and <code>2</code> are <code>12 21</code>. Three distinct numbers have count <code>6</code>.</p>
+<p><code>1</code> then the free <code>2</code> builds <code>12</code>. After <code>used[1]</code> and <code>used[0]</code> are cleared, <code>2</code> goes first and <code>21</code> is built. Three letters are <code>3 * 2 * 1 = 6</code>. Without the undo, the next branch still sees the flags as true.</p>
+<figure class="code"><figcaption><span>Dsa19I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I2 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">boolean</span>[] used, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (path.length() == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+            out.append(path);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (used[i]) <span class="tok-k">continue</span>;
+            used[i] = <span class="tok-l">true</span>;
+            go(a, used, path + a[i], out);
+            used[i] = <span class="tok-l">false</span>;
+        }
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> count(<span class="tok-k">int</span> n) {
+        <span class="tok-k">int</span> c = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">2</span>; i &lt;= n; i++) c *= i;
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// undo the used flag or the next branch cannot reuse the letter</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+        System.out.println(count(<span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12 21
+6</code></pre></figure>
+<p><strong>Time and space:</strong> All permutations are <code>O(n * n!)</code> time. The used array and the stack are <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty input is one empty permutation. One number is only that number. Duplicates repeat the same line until a sorted skip is added. An in-place swap version also needs the swap back.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/combination-sum/" rel="noopener noreferrer" target="_blank">Combination Sum</a>. The same number may be reused in this problem. Cut the unlimited branch with a sort and a start index.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Target <code>6</code> has two combinations: <code>3,3</code> and <code>2,2,2</code>.</p>
+<p>Skip tries <code>3</code> alone first. <code>3</code> may be reused, and <code>3+3 = 6</code>. Then <code>2</code> remains: <code>2+2+2 = 6</code>. The start index only moves forward on a skip, so <code>3,2,2</code> is not stored as another order. Staying on the same index is the reuse.</p>
+<figure class="code"><figcaption><span>Dsa19I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I3 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, <span class="tok-k">int</span> left, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (left == <span class="tok-n">0</span>) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">'|'</span>);
+            out.append(path);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">if</span> (i == a.length || left &lt; <span class="tok-n">0</span>) <span class="tok-k">return</span>;
+        go(a, i + <span class="tok-n">1</span>, left, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + <span class="tok-s">&quot;,&quot;</span> + a[i];
+        go(a, i, left - a[i], next, out);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// stay on the same index so 2 can be chosen again</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>}, <span class="tok-n">0</span>, <span class="tok-n">6</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,3|2,2,2</code></pre></figure>
+<p><strong>Time and space:</strong> The branch depends on the target and the candidates. This small input has two answers. The stack can be as deep as the amount, so space is <code>O(target)</code>.</p>
+<p><strong>Edges:</strong> Target <code>0</code> is one empty combination. If no candidate can finish the leftover target, nothing is printed. A negative candidate can make an unlimited branch. Duplicate candidates need a sorted skip.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/word-search/" rel="noopener noreferrer" target="_blank">Word Search</a>. The board is <code>O(rows * cols * 4^L)</code>. Undo the visited cell.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ab</code> is found, true. <code>ad</code> is a diagonal, false.</p>
+<p>The board is <code>a b / c d</code>. From <code>a</code>, the right cell <code>b</code> is a direct neighbour, so <code>ab</code> is built. <code>d</code> is diagonal and is not a neighbour of <code>a</code> in the four directions. A visit writes <code>#</code>, and the return puts the old letter back, otherwise the next word would read a broken board.</p>
+<figure class="code"><figcaption><span>Dsa19I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I4 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> exist(<span class="tok-k">char</span>[][] b, String w) {
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; b.length; r++) {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; b[<span class="tok-n">0</span>].length; c++) {
+                <span class="tok-k">if</span> (dfs(b, w, r, c, <span class="tok-n">0</span>)) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+            }
+        }
+        <span class="tok-k">return</span> <span class="tok-l">false</span>;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> dfs(<span class="tok-k">char</span>[][] b, String w, <span class="tok-k">int</span> r, <span class="tok-k">int</span> c, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (k == w.length()) <span class="tok-k">return</span> <span class="tok-l">true</span>;
+        <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= b.length || c &gt;= b[<span class="tok-n">0</span>].length || b[r][c] != w.charAt(k)) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        <span class="tok-k">char</span> save = b[r][c];
+        b[r][c] = <span class="tok-s">'#'</span>;
+        <span class="tok-k">boolean</span> ok = dfs(b, w, r + <span class="tok-n">1</span>, c, k + <span class="tok-n">1</span>) || dfs(b, w, r - <span class="tok-n">1</span>, c, k + <span class="tok-n">1</span>)
+            || dfs(b, w, r, c + <span class="tok-n">1</span>, k + <span class="tok-n">1</span>) || dfs(b, w, r, c - <span class="tok-n">1</span>, k + <span class="tok-n">1</span>);
+        b[r][c] = save;
+        <span class="tok-k">return</span> ok;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// mark the cell, then put the letter back for the next branch</span>
+        <span class="tok-k">char</span>[][] b = {{<span class="tok-s">'a'</span>, <span class="tok-s">'b'</span>}, {<span class="tok-s">'c'</span>, <span class="tok-s">'d'</span>}};
+        System.out.println(exist(b, <span class="tok-s">&quot;ab&quot;</span>));
+        System.out.println(exist(b, <span class="tok-s">&quot;ad&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Each cell can branch like <code>4^L</code>. Time is <code>O(rows * cols * 4^L)</code>. The stack is <code>O(L)</code> space.</p>
+<p><strong>Edges:</strong> An empty word is true, because length <code>0</code> matches at once. One cell with that letter is true. A word longer than the board is false. The same cell cannot be reused in one path, and the undo is what frees it for a later path.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/n-queens/" rel="noopener noreferrer" target="_blank">N-Queens</a>. Row by row. Columns and diagonals are <code>O(n)</code> space. <code>n = 1</code> has one solution.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>n = 1</code> has <code>1</code> solution. <code>n = 4</code> has <code>2</code> solutions.</p>
+<p>One queen per row. At <code>n = 1</code> there is a single column and no clash. At <code>n = 4</code> the columns and both diagonals seat four queens in two different ways. Without the undo, the first queen would lock columns for the next row by mistake.</p>
+<figure class="code"><figcaption><span>Dsa19I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I5 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> count(<span class="tok-k">int</span> n) {
+        <span class="tok-k">boolean</span>[] col = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[n];
+        <span class="tok-k">boolean</span>[] d1 = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span> * n];
+        <span class="tok-k">boolean</span>[] d2 = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span> * n];
+        <span class="tok-k">return</span> place(<span class="tok-n">0</span>, n, col, d1, d2);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> place(<span class="tok-k">int</span> r, <span class="tok-k">int</span> n, <span class="tok-k">boolean</span>[] col, <span class="tok-k">boolean</span>[] d1, <span class="tok-k">boolean</span>[] d2) {
+        <span class="tok-k">if</span> (r == n) <span class="tok-k">return</span> <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> ways = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; n; c++) {
+            <span class="tok-k">int</span> a = r - c + n, b = r + c;
+            <span class="tok-k">if</span> (col[c] || d1[a] || d2[b]) <span class="tok-k">continue</span>;
+            col[c] = d1[a] = d2[b] = <span class="tok-l">true</span>;
+            ways += place(r + <span class="tok-n">1</span>, n, col, d1, d2);
+            col[c] = d1[a] = d2[b] = <span class="tok-l">false</span>;
+        }
+        <span class="tok-k">return</span> ways;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one queen per row, undo the column and both diagonals</span>
+        System.out.println(count(<span class="tok-n">1</span>));
+        System.out.println(count(<span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2</code></pre></figure>
+<p><strong>Time and space:</strong> The branch goes row by row. Columns and diagonals are <code>O(n)</code> space. Time follows the branches, roughly exponential in <code>n</code>.</p>
+<p><strong>Edges:</strong> <code>n = 1</code> is one solution. <code>n = 2</code> and <code>n = 3</code> are <code>0</code>, because two queens clash on that small board. <code>n = 0</code> is one empty placement, count <code>1</code>, and there is no board. A column flag left true kills the next solution.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/palindrome-partitioning/" rel="noopener noreferrer" target="_blank">Palindrome Partitioning</a>. The cuts sit near <code>O(n * 2^n)</code>. A palindrome check of the middle substring can be <code>O(n)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>aab</code> has <code>2</code> partitions: <code>a|a|b</code> and <code>aa|b</code>.</p>
+<p>From index <code>0</code>, <code>a</code> is a palindrome, then <code>a</code>, then <code>b</code>. The other cut takes <code>aa</code>, which is a palindrome, and leaves <code>b</code>. The whole <code>aab</code> is not a palindrome, because the first <code>a</code> and the last <code>b</code> differ. The count is <code>2</code>.</p>
+<figure class="code"><figcaption><span>Dsa19I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> count(String s) {
+        <span class="tok-k">return</span> cut(s, <span class="tok-n">0</span>);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> cut(String s, <span class="tok-k">int</span> i) {
+        <span class="tok-k">if</span> (i == s.length()) <span class="tok-k">return</span> <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> ways = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = i; j &lt; s.length(); j++) {
+            <span class="tok-k">if</span> (pal(s, i, j)) ways += cut(s, j + <span class="tok-n">1</span>);
+        }
+        <span class="tok-k">return</span> ways;
+    }
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> pal(String s, <span class="tok-k">int</span> i, <span class="tok-k">int</span> j) {
+        <span class="tok-k">while</span> (i &lt; j) {
+            <span class="tok-k">if</span> (s.charAt(i) != s.charAt(j)) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            i++;
+            j--;
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a|a|b and aa|b are the two cuts of aab</span>
+        System.out.println(count(<span class="tok-s">&quot;aab&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> The cuts sit near <code>O(n * 2^n)</code>. Each palindrome check can be <code>O(n)</code>. The stack is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> An empty string is one empty partition, count <code>1</code>. One letter is always <code>1</code>. All equal letters produce more cuts. Duplicate characters can form a palindrome, while different letters in the middle make the check false.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/generate-parentheses/" rel="noopener noreferrer" target="_blank">Generate Parentheses</a>. Catalan-shaped calls. The open count must not fall behind the close count. <code>n = 0</code> is one empty string.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> For <code>n = 2</code> the strings are <code>(())</code> and <code>()()</code>. For <code>n = 0</code> there is one empty string, count <code>1</code>.</p>
+<p>Two opens then two closes build <code>(())</code>. Back up, close after one open, then open, then close: <code>()()</code>. A close is added only while <code>close &lt; open</code>. At <code>n = 0</code> the length <code>0</code> is already complete, so there is one empty answer.</p>
+<figure class="code"><figcaption><span>Dsa19I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19I7 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span> n, <span class="tok-k">int</span> open, <span class="tok-k">int</span> close, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (path.length() == <span class="tok-n">2</span> * n) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+            out.append(path);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">if</span> (open &lt; n) go(n, open + <span class="tok-n">1</span>, close, path + <span class="tok-s">&quot;(&quot;</span>, out);
+        <span class="tok-k">if</span> (close &lt; open) go(n, open, close + <span class="tok-n">1</span>, path + <span class="tok-s">&quot;)&quot;</span>, out);
+    }
+    <span class="tok-k">static</span> <span class="tok-k">int</span> emptyCount(<span class="tok-k">int</span> n) {
+        <span class="tok-k">return</span> n == <span class="tok-n">0</span> ? <span class="tok-n">1</span> : <span class="tok-n">0</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// an open may be added while opens remain; a close only after an open</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-n">2</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+        System.out.println(emptyCount(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>(()) ()()
+1</code></pre></figure>
+<p><strong>Time and space:</strong> The calls follow a Catalan shape, and <code>n = 2</code> has two strings. The stack is <code>O(n)</code> space.</p>
+<p><strong>Edges:</strong> <code>n = 0</code> is one empty string. <code>n = 1</code> is only <code>()</code>. A close written first is illegal, and the guard blocks it. Duplicate strings appear if the open and close counts are no longer checked.</p></div></details>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. Choose, explore, undo.</strong> Give the three steps names, and then the code is easier to read.</li><li><strong>2. Subsets.</strong> A subset is a group of some numbers from the array.</li><li><strong>3. Permutations.</strong> A permutation means every letter is used, and the order can differ.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>On <code>{1, 2}</code>, in skip-first order, which four subsets appear, and how does the empty subset show on the screen?</li><li>In SubsetDemo, why does the take call run after the skip call?</li><li>Why does <code>path + &quot;,&quot; + a[i]</code> add a comma only when the path is not already empty?</li><li>In PermDemo, are both slots of <code>new boolean[2]</code> true or false at the start?</li><li>After <code>AB</code> is printed, if you do not write <code>used[1] = false</code>, why is <code>BA</code> not built?</li><li>The base case in a subset is <code>i == a.length</code>, and in a permutation it is <code>path.length() == a.length</code>. Say both stopping conditions in your own words.</li><li>Two letters have two permutations. When a third letter arrives, why does the count become six?</li></ol>
+<ol><li>On <code>{1, 2}</code>, in skip-first order, which four subsets appear, and how does the empty subset show on the screen?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The four subsets are <code>-</code>, <code>2</code>, <code>1</code>, and <code>1,2</code>. The empty subset shows up as <code>-</code>.</p>
+<p>Skip <code>1</code>, skip <code>2</code>: the path is empty, so a dash. Skip <code>1</code>, take <code>2</code>: <code>2</code>. Take <code>1</code>, skip <code>2</code>: <code>1</code>. Take <code>1</code>, take <code>2</code>: <code>1,2</code>. A raw empty string would be invisible on the screen, so the dash stands in for it.</p>
+<figure class="code"><figcaption><span>Dsa19Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q1 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (i == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">'|'</span>);
+            out.append(path.isEmpty() ? <span class="tok-s">&quot;-&quot;</span> : path);
+            <span class="tok-k">return</span>;
+        }
+        go(a, i + <span class="tok-n">1</span>, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + <span class="tok-s">&quot;,&quot;</span> + a[i];
+        go(a, i + <span class="tok-n">1</span>, next, out);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// empty path prints as a dash so the blank subset is visible</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure>
+<p><strong>Time and space:</strong> <code>n = 2</code> has <code>4</code> subsets, time <code>O(n * 2^n)</code>. The stack is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> An empty array is one dash. One number <code>1</code> prints <code>-|1</code>. A duplicate pair <code>1, 1</code> would write the same shape twice. A negative number is joined into the path with its minus sign.</p></div></details>
+<ol start="2"><li>In SubsetDemo, why does the take call run after the skip call?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The take call runs later because the skip call is written above it and must return before take starts.</p>
+<p>That is why <code>-</code> and <code>2</code> print first. <code>1</code> and <code>1,2</code> arrive only after the skip-<code>1</code> branch has finished. Write the take call above the skip call and the order flips.</p>
+<figure class="code"><figcaption><span>Dsa19Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q2 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, String path, StringBuilder out) {
+        <span class="tok-k">if</span> (i == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">'|'</span>);
+            out.append(path.isEmpty() ? <span class="tok-s">&quot;-&quot;</span> : path);
+            <span class="tok-k">return</span>;
+        }
+        go(a, i + <span class="tok-n">1</span>, path, out);
+        String next = path.isEmpty() ? Integer.toString(a[i]) : path + <span class="tok-s">&quot;,&quot;</span> + a[i];
+        go(a, i + <span class="tok-n">1</span>, next, out);
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the skip call is written above the take call, so it finishes first</span>
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-n">0</span>, <span class="tok-s">&quot;&quot;</span>, out);
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-|2|1|1,2</code></pre></figure>
+<p><strong>Time and space:</strong> The two calls together are <code>O(n * 2^n)</code> time. The stack is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> An empty array makes no take or skip call. It hits the base case at once. One element prints the skip dash first and the taken number later. A duplicate element does not change the order. It only repeats text.</p></div></details>
+<ol start="3"><li>Why does <code>path + &quot;,&quot; + a[i]</code> add a comma only when the path is not already empty?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The comma is added only when the path is already non-empty. An empty path becomes <code>1</code>. Path <code>1</code> becomes <code>1,2</code>.</p>
+<p>The first number stands alone. A comma in front of it would make <code>,1</code>, which does not look like the subset. The comma between the second number and the first is only a separator.</p>
+<figure class="code"><figcaption><span>Dsa19Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q3 {
+    <span class="tok-k">static</span> String next(String path, <span class="tok-k">int</span> value) {
+        <span class="tok-k">return</span> path.isEmpty() ? Integer.toString(value) : path + <span class="tok-s">&quot;,&quot;</span> + value;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a comma is only a separator between two numbers already chosen</span>
+        System.out.println(next(<span class="tok-s">&quot;&quot;</span>, <span class="tok-n">1</span>));
+        System.out.println(next(<span class="tok-s">&quot;1&quot;</span>, <span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+1,2</code></pre></figure>
+<p><strong>Time and space:</strong> Joining one string is <code>O(L)</code> time, where <code>L</code> is the path length. The new string is <code>O(L)</code> space.</p>
+<p><strong>Edges:</strong> An empty path with no value is written as a dash elsewhere, not with a comma. One number has no comma. Two equal numbers <code>1,1</code> still get a comma. A negative value is joined at the end, with the comma before it.</p></div></details>
+<ol start="4"><li>In PermDemo, are both slots of <code>new boolean[2]</code> true or false at the start?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Both slots are <code>false</code>. They are not <code>true</code>.</p>
+<p><code>new boolean[2]</code> fills the Java default <code>false</code>. <code>false</code> means that letter is not in the path yet. A start of <code>true</code> would make the first letter hit <code>continue</code> too, and <code>AB</code> would never be built.</p>
+<figure class="code"><figcaption><span>Dsa19Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a new boolean array starts false, which means not used yet</span>
+        <span class="tok-k">boolean</span>[] used = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>];
+        System.out.println(used[<span class="tok-n">0</span>]);
+        System.out.println(used[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Two slots are <code>O(1)</code> time and <code>O(n)</code> space, here <code>n = 2</code>.</p>
+<p><strong>Edges:</strong> <code>new boolean[0]</code> has no slot, and the empty permutation hits the base case at once. <code>new boolean[1]</code> is one <code>false</code>. If the slots are set to <code>true</code> by hand, every letter looks used. Duplicate letters still start as <code>false</code>.</p></div></details>
+<ol start="5"><li>After <code>AB</code> is printed, if you do not write <code>used[1] = false</code>, why is <code>BA</code> not built?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> With the undo, the print is <code>AB BA</code>. If <code>used[1] = false</code> is left out, only <code>AB</code> remains.</p>
+<p>When <code>AB</code> is printed, the flag for <code>B</code> is true. Leave it true and the outer loop at <code>i = 1</code> cannot make <code>B</code> the first letter. It hits <code>continue</code>. The flag for <code>A</code> stays true too, so <code>A</code> is not free inside a <code>BA</code> either.</p>
+<figure class="code"><figcaption><span>Dsa19Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">void</span> go(<span class="tok-k">char</span>[] a, <span class="tok-k">boolean</span>[] used, String path, StringBuilder out, <span class="tok-k">boolean</span> undo) {
+        <span class="tok-k">if</span> (path.length() == a.length) {
+            <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+            out.append(path);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (used[i]) <span class="tok-k">continue</span>;
+            used[i] = <span class="tok-l">true</span>;
+            go(a, used, path + a[i], out, undo);
+            <span class="tok-k">if</span> (undo) used[i] = <span class="tok-l">false</span>;
+        }
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// without clearing used[1], B stays taken and BA never starts</span>
+        StringBuilder yes = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">char</span>[]{<span class="tok-s">'A'</span>, <span class="tok-s">'B'</span>}, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>, yes, <span class="tok-l">true</span>);
+        StringBuilder no = <span class="tok-k">new</span> StringBuilder();
+        go(<span class="tok-k">new</span> <span class="tok-k">char</span>[]{<span class="tok-s">'A'</span>, <span class="tok-s">'B'</span>}, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">2</span>], <span class="tok-s">&quot;&quot;</span>, no, <span class="tok-l">false</span>);
+        System.out.println(yes);
+        System.out.println(no);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>AB BA
+AB</code></pre></figure>
+<p><strong>Time and space:</strong> Two letters are a small <code>O(n * n!)</code> case with two lines. The used array is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> One letter is the same single permutation even without an undo, because there is no second branch. An empty array never touches a flag. Duplicate letters <code>A, A</code> leave both slots true without the undo. A third letter drops every line that should have started with <code>B</code> or <code>C</code>.</p></div></details>
+<ol start="6"><li>The base case in a subset is <code>i == a.length</code>, and in a permutation it is <code>path.length() == a.length</code>. Say both stopping conditions in your own words.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A subset stops when the index reaches the end <code>2</code>, after every number has been skipped or taken. A permutation stops when the path length is <code>2</code>, after every slot is filled.</p>
+<p>Both numbers are <code>2</code>, and the meaning is different. In a subset, <code>i == a.length</code> can be true even though some numbers were dropped. In a permutation, the path is full only when no letter is left out.</p>
+<figure class="code"><figcaption><span>Dsa19Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// subset stops when every index is decided; perm stops when the path is full</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">2</span>;
+        String path = <span class="tok-s">&quot;AB&quot;</span>;
+        System.out.println(i);
+        System.out.println(path.length());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Both checks are <code>O(1)</code>. Subset time is <code>O(n * 2^n)</code> and permutation time is <code>O(n * n!)</code>. The stack is <code>O(n)</code> for both.</p>
+<p><strong>Edges:</strong> On an empty array the subset index is already <code>0</code> and the length is <code>0</code>, one empty subset. The permutation path already has length <code>0</code>, one empty line. One element stops both after a single decision. Duplicates do not change the stopping test.</p></div></details>
+<ol start="7"><li>Two letters have two permutations. When a third letter arrives, why does the count become six?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Two letters have <code>2</code> permutations. A third letter makes the count <code>6</code>.</p>
+<p><code>A</code> and <code>B</code> give <code>AB</code> and <code>BA</code>. A third letter <code>C</code> can sit first, in the middle, or last. Each old permutation has <code>3</code> places, <code>2 * 3 = 6</code>. That is the same as <code>3 * 2 * 1</code>. The order is <code>ABC</code>, <code>ACB</code>, <code>BAC</code>, <code>BCA</code>, <code>CAB</code>, <code>CBA</code>.</p>
+<figure class="code"><figcaption><span>Dsa19Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa19Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
+        <span class="tok-k">int</span> c = <span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">2</span>; i &lt;= n; i++) c *= i;
+        <span class="tok-k">return</span> c;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 2! is 2, and 3! is 6 because the new letter can sit in any of three places</span>
+        System.out.println(fact(<span class="tok-n">2</span>));
+        System.out.println(fact(<span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+6</code></pre></figure>
+<p><strong>Time and space:</strong> The count itself is <code>O(n)</code>. Writing every permutation is <code>O(n * n!)</code> time and output space.</p>
+<p><strong>Edges:</strong> Zero letters is <code>1</code> empty permutation. One letter is <code>1</code>. Duplicate letters print more than the distinct factorial if each index is treated as a different letter. A large <code>n</code> can overflow <code>int</code>, and the shape of the count is still <code>n!</code>.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write the subsets of <code>{1, 2, 3}</code> in the same skip-then-take order that <code>go</code> uses. Write the empty subset as <code>-</code>. Put a pipe between them, the way SubsetDemo builds one line. With each subset, write a short note: which number was skipped and which number was taken. There should be eight subsets, because each new number doubles the count.</p>
 <p>After that, write the permutation trace without running the code. If the letters are <code>A</code>, <code>B</code>, and <code>C</code>, write the six permutations in the order the <code>for</code> loop gives: first those that start with <code>A</code>, then those that start with <code>B</code>, then those that start with <code>C</code>. Under each permutation, write the state of the three flags when the base case runs, and write which index becomes <code>false</code> after the return. In two or three sentences of your own, write why only <code>ABC</code> would remain if <code>used[i] = false</code> were removed. A new Java file is not part of this assignment. The paper trace is the answer.</p>
@@ -330,6 +1095,7 @@
 <p>A <code>boolean[]</code> is one object that every call shares. <code>used[i] = true</code> writes inside that same object. Returning does not make the array old again. That is why <code>used[i] = false</code> must be written by hand. In an interview it is enough to say this difference: a value that is passed by building a new one undoes itself. A value written into a shared array must be erased again.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../greedy/"><span>Previous</span><strong>Greedy</strong></a><a class="pager__next" href="../dynamic-programming/"><span>Next</span><strong>Dynamic Programming</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -337,7 +1103,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

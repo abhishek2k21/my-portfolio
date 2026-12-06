@@ -19,25 +19,37 @@ I think of the window as a bus window. Sometimes the width is fixed, such as alw
 ## 1. Fixed size
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de. Yeh Swiggy ka private bill nahi hai.
-en: A system like Swiggy could keep the sum of the last three orders by adding the newest order and removing the oldest. This is not Swiggy's private bill.
+name: IRCTC
+hi: Ek system jaise IRCTC pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.
+en: A system like IRCTC could keep the sum of the last three orders by adding the newest order and removing the oldest.
 :::
 
 :::steps
 title: Sum of the last three orders
-subtitle: Like Swiggy adding the last three orders
+subtitle: Like IRCTC adding the last three orders
 nodes: Sum 8 | Sum 7 | Sum 9
 captions: 2+1+5 | drop 2 add 1 | drop 1 add 3
 pill: ok | best 9
-step: 1. First window | Indexes 0, 1, and 2 sum to 8, and that sum is the starting best
-step: 2. Slide | 2 leaves and 1 enters, so the sum is 7 and best stays 8
-step: 3. Winner | 1 leaves and 3 enters, and 5+1+3 makes 9 the new best
+step: 1. First window | Indexes 0, 1, and 2 sum to 8, and that sum is the starting best | focus: 0
+step: 2. Slide | 2 leaves and 1 enters, so the sum is 7 and best stays 8 | focus: 1
+step: 3. Winner | 1 leaves and 3 enters, and 5+1+3 makes 9 the new best | focus: 2
 :::
 
 The width of a fixed window is known in advance. In this program the width is `k`, and the value of `k` is `3`. Three numbers are inside. When a new number arrives from the right, an old number leaves from the left. The width stays `3`.
 
 ### 1.1 First window
+
+:::steps
+title: First window
+subtitle: Like a worked trace of First window
+nodes: 0 | 1 | 2 | 5
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 0 | The first window is at indexes , , and . | focus: 0
+step: 2. 1 | That sum is built once by adding directly. | focus: 1
+step: 3. 2 | starts at zero, then the loop runs from while . | focus: 2
+step: 4. 5 | First is added, and the sum is . | focus: 3
+:::
 
 The first window is at indexes `0`, `1`, and `2`. The values are `2`, `1`, and `5`. Their sum is `8`. That sum is built once by adding directly. `sum` starts at zero, then the loop runs from `i = 0` while `i < k`. First `2` is added, and the sum is `2`. Then `1` is added, and the sum is `3`. Then `5` is added, and the sum is `8`. This loop does not touch more than three slots, because `k` itself is three.
 
@@ -62,7 +74,7 @@ The mistake here is to treat `i - k` as `i - k + 1`. `i - k + 1` is the start of
 ```java WindowSum.java run
 public class WindowSum {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {2, 1, 5, 1, 3};
         int k = 3;
         int sum = 0;
@@ -88,24 +100,38 @@ There is one line, because the question asks for the largest sum, not a list of 
 ## 2. A moving start
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye. Yeh Swiggy ka asli coupon nahi hai.
-en: A system like Swiggy could grow an order-note window until a letter appears twice, then jump the start past the older copy. This is not a real Swiggy coupon.
+name: Uber
+hi: Ek system jaise Uber ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.
+en: A system like Uber could grow an order-note window until a letter appears twice, then jump the start past the older copy.
 :::
 
 :::steps
 title: Window until a letter repeats
-subtitle: Like a Swiggy order note with no repeated letter
+subtitle: Like a Uber order note with no repeated letter
 nodes: a | b | c | a
 captions: start 0 | length 2 | length 3 | start jumps
 pill: ok | length 3
-step: 1. Window grows | Through abc no letter appears twice, the length is 3, and best is 3
-step: 2. Start jumps | The second a was at index 0, so start moves to 1 and bca still has length 3
+step: 1. Window grows | Through abc no letter appears twice, the length is 3, and best is 3 | focus: 0
+step: 2. Start jumps | The second a was at index 0, so start moves to 1 and bca still has length 3 | focus: 3
+step: 3. b | This node is b. Its role in the picture is length 2. | focus: 1
+step: 4. c | This node is c. Its role in the picture is length 3. | focus: 2
 :::
 
 Nobody hands the next window a width `k`. The rule is this: no letter may appear twice inside the substring. The end grows by one at every step. The start stays where it is while the rule holds, and it jumps forward when some letter shows up a second time inside the window.
 
 ### 2.1 No repeat
+
+:::steps
+title: No repeat
+subtitle: Like a worked trace of No repeat
+nodes: longest | abca | 3 | abc
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. longest | The method returns a length, not the substring itself. | focus: 0
+step: 2. abca | You can say or you can say . | focus: 1
+step: 3. 3 | The program does not print letters, only that length. | focus: 2
+step: 4. abc | Two characters cannot stay in one window, so the longest safe window is one character. | focus: 3
+:::
 
 The `longest` method returns a length, not the substring itself. The answer for `abca` is `3`. You can say `abc` or you can say `bca`. Both have length `3`. The program does not print letters, only that length. The answer for `bbbb` is `1`. Two `b` characters cannot stay in one window, so the longest safe window is one character.
 
@@ -144,7 +170,7 @@ public class UniqueWindow {
         return best;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(longest("abca"));
         System.out.println(longest("bbbb"));
     }
@@ -163,24 +189,37 @@ The first line is `abca`. The length of the longest unique window is `3`. The se
 ## 3. Name the difference
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start. Yeh Swiggy ka internal design nahi hai.
-en: A system like Swiggy could store a fixed sum of three orders, or a moving start when the window grows until a repeat. This is not Swiggy's internal design.
+name: Google Maps
+hi: Ek system jaise Google Maps kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.
+en: A system like Google Maps could store a fixed sum of three orders, or a moving start when the window grows until a repeat.
 :::
 
 :::steps
 title: Fixed width or a moving start
-subtitle: Like a Swiggy window that is fixed or still growing
+subtitle: Like a Google Maps window that is fixed or still growing
 nodes: k = 3 | start | best
 captions: width stays | jumps forward | longest kept
 pill: ok | one pass
-step: 1. Fixed slide | The new order is added and the old a[i - k] leaves the sum
-step: 2. Start jump | On a repeat, start moves to the index just after the older copy
+step: 1. Fixed slide | The new order is added and the old a[i - k] leaves the sum | focus: 0
+step: 2. Start jump | On a repeat, start moves to the index just after the older copy | focus: 1
+step: 3. best | This node is best. Its role in the picture is longest kept. | focus: 2
 :::
 
 Both programs walk one line. In both, the right edge moves forward. The difference is the width, and the thing you keep in the extra variables.
 
 ### 3.1 Fixed versus grow-shrink
+
+:::steps
+title: Fixed versus grow-shrink
+subtitle: Like a worked trace of Fixed versus grow-shrink
+nodes: k | WindowSum | 3 | i - k + 1
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. k | In a fixed window, is still after every step. | focus: 0
+step: 2. WindowSum | A new number arrived, an old number left, and the width did not change. | focus: 1
+step: 3. 3 | You do not even keep the start in a separate variable. | focus: 2
+step: 4. i - k + 1 | The start comes out as when you need it. | focus: 3
+:::
 
 In a fixed window, `k` is still `k` after every step. In `WindowSum`, `k` is `3`. A new number arrived, an old number left, and the width did not change. You do not even keep the start in a separate variable. The start comes out as `i - k + 1` when you need it. In this sample the start is `0` first, then `1`, then `2`. Each time it is exactly one step.
 
@@ -191,6 +230,18 @@ In both, the end does not move backward. That is what keeps them apart from look
 If you keep adding a fixed window from the start the way a grow-shrink window might, the answer can come out the same and the work is larger. Add `2, 1, 5`, then add `1, 5, 1` from the start. The middle part is added twice. The slide removes that repetition. On a short list both ways give `9`. Keep the slide habit, so that on a long list each number is added once and subtracted once.
 
 ### 3.2 What you store
+
+:::steps
+title: What you store
+subtitle: Like a worked trace of What you store
+nodes: WindowSum | int | sum | best
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. WindowSum | does not keep a copy of the whole window. | focus: 0
+step: 2. int | It keeps two values: the current , and the so far. | focus: 1
+step: 3. sum | The meaning of the window comes out of the indexes. | focus: 2
+step: 4. best | is known, is known, so which three numbers are inside does not need a separate list. | focus: 3
+:::
 
 `WindowSum` does not keep a copy of the whole window. It keeps two `int` values: the current `sum`, and the `best` so far. The meaning of the window comes out of the indexes. `i` is known, `k` is known, so which three numbers are inside does not need a separate list. The sum updates by add and subtract. For a max-sum question that store is enough.
 
@@ -218,21 +269,573 @@ The longest unique stretch of `abca` is `3`. Twenty-six slots for the last index
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Maximum Average Subarray I](https://leetcode.com/problems/maximum-average-subarray-i/). The fixed-window sum is `O(n)`. Divide the sum by `k` for the average. If `k` is larger than the length, the input is invalid.
+
+:::answer
+**Answer:** The average is `12.75`.
+
+On `1, 12, -5, -6, 50, 3` with `k = 4`, the windows are `1+12-5-6 = 2`, `12-5-6+50 = 51`, and `-5-6+50+3 = 42`. The best sum is `51`. The average is `51 / 4 = 12.75`. Adding every window from scratch is `O(nk)`. The slide is `O(n)`. If `k` is larger than the length, the input is invalid.
+
+```java Dsa08I1.java run
+public class Dsa08I1 {
+    public static void main(String[] args) {
+        // keep the best sum, then divide by k
+        int[] a = {1, 12, -5, -6, 50, 3};
+        int k = 4;
+        int sum = 0;
+        for (int i = 0; i < k; i++) sum += a[i];
+        int best = sum;
+        for (int i = k; i < a.length; i++) {
+            sum += a[i] - a[i - k];
+            if (sum > best) best = sum;
+        }
+        System.out.println(best / 4.0);
+    }
+}
+```
+
+**Expected output**
+
+```output
+12.75
+```
+
+**Time and space:** The window is `O(n)` time and `O(1)` extra space.
+
+**Edges:** `k = 1` makes the average the largest element. One window is itself the average. An empty array or `k > n` cannot build a window.
+:::
+
 2. [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/). The last index is `O(n)`. An empty string is `0`. A fully unique string is `n`.
+
+:::answer
+**Answer:** The length is `3`.
+
+On `abcabcbb`, `abc` reaches length `3`. The second `a` moves the start past the old `a`, and the window stays as long as `bca`. Later repeats never push the length above `3`. The last index is `O(n)`. An empty string is `0`. A fully unique string is `n`.
+
+```java Dsa08I2.java run
+public class Dsa08I2 {
+    public static void main(String[] args) {
+        // last index, start only moves forward
+        String s = "abcabcbb";
+        int[] last = new int[128];
+        java.util.Arrays.fill(last, -1);
+        int start = 0;
+        int best = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int c = s.charAt(i);
+            if (last[c] >= start) start = last[c] + 1;
+            last[c] = i;
+            int len = i - start + 1;
+            if (len > best) best = len;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** The walk is `O(n)` time and `O(1)` space on a fixed character range.
+
+**Edges:** An empty string is `0`. One character is `1`. All identical characters are `1`. Spaces or a wider character set can overflow `128` slots, so use a map.
+:::
+
 3. [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/). Grow and shrink are `O(n)`. If it cannot be built, return `0`. The values are assumed positive.
+
+:::answer
+**Answer:** The shortest length is `2`. `4 + 3` meets target `7`.
+
+`2, 3, 1, 2` sums to `8` with length `4`. Shrinking reaches `4 + 3`, length `2`, and the sum is still `7`. No shorter window builds `7`. Grow and shrink both move only forward, so the total is `O(n)`. If it cannot be built, return `0`. The values are assumed positive. A negative breaks the shrink rule.
+
+```java Dsa08I3.java run
+public class Dsa08I3 {
+    public static void main(String[] args) {
+        // grow until the sum fits, then shrink from the left
+        int[] a = {2, 3, 1, 2, 4, 3};
+        int target = 7;
+        int sum = 0;
+        int start = 0;
+        int best = Integer.MAX_VALUE;
+        for (int i = 0; i < a.length; i++) {
+            sum += a[i];
+            while (sum >= target) {
+                int len = i - start + 1;
+                if (len < best) best = len;
+                sum -= a[start];
+                start++;
+            }
+        }
+        System.out.println(best == Integer.MAX_VALUE ? 0 : best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** Grow and shrink are `O(n)` time and `O(1)` space.
+
+**Edges:** An empty array returns `0`. One element returns `1` when it is at least the target, otherwise `0`. A target of `0` on a positive array needs a separate decision. This target is positive.
+:::
+
 4. [Permutation in String](https://leetcode.com/problems/permutation-in-string/). Fixed-window counts are `O(n)`. If the text is shorter than the pattern, return false.
+
+:::answer
+**Answer:** `true`.
+
+The pattern is `ab`. Inside `eidbaooo` the window `ba` has counts `a:1, b:1`, which match the pattern. A fixed window adds one letter and drops one old letter on each step. If the text is shorter than the pattern, return false. The counts are `O(n)`.
+
+```java Dsa08I4.java run
+public class Dsa08I4 {
+    public static void main(String[] args) {
+        // fixed window of counts, compare with the pattern
+        String s1 = "ab";
+        String s2 = "eidbaooo";
+        int[] need = new int[26];
+        int[] win = new int[26];
+        for (int i = 0; i < s1.length(); i++) need[s1.charAt(i) - 'a']++;
+        boolean ok = false;
+        for (int i = 0; i < s2.length(); i++) {
+            win[s2.charAt(i) - 'a']++;
+            if (i >= s1.length()) win[s2.charAt(i - s1.length()) - 'a']--;
+            if (i >= s1.length() - 1 && java.util.Arrays.equals(need, win)) ok = true;
+        }
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+```
+
+**Time and space:** The fixed counts are `O(n)` time and `O(1)` space on `26`.
+
+**Edges:** An empty pattern can be treated as `true`. A shorter text is `false`. A repeated letter in the pattern must match a count above `1`.
+:::
+
 5. [Fruit Into Baskets](https://leetcode.com/problems/fruit-into-baskets/). A window of two types is `O(n)`. When a third type arrives, start moves forward.
+
+:::answer
+**Answer:** The length is `3`.
+
+`1, 2, 1` has only two types, so the whole line is one window. A third type would move the start forward until the types are back to two. A map stores the count of each type. The window is `O(n)` because the start only moves forward.
+
+```java Dsa08I5.java run
+public class Dsa08I5 {
+    public static void main(String[] args) {
+        // at most two types, start moves when a third arrives
+        int[] a = {1, 2, 1};
+        java.util.Map<Integer, Integer> count = new java.util.HashMap<>();
+        int start = 0;
+        int best = 0;
+        for (int i = 0; i < a.length; i++) {
+            count.put(a[i], count.getOrDefault(a[i], 0) + 1);
+            while (count.size() > 2) {
+                int left = a[start];
+                count.put(left, count.get(left) - 1);
+                if (count.get(left) == 0) count.remove(left);
+                start++;
+            }
+            int len = i - start + 1;
+            if (len > best) best = len;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** The walk is `O(n)` time, and the map is `O(1)` space while the types stay at two. Distinct types in the worst row are `O(n)` space.
+
+**Edges:** An empty array is `0`. One fruit is `1`. A single type keeps the full length. A third type can push an older type out.
+:::
+
 6. [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/). The window is `O(n)`. `k` replacements. The max frequency sits inside the window.
+
+:::answer
+**Answer:** The length is `4`.
+
+On `ABAB` with `k = 2`, the most frequent letter in the whole string appears twice. `4 - 2 = 2`, which equals `k`, so the whole string can be one window. The max frequency is the one inside the window, not a separate count of the whole string. The window is `O(n)`.
+
+```java Dsa08I6.java run
+public class Dsa08I6 {
+    public static void main(String[] args) {
+        // window length minus the most frequent char must fit in k
+        String s = "ABAB";
+        int k = 2;
+        int[] count = new int[26];
+        int start = 0;
+        int best = 0;
+        int maxFreq = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int c = s.charAt(i) - 'A';
+            count[c]++;
+            if (count[c] > maxFreq) maxFreq = count[c];
+            while (i - start + 1 - maxFreq > k) {
+                count[s.charAt(start) - 'A']--;
+                start++;
+                maxFreq = 0;
+                for (int f : count) if (f > maxFreq) maxFreq = f;
+            }
+            int len = i - start + 1;
+            if (len > best) best = len;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** The walk is `O(n)` time with a `26`-slot refresh, and the space is `O(1)`.
+
+**Edges:** `k = 0` keeps the longest run of one letter. An empty string is `0`. If `k` is at least the length, the whole string fits. One character is `1`.
+:::
+
 7. [Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/). The naive form is `O(nk)`. A deque of indexes is `O(n)`. When `k` is 1 the array itself is the answer.
+
+:::answer
+**Answer:** `3, 3, 5, 5, 6, 7`.
+
+Computing each window max from scratch is `O(nk)`. A deque stores indexes, large candidates toward the front, and the front is the current max. Drop an index that has fallen out of the window. Drop smaller indexes at the back when a new number arrives. When `k` is `1`, the array itself is the answer.
+
+```java Dsa08I7.java run
+public class Dsa08I7 {
+    public static void main(String[] args) {
+        // deque stores indexes, front is the max of this window
+        int[] a = {1, 3, -1, -3, 5, 3, 6, 7};
+        int k = 3;
+        java.util.ArrayDeque<Integer> dq = new java.util.ArrayDeque<>();
+        for (int i = 0; i < a.length; i++) {
+            while (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();
+            while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.pollLast();
+            dq.addLast(i);
+            if (i >= k - 1) System.out.println(a[dq.peekFirst()]);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+3
+5
+5
+6
+7
+```
+
+**Time and space:** The deque walk is `O(n)` time and `O(k)` space.
+
+**Edges:** An empty array has no window. `k = 1` prints every element. `k` equal to the length prints one max. Negative numbers do not break the compare.
+:::
+## Summary
+
+- **1. Fixed size.** The width of a fixed window is known in advance.
+- **2. A moving start.** Nobody hands the next window a width `k`.
+- **3. Name the difference.** The difference is the width, and the thing you keep in the extra variables.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. On the array `2, 1, 5, 1, 3` and `k = 3`, what is the sum of each of the three windows, and why does `best` become `8` first?
+
+:::answer
+**Answer:** The three sums are `8`, `7`, and `9`. `best` becomes `8` first because the first window is the seed.
+
+Indexes `0..2`: `2 + 1 + 5 = 8`. Slide: `8 + 1 - 2 = 7`, the window `1, 5, 1`. Slide: `7 + 3 - 1 = 9`, the window `5, 1, 3`. Seed `best` from `8`, not from zero. `7` does not beat it. `9` wins later. The first stored best is `8` because no other window has been seen yet.
+
+```java Dsa08Q1.java run
+public class Dsa08Q1 {
+    public static void main(String[] args) {
+        // first window seeds best, later windows are 7 then 9
+        int[] a = {2, 1, 5, 1, 3};
+        int k = 3;
+        int sum = a[0] + a[1] + a[2];
+        System.out.println(sum);
+        sum += a[3] - a[0];
+        System.out.println(sum);
+        sum += a[4] - a[1];
+        System.out.println(sum);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+7
+9
+```
+
+**Time and space:** The slides are `O(n)` time and `O(1)` space.
+
+**Edges:** If `k` is larger than the length, the first window cannot be built. `k = 1` makes every element its own window. Do not treat an empty array as sum `0` when no window exists. Seed from the first window on negative numbers too.
+:::
+
 2. At `i = 4`, why is `a[1]` subtracted from the sum? Why does `a[2]` stay inside the window at that moment?
+
+:::answer
+**Answer:** `a[1]` is subtracted because `i - k = 1`, and that slot is now outside the window. `a[2]` stays inside because the new start is `i - k + 1 = 2`.
+
+`i = 4` and `k = 3`. The end index is `4`, so `3` comes in. The leaving index is `1`, value `1`. The start index is `2`, value `5`, and it is still live. Subtract `i - k + 1` and `5` leaves the sum, which breaks the `9`.
+
+```java Dsa08Q2.java run
+public class Dsa08Q2 {
+    public static void main(String[] args) {
+        // i-k leaves, i-k+1 is the new start and stays
+        int[] a = {2, 1, 5, 1, 3};
+        int i = 4;
+        int k = 3;
+        System.out.println(i - k);
+        System.out.println(i - k + 1);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+1
+5
+```
+
+**Time and space:** One slide is `O(1)` time and `O(1)` space.
+
+**Edges:** On the first window `i - k` can be negative, so the slide starts at `i = k`. With `k = 1` the leaving index is `i - 1` and the start is `i` itself. An empty array has no such index.
+:::
+
 3. Why is it unnecessary to start `best` at zero in this program, and why can that start be a lie on negative windows?
+
+:::answer
+**Answer:** This positive program does not need a zero start. The first window's sum is the best. On negative windows a zero start is a lie.
+
+On `{-3, -1, -2}` with `k = 2`, the first window is `-4`. The second is `-3`. The real best is `-3`. `0` is larger than that, and `0` is not the sum of any window. `best = 0` means no negative window can win. The positive sample hides that lie, so keep the habit of seeding from the first full window.
+
+```java Dsa08Q3.java run
+public class Dsa08Q3 {
+    public static void main(String[] args) {
+        // real best is -3, and 0 would beat every real window
+        int[] a = {-3, -1, -2};
+        int k = 2;
+        int sum = a[0] + a[1];
+        int best = sum;
+        sum += a[2] - a[0];
+        if (sum > best) best = sum;
+        System.out.println(best);
+        System.out.println(0 > best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-3
+true
+```
+
+**Time and space:** A fixed window is `O(n)` time and `O(1)` space.
+
+**Edges:** An empty array has no window, so decide `0` or invalid separately. One element with `k = 1` is itself the best, even when it is negative. If `k` is larger than the length, the seed line can crash.
+:::
+
 4. In `abca`, when the second `a` arrives, why does the start move from `0` to `1`, and why does the length stay `3`?
+
+:::answer
+**Answer:** The second `a` moves the start from `0` to `1`. The length stays `3`, and the best stays `3`.
+
+On `abca`, indexes `0, 1, 2` are `a b c`, the start is `0`, and the length is `3`. At `i = 3` the old index of `a` is `0`, and `0 >= start`. The start becomes `0 + 1 = 1`. The new window is indexes `1..3`, letters `bca`, length `3 - 1 + 1 = 3`. The best was already `3` and does not grow. The old `a` is outside, so two copies of `a` are not in one window.
+
+```java Dsa08Q4.java run
+public class Dsa08Q4 {
+    public static void main(String[] args) {
+        // second a pushes start to 1, length stays 3
+        String s = "abca";
+        int[] last = new int[26];
+        java.util.Arrays.fill(last, -1);
+        int start = 0;
+        int best = 0;
+        int seenStart = 0;
+        int seenLen = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int c = s.charAt(i) - 'a';
+            if (last[c] >= start) start = last[c] + 1;
+            last[c] = i;
+            int len = i - start + 1;
+            if (len > best) best = len;
+            if (i == 3) {
+                seenStart = start;
+                seenLen = len;
+            }
+        }
+        System.out.println(seenStart);
+        System.out.println(seenLen);
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+3
+3
+```
+
+**Time and space:** The last-index walk is `O(n)` time and `O(1)` space on `26` slots.
+
+**Edges:** An empty string has best `0`. One letter has length `1`. A fully unique string has length `n`. Two identical letters in a row keep the length at `1`.
+:::
+
 5. Why is the `last` array filled with `-1`? What meaning of index `0` breaks if you fill it with zero?
+
+:::answer
+**Answer:** `-1` means the letter has not been seen. Filling with zero makes index `0` look like "already seen".
+
+`last[0]` begins at `-1`. `0 >= start` is `true` when start is `0`. That means every letter has a fake old index of `0`, even when the first character is arriving now. The start would jump past that letter and the first window would break. `-1` is a place before the string. `0` is a real slot. The two have to stay different.
+
+```java Dsa08Q5.java run
+public class Dsa08Q5 {
+    public static void main(String[] args) {
+        // -1 means unseen, 0 would look like index 0
+        int[] last = new int[26];
+        java.util.Arrays.fill(last, -1);
+        System.out.println(last[0]);
+        int filledWithZero = 0;
+        int start = 0;
+        System.out.println(filledWithZero >= start);
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1
+true
+```
+
+**Time and space:** The fill is `O(1)` time on a fixed `26`, and the space is `O(1)`.
+
+**Edges:** An empty string never enters the loop, so `-1` stays unused. The first character can sit at index `0`, so the unseen marker cannot be `0`. An alphabet beyond `26` makes this array too small.
+:::
+
 6. Why is `best` not `2` on `bbbb`, even though the string holds `b` four times?
+
+:::answer
+**Answer:** `best` is `1`, not `2`. The string holds `b` four times, and one window cannot hold two of them.
+
+At `i = 0` the length is `1`, the best is `1`, and the last index is `0`. At `i = 1` the old index equals the start, so the start becomes `1` and the length is `1` again. At `i = 2` the start becomes `2`. At `i = 3` the start becomes `3`. Every window is only the current `b`. Four `b`s are the length of the whole string, not the length of a unique window.
+
+```java Dsa08Q6.java run
+public class Dsa08Q6 {
+    public static void main(String[] args) {
+        // each new b jumps start, so the window length stays 1
+        String s = "bbbb";
+        int[] last = new int[26];
+        java.util.Arrays.fill(last, -1);
+        int start = 0;
+        int best = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int c = s.charAt(i) - 'a';
+            if (last[c] >= start) start = last[c] + 1;
+            last[c] = i;
+            int len = i - start + 1;
+            if (len > best) best = len;
+        }
+        System.out.println(best);
+        System.out.println(s.length());
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+4
+```
+
+**Time and space:** The walk is `O(n)` time and `O(1)` space.
+
+**Edges:** An empty string is `0`. One `b` has length `1`. A mixed line such as `abab` can reach `2`. Here the four repeats hold the length at `1`.
+:::
+
 7. A fixed window stores a sum. Why does the unique window store a last index, and not the whole substring?
+
+:::answer
+**Answer:** A fixed window stores a sum because adding the new number and subtracting the old one updates one number. A unique window stores a last index because the question is whether the letter is already inside. A full copy of the substring does not change the answer.
+
+The sum best is `9`, from `5 + 1 + 3`. The unique best is `3`, the length on `abca`. Storing the letters themselves would copy a string on every slide, about `O(k)`. The index and the start already give the length `i - start + 1`.
+
+```java Dsa08Q7.java run
+public class Dsa08Q7 {
+    public static void main(String[] args) {
+        // one number for the sum, one length for the unique window
+        int[] a = {2, 1, 5, 1, 3};
+        int k = 3;
+        int sum = a[0] + a[1] + a[2];
+        int best = sum;
+        for (int i = k; i < a.length; i++) {
+            sum += a[i] - a[i - k];
+            if (sum > best) best = sum;
+        }
+        String s = "abca";
+        int[] last = new int[26];
+        java.util.Arrays.fill(last, -1);
+        int start = 0;
+        int longest = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int c = s.charAt(i) - 'a';
+            if (last[c] >= start) start = last[c] + 1;
+            last[c] = i;
+            int len = i - start + 1;
+            if (len > longest) longest = len;
+        }
+        System.out.println(best);
+        System.out.println(longest);
+    }
+}
+```
+
+**Expected output**
+
+```output
+9
+3
+```
+
+**Time and space:** Both walks are `O(n)` time. The sum is `O(1)` extra space. The last index is `O(1)` space on a fixed alphabet.
+
+**Edges:** An empty input builds no sum window and the unique length is `0`. One element is that same single value for both. Duplicates are added into the sum, and they jump the start of a unique window.
+:::
 
 ## Assignment
 

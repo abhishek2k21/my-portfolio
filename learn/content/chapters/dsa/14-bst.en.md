@@ -23,22 +23,34 @@ A system like Zerodha's could store prices so that a smaller price sits to the l
 ## 1. The order rule
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein. Yeh public BST idea hai, Zerodha ka private number nahi.
-en: A system like Zerodha's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right. This is a public BST idea, not a private Zerodha number.
+name: IRCTC
+hi: Ek system jaise IRCTC prices is tarah rakh sakta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein.
+en: A system like IRCTC's could store prices so a smaller price sits to the left and a price that is not smaller sits to the right.
 :::
 
 :::steps
 title: Price on the correct side
-subtitle: Like Zerodha, a smaller price is kept on the left
+subtitle: Like IRCTC, a smaller price is kept on the left
 nodes: Smaller | Price | Larger
 captions: left tree | this node | right tree
 pill: ok | rule
-step: 1. Compare | Ask whether the new price is smaller than the current price
-step: 2. Place | A smaller price goes left, and a price that is not smaller goes right
+step: 1. Compare | Ask whether the new price is smaller than the current price | focus: 0
+step: 2. Place | A smaller price goes left, and a price that is not smaller goes right | focus: 1
+step: 3. Larger | This node is Larger. Its role in the picture is right tree. | focus: 2
 :::
 
 ### 1.1 Smaller goes left
+
+:::steps
+title: Smaller goes left
+subtitle: Like a worked trace of Smaller goes left
+nodes: Smaller | goes | left
+captions: start | check | result
+pill: ok | trace
+step: 1. Smaller | The same rule holds at every node, not only at the root. | focus: 0
+step: 2. goes | A key that is smaller than the node's value will go into the tree of the left child. | focus: 1
+step: 3. left | Whatever is inside the left side follows the same rule on its own children. | focus: 2
+:::
 
 The same rule holds at every node, not only at the root. A key that is smaller than the node's value will go into the tree of the left child. Whatever is inside the left side follows the same rule on its own children. That means the whole left part stays smaller than the current value. If that promise breaks, the search path starts telling a lie.
 
@@ -81,22 +93,35 @@ This rule is not the heap rule. The heap arrives in the next chapter. There a pa
 ## 2. Insert and search
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai. Yeh public search idea hai, Zerodha ka private number nahi.
-en: A system like Zerodha's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Zerodha number.
+name: Uber
+hi: Ek system jaise Uber ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun sakta hai.
+en: A system like Uber's could search for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Uber number.
 :::
 
 :::steps
 title: Find one price
-subtitle: Like Zerodha, one price is found by going left or right
+subtitle: Like Uber, one price is found by going left or right
 nodes: Price | Left | Right
 captions: compare | smaller | not smaller
 pill: ok | search
-step: 1. Insert | A null seat becomes the new price node
-step: 2. Search | True when the price is found, false when the path ends
+step: 1. Insert | A null seat becomes the new price node | focus: 0
+step: 2. Search | True when the price is found, false when the path ends | focus: 1
+step: 3. Right | This node is Right. Its role in the picture is not smaller. | focus: 2
 :::
 
 ### 2.1 Walk down
+
+:::steps
+title: Walk down
+subtitle: Like a worked trace of Walk down
+nodes: insert | n | return new BstNode(v) | n.left = insert(n.left, v)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. insert | Insert is a walk that goes until null, and it builds a new node in place of that null. | focus: 0
+step: 2. n | The first line of is: if is null, . | focus: 1
+step: 3. return new BstNode(v) | That is the home of the new key. | focus: 2
+step: 4. n.left = insert(n.left, v) | If the node exists and the value is smaller, then . | focus: 3
+:::
 
 Insert is a walk that goes until null, and it builds a new node in place of that null. The first line of `insert` is: if `n` is null, `return new BstNode(v)`. That is the home of the new key. If the node exists and the value is smaller, then `n.left = insert(n.left, v)`. If it is larger or equal, then `n.right = insert(n.right, v)`. At the end the method returns `n`, the same node the call arrived on.
 
@@ -143,7 +168,7 @@ public class BstDemo {
         inorder(n.right, sb);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         BstNode root = null;
         int[] values = {5, 2, 8, 1};
         for (int v : values) root = insert(root, v);
@@ -169,22 +194,36 @@ The first line is inorder. The second line is the search for 8. The third line i
 ## 3. Inorder and minimum
 
 :::company
-name: Zerodha
-hi: Ek system jaise Zerodha inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai. Yeh Zerodha ka private number nahi.
-en: A system like Zerodha's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node. This is not a private Zerodha number.
+name: Google Maps
+hi: Ek system jaise Google Maps inorder walk se prices ko chhote se bade order mein padh sakta hai. Sabse chhoti price leftmost node pe milti hai.
+en: A system like Google Maps's could read stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node.
 :::
 
 :::steps
 title: Sorted prices
-subtitle: Like Zerodha, inorder shows the prices in sorted order
+subtitle: Like Google Maps, inorder shows the prices in sorted order
 nodes: Leftmost | Inorder | Root
 captions: minimum | small to large | first insert
 pill: ok | sorted
-step: 1. Inorder | Left first, then the price, then the right
-step: 2. Minimum | Keep moving left until no left child remains
+step: 1. Inorder | Left first, then the price, then the right | focus: 1
+step: 2. Minimum | Keep moving left until no left child remains | focus: 1
+step: 3. Leftmost | This node is Leftmost. Its role in the picture is minimum. | focus: 0
+step: 4. Root | This node is Root. Its role in the picture is first insert. | focus: 2
 :::
 
 ### 3.1 Inorder is sorted
+
+:::steps
+title: Inorder is sorted
+subtitle: Like a worked trace of Inorder is sorted
+nodes: 5 | inorder(5) | inorder(2) | inorder(1)
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 5 | Inorder is the same walk as in the previous chapter: left first, then the node, then right. | focus: 0
+step: 2. inorder(5) | On a binary search tree this walk writes the keys from small to large. | focus: 1
+step: 3. inorder(2) | The whole left part is printed first, and that part is smaller than the current node. | focus: 2
+step: 4. inorder(1) | Then the right, which is larger than the current node. | focus: 3
+:::
 
 Inorder is the same walk as in the previous chapter: left first, then the node, then right. On a binary search tree this walk writes the keys from small to large. The reason is the rule. The whole left part is printed first, and that part is smaller than the current node. Then the current node. Then the right, which is larger than the current node. The same fact holds at every node, so the whole line is sorted.
 
@@ -250,8 +289,8 @@ Compile `BstDemo` with `javac BstDemo.java`, and compile `BstMin` separately. Th
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote. Yeh Zomato ka private tree nahi hai.
-en: A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order. This is not Zomato's private tree.
+hi: Ek system jaise Zomato sorted price tree se ek band restaurant hata sakta hai, aur baaki prices ka order na toote.
+en: A system like Zomato could remove one closed restaurant from a price-sorted tree and keep the remaining prices in order.
 :::
 
 :::steps
@@ -260,10 +299,10 @@ subtitle: Like Zomato removing one closed restaurant from a sorted tree
 nodes: Leaf 1 | Node 8 | Node 2 | Missing 4
 captions: no child | successor 9 | successor 3 | still there
 pill: ok | order holds
-step: 1. Leaf | 1 has no child, so its place becomes null
-step: 2. Two children | The smallest key on the right of 8, which is 9, takes its place
-step: 3. One child now | 3 takes the place of 2
-step: 4. Missing | 4 was never in the tree, so the line stays
+step: 1. Leaf | 1 has no child, so its place becomes null | focus: 0
+step: 2. Two children | The smallest key on the right of 8, which is 9, takes its place | focus: 1
+step: 3. One child now | 3 takes the place of 2 | focus: 2
+step: 4. Missing | 4 was never in the tree, so the line stays | focus: 3
 :::
 
 After insert and search, the third job is delete. The key has to leave, and the nodes that remain must still obey the BST rule: smaller goes left, and what is not smaller goes right. There are three shapes. A leaf, one child, and two children. The sample tree is built from the insert order `5, 2, 8, 1, 3, 7, 9`.
@@ -278,6 +317,18 @@ The inorder line starts as `1 2 3 5 7 8 9`. After every delete the inorder line 
 
 ### 4.1 A leaf, and one child
 
+:::steps
+title: A leaf, and one child
+subtitle: Like a worked trace of A leaf, and one child
+nodes: 1 | 2 | null | 2 3 5 7 8 9
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1 | Removing it means setting the left of its parent to . | focus: 0
+step: 2. 2 | The inorder line becomes . | focus: 1
+step: 3. null | The program prints the full line first, then deletes and prints the second line. | focus: 2
+step: 4. 2 3 5 7 8 9 | On a node with one child, the remaining child moves up. | focus: 3
+:::
+
 A leaf has no child. `1` is a leaf. Removing it means setting the left of its parent `2` to `null`. No new node arrives. The inorder line becomes `2 3 5 7 8 9`. The program prints the full line first, then deletes `1` and prints the second line.
 
 On a node with one child, the remaining child moves up. In this drawing `7` has no child, so it is a leaf. Imagine `7` had `9` on the right and null on the left. Removing `7` would make the left of `8` point straight at `9`. The code does that: if the left is null, return the right; if the right is null, return the left. The parent stores that return in its link. The first delete in this sample is a leaf, so the line `2 3 5 7 8 9` is easy to see.
@@ -285,6 +336,18 @@ On a node with one child, the remaining child moves up. In this drawing `7` has 
 The `min` walk is useful later, not in the leaf case. The leaf case only returns null. Delete on an empty tree returns null. If `main` stores that null as the root, the tree is gone. The root `5` in this file stays alive until the end, because `5` is never deleted.
 
 ### 4.2 Two children, and a missing key
+
+:::steps
+title: Two children, and a missing key
+subtitle: Like a worked trace of Two children, and a missing key
+nodes: 8 | 7 | 9 | 2 3 5 7 9
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 8 | When there are two children, the node cannot simply become null. | focus: 0
+step: 2. 7 | Both the left and the right have to land somewhere. | focus: 1
+step: 3. 9 | The rule is: the smallest key in the right subtree, the inorder successor, takes this node's value. | focus: 2
+step: 4. 2 3 5 7 9 | Then remove that successor from the right subtree. | focus: 3
+:::
 
 When there are two children, the node cannot simply become null. Both the left and the right have to land somewhere. The rule is: the smallest key in the right subtree, the inorder successor, takes this node's value. Then remove that successor from the right subtree. The successor's left is always null, because it is the leftmost node. So its delete is the leaf case or the one-child case. The two-child case does not open again.
 
@@ -388,21 +451,710 @@ Inorder writes each node once, time `O(n)`, space `O(h)`. The minimum walks to t
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/). Comparing only with the parent is not enough. You need a range. Equal keys are false in this problem.
+
+:::answer
+**Answer:** `false`.
+
+`5` has left `1` and right `4`. `4` has left `3` and right `6`. A parent-only check can accept `4` because `3 < 4 < 6`. The range requires `4` to be greater than `5`, because `4` sits on the right of `5`. `4 <= 5`, so the tree fails. An equal key is `false` too, under a strict range.
+
+```java Dsa14I1.java run
+public class Dsa14I1 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static boolean ok(Node n, long lo, long hi) {
+        if (n == null) return true;
+        if (n.value <= lo || n.value >= hi) return false;
+        return ok(n.left, lo, n.value) && ok(n.right, n.value, hi);
+    }
+    public static void main(String[] args) {
+        // 4 sits in the right of 5 but 4 is not greater than 5
+        Node root = new Node(5);
+        root.left = new Node(1);
+        root.right = new Node(4);
+        root.right.left = new Node(3);
+        root.right.right = new Node(6);
+        System.out.println(ok(root, Long.MIN_VALUE, Long.MAX_VALUE));
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+```
+
+**Time and space:** The range walk is `O(n)` time and the stack is `O(h)` space.
+
+**Edges:** An empty tree is `true`. One node is `true`. An equal key is `false`. `<=` and `>=` block it. A parent-only compare can hide `3` in the right side of `5`.
+:::
+
 2. [Search in a Binary Search Tree](https://leetcode.com/problems/search-in-a-binary-search-tree/). `O(h)`. Return null when it is missing. An empty tree is null.
+
+:::answer
+**Answer:** The node `8` is found.
+
+Insert `5, 2, 8, 1`. The root is `5`. `8 > 5`, so go right. `8 == 8`, so that node is the answer. The steps follow the height, `O(h)`. `9` reaches `null` on the right of `8`. An empty tree is `null`.
+
+```java Dsa14I2.java run
+public class Dsa14I2 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static Node search(Node n, int v) {
+        if (n == null) return null;
+        if (n.value == v) return n;
+        if (v < n.value) return search(n.left, v);
+        return search(n.right, v);
+    }
+    public static void main(String[] args) {
+        // 8 is the right child of 5
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        Node found = search(root, 8);
+        System.out.println(found == null ? "null" : found.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+```
+
+**Time and space:** Search is `O(h)` time and the stack is `O(h)` space.
+
+**Edges:** An empty tree is `null`. A missing key is `null`, not a crash. One node matches itself, otherwise `null`. On a chain `h = n`.
+:::
+
 3. [Insert into a Binary Search Tree](https://leetcode.com/problems/insert-into-a-binary-search-tree/). `O(h)`. Read the rule for a duplicate. Here it is usually the right side, or ignore.
+
+:::answer
+**Answer:** The inorder is `1 2 3 4 5 7`. `5` is the left child of `7`.
+
+The tree is `4`, left `2` with `1` and `3`, right `7`. `5 > 4`, so go right. `5 < 7`, and the left is `null`, so the new node hangs there. Inorder stays sorted. The cost is `O(h)`. An equal key goes right in this code, because the test is `<`.
+
+```java Dsa14I3.java run
+public class Dsa14I3 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // 5 is greater than 4 and smaller than 7, so it hangs left of 7
+        Node root = null;
+        for (int v : new int[]{4, 2, 7, 1, 3, 5}) root = insert(root, v);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 4 5 7
+```
+
+**Time and space:** Insert is `O(h)` time and the stack is `O(h)` space.
+
+**Edges:** On an empty tree the new node becomes the root. A duplicate goes right under this `<` test. The chain `1, 2, 3` has `h = n`.
+:::
+
 4. [Delete Node in a BST](https://leetcode.com/problems/delete-node-in-a-bst/). Three cases, `O(h)`. Either the successor or the predecessor works. A missing key leaves the root as it was.
+
+:::answer
+**Answer:** After deleting `3`, the inorder is `2 4 5 6`.
+
+The tree is `5, 3, 6, 2, 4`. `3` has two children, `2` and `4`. The successor is the minimum of the right side, `4`. The value of `3` becomes `4`, and the old leaf `4` is removed. Inorder is `2 4 5 6`. The predecessor, the max of the left side, also works. A missing key does not touch the root. The three cases are `O(h)`.
+
+```java Dsa14I4.java run
+public class Dsa14I4 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static Node minNode(Node n) {
+        while (n.left != null) n = n.left;
+        return n;
+    }
+    static Node delete(Node n, int v) {
+        if (n == null) return null;
+        if (v < n.value) n.left = delete(n.left, v);
+        else if (v > n.value) n.right = delete(n.right, v);
+        else {
+            if (n.left == null) return n.right;
+            if (n.right == null) return n.left;
+            Node next = minNode(n.right);
+            n.value = next.value;
+            n.right = delete(n.right, next.value);
+        }
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // 3 has two children, so the successor 4 takes its place
+        Node root = null;
+        for (int v : new int[]{5, 3, 6, 2, 4}) root = insert(root, v);
+        root = delete(root, 3);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2 4 5 6
+```
+
+**Time and space:** Delete is `O(h)` time and the stack is `O(h)` space.
+
+**Edges:** A leaf is replaced by `null`. One child moves up. A missing key does not change the line. Deleting the root returns a new root. An empty tree is `null`.
+:::
+
 5. [Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/). Inorder can stop in `O(h + k)`. A full walk is `O(n)`.
+
+:::answer
+**Answer:** For `k = 3` the value is `4`.
+
+The tree is `5, 3, 6, 2, 4`. Inorder is `2, 3, 4, 5, 6`. The third value is `4`. Finish the left side, then increase the count, and do not visit the right side once `k` is reached. Stopping can be `O(h + k)`. A full walk is `O(n)`.
+
+```java Dsa14I5.java run
+public class Dsa14I5 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static int seen;
+    static int ans;
+    static void walk(Node n, int k) {
+        if (n == null || seen >= k) return;
+        walk(n.left, k);
+        if (seen >= k) return;
+        seen++;
+        if (seen == k) ans = n.value;
+        if (seen < k) walk(n.right, k);
+    }
+    public static void main(String[] args) {
+        // inorder is 2 3 4 5 6, so the third is 4
+        Node root = null;
+        for (int v : new int[]{5, 3, 6, 2, 4}) root = insert(root, v);
+        walk(root, 3);
+        System.out.println(ans);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** A stopped inorder can be `O(h + k)` time, with stack `O(h)`. A full walk is `O(n)`.
+
+**Edges:** `k = 1` is the leftmost key. `k = n` is the rightmost key. An empty tree has no answer. One node with `k = 1` is that value.
+:::
+
 6. [Lowest Common Ancestor of a BST](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/). The split point is `O(h)`. If both are on the left, go left. If one is on each side, this node is the answer.
+
+:::answer
+**Answer:** The ancestor of `1` and `8` is `5`.
+
+The tree is `5`, left `2`, the left of `2` is `1`, and the right is `8`. `1 < 5` and `8 > 5`. The split is here. If both were on the left, the walk would go left. The cost is `O(h)`.
+
+```java Dsa14I6.java run
+public class Dsa14I6 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static int lca(Node n, int p, int q) {
+        while (n != null) {
+            if (p < n.value && q < n.value) n = n.left;
+            else if (p > n.value && q > n.value) n = n.right;
+            else return n.value;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        // 1 and 8 split at the root 5
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        System.out.println(lca(root, 1, 8));
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** The split walk is `O(h)` time and `O(1)` extra space in this loop.
+
+**Edges:** One node can be the ancestor, as `2` is for `1` and `2`. An empty tree never enters the loop. Two copies of the same node return that node. On a chain `h = n`.
+:::
+
 7. [Convert Sorted Array to Binary Search Tree](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/). Make the middle the root. Time is `O(n)` and the height is `O(log n)`.
+
+:::answer
+**Answer:** The root is `0`. The inorder is `-10 -3 0 5 9`.
+
+The array is `-10, -3, 0, 5, 9`. The middle index is `2`, value `0`, the root. The middle of the left side `-10, -3` is `-3`, and its left is `-10`. The middle of the right side `5, 9` is `9`, and its left is `5`. Each element becomes one node, `O(n)`. The height is `O(log n)`, because each call keeps half of the array.
+
+```java Dsa14I7.java run
+public class Dsa14I7 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node build(int[] a, int lo, int hi) {
+        if (lo > hi) return null;
+        int mid = (lo + hi) / 2;
+        Node n = new Node(a[mid]);
+        n.left = build(a, lo, mid - 1);
+        n.right = build(a, mid + 1, hi);
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // the middle value 0 becomes the root
+        int[] a = {-10, -3, 0, 5, 9};
+        Node root = build(a, 0, a.length - 1);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(root.value);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+-10 -3 0 5 9
+```
+
+**Time and space:** The build is `O(n)` time, the stack is `O(log n)`, and the height is `O(log n)`.
+
+**Edges:** An empty array is `null`. One element is that root, one node of height. Two elements put one child on the side the mid chooses. An unsorted array breaks the BST promise.
+:::
+## Summary
+
+- **1. The order rule.** The same rule holds at every node, not only at the root.
+- **2. Insert and search.** Insert is a walk that goes until null, and it builds a new node in place of that null.
+- **3. Inorder and minimum.** Inorder is the same walk as in the previous chapter: left first, then the node, then right.
+- **4. Delete.** After insert and search, the third job is delete.
+- a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only on the root. The first insert becomes the root and stays the root.
+- a leaf's place becomes null. One child moves up. With two children, copy the minimum value from the right, then delete that successor. A missing key does not change the line. The time is `O(h)`.
 ## Practice Questions
 
 1. After inserting `5, 2, 8, 1`, which node's child is 8, and why?
+
+:::answer
+**Answer:** `8` is the right child of node `5`. `8 > 5`, and the right of `5` was empty.
+
+Inserting `5` creates the root. `2 < 5`, so it goes left. `8 > 5`, so it goes right. `1 < 5`, so it goes to the left `2`, and `1 < 2`, so it becomes the left of `2`. `8` does not hang under anyone else.
+
+```java Dsa14Q1.java run
+public class Dsa14Q1 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    public static void main(String[] args) {
+        // 8 is greater than the root 5, so it becomes the right child
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        System.out.println(root.value);
+        System.out.println(root.right.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+8
+```
+
+**Time and space:** Four inserts are `O(h)` each. On this small tree the extra space is `O(1)` aside from the recursion and the nodes.
+
+**Edges:** On an empty tree the first number is the root. One number has no child. A duplicate `8` goes to the right of that same `8` in this code.
+:::
+
 2. Search for 3 returns false. Which nodes does the walk look at, and where does it stop?
+
+:::answer
+**Answer:** `false`. The walk looks at `5`, then `2`, and stops on the `null` right of `2`.
+
+`3 < 5`, so go left to `2`. `3 > 2`, so go right. The right of `2` is `null`, and search returns `false`. `8` and `1` are not on this walk.
+
+```java Dsa14Q2.java run
+public class Dsa14Q2 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    public static void main(String[] args) {
+        // 3 goes left of 5, right of 2, then the child is null
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        Node n = root;
+        StringBuilder seen = new StringBuilder();
+        int target = 3;
+        boolean found = false;
+        while (n != null) {
+            if (seen.length() > 0) seen.append(' ');
+            seen.append(n.value);
+            if (n.value == target) { found = true; break; }
+            n = target < n.value ? n.left : n.right;
+        }
+        System.out.println(found);
+        System.out.println(seen);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+5 2
+```
+
+**Time and space:** Search is `O(h)` time and `O(1)` extra space in this loop.
+
+**Edges:** On an empty tree the walk never starts, and the result is `false`. On one node `5`, `3` falls straight to `null`. Finding `2` would be `true`. Here `3` is missing.
+:::
+
 3. Search for 5 returns true at which node? Does the walk reach 1?
+
+:::answer
+**Answer:** `true` is found at the root `5`. The walk does not reach `1`.
+
+The first comparison `n.value == 5` matches. The left call never happens. `1` stays sitting at the left of the left child.
+
+```java Dsa14Q3.java run
+public class Dsa14Q3 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    public static void main(String[] args) {
+        // 5 matches the root, so the left child 1 is never visited
+        Node root = null;
+        for (int v : new int[]{5, 2, 8, 1}) root = insert(root, v);
+        boolean reachedOne = false;
+        Node n = root;
+        boolean found = false;
+        while (n != null) {
+            if (n.value == 1) reachedOne = true;
+            if (n.value == 5) { found = true; break; }
+            n = 5 < n.value ? n.left : n.right;
+        }
+        System.out.println(found);
+        System.out.println(reachedOne);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+```
+
+**Time and space:** A match at the root is `O(1)` time. A worst search is `O(h)`.
+
+**Edges:** An empty tree is `false`, and `1` is not there. A tree of only `5` is still `true`, with a `null` left. Searching for `1` walks through `5` and `2` to reach `1`.
+:::
+
 4. If the insert order is `1, 2, 5, 8`, who is the root, and what is the inorder?
+
+:::answer
+**Answer:** The root is `1`. The inorder is `1 2 5 8`.
+
+The first insert stays the root. `2 > 1`, so right. `5 > 2`, so right. `8 > 5`, so right. The shape is one right chain. Inorder is still small to large, because every left is `null` and the node is written before the right side.
+
+```java Dsa14Q4.java run
+public class Dsa14Q4 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // first insert stays the root, inorder is still sorted
+        Node root = null;
+        for (int v : new int[]{1, 2, 5, 8}) root = insert(root, v);
+        StringBuilder sb = new StringBuilder();
+        in(root, sb);
+        System.out.println(root.value);
+        System.out.println(sb);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+1 2 5 8
+```
+
+**Time and space:** On a chain each insert is `O(h)` and `h = n`. Inorder is `O(n)` time and the stack is `O(n)`.
+
+**Edges:** One insert makes that value the root, and the inorder is that number. The reverse order `8, 5, 2, 1` makes the root `8`, and the inorder is still `1 2 5 8`. An empty array leaves the root `null`.
+:::
+
 5. Why is the first line of `BstMin` 1 when the root is 7?
+
+:::answer
+**Answer:** The first line is `1` because the leftmost key is `1`. The root stays `7`. Finding the minimum does not change it.
+
+Insert `7, 3, 9, 1`. `7` is the root. `3` goes left. `1` is the left of `3`. `min` walks left until the left is `null`. It returns `1`. `n = n.left` moves a local copy, so `root.value` stays `7`.
+
+```java Dsa14Q5.java run
+public class Dsa14Q5 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static int min(Node n) {
+        while (n.left != null) n = n.left;
+        return n.value;
+    }
+    public static void main(String[] args) {
+        // leftmost key is 1, and the root variable stays 7
+        Node root = null;
+        for (int v : new int[]{7, 3, 9, 1}) root = insert(root, v);
+        System.out.println(min(root));
+        System.out.println(root.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+7
+```
+
+**Time and space:** The left walk is `O(h)` time and `O(1)` extra space.
+
+**Edges:** On one node the minimum is the root. On an empty tree `n.left` crashes, so do not call `min` on null. On a right chain the minimum is the root, because the left is `null`.
+:::
+
 6. In this code, does an equal key go left or right? Which line makes that decision?
+
+:::answer
+**Answer:** An equal key goes right. The decision is `if (v < n.value)`. Equal is not `<`, so the `else` goes right.
+
+The first `5` is the root. The second `5` is not smaller, so it becomes the right child `5`. The left stays `null`.
+
+```java Dsa14Q6.java run
+public class Dsa14Q6 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    public static void main(String[] args) {
+        // v < node goes left, so an equal key takes the else branch
+        Node root = insert(null, 5);
+        root = insert(root, 5);
+        System.out.println(root.left == null);
+        System.out.println(root.right.value);
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+5
+```
+
+**Time and space:** Two inserts are `O(h)` time and the stack is `O(h)`.
+
+**Edges:** One key leaves both left and right `null`. `4` goes left. `6` goes right. Validate BST treats an equal key as `false`. This insert keeps it on the right.
+:::
+
 7. Why is inorder sorted on a binary search tree, when it was not sorted in the previous chapter?
+
+:::answer
+**Answer:** The BST inorder is `1 2 5 8`, which is sorted. The previous chapter's tree has inorder `4 2 1 3`, which is not sorted, because that tree did not promise smaller keys on the left.
+
+On a BST the left side, smaller than the current node, is written first, then the node, then the larger right side. The same method without a BST writes `4` before `1`. The method was not wrong. The tree rule was different.
+
+```java Dsa14Q7.java run
+public class Dsa14Q7 {
+    static class Node {
+        int value;
+        Node left, right;
+        Node(int value) { this.value = value; }
+    }
+    static Node insert(Node n, int v) {
+        if (n == null) return new Node(v);
+        if (v < n.value) n.left = insert(n.left, v);
+        else n.right = insert(n.right, v);
+        return n;
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        if (sb.length() > 0) sb.append(' ');
+        sb.append(n.value);
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        // the same inorder walk is sorted only when smaller keys sit on the left
+        Node bst = null;
+        for (int v : new int[]{5, 2, 8, 1}) bst = insert(bst, v);
+        Node plain = new Node(1);
+        plain.left = new Node(2);
+        plain.right = new Node(3);
+        plain.left.left = new Node(4);
+        StringBuilder a = new StringBuilder();
+        StringBuilder b = new StringBuilder();
+        in(bst, a);
+        in(plain, b);
+        System.out.println(a);
+        System.out.println(b);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 5 8
+4 2 1 3
+```
+
+**Time and space:** Both walks are `O(n)` time and the stack is `O(h)` space.
+
+**Edges:** An empty tree is an empty line, with nothing to call sorted. One node is sorted in both trees. A BST chain still keeps inorder sorted, and the height can be `n`.
+:::
 
 ## Assignment
 

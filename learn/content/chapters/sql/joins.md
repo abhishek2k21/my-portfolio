@@ -17,23 +17,35 @@ Scripts SQLite pe chalti hain. Naam aur items lesson ke hain. Yeh kisi company k
 ## 1. INNER JOIN
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy sirf un users ko rakhe jinka order match kare. Yeh Swiggy ka order table nahi hai.
-en: A system like Swiggy could keep only the users whose orders match. This is not Swiggy's order table.
+name: IRCTC
+hi: Ek system jaise IRCTC sirf un users ko rakhe jinka order match kare.
+en: A system like IRCTC could keep only the users whose orders match.
 :::
 
 :::steps
 title: Keep only matches
-subtitle: Jaise Swiggy sirf match hone wale order rakhe
+subtitle: Jaise IRCTC sirf match hone wale order rakhe
 nodes: Asha | Rahul | order 12
 captions: two rows | drop | drop
 pill: ok | inner
-step: 1. Asha | Order 10 aur 11 usi id 1 se hain
-step: 2. Rahul aur Neha | Koi order nahi, row girti hai
-step: 3. Idli | uid 4 kisi user se nahi milta
+step: 1. Asha | Order 10 aur 11 usi id 1 se hain | focus: 0
+step: 2. Rahul aur Neha | Koi order nahi, row girti hai | focus: 1
+step: 3. Idli | uid 4 kisi user se nahi milta | focus: 2
 :::
 
 ### 1.1 The match, row by row
+
+:::steps
+title: The match, row by row
+subtitle: Jaise The match, row by row ko chhote example se trace karo
+nodes: INNER JOIN | ON u.id = o.uid | uid | ord
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. INNER JOIN | Inner ka matlab hai dono taraf maujood hon. | focus: 0
+step: 2. ON u.id = o.uid | ka matlab hai user ki id order ke ke barabar ho. | focus: 1
+step: 3. uid | Barabar nahi, to row result mein nahi. | focus: 2
+step: 4. ord | Lesson users: id 1 Asha, id 2 Rahul, id 3 Neha. | focus: 3
+:::
 
 `INNER JOIN` sirf match rakhta hai. Inner ka matlab hai dono taraf maujood hon. `ON u.id = o.uid` ka matlab hai user ki id order ke `uid` ke barabar ho. Barabar nahi, to row result mein nahi.
 
@@ -51,22 +63,48 @@ Inner "saare users" nahi hai, aur "saare orders" bhi nahi hai. Yeh dono sets ka 
 
 NULL key match nahi karti. `ON` mein `NULL = 1` unknown hai, aur join sirf true match rakhta hai. Is sample ka unmatched order uid 4 hai, ek asli number jo `usr` mein nahi hai. Agar uid NULL hota, woh bhi kisi user se nahi milta. `NULL = NULL` true nahi hota, isliye do unknown keys bhi inner mein nahi judte.
 
-Neeche ka Java program arrays se wahi keep rule dikhata hai: jis order ka user id 1 se 3 ke beech hai, uska naam print hota hai. uid 4 girta hai. Asha do baar aati hai. Yeh database engine nahi hai. Comment wahi kehta hai.
+Neeche ka Java program H2 pe wahi inner join chalata hai. uid 4 girta hai. Asha do baar aati hai, kyunki uske do orders hain.
 
 ```java InnerKeep.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class InnerKeep {
-    public static void main(String[] args) {
-        // arrays only, not a database engine. Print a name once per matching order.
-        String[] user = {"Asha", "Rahul", "Neha"};
-        int[] orderUser = {1, 1, 4};
-        System.out.println("kept");
-        for (int o = 0; o < orderUser.length; o++) {
-            int id = orderUser[o];
-            if (id >= 1 && id <= user.length) {
-                System.out.println(user[id - 1]);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:InnerKeep;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // inner join on H2. Print a name once per matching order.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))");
+            st.execute("CREATE TABLE ord (id INT PRIMARY KEY, uid INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO usr (id, name) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setString(2, "Asha"); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setString(2, "Rahul"); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setString(2, "Neha"); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO ord (id, uid) VALUES (?, ?)")) {
+                ps.setInt(1, 10); ps.setInt(2, 1); ps.executeUpdate();
+                ps.setInt(1, 11); ps.setInt(2, 1); ps.executeUpdate();
+                ps.setInt(1, 12); ps.setInt(2, 4); ps.executeUpdate();
+            }
+            System.out.println("kept");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT u.name FROM ord o JOIN usr u ON u.id = o.uid ORDER BY o.id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getString(1));
             }
         }
     }
+
 }
 ```
 
@@ -81,23 +119,35 @@ Asha
 ## 2. LEFT JOIN and the WHERE trap
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato har user ko rakhe, chahe order na ho, aur WHERE se us NULL ko na kaate. Yeh Zomato ka user list nahi hai.
-en: A system like Zomato could keep every user even with no order, and avoid cutting that NULL with WHERE. This is not Zomato's user list.
+name: Uber
+hi: Ek system jaise Uber har user ko rakhe, chahe order na ho, aur WHERE se us NULL ko na kaate.
+en: A system like Uber could keep every user even with no order, and avoid cutting that NULL with WHERE.
 :::
 
 :::steps
 title: Keep the left side
-subtitle: Jaise Zomato user ko NULL order ke saath bhi rakhe
+subtitle: Jaise Uber user ko NULL order ke saath bhi rakhe
 nodes: LEFT | NULL pad | WHERE cut
 captions: all users | Rahul Neha | trap
 pill: bad | WHERE trap
-step: 1. LEFT | Rahul aur Neha NULL id ke saath rehte hain
-step: 2. WHERE | o.id IS NOT NULL un pads ko kaat deta hai
-step: 3. ON | Item ka test ON mein ho to user reh sakta hai
+step: 1. LEFT | Rahul aur Neha NULL id ke saath rehte hain | focus: 0
+step: 2. WHERE | o.id IS NOT NULL un pads ko kaat deta hai | focus: 1
+step: 3. ON | Item ka test ON mein ho to user reh sakta hai | focus: 2
 :::
 
 ### 2.1 Left keeps every user
+
+:::steps
+title: Left keeps every user
+subtitle: Jaise Left keeps every user ko chhote example se trace karo
+nodes: LEFT JOIN | FROM usr u LEFT JOIN ord o | usr | ORDER BY u.name, o.id
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. LEFT JOIN | left table ki har row rakhta hai. | focus: 0
+step: 2. FROM usr u LEFT JOIN ord o | Left table woh hai jo se pehle likhi ho. | focus: 1
+step: 3. usr | Jis user ka order nahi, uske order columns NULL ho jaate hain. | focus: 2
+step: 4. ORDER BY u.name, o.id | Is NULL ko pad kehte hain. | focus: 3
+:::
 
 `LEFT JOIN` left table ki har row rakhta hai. Left table woh hai jo `LEFT JOIN` se pehle likhi ho. `FROM usr u LEFT JOIN ord o` mein left `usr` hai. Jis user ka order nahi, uske order columns NULL ho jaate hain. Is NULL ko pad kehte hain. Pad ka matlab hai "match nahi mila, phir bhi left row rehni chahiye".
 
@@ -136,30 +186,48 @@ name|id
 Asha|10
 ```
 
-Java program left side ki NULL pads print karta hai. Order naam ke hisaab se Asha, Neha, Rahul hai. Yeh database engine nahi hai. Yeh arrays hain.
+Java program H2 pe left join chalata hai aur NULL pads print karta hai. Order Asha, Neha, Rahul hai.
 
 ```java LeftNull.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class LeftNull {
-    public static void main(String[] args) {
-        // arrays only, not a database engine. A user with no order prints NULL.
-        String[] user = {"Asha", "Neha", "Rahul"};
-        int[] userId = {1, 3, 2};
-        int[] orderId = {10, 11, 12};
-        int[] orderUser = {1, 1, 4};
-        System.out.println("name|id");
-        for (int u = 0; u < user.length; u++) {
-            boolean any = false;
-            for (int o = 0; o < orderUser.length; o++) {
-                if (orderUser[o] == userId[u]) {
-                    System.out.println(user[u] + "|" + orderId[o]);
-                    any = true;
-                }
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:LeftNull;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // left join on H2. A user with no order prints NULL.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20), pos INT)");
+            st.execute("CREATE TABLE ord (id INT PRIMARY KEY, uid INT)");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO usr (id, name, pos) VALUES (?, ?, ?)")) {
+                ps.setInt(1, 1); ps.setString(2, "Asha"); ps.setInt(3, 1); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setString(2, "Neha"); ps.setInt(3, 2); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setString(2, "Rahul"); ps.setInt(3, 3); ps.executeUpdate();
             }
-            if (!any) {
-                System.out.println(user[u] + "|NULL");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO ord (id, uid) VALUES (?, ?)")) {
+                ps.setInt(1, 10); ps.setInt(2, 1); ps.executeUpdate();
+                ps.setInt(1, 11); ps.setInt(2, 1); ps.executeUpdate();
+                ps.setInt(1, 12); ps.setInt(2, 4); ps.executeUpdate();
+            }
+            System.out.println("name|id");
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT u.name, o.id FROM usr u LEFT JOIN ord o ON u.id = o.uid ORDER BY u.pos, o.id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getString(1) + "|" + cell(rs, 2));
             }
         }
     }
+
 }
 ```
 
@@ -176,23 +244,35 @@ Rahul|NULL
 ## 3. RIGHT JOIN and FULL OUTER JOIN
 
 :::company
-name: Uber
-hi: Ek system jaise Uber unmatched user aur unmatched order dono ko result mein rakhe. Yeh Uber ka trip table nahi hai.
-en: A system like Uber could keep both an unmatched user and an unmatched order in the result. This is not Uber's trip table.
+name: Google Maps
+hi: Ek system jaise Google Maps unmatched user aur unmatched order dono ko result mein rakhe.
+en: A system like Google Maps could keep both an unmatched user and an unmatched order in the result.
 :::
 
 :::steps
 title: The other leftovers
-subtitle: Jaise Uber dono taraf ke bache hue rows rakhe
+subtitle: Jaise Google Maps dono taraf ke bache hue rows rakhe
 nodes: RIGHT | FULL | NULL name
 captions: users | both | sort first
 pill: warn | NULL first
-step: 1. RIGHT | Is sample mein left jaisa result hai
-step: 2. FULL | Order 12 NULL naam ke saath rehta hai
-step: 3. Sort | SQLite NULL naam ko pehle rakhta hai
+step: 1. RIGHT | Is sample mein left jaisa result hai | focus: 0
+step: 2. FULL | Order 12 NULL naam ke saath rehta hai | focus: 1
+step: 3. Sort | SQLite NULL naam ko pehle rakhta hai | focus: 2
 :::
 
 ### 3.1 RIGHT JOIN is the mirror
+
+:::steps
+title: RIGHT JOIN is the mirror
+subtitle: Jaise RIGHT JOIN is the mirror ko chhote example se trace karo
+nodes: RIGHT JOIN | FROM ord o RIGHT JOIN usr u | usr | LEFT JOIN
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. RIGHT JOIN | right table ki har row rakhta hai. | focus: 0
+step: 2. FROM ord o RIGHT JOIN usr u | Right table hai, kyunki woh ke baad hai. | focus: 1
+step: 3. usr | Unmatched order girta hai. | focus: 2
+step: 4. LEFT JOIN | Is sample mein result left join jaisa hai: Asha 10, Asha 11, Neha NULL, Rahul NULL. | focus: 3
+:::
 
 `RIGHT JOIN` right table ki har row rakhta hai. Script mein `FROM ord o RIGHT JOIN usr u` hai. Right table `usr` hai, kyunki woh `RIGHT JOIN` ke baad hai. Saare users rehte hain. Unmatched order girta hai. Is sample mein result left join jaisa hai: Asha 10, Asha 11, Neha NULL, Rahul NULL.
 
@@ -256,23 +336,35 @@ pairs
 ## 4. Self join, CROSS JOIN, and the old comma
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ek employee table ko usi table se jod kar boss ka naam nikaale. Yeh LinkedIn ka org chart nahi hai.
-en: A system like LinkedIn could join an employee table to itself to read a boss name. This is not LinkedIn's org chart.
+name: Zomato
+hi: Ek system jaise Zomato ek employee table ko usi table se jod kar boss ka naam nikaale.
+en: A system like Zomato could join an employee table to itself to read a boss name.
 :::
 
 :::steps
 title: Same table, two names
-subtitle: Jaise LinkedIn boss ka naam usi table se padhe
+subtitle: Jaise Zomato boss ka naam usi table se padhe
 nodes: self | cross | comma
 captions: boss | 9 pairs | old risk
 pill: warn | comma
-step: 1. Self | Asha ka boss NULL hai, Rahul ka boss Asha hai
-step: 2. CROSS | 3 guna 3, bina match ke 9 hai
-step: 3. Comma | Bina WHERE ke wahi 9, match ke saath inner
+step: 1. Self | Asha ka boss NULL hai, Rahul ka boss Asha hai | focus: 0
+step: 2. CROSS | 3 guna 3, bina match ke 9 hai | focus: 1
+step: 3. Comma | Bina WHERE ke wahi 9, match ke saath inner | focus: 2
 :::
 
 ### 4.1 A table joined to itself
+
+:::steps
+title: A table joined to itself
+subtitle: Jaise A table joined to itself ko chhote example se trace karo
+nodes: emp e | emp b | ON e.boss_id = b.id | LEFT JOIN
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. emp e | Self join ka matlab hai ek hi table ko ek query mein do baar use karna. | focus: 0
+step: 2. emp b | Do aliases chahiye, warna dono roles ka naam ek ho jaata hai. | focus: 1
+step: 3. ON e.boss_id = b.id | employee ki boss id ko boss ki id se milata hai. | focus: 2
+step: 4. LEFT JOIN | Lesson rows: Asha id 1, boss id NULL. | focus: 3
+:::
 
 Self join ka matlab hai ek hi table ko ek query mein do baar use karna. Do aliases chahiye, warna dono roles ka naam ek ho jaata hai. `emp e` employee hai. `emp b` boss hai. `ON e.boss_id = b.id` employee ki boss id ko boss ki id se milata hai.
 
@@ -329,23 +421,36 @@ Cross tabhi likho jab har combination sawal ho, jaise har city ke saath har mont
 ## 5. Row multiplication
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ek sku ko kai sizes se jod kar teen rows bana de. Yeh Myntra ka catalog nahi hai.
-en: A system like Myntra could join one sku to many sizes and turn one row into three. This is not Myntra's catalog.
+name: Swiggy
+hi: Ek system jaise Swiggy ek sku ko kai sizes se jod kar teen rows bana de.
+en: A system like Swiggy could join one sku to many sizes and turn one row into three.
 :::
 
 :::steps
 title: One parent, many children
-subtitle: Jaise Myntra ek sku ko teen sizes se guna kare
+subtitle: Jaise Swiggy ek sku ko teen sizes se guna kare
 nodes: id 1 | id 2 | count 3
 captions: three children | no match | not 1
 pill: warn | fan-out
-step: 1. Inner | id 2 gayab hai, koi child nahi
-step: 2. COUNT star | Teen child rows, parent ek nahi
-step: 3. LEFT count | Pad 1 dikhata hai, COUNT child id 0 dikhata hai
+step: 1. Inner | id 2 gayab hai, koi child nahi | focus: 1
+step: 2. COUNT star | Teen child rows, parent ek nahi | focus: 1
+step: 3. LEFT count | Pad 1 dikhata hai, COUNT child id 0 dikhata hai | focus: 2
+step: 4. id 1 | Yeh node id 1 hai. Picture mein iska kaam three children hai. | focus: 0
 :::
 
 ### 5.1 The inner count is 3
+
+:::steps
+title: The inner count is 3
+subtitle: Jaise The inner count is 3 ko chhote example se trace karo
+nodes: a | b | aid | JOIN
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. a | Table mein id 1 aur id 2 hain. | focus: 0
+step: 2. b | Table mein teen rows hain, teeno ka 1 hai. | focus: 1
+step: 3. aid | Id 1 teen baar match hota hai. | focus: 2
+step: 4. JOIN | Id 2 zero baar match hota hai, isliye inner use gira deta hai. | focus: 3
+:::
 
 Table `a` mein id 1 aur id 2 hain. Table `b` mein teen rows hain, teeno ka `aid` 1 hai. Id 2 ka koi child nahi.
 
@@ -370,6 +475,18 @@ id|n
 
 ### 5.2 COUNT star on a left join counts the pad
 
+:::steps
+title: COUNT star on a left join counts the pad
+subtitle: Jaise COUNT star on a left join counts the pad ko chhote example se trace karo
+nodes: LEFT JOIN | COUNT(*) | star_n | COUNT(b.id)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. LEFT JOIN | id 2 ko pad ke saath wapas laata hai. | focus: 0
+step: 2. COUNT(*) | us pad ko ek row maanta hai, isliye id 2 ka 1 hai. | focus: 1
+step: 3. star_n | Yeh teen children nahi hai, aur zero children bhi nahi hai. | focus: 2
+step: 4. COUNT(b.id) | NULL id ko chhodta hai, isliye id 2 ka 0 hai. | focus: 3
+:::
+
 `LEFT JOIN` id 2 ko pad ke saath wapas laata hai. `COUNT(*)` us pad ko ek row maanta hai, isliye id 2 ka `star_n` 1 hai. Yeh teen children nahi hai, aur zero children bhi nahi hai. Yeh pad hai. `COUNT(b.id)` NULL id ko chhodta hai, isliye id 2 ka `child_n` 0 hai. Id 1 ke teen real child ids hain, isliye dono counts 3 hain.
 
 [Aggregation & GROUP BY](../aggregation-groupby/) yaad dilati hai: `COUNT(*)` rows ginnta hai, `COUNT(column)` NULL chhodta hai. Join ke baad wahi farak pad aur asli child mein hai. Inner script id 2 ko gayab rakhta hai aur id 1 ko 3 dikhata hai. Left script id 2 ko dikhata hai, aur aapko batata hai ki kaun sa count pad hai.
@@ -392,15 +509,292 @@ id|star_n|child_n
 
 > Yaad rakho: inner sirf match rakhta hai. Left unmatched left row ko NULL pad deta hai. `WHERE` us pad ko kaat kar left ko inner bana deta hai. Full outer NULL naam ko SQLite pehle sort karta hai. One-to-many `COUNT(*)` children ginnta hai.
 
+## Summary
+
+- **1. INNER JOIN.** Inner ka matlab hai dono taraf maujood hon.
+- **2. LEFT JOIN and the WHERE trap.** `LEFT JOIN` left table ki har row rakhta hai.
+- **3. RIGHT JOIN and FULL OUTER JOIN.** `RIGHT JOIN` right table ki har row rakhta hai.
+- **4. Self join, CROSS JOIN, and the old comma.** Self join ka matlab hai ek hi table ko ek query mein do baar use karna.
+- **5. Row multiplication.** Table `b` mein teen rows hain, teeno ka `aid` 1 hai.
+- inner sirf match rakhta hai. Left unmatched left row ko NULL pad deta hai. `WHERE` us pad ko kaat kar left ko inner bana deta hai. Full outer NULL naam ko SQLite pehle sort karta hai. One-to-many `COUNT(*)` children ginnta hai.
 ## Practice Questions
 
 1. Inner result mein Asha do baar kyun hai? Rahul, Neha, aur order 12 kyun gayab hain?
+
+:::answer
+**Jawab:** Inner result mein Asha do baar hai, order `10` aur `11` ke saath. Rahul aur Neha gayab hain kyunki unka koi order nahi. Order `12` gayab hai kyunki uid `4` kisi user se nahi milta.
+
+1. Inner join sirf un pairs ko rakhta hai jahan `u.id = o.uid` true ho. Join ka matlab hai do tables ki rows ko condition pe jodna.
+2. Asha ki id `1` hai. Order `10` Dosa aur order `11` Chai dono uid `1` pe hain. Ek user, do orders, isliye Asha ki do lines hain.
+3. Rahul id `2` aur Neha id `3` ke liye koi order nahi. Unke paas pair nahi banta, isliye inner join unhe chhod deta hai.
+4. Order `12` ki uid `4` hai. User table mein id `4` nahi. Bina user ke pair nahi, isliye Idli is result mein nahi.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id, o.item
+FROM usr u
+INNER JOIN ord o ON u.id = o.uid
+ORDER BY o.id;
+```
+
+**Expected output**
+
+```output
+name|id|item
+Asha|10|Dosa
+Asha|11|Chai
+```
+
+**Edges:** Khali `ord` pe inner join sirf header deta hai, chahe users hon. Dono tables khali hon to bhi sirf header. NULL uid kisi id se true match nahi karta, kyunki `NULL = 1` unknown hai. Do orders ek hi user pe hon to user do baar aata hai. Yeh duplicate key nahi, do alag order rows hain. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
+:::
+
 2. Left join Rahul aur Neha ko kis value ke saath rakhta hai? Order 12 us result mein kyun nahi hai?
+
+:::answer
+**Jawab:** Left join Rahul aur Neha ko order id NULL ke saath rakhta hai. Order `12` is result mein nahi hai, kyunki left join daayein table ki beqayda row ko chhod deta hai.
+
+1. Left join baayein table ki har row rakhta hai. Join ka matlab hai rows ko condition pe jodna. Match na ho to daayein side NULL se bharti hai. NULL ka matlab hai wahan koi order nahi.
+2. Asha ke do match hain, `10` aur `11`. Rahul aur Neha ka match nahi, isliye unki lines `Rahul|NULL` aur `Neha|NULL` hain.
+3. Order `12` user `4` maangta hai. User table mein `4` nahi. Left side `usr` hai, isliye beqayda order result mein nahi aata.
+4. `ORDER BY u.name, o.id` naam se lagata hai. NULL id Asha ki real ids ke saath nahi judti, kyunki Asha ki lines alag hain.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+```
+
+**Expected output**
+
+```output
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+```
+
+**Edges:** Khali user table sirf header deti hai. Khali order table har user ko NULL order ke saath rakhti hai. Inner join in NULL lines ko hata deta hai. Right side ki extra row tab aati hai jab join ki direction order se user ki taraf ho, left ki taraf nahi.
+:::
+
 3. `WHERE o.id IS NOT NULL` left join ke baad kya mita deta hai? `ON` mein `item = 'Dosa'` Neha ko kyun rakhta hai?
+
+:::answer
+**Jawab:** `WHERE o.id IS NOT NULL` left join ke baad Rahul aur Neha ki NULL lines mita deta hai. Sirf Asha ke order `10` aur `11` rehte hain. `ON` mein `item = 'Dosa'` Neha ko rakhta hai, kyunki filter match chunta hai, user ko nahi giraata.
+
+1. Pehli query left join ke baad `WHERE o.id IS NOT NULL` lagati hai. NULL ka matlab hai match nahi mila. `IS NOT NULL` un bhari hui lines ko hata deta hai. Bacha hua result inner join jaisa hai.
+2. Asha ki dono orders ki id maujood hai, isliye `10` aur `11` rehte hain. Rahul aur Neha ki id NULL thi, isliye woh gayab hain.
+3. Doosri query ki condition `ON` mein hai: user match kare aur item Dosa ho. Neha ka koi Dosa nahi, lekin left join us user ko chhodta nahi. Line `Neha|NULL` rehti hai.
+4. `ON` yeh batata hai kaun sa order judna chahiye. `WHERE` judne ke baad poori line ko test karta hai. `WHERE o.item = 'Dosa'` NULL item ko unknown maanta hai aur Neha ko gira deta.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+WHERE o.id IS NOT NULL
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid AND o.item = 'Dosa'
+ORDER BY u.name, o.id;
+```
+
+**Expected output**
+
+```output
+name|id
+Asha|10
+Asha|11
+
+name|id
+Asha|10
+Neha|NULL
+Rahul|NULL
+```
+
+**Edges:** Khali order table pe pehli query sirf header deti hai, kyunki har id NULL hogi. Doosri query har user ko NULL ke saath rakhti hai. Asha ki Chai `ON` wale Dosa filter mein nahi aati, Dosa wali line rehti hai. Order `12` dono results se bahar hai, kyunki uid `4` kisi user se nahi milta.
+:::
+
 4. Is sample mein right join left join jaisa kyun hai? Full outer ki pehli line `NULL|12` kyun hai?
+
+:::answer
+**Jawab:** Is sample mein right join left join jaisa hai, kyunki `ord RIGHT JOIN usr` har user ko rakhta hai aur beqayda order ko nahi. Full outer ki pehli data line `NULL|12` hai, kyunki order `12` ka koi user nahi aur NULL naam sort mein pehle aata hai.
+
+1. Right join daayein table ki har row rakhta hai. Yahan daayein table `usr` hai. Yeh wahi users hain jo `usr LEFT JOIN ord` rakhta. Is data pe lines same hain: Asha `10`, Asha `11`, Neha NULL, Rahul NULL.
+2. Order `12` right join mein bhi nahi hai. Daayein side users hai, beqayda order us side pe nahi.
+3. Full outer join dono taraf ki beqayda rows rakhta hai. Order `12` ka naam NULL hai. NULL ka matlab hai user nahi mila.
+4. `ORDER BY u.name` SQLite mein NULL ko chhota maanta hai, isliye `NULL|12` pehli data line hai. Uske baad Asha, Neha, aur Rahul.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT u.name, o.id
+FROM usr u
+LEFT JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM ord o
+RIGHT JOIN usr u ON u.id = o.uid
+ORDER BY u.name, o.id;
+SELECT u.name, o.id
+FROM usr u
+FULL OUTER JOIN ord o ON u.id = o.uid
+ORDER BY u.name, o.id;
+```
+
+**Expected output**
+
+```output
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+
+name|id
+NULL|12
+Asha|10
+Asha|11
+Neha|NULL
+Rahul|NULL
+```
+
+**Edges:** Khali user table pe full outer sirf order `12` jaisi rows rakhta, naam NULL ke saath. Dono tables khali hon to sirf header. Right aur left tab alag dikhte hain jab daayein table mein aisi row ho jo baayein se match na kare. Is sample mein aisi user row nahi, aisi order row hai, isliye direction matter karti hai.
+:::
+
 5. Self join mein Asha ka boss NULL kyun hai? Kabir ka boss Rahul kyun hai?
+
+:::answer
+**Jawab:** Asha ka boss NULL hai, kyunki `boss_id` NULL hai. Kabir ka boss Rahul hai, kyunki Kabir ka `boss_id` `2` hai aur id `2` Rahul hai.
+
+1. Self join ka matlab hai table ka apne aap se join. Join rows ko condition pe jodata hai. Yahan `e` employee hai aur `b` boss hai, dono `emp` hi hain.
+2. Left join har employee rakhta hai. Asha ki `boss_id` NULL hai. NULL kisi id se true match nahi karta, isliye boss ka naam NULL hai.
+3. Rahul aur Neha ka `boss_id` `1` hai. Id `1` Asha hai, isliye unka boss Asha hai.
+4. Kabir ka `boss_id` `2` hai. Id `2` Rahul hai, isliye boss Rahul hai. Chain Asha, phir Rahul, phir Kabir hai.
+
+```sql
+CREATE TABLE emp (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  boss_id INT
+);
+INSERT INTO emp VALUES (1, 'Asha', NULL), (2, 'Rahul', 1), (3, 'Neha', 1), (4, 'Kabir', 2);
+SELECT e.name AS emp, b.name AS boss
+FROM emp e
+LEFT JOIN emp b ON e.boss_id = b.id
+ORDER BY e.id;
+```
+
+**Expected output**
+
+```output
+emp|boss
+Asha|NULL
+Rahul|Asha
+Neha|Asha
+Kabir|Rahul
+```
+
+**Edges:** Khali table sirf header deti hai. `boss_id` `9` ho aur id `9` na ho to boss NULL dikhta hai, jaise koi boss hi na ho. Inner join Asha ko gira deta hai, kyunki NULL match nahi. Aapka boss aap hi ho to naam dono columns mein wahi aata hai. Cycle, Asha ka boss Kabir aur Kabir ka boss Asha, is query ko loop mein nahi daalti. Yeh sirf seedhi lines hain.
+:::
+
 6. `CROSS JOIN` 9 kyun hai? Comma `FROM usr, ord` bina `WHERE` ke wahi 9 kyun hai?
+
+:::answer
+**Jawab:** `CROSS JOIN` `9` hai, kyunki `3` users aur `3` orders ki har jodi banti hai. Comma `FROM usr, ord` bina `WHERE` ke wahi `9` hai, kyunki woh bhi cartesian product hai.
+
+1. Cross join har baayein row ko har daayein row se jodta hai. Join yahan condition nahi maangta. `3 * 3 = 9`.
+2. Purana comma syntax `FROM usr, ord` bhi har row ko har row se jodta hai, jab tak `WHERE` na kahe. Doosri ginnti bhi `9` hai.
+3. Teesri query `WHERE u.id = o.uid` lagati hai. Ab sirf asli pairs rehte hain: Asha `10` aur Asha `11`. Rahul, Neha, aur order `12` girte hain.
+4. Bina `WHERE` ka comma aksar bhool hoti hai. Cross join wahi hisaab khul kar likhta hai.
+
+```sql
+CREATE TABLE usr (id INT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE ord (id INT PRIMARY KEY, uid INT, item TEXT NOT NULL);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 'Dosa'), (11, 1, 'Chai'), (12, 4, 'Idli');
+SELECT COUNT(*) AS cross_n FROM usr CROSS JOIN ord;
+SELECT COUNT(*) AS comma_n FROM usr, ord;
+SELECT u.name, o.id FROM usr u, ord o WHERE u.id = o.uid ORDER BY o.id;
+```
+
+**Expected output**
+
+```output
+cross_n
+9
+
+comma_n
+9
+
+name|id
+Asha|10
+Asha|11
+```
+
+**Edges:** Ek table khali ho to product `0` hai. Ek hi row ho to product doosri table ki ginnti ke barabar hai. `WHERE` jo kisi row pe true na ho, comma join ko sirf header tak le aata hai. Do columns same naam ke hon to `id` ambiguous error deta hai, isliye `u.id` aur `o.id` likhe gaye.
+:::
+
 7. Inner count mein id 2 kyun gayab hai aur id 1 ka `n` 3 kyun hai? Left pe `COUNT(*)` id 2 ko 1 kyun dikhata hai jab `COUNT(b.id)` 0 hai?
+
+:::answer
+**Jawab:** Inner count mein id `2` gayab hai aur id `1` ka `n` `3` hai. Left pe id `2` ka `COUNT(*)` `1` hai, kyunki NULL-padded row ginnti mein aa jaati hai, jabki `COUNT(b.id)` `0` hai.
+
+1. Table `a` mein id `1` aur `2` hain. Table `b` ki teen rows aid `1` pe hain. Id `2` ka koi child nahi.
+2. Inner join sirf match rakhta hai. Id `2` ka pair nahi, isliye woh group hi nahi banta. Id `1` ki teen children hain, isliye `n` `3` hai.
+3. Left join id `2` ko rakhta hai aur `b` ki side NULL se bharta hai. `COUNT(*)` us padded row ko ek row maanta hai, isliye `star_n` `1` hai.
+4. `COUNT(b.id)` NULL ko chhodta hai. NULL ka matlab hai child nahi. Id `2` ka `child_n` `0` hai. Id `1` pe teen real ids hain, isliye `child_n` `3` hai. Bachche ginne hon to `COUNT(*)` left join pe jhooth bol sakta hai.
+
+```sql
+CREATE TABLE a (id INT PRIMARY KEY);
+CREATE TABLE b (id INT PRIMARY KEY, aid INT);
+INSERT INTO a VALUES (1), (2);
+INSERT INTO b VALUES (10, 1), (11, 1), (12, 1);
+SELECT a.id, COUNT(*) AS n
+FROM a
+JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;
+SELECT a.id, COUNT(*) AS star_n, COUNT(b.id) AS child_n
+FROM a
+LEFT JOIN b ON a.id = b.aid
+GROUP BY a.id
+ORDER BY a.id;
+```
+
+**Expected output**
+
+```output
+id|n
+1|3
+
+id|star_n|child_n
+1|3|3
+2|1|0
+```
+
+**Edges:** Khali `b` pe inner query sirf header deti hai. Left query har parent ko `star_n` `1` aur `child_n` `0` deti hai. Khali `a` dono queries pe sirf header deti hai. `b.id` NULL na ho aur koi row na ho, to left pad phir bhi ek NULL row banata hai. `COUNT(b.aid)` bhi `0` hota agar aid NULL ho.
+:::
 
 ## Assignment
 

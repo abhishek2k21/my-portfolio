@@ -14,27 +14,40 @@ Is chapter mein teen sawal hain. Java 8 se aap pehle se kya le chuke ho, aur int
 
 Programs Java 21 pe chalte hain aur khatam hote hain. Record aur switch ek file mein hain. Sealed type doosri file mein hai. Text block teesri file mein hai. Virtual thread chauthi file mein hai. Lambda, stream, aur `Optional` ki poori class yahan dobara nahi hai. Woh pehle ke chapters ka kaam hai. Yahan sirf unki jagah aur unke aas paas ke naye tools hain.
 
-Backend job ka JDK aksar ek LTS hota hai. Java 17 lambi der raha. Java 21 ab woh LTS hai jise naye projects chunte hain. Is site ke examples Java 21 pe check hue hain. Aap purana blog padhoge to `var` ko magic samajh loge, ya record ko "sirf ek class" samajh loge. Yeh chapter woh confusion pehle hi hata deta hai.
+Backend job ka JDK aksar ek LTS hota hai. Java 17 lambi der raha. Java 21 bhi LTS hai, aur September 2025 se Java 25 woh LTS hai jise naye projects chunte hain. Is site ke examples Java 21 pe check hue hain, jo ab bhi ek supported LTS hai. Aap purana blog padhoge to `var` ko magic samajh loge, ya record ko "sirf ek class" samajh loge. Yeh chapter woh confusion pehle hi hata deta hai.
 
 ## 1. Java 8 in one sitting
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ka Java service lambda, stream, aur Optional use kare. Yeh LinkedIn ka private JDK choice nahi hai.
-en: A system like LinkedIn could use lambdas, streams, and Optional in a Java service. This is not a claim about LinkedIn's private JDK choice.
+name: Google Maps
+hi: Ek system jaise Google Maps ka Java service lambda, stream, aur Optional use kare.
+en: A system like Google Maps could use lambdas, streams, and Optional in a Java service.
 :::
 
 :::steps
 title: Java 8 tools
-subtitle: Jaise LinkedIn ek Java service mein lambda use kare
+subtitle: Jaise Google Maps ek Java service mein lambda use kare
 nodes: Lambda | Stream | Optional
 captions: small behaviour | pipeline | missing value
 pill: ok | since Java 8
-step: 1. Behaviour do | Lambda chhota function jaisa hai
-step: 2. Missing value | Optional box value ya khaali dikhata hai
+step: 1. Behaviour do | Lambda chhota function jaisa hai | focus: 0
+step: 2. Missing value | Optional box value ya khaali dikhata hai | focus: 2
+step: 3. Stream | Yeh node Stream hai. Picture mein iska kaam pipeline hai. | focus: 1
 :::
 
 ### 1.1 Lambda, stream, and Optional
+
+:::steps
+title: Lambda, stream, and Optional
+subtitle: Jaise Lambda, stream, and Optional ko chhote example se trace karo
+nodes: Optional | PoolDemo | () -> 21 | null
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Optional | Lambda, stream, aur pehle ke chapters mein hain. | focus: 0
+step: 2. PoolDemo | Yahan unhe dobara seekhna nahi hai. | focus: 1
+step: 3. () -> 21 | Sirf timeline pe unki jagah rakho. | focus: 2
+step: 4. null | Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. | focus: 3
+:::
 
 Lambda, stream, aur `Optional` pehle ke chapters mein hain. Yahan unhe dobara seekhna nahi hai. Sirf timeline pe unki jagah rakho. Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. Lambda ne us behaviour ko ek chhote function jaisa bana diya. `PoolDemo` mein `() -> 21` wahi shape hai. Detail us chapter mein hai jahan functional interfaces hain.
 
@@ -68,22 +81,35 @@ Default method se interface ko ek chhoti utility de sakte ho. Use ek poori class
 ## 2. Java 11 to 17
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ka Java service record se chhota data packet rakhe. Yeh LinkedIn ka private record schema nahi hai.
-en: A system like LinkedIn could use a record for a small data packet in a Java service. This is not LinkedIn's private record schema.
+name: Zomato
+hi: Ek system jaise Zomato ka Java service record se chhota data packet rakhe.
+en: A system like Zomato could use a record for a small data packet in a Java service.
 :::
 
 :::steps
 title: Record as data
-subtitle: Jaise LinkedIn ek Java service record use kare
+subtitle: Jaise Zomato ek Java service record use kare
 nodes: Fields | Record | Switch
 captions: id and total | value object | band
 pill: ok | data held
-step: 1. Record banao | Constructor components se data rakhta hai
-step: 2. Switch chuno | Total ek band number pe map hota hai
+step: 1. Record banao | Constructor components se data rakhta hai | focus: 1
+step: 2. Switch chuno | Total ek band number pe map hota hai | focus: 2
+step: 3. Fields | Yeh node Fields hai. Picture mein iska kaam id and total hai. | focus: 0
 :::
 
 ### 2.1 var, text blocks, switch
+
+:::steps
+title: var, text blocks, switch
+subtitle: Jaise var, text blocks, switch ko chhote example se trace karo
+nodes: var | var city = "Bengaluru" | String | new ArrayList<String>()
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. var | Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda. | focus: 0
+step: 2. var city = "Bengaluru" | Yeh local variable ke liye hai. | focus: 1
+step: 3. String | Compiler right side dekh kar type nikaalta hai. | focus: 2
+step: 4. new ArrayList<String>() | Baad mein usi variable mein number nahi daal sakte. | focus: 3
+:::
 
 `var` Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda. Yeh local variable ke liye hai. Compiler right side dekh kar type nikaalta hai. `var city = "Bengaluru"` ek `String` hai. Baad mein usi variable mein number nahi daal sakte. `var` dynamic typing nahi hai. Java phir bhi compile time pe type jaanti hai. Sirf aapne left side pe naam do baar nahi likha.
 
@@ -197,22 +223,35 @@ Agar `strip` hata doge, to text block ke end ki newline `println` ki newline ke 
 ## 3. Java 21
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ka Java service virtual threads use kare jab kaam network ka wait kare. Yeh LinkedIn ka private thread pool nahi hai.
-en: A system like LinkedIn could use virtual threads in a Java service when work waits on the network. This is not LinkedIn's private thread pool.
+name: Swiggy
+hi: Ek system jaise Swiggy ka Java service virtual threads use kare jab kaam network ka wait kare.
+en: A system like Swiggy could use virtual threads in a Java service when work waits on the network.
 :::
 
 :::steps
 title: Virtual threads
-subtitle: Jaise LinkedIn ek Java service virtual thread use kare
+subtitle: Jaise Swiggy ek Java service virtual thread use kare
 nodes: Task | Virtual | Carrier
 captions: waiting work | light thread | platform thread
 pill: ok | for waiting work
-step: 1. Halka thread | ofVirtual ek virtual thread start karta hai
-step: 2. Join wait | main tab aage badhta hai jab worker print kar de
+step: 1. Halka thread | ofVirtual ek virtual thread start karta hai | focus: 0
+step: 2. Join wait | main tab aage badhta hai jab worker print kar de | focus: 1
+step: 3. Carrier | Yeh node Carrier hai. Picture mein iska kaam platform thread hai. | focus: 2
 :::
 
 ### 3.1 Virtual threads
+
+:::steps
+title: Virtual threads
+subtitle: Jaise Virtual threads ko chhote example se trace karo
+nodes: Thread | main | join | virtual
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Thread | Java 21 se pehle har ek platform thread thi, operating system ke thread se judi hui. | focus: 0
+step: 2. main | Bahut saari requests jo network ka wait karti hain, utni hi OS threads maang leti hain. | focus: 1
+step: 3. join | Virtual thread JVM ka halka thread hai. | focus: 2
+step: 4. virtual | Bahut saare virtual threads kuch platform threads ke upar chalte hain. | focus: 3
+:::
 
 Java 21 se pehle har `Thread` ek platform thread thi, operating system ke thread se judi hui. Bahut saari requests jo network ka wait karti hain, utni hi OS threads maang leti hain. OS thread mehnga hai. Virtual thread JVM ka halka thread hai. Bahut saare virtual threads kuch platform threads ke upar chalte hain. Jab virtual thread network pe wait karta hai, JVM us thread ko carrier se hata kar usi carrier pe doosra kaam chala sakti hai.
 
@@ -244,7 +283,19 @@ joined
 
 ### 3.2 What a beginner should actually use
 
-JDK Java 21 rakho. LTS hai, aur is site ke programs usi pe chalte hain. Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako.
+:::steps
+title: What a beginner should actually use
+subtitle: Jaise What a beginner should actually use ko chhote example se trace karo
+nodes: Order | Optional | join | var city = "Bengaluru"
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Order | LTS hai, aur is site ke programs usi pe chalte hain. | focus: 0
+step: 2. Optional | Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako. | focus: 1
+step: 3. join | - Data ke chhote packets ke liye record use karo, jaise . | focus: 2
+step: 4. var city = "Bengaluru" | Badi mutable entity ke liye ordinary class rakho. | focus: 3
+:::
+
+Naye project ke liye JDK Java 25 rakho. Woh September 2025 se current LTS hai. Is site ke programs Java 21 pe check hue hain, jo ab bhi LTS hai. Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako.
 
 - Data ke chhote packets ke liye record use karo, jaise `Order`. Badi mutable entity ke liye ordinary class rakho.
 - Switch expression use karo jab kuch values ka result chahiye aur fall-through nahi chahiye.
@@ -256,15 +307,264 @@ JDK Java 21 rakho. LTS hai, aur is site ke programs usi pe chalte hain. Code mei
 
 > Yaad rakho: Java 8 ne lambda, stream, aur `Optional` diye. Record data ka chhota class hai. Sealed list ko band karta hai. Virtual thread wait wale kaam ke liye halka thread hai. Jo feature aap explain nahi kar sakte, use abhi code mein mat daalo.
 
+## Summary
+
+- **1. Java 8 in one sitting.** Lambda, stream, aur `Optional` pehle ke chapters mein hain.
+- **2. Java 11 to 17.** `var` Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda.
+- **3. Java 21.** Java 21 se pehle har `Thread` ek platform thread thi, operating system ke thread se judi hui.
+- Java 8 ne lambda, stream, aur `Optional` diye. Record data ka chhota class hai. Sealed list ko band karta hai. Virtual thread wait wale kaam ke liye halka thread hai. Jo feature aap explain nahi kar sakte, use abhi code mein mat daalo.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Lambda, stream, aur `Optional` kis release ke hain, aur unki poori detail is chapter mein kyun nahi hai?
+
+:::answer
+**Jawab:** Lambda, stream, aur `Optional` Java 8 ke hain. Unki poori detail is chapter mein isliye nahi hai kyunki pehle ke chapters unhe khol chuke hain. Yeh chapter naksha hai: kaun si release kaun sa tool laayi.
+
+Lambda inline likha hua function hai. Stream sequence pe pipeline hai. `Optional` woh dabba hai jo khaali bhi ho sakta hai aur bhara bhi. Java 8 ne teeno saath diye.
+
+Pehli line `8` hai, release. `Optional.of("Bengaluru").orElse("x")` `Bengaluru` likhta hai. `List.of("a").stream().count()` `1` likhta hai. Khaali dabba default `none` likhta hai. Khaali list ka stream `0` likhta hai. Paanch lines release batati hain aur yeh ki tools chalte hain. Woh chapters ki doosri copy nahi.
+
+```java Java8FeaturesAnswer.java run
+import java.util.List;
+import java.util.Optional;
+
+public class Java8FeaturesAnswer {
+    public static void main(String[] args) {
+        // Lambda, stream, and Optional arrived together in Java 8
+        System.out.println(8);
+        System.out.println(Optional.of("Bengaluru").orElse("x"));
+        System.out.println(List.of("a").stream().count());
+        System.out.println(Optional.empty().orElse("none"));
+        System.out.println(List.of().stream().count());
+    }
+}
+```
+
+```output
+8
+Bengaluru
+1
+none
+0
+```
+
+**Edges:** Khaali stream 0 ginta hai. Ek element 1. `Optional.of(null)` throw karta hai, `empty()` gayab case hai aur default likhta hai. Is chapter ki had overview hai: yeh lines poori `Optional` ya stream API nahi.
+:::
+
 2. Default method purani implementing class ko tootne se kaise bachata hai?
+
+:::answer
+**Jawab:** Default method purani implementing class ko tootne se isliye bachata hai kyunki naye interface method ka body pehle se hai. Jo class sirf purane methods implement karti thi, woh compile hoti rehti hai, aur woh body use mil jaati hai.
+
+Default method interface pe likha hua concrete method hai. Class use override kar sakti hai. Karna zaroori nahi, isliye purani class naye method se bachi rehti hai.
+
+`Notifier` `send` bina body ke rakhta hai aur `copies` ka default 2 deta hai. `OldNotifier` sirf `send` implement karti hai. `main` `send("ping")` bulata hai, `ping` likhta hai. `copies()` `OldNotifier` pe likha hi nahi, default chalta hai, agli line `2`. Aakhri line `true` hai kyunki object `Notifier` hai. `copies` abstract hota to `OldNotifier` compile nahi hoti.
+
+```java DefaultMethodAnswer.java run
+public class DefaultMethodAnswer {
+    interface Notifier {
+        void send(String message);
+
+        default int copies() {
+            return 2;
+        }
+    }
+
+    static class OldNotifier implements Notifier {
+        public void send(String message) {
+            System.out.println(message);
+        }
+    }
+
+    public static void main(String[] args) {
+        // The old class has no copies method. The interface default fills it in.
+        Notifier notifier = new OldNotifier();
+        notifier.send("ping");
+        System.out.println(notifier.copies());
+        System.out.println(notifier instanceof Notifier);
+    }
+}
+```
+
+```output
+ping
+2
+true
+```
+
+**Edges:** Ek purani class naya method seh leti hai. Khaali message `send` se jaata hai aur khaali line likhta hai. Class `copies` override karke doosra number de sakti hai. Had do interfaces ke default methods ka takrana hai: class ko body chunni padti hai. Bilkul naya abstract method, bina default, purani class todta hai.
+:::
+
 3. `var city = "Bengaluru"` ke baad `city` ka type kya hai, aur `var` field pe kyun nahi chalta?
+
+:::answer
+**Jawab:** `var city = "Bengaluru"` ke baad `city` ka type `String` hai. Compiler use initializer se padhta hai. `var` field pe nahi chalta, kyunki field ka type class ka hissa hai jise doosri files compile karti hain, aur `var` sirf us local variable pe allowed hai jiska initializer pehle se ho.
+
+`var` dynamic type nahi hai. Variable ka ek fixed type rehta hai. Word sirf compiler ko right-hand side se woh type copy karne deta hai.
+
+Initializer string literal hai, isliye `city` `String` hai. Pehli line `Bengaluru`. `getClass().getSimpleName()` `String` likhta hai. `var empty = ""` bhi `String` hai, length `0`. Field ko `var city` likhna illegal hai, is file mein nahi. `var mystery = null` bhi illegal hai, kyunki akele `null` se copy karne ko type nahi.
+
+```java VarLocalAnswer.java run
+public class VarLocalAnswer {
+    public static void main(String[] args) {
+        var city = "Bengaluru";
+        // var is inferred here as String. A field would need the type written out.
+        System.out.println(city);
+        System.out.println(city.getClass().getSimpleName());
+        var empty = "";
+        System.out.println(empty.length());
+    }
+}
+```
+
+```output
+Bengaluru
+String
+0
+```
+
+**Edges:** Khaali string bhi `String` hai, length 0. Ek word `Bengaluru` `String` hai. Bina target type ke `null` `var` ko initialize nahi kar sakta. Had field, parameter, ya return type hai: unpe type likhna padta hai. `var` local pe rehta hai.
+:::
+
 4. `ModernJava` teesri line `Order[id=A1, total=90]` kyun print karta hai?
+
+:::answer
+**Jawab:** Teesri line `Order[id=A1, total=90]` isliye hai kyunki record apne components se `toString` banata hai. Woh method kisi ne haath se nahi likha. Pehli line id `A1` hai. Doosri line band `1` hai, kyunki `total` 90 hai aur woh case 1 deta hai.
+
+Record woh class hai jiska kaam named values rakhna hai. Compiler constructor, accessors, `equals`, `hashCode`, aur `toString` banata hai. Accessor yahan `id()` hai, haath se likha `getId` nahi.
+
+`new Order("A1", 90)` do components rakhta hai. `order.id()` `A1` likhta hai. Switch 90 se milta hai, band `1` likhta hai. `println(order)` generated text use karta hai, teesri line `Order[id=A1, total=90]`. Total 100 band 2 chunta hai, woh check `2` likhta hai. Total 0 kisi listed case se nahi milta, default band 0 hai, aakhri line `0`.
+
+```java RecordPrintAnswer.java run
+public class RecordPrintAnswer {
+    record Order(String id, int total) {}
+
+    public static void main(String[] args) {
+        Order order = new Order("A1", 90);
+        int band = switch (order.total()) {
+            case 90 -> 1;
+            case 100 -> 2;
+            default -> 0;
+        };
+        System.out.println(order.id());
+        System.out.println(band);
+        // The record prints its own components. Nobody wrote toString.
+        System.out.println(order);
+        System.out.println(new Order("A1", 100).total() == 100 ? 2 : 0);
+        System.out.println(new Order("A1", 0).total() == 0 ? 0 : 1);
+    }
+}
+```
+
+```output
+A1
+1
+Order[id=A1, total=90]
+2
+0
+```
+
+**Edges:** Ek record value ek generated line likhti hai. Khaali id `""` doge to `Order[id=, total=90]` jaisa print hoga. `null` id `Order[id=null, total=90]` likhega. Switch ki had woh total hai jo kisi listed case se na mile: `default` aur band 0. Setter nahi hai. Alag total naya `Order` hai.
+:::
+
 5. Sealed `Result` mein `default` na hone ke baad bhi switch compile kaise ho jaata hai?
+
+:::answer
+**Jawab:** Switch `default` ke bina isliye compile hota hai kyunki `Result` sealed hai aur `permits` sirf `Ok` aur `Err` ke naam likhta hai. Dono ka `case` hai, isliye type jo value allow karta hai woh cover hai.
+
+Sealed ka matlab koi aur class `Result` implement nahi kar sakti jab tak `permits` mein na jud jaaye. Compiler poori list jaanta hai, switch exhaustive hai: legal kuch bacha nahi.
+
+`label(new Ok(7))` `case Ok ok` se milta hai, `value()` 7 padhta hai, `ok 7` likhta hai. `label(new Err("missing"))` `case Err err` se milta hai, `err missing` likhta hai. `default` arm nahi hai. `permits` mein teesra type jod do aur switch aise hi chhod do, to compile tab tak fail hoga jab tak teesra `case` na ho. Bhoola hua case chupchap default mein nahi girta.
+
+```java SealedSwitchAnswer.java run
+public class SealedSwitchAnswer {
+    sealed interface Result permits Ok, Err {}
+
+    record Ok(int value) implements Result {}
+
+    record Err(String message) implements Result {}
+
+    static String label(Result result) {
+        return switch (result) {
+            case Ok ok -> "ok " + ok.value();
+            case Err err -> "err " + err.message();
+        };
+    }
+
+    public static void main(String[] args) {
+        // permits lists only Ok and Err, so the switch needs no default
+        System.out.println(label(new Ok(7)));
+        System.out.println(label(new Err("missing")));
+    }
+}
+```
+
+```output
+ok 7
+err missing
+```
+
+**Edges:** Ek `Ok` `ok` aur number likhta hai. Khaali message `err ` likhta hai, space ke baad kuch nahi. `null` `Result` na `Ok` se milta hai na `Err` se, switch throw karta hai. Had naya permitted type hai: switch usi change mein badhna chahiye. Is file ke permits mein theek do type hain.
+:::
+
 6. `BlockDemo` sirf `hello` kyun print karta hai?
+
+:::answer
+**Jawab:** `BlockDemo` sirf `hello` isliye print karta hai kyunki `strip()` bachi hui indentation aur text block ke ant ki newline hata deta hai. `println` phir woh ek word aur apni newline likhta hai.
+
+Text block triple quotes ke beech ka string hai. Line breaks rehte hain. Closing quotes yeh bhi tay karti hain kitna leading space sirf indentation tha. `strip` dono anton ka whitespace hata deta hai, aakhri newline bhi.
+
+Incidental indentation hatne ke baad block ka content `hello` aur newline hai. `text.strip()` `hello` deta hai, newline ke bina. `println` woh word aur ek newline likhta hai. Screen pe sirf ek line hai, `hello`.
+
+```java TextBlockHelloAnswer.java run
+public class TextBlockHelloAnswer {
+    public static void main(String[] args) {
+        String text = """
+                hello
+                """;
+        // strip removes the leftover newline, so println writes one line
+        System.out.println(text.strip());
+    }
+}
+```
+
+```output
+hello
+```
+
+**Edges:** Khaali text block strip ke baad khaali string hai, `println` phir khaali line likhta hai. Ek word ke liye text block zaroori nahi; ordinary quotes kaafi hain. `null` string pe `strip` nahi hota. Had `strip` bhoolna hai jab block newline pe khatam ho: `println` ek newline aur laga deta hai, `hello` ke neeche khaali line aa jaati hai.
+:::
+
 7. Virtual thread CPU ke bhaari loop ko tez kyun nahi karta, aur demo mein `join` kyun hai?
+
+:::answer
+**Jawab:** Virtual thread CPU ke bhaari loop ko tez nahi karta, kyunki woh loop carrier platform thread ko poori der busy rakhta hai. Faayda tab hai jab kaam wait kare, jaise socket pe, kyunki runtime virtual thread ko park karke carrier dobara use kar sakta hai. Demo mein `join` isliye hai taaki `main` worker ke print se pehle return na kare. Sirf virtual threads bachi hon to JVM nikal sakti hai.
+
+Virtual thread halka thread hai jise JVM kuch platform threads pe schedule karti hai. Platform thread operating-system ke thread se juda hai. Carrier woh platform thread hai jo abhi us virtual thread ko chala raha hai.
+
+`Thread.ofVirtual().start` lambda chalata hai jo `worker` likhta hai. `join` `main` ko tab tak rokta hai jab tak lambda return na kare. Agli line `main`. `isVirtual()` `true` likhta hai. Is file mein counting loop nahi, teesri line timing ka result nahi. Tight numeric loop ko virtual likh dene se hisaab tez nahi hota.
+
+```java VirtualJoinAnswer.java run
+public class VirtualJoinAnswer {
+    public static void main(String[] args) throws Exception {
+        Thread worker = Thread.ofVirtual().start(() -> System.out.println("worker"));
+        // join keeps main alive until the virtual worker has printed
+        worker.join();
+        System.out.println("main");
+        System.out.println(worker.isVirtual());
+    }
+}
+```
+
+```output
+worker
+main
+true
+```
+
+**Edges:** Ek virtual thread ko bhi `join` chahiye agar `main` ko uska print dekhna hai. Zero `join` woh had hai jahan line gayab ho sakti hai, kyunki process nikal jaata hai. `null` task start nahi hoti. CPU-bound loop doosri had hai: virtual ka label use tez nahi karta.
+:::
 
 ## Assignment
 

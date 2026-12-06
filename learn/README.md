@@ -84,14 +84,17 @@ subtitle: Jaise Swiggy ek id se kitchen dhundhe
 nodes: Id | Map | Menu
 captions: key | lookup | plate
 pill: ok | found
-step: 1. Id aati hai | Customer ne restaurant choose kiya
-step: 2. Map jawab deti hai | Id se menu milta hai
+step: 1. Id aati hai | Customer ne restaurant choose kiya | focus: 0
+step: 2. Map jawab deti hai | Id se menu milta hai | focus: 1
+step: 3. Menu dikhe | Plate wala node yahi hai | focus: 2
 :::
+
+`focus` is the node index, starting at 0. Every node must be the focus of at least one step. The build rejects a focus that is missing or out of range.
 ```
 
 In the English file, `subtitle` starts with `Like ` and names the same company. `title` and `step` lines are English. Keep `hi` and `en` in the company block in both files so the box shows both languages.
 
-Use only these companies: Swiggy, Zomato, Flipkart, Paytm, PhonePe, IRCTC, Ola, Zerodha, Razorpay, Myntra, Google, Amazon, Netflix, Uber, WhatsApp, LinkedIn. Say "a system like X could". Do not invent private numbers, quotes, or internal architecture.
+Use only these companies: Swiggy, Zomato, Flipkart, Paytm, PhonePe, IRCTC, Ola, Zerodha, Razorpay, Myntra, Google, Google Maps, Amazon, Netflix, Uber, WhatsApp, LinkedIn. Say "a system like X could". Do not invent private numbers, quotes, or internal architecture.
 
 `node learn/build.mjs` checks that every numbered section has the company box and the visual, and it checks the English file reads as English.
 
@@ -107,7 +110,9 @@ SQL chapters use two of them:
 The rest are still waiting for the System Design chapters:
 
 - `kafka-order-events.png` for messaging
-- `idempotent-payments.png`, `circuit-breaker.png`, `saga-pattern.png`, `saga-demo.mp4`, and `rate-limiting.gif` for microservices and APIs
+- `idempotent-payments.png`, `circuit-breaker.png`, and `saga-pattern.png` for microservices and APIs
+
+`rate-limiting.gif` and `saga-demo.mp4` stay in `learn/src/linkedin/` only. The published `learn/assets/linkedin/` copies are not committed, so the large files are not stored twice.
 
 ## Add a chapter
 
@@ -207,7 +212,7 @@ The line with only `---` splits the question and the answer. The answer is colla
 
 `node learn/build.mjs` fails when a Java Core chapter is missing, when a written chapter skips Introduction / Practice Questions / Assignment / Q&A, when a Java example does not compile or does not match its output, or when a checked SQL script does not match its output.
 
-A `sql` fence followed by an output fence runs on SQLite through `learn/tools/run_sql.py`. Mark a fence `sql illustrative` when it is MySQL, MongoDB shell, or Redis CLI and must not run. JDBC programs that contain `jdbc:h2` compile and run with `learn/tools/h2-2.3.232.jar` on the classpath.
+A `sql` fence followed by an output fence runs on SQLite through `learn/tools/run_sql.py`. Mark a fence `sql illustrative` when it is MySQL, MongoDB shell, or Redis CLI and must not run. JDBC programs that contain `jdbc:h2` compile and run with `learn/tools/h2-2.3.232.jar` on the classpath. The build downloads that jar when it is missing. It is not committed. A Java file with a `// concept-model` comment still runs, and the page labels it Concept model. It is not counted as verified.
 
 `node learn/build.mjs --draft` allows missing Java Core chapters while you are still writing.
 

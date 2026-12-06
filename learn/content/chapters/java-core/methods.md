@@ -19,24 +19,37 @@ Backend mein method hi service ka chhota hissa hota hai. `share` jaise naam se r
 ## 1. Why methods
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ka bill split ek method mein rakh sakta hai, taaki wahi hisaab dobara chale. Yeh PhonePe ka private formula nahi hai.
-en: A system like PhonePe's could keep a bill split inside one method so the same math can run again. This is not a private fact about PhonePe.
+name: IRCTC
+hi: Ek system jaise IRCTC ka bill split ek method mein rakh sakta hai, taaki wahi hisaab dobara chale.
+en: A system like IRCTC's could keep a bill split inside one method so the same math can run again.
 :::
 
 :::steps
 title: Bill ko method mein baanto
-subtitle: Jaise PhonePe bill ko method mein baante
+subtitle: Jaise IRCTC bill ko method mein baante
 nodes: Total 900 | share() | Each plus tip
 captions: three people | returns 300 | add 20
 pill: ok | 320
-step: 1. share return | 900 teen logon mein 300 deta hai
-step: 2. addTip return | Naya number 320 hai, purana each nahi badalta
+step: 1. share return | 900 teen logon mein 300 deta hai | focus: 0
+step: 2. addTip return | Naya number 320 hai, purana each nahi badalta | focus: 1
+step: 3. Each plus tip | Yeh node Each plus tip hai. Picture mein iska kaam add 20 hai. | focus: 2
 :::
 
 Method class ke andar ek named block hai. Abhi yeh `static` hain, kyunki `main` bhi `static` hai aur agla chapter object banayega. `static` ka matlab yahan itna hai: object banaye bina call kar sakte ho. `share(900, 3)` likhna kaafi hai. `BillSplit.share(900, 3)` bhi chalta hai. Same class ke andar chhota naam theek hai.
 
 ### 1.1 A named piece of work
+
+:::steps
+title: A named piece of work
+subtitle: Jaise A named piece of work ko chhote example se trace karo
+nodes: share | total / people | total | people
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. share | ka kaam ek line ka hai, phir bhi uska naam us line se better hai. | focus: 0
+step: 2. total / people | Naam batata hai ki yeh total ko logon mein baant raha hai. | focus: 1
+step: 3. total | padhoge to maths dikhegi, irada nahi. | focus: 2
+step: 4. people | Agli baar wahi baant chaahiye to naam dobara likho. | focus: 3
+:::
 
 `share` ka kaam ek line ka hai, phir bhi uska naam us line se better hai. Naam batata hai ki yeh total ko logon mein baant raha hai. `total / people` padhoge to maths dikhegi, irada nahi. Agli baar wahi baant chaahiye to naam dobara likho. Rule badle, jaise minimum ek rupaya, to ek method badlo. Paanch copy-paste jagah khud nahi sudhrenge.
 
@@ -83,24 +96,37 @@ public class BillSplit {
 ## 2. Overloading
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ka ek hi naam area ek side se ya lambai aur chaudai se chal sakta hai. Yeh PhonePe ka private API nahi hai.
-en: A system like PhonePe's could offer one name, area, that takes one side or takes length and width. This is not a private fact about PhonePe.
+name: Uber
+hi: Ek system jaise Uber ka ek hi naam area ek side se ya lambai aur chaudai se chal sakta hai.
+en: A system like Uber's could offer one name, area, that takes one side or takes length and width.
 :::
 
 :::steps
 title: Ek naam, do lists
-subtitle: Jaise PhonePe area ko do parameter lists de
+subtitle: Jaise Uber area ko do parameter lists de
 nodes: area(side) | Compiler | area(length, width)
 captions: one int | picks a body | two ints
 pill: ok | 16 and 20
-step: 1. Ek argument | Square wala method 16 return karta hai
-step: 2. Do arguments | Rectangle wala method 20 return karta hai
+step: 1. Ek argument | Square wala method 16 return karta hai | focus: 0
+step: 2. Do arguments | Rectangle wala method 20 return karta hai | focus: 1
+step: 3. area(length, width) | Yeh node area(length, width) hai. Picture mein iska kaam two ints hai. | focus: 2
 :::
 
 Kabhi ek English naam do related kaamon pe baithta hai. Square ka area ek side se banta hai. Rectangle ka area lambai aur chaudai se. Dono ko `area` kehna padhta hai. Java yeh tab allow karti hai jab parameter list alag ho.
 
 ### 2.1 Same name different parameters
+
+:::steps
+title: Same name different parameters
+subtitle: Jaise Same name different parameters ko chhote example se trace karo
+nodes: area(int side) | int | area(int length, int width) | area(4)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. area(int side) | Overloading ka matlab hai: same class mein same method name, alag parameter list. | focus: 0
+step: 2. int | List ka matlab count, order, aur types hain. | focus: 1
+step: 3. area(int length, int width) | Compiler call dekh kar choose karta hai. | focus: 2
+step: 4. area(4) | ek argument hai, isliye square wala method. | focus: 3
+:::
 
 Overloading ka matlab hai: same class mein same method name, alag parameter list. List ka matlab count, order, aur types hain. `area(int side)` ek `int` leta hai. `area(int length, int width)` do `int` leta hai. Compiler call dekh kar choose karta hai. `area(4)` ek argument hai, isliye square wala method. `area(4, 5)` do arguments hain, isliye rectangle wala method.
 
@@ -146,24 +172,37 @@ public class OverloadDemo {
 ## 3. Pass by value
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ka method amount ki copy le sakta hai, bahar wala number khud na badle. Yeh PhonePe ka private wallet rule nahi hai.
-en: A system like PhonePe's could pass a copy of an amount into a method so the caller's number stays as it was. This is not a private fact about PhonePe.
+name: Google Maps
+hi: Ek system jaise Google Maps ka method amount ki copy le sakta hai, bahar wala number khud na badle.
+en: A system like Google Maps's could pass a copy of an amount into a method so the caller's number stays as it was.
 :::
 
 :::steps
 title: Copy jaati hai, box nahi
-subtitle: Jaise PhonePe amount ki copy method ko de
+subtitle: Jaise Google Maps amount ki copy method ko de
 nodes: Caller box 10 | Copy inside | Caller box 10
 captions: score | n becomes 11 | outside same
 pill: ok | outside unchanged
-step: 1. Copy jaati hai | Method ke andar number 11 ban sakta hai
-step: 2. Box bahar rehta hai | score 10 rehta hai jab tak return assign na ho
+step: 1. Copy jaati hai | Method ke andar number 11 ban sakta hai | focus: 0
+step: 2. Box bahar rehta hai | score 10 rehta hai jab tak return assign na ho | focus: 1
+step: 3. Caller box 10 | Yeh node Caller box 10 hai. Picture mein iska kaam outside same hai. | focus: 2
 :::
 
 Java argument pass karte waqt value ki copy deti hai. Method ko apna variable milta hai. Woh variable caller ke variable ka doosra naam nahi hai. Yahi rule `int` pe saaf dikhta hai. Object pe bhi wahi rule hai, bas value ek reference hoti hai. Woh doosra hissa prose mein hai.
 
 ### 3.1 int does not change outside
+
+:::steps
+title: int does not change outside
+subtitle: Jaise int does not change outside ko chhote example se trace karo
+nodes: score | main | 10 | bump(score)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. score | us ki copy mein daalta hai. | focus: 0
+step: 2. main | ke andar us copy ko bana deta hai. | focus: 1
+step: 3. 10 | ka box mein pada rehta hai. | focus: 2
+step: 4. bump(score) | Use kisine assign nahi kiya. | focus: 3
+:::
 
 `score` `main` mein `10` hai. `bump(score)` us `10` ki copy `n` mein daalta hai. `bump` ke andar `n = n + 1` us copy ko `11` bana deta hai. `score` ka box `main` mein pada rehta hai. Use kisine assign nahi kiya. Method khatam hoti hai to `n` khatam ho jaata hai. `11` usi ke saath jaata hai. Print `10` hai.
 
@@ -198,6 +237,18 @@ Output `11` hone ki ummeed tod do. `11` method ke andar tha. Bahar wala `score` 
 
 ### 3.2 A reference copy still sees the object
 
+:::steps
+title: A reference copy still sees the object
+subtitle: Jaise A reference copy still sees the object ko chhote example se trace karo
+nodes: PassByValue.java | int | deposit | balance
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. PassByValue.java | Object ka variable reference rakhta hai. | focus: 0
+step: 2. int | Pass by value us reference ki copy banata hai. | focus: 1
+step: 3. deposit | Copy bhi usi object ko point karti hai. | focus: 2
+step: 4. balance | Method agar us object ki field badle, to caller ko bhi badlav dikhega, kyunki object ek hi hai. | focus: 3
+:::
+
 Object ka variable reference rakhta hai. Pass by value us reference ki copy banata hai. Copy bhi usi object ko point karti hai. Method agar us object ki field badle, to caller ko bhi badlav dikhega, kyunki object ek hi hai. Method agar parameter ko naye object pe set kar de, to woh sirf local copy ko modta hai. Caller ka variable purane object pe rehta hai.
 
 Sketch yeh hai. Yeh poori file nahi hai. `PassByValue.java` yeh nahi chalata. Woh sirf `int` dikhata hai.
@@ -216,15 +267,245 @@ static void replace(BankAccount account) {
 
 Yahi reason agle chapter mein do accounts alag rehte hain jab do baar `new` hota hai. Reference copy object ki copy nahi hai. `new` object ki copy banata hai. Assignment reference ki copy banata hai. In dono lines ko alag rakhoge to "method ne mera object badal diya" aur "method ne mera variable badal diya" ka farak saaf rahega.
 
+## Summary
+
+- **1. Why methods.** Method class ke andar ek named block hai.
+- **2. Overloading.** Kabhi ek English naam do related kaamon pe baithta hai.
+- **3. Pass by value.** Java argument pass karte waqt value ki copy deti hai.
+- method ko `int` ki copy milti hai. Andar `n = n + 1` bahar wale `score` ko nahi badalta.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `share` jaisa chhota method likhne ka fayda kya hai, jab body mein sirf ek divide hai?
+
+:::answer
+**Jawab:** `share` jaisa chhota method isliye faydemand hai kyunki naam bataata hai ki `900` teen logon mein baanta ja raha hai. Sirf `900 / 3` likhoge to maths dikhegi, irada nahi.
+
+1. Parameter method ka input hai. `share(900, 3)` pehli value `total` mein copy karta hai aur doosri `people` mein.
+2. Body `total / people` karti hai. `900 / 3` exact `300` hai. Return type `int` hai, isliye result `int` hi rehta hai.
+3. Kal rule badle, jaise kam se kam ek rupaya dena, to sirf `share` badlega. Paanch jagah copy-paste ki hui divide khud nahi badlegi.
+4. Caller `300` print kar sakta hai, save kar sakta hai, ya agle method ko de sakta hai. Method khud print nahi karta.
+
+```java MetShareAnswer.java run
+public class MetShareAnswer {
+    static int share(int total, int people) {
+        return total / people;
+    }
+
+    public static void main(String[] args) {
+        // the name share tells you the line splits a bill; the body is still one division
+        System.out.println(share(900, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+300
+```
+
+**Edges:** `people` `0` ho to `900 / 0` `ArithmeticException` deta hai. `people` `1` ho to result poora `900` hai, baantne ko ek hi insaan. `total` `0` ho to result `0` hai. `1000 / 3` `333` deta hai, ek rupaya `int` division kaat deti hai. `null` yahan nahi, dono parameters `int` hain.
+:::
+
 2. `return` ke baad usi method mein aur code kyun nahi chalta?
+
+:::answer
+**Jawab:** `return` method ka jawab dekar usi method ko wahin khatam kar deta hai. Uske baad ki line us path pe chalti hi nahi.
+
+1. `share(900, 3)` body mein `return total / people` likha hai. `900 / 3` ka hisaab `300` hai.
+2. `return` woh `300` caller ko de deta hai aur method se bahar nikal jaata hai. Caller `int each = share(900, 3)` mein wahi `300` rakhta hai.
+3. `return` ke baad koi aur line likhoge to compiler use unreachable maanta hai. Unreachable ka matlab hai woh line kabhi chal hi nahi sakti, isliye file compile nahi hoti.
+4. Print, save, ya agla hisaab caller kare. Method jawab de chuka.
+
+```java MetReturnAnswer.java run
+public class MetReturnAnswer {
+    static int share(int total, int people) {
+        return total / people;
+    }
+
+    public static void main(String[] args) {
+        // return hands 300 back and share ends on that line
+        int each = share(900, 3);
+        System.out.println(each);
+    }
+}
+```
+
+**Expected output**
+
+```output
+300
+```
+
+**Edges:** `return 0` jaldi likh doge to baad ka hisaab compile hi nahi hoga. Ek hi return, `share(0, 1)`, `0` deta hai aur wahin rukta hai. `people` `0` ho to return tak pahunchne se pehle divide crash karti hai. Do callers same method ko alag numbers de sakte hain. Har call apna return alag leti hai.
+:::
+
 3. `void` method ko `int x = bump(score)` kyun assign nahi kar sakte?
+
+:::answer
+**Jawab:** `int x = bump(score)` compile nahi hota, kyunki `bump` `void` hai. `void` ka matlab hai method koi value wapas nahi deta, aur `int` box ko value chahiye.
+
+1. `score` `10` hai. `bump(score)` us `10` ki copy leta hai aur copy mein `1` jodta hai.
+2. Method ka return type `void` hai. Dene ko koi `int` hai hi nahi.
+3. Assignment right side se value maangti hai. `void` call value nahi hai, isliye compiler ruk jaata hai.
+4. `void` method ko statement ki tarah call karo: `bump(score);`. Neeche wahi legal call hai. `score` print `10` rehta hai, kyunki copy badli thi, box nahi.
+
+```java MetVoidAnswer.java run
+public class MetVoidAnswer {
+    static void bump(int n) {
+        n = n + 1;
+    }
+
+    public static void main(String[] args) {
+        // bump is void, so the call is a statement and not a value to store
+        int score = 10;
+        bump(score);
+        System.out.println(score);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+```
+
+**Edges:** `bump` ko `int` return karaoge aur `score = bump(score)` likhoge to assignment chalega. Bina assign kiye call, chahe `score` `0` ho ya `1`, compile hoti hai. `null` yahan nahi, `score` `int` hai. Do baar `bump(score)` call karoge to bhi bahar wala `score` `10` rehta hai.
+:::
+
 4. `area(4)` aur `area(4, 5)` compiler kaun si body choose karta hai, aur kab?
+
+:::answer
+**Jawab:** Compiler `area(4)` ke liye ek-`int` wali body chunta hai aur `area(4, 5)` ke liye do-`int` wali body. Yeh choice compile time pe hoti hai, jab arguments dikh rahe hote hain.
+
+1. Overload ka matlab hai same naam, alag parameter list. List ka matlab count, order, aur types hain.
+2. `area(4)` mein ek argument hai, `4`. Compiler `area(int side)` chunta hai. `4 * 4` se `16`.
+3. `area(4, 5)` mein do arguments hain. Compiler `area(int length, int width)` chunta hai. `4 * 5` se `20`.
+4. Run time pe object ki class yahan body nahi badalti. Dono calls `main` mein likhe hain, arguments pehle se pata hain.
+
+```java MetAreaAnswer.java run
+public class MetAreaAnswer {
+    static int area(int side) {
+        return side * side;
+    }
+
+    static int area(int length, int width) {
+        return length * width;
+    }
+
+    public static void main(String[] args) {
+        // one int selects the square body; two ints select the rectangle body
+        System.out.println(area(4));
+        System.out.println(area(4, 5));
+    }
+}
+```
+
+**Expected output**
+
+```output
+16
+20
+```
+
+**Edges:** `area(0)` square body se `0` deta hai. `area(1)` `1` deta hai. `area(4, 4)` rectangle body chalati hai, square nahi, kyunki arguments do hain, result `16`. Koi call jisme `double` ho, jaise `area(4.0)`, in dono `int` lists se match nahi karegi. `null` argument yahan nahi, types `int` hain.
+:::
+
 5. Sirf return type alag ho to overload kyun nahi banta?
+
+:::answer
+**Jawab:** Sirf return type alag ho to overload nahi banta, kyunki compiler call pe sirf arguments dekhta hai, result kis type mein rakha jayega yeh nahi.
+
+1. `area(4)` likhte waqt compiler ko ek `int` dikhta hai. Use nahi dikhta ki aap result `int` box mein rakhoge ya `double` box mein.
+2. `int area(int side)` aur `double area(int side)` dono ki parameter list same hai: ek `int`. List same ho to yeh do methods nahi, ek hi signature do baar hai.
+3. Signature ka matlab hai naam plus parameter list. Return type signature ki key nahi hai.
+4. Parameter ka naam badalna bhi kaafi nahi. `area(int side)` aur `area(int x)` bhi ek hi list hai. Compiler doosri method ko naya nahi maanta, file compile nahi hoti.
+
+**Edges:** Ek hi `int` argument wala call, chahe result ko ignore karo, compiler ko phir bhi do bodies mein se choose karne ka tarika nahi milta. Zero arguments ki do methods bhi tabhi alag hain jab list sach mein alag ho. `null` yahan faisla nahi karta, kyunki `int` parameter `null` ho hi nahi sakta. Do alag return types tab chalenge jab parameter count ya type alag ho, jaise ek `int` aur do `int`.
+:::
+
 6. `bump` ke baad `score` `10` kyun rehta hai?
+
+:::answer
+**Jawab:** `bump` ke baad `score` `10` rehta hai kyunki method ko `10` ki copy milti hai. Andar wali copy `11` ban kar method ke saath khatam ho jaati hai.
+
+1. `main` mein `score` ka box `10` hai. Pass by value ka matlab hai argument ki value copy hoti hai, caller ka box share nahi hota.
+2. `bump` ka parameter `n` doosra box hai. Shuru mein usme bhi `10` aata hai.
+3. `n = n + 1` sirf `n` ko `11` karta hai. `score` pe koi assignment nahi hui.
+4. Method khatam, `n` gayab, `11` usi ke saath gaya. Print `10` hai.
+
+```java MetBumpAnswer.java run
+public class MetBumpAnswer {
+    static void bump(int n) {
+        n = n + 1;
+    }
+
+    public static void main(String[] args) {
+        // bump adds 1 to its own copy, then that copy is thrown away
+        int score = 10;
+        bump(score);
+        System.out.println(score);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+```
+
+**Edges:** `score` `0` ho to copy `1` banegi aur bahar `0` hi rahega. `score` `1` ho to bahar `1` rahega. `score = bump(score)` tabhi bahar badlega jab method `int` return kare. Yahan `void` hai, return hai hi nahi. Do baar call karna bhi `score` ko `10` hi chhodta hai. `null` nahi, type `int` hai.
+:::
+
 7. Object pass karne pe field badalna caller ko kyun dikhta hai, aur parameter ko `new` se badalna kyun nahi dikhta?
+
+:::answer
+**Jawab:** Field badalna caller ko dikhta hai kyunki copy bhi usi object ko point karti hai. Parameter ko `new` se badalna nahi dikhta, kyunki woh sirf method ke local reference ko naye object pe le jaata hai.
+
+1. `account` caller ke paas balance `100` wala object hai. Method ko us reference ki copy milti hai. Reference ka matlab hai object ka pata, object ki copy nahi.
+2. `deposit` us pata se `balance = balance + 40` karta hai. Object ek hai, isliye caller ka balance `140` ho jaata hai.
+3. `replace` likhta hai `account = new Wallet(0)`. Yeh assignment copy wale local variable pe hai. Caller ka variable purane object pe rehta hai.
+4. Print `140` hai. Naya wallet balance `0` ke saath method ke andar hi reh gaya.
+
+```java MetRefAnswer.java run
+public class MetRefAnswer {
+    static class Wallet {
+        int balance;
+
+        Wallet(int balance) {
+            this.balance = balance;
+        }
+    }
+
+    static void deposit(Wallet account, int amount) {
+        account.balance = account.balance + amount;
+    }
+
+    static void replace(Wallet account) {
+        account = new Wallet(0);
+    }
+
+    public static void main(String[] args) {
+        // deposit edits the one object; replace only retargets its own copy
+        Wallet account = new Wallet(100);
+        deposit(account, 40);
+        replace(account);
+        System.out.println(account.balance);
+    }
+}
+```
+
+**Expected output**
+
+```output
+140
+```
+
+**Edges:** Amount `0` ho to balance `100` rehta hai, object wahi. Ek hi object do callers ke paas ho to field badalna dono ko dikhega. `replace` ke baad purana balance `140` hi rehta hai, `0` nahi. `account` `null` ho to `deposit` field likhte hi `NullPointerException` deta hai. Do alag `new Wallet(100)` do objects hain, ek ka deposit doosre ko nahi chhuta.
+:::
 
 ## Assignment
 

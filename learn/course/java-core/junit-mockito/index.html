@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="JUnit &amp; Mockito — Java Core" data-title-en="JUnit and Mockito — Java Core" data-desc-hi="A pure function, JUnit assertions, and a Mockito fake of a notifier." data-desc-en="A pure function, JUnit assertions, and a Mockito fake of a notifier.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>JUnit &amp; Mockito — Java Core</title>
   <meta name="description" content="A pure function, JUnit assertions, and a Mockito fake of a notifier.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,24 +66,25 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">JUnit &amp; Mockito</span><span class="lang-en">JUnit and Mockito</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 27 of 27</p>
-      <h1>JUnit &amp; Mockito</h1>
       <p class="lede">A pure function, JUnit assertions, and a Mockito fake of a notifier.</p>
       <ul class="meta">
-        <li>16 min read</li>
+        <li>27 min read</li>
         <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=testing">testing</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-why-tests">1. Why tests</a><ol><li><a href="#hi-11-a-check-you-can-rerun">1.1 A check you can rerun</a></li><li><a href="#hi-12-test-the-behaviour-not-the-private-lines">1.2 Test the behaviour not the private lines</a></li></ol></li><li><a href="#hi-2-junit-5">2. JUnit 5</a><ol><li><a href="#hi-21-test-and-assertequals">2.1 @Test and assertEquals</a></li><li><a href="#hi-22-assertthrows">2.2 assertThrows</a></li></ol></li><li><a href="#hi-3-mockito">3. Mockito</a><ol><li><a href="#hi-31-a-fake-collaborator">3.1 A fake collaborator</a></li><li><a href="#hi-32-when-and-verify">3.2 when and verify</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-why-tests">1. Why tests</a><ol><li><a href="#hi-11-a-check-you-can-rerun">1.1 A check you can rerun</a></li><li><a href="#hi-12-test-the-behaviour-not-the-private-lines">1.2 Test the behaviour not the private lines</a></li></ol></li><li><a href="#hi-2-junit-5">2. JUnit 5</a><ol><li><a href="#hi-21-test-and-assertequals">2.1 @Test and assertEquals</a></li><li><a href="#hi-22-assertthrows">2.2 assertThrows</a></li></ol></li><li><a href="#hi-3-mockito">3. Mockito</a><ol><li><a href="#hi-31-a-fake-collaborator">3.1 A fake collaborator</a></li><li><a href="#hi-32-when-and-verify">3.2 when and verify</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Program chal gaya, iska matlab har rule sahi hai, yeh wada nahi. Aaj <code>total(25, 4)</code> <code>100</code> hai. Kal koi line badal de aur negative quantity bhi number dene lage. Aapko woh galti tab dikhegi jab koi order bigad chuka hoga. Test ek chhota check hai jo aap baar baar chala sakte ho. Woh rule ko yaad rakhta hai, aapki yaad se tez.</p>
 <p>Is chapter mein teen sawal hain. Test behaviour ko kyun pakadta hai, private line ko kyun nahi? JUnit ka <code>@Test</code>, <code>assertEquals</code>, aur <code>assertThrows</code> kya kehte hain? Mockito ek <code>Notifier</code> ka fake kaise banata hai, aur <code>verify</code> us baat ko kaise pakadta hai ki <code>send</code> hua?</p>
 <p>Is page pe do running Java files hain. <code>PriceCalculator</code> happy path print karta hai: <code>100</code> aur <code>0</code>. <code>NotifyDemo</code> console pe <code>saved</code> likhta hai. JUnit aur Mockito ke samples <code>junit</code> fence mein hain. Woh is page pe compile nahi hote aur chalte nahi. Har Java file yahan akeli compile hoti hai, isliye test class doosri file ke type ko is builder se nahi bula sakti. Asli Maven project mein dono saath compile hote hain, test classpath pe JUnit aur Mockito ke saath.</p>
 <p>Maven chapter ka <code>pom</code> JUnit Jupiter <code>5.11.0</code> ko <code>test</code> scope pe rakhta hai. Mockito ke liye usi scope pe Mockito Jupiter ki dependency chahiye. Bina un jars ke test file compile nahi hogi. Yahan jars nahi hain, isliye samples dikhaye gaye hain, chalaye nahi gaye. Pehle running program samjho. Phir test ko usi rule ki doosri kitaab samjho.</p>
 <h2 id="hi-1-why-tests"><a href="#hi-1-why-tests">1. Why tests</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe price total ka test baar baar chalaye, taaki rule tootne pe pata chale. Yeh PhonePe ka private test suite nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could rerun a test of a price total so a broken rule shows up before a bad charge. This is not PhonePe's private test suite.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Price total check</p><p class="diagram__sub">Jaise PhonePe price total ka test rakhe</p><p class="diagram__pill diagram__pill--ok">rerunnable</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Price</strong><span>inputs</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Qty</strong><span>call</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Total</strong><span>expected</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Rule likho","line":"Chaar items ka total 100 rehna chahiye"},{"title":"2. Dobara chalao","line":"Test wahi result maangta hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy price total ka test baar baar chalaye, taaki rule tootne pe pata chale.</p><p class="company__line lang-en">A system like Swiggy could rerun a test of a price total so a broken rule shows up before a bad charge.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Price total check</p><p class="diagram__sub">Jaise Swiggy price total ka test rakhe</p><p class="diagram__pill diagram__pill--ok">rerunnable</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Price</strong><span>inputs</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Qty</strong><span>call</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Total</strong><span>expected</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Rule likho","line":"Chaar items ka total 100 rehna chahiye","focus":0},{"title":"2. Dobara chalao","line":"Test wahi result maangta hai","focus":1},{"title":"3. Total","line":"Yeh node Total hai. Picture mein iska kaam expected hai.","focus":2}]</script></figure>
 <h3 id="hi-11-a-check-you-can-rerun"><a href="#hi-11-a-check-you-can-rerun">1.1 A check you can rerun</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A check you can rerun</p><p class="diagram__sub">Jaise A check you can rerun ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>main</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>100</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>total</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>+</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. main","line":"Ek baar chala kar dekh lena ek experiment hai.","focus":0},{"title":"2. 100","line":"Kal aap ke andar laga doge, phir se chalana yaad nahi rahega.","focus":1},{"title":"3. total","line":"Test us experiment ko file mein likh deta hai.","focus":2},{"title":"4. +","line":"Command saari files ko dobara chalati hai.","focus":3}]</script></figure>
 <p>Ek baar <code>main</code> chala kar <code>100</code> dekh lena ek experiment hai. Kal aap <code>total</code> ke andar <code>+</code> laga doge, phir se <code>main</code> chalana yaad nahi rahega. Test us experiment ko file mein likh deta hai. Command <code>mvn test</code> saari files ko dobara chalati hai. Jo rule toota, woh laal ho jaata hai. Jo rule zinda hai, woh hare rehta hai.</p>
 <p>Test ka naam behaviour bole, method ka private naam nahi. <code>four items cost one hundred</code> padhte hi aap jaante ho kya pakda gaya hai. <code>test1</code> kuch nahi kehta. Jab test laal ho, naam hi pehli madad hai. Aap calculator kholte ho nahi. Aap padhte ho: chaar items ka total <code>100</code> rehna chahiye tha, ab nahi raha.</p>
 <p>Test sasta hona chahiye. Network, database, aur aaj ki date test ko dheela aur jhootha bana dete hain. <code>total</code> ek pure function hai. Price aur quantity do, result bahar aata hai. Bahar ki duniya nahi badalti. Aise function ka test ek millisecond mein chalta hai aur kal bhi wahi result maangta hai. Is chapter ka pehla running program wahi function dikhata hai. <code>main</code> do safe calls print karti hai. Negative quantity <code>main</code> mein nahi hai, kyunki woh exception hai. Exception ka check test wale sample mein hai.</p>
@@ -100,9 +113,10 @@
 <p>Quantity zero ek behaviour hai, bhool nahi. Kuch log sochte hain zero galat hai. Is function mein zero allowed hai aur result zero hai. Negative allowed nahi. Test dono iraadon ko alag rakhe to kal koi unhe ek <code>if</code> mein nahi mila dega. <code>main</code> zero dikhata hai. Test sample negative dikhata hai. Dono milkar contract poora karte hain.</p>
 <p>Ek test ek baat pakde. <code>100</code> wala test exception ki baat mat kare. Exception wala test <code>100</code> ki baat mat kare. Jab ek laal ho, aapko pata ho kaun sa rule toota. Ek lambi test jo das <code>assert</code> kare, pehli failure pe ruk jaati hai aur baaki das rules chhup jaate hain. Chhoti tests sasti aur saaf hoti hain.</p>
 <h2 id="hi-2-junit-5"><a href="#hi-2-junit-5">2. JUnit 5</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe JUnit se price total assert kare aur negative quantity pe exception maange. Yeh PhonePe ka private assertion nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could assert a price total with JUnit and expect an exception for a negative quantity. This is not a private PhonePe assertion.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Assert the total</p><p class="diagram__sub">Jaise PhonePe JUnit se total check kare</p><p class="diagram__pill diagram__pill--ok">expected first</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Expect</strong><span>wanted</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Call</strong><span>total</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Result</strong><span>pass or fail</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Equals","line":"assertEquals pehle 100 maangta hai"},{"title":"2. Throws","line":"Negative quantity IllegalArgumentException deti hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line lang-hi">Ek system jaise Netflix JUnit se price total assert kare aur negative quantity pe exception maange.</p><p class="company__line lang-en">A system like Netflix could assert a price total with JUnit and expect an exception for a negative quantity.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Assert the total</p><p class="diagram__sub">Jaise Netflix JUnit se total check kare</p><p class="diagram__pill diagram__pill--ok">expected first</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Expect</strong><span>wanted</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Call</strong><span>total</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Result</strong><span>pass or fail</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Equals","line":"assertEquals pehle 100 maangta hai","focus":0},{"title":"2. Throws","line":"Negative quantity IllegalArgumentException deti hai","focus":1},{"title":"3. Result","line":"Yeh node Result hai. Picture mein iska kaam pass or fail hai.","focus":2}]</script></figure>
 <h3 id="hi-21-test-and-assertequals"><a href="#hi-21-test-and-assertequals">2.1 @Test and assertEquals</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">@Test and assertEquals</p><p class="diagram__sub">Jaise @Test and assertEquals ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>@Test</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>void</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>main</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>mvn test</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. @Test","line":"JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai.","focus":0},{"title":"2. void","line":"method ke upar lagta hai.","focus":1},{"title":"3. main","line":"Runner us method ko bulata hai.","focus":2},{"title":"4. mvn test","line":"Method ka return hota hai.","focus":3}]</script></figure>
 <p>JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai. <code>@Test</code> method ke upar lagta hai. Runner us method ko bulata hai. Method ka return <code>void</code> hota hai. Naam aapka hai. Koi <code>main</code> test class mein zaroori nahi. <code>mvn test</code> runner ko chalata hai, aap <code>java PriceCalculatorTest</code> nahi likhte.</p>
 <p><code>assertEquals</code> do values maangta hai. Pehla expected hai, doosra actual. <code>assertEquals(100, PriceCalculator.total(25, 4))</code> padho: ummeed <code>100</code>, jo function ne diya woh actual. Order ulta likhoge to failure ka message ulta lagega. Aadat bana lo: pehle woh number jo aap chahte ho, phir woh call jo program karta hai.</p>
 <p>Yeh sample is page pe nahi chalta. Fence <code>junit</code> hai, <code>java</code> nahi. Builder ise compile nahi karta. Asli project mein file <code>src/test/java</code> mein hogi, aur <code>pom</code> ki JUnit dependency test classpath pe hogi. Bina us dependency ke <code>org.junit</code> import nahi milega.</p>
@@ -131,9 +145,10 @@
 <p>Lambda <code>() -&gt; ...</code> Java 8 wala chhota function hai. JUnit use tab chalata hai jab woh taiyaar ho. Exception uske andar aati hai, test method ke seedha flow mein nahi. Isliye test method khud crash nahi hoti. Runner exception ko pakad kar type milata hai. Aap <code>try/catch</code> se bhi yeh likh sakte ho. <code>assertThrows</code> us try ko ek line mein rakhta hai aur bhool kam karta hai. Bhool yeh hota hai ki aap catch karna bhool jao aur test galat tareeke se pass ho jaaye.</p>
 <p>Zero ko is test mein mat daalna. <code>total(10, 0)</code> exception nahi deta. Woh <code>0</code> deta hai, jo <code>main</code> ne dikhaya. Negative aur zero ko ek test mein jod doge to iraada dhundhla ho jaayega. Alag method, alag naam. <code>negativeQtyIsRejected</code> sirf <code>-1</code> dekhta hai.</p>
 <h2 id="hi-3-mockito"><a href="#hi-3-mockito">3. Mockito</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe test mein notifier ka fake banaye aur verify kare ki send hua. Yeh PhonePe ka private mock nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could fake a notifier in a test and verify that send was called. This is not PhonePe's private mock.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Fake notifier</p><p class="diagram__sub">Jaise PhonePe notifier ka fake banaye</p><p class="diagram__pill diagram__pill--ok">no real send</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Fake</strong><span>mock</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Send</strong><span>saved</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Verify</strong><span>call happened</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Fake banao","line":"mock Notifier console pe print nahi karta"},{"title":"2. Verify","line":"send saved ek baar hua ya test fail"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC test mein notifier ka fake banaye aur verify kare ki send hua.</p><p class="company__line lang-en">A system like IRCTC could fake a notifier in a test and verify that send was called.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Fake notifier</p><p class="diagram__sub">Jaise IRCTC notifier ka fake banaye</p><p class="diagram__pill diagram__pill--ok">no real send</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Fake</strong><span>mock</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Send</strong><span>saved</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Verify</strong><span>call happened</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Fake banao","line":"mock Notifier console pe print nahi karta","focus":0},{"title":"2. Verify","line":"send saved ek baar hua ya test fail","focus":2},{"title":"3. Send","line":"Yeh node Send hai. Picture mein iska kaam saved hai.","focus":1}]</script></figure>
 <h3 id="hi-31-a-fake-collaborator"><a href="#hi-31-a-fake-collaborator">3.1 A fake collaborator</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A fake collaborator</p><p class="diagram__sub">Jaise A fake collaborator ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>PriceCalculator</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>NotifyDemo</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Notifier</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>send</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. PriceCalculator","line":"Use kisi aur object ki zaroorat nahi.","focus":0},{"title":"2. NotifyDemo","line":"Use ek chahiye jo message le jaaye.","focus":1},{"title":"3. Notifier","line":"Asli duniya mein woh email ho sakta hai.","focus":2},{"title":"4. send","line":"Test mein email nahi bhejni.","focus":3}]</script></figure>
 <p><code>PriceCalculator</code> akela tha. Use kisi aur object ki zaroorat nahi. <code>NotifyDemo</code> akela nahi hai. Use ek <code>Notifier</code> chahiye jo message le jaaye. Asli duniya mein woh email ho sakta hai. Test mein email nahi bhejni. Aap ek fake chahte ho jo call yaad rakhe aur bahar kuch na kare.</p>
 <p>Interface yahi madad karta hai. <code>Notifier</code> sirf <code>send</code> kehta hai. <code>ConsoleNotifier</code> print karta hai. Test mein aap doosri implementation de sakte ho. Haath se bhi fake likh sakte ho: ek class jo last message ek field mein rakh le. Mockito wahi fake generator hai. <code>Mockito.mock(Notifier.class)</code> ek object deta hai jo <code>Notifier</code> ki tarah dikhta hai. <code>send</code> void hai, isliye fake default pe kuch nahi karta. Koi print nahi, koi mail nahi.</p>
 <p>Pehle asli notifier dekho, taaki fake ka farak saaf ho. <code>ConsoleNotifier</code> <code>println</code> karta hai. Output <code>saved</code> hai. Yeh production jaisa chhota raasta hai. Test is print ko padh kar pass-fail decide nahi karega. Print badal jaata hai, space badal jaata hai, test toot jaata hai, aur rule wahi rehta hai. Fake behtar hai: aap puchte ho &quot;kya <code>send</code> hua&quot;, console ki spelling nahi.</p>
@@ -159,6 +174,7 @@
 <p><code>saved</code> console pe hai kyunki <code>ConsoleNotifier</code> print karta hai. Interface khud print nahi karta. Jo object variable mein hai, wahi karta hai. Mockito wahi variable mein fake rakhta hai. <code>main</code> ko farak nahi padta, jab tak type <code>Notifier</code> hai. Yahi wajah hai ki collaborator interface ke peeche ho. Concrete class ko test ke andar <code>new</code> karna email aur print ko test se chipka deta hai.</p>
 <p><code>Notifier</code> aur <code>ConsoleNotifier</code> isi file mein hain, public class <code>NotifyDemo</code> hai. Test sample inhe naam se bulata hai. Woh sample <code>junit</code> fence mein hai, isliye is page pe compile nahi hota. Maven project mein <code>NotifyDemo.java</code> main mein hoga aur test file test folder mein. Dono default package ho to package-private interface test ko dikhega. Alag package ho to interface <code>public</code> hona chahiye. Chhoti misaal default package pe rehti hai.</p>
 <h3 id="hi-32-when-and-verify"><a href="#hi-32-when-and-verify">3.2 when and verify</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">when and verify</p><p class="diagram__sub">Jaise when and verify ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>when(...).thenReturn(...)</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>send</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>thenReturn</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>doNothing().when(notifier).s</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. when(...).thenReturn(...)","line":"tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho.","focus":0},{"title":"2. send","line":"Return karne ko kuch nahi hai.","focus":1},{"title":"3. thenReturn","line":"Void method pe fake pehle se kuch nahi karta.","focus":2},{"title":"4. doNothing().when(notifier).s","line":"usi default ko likh kar dikhata hai.","focus":3}]</script></figure>
 <p><code>when(...).thenReturn(...)</code> tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho. <code>send</code> void hai. Return karne ko kuch nahi hai. Isliye <code>thenReturn</code> yahan nahi hai. Void method pe fake pehle se kuch nahi karta. <code>doNothing().when(notifier).send(&quot;saved&quot;)</code> usi default ko likh kar dikhata hai. Likhna zaroori nahi, lekin padhte waqt saaf hai: is call pe koi asar nahi.</p>
 <p>Asar check <code>verify</code> karta hai. <code>verify(notifier).send(&quot;saved&quot;)</code> kehta hai: fake pe <code>send</code> ek baar <code>&quot;saved&quot;</code> ke saath hua, nahi to test fail. Aap behaviour pakad rahe ho. &quot;Save ke baad notifier ko yahi message mila.&quot; Console ki line nahi.</p>
 <p>Neeche ek chhota method <code>save</code> hai. Woh test class ke andar hai, production ki doosri Java file nahi. Is page pe doosri <code>.java</code> file <code>Notifier</code> ko nahi bula sakti, kyunki har Java file akeli compile hoti hai. Isliye chhota method usi sample mein hai jo chalta nahi. Asli project mein <code>save</code> aapki service mein hoga aur test use bulaega. Shape wahi rahegi: fake banao, method bulao, <code>verify</code> karo.</p>
@@ -186,8 +202,259 @@
 <p><code>Mockito.mock</code> fake banata hai. <code>doNothing</code> void call ko khali rakhta hai. <code>save</code> us fake pe <code>send(&quot;saved&quot;)</code> bulata hai. <code>verify</code> usi call ko dhundhta hai. Agar <code>save</code> message <code>&quot;ok&quot;</code> bheje, to <code>verify</code> fail hoga. Agar <code>save</code> <code>send</code> bulana bhool jaaye, to bhi fail hoga. Yahi test ka kaam hai. Print <code>saved</code> is sample mein nahi aata, kyunki fake console nahi hai.</p>
 <p><code>when</code> yahan <code>doNothing().when</code> ke roop mein hai, <code>thenReturn</code> ke roop mein nahi. Value wale method pe aap <code>when(repo.find()).thenReturn(order)</code> likhoge. Void pe <code>thenReturn</code> likhne ki jagah nahi. Agar default &quot;kuch nahi&quot; kaafi hai, to <code>doNothing</code> ki line hata sakte ho aur seedha <code>save</code> ke baad <code>verify</code> rakh sakte ho. Dono honest hain. Sample line ko dikhata hai, taaki aap use pehchaan lo.</p>
 <blockquote><p>Yaad rakho: test behaviour pakadta hai. <code>assertEquals</code> mein pehle expected, phir actual. <code>assertThrows</code> exception ka type pakadta hai. Void fake pe <code>thenReturn</code> nahi hota. <code>verify</code> batata hai ki <code>send(&quot;saved&quot;)</code> hua. JUnit aur Mockito ke samples is page pe chalte nahi. Unhe Maven ki test dependency chahiye.</p></blockquote>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. Why tests.</strong> Ek baar <code>main</code> chala kar <code>100</code> dekh lena ek experiment hai.</li><li><strong>2. JUnit 5.</strong> JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai.</li><li><strong>3. Mockito.</strong> Use ek <code>Notifier</code> chahiye jo message le jaaye.</li><li>test behaviour pakadta hai. <code>assertEquals</code> mein pehle expected, phir actual. <code>assertThrows</code> exception ka type pakadta hai. Void fake pe <code>thenReturn</code> nahi hota. <code>verify</code> batata hai ki <code>send(&quot;saved&quot;)</code> hua. JUnit aur Mockito ke samples is page pe chalte nahi. Unhe Maven ki test dependency chahiye.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>PriceCalculator</code> ki <code>main</code> <code>100</code> aur <code>0</code> kyun print karti hai, exception kyun nahi?</li><li>Zero quantity aur negative quantity ka iraada alag kaise hai?</li><li>Test private line ki jagah behaviour ko kyun pakadta hai?</li><li><code>assertEquals</code> ke pehle argument ko expected kyun kehte hain?</li><li><code>assertThrows</code> tab fail kab hota hai jab function koi number de de?</li><li><code>ConsoleNotifier</code> aur <code>Mockito.mock</code> dono <code>Notifier</code> hain. Test print ki jagah fake kyun chunta hai?</li><li><code>send</code> void hai to <code>when(...).thenReturn</code> kyun nahi chahiye, aur <code>verify</code> kya pakadta hai?</li></ol>
+<ol><li><code>PriceCalculator</code> ki <code>main</code> <code>100</code> aur <code>0</code> kyun print karti hai, exception kyun nahi?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>PriceCalculator</code> ki <code>main</code> <code>100</code> aur <code>0</code> isliye print karti hai kyunki <code>total(25, 4)</code> <code>25 * 4</code> hai aur <code>total(10, 0)</code> <code>10 * 0</code> hai. Dono quantity negative nahi, isliye <code>qty &lt; 0</code> wali branch throw nahi karti aur stack trace nahi aata.</p>
+<p><code>total</code> legal quantity pe <code>int</code> deta hai. <code>IllegalArgumentException</code> tab hi aata hai jab <code>qty</code> 0 se neeche ho. <code>main</code> usi side pe rehti hai jo legal hai.</p>
+<p><code>total(25, 4)</code> <code>4 &lt; 0</code> check karta hai, jo false hai, multiply karta hai, pehli line <code>100</code>. <code>total(10, 0)</code> <code>0 &lt; 0</code> check karta hai, jo false hai, multiply karta hai, doosri line <code>0</code>. Zero allowed hai. Message <code>&quot;qty&quot;</code> is path pe banta hi nahi.</p>
+<figure class="code"><figcaption><span>PriceMainAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PriceMainAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Both quantities are allowed, so main prints products and does not throw</span>
+        System.out.println(total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+0</code></pre></figure>
+<p><strong>Edges:</strong> Ek item, <code>total(25, 1)</code>, <code>25</code> likhega. Khaali bill zero quantity hai, exception nahi, <code>0</code>. <code>int</code> quantity <code>null</code> nahi ho sakti. Had <code>qty &lt; 0</code> hai, aur <code>main</code> use paar nahi karti.</p></div></details>
+<ol start="2"><li>Zero quantity aur negative quantity ka iraada alag kaise hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Zero quantity ka iraada &quot;kuch bill mat karo&quot; hai, result number 0 hai. Negative quantity ka iraada &quot;yeh call galat hai&quot; hai, result <code>IllegalArgumentException</code> hai jiska message <code>qty</code> hai. Dono iraade ek <code>if</code> mein nahi milne chahiye, warna legal khaali bill error ban jaayega.</p>
+<p>Jo check dono iraadon ko ek method mein band kare, woh chhupa deta hai kaun sa rule toota. Zero product hai. Negative rejection hai.</p>
+<p><code>total(10, 0)</code> 0 deta hai, pehli line wahi hai. <code>total(25, -1)</code> <code>qty &lt; 0</code> mein jaata hai aur throw karta hai. Catch <code>IllegalArgumentException</code> likhta hai, phir <code>qty</code>. <code>no-throw</code> print nahi hota. Zero guard mein gaya hi nahi. Negative product return nahi karta.</p>
+<figure class="code"><figcaption><span>QtyIntentAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> QtyIntentAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+        <span class="tok-k">try</span> {
+            total(<span class="tok-n">25</span>, -<span class="tok-n">1</span>);
+            System.out.println(<span class="tok-s">&quot;no-throw&quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            <span class="tok-c">// Negative qty is rejected. Zero qty is a real bill of nothing.</span>
+            System.out.println(ex.getClass().getSimpleName());
+            System.out.println(ex.getMessage());
+        }
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+IllegalArgumentException
+qty</code></pre></figure>
+<p>Agli fence wahi alag iraada do tests ki shakal mein hai. Yeh yahan nahi chalti. Is page ka compiler plain Java chalata hai, JUnit test dependency hai.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+
+<span class="tok-k">class</span> QtyIntentSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> zeroIsANumber() {
+        assertEquals(<span class="tok-n">0</span>, PriceCalculator.total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> negativeIsRejected() {
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>, () -&gt; PriceCalculator.total(<span class="tok-n">25</span>, -<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Ek ordinary item product rehta hai. Zero khaali quantity hai aur 0 rehta hai. <code>int</code> <code>null</code> nahi hota. Had <code>qty &lt; 0</code> hai. Zero ko usi branch mein daal doge to legal bill exception ban jaayega.</p></div></details>
+<ol start="3"><li>Test private line ki jagah behaviour ko kyun pakadta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test behaviour ko pakadta hai, kyunki behaviour woh hai jo caller dekh sake: 25 guna 4 barabar 100. Private line yeh hai ki yeh version wahan kaise pahuncha. Line pakad loge to loop se multiply pe safai test ko laal kar degi, bill sahi rehte hue.</p>
+<p>Contract dikhta hua result hai. Private formula use poora karne ka ek tareeka hai. Caller aur test contract baantte hain, formula nahi.</p>
+<p><code>byMultiply(25, 4)</code> <code>25 * 4</code> hai aur <code>100</code> likhta hai. <code>byAdd(25, 4)</code> 25 ko chaar baar jodta hai aur <code>100</code> likhta hai. Formula alag hain. Dikhta result nahi. <code>byMultiply(10, 0)</code> <code>0</code> likhta hai. <code>byAdd(10, 1)</code> <code>10</code> likhta hai. 100 wala test dono formula pe green rehta hai. Jo test loop ki ginti pakde, woh <code>byMultiply</code> pe fail hoga, bill ke bina badle.</p>
+<figure class="code"><figcaption><span>BehaviourHoldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BehaviourHoldAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> byMultiply(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> byAdd(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; qty; i++) {
+            sum = sum + price;
+        }
+        <span class="tok-k">return</span> sum;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Two private formulas, one visible result</span>
+        System.out.println(byMultiply(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(byAdd(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(byMultiply(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+        System.out.println(byAdd(<span class="tok-n">10</span>, <span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+100
+0
+10</code></pre></figure>
+<p>Agli fence 100 ko pakadti hai, loop ka zikr nahi karti. Yeh yahan nahi chalti.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> BehaviourSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> priceTimesQty() {
+        <span class="tok-c">// Lock the result, not the private formula</span>
+        assertEquals(<span class="tok-n">100</span>, PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Zero quantity contract ka hissa hai aur dono formula 0 dete hain. Ek item price deta hai, isliye <code>byAdd(10, 1)</code> <code>10</code> likhta hai. Is method ka koi <code>null</code> collaborator nahi. Had private helper ki line count assert karna hai: agla rename sahi result ko toota dikha dega.</p></div></details>
+<ol start="4"><li><code>assertEquals</code> ke pehle argument ko expected kyun kehte hain?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>assertEquals</code> ke pehle argument ko expected isliye kehte hain kyunki woh value hai jo aap chahte the. Doosra argument actual hai, jo code ne diya. Failure ka text expected versus actual likha jaata hai. Numbers ulta kar do to woh sentence galat side ko dosh dega.</p>
+<p>Runner positions use karta hai. Naam <code>expected</code> aur <code>actual</code> tabhi padhne mein madad karte hain jab order wahi rahe.</p>
+<p><code>expected</code> 100 hai. <code>actual</code> <code>25 * 4</code> hai, woh bhi 100. Lines <code>100</code>, <code>100</code>, aur <code>true</code>. <code>wrong</code> 99 hai. <code>expected == wrong</code> <code>false</code> likhta hai. JUnit failure mein wahi positions message ban jaati hain: 100 chahiye tha, 99 mila. Ulta likhoge to asli bug aise bayaan hoga jaise code ne woh number diya ho jo aap chahte the.</p>
+<figure class="code"><figcaption><span>ExpectedFirstAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExpectedFirstAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> expected = <span class="tok-n">100</span>;
+        <span class="tok-k">int</span> actual = <span class="tok-n">25</span> * <span class="tok-n">4</span>;
+        <span class="tok-c">// The wanted value is named first so a failure can say expected versus actual</span>
+        System.out.println(expected);
+        System.out.println(actual);
+        System.out.println(expected == actual);
+        <span class="tok-k">int</span> wrong = <span class="tok-n">99</span>;
+        System.out.println(expected == wrong);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+100
+true
+false</code></pre></figure>
+<p>Agli fence 100 ko pehle slot mein rakhti hai. Yeh yahan nahi chalti.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> ExpectedFirstSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> wantedThenActual() {
+        assertEquals(<span class="tok-n">100</span>, PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Barabar values pass hoti hain, chahe wanted 0 ho aur actual 0. Ek hatka hua actual 99 fail karta hai. Do <code>null</code> references alag overload use karte hain, yeh <code>int</code> wala case nahi. Had arguments ko ulta karna hai: test asli bug pe fail ho sakta hai aur use ulta bayaan kar sakta hai.</p></div></details>
+<ol start="5"><li><code>assertThrows</code> tab fail kab hota hai jab function koi number de de?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>assertThrows</code> tab fail hota hai jab function koi number de de, kyunki assertion tabhi pass hoti hai jab lambda diye hue type ko throw kare. Normal return ka matlab woh exception hui hi nahi, test laal ho jaata hai.</p>
+<p><code>assertThrows(type, lambda)</code> lambda chalata hai, exception pakadta hai, aur type milata hai. Exception na ho to failure. Doosra exception type bhi failure hai.</p>
+<p><code>total(25, 4)</code> 100 deta hai. Lines <code>100</code> aur <code>returned-number</code>. <code>total(10, 0)</code> 0 deta hai, woh bhi return hai, isliye zero ke gird <code>assertThrows</code> bhi isi tarah fail hoga. Negative call hi <code>IllegalArgumentException</code> phenkti hai. Kisi aur bug se <code>NullPointerException</code> aaye to woh assertion khush nahi hogi jo <code>IllegalArgumentException</code> maangti ho.</p>
+<figure class="code"><figcaption><span>ThrowsFailAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThrowsFailAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> value = total(<span class="tok-n">25</span>, <span class="tok-n">4</span>);
+        <span class="tok-c">// A returned number means the exception never happened</span>
+        System.out.println(value);
+        System.out.println(<span class="tok-s">&quot;returned-number&quot;</span>);
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+returned-number
+0</code></pre></figure>
+<p>Agli fence woh assertion hai jo laal hoti hai, kyunki call 100 deti hai. Yeh yahan nahi chalti.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+
+<span class="tok-k">class</span> ThrowsFailSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> returnIsNotAThrow() {
+        <span class="tok-c">// Fails on purpose: total(25, 4) returns 100</span>
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>, () -&gt; PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Jo throw milta hai, <code>total(25, -1)</code>, wahi pass wala case hai. Return hua 0 khaali quantity hai aur <code>assertThrows</code> ko phir bhi fail karta hai. <code>null</code> lambda test nahi hai. Had doosra exception type hai: kuch throw hua, test phir bhi fail, kyunki type nahi milta.</p></div></details>
+<ol start="6"><li><code>ConsoleNotifier</code> aur <code>Mockito.mock</code> dono <code>Notifier</code> hain. Test print ki jagah fake kyun chunta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test print ki jagah fake isliye chunta hai kyunki fake message wahan rakhta hai jahan assertion use padh sake. Console print side effect hai, insaan padh sakta hai, baad ki assertion screen kuredhe bina use nahi dekh sakti. <code>ConsoleNotifier</code> aur <code>Mockito.mock</code> dono <code>Notifier</code> ho sakte hain, isliye test ke neeche wale code ko farak nahi padta uske haath mein kaun sa object hai.</p>
+<p>Fake test double hai, wahi interface, aur woh facts rakhta hai jo test check karega. <code>Mockito.mock</code> woh double banata hai. Haath se likha recorder wahi chhota kaam karta hai.</p>
+<p><code>RecordingNotifier.send</code> <code>last</code> store karta hai, print nahi karta. <code>send(&quot;saved&quot;)</code> <code>last</code> set karta hai. Lines <code>saved</code> aur <code>console-lines:0</code>. Console notifier <code>saved</code> screen pe likh deta aur equality check ke paas padhne ko kuch nahi chhodta.</p>
+<figure class="code"><figcaption><span>FakeNotifierAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FakeNotifierAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> RecordingNotifier <span class="tok-k">implements</span> Notifier {
+        String last;
+
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            last = message;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        RecordingNotifier fake = <span class="tok-k">new</span> RecordingNotifier();
+        <span class="tok-c">// The fake stores the message. It does not print it.</span>
+        fake.send(<span class="tok-s">&quot;saved&quot;</span>);
+        System.out.println(fake.last);
+        System.out.println(<span class="tok-s">&quot;console-lines:0&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>saved
+console-lines:0</code></pre></figure>
+<p>Agli fence usi fake ki Mockito shakal hai. Yeh yahan nahi chalti. Mockito test dependency hai, JUnit ki tarah.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.mock;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.verify;
+
+<span class="tok-k">class</span> FakeNotifierSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> fakeRecordsTheSend() {
+        Notifier notifier = mock(Notifier.<span class="tok-k">class</span>);
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+        verify(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Koi <code>send</code> na ho to <code>last</code> <code>null</code> rehta hai, khaali case. Ek <code>send</code> ek string rakhta hai. Doosra <code>send</code> <code>last</code> ko overwrite kar deta hai jab tak calls ki ginti alag na rakho. Had asli console ke against assert karna hai: test side effect padhne lagta hai, message check karne ki jagah.</p></div></details>
+<ol start="7"><li><code>send</code> void hai to <code>when(...).thenReturn</code> kyun nahi chahiye, aur <code>verify</code> kya pakadta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>send</code> void hai, isliye <code>when(...).thenReturn</code> nahi chahiye. Fake karne ko koi value hai hi nahi. <code>verify</code> pakadta hai ki <code>send</code> us argument ke saath hua ya nahi. Void method pe mock pehle se kuch nahi karta, return stub karne ki zaroorat nahi.</p>
+<p><code>thenReturn</code> us method ke liye value deta hai jo value return karti hai. <code>doNothing().when(notifier).send(&quot;saved&quot;)</code> sirf wahi default likh kar dikhata hai. <code>verify(notifier).send(&quot;saved&quot;)</code> test ko tab fail karta hai jab woh call us text ke saath na hui ho.</p>
+<p>Recorder ka <code>send</code> <code>calls</code> mein 1 jodta hai aur <code>last</code> store karta hai. Ek <code>send(&quot;saved&quot;)</code> chalta hai. Lines <code>1</code> aur <code>saved</code>. Stub karne ko return nahi. <code>&quot;saved&quot;</code> ki check is call se milti hai. <code>&quot;ok&quot;</code> ki check, ya aisa save jo <code>send</code> bhool jaaye, fail hogi.</p>
+<figure class="code"><figcaption><span>VerifyVoidAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VerifyVoidAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> RecordingNotifier <span class="tok-k">implements</span> Notifier {
+        <span class="tok-k">int</span> calls;
+        String last;
+
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            calls = calls + <span class="tok-n">1</span>;
+            last = message;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        RecordingNotifier fake = <span class="tok-k">new</span> RecordingNotifier();
+        fake.send(<span class="tok-s">&quot;saved&quot;</span>);
+        <span class="tok-c">// send returns nothing, so the check is the recorded call, not a return value</span>
+        System.out.println(fake.calls);
+        System.out.println(fake.last);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+saved</code></pre></figure>
+<p>Agli fence void <code>send</code> pe <code>verify</code> hai. <code>thenReturn</code> nahi hai. Yeh yahan nahi chalti.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.mock;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.verify;
+
+<span class="tok-k">class</span> VerifyVoidSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> voidSendIsVerified() {
+        Notifier notifier = mock(Notifier.<span class="tok-k">class</span>);
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+        verify(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Zero calls <code>verify</code> ko fail karti hain. Ek galat message bhi fail karta hai. <code>null</code> message alag argument hai, <code>&quot;saved&quot;</code> se nahi milta. Had woh method hai jo value return kare: <code>thenReturn</code> wahin lagta hai. <code>void</code> pe check <code>verify</code> hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Apni notebook mein, ya ek alag Maven test folder mein, <code>total</code> ke liye do checks likho. Pehla: <code>assertEquals(100, PriceCalculator.total(25, 4))</code>. Doosra: quantity <code>-1</code> pe <code>assertThrows</code> se <code>IllegalArgumentException</code>. Class ka naam <code>PriceCalculatorTest</code> rakh sakte ho. Use is chapter ki running Java file mat banana. Yahan woh <code>junit</code> sample pehle se dikha hai, chalta nahi.</p>
 <p>Agar aap Maven use kar rahe ho, to <code>junit-jupiter</code> <code>test</code> scope pe ho, file <code>src/test/java</code> mein ho, aur <code>mvn test</code> chalao. Is page ka builder us test ko nahi chalayega.</p>
@@ -211,13 +478,12 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 27 of 27</p>
-      <h1>JUnit and Mockito</h1>
       <p class="lede">A pure function, JUnit assertions, and a Mockito fake of a notifier.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>28 min read</li>
         <li><a class="tag" href="../../../search/?tag=junit">junit</a> <a class="tag" href="../../../search/?tag=mockito">mockito</a> <a class="tag" href="../../../search/?tag=testing">testing</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-why-tests">1. Why tests</a><ol><li><a href="#en-11-a-check-you-can-rerun">1.1 A check you can rerun</a></li><li><a href="#en-12-test-the-behaviour-not-the-private-lines">1.2 Test the behaviour not the private lines</a></li></ol></li><li><a href="#en-2-junit-5">2. JUnit 5</a><ol><li><a href="#en-21-test-and-assertequals">2.1 @Test and assertEquals</a></li><li><a href="#en-22-assertthrows">2.2 assertThrows</a></li></ol></li><li><a href="#en-3-mockito">3. Mockito</a><ol><li><a href="#en-31-a-fake-collaborator">3.1 A fake collaborator</a></li><li><a href="#en-32-when-and-verify">3.2 when and verify</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-why-tests">1. Why tests</a><ol><li><a href="#en-11-a-check-you-can-rerun">1.1 A check you can rerun</a></li><li><a href="#en-12-test-the-behaviour-not-the-private-lines">1.2 Test the behaviour not the private lines</a></li></ol></li><li><a href="#en-2-junit-5">2. JUnit 5</a><ol><li><a href="#en-21-test-and-assertequals">2.1 @Test and assertEquals</a></li><li><a href="#en-22-assertthrows">2.2 assertThrows</a></li></ol></li><li><a href="#en-3-mockito">3. Mockito</a><ol><li><a href="#en-31-a-fake-collaborator">3.1 A fake collaborator</a></li><li><a href="#en-32-when-and-verify">3.2 when and verify</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>A program that ran is not a promise that every rule is right. Today <code>total(25, 4)</code> is <code>100</code>. Tomorrow someone can change a line and a negative quantity can start returning a number too. You will see that mistake only after an order has already gone wrong. A test is a small check you can run again and again. It remembers the rule faster than your memory does.</p>
 <p>This chapter asks three questions. Why does a test hold the behaviour, and not a private line? What do JUnit's <code>@Test</code>, <code>assertEquals</code>, and <code>assertThrows</code> say? How does Mockito build a fake of a <code>Notifier</code>, and how does <code>verify</code> catch the fact that <code>send</code> happened?</p>
@@ -225,9 +491,10 @@
 <p>The Maven chapter's <code>pom</code> keeps JUnit Jupiter <code>5.11.0</code> on the <code>test</code> scope. Mockito needs a Mockito Jupiter dependency on that same scope. Without those jars the test file will not compile. The jars are not here, so the samples are shown, not run. Understand the running program first. Then treat the test as a second copy of the same rule.</p>
 <p>A system like PhonePe could test a price total and fake a notifier. The samples are that lesson. They are not PhonePe's private test suite, assertion, or mock.</p>
 <h2 id="en-1-why-tests"><a href="#en-1-why-tests">1. Why tests</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe price total ka test baar baar chalaye, taaki rule tootne pe pata chale. Yeh PhonePe ka private test suite nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could rerun a test of a price total so a broken rule shows up before a bad charge. This is not PhonePe's private test suite.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Price total check</p><p class="diagram__sub">Like PhonePe keeping a test of a price total</p><p class="diagram__pill diagram__pill--ok">rerunnable</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Price</strong><span>inputs</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Qty</strong><span>call</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Total</strong><span>expected</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Write the rule","line":"Four items should total 100"},{"title":"2. Run it again","line":"The test asks for that same result"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy price total ka test baar baar chalaye, taaki rule tootne pe pata chale.</p><p class="company__line lang-en">A system like Swiggy could rerun a test of a price total so a broken rule shows up before a bad charge.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Price total check</p><p class="diagram__sub">Like Swiggy keeping a test of a price total</p><p class="diagram__pill diagram__pill--ok">rerunnable</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Price</strong><span>inputs</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Qty</strong><span>call</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Total</strong><span>expected</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Write the rule","line":"Four items should total 100","focus":0},{"title":"2. Run it again","line":"The test asks for that same result","focus":1},{"title":"3. Total","line":"This node is Total. Its role in the picture is expected.","focus":2}]</script></figure>
 <h3 id="en-11-a-check-you-can-rerun"><a href="#en-11-a-check-you-can-rerun">1.1 A check you can rerun</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A check you can rerun</p><p class="diagram__sub">Like a worked trace of A check you can rerun</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>main</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>100</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>+</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>total</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. main","line":"Running once and seeing is an experiment.","focus":0},{"title":"2. 100","line":"Tomorrow you might put a inside , and you will not remember to run again.","focus":1},{"title":"3. +","line":"A test writes that experiment into a file.","focus":2},{"title":"4. total","line":"The command runs every file again.","focus":3}]</script></figure>
 <p>Running <code>main</code> once and seeing <code>100</code> is an experiment. Tomorrow you might put a <code>+</code> inside <code>total</code>, and you will not remember to run <code>main</code> again. A test writes that experiment into a file. The command <code>mvn test</code> runs every file again. A rule that broke turns red. A rule that is still alive stays green.</p>
 <p>The name of a test should say the behaviour, not a private name of a method. <code>four items cost one hundred</code> tells you at once what was caught. <code>test1</code> says nothing. When a test goes red, the name is the first help. You do not open a calculator. You read: the total of four items should have stayed <code>100</code>, and it did not.</p>
 <p>A test should be cheap. A network, a database, and today's date make a test slow and false. <code>total</code> is a pure function. Give it a price and a quantity, and a result comes out. The outside world does not change. A test of a function like that runs in a millisecond and asks for the same result tomorrow. The first running program of this chapter shows that function. <code>main</code> prints two safe calls. A negative quantity is not in <code>main</code>, because that is an exception. The check for the exception lives in the test sample.</p>
@@ -257,9 +524,10 @@
 <p>A quantity of zero is a behaviour, not a slip. Some people think zero is wrong. In this function zero is allowed and the result is zero. Negative is not allowed. If the test keeps the two intentions apart, nobody will merge them into one <code>if</code> tomorrow. <code>main</code> shows zero. The test sample shows negative. Together they complete the contract.</p>
 <p>One test should hold one fact. The test for <code>100</code> should not talk about the exception. The test for the exception should not talk about <code>100</code>. When one goes red, you know which rule broke. A long test with ten <code>assert</code> calls stops at the first failure, and the other rules stay hidden. Small tests are cheap and clear.</p>
 <h2 id="en-2-junit-5"><a href="#en-2-junit-5">2. JUnit 5</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe JUnit se price total assert kare aur negative quantity pe exception maange. Yeh PhonePe ka private assertion nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could assert a price total with JUnit and expect an exception for a negative quantity. This is not a private PhonePe assertion.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Assert the total</p><p class="diagram__sub">Like PhonePe checking a total with JUnit</p><p class="diagram__pill diagram__pill--ok">expected first</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Expect</strong><span>wanted</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Call</strong><span>total</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Result</strong><span>pass or fail</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Equals","line":"assertEquals asks for 100 first"},{"title":"2. Throws","line":"A negative quantity throws IllegalArgumentException"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line lang-hi">Ek system jaise Netflix JUnit se price total assert kare aur negative quantity pe exception maange.</p><p class="company__line lang-en">A system like Netflix could assert a price total with JUnit and expect an exception for a negative quantity.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Assert the total</p><p class="diagram__sub">Like Netflix checking a total with JUnit</p><p class="diagram__pill diagram__pill--ok">expected first</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Expect</strong><span>wanted</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Call</strong><span>total</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Result</strong><span>pass or fail</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Equals","line":"assertEquals asks for 100 first","focus":0},{"title":"2. Throws","line":"A negative quantity throws IllegalArgumentException","focus":1},{"title":"3. Result","line":"This node is Result. Its role in the picture is pass or fail.","focus":2}]</script></figure>
 <h3 id="en-21-test-and-assertequals"><a href="#en-21-test-and-assertequals">2.1 @Test and assertEquals</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">@Test and assertEquals</p><p class="diagram__sub">Like a worked trace of @Test and assertEquals</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>@Test</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>void</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>main</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>mvn test</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. @Test","line":"JUnit 5 is the library that finds test methods and runs them.","focus":0},{"title":"2. void","line":"The runner calls that method.","focus":1},{"title":"3. main","line":"A test class does not need .","focus":2},{"title":"4. mvn test","line":"The first is expected, and the second is actual.","focus":3}]</script></figure>
 <p>JUnit 5 is the library that finds test methods and runs them. <code>@Test</code> sits above a method. The runner calls that method. The method's return is <code>void</code>. The name is yours. A test class does not need <code>main</code>. <code>mvn test</code> runs the runner. You do not write <code>java PriceCalculatorTest</code>.</p>
 <p><code>assertEquals</code> asks for two values. The first is expected, and the second is actual. Read <code>assertEquals(100, PriceCalculator.total(25, 4))</code> as: the hope is <code>100</code>, and what the function gave is the actual. If you write the order backwards, the failure message looks backwards. Make it a habit: first the number you want, then the call the program makes.</p>
 <p>This sample does not run on this page. The fence is <code>junit</code>, not <code>java</code>. The builder does not compile it. In a real project the file will live in <code>src/test/java</code>, and the JUnit dependency from the <code>pom</code> will be on the test classpath. Without that dependency the <code>org.junit</code> import will not be found.</p>
@@ -289,9 +557,10 @@
 <p>The lambda <code>() -&gt; ...</code> is the small function from Java 8. JUnit runs it when it is ready. The exception arrives inside it, not in the direct flow of the test method. That is why the test method itself does not crash. The runner catches the exception and matches the type. You can write this with <code>try/catch</code> too. <code>assertThrows</code> keeps that try on one line and reduces a mistake. The mistake is forgetting to catch, so the test passes in the wrong way.</p>
 <p>Do not put zero in this test. <code>total(10, 0)</code> does not throw. It returns <code>0</code>, which <code>main</code> already showed. If you join negative and zero in one test, the intention goes cloudy. A separate method, a separate name. <code>negativeQtyIsRejected</code> looks only at <code>-1</code>.</p>
 <h2 id="en-3-mockito"><a href="#en-3-mockito">3. Mockito</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">PhonePe</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise PhonePe test mein notifier ka fake banaye aur verify kare ki send hua. Yeh PhonePe ka private mock nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like PhonePe could fake a notifier in a test and verify that send was called. This is not PhonePe's private mock.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Fake notifier</p><p class="diagram__sub">Like PhonePe building a fake of a notifier</p><p class="diagram__pill diagram__pill--ok">no real send</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Fake</strong><span>mock</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Send</strong><span>saved</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Verify</strong><span>call happened</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Build the fake","line":"A mock Notifier does not print on the console"},{"title":"2. Verify","line":"send of saved happened once, or the test fails"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC test mein notifier ka fake banaye aur verify kare ki send hua.</p><p class="company__line lang-en">A system like IRCTC could fake a notifier in a test and verify that send was called.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Fake notifier</p><p class="diagram__sub">Like IRCTC building a fake of a notifier</p><p class="diagram__pill diagram__pill--ok">no real send</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Fake</strong><span>mock</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Send</strong><span>saved</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Verify</strong><span>call happened</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Build the fake","line":"A mock Notifier does not print on the console","focus":0},{"title":"2. Verify","line":"send of saved happened once, or the test fails","focus":2},{"title":"3. Send","line":"This node is Send. Its role in the picture is saved.","focus":1}]</script></figure>
 <h3 id="en-31-a-fake-collaborator"><a href="#en-31-a-fake-collaborator">3.1 A fake collaborator</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A fake collaborator</p><p class="diagram__sub">Like a worked trace of A fake collaborator</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>PriceCalculator</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>NotifyDemo</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Notifier</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>send</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. PriceCalculator","line":"It did not need another object.","focus":0},{"title":"2. NotifyDemo","line":"It needs a that carries a message away.","focus":1},{"title":"3. Notifier","line":"In the real world that might be email.","focus":2},{"title":"4. send","line":"A test should not send email.","focus":3}]</script></figure>
 <p><code>PriceCalculator</code> stood alone. It did not need another object. <code>NotifyDemo</code> is not alone. It needs a <code>Notifier</code> that carries a message away. In the real world that might be email. A test should not send email. You want a fake that remembers the call and does nothing outside.</p>
 <p>An interface is the help here. <code>Notifier</code> only says <code>send</code>. <code>ConsoleNotifier</code> prints. In a test you can give a different implementation. You can also write a fake by hand: a class that keeps the last message in a field. Mockito is that fake generator. <code>Mockito.mock(Notifier.class)</code> gives an object that looks like a <code>Notifier</code>. <code>send</code> is void, so the fake does nothing by default. No print, and no mail.</p>
 <p>Look at the real notifier first, so the difference from the fake is clear. <code>ConsoleNotifier</code> calls <code>println</code>. The output is <code>saved</code>. This is a small path in the style of production. A test will not decide pass or fail by reading this print. The print changes, a space changes, the test breaks, and the rule is the same. A fake is better: you ask &quot;did <code>send</code> happen&quot;, not the spelling on the console.</p>
@@ -318,6 +587,7 @@
 <p><code>Notifier</code> and <code>ConsoleNotifier</code> are in this file, and the public class is <code>NotifyDemo</code>. The test sample calls them by name. That sample is in a <code>junit</code> fence, so it does not compile on this page. In a Maven project <code>NotifyDemo.java</code> will be in main and the test file will be in the test folder. If both are in the default package, the package-private interface is visible to the test. If the packages differ, the interface should be <code>public</code>. The small example stays on the default package.</p>
 <p>A system like PhonePe could fake a notifier in a test instead of printing. <code>NotifyDemo</code> shows the real printer. The fake is in the next sample. Neither is PhonePe's private mock.</p>
 <h3 id="en-32-when-and-verify"><a href="#en-32-when-and-verify">3.2 when and verify</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">when and verify</p><p class="diagram__sub">Like a worked trace of when and verify</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>when(...).thenReturn(...)</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>send</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>thenReturn</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>doNothing().when(notifier).s</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. when(...).thenReturn(...)","line":"is needed when a method returns a value and you want that value from the fake.","focus":0},{"title":"2. send","line":"There is nothing to return.","focus":1},{"title":"3. thenReturn","line":"On a void method the fake already does nothing.","focus":2},{"title":"4. doNothing().when(notifier).s","line":"writes that same default so you can see it.","focus":3}]</script></figure>
 <p><code>when(...).thenReturn(...)</code> is needed when a method returns a value and you want that value from the fake. <code>send</code> is void. There is nothing to return. That is why <code>thenReturn</code> is not here. On a void method the fake already does nothing. <code>doNothing().when(notifier).send(&quot;saved&quot;)</code> writes that same default so you can see it. Writing it is not required, but it is clear while you read: this call has no effect.</p>
 <p><code>verify</code> checks the effect. <code>verify(notifier).send(&quot;saved&quot;)</code> says: <code>send</code> happened once on the fake with <code>&quot;saved&quot;</code>, or the test fails. You are holding behaviour. &quot;After save, the notifier received this message.&quot; Not a line on the console.</p>
 <p>Below, a small method <code>save</code> lives inside the test class. It is not a second production Java file. On this page a second <code>.java</code> file cannot call <code>Notifier</code>, because every Java file compiles alone. That is why the small method sits in the sample that does not run. In a real project <code>save</code> will live in your service and the test will call it. The shape stays the same: build the fake, call the method, <code>verify</code>.</p>
@@ -345,8 +615,259 @@
 <p><code>Mockito.mock</code> builds the fake. <code>doNothing</code> keeps the void call empty. <code>save</code> calls <code>send(&quot;saved&quot;)</code> on that fake. <code>verify</code> looks for that same call. If <code>save</code> sends the message <code>&quot;ok&quot;</code>, <code>verify</code> fails. If <code>save</code> forgets to call <code>send</code>, it fails too. That is the test's job. The print <code>saved</code> does not appear in this sample, because the fake is not the console.</p>
 <p><code>when</code> here is in the form <code>doNothing().when</code>, not in the form <code>thenReturn</code>. On a method that returns a value you will write <code>when(repo.find()).thenReturn(order)</code>. There is no place to write <code>thenReturn</code> on void. If the default &quot;do nothing&quot; is enough, you can remove the <code>doNothing</code> line and keep <code>verify</code> right after <code>save</code>. Both are honest. The sample shows the line so you can recognize it.</p>
 <blockquote><p>Remember: a test holds behaviour. In assertEquals, expected comes first, then actual. assertThrows holds the type of the exception. A void fake has no thenReturn. verify says that send(&quot;saved&quot;) happened. The JUnit and Mockito samples do not run on this page. They need Maven's test dependency.</p></blockquote>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. Why tests.</strong> Running <code>main</code> once and seeing <code>100</code> is an experiment.</li><li><strong>2. JUnit 5.</strong> JUnit 5 is the library that finds test methods and runs them.</li><li><strong>3. Mockito.</strong> It needs a <code>Notifier</code> that carries a message away.</li><li>a test holds behaviour. In assertEquals, expected comes first, then actual. assertThrows holds the type of the exception. A void fake has no thenReturn. verify says that send(&quot;saved&quot;) happened. The JUnit and Mockito samples do not run on this page. They need Maven's test dependency.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why does <code>main</code> in <code>PriceCalculator</code> print <code>100</code> and <code>0</code>, and not an exception?</li><li>How is the intention of a zero quantity different from a negative quantity?</li><li>Why does a test hold behaviour instead of a private line?</li><li>Why is the first argument of <code>assertEquals</code> called expected?</li><li>When does <code>assertThrows</code> fail if the function returns a number?</li><li><code>ConsoleNotifier</code> and <code>Mockito.mock</code> are both a <code>Notifier</code>. Why does a test choose the fake instead of the print?</li><li><code>send</code> is void, so why is <code>when(...).thenReturn</code> not needed, and what does <code>verify</code> catch?</li></ol>
+<ol><li>Why does <code>main</code> in <code>PriceCalculator</code> print <code>100</code> and <code>0</code>, and not an exception?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>main</code> prints <code>100</code> and <code>0</code> because <code>total(25, 4)</code> is <code>25 * 4</code> and <code>total(10, 0)</code> is <code>10 * 0</code>. Neither quantity is negative, so the <code>qty &lt; 0</code> branch never throws and there is no stack trace.</p>
+<p><code>total</code> returns an <code>int</code> for a legal quantity. It throws <code>IllegalArgumentException</code> only when <code>qty</code> is below 0. <code>main</code> is the path that stays on the legal side.</p>
+<p>Walk the prints. <code>total(25, 4)</code> tests <code>4 &lt; 0</code>, which is false, multiplies, and the first line is <code>100</code>. <code>total(10, 0)</code> tests <code>0 &lt; 0</code>, which is false, multiplies, and the second line is <code>0</code>. Zero is allowed. The message <code>&quot;qty&quot;</code> is never built on this path.</p>
+<figure class="code"><figcaption><span>PriceMainAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PriceMainAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Both quantities are allowed, so main prints products and does not throw</span>
+        System.out.println(total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+0</code></pre></figure>
+<p><strong>Edges:</strong> One item, <code>total(25, 1)</code>, would print <code>25</code>. An empty bill is the zero quantity, and it prints <code>0</code> rather than an exception. An <code>int</code> quantity cannot be <code>null</code>. The limit is <code>qty &lt; 0</code>, and <code>main</code> does not cross it.</p></div></details>
+<ol start="2"><li>How is the intention of a zero quantity different from a negative quantity?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Zero quantity means &quot;bill nothing,&quot; and the result is the number 0. Negative quantity means &quot;this call is invalid,&quot; and the result is <code>IllegalArgumentException</code> with message <code>qty</code>. The two intentions must not share one <code>if</code>, or a legal empty bill becomes an error.</p>
+<p>A check that locks both intentions in one method hides which rule broke. Zero is a product. Negative is a rejection.</p>
+<p>Walk the prints. <code>total(10, 0)</code> returns 0, and that is the first line. <code>total(25, -1)</code> enters <code>qty &lt; 0</code> and throws. The catch prints <code>IllegalArgumentException</code> and then <code>qty</code>. <code>no-throw</code> is not printed. Zero did not enter the guard. Negative did not return a product.</p>
+<figure class="code"><figcaption><span>QtyIntentAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> QtyIntentAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+        <span class="tok-k">try</span> {
+            total(<span class="tok-n">25</span>, -<span class="tok-n">1</span>);
+            System.out.println(<span class="tok-s">&quot;no-throw&quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            <span class="tok-c">// Negative qty is rejected. Zero qty is a real bill of nothing.</span>
+            System.out.println(ex.getClass().getSimpleName());
+            System.out.println(ex.getMessage());
+        }
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+IllegalArgumentException
+qty</code></pre></figure>
+<p>The next fence is the same split written as two tests. It is not executed here. This page compiles plain Java, and JUnit is a test dependency.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+
+<span class="tok-k">class</span> QtyIntentSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> zeroIsANumber() {
+        assertEquals(<span class="tok-n">0</span>, PriceCalculator.total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> negativeIsRejected() {
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>, () -&gt; PriceCalculator.total(<span class="tok-n">25</span>, -<span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> One ordinary item stays a product. Zero is the empty quantity and stays 0. There is no <code>null</code> <code>int</code>. The limit is <code>qty &lt; 0</code>. Folding zero into that same branch would turn a legal bill into an exception.</p></div></details>
+<ol start="3"><li>Why does a test hold behaviour instead of a private line?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A test holds behaviour because behaviour is what a caller can see: 25 times 4 is 100. A private line is how this version gets there. Lock the line, and a cleanup that switches from a loop to a multiply turns the test red while the bill stays correct.</p>
+<p>The contract is the visible result. The private formula is one way to meet it. Callers and tests share the contract, not the formula.</p>
+<p>Walk the prints. <code>byMultiply(25, 4)</code> is <code>25 * 4</code> and prints <code>100</code>. <code>byAdd(25, 4)</code> adds 25 four times and prints <code>100</code>. The formulas differ. The visible result does not. <code>byMultiply(10, 0)</code> prints <code>0</code>. <code>byAdd(10, 1)</code> prints <code>10</code>. A test on 100 stays green for both formulas. A test that counted loop trips would fail on <code>byMultiply</code> with no change in the bill.</p>
+<figure class="code"><figcaption><span>BehaviourHoldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BehaviourHoldAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> byMultiply(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">int</span> byAdd(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; qty; i++) {
+            sum = sum + price;
+        }
+        <span class="tok-k">return</span> sum;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Two private formulas, one visible result</span>
+        System.out.println(byMultiply(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(byAdd(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+        System.out.println(byMultiply(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+        System.out.println(byAdd(<span class="tok-n">10</span>, <span class="tok-n">1</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+100
+0
+10</code></pre></figure>
+<p>The next fence locks 100 and does not mention the loop. It is not executed here.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> BehaviourSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> priceTimesQty() {
+        <span class="tok-c">// Lock the result, not the private formula</span>
+        assertEquals(<span class="tok-n">100</span>, PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Zero quantity is part of the contract and returns 0 from both formulas. One item returns the price, which is why <code>byAdd(10, 1)</code> prints <code>10</code>. This method has no <code>null</code> collaborator. The limit is asserting a private helper's line count: the next rename makes a true result look broken.</p></div></details>
+<ol start="4"><li>Why is the first argument of <code>assertEquals</code> called expected?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first argument of <code>assertEquals</code> is called expected because it is the value you wanted. The second argument is the actual value the code produced. Failure text is written as expected versus actual. Swap the numbers and that sentence blames the wrong side.</p>
+<p>The positions are what the runner uses. The names <code>expected</code> and <code>actual</code> are only a reading aid if you keep them in that order.</p>
+<p>Walk the prints. <code>expected</code> is 100. <code>actual</code> is <code>25 * 4</code>, also 100. The lines are <code>100</code>, <code>100</code>, and <code>true</code>. <code>wrong</code> is 99. <code>expected == wrong</code> prints <code>false</code>. In a JUnit failure those positions become the message: wanted 100, got 99. Written backwards, a real bug would be described as if the code had produced the number you wanted.</p>
+<figure class="code"><figcaption><span>ExpectedFirstAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExpectedFirstAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> expected = <span class="tok-n">100</span>;
+        <span class="tok-k">int</span> actual = <span class="tok-n">25</span> * <span class="tok-n">4</span>;
+        <span class="tok-c">// The wanted value is named first so a failure can say expected versus actual</span>
+        System.out.println(expected);
+        System.out.println(actual);
+        System.out.println(expected == actual);
+        <span class="tok-k">int</span> wrong = <span class="tok-n">99</span>;
+        System.out.println(expected == wrong);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+100
+true
+false</code></pre></figure>
+<p>The next fence puts 100 in the first slot. It is not executed here.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="tok-k">class</span> ExpectedFirstSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> wantedThenActual() {
+        assertEquals(<span class="tok-n">100</span>, PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Equal values pass, including a wanted 0 and an actual 0. One-off actual 99 fails. Two <code>null</code> references use a different overload and are not this <code>int</code> case. The limit is swapping the arguments: the test can still fail for a real bug and describe it backwards.</p></div></details>
+<ol start="5"><li>When does <code>assertThrows</code> fail if the function returns a number?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>assertThrows</code> fails when the function returns a number because the assertion passes only when the lambda throws the named type. A normal return means that exception never happened, so the test goes red.</p>
+<p><code>assertThrows(type, lambda)</code> runs the lambda, catches an exception, and checks the type. No exception is a failure. A different exception type is also a failure.</p>
+<p>Walk the prints. <code>total(25, 4)</code> returns 100. The lines are <code>100</code> and <code>returned-number</code>. <code>total(10, 0)</code> returns 0, which is also a return, so an <code>assertThrows</code> wrapped around zero would fail the same way. The negative call is the one that throws <code>IllegalArgumentException</code>. A <code>NullPointerException</code> from some other bug would not satisfy an assertion that named <code>IllegalArgumentException</code>.</p>
+<figure class="code"><figcaption><span>ThrowsFailAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThrowsFailAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> total(<span class="tok-k">int</span> price, <span class="tok-k">int</span> qty) {
+        <span class="tok-k">if</span> (qty &lt; <span class="tok-n">0</span>) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;qty&quot;</span>);
+        }
+        <span class="tok-k">return</span> price * qty;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-k">int</span> value = total(<span class="tok-n">25</span>, <span class="tok-n">4</span>);
+        <span class="tok-c">// A returned number means the exception never happened</span>
+        System.out.println(value);
+        System.out.println(<span class="tok-s">&quot;returned-number&quot;</span>);
+        System.out.println(total(<span class="tok-n">10</span>, <span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100
+returned-number
+0</code></pre></figure>
+<p>The next fence is the assertion that goes red, because the call returns 100. It is not executed here.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.junit.jupiter.api.Assertions.assertThrows;
+
+<span class="tok-k">class</span> ThrowsFailSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> returnIsNotAThrow() {
+        <span class="tok-c">// Fails on purpose: total(25, 4) returns 100</span>
+        assertThrows(IllegalArgumentException.<span class="tok-k">class</span>, () -&gt; PriceCalculator.total(<span class="tok-n">25</span>, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> The matching throw, <code>total(25, -1)</code>, is the case that passes. A returned 0 is the empty quantity and still fails <code>assertThrows</code>. A <code>null</code> lambda is not a test. The limit is a different exception type: something was thrown, and the test still fails because the type does not match.</p></div></details>
+<ol start="6"><li><code>ConsoleNotifier</code> and <code>Mockito.mock</code> are both a <code>Notifier</code>. Why does a test choose the fake instead of the print?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A test chooses the fake instead of <code>ConsoleNotifier</code> because the fake stores the message where an assertion can read it. A console print is a side effect a person can read and a later assertion cannot see without scraping the screen. Both can be a <code>Notifier</code>, so the code under test does not care which object it holds.</p>
+<p>A fake is a test double with the same interface that keeps the facts the test will check. <code>Mockito.mock</code> builds that double. A hand-written recorder does the same small job.</p>
+<p>Walk the prints. <code>RecordingNotifier.send</code> stores <code>last</code> and does not print. <code>send(&quot;saved&quot;)</code> sets <code>last</code>. The lines are <code>saved</code> and <code>console-lines:0</code>. A console notifier would have written <code>saved</code> to the screen and left nothing for an equality check to read back.</p>
+<figure class="code"><figcaption><span>FakeNotifierAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FakeNotifierAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> RecordingNotifier <span class="tok-k">implements</span> Notifier {
+        String last;
+
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            last = message;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        RecordingNotifier fake = <span class="tok-k">new</span> RecordingNotifier();
+        <span class="tok-c">// The fake stores the message. It does not print it.</span>
+        fake.send(<span class="tok-s">&quot;saved&quot;</span>);
+        System.out.println(fake.last);
+        System.out.println(<span class="tok-s">&quot;console-lines:0&quot;</span>);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>saved
+console-lines:0</code></pre></figure>
+<p>The next fence is the Mockito shape of that fake. It is not executed here. Mockito is a test dependency, same as JUnit.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.mock;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.verify;
+
+<span class="tok-k">class</span> FakeNotifierSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> fakeRecordsTheSend() {
+        Notifier notifier = mock(Notifier.<span class="tok-k">class</span>);
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+        verify(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> No <code>send</code> leaves <code>last</code> as <code>null</code>, the empty case. One <code>send</code> stores one string. A second <code>send</code> overwrites <code>last</code> unless you also count calls. The limit is asserting against the real console: the test becomes a reading of a side effect instead of a check of the message.</p></div></details>
+<ol start="7"><li><code>send</code> is void, so why is <code>when(...).thenReturn</code> not needed, and what does <code>verify</code> catch?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>when(...).thenReturn</code> is not needed because <code>send</code> is void and there is no value to fake. <code>verify</code> catches whether <code>send</code> was called with the argument you name. A mock already does nothing on a void method, so you do not stub a return.</p>
+<p><code>thenReturn</code> supplies a value for a method that returns one. <code>doNothing().when(notifier).send(&quot;saved&quot;)</code> only writes down that default. <code>verify(notifier).send(&quot;saved&quot;)</code> fails the test unless that call happened with that text.</p>
+<p>Walk the prints. The recorder's <code>send</code> adds 1 to <code>calls</code> and stores <code>last</code>. One <code>send(&quot;saved&quot;)</code> runs. The lines are <code>1</code> and <code>saved</code>. There is no return to stub. A check for <code>&quot;saved&quot;</code> matches this call. A check for <code>&quot;ok&quot;</code>, or a save that never called <code>send</code>, would fail.</p>
+<figure class="code"><figcaption><span>VerifyVoidAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VerifyVoidAnswer {
+    <span class="tok-k">interface</span> Notifier {
+        <span class="tok-k">void</span> send(String message);
+    }
+
+    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> RecordingNotifier <span class="tok-k">implements</span> Notifier {
+        <span class="tok-k">int</span> calls;
+        String last;
+
+        <span class="tok-k">public</span> <span class="tok-k">void</span> send(String message) {
+            calls = calls + <span class="tok-n">1</span>;
+            last = message;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        RecordingNotifier fake = <span class="tok-k">new</span> RecordingNotifier();
+        fake.send(<span class="tok-s">&quot;saved&quot;</span>);
+        <span class="tok-c">// send returns nothing, so the check is the recorded call, not a return value</span>
+        System.out.println(fake.calls);
+        System.out.println(fake.last);
+    }
+}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+saved</code></pre></figure>
+<p>The next fence is <code>verify</code> on a void <code>send</code>. There is no <code>thenReturn</code>. It is not executed here.</p>
+<figure class="code"><figcaption><span>Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.mock;
+<span class="tok-k">import</span> <span class="tok-k">static</span> org.mockito.Mockito.verify;
+
+<span class="tok-k">class</span> VerifyVoidSnippet {
+    <span class="tok-a">@org</span>.junit.jupiter.api.Test
+    <span class="tok-k">void</span> voidSendIsVerified() {
+        Notifier notifier = mock(Notifier.<span class="tok-k">class</span>);
+        notifier.send(<span class="tok-s">&quot;saved&quot;</span>);
+        verify(notifier).send(<span class="tok-s">&quot;saved&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Edges:</strong> Zero calls fails <code>verify</code>. One wrong message fails it too. A <code>null</code> message is a different argument and does not match <code>&quot;saved&quot;</code>. The limit is a method that returns a value: that is when <code>thenReturn</code> belongs. On <code>void</code>, <code>verify</code> is the check.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>In your notebook, or in a separate Maven test folder, write two checks for <code>total</code>. The first: <code>assertEquals(100, PriceCalculator.total(25, 4))</code>. The second: <code>assertThrows</code> of <code>IllegalArgumentException</code> on quantity <code>-1</code>. You may name the class <code>PriceCalculatorTest</code>. Do not turn it into a running Java file of this chapter. The <code>junit</code> sample is already shown here, and it does not run.</p>
 <p>If you are using Maven, keep <code>junit-jupiter</code> on the <code>test</code> scope, put the file in <code>src/test/java</code>, and run <code>mvn test</code>. The builder of this page will not run that test.</p>
@@ -369,6 +890,7 @@
 <p><code>verify(notifier).send(&quot;saved&quot;)</code> is the check. After <code>save</code>, it asks that the same call happened on the fake. If the message differs, or the call never happened, the test fails. The sample does not run on this page. It needs the test dependency of JUnit and Mockito, the same scope that does not go into the production jar.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../maven-gradle/"><span>Previous</span><strong>Maven and Gradle</strong></a><span></span></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -376,7 +898,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

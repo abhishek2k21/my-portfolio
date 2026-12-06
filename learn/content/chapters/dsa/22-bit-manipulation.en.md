@@ -19,22 +19,35 @@ First write the bits on paper, one above the other, then run the operator. Looki
 ## 1. Bitwise ops
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka payment flags rakh sakta hai, jaise paid aur refunded. Yeh Razorpay ka private bit layout nahi hai.
-en: A system like Razorpay's could keep flags on a payment, such as paid and refunded. This is an analogy, not Razorpay's source code.
+name: Swiggy
+hi: Ek system jaise Swiggy ka payment flags rakh sakta hai, jaise paid aur refunded.
+en: A system like Swiggy's could keep flags on a payment, such as paid and refunded.
 :::
 
 :::steps
 title: Payment flags
-subtitle: Like Razorpay keeping paid and refunded flags
+subtitle: Like Swiggy keeping paid and refunded flags
 nodes: Paid | Refunded | Result
 captions: bit | bit | combine
 pill: ok | ready
-step: 1. Both on | AND is 1 only when both flags are on in that column
-step: 2. A difference | XOR is 1 when one flag is on and the other is off
+step: 1. Both on | AND is 1 only when both flags are on in that column | focus: 0
+step: 2. A difference | XOR is 1 when one flag is on and the other is off | focus: 1
+step: 3. Result | This node is Result. Its role in the picture is combine. | focus: 2
 :::
 
 ### 1.1 AND OR XOR on 5 and 3
+
+:::steps
+title: AND OR XOR on 5 and 3
+subtitle: Like a worked trace of AND OR XOR on 5 and 3
+nodes: 5 | 4 + 1 = 5 | 4 | 100
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 5 | The bit value of is , and the bit value of is . | focus: 0
+step: 2. 4 + 1 = 5 | Written together they are . | focus: 1
+step: 3. 4 | The middle bit, whose value is , is off in . | focus: 2
+step: 4. 100 | The left bit, value , is off in . | focus: 3
+:::
 
 Break `5` apart. `4 + 1 = 5`. The bit value of `4` is `100`, and the bit value of `1` is `001`. Written together they are `101`. The middle bit, whose value is `2`, is off in `5`. `3` is `2 + 1`, which is `011`. The left bit, value `4`, is off in `3`.
 
@@ -65,7 +78,7 @@ Think of the bits of `1` as `0001`. One move left makes `0010`, which is `2`. Th
 ```java BitOps.java run
 public class BitOps {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(5 & 3);
         System.out.println(5 | 3);
         System.out.println(5 ^ 3);
@@ -90,22 +103,35 @@ If you look for a decimal `AND` of `5 & 3` on a calculator, you will get stuck. 
 ## 2. Count set bits
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka payment kitne flags on hain, yeh ginti nikal sakta hai. Paid aur refunded dono on hon to ginti badhti hai. Yeh Razorpay ka private code nahi hai.
-en: A system like Razorpay's could count how many flags are on for a payment, such as paid and refunded. This is an analogy, not Razorpay's source code.
+name: Netflix
+hi: Ek system jaise Netflix ka payment kitne flags on hain, yeh ginti nikal sakta hai. Paid aur refunded dono on hon to ginti badhti hai.
+en: A system like Netflix's could count how many flags are on for a payment, such as paid and refunded.
 :::
 
 :::steps
 title: Count flags that are on
-subtitle: Like Razorpay counting the flags that are on
+subtitle: Like Netflix counting the flags that are on
 nodes: Last | Shift | Count
 captions: bit | right | total
 pill: ok | ready
-step: 1. Last flag | n and 1 says whether this bit is on
-step: 2. Move on | A right shift brings the next flag into the last place
+step: 1. Last flag | n and 1 says whether this bit is on | focus: 0
+step: 2. Move on | A right shift brings the next flag into the last place | focus: 1
+step: 3. Count | This node is Count. Its role in the picture is total. | focus: 2
 :::
 
 ### 2.1 The last bit
+
+:::steps
+title: The last bit
+subtitle: Like a worked trace of The last bit
+nodes: 1 | 13 | 8 + 4 + 1 = 13 | 2
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1 | A set bit is a place where sits. | focus: 0
+step: 2. 13 | The part worth is not there. | focus: 1
+step: 3. 8 + 4 + 1 = 13 | From the left: is on, is on, is off, and is on. | focus: 2
+step: 4. 2 | The way to read the last bit is . | focus: 3
+:::
 
 A set bit is a place where `1` sits. Break `13` apart. `8 + 4 + 1 = 13`. The part worth `2` is not there. The bits are `1101`. From the left: `8` is on, `4` is on, `2` is off, and `1` is on. There are three `1` bits. The count should be `3`.
 
@@ -142,22 +168,35 @@ On zero the loop never runs, and the count stays `0`. Zero has no set bit. A neg
 ## 3. Power of two
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka payment ek hi flag on rakh sakta hai, jaise sirf paid. Do flags on hon to yeh single-flag test fail hota hai. Yeh Razorpay ka private code nahi hai.
-en: A system like Razorpay's could test that only one flag is on, such as paid and not also refunded. This is an analogy, not Razorpay's source code.
+name: IRCTC
+hi: Ek system jaise IRCTC ka payment ek hi flag on rakh sakta hai, jaise sirf paid. Do flags on hon to yeh single-flag test fail hota hai.
+en: A system like IRCTC's could test that only one flag is on, such as paid and not also refunded.
 :::
 
 :::steps
 title: One flag on
-subtitle: Like Razorpay checking a single payment flag
+subtitle: Like IRCTC checking a single payment flag
 nodes: Flag | Minus | Zero
 captions: one bit | n minus 1 | AND
 pill: ok | ready
-step: 1. Only paid | A single bit is 1, as in the bits 1000 of the number 8
-step: 2. The test | n and (n minus 1) is zero when the shape is a single flag
+step: 1. Only paid | A single bit is 1, as in the bits 1000 of the number 8 | focus: 0
+step: 2. The test | n and (n minus 1) is zero when the shape is a single flag | focus: 1
+step: 3. Zero | This node is Zero. Its role in the picture is AND. | focus: 2
 :::
 
 ### 3.1 One bit is on
+
+:::steps
+title: One bit is on
+subtitle: Like a worked trace of One bit is on
+nodes: 1 | 2 | 4 | 8
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1 | A power of two is a positive number you can build by doubling . | focus: 0
+step: 2. 2 | In bits this is easy to see. | focus: 1
+step: 3. 4 | Each time there is only one , and that moves one place to the left. | focus: 2
+step: 4. 8 | Only the bit of value is on. | focus: 3
+:::
 
 A power of two is a positive number you can build by doubling `1`. `1`, `2`, `4`, `8`, `16`. In bits this is easy to see. `1` is `1`. `2` is `10`. `4` is `100`. `8` is `1000`. `16` is `10000`. Each time there is only one `1`, and that `1` moves one place to the left. The other bits are `0`.
 
@@ -170,6 +209,18 @@ The demo prints two calls. `powerOfTwo(8)` is true. `powerOfTwo(6)` is false. Se
 A single flag on a payment has this same shape. If only paid is on, one bit is `1`. If paid and refunded are both on, two bits are `1`, and the single-flag test fails. That is an analogy for the test. The numbers in the file are `8` and `6`.
 
 ### 3.2 n and n-1
+
+:::steps
+title: n and n-1
+subtitle: Like a worked trace of n and n-1
+nodes: 1 | n & (n - 1) | 0 | n
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. 1 | A small calculation that tests a single is . | focus: 0
+step: 2. n & (n - 1) | If the result is , and is positive, the number is a power of two. | focus: 1
+step: 3. 0 | Watch how this runs on , column by column. | focus: 2
+step: 4. n | column by column: and give , then three times and give . | focus: 3
+:::
 
 A small calculation that tests a single `1` is `n & (n - 1)`. If the result is `0`, and `n` is positive, the number is a power of two. Watch how this runs on `8`, column by column.
 
@@ -197,7 +248,7 @@ public class BitCount {
         return n > 0 && (n & (n - 1)) == 0;
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         System.out.println(bits(13));
         System.out.println(powerOfTwo(8));
         System.out.println(powerOfTwo(6));
@@ -237,21 +288,487 @@ Counting set bits: each time read the last bit with `n & 1`, then shift. Up to 3
 The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.
 
 1. [Single Number](https://leetcode.com/problems/single-number/). XOR of all is `O(n)` time and `O(1)` space. Two copies cancel. The problem does not give an empty array.
+
+:::answer
+**Answer:** The single number is `4`.
+
+`4 ^ 1 ^ 2 ^ 1 ^ 2`. `1 ^ 1 = 0` and `2 ^ 2 = 0`. `4 ^ 0 ^ 0 = 4`. Two copies cancel. One copy remains.
+
+```java Dsa22I1.java run
+public class Dsa22I1 {
+    public static void main(String[] args) {
+        // two equal numbers cancel under XOR, the single one remains
+        int[] a = {4, 1, 2, 1, 2};
+        int x = 0;
+        for (int v : a) x ^= v;
+        System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+**Time and space:** One walk is `O(n)` time. The XOR is one number, so space is `O(1)`.
+
+**Edges:** This problem does not give an empty array. One element is itself the answer. Three copies would not cancel, and this question assumes two copies. A negative number also cancels under XOR, using two's-complement bits.
+:::
+
 2. [Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/). `O(1)` on a word. Treat it as unsigned, or a negative shift looks strange.
+
+:::answer
+**Answer:** `13` has `3` set bits. Read `-1` with an unsigned shift and all `32` bits are on.
+
+`13` is `1101`: `8`, `4`, and `1`. Three `1`s. Every one of the `32` bits of `-1` is `1`. `>>>` fills with zero, so the loop reaches zero in `32` steps. A signed `>>` would leave `-1` as `-1`, and the loop would not stop.
+
+```java Dsa22I2.java run
+public class Dsa22I2 {
+    static int bits(int n) {
+        int c = 0;
+        while (n != 0) {
+            c += n & 1;
+            n >>>= 1;
+        }
+        return c;
+    }
+    public static void main(String[] args) {
+        // >>> fills with zero so a negative word still ends
+        System.out.println(bits(13));
+        System.out.println(bits(-1));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+32
+```
+
+**Time and space:** The word width is fixed, so this is `O(1)` time and `O(1)` space.
+
+**Edges:** `0` never enters the loop, count `0`. A single bit `1` has count `1`. Without `>>>`, a negative shift looks wrong and does not stop. Duplicate calls on the same word return the same count.
+:::
+
 3. [Power of Two](https://leetcode.com/problems/power-of-two/). `O(1)`. `1` is true, `0` is false, a negative is false.
+
+:::answer
+**Answer:** `1` is true. `0` is false. `-2` is false.
+
+The bits of `1` are `1`, a single bit on, `2^0`. `1 & 0 = 0`, and `1 > 0`. `0` has no bit on. `-2` is not positive, so the first check is already false.
+
+```java Dsa22I3.java run
+public class Dsa22I3 {
+    static boolean power(int n) {
+        return n > 0 && (n & (n - 1)) == 0;
+    }
+    public static void main(String[] args) {
+        // one bit on, and the number must be positive
+        System.out.println(power(1));
+        System.out.println(power(0));
+        System.out.println(power(-2));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+false
+```
+
+**Time and space:** One word is `O(1)` time and `O(1)` space.
+
+**Edges:** `1` is true. `2`, `4`, and `8` are true. `3` and `6` are false, with two bits on. A negative is false. There is no empty input here. The input is one number.
+:::
+
 4. [Counting Bits](https://leetcode.com/problems/counting-bits/). From `0` through `n` is `O(n)`. `dp[i] = dp[i >> 1] + (i & 1)`.
+
+:::answer
+**Answer:** The counts from `0` through `5` are `0 1 1 2 1 2`.
+
+`0` has `0` bits. `1` is `dp[0] + 1 = 1`. `2` is `dp[1] + 0 = 1`. `3` is `dp[1] + 1 = 2`. `4` is `dp[2] + 0 = 1`. `5` is `dp[2] + 1 = 2`. Each number adds the count of its half and its own last bit.
+
+```java Dsa22I4.java run
+public class Dsa22I4 {
+    public static void main(String[] args) {
+        // dp[i] reuses the count of i >> 1 and adds the last bit
+        int n = 5;
+        int[] dp = new int[n + 1];
+        StringBuilder out = new StringBuilder();
+        out.append(dp[0]);
+        for (int i = 1; i <= n; i++) {
+            dp[i] = dp[i >> 1] + (i & 1);
+            out.append(' ').append(dp[i]);
+        }
+        System.out.println(out);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0 1 1 2 1 2
+```
+
+**Time and space:** From `0` through `n` is `O(n)` time. The array is `O(n)` space.
+
+**Edges:** `n = 0` is only `0`. `n = 1` is `0 1`. A negative `n` cannot be an array length. There is no duplicate index. Each `i` is written once.
+:::
+
 5. [Reverse Bits](https://leetcode.com/problems/reverse-bits/). Thirty-two steps, `O(1)`. The order flips. Leading zeros matter.
+
+:::answer
+**Answer:** Reversing the `32` bits of `43261596` produces `964176192`.
+
+Each step shifts the old `rev` left by one and puts the last bit of `n` into it. Then `n` moves right unsigned. After `32` steps the order has flipped. The leading zeros count too, or the width would not stay `32`.
+
+```java Dsa22I5.java run
+public class Dsa22I5 {
+    static int reverse(int n) {
+        int rev = 0;
+        for (int i = 0; i < 32; i++) {
+            rev = (rev << 1) | (n & 1);
+            n >>>= 1;
+        }
+        return rev;
+    }
+    public static void main(String[] args) {
+        // 32 steps, low bit of n becomes the high bit of rev
+        System.out.println(reverse(43261596));
+    }
+}
+```
+
+**Expected output**
+
+```output
+964176192
+```
+
+**Time and space:** Thirty-two steps are fixed, `O(1)` time and `O(1)` space.
+
+**Edges:** `0` reversed is still `0`. The reverse of `1` lands on the high bit, and a signed print can look negative. Leading zeros matter. Drop them and the number gets shorter. Thirty-one steps is the wrong width.
+:::
+
 6. [Missing Number](https://leetcode.com/problems/missing-number/). XOR or a sum is `O(n)` time and `O(1)` space. The range is `0` through `n`, and one number is missing.
+
+:::answer
+**Answer:** The missing number is `2`.
+
+The range is `0` through `n`, `n = 3`, and the array is `3, 0, 1`. `3 ^ (0^3) ^ (1^0) ^ (2^1)`. A number that appears twice cancels. `2` is only on the index side, not in the values, so `2` remains.
+
+```java Dsa22I6.java run
+public class Dsa22I6 {
+    public static void main(String[] args) {
+        // XOR every index and every value; the missing one is left over
+        int[] a = {3, 0, 1};
+        int x = a.length;
+        for (int i = 0; i < a.length; i++) x ^= i ^ a[i];
+        System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+```
+
+**Time and space:** One walk is `O(n)` time. The XOR is `O(1)` space. A sum finds the same answer in `O(n)` time and `O(1)` space: `6 - 4 = 2`.
+
+**Edges:** `[0, 1]` is missing `2`, the range `0..2`. An empty array has `n = 0` and the missing value is `0`. Exactly one number is missing. An extra duplicate breaks the XOR. A negative is not in this range.
+:::
+
 7. [Sum of Two Integers](https://leetcode.com/problems/sum-of-two-integers/). XOR is the sum without carry, AND shifted is the carry. The bit loop is `O(1)`.
+
+:::answer
+**Answer:** `1 + 2` without `+` is `3`. `-2 + 3` is `1`.
+
+`1` is `01` and `2` is `10`. XOR is `11`, which is `3`, AND is `00`, the carry is `0`, and the loop stops. For `-2 + 3` the carry keeps shifting until `b` is zero. XOR is the sum. The shifted AND is the carry.
+
+```java Dsa22I7.java run
+public class Dsa22I7 {
+    static int add(int a, int b) {
+        while (b != 0) {
+            int carry = (a & b) << 1;
+            a = a ^ b;
+            b = carry;
+        }
+        return a;
+    }
+    public static void main(String[] args) {
+        // XOR is the sum without carry; AND shifted left is the carry
+        System.out.println(add(1, 2));
+        System.out.println(add(-2, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+1
+```
+
+**Time and space:** The bits of a word are `O(1)` time, at most `32` steps. Space is `O(1)`.
+
+**Edges:** `0 + 0 = 0`, and the loop never runs. If one side is `0`, the other number remains. Two negatives still add through the same carry. Overflow follows the `int` wrap, which is the sum of these bits.
+:::
+
+## Summary
+
+- **1. Bitwise ops.** The bit value of `4` is `100`, and the bit value of `1` is `001`.
+- **2. Count set bits.** From the left: `8` is on, `4` is on, `2` is off, and `1` is on.
+- **3. Power of two.** A power of two is a positive number you can build by doubling `1`.
+- Read the trace again, including the empty input and the one-item case.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. The bits of `5` are `101` and the bits of `3` are `011`. What are the decimal answers of `&`, `|`, and `^`?
+
+:::answer
+**Answer:** `&` is `1`, `|` is `7`, and `^` is `6`.
+
+`5` is `101` and `3` is `011`. `&` has both bits `1` only in the last column, `001`, which is `1`. `|` has a `1` in every column from at least one side, `111`, which is `7`. `^` differs in the first two columns and matches in the last, `110`, which is `6`.
+
+```java Dsa22Q1.java run
+public class Dsa22Q1 {
+    public static void main(String[] args) {
+        // 101 and 011, column by column
+        System.out.println(5 & 3);
+        System.out.println(5 | 3);
+        System.out.println(5 ^ 3);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+7
+6
+```
+
+**Time and space:** Three word operations are `O(1)` time and `O(1)` space.
+
+**Edges:** `0 & 3 = 0`. `0 | 3 = 3`. `5 ^ 5 = 0`, equal bits cancel. If one number is negative, the high two's-complement bits join the operation too. There is no empty input here. The inputs are two numbers.
+:::
+
 2. Write the three moves of `1 << 3`: from `1` to `2`, then which numbers, and what is the final value?
+
+:::answer
+**Answer:** The three moves go from `1` to `2`, then `4`, then `8`. The final value is `8`.
+
+The bits of `1` are `0001`. One step left is `0010`, which is `2`. The second is `0100`, which is `4`. The third is `1000`, which is `8`. Each move doubles the number while a `1` does not fall off the left: `1 * 2 * 2 * 2 = 8`.
+
+```java Dsa22Q2.java run
+public class Dsa22Q2 {
+    public static void main(String[] args) {
+        // three left moves: 1, 2, 4, then 8
+        int n = 1;
+        System.out.println(n);
+        n = n << 1;
+        System.out.println(n);
+        n = n << 1;
+        System.out.println(n);
+        n = n << 1;
+        System.out.println(n);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+4
+8
+```
+
+**Time and space:** Three shifts are `O(1)` time and `O(1)` space.
+
+**Edges:** `1 << 0` stays `1`, no move. A shift large enough to push every bit off becomes `0`. A left shift of a negative number can push the sign bit out. `0 << 3` stays `0`.
+:::
+
 3. Why are the bits of `13` equal to `1101`? Which place values are on?
+
+:::answer
+**Answer:** The bits of `13` are `1101` because `8 + 4 + 1 = 13`. The places that are on are `8`, `4`, and `1`. `2` is off.
+
+From the left: `8` on, `4` on, `2` off, `1` on. There are three `1`s. The `2` column is `0`, so `13` is odd rather than even.
+
+```java Dsa22Q3.java run
+public class Dsa22Q3 {
+    public static void main(String[] args) {
+        // 1101 means 8, 4, and 1 are on; 2 is off
+        int place8 = 8;
+        int place4 = 4;
+        int place1 = 1;
+        System.out.println(place8);
+        System.out.println(place4);
+        System.out.println(place1);
+        System.out.println(place8 + place4 + place1);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+4
+1
+13
+```
+
+**Time and space:** Four place values are `O(1)` time and `O(1)` space.
+
+**Edges:** `0` has no place on. `1` has only the `1` place on. `8` alone is `1000`, with `4` and `1` off. A negative `13` turns on high two's-complement bits too. This trace is the positive `13`.
+:::
+
 4. How does the `bits` method turn the count on `13` into `1`, then `1`, then `2`, then `3`?
+
+:::answer
+**Answer:** The count becomes `1`, then `1`, then `2`, then `3`.
+
+`13` is odd, `13 & 1 = 1`, count `1`, shift to `6`. `6` is even, `6 & 1 = 0`, the count stays `1`, shift to `3`. `3 & 1 = 1`, count `2`, shift to `1`. `1 & 1 = 1`, count `3`, shift to `0`. The loop stops. Those three `1`s are the three set bits. The middle `0` does not raise the count.
+
+```java Dsa22Q4.java run
+public class Dsa22Q4 {
+    static int bitsTrace(int n) {
+        int c = 0;
+        while (n > 0) {
+            c += n & 1;
+            System.out.println(c);
+            n >>= 1;
+        }
+        return c;
+    }
+    public static void main(String[] args) {
+        // 13 adds 1, 6 adds 0, 3 adds 1, 1 adds 1
+        bitsTrace(13);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+1
+2
+3
+```
+
+**Time and space:** Four steps inside a fixed word are `O(1)` time and `O(1)` space.
+
+**Edges:** `0` never enters the loop, prints nothing, and the count is `0`. `1` prints a single line `1`. Starting from an even number can print `0` on the first line. A negative fails `n > 0`. This trace is `13`.
+:::
+
 5. What does `n >>= 1` do to the last bit? After `13`, what does `n` become?
+
+:::answer
+**Answer:** `n >>= 1` drops the last bit. After `13`, `n` becomes `6`.
+
+The bits of `13` are `1101`. The last bit is `1`, which is what `n & 1` reads. The right shift leaves `110`, decimal `6`. It is not `6.5`. An integer shift does not keep a fraction.
+
+```java Dsa22Q5.java run
+public class Dsa22Q5 {
+    public static void main(String[] args) {
+        // the last bit falls off, and 1101 becomes 110
+        int n = 13;
+        int last = n & 1;
+        n >>= 1;
+        System.out.println(last);
+        System.out.println(n);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+6
+```
+
+**Time and space:** One shift is `O(1)` time and `O(1)` space.
+
+**Edges:** On even `8` the last bit that falls is `0` and `n` becomes `4`. After `1`, `n` is `0`. A shift of `0` stays `0`. Signed `>>` fills a negative with the sign bit. `>>>` fills with zero.
+:::
+
 6. Why is the `AND` of `8` and `7` zero? Why is the `AND` of `6` and `5` not zero?
+
+:::answer
+**Answer:** `8 & 7` is zero because `1000` and `0111` never have `1` in the same column. `6 & 5` is `4`, not zero.
+
+`8` is `1000` and `7` is `0111`. Every column has a `0`. `6` is `110` and `5` is `101`. The column worth `4` is `1` on both sides, so the result is `100`, which is `4`. The other `1` is still alive in `n - 1`.
+
+```java Dsa22Q6.java run
+public class Dsa22Q6 {
+    public static void main(String[] args) {
+        // 1000 and 0111 share no bit; 110 and 101 still share the 4
+        System.out.println(8 & 7);
+        System.out.println(6 & 5);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+4
+```
+
+**Time and space:** Two ANDs are `O(1)` time and `O(1)` space.
+
+**Edges:** `4 & 3 = 0`, a single bit. `2 & 1 = 0`. `0 & -1 = 0`, but `0` is not a power of two. A duplicate of the same number, `6 & 6`, is `6`, not zero. A negative `8` is outside this positive trace.
+:::
+
 7. Why does `powerOfTwo` require `n > 0`? What should `0` be in this test?
+
+:::answer
+**Answer:** `powerOfTwo` requires `n > 0` because `0 & (0 - 1)` is itself `0`. In this test, `0` should be false.
+
+The bit trick alone would call `0` a power of two, because the result is zero. `0` has no bit on, and doubling from `1` never makes `0`. `n > 0` blocks that lie. The method returns false.
+
+```java Dsa22Q7.java run
+public class Dsa22Q7 {
+    static boolean powerOfTwo(int n) {
+        return n > 0 && (n & (n - 1)) == 0;
+    }
+    public static void main(String[] args) {
+        // 0 & -1 is 0, so the positive check is what keeps 0 false
+        System.out.println(0 & (0 - 1));
+        System.out.println(powerOfTwo(0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+false
+```
+
+**Time and space:** The check is `O(1)` time and `O(1)` space.
+
+**Edges:** `1` is true, because `1 > 0` and `1 & 0 = 0`. A negative fails `n > 0`, so `n - 1` never runs. `8` is true. `6` is positive but the AND is `4`, so it is false. There is no empty input. The edge here is the single number `0`.
+:::
 
 ## Assignment
 

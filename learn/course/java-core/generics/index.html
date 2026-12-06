@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Generics — Java Core" data-title-en="Generics — Java Core" data-desc-hi="Type-safe Box, generic methods, aur a simple bound." data-desc-en="A type-safe box, generic methods, and a simple bound.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Generics — Java Core</title>
   <meta name="description" content="Type-safe Box, generic methods, aur a simple bound.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,24 +66,25 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Generics</span><span class="lang-en">Generics</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 13 of 27</p>
-      <h1>Generics</h1>
       <p class="lede">Type-safe Box, generic methods, aur a simple bound.</p>
       <ul class="meta">
-        <li>14 min read</li>
+        <li>25 min read</li>
         <li><a class="tag" href="../../../search/?tag=generics">generics</a> <a class="tag" href="../../../search/?tag=type-safety">type-safety</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-why-generics">1. Why generics</a><ol><li><a href="#hi-11-raw-types-lose-the-type">1.1 Raw types lose the type</a></li><li><a href="#hi-12-the-compiler-checks">1.2 The compiler checks</a></li></ol></li><li><a href="#hi-2-a-generic-class">2. A generic class</a><ol><li><a href="#hi-21-box-of-t">2.1 Box of T</a></li><li><a href="#hi-22-you-cannot-new-t-easily">2.2 You cannot new T easily</a></li></ol></li><li><a href="#hi-3-bounds">3. Bounds</a><ol><li><a href="#hi-31-extends-comparable">3.1 extends Comparable</a></li><li><a href="#hi-32-a-one-line-note-on-wildcards">3.2 A one-line note on wildcards</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-why-generics">1. Why generics</a><ol><li><a href="#hi-11-raw-types-lose-the-type">1.1 Raw types lose the type</a></li><li><a href="#hi-12-the-compiler-checks">1.2 The compiler checks</a></li></ol></li><li><a href="#hi-2-a-generic-class">2. A generic class</a><ol><li><a href="#hi-21-box-of-t">2.1 Box of T</a></li><li><a href="#hi-22-you-cannot-new-t-easily">2.2 You cannot new T easily</a></li></ol></li><li><a href="#hi-3-bounds">3. Bounds</a><ol><li><a href="#hi-31-extends-comparable">3.1 extends Comparable</a></li><li><a href="#hi-32-a-one-line-note-on-wildcards">3.2 A one-line note on wildcards</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Generics compiler se type ka wada karwate hain. Abhishek, ek dabba jo kabhi naam rakhe aur kabhi score, bina bataye, woh dabba aage jaake galat cast pe girta hai. <code>Box&lt;String&gt;</code> keh deta hai: is dabbe mein <code>String</code> hai. <code>get</code> usi type ko lautata hai. Aap <code>(String)</code> khud nahi likhte. Compiler galat type ko compile se pehle rok deta hai.</p>
 <p>Is chapter mein teen hisse hain. Pehle yeh, ki bina generics ke type kho jaata hai aur compiler check kya karta hai. Phir ek generic class, <code>Box&lt;T&gt;</code>, aur yeh baat ki <code>new T()</code> aasaan nahi hai. Ant mein bound: <code>T extends Comparable&lt;T&gt;</code>, jisse <code>bigger</code> number bhi le sake aur text bhi. Wildcards ka ek chhota note ant mein hai. Unhe lamba nahi karna.</p>
 <p>Backend mein list of orders, list of payments, aur ek helper jo do amounts mein se bada chune, sab generics pe tikte hain. <code>List&lt;String&gt;</code> aur <code>List&lt;Integer&gt;</code> alag wade hain. UPI ka id text hai. Card ka fee number hai. Dono ko ek hi raw list mein daaloge to baad mein cast ki bhet mein milenge. Generic list woh bhet compile time pe rok deti hai.</p>
 <p>Programs do hain. Pehla dabba do types ke saath. Doosra ek method jo compare kar sake. Dono ko chala ke output match karo. Angle brackets ko sajaawat mat samajhna. Woh type ka hissa hai.</p>
 <h2 id="hi-1-why-generics"><a href="#hi-1-why-generics">1. Why generics</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">A typed box</p><p class="diagram__sub">Jaise Amazon ek box ko sirf books ke liye lock kare</p><p class="diagram__pill diagram__pill--ok">type safe</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Box</strong><span>T</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Book</strong><span>String</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Count</strong><span>Integer</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Box of books","line":"Galat cheez andar nahi jaati"},{"title":"2. Box of counts","line":"Integer alag box hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.</p><p class="company__line lang-en">A system like IRCTC's could keep a typed box of items.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">A typed box</p><p class="diagram__sub">Jaise IRCTC ek box ko sirf books ke liye lock kare</p><p class="diagram__pill diagram__pill--ok">type safe</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Box</strong><span>T</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Book</strong><span>String</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Count</strong><span>Integer</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Box of books","line":"Galat cheez andar nahi jaati","focus":0},{"title":"2. Box of counts","line":"Integer alag box hai","focus":0},{"title":"3. Book","line":"Yeh node Book hai. Picture mein iska kaam String hai.","focus":1},{"title":"4. Count","line":"Yeh node Count hai. Picture mein iska kaam Integer hai.","focus":2}]</script></figure>
 <h3 id="hi-11-raw-types-lose-the-type"><a href="#hi-11-raw-types-lose-the-type">1.1 Raw types lose the type</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Raw types lose the type</p><p class="diagram__sub">Jaise Raw types lose the type ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Object</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>String</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ClassCastException</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Box</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Object","line":"Generics se pehle collections rakhte the.","focus":0},{"title":"2. String","line":"Aap daalte, nikalte, aur khud cast karte.","focus":1},{"title":"3. ClassCastException","line":"Cast galat ho to runtime pe aati.","focus":2},{"title":"4. Box","line":"Program compile ho chuka hota tha.","focus":3}]</script></figure>
 <p>Generics se pehle collections <code>Object</code> rakhte the. Aap <code>String</code> daalte, <code>Object</code> nikalte, aur khud cast karte. Cast sahi ho to chalta. Cast galat ho to <code>ClassCastException</code> runtime pe aati. Program compile ho chuka hota tha. Customer ke request pe girta tha.</p>
 <p>Raw type woh purani likhai hai jisme aap <code>Box</code> likhte ho aur <code>&lt;String&gt;</code> nahi likhte.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Box name = new Box(&quot;Abhishek&quot;);</code></pre></figure>
@@ -85,9 +98,10 @@
 <p>Check ka faayda tab dikhta hai jab method lamba ho. <code>charge</code> ki list <code>List&lt;Integer&gt;</code> ho to aap usme <code>&quot;UPI&quot;</code> nahi daal sakte. Bina generics ke woh string list mein baith jaati, aur baad mein fee ka sum cast pe girta. Compiler ki ek line us poore debug se sasti hai. Brackets likhna us sasti line ka keemat hai.</p>
 <p>Warning ko ignore karke raw aur generic milaoge to compiler &quot;unchecked&quot; bolega. Woh bol raha hai: is assignment ke baad main type ki zimmaari nahi leta. Use chhota karo. Boundary ke bahar raw type ko ek generic variable mein jaan ke daalo, aur us line pe nazar rakho.</p>
 <h2 id="hi-2-a-generic-class"><a href="#hi-2-a-generic-class">2. A generic class</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Store, do not construct</p><p class="diagram__sub">Jaise Amazon box ko value bahar se de, andar new T na ho</p><p class="diagram__pill diagram__pill--ok">stored</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Caller</strong><span>value</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Box</strong><span>T</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Field</strong><span>final</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Caller value deta hai","line":"String aur Integer pehle se bane hain"},{"title":"2. Box reference rakhta hai","line":"new T() compile nahi hota"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.</p><p class="company__line lang-en">A system like Uber's could keep a typed box of items.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Store, do not construct</p><p class="diagram__sub">Jaise Uber box ko value bahar se de, andar new T na ho</p><p class="diagram__pill diagram__pill--ok">stored</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Caller</strong><span>value</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Box</strong><span>T</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Field</strong><span>final</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Caller value deta hai","line":"String aur Integer pehle se bane hain","focus":0},{"title":"2. Box reference rakhta hai","line":"new T() compile nahi hota","focus":1},{"title":"3. Field","line":"Yeh node Field hai. Picture mein iska kaam final hai.","focus":2}]</script></figure>
 <h3 id="hi-21-box-of-t"><a href="#hi-21-box-of-t">2.1 Box of T</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Box of T</p><p class="diagram__sub">Jaise Box of T ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>T</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>&lt;T&gt;</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Box</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>String</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. T","line":"Class ke naam ke baad likhte hi class ke andar ek type ki tarah chalta hai.","focus":0},{"title":"2. \u003cT>","line":"use store karti hai, return karti hai, aur yeh nahi jaanti ki hai ya .","focus":1},{"title":"3. Box","line":"Constructor ko milta hai.","focus":2},{"title":"4. String","line":"pehle autobox hoke banta hai, phir dabbe mein jaata hai.","focus":3}]</script></figure>
 <p><code>T</code> type parameter hai. Class ke naam ke baad <code>&lt;T&gt;</code> likhte hi class ke andar <code>T</code> ek type ki tarah chalta hai. <code>Box</code> use store karti hai, return karti hai, aur yeh nahi jaanti ki <code>T</code> <code>String</code> hai ya <code>Integer</code>. Jo <code>new</code> karega, woh batayega.</p>
 <figure class="code"><figcaption><span>BoxDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Box&lt;T&gt; {
     <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
@@ -125,9 +139,10 @@
 <p>Array bhi <code>new T[10]</code> se nahi banta. Erasure ko array ka runtime component type chahiye hota hai, jo <code>T</code> ke paas nahi hai. Is chapter ko array ki yeh limit ek line mein kaafi hai. <code>Box</code> ek value rakhta hai, array of <code>T</code> nahi.</p>
 <p><code>private final T value</code> isliye theek hai kyunki <code>T</code> yahan ek field ka type hai, ek naya instance nahi. Field reference rakhti hai. <code>new</code> reference banane ki koshish hai. Dono ko ek mat samajhna. Store karna erasure ke baad bhi chal jaata hai. <code>new T()</code> nahi chalta.</p>
 <h2 id="hi-3-bounds"><a href="#hi-3-bounds">3. Bounds</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">The bigger value</p><p class="diagram__sub">Jaise Amazon do prices mein se badi chune, bound ke saath</p><p class="diagram__pill diagram__pill--ok">bounded</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Left</strong><span>compare</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Bound</strong><span>extends</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Right</strong><span>winner</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Bound compare kholta hai","line":"Comparable type hi method mein aata hai"},{"title":"2. Bada result lautata hai","line":"8 aur jdk jeet te hain"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.</p><p class="company__line lang-en">A system like Google Maps's could keep a typed box of items.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">The bigger value</p><p class="diagram__sub">Jaise Google Maps do prices mein se badi chune, bound ke saath</p><p class="diagram__pill diagram__pill--ok">bounded</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Left</strong><span>compare</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Bound</strong><span>extends</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Right</strong><span>winner</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Bound compare kholta hai","line":"Comparable type hi method mein aata hai","focus":1},{"title":"2. Bada result lautata hai","line":"8 aur jdk jeet te hain","focus":1},{"title":"3. Left","line":"Yeh node Left hai. Picture mein iska kaam compare hai.","focus":0},{"title":"4. Right","line":"Yeh node Right hai. Picture mein iska kaam winner hai.","focus":2}]</script></figure>
 <h3 id="hi-31-extends-comparable"><a href="#hi-31-extends-comparable">3.1 extends Comparable</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">extends Comparable</p><p class="diagram__sub">Jaise extends Comparable ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>&lt;T extends Comparable&lt;T&gt;&gt;</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>T</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Comparable</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>extends</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. \u003cT extends Comparable\u003cT>>","line":"Bound type parameter ko seema deta hai.","focus":0},{"title":"2. T","line":"ka matlab hai: aisa type ho jo apne jaise type se compare ho sake.","focus":1},{"title":"3. Comparable","line":"Generic bound mein phir bhi likhte hain, nahi.","focus":2},{"title":"4. extends","line":"negative deta hai jab baaya chhota ho, zero jab barabar ho, positive jab baaya bada ho.","focus":3}]</script></figure>
 <p>Bound type parameter ko seema deta hai. <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> ka matlab hai: <code>T</code> aisa type ho jo apne jaise type se compare ho sake. <code>Comparable</code> ek interface hai. Generic bound mein phir bhi <code>extends</code> likhte hain, <code>implements</code> nahi. Yeh likhai ka rule hai. <code>implements</code> yahan compile nahi hoga.</p>
 <p><code>compareTo</code> negative deta hai jab baaya chhota ho, zero jab barabar ho, positive jab baaya bada ho. <code>bigger</code> tab <code>a</code> return karta hai jab <code>a.compareTo(b) &gt;= 0</code>. Warna <code>b</code> return karta hai. Barabar pe baaya wala rehta hai, kyunki <code>&gt;=</code> hai.</p>
 <figure class="code"><figcaption><span>MaxNumber.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MaxNumber {
@@ -152,11 +167,221 @@ jdk</code></pre></figure>
 <p>Bina bound ke <code>T</code> pe <code>compareTo</code> nahi milta. Compiler sirf itna jaanta hai ki <code>T</code> koi reference type hai. <code>Object</code> pe <code>compareTo</code> nahi hai. Bound woh method call legal banati hai. <code>String</code> aur <code>Integer</code> dono bound poori karte hain, isliye ek hi method text bhi leti hai aur number bhi. Koi apna class tabhi is method mein aayega jab woh <code>Comparable</code> implement kare.</p>
 <p><code>null</code> pe <code>compareTo</code> gir jayega. <code>bigger</code> null check nahi karta. Caller se non-null maango, ya method ke andar check likho. Do card fees ho to unhe <code>Integer</code> ki tarah is method mein de sakte ho. Do UPI ids text hon to <code>String</code> wala rasta chalega. <code>&quot;java&quot;</code> aur <code>&quot;jdk&quot;</code> isi text compare ka chhota demo hain. Case alag ho to order alag hoga, kyunki <code>compareTo</code> character codes dekhta hai.</p>
 <h3 id="hi-32-a-one-line-note-on-wildcards"><a href="#hi-32-a-one-line-note-on-wildcards">3.2 A one-line note on wildcards</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A one-line note on wildcards</p><p class="diagram__sub">Jaise A one-line note on wildcards ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>?</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>List&lt;?&gt;</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>String</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>? extends Number</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. ?","line":"Wildcard ka matlab hai \"koi type, jiska naam main nahi le raha\".","focus":0},{"title":"2. List\u003c?>","line":"ek aisi list hai jisme item ka type anjaan hai.","focus":1},{"title":"3. String","line":"Aap size poochh sakte ho.","focus":2},{"title":"4. ? extends Number","line":"Aap andar nahi daal sakte, kyunki compiler ko nahi pata us jagah legal hai ya nahi.","focus":3}]</script></figure>
 <p>Wildcard <code>?</code> ka matlab hai &quot;koi type, jiska naam main nahi le raha&quot;. <code>List&lt;?&gt;</code> ek aisi list hai jisme item ka type anjaan hai. Aap size poochh sakte ho. Aap <code>String</code> andar nahi daal sakte, kyunki compiler ko nahi pata us jagah <code>String</code> legal hai ya nahi.</p>
 <p><code>? extends Number</code> ka matlab hai list kisi <code>Number</code> ke subtype ki hai, jaise <code>Integer</code> ya <code>Double</code>. Aap padh sakte ho, <code>Number</code> ki tarah. Likhna phir bhi band rehta hai, kyunki subtype pata nahi. Is chapter mein aapka kaam <code>Box&lt;T&gt;</code> aur <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> hai. Wildcard ko itna pehchaan kaafi hai. Lamba PECS abhi nahi.</p>
 <blockquote><p>Yaad rakho: Box&lt;T&gt; type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.</p></blockquote>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. Why generics.</strong> Generics se pehle collections <code>Object</code> rakhte the.</li><li><strong>2. A generic class.</strong> Class ke naam ke baad <code>&lt;T&gt;</code> likhte hi class ke andar <code>T</code> ek type ki tarah chalta hai.</li><li><strong>3. Bounds.</strong> <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> ka matlab hai: <code>T</code> aisa type ho jo apne jaise type se compare ho sake.</li><li>Box&lt;T&gt; type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Raw <code>Box</code> type ke saath <code>get</code> ka type kyun kho jaata hai? Galat cast runtime pe kya exception deti hai?</li><li><code>Box&lt;String&gt;</code> ko <code>Box&lt;Object&gt;</code> ki jagah pass karna compiler kyun rokta hai?</li><li><code>BoxDemo</code> mein <code>name.get()</code> <code>Abhishek</code> kyun deta hai, aur <code>score</code> ke <code>10</code> ko <code>Integer</code> kaun banata hai?</li><li>Diamond <code>new Box&lt;&gt;(&quot;Abhishek&quot;)</code> baayi side ke type ko kaise padhta hai? Khaali <code>Box</code> bina brackets ke kya ban jaata hai?</li><li><code>new T()</code> generic class ke andar compile kyun nahi hota? <code>Box</code> naya value kaise paata hai?</li><li>Bound mein <code>Comparable</code> interface hai, phir bhi <code>extends</code> kyun likha hai? <code>bigger(3, 8)</code> <code>8</code> kyun deta hai?</li><li><code>&quot;java&quot;</code> aur <code>&quot;jdk&quot;</code> mein <code>bigger</code> <code>&quot;jdk&quot;</code> kyun chunta hai? <code>compareTo</code> pehla alag character kahan dekhta hai?</li></ol>
+<ol><li>Raw <code>Box</code> type ke saath <code>get</code> ka type kyun kho jaata hai? Galat cast runtime pe kya exception deti hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Raw <code>Box</code> pe <code>get</code> ka type kho jaata hai kyunki aap <code>&lt;String&gt;</code> likhte hi nahi. Compiler andar <code>String</code> ka wada nahi rakhta. <code>get</code> erasure ke baad <code>Object</code> jaisa loose result deta hai. Galat cast, jaise us text ko <code>Integer</code> banana, runtime pe <code>ClassCastException</code> deti hai.</p>
+<ol><li><code>new LooseBox(&quot;Abhishek&quot;)</code> value <code>String</code> hai, par variable raw hai. Brackets gayab hain.</li><li>Sahi cast <code>(String) raw.get()</code> chalti hai. Pehli line <code>Abhishek</code>.</li><li><code>(Integer) raw.get()</code> compiler ko sirf warning deti hai, kyunki raw type pe woh zimmaari chhod chuka hai.</li><li>Runtime pe object <code>String</code> hai aur cast <code>Integer</code> maangti hai. Doosri line <code>ClassCastException</code>.</li><li><code>null</code> ko <code>Integer</code> banana throw nahi karta. Teesri line <code>null</code> hai. Nuksan tab hai jab andar galat non-null type ho.</li></ol>
+<p>Naye code mein raw type mat likho. <code>Box&lt;String&gt;</code> pe yeh galat cast compile hi nahi hoti.</p>
+<figure class="code"><figcaption><span>RawCastAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> LooseBox&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    LooseBox(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RawCastAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a raw box forgets the type, so a wrong cast fails at runtime</span>
+        LooseBox raw = <span class="tok-k">new</span> LooseBox(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        System.out.println((String) raw.get());
+        <span class="tok-k">try</span> {
+            Integer score = (Integer) raw.get();
+            System.out.println(score);
+        } <span class="tok-k">catch</span> (ClassCastException ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+        LooseBox rawNull = <span class="tok-k">new</span> LooseBox(<span class="tok-l">null</span>);
+        System.out.println(String.valueOf((Integer) rawNull.get()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+ClassCastException
+null</code></pre></figure>
+<p><strong>Edges:</strong> Khali box <code>new LooseBox(null)</code> cast pe nahi girta. Ek hi sahi value ho to pehli line wahi value hai. Doosri galat cast har baar <code>ClassCastException</code> hai jab value <code>String</code> ho aur cast <code>Integer</code> ho. Warning ko &quot;baad mein&quot; mat chhodo. Wahi cast customer ke request pe girti hai.</p></div></details>
+<ol start="2"><li><code>Box&lt;String&gt;</code> ko <code>Box&lt;Object&gt;</code> ki jagah pass karna compiler kyun rokta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Compiler <code>Box&lt;String&gt;</code> ko <code>Box&lt;Object&gt;</code> ki jagah pass nahi karne deta, kyunki generic type invariant hota hai. <code>String</code> <code>Object</code> ka subtype hai. <code>Box&lt;String&gt;</code> <code>Box&lt;Object&gt;</code> ka subtype nahi hai. Agar assignment chalne dete, to koi <code>Object</code> wale box mein <code>Integer</code> daal deta, aur jo code use <code>String</code> box samajh raha tha woh baad mein toot jaata.</p>
+<ol><li><code>Slot&lt;String&gt; name</code> sirf <code>String</code> rakhta hai. <code>get</code> ka type <code>String</code> hai. Pehli line <code>Abhishek</code>.</li><li><code>Slot&lt;Object&gt; slot</code> alag wada hai. Usme <code>Integer</code> <code>10</code> pada hai. Doosri line <code>10</code>.</li><li><code>slot = name</code> likhoge to compiler rukta hai. Dono brackets alag hain, isliye dono variables alag type hain.</li><li>Andar <code>10</code> pehle se <code>Integer</code> bana hai. Yeh <code>name</code> wale box mein daalne ki koshish bhi compile pe rukti hai.</li><li>Program dono boxes ko alag rakhta hai. Output do alag values hai, ek shared box nahi.</li></ol>
+<p>Yahi rukawat lambi <code>charge</code> list ko <code>&quot;UPI&quot;</code> jaise text se bachati hai jab list <code>List&lt;Integer&gt;</code> ho.</p>
+<figure class="code"><figcaption><span>BoxInvarianceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Slot&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    Slot(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> BoxInvarianceAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Box&lt;String&gt; and Box&lt;Object&gt; stay separate types</span>
+        Slot&lt;String&gt; name = <span class="tok-k">new</span> Slot&lt;&gt;(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        Slot&lt;Object&gt; slot = <span class="tok-k">new</span> Slot&lt;&gt;(Integer.valueOf(<span class="tok-n">10</span>));
+        System.out.println(name.get());
+        System.out.println(slot.get());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+10</code></pre></figure>
+<p><strong>Edges:</strong> <code>null</code> <code>Slot&lt;String&gt;</code> mein ja sakta hai, aur woh phir bhi <code>Slot&lt;Object&gt;</code> nahi ban jaata. Ek hi item wale box ka <code>get</code> wahi item deta hai. Khali... box ka constructor value maangta hai, isliye bina value ke <code>new Slot&lt;&gt;()</code> compile nahi hota. Wildcard <code>Slot&lt;?&gt;</code> padhne ke liye alag sawal hai. Likhna usme bhi band rehta hai.</p></div></details>
+<ol start="3"><li><code>BoxDemo</code> mein <code>name.get()</code> <code>Abhishek</code> kyun deta hai, aur <code>score</code> ke <code>10</code> ko <code>Integer</code> kaun banata hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>name.get()</code> <code>Abhishek</code> isliye deta hai kyunki constructor ne wahi <code>String</code> store kiya aur <code>get</code> use lautata hai. <code>score</code> ke <code>10</code> ko <code>Integer</code> autobox banata hai. Constructor <code>T</code> maangta hai, <code>T</code> yahan <code>Integer</code> hai, aur <code>int</code> seedha type argument nahi ban sakta. Compiler <code>Integer.valueOf(10)</code> laga deta hai.</p>
+<ol><li><code>NameBox&lt;String&gt; name</code> ka <code>get</code> <code>String</code> return karta hai. Pehli line <code>Abhishek</code>.</li><li><code>10</code> source mein primitive literal hai.</li><li><code>new NameBox&lt;&gt;(10)</code> diamond se <code>Integer</code> padhta hai. Autobox <code>10</code> ko <code>Integer</code> object banata hai, phir field mein rakhta hai.</li><li><code>println</code> us object ko <code>10</code> dikhata hai. Doosri line <code>10</code>.</li><li><code>getClass().getSimpleName()</code> batata hai runtime class <code>Integer</code> hai. Teesri line wahi hai. Yeh <code>int</code> nahi raha.</li></ol>
+<p>Do boxes ek hi class <code>NameBox</code> se bante hain. Wada brackets ka hai.</p>
+<figure class="code"><figcaption><span>TypedBoxAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> NameBox&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    NameBox(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TypedBoxAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 10 is autoboxed to Integer before the box stores it</span>
+        NameBox&lt;String&gt; name = <span class="tok-k">new</span> NameBox&lt;&gt;(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        NameBox&lt;Integer&gt; score = <span class="tok-k">new</span> NameBox&lt;&gt;(<span class="tok-n">10</span>);
+        System.out.println(name.get());
+        System.out.println(score.get());
+        System.out.println(score.get().getClass().getSimpleName());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+10
+Integer</code></pre></figure>
+<p><strong>Edges:</strong> <code>new NameBox&lt;Integer&gt;(null)</code> store ho jata hai. <code>get</code> null deta hai, aur us null pe <code>getClass()</code> girta hai. Ek character ka naam, jaise <code>&quot;A&quot;</code>, bhi <code>String</code> hai. Doosri baar <code>get</code> wahi value dubara deta hai, copy ka alag number nahi. <code>NameBox&lt;int&gt;</code> compile nahi hota.</p></div></details>
+<ol start="4"><li>Diamond <code>new Box&lt;&gt;(&quot;Abhishek&quot;)</code> baayi side ke type ko kaise padhta hai? Khaali <code>Box</code> bina brackets ke kya ban jaata hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Diamond <code>new Box&lt;&gt;(&quot;Abhishek&quot;)</code> baayi side ka type padhta hai. <code>Box&lt;String&gt; name</code> pehle hi keh chuka hai ki <code>T</code> <code>String</code> hai, isliye khaali <code>&lt;&gt;</code> ka matlab <code>Box&lt;String&gt;</code> hai. Bina brackets ke <code>Box</code> raw type ban jaata hai. Uspe <code>get</code> compiler ke liye loose <code>Object</code> hai, chahe andar ab bhi <code>String</code> ho.</p>
+<ol><li>Baayi side <code>OpenBox&lt;String&gt;</code> hai.</li><li><code>new OpenBox&lt;&gt;(&quot;Abhishek&quot;)</code> brackets khaali hain. Compiler <code>String</code> baayi side se bhar deta hai.</li><li><code>get()</code> wahi text lautata hai. Pehli line <code>Abhishek</code>.</li><li><code>OpenBox raw = name</code> brackets hata deta hai. Yeh raw variable hai.</li><li><code>raw.get()</code> compile time pe <code>Object</code> jaisa hai. Runtime class phir bhi <code>String</code> hai. Doosri line <code>String</code>.</li></ol>
+<p>Diamond dohraane ko hataata hai. Raw type wada hataata hai.</p>
+<figure class="code"><figcaption><span>DiamondReadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> OpenBox&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    OpenBox(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DiamondReadAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the diamond copies the type argument from the left</span>
+        OpenBox&lt;String&gt; name = <span class="tok-k">new</span> OpenBox&lt;&gt;(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        OpenBox raw = name;
+        System.out.println(name.get());
+        System.out.println(raw.get().getClass().getSimpleName());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+String</code></pre></figure>
+<p><strong>Edges:</strong> Baayi side pe <code>&lt;&gt;</code> khali nahi chhod sakte. <code>OpenBox name</code> bina brackets raw hai. Khali string <code>&quot;&quot;</code> bhi <code>String</code> hai, <code>get</code> use hi dega. <code>null</code> store karoge to <code>getClass()</code> gir jayega, isliye upar wali doosri line non-null value pe hai. Ek hi box do variables se dikhe, typed aur raw, tab bhi object ek hai.</p></div></details>
+<ol start="5"><li><code>new T()</code> generic class ke andar compile kyun nahi hota? <code>Box</code> naya value kaise paata hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>new T()</code> generic class ke andar compile nahi hota kyunki erasure ke baad compiler ko <code>T</code> ka asli constructor nahi dikhta. <code>T</code> kisi bhi class ka naam ho sakta hai. Kisi ke paas khali constructor hota hai, kisi ke paas nahi. <code>Box</code> naya value isliye nahi banata. Caller value bana ke deta hai, aur constructor sirf <code>this.value = value</code> karta hai.</p>
+<ol><li><code>&quot;Abhishek&quot;</code> call se pehle hi <code>String</code> hai. <code>Held</code> use store karta hai.</li><li><code>get</code> wahi reference lautata hai. Pehli line <code>Abhishek</code>.</li><li><code>new T()</code> likhoge to compile rukta hai. <code>Integer</code> ka koi khali <code>new</code> nahi jo yahan chaho.</li><li>Khali string <code>&quot;&quot;</code> ek asli value hai. <code>isEmpty()</code> true hai. Doosri line <code>true</code>. Yeh null nahi hai.</li><li><code>null</code> bhi store ho sakta hai, kyunki <code>T</code> reference hai. Teesri line <code>null</code>. Box ne use banaya nahi. Caller ne diya.</li></ol>
+<p>Store karna erasure ke baad bhi chalta hai. <code>new T()</code> nahi chalta.</p>
+<figure class="code"><figcaption><span>CallerValueAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Held&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    Held(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CallerValueAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the caller builds the value; the box only stores the reference</span>
+        Held&lt;String&gt; name = <span class="tok-k">new</span> Held&lt;&gt;(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        System.out.println(name.get());
+        System.out.println(<span class="tok-k">new</span> Held&lt;&gt;(<span class="tok-s">&quot;&quot;</span>).get().isEmpty());
+        System.out.println(String.valueOf(<span class="tok-k">new</span> Held&lt;String&gt;(<span class="tok-l">null</span>).get()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+true
+null</code></pre></figure>
+<p><strong>Edges:</strong> Ek hi value do baar <code>get</code> karoge to wahi text aata hai. <code>new Held&lt;Integer&gt;(10)</code> mein <code>10</code> caller ki taraf autobox hota hai, box ke andar <code>new Integer</code> haath se nahi likha jata. Array <code>new T[10]</code> bhi isi erasure ki wajah se nahi banta. Factory chahiye ho to caller se factory lo, <code>new T()</code> se kaam mat chalao.</p></div></details>
+<ol start="6"><li>Bound mein <code>Comparable</code> interface hai, phir bhi <code>extends</code> kyun likha hai? <code>bigger(3, 8)</code> <code>8</code> kyun deta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bound mein <code>Comparable</code> interface hai, phir bhi <code>extends</code> isliye likha hai kyunki type-parameter ki seema ka keyword <code>extends</code> hi hai. <code>implements</code> wahan compile nahi hota. <code>bigger(3, 8)</code> <code>8</code> deta hai kyunki <code>3.compareTo(8)</code> negative hai, <code>&gt;= 0</code> fail hota hai, aur method <code>b</code> return karta hai.</p>
+<p><code>compareTo</code> negative deta hai jab baaya chhota ho, zero jab barabar ho, positive jab baaya bada ho.</p>
+<ol><li><code>3</code> aur <code>8</code> <code>Integer</code> ban jaate hain. <code>Integer</code> <code>Comparable&lt;Integer&gt;</code> hai, isliye bound poori hoti hai.</li><li><code>Integer.valueOf(3).compareTo(8)</code> ka result <code>-1</code> hai. Pehli line <code>-1</code>. Baaya chhota hai.</li><li><code>bigger</code> mein <code>if (a.compareTo(b) &gt;= 0)</code> false hai. <code>return b</code> chalta hai. Doosri line <code>8</code>.</li><li><code>bigger(8, 8)</code> pe <code>compareTo</code> zero hai. <code>&gt;= 0</code> true hai, isliye baaya wala rehta hai. Teesri line <code>8</code>.</li><li>Bina bound ke <code>T</code> pe <code>compareTo</code> milta hi nahi, kyunki <code>Object</code> pe woh method nahi hai.</li></ol>
+<p>Barabar pe left isliye jeetta hai kyunki test <code>&gt;</code> nahi, <code>&gt;=</code> hai.</p>
+<figure class="code"><figcaption><span>BoundBiggerAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BoundBiggerAnswer {
+    <span class="tok-k">static</span> &lt;T <span class="tok-k">extends</span> Comparable&lt;T&gt;&gt; T bigger(T a, T b) {
+        <span class="tok-k">if</span> (a.compareTo(b) &gt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> a;
+        }
+        <span class="tok-k">return</span> b;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 compared with 8 is negative, so the method returns 8</span>
+        System.out.println(Integer.valueOf(<span class="tok-n">3</span>).compareTo(<span class="tok-n">8</span>));
+        System.out.println(bigger(<span class="tok-n">3</span>, <span class="tok-n">8</span>));
+        System.out.println(bigger(<span class="tok-n">8</span>, <span class="tok-n">8</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+8
+8</code></pre></figure>
+<p><strong>Edges:</strong> <code>null</code> pe <code>compareTo</code> <code>NullPointerException</code> deta hai. <code>bigger</code> null check nahi karta. Ek hi number <code>bigger(8, 8)</code> left ko rakhta hai. <code>String</code> bhi yeh bound poori karta hai, agla sawal usi pe hai. Jo class <code>Comparable</code> implement na kare, woh is method mein aati hi nahi.</p></div></details>
+<ol start="7"><li><code>&quot;java&quot;</code> aur <code>&quot;jdk&quot;</code> mein <code>bigger</code> <code>&quot;jdk&quot;</code> kyun chunta hai? <code>compareTo</code> pehla alag character kahan dekhta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>bigger</code> <code>&quot;jdk&quot;</code> chunta hai kyunki <code>&quot;java&quot;.compareTo(&quot;jdk&quot;)</code> negative hai. <code>compareTo</code> pehla character dekhta hai jo alag ho. Dono strings <code>j</code> se shuru hoti hain. Doosra character <code>a</code> aur <code>d</code> hai. <code>a</code> pehle aata hai, isliye <code>&quot;java&quot;</code> chhoti hai aur method daayi wali string return karta hai.</p>
+<ol><li>Index <code>0</code> dono pe <code>j</code> hai. Pehli line <code>j</code>. Yahan farak nahi.</li><li>Index <code>1</code> pe <code>&quot;java&quot;</code> ka character <code>a</code> hai. Doosri line <code>a</code>.</li><li>Index <code>1</code> pe <code>&quot;jdk&quot;</code> ka character <code>d</code> hai. Teesri line <code>d</code>.</li><li>Char codes mein <code>a</code> <code>d</code> se chhota hai. Farak <code>97 - 100</code> yani <code>-3</code> hai. Chauthi line <code>-3</code>.</li><li>Negative hone se <code>&gt;= 0</code> fail hota hai. <code>bigger</code> <code>&quot;jdk&quot;</code> return karta hai. Paanchvi line <code>jdk</code>.</li></ol>
+<p>Case alag ho to order alag hoga, kyunki yeh compare character codes dekhta hai, dictionary ki narmi nahi.</p>
+<figure class="code"><figcaption><span>TextBiggerAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TextBiggerAnswer {
+    <span class="tok-k">static</span> &lt;T <span class="tok-k">extends</span> Comparable&lt;T&gt;&gt; T bigger(T a, T b) {
+        <span class="tok-k">if</span> (a.compareTo(b) &gt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> a;
+        }
+        <span class="tok-k">return</span> b;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the first different character is a versus d</span>
+        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">0</span>));
+        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">1</span>));
+        System.out.println(<span class="tok-s">&quot;jdk&quot;</span>.charAt(<span class="tok-n">1</span>));
+        System.out.println(<span class="tok-s">&quot;java&quot;</span>.compareTo(<span class="tok-s">&quot;jdk&quot;</span>));
+        System.out.println(bigger(<span class="tok-s">&quot;java&quot;</span>, <span class="tok-s">&quot;jdk&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>j
+a
+d
+-3
+jdk</code></pre></figure>
+<p><strong>Edges:</strong> Dono strings barabar hon to <code>compareTo</code> zero hai aur <code>bigger</code> baayi wali rakhta hai. Ek character wala pair <code>&quot;a&quot;</code> aur <code>&quot;d&quot;</code> index <code>0</code> pe hi alag hai. Khali string <code>&quot;&quot;</code> <code>&quot;jdk&quot;</code> se chhoti hoti hai, kyunki pehla string doosre ka prefix khatam ho chuka hota hai. <code>null</code> pe <code>compareTo</code> girta hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>Pair.java</code> likho. Generic class <code>Pair&lt;T&gt;</code> do fields rakhe, <code>left</code> aur <code>right</code>, dono private final. Constructor dono values le. <code>getLeft</code> aur <code>getRight</code> unhe return karein. <code>new T()</code> andar mat likhna. Dono values caller dega.</p>
 <p><code>main</code> mein ek <code>Pair&lt;String&gt;</code> banao jiske left pe <code>&quot;UPI&quot;</code> ho aur right pe ek sample handle, jaise <code>&quot;abhi@upi&quot;</code>. Ek <code>Pair&lt;Integer&gt;</code> banao jiske left pe <code>10</code> ho aur right pe <code>15</code>, jaise do card fees. Char values print karo, har value alag line pe.</p>
@@ -180,22 +405,22 @@ jdk</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 13 of 27</p>
-      <h1>Generics</h1>
       <p class="lede">A type-safe box, generic methods, and a simple bound.</p>
       <ul class="meta">
-        <li>15 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=generics">generics</a> <a class="tag" href="../../../search/?tag=type-safety">type-safety</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-why-generics">1. Why generics</a><ol><li><a href="#en-11-raw-types-lose-the-type">1.1 Raw types lose the type</a></li><li><a href="#en-12-the-compiler-checks">1.2 The compiler checks</a></li></ol></li><li><a href="#en-2-a-generic-class">2. A generic class</a><ol><li><a href="#en-21-box-of-t">2.1 Box of T</a></li><li><a href="#en-22-you-cannot-new-t-easily">2.2 You cannot new T easily</a></li></ol></li><li><a href="#en-3-bounds">3. Bounds</a><ol><li><a href="#en-31-extends-comparable">3.1 extends Comparable</a></li><li><a href="#en-32-a-one-line-note-on-wildcards">3.2 A one-line note on wildcards</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-why-generics">1. Why generics</a><ol><li><a href="#en-11-raw-types-lose-the-type">1.1 Raw types lose the type</a></li><li><a href="#en-12-the-compiler-checks">1.2 The compiler checks</a></li></ol></li><li><a href="#en-2-a-generic-class">2. A generic class</a><ol><li><a href="#en-21-box-of-t">2.1 Box of T</a></li><li><a href="#en-22-you-cannot-new-t-easily">2.2 You cannot new T easily</a></li></ol></li><li><a href="#en-3-bounds">3. Bounds</a><ol><li><a href="#en-31-extends-comparable">3.1 extends Comparable</a></li><li><a href="#en-32-a-one-line-note-on-wildcards">3.2 A one-line note on wildcards</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>Generics ask the compiler for a promise about a type. Abhishek, a box that sometimes stores a name and sometimes a score, with no label, falls over later on a bad cast. <code>Box&lt;String&gt;</code> says the box holds a <code>String</code>. <code>get</code> returns that same type. You do not write <code>(String)</code> yourself. The compiler stops the wrong type before the program compiles.</p>
 <p>This chapter has three parts. First, what happens when a type is lost, and what the compiler checks. Then a generic class, <code>Box&lt;T&gt;</code>, and the reason <code>new T()</code> is not a simple line. Last, a bound: <code>T extends Comparable&lt;T&gt;</code>, so <code>bigger</code> can take a number and can also take text. A short note on wildcards sits at the end. That note stays short.</p>
 <p>On a backend, a list of orders, a list of payments, and a helper that picks the larger of two amounts all rest on generics. <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> are different promises. A UPI id is text. A card fee is a number. Put both into one raw list and a later cast becomes a meeting you did not want. A generic list stops that meeting at compile time.</p>
 <p>There are two programs. The first is a box with two types. The second is a method that can compare. Run both and match the output. Treat the angle brackets as part of the type.</p>
 <h2 id="en-1-why-generics"><a href="#en-1-why-generics">1. Why generics</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">A typed box</p><p class="diagram__sub">Like Amazon locking a box so it only holds books</p><p class="diagram__pill diagram__pill--ok">type safe</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Box</strong><span>T</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Book</strong><span>String</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Count</strong><span>Integer</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Box of books","line":"The wrong kind of item stays out"},{"title":"2. Box of counts","line":"An integer lives in a different box"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.</p><p class="company__line lang-en">A system like IRCTC's could keep a typed box of items.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">A typed box</p><p class="diagram__sub">Like IRCTC locking a box so it only holds books</p><p class="diagram__pill diagram__pill--ok">type safe</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Box</strong><span>T</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Book</strong><span>String</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Count</strong><span>Integer</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Box of books","line":"The wrong kind of item stays out","focus":0},{"title":"2. Box of counts","line":"An integer lives in a different box","focus":0},{"title":"3. Book","line":"This node is Book. Its role in the picture is String.","focus":1},{"title":"4. Count","line":"This node is Count. Its role in the picture is Integer.","focus":2}]</script></figure>
 <h3 id="en-11-raw-types-lose-the-type"><a href="#en-11-raw-types-lose-the-type">1.1 Raw types lose the type</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Raw types lose the type</p><p class="diagram__sub">Like a worked trace of Raw types lose the type</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Object</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>String</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ClassCastException</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>Box</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Object","line":"Before generics, collections held .","focus":0},{"title":"2. String","line":"You put a in, took an out, and cast it yourself.","focus":1},{"title":"3. ClassCastException","line":"A wrong cast throws at runtime.","focus":2},{"title":"4. Box","line":"The program had already compiled.","focus":3}]</script></figure>
 <p>Before generics, collections held <code>Object</code>. You put a <code>String</code> in, took an <code>Object</code> out, and cast it yourself. A correct cast runs. A wrong cast throws <code>ClassCastException</code> at runtime. The program had already compiled. It fell over on a customer request.</p>
 <p>A raw type is the old spelling, where you write <code>Box</code> and leave off <code>&lt;String&gt;</code>.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Box name = new Box(&quot;Abhishek&quot;);</code></pre></figure>
@@ -209,9 +434,10 @@ jdk</code></pre></figure>
 <p>The benefit shows up when a method is long. If the list inside <code>charge</code> is <code>List&lt;Integer&gt;</code>, you cannot put <code>&quot;UPI&quot;</code> into it. Without generics that string would sit in the list, and later the fee sum would fall over on a cast. One line from the compiler is cheaper than that whole debug. Writing the brackets is the price of that cheap line.</p>
 <p>Ignore the warning and mix a raw type with a generic, and the compiler says &quot;unchecked.&quot; It is saying: after this assignment I no longer take responsibility for the type. Keep that spot small. Outside the boundary, put a raw type into a generic variable on purpose, and keep an eye on that line.</p>
 <h2 id="en-2-a-generic-class"><a href="#en-2-a-generic-class">2. A generic class</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Store, do not construct</p><p class="diagram__sub">Like Amazon receiving the value from the caller instead of building T</p><p class="diagram__pill diagram__pill--ok">stored</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Caller</strong><span>value</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Box</strong><span>T</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Field</strong><span>final</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. The caller supplies the value","line":"The string and the integer already exist"},{"title":"2. The box keeps a reference","line":"new T() does not compile"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line lang-hi">Ek system jaise Uber ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.</p><p class="company__line lang-en">A system like Uber's could keep a typed box of items.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Store, do not construct</p><p class="diagram__sub">Like Uber receiving the value from the caller instead of building T</p><p class="diagram__pill diagram__pill--ok">stored</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Caller</strong><span>value</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Box</strong><span>T</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Field</strong><span>final</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. The caller supplies the value","line":"The string and the integer already exist","focus":0},{"title":"2. The box keeps a reference","line":"new T() does not compile","focus":1},{"title":"3. Field","line":"This node is Field. Its role in the picture is final.","focus":2}]</script></figure>
 <h3 id="en-21-box-of-t"><a href="#en-21-box-of-t">2.1 Box of T</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Box of T</p><p class="diagram__sub">Like a worked trace of Box of T</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>T</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>&lt;T&gt;</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Box</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>String</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. T","line":"Write after the class name and, inside the class, behaves as a type.","focus":0},{"title":"2. \u003cT>","line":"stores it, returns it, and does not know whether is or .","focus":1},{"title":"3. Box","line":"Whoever writes will say which one.","focus":2},{"title":"4. String","line":"The constructor receives .","focus":3}]</script></figure>
 <p><code>T</code> is a type parameter. Write <code>&lt;T&gt;</code> after the class name and, inside the class, <code>T</code> behaves as a type. <code>Box</code> stores it, returns it, and does not know whether <code>T</code> is <code>String</code> or <code>Integer</code>. Whoever writes <code>new</code> will say which one.</p>
 <figure class="code"><figcaption><span>BoxDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Box&lt;T&gt; {
     <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
@@ -249,9 +475,10 @@ jdk</code></pre></figure>
 <p>An array also cannot be built with <code>new T[10]</code>. Erasure needs the array's runtime component type, and <code>T</code> does not have it. For this chapter, one line about that array limit is enough. <code>Box</code> holds one value, not an array of <code>T</code>.</p>
 <p><code>private final T value</code> is fine because <code>T</code> here is the type of a field, not a new instance. A field holds a reference. <code>new</code> is an attempt to create a reference. Keep those two ideas apart. Storing still works after erasure. <code>new T()</code> does not.</p>
 <h2 id="en-3-bounds"><a href="#en-3-bounds">3. Bounds</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Amazon</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Amazon ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath. Yeh Amazon ka internal code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Amazon's could keep a typed box of items. This is an analogy, not Amazon's source.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">The bigger value</p><p class="diagram__sub">Like Amazon choosing the larger of two prices with a bound</p><p class="diagram__pill diagram__pill--ok">bounded</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Left</strong><span>compare</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Bound</strong><span>extends</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Right</strong><span>winner</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. The bound opens compare","line":"Only a Comparable type can enter"},{"title":"2. The larger result comes back","line":"8 and jdk are the winners"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka ek box mein kabhi String aur kabhi Integer rakh sakta hai, type ke saath.</p><p class="company__line lang-en">A system like Google Maps's could keep a typed box of items.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">The bigger value</p><p class="diagram__sub">Like Google Maps choosing the larger of two prices with a bound</p><p class="diagram__pill diagram__pill--ok">bounded</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Left</strong><span>compare</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Bound</strong><span>extends</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Right</strong><span>winner</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. The bound opens compare","line":"Only a Comparable type can enter","focus":0},{"title":"2. The larger result comes back","line":"8 and jdk are the winners","focus":1},{"title":"3. Right","line":"This node is Right. Its role in the picture is winner.","focus":2}]</script></figure>
 <h3 id="en-31-extends-comparable"><a href="#en-31-extends-comparable">3.1 extends Comparable</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">extends Comparable</p><p class="diagram__sub">Like a worked trace of extends Comparable</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>&lt;T extends Comparable&lt;T&gt;&gt;</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>T</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Comparable</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>extends</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. \u003cT extends Comparable\u003cT>>","line":"A bound puts a limit on the type parameter.","focus":0},{"title":"2. T","line":"means: is a type that can be compared with its own kind.","focus":1},{"title":"3. Comparable","line":"In a generic bound you still write , and you do not write .","focus":2},{"title":"4. extends","line":"returns a negative number when the left side is smaller, zero when the two are equal, and a positive number when the left side is larger.","focus":3}]</script></figure>
 <p>A bound puts a limit on the type parameter. <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> means: <code>T</code> is a type that can be compared with its own kind. <code>Comparable</code> is an interface. In a generic bound you still write <code>extends</code>, and you do not write <code>implements</code>. That is a spelling rule. <code>implements</code> will not compile here.</p>
 <p><code>compareTo</code> returns a negative number when the left side is smaller, zero when the two are equal, and a positive number when the left side is larger. <code>bigger</code> returns <code>a</code> when <code>a.compareTo(b) &gt;= 0</code>. Otherwise it returns <code>b</code>. On a tie the left one stays, because the test is <code>&gt;=</code>.</p>
 <figure class="code"><figcaption><span>MaxNumber.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MaxNumber {
@@ -276,11 +503,221 @@ jdk</code></pre></figure>
 <p>Without the bound, <code>compareTo</code> is not available on <code>T</code>. The compiler only knows that <code>T</code> is some reference type. <code>Object</code> has no <code>compareTo</code>. The bound makes that method call legal. <code>String</code> and <code>Integer</code> both satisfy the bound, so one method accepts text and also accepts a number. Your own class enters this method only when it implements <code>Comparable</code>.</p>
 <p><code>compareTo</code> will fall over on <code>null</code>. <code>bigger</code> does not check for null. Ask the caller for non-null values, or write the check inside the method. Two card fees can be passed to this method as <code>Integer</code>. Two UPI ids that are text can take the <code>String</code> path. <code>&quot;java&quot;</code> and <code>&quot;jdk&quot;</code> are a small demo of that text comparison. A different case produces a different order, because <code>compareTo</code> looks at character codes.</p>
 <h3 id="en-32-a-one-line-note-on-wildcards"><a href="#en-32-a-one-line-note-on-wildcards">3.2 A one-line note on wildcards</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">A one-line note on wildcards</p><p class="diagram__sub">Like a worked trace of A one-line note on wildcards</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>?</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>List&lt;?&gt;</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>String</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>? extends Number</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. ?","line":"The wildcard means \"some type, and I am not naming it.\" is a list whose item type is unknown.","focus":0},{"title":"2. List\u003c?>","line":"You can ask for the size.","focus":1},{"title":"3. String","line":"You cannot put a in, because the compiler does not know whether is legal in that place.","focus":2},{"title":"4. ? extends Number","line":"means the list is of some subtype of , such as or .","focus":3}]</script></figure>
 <p>The wildcard <code>?</code> means &quot;some type, and I am not naming it.&quot; <code>List&lt;?&gt;</code> is a list whose item type is unknown. You can ask for the size. You cannot put a <code>String</code> in, because the compiler does not know whether <code>String</code> is legal in that place.</p>
 <p><code>? extends Number</code> means the list is of some subtype of <code>Number</code>, such as <code>Integer</code> or <code>Double</code>. You can read, in the shape of <code>Number</code>. Writing stays closed, because the subtype is unknown. In this chapter your work is <code>Box&lt;T&gt;</code> and <code>&lt;T extends Comparable&lt;T&gt;&gt;</code>. Recognizing the wildcard at this level is enough. The long PECS story waits.</p>
 <blockquote><p>Remember: the compiler checks the promise in Box&lt;T&gt;. new T() cannot be built because of erasure. In a bound you write extends, even when the limit is an interface.</p></blockquote>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. Why generics.</strong> Before generics, collections held <code>Object</code>.</li><li><strong>2. A generic class.</strong> Write <code>&lt;T&gt;</code> after the class name and, inside the class, <code>T</code> behaves as a type.</li><li><strong>3. Bounds.</strong> A bound puts a limit on the type parameter.</li><li>the compiler checks the promise in Box&lt;T&gt;. new T() cannot be built because of erasure. In a bound you write extends, even when the limit is an interface.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why does the type of <code>get</code> disappear with a raw <code>Box</code>? What exception does a wrong cast throw at runtime?</li><li>Why does the compiler stop you from passing a <code>Box&lt;String&gt;</code> in place of a <code>Box&lt;Object&gt;</code>?</li><li>In <code>BoxDemo</code>, why does <code>name.get()</code> return <code>Abhishek</code>, and who turns the <code>10</code> in <code>score</code> into an <code>Integer</code>?</li><li>How does the diamond <code>new Box&lt;&gt;(&quot;Abhishek&quot;)</code> read the type on the left? What does a bare <code>Box</code> without brackets become?</li><li>Why does <code>new T()</code> fail to compile inside a generic class? How does <code>Box</code> receive a new value?</li><li>Why is <code>extends</code> written when the bound is the <code>Comparable</code> interface? Why does <code>bigger(3, 8)</code> return <code>8</code>?</li><li>Why does <code>bigger</code> choose <code>&quot;jdk&quot;</code> between <code>&quot;java&quot;</code> and <code>&quot;jdk&quot;</code>? Where does <code>compareTo</code> look at the first character that differs?</li></ol>
+<ol><li>Why does the type of <code>get</code> disappear with a raw <code>Box</code>? What exception does a wrong cast throw at runtime?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> With a raw <code>Box</code>, the type of <code>get</code> disappears because the code never writes <code>&lt;String&gt;</code>. The compiler keeps no promise that the inside is a <code>String</code>. After erasure, <code>get</code> looks like a loose <code>Object</code>. A wrong cast, such as treating that text as an <code>Integer</code>, throws <code>ClassCastException</code> at runtime.</p>
+<ol><li><code>new LooseBox(&quot;Abhishek&quot;)</code> stores a <code>String</code>, but the variable is raw. The brackets are gone.</li><li>The matching cast <code>(String) raw.get()</code> works. The first line is <code>Abhishek</code>.</li><li><code>(Integer) raw.get()</code> draws a warning from the compiler, because a raw type is where it stopped taking responsibility.</li><li>At runtime the object is a <code>String</code> and the cast demands an <code>Integer</code>. The second line is <code>ClassCastException</code>.</li><li>Casting <code>null</code> to <code>Integer</code> does not throw. The third line is <code>null</code>. The damage shows up when the inside is the wrong non-null type.</li></ol>
+<p>Leave raw types out of new code. On a <code>Box&lt;String&gt;</code>, this wrong cast does not compile.</p>
+<figure class="code"><figcaption><span>RawCastAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> LooseBox&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    LooseBox(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RawCastAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a raw box forgets the type, so a wrong cast fails at runtime</span>
+        LooseBox raw = <span class="tok-k">new</span> LooseBox(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        System.out.println((String) raw.get());
+        <span class="tok-k">try</span> {
+            Integer score = (Integer) raw.get();
+            System.out.println(score);
+        } <span class="tok-k">catch</span> (ClassCastException ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+        LooseBox rawNull = <span class="tok-k">new</span> LooseBox(<span class="tok-l">null</span>);
+        System.out.println(String.valueOf((Integer) rawNull.get()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+ClassCastException
+null</code></pre></figure>
+<p><strong>Edges:</strong> An empty box from <code>new LooseBox(null)</code> does not fail the cast. One matching value prints as the first line. A second wrong cast is a <code>ClassCastException</code> whenever the value is a <code>String</code> and the cast asks for an <code>Integer</code>. Do not postpone the warning. That cast fails later, on a real request.</p></div></details>
+<ol start="2"><li>Why does the compiler stop you from passing a <code>Box&lt;String&gt;</code> in place of a <code>Box&lt;Object&gt;</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The compiler refuses to pass a <code>Box&lt;String&gt;</code> where a <code>Box&lt;Object&gt;</code> is required, because a generic type is invariant. <code>String</code> is a subtype of <code>Object</code>. <code>Box&lt;String&gt;</code> is not a subtype of <code>Box&lt;Object&gt;</code>. If that assignment were allowed, some code could put an <code>Integer</code> into the object box, and the code that still believed it had a string box would break later.</p>
+<ol><li><code>Slot&lt;String&gt; name</code> stores only a <code>String</code>. The type of <code>get</code> is <code>String</code>. The first line is <code>Abhishek</code>.</li><li><code>Slot&lt;Object&gt; slot</code> is a different promise. It holds the <code>Integer</code> <code>10</code>. The second line is <code>10</code>.</li><li>Writing <code>slot = name</code> stops the compiler. The brackets differ, so the variables are different types.</li><li>The <code>10</code> is already an <code>Integer</code>. Trying to put it into the <code>name</code> box stops at compile time too.</li><li>The program keeps the two boxes apart. The output is two separate values, not one shared box.</li></ol>
+<p>That refusal is what keeps a long fee list of <code>List&lt;Integer&gt;</code> free of a text value such as <code>&quot;UPI&quot;</code>.</p>
+<figure class="code"><figcaption><span>BoxInvarianceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Slot&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    Slot(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> BoxInvarianceAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Box&lt;String&gt; and Box&lt;Object&gt; stay separate types</span>
+        Slot&lt;String&gt; name = <span class="tok-k">new</span> Slot&lt;&gt;(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        Slot&lt;Object&gt; slot = <span class="tok-k">new</span> Slot&lt;&gt;(Integer.valueOf(<span class="tok-n">10</span>));
+        System.out.println(name.get());
+        System.out.println(slot.get());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+10</code></pre></figure>
+<p><strong>Edges:</strong> <code>null</code> can sit in a <code>Slot&lt;String&gt;</code>, and that box is still not a <code>Slot&lt;Object&gt;</code>. A one-item box returns that same item from <code>get</code>. The constructor asks for a value, so <code>new Slot&lt;&gt;()</code> with no value does not compile. A wildcard <code>Slot&lt;?&gt;</code> is a separate question about reading. Writing into it stays closed.</p></div></details>
+<ol start="3"><li>In <code>BoxDemo</code>, why does <code>name.get()</code> return <code>Abhishek</code>, and who turns the <code>10</code> in <code>score</code> into an <code>Integer</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>name.get()</code> returns <code>Abhishek</code> because the constructor stored that <code>String</code> and <code>get</code> returns it. Autoboxing turns the <code>10</code> in <code>score</code> into an <code>Integer</code>. The constructor wants <code>T</code>, <code>T</code> here is <code>Integer</code>, and <code>int</code> cannot be the type argument. The compiler inserts <code>Integer.valueOf(10)</code>.</p>
+<ol><li><code>get</code> on <code>NameBox&lt;String&gt; name</code> returns a <code>String</code>. The first line is <code>Abhishek</code>.</li><li>In the source, <code>10</code> is a primitive literal.</li><li><code>new NameBox&lt;&gt;(10)</code> reads <code>Integer</code> from the diamond. Autoboxing builds an <code>Integer</code> object from <code>10</code> and the field stores it.</li><li><code>println</code> shows that object as <code>10</code>. The second line is <code>10</code>.</li><li><code>getClass().getSimpleName()</code> reports the runtime class <code>Integer</code>. The third line is that name. The value did not stay an <code>int</code>.</li></ol>
+<p>Both boxes are built from one class, <code>NameBox</code>. The promise is in the brackets.</p>
+<figure class="code"><figcaption><span>TypedBoxAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> NameBox&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    NameBox(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> TypedBoxAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 10 is autoboxed to Integer before the box stores it</span>
+        NameBox&lt;String&gt; name = <span class="tok-k">new</span> NameBox&lt;&gt;(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        NameBox&lt;Integer&gt; score = <span class="tok-k">new</span> NameBox&lt;&gt;(<span class="tok-n">10</span>);
+        System.out.println(name.get());
+        System.out.println(score.get());
+        System.out.println(score.get().getClass().getSimpleName());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+10
+Integer</code></pre></figure>
+<p><strong>Edges:</strong> <code>new NameBox&lt;Integer&gt;(null)</code> stores null. <code>get</code> returns null, and <code>getClass()</code> on that null throws. A one-character name such as <code>&quot;A&quot;</code> is still a <code>String</code>. A second <code>get</code> returns the same stored value, not a fresh number. <code>NameBox&lt;int&gt;</code> does not compile.</p></div></details>
+<ol start="4"><li>How does the diamond <code>new Box&lt;&gt;(&quot;Abhishek&quot;)</code> read the type on the left? What does a bare <code>Box</code> without brackets become?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The diamond <code>new Box&lt;&gt;(&quot;Abhishek&quot;)</code> reads the type on the left. <code>Box&lt;String&gt; name</code> has already said that <code>T</code> is <code>String</code>, so the empty <code>&lt;&gt;</code> means <code>Box&lt;String&gt;</code>. A bare <code>Box</code> with no brackets becomes a raw type. For the compiler, <code>get</code> on that raw variable is a loose <code>Object</code>, even while the value inside is still a <code>String</code>.</p>
+<ol><li>The left side is <code>OpenBox&lt;String&gt;</code>.</li><li><code>new OpenBox&lt;&gt;(&quot;Abhishek&quot;)</code> has empty brackets. The compiler fills in <code>String</code> from the left.</li><li><code>get()</code> returns that text. The first line is <code>Abhishek</code>.</li><li><code>OpenBox raw = name</code> drops the brackets. That variable is raw.</li><li>At compile time <code>raw.get()</code> looks like <code>Object</code>. The runtime class is still <code>String</code>. The second line is <code>String</code>.</li></ol>
+<p>The diamond removes a repeated type argument. A raw type removes the promise.</p>
+<figure class="code"><figcaption><span>DiamondReadAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> OpenBox&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    OpenBox(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> DiamondReadAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the diamond copies the type argument from the left</span>
+        OpenBox&lt;String&gt; name = <span class="tok-k">new</span> OpenBox&lt;&gt;(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        OpenBox raw = name;
+        System.out.println(name.get());
+        System.out.println(raw.get().getClass().getSimpleName());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+String</code></pre></figure>
+<p><strong>Edges:</strong> The left side cannot keep an empty <code>&lt;&gt;</code>. <code>OpenBox name</code> with no brackets is raw. An empty string <code>&quot;&quot;</code> is still a <code>String</code>, and <code>get</code> returns it. Store null and <code>getClass()</code> throws, which is why the second line above uses a non-null value. One box seen through two variables, one typed and one raw, is still one object.</p></div></details>
+<ol start="5"><li>Why does <code>new T()</code> fail to compile inside a generic class? How does <code>Box</code> receive a new value?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>new T()</code> does not compile inside a generic class because, after erasure, the compiler cannot see a real constructor for <code>T</code>. <code>T</code> might be any class. Some classes have a no-arg constructor and some do not. <code>Box</code> never builds a new value. The caller builds the value and passes it in, and the constructor only does <code>this.value = value</code>.</p>
+<ol><li><code>&quot;Abhishek&quot;</code> is already a <code>String</code> before the call. <code>Held</code> stores it.</li><li><code>get</code> returns that same reference. The first line is <code>Abhishek</code>.</li><li>Writing <code>new T()</code> stops the compile. <code>Integer</code> has no empty <code>new</code> that belongs here.</li><li>An empty string <code>&quot;&quot;</code> is a real value. <code>isEmpty()</code> is true. The second line is <code>true</code>. That is different from null.</li><li><code>null</code> can be stored too, because <code>T</code> is a reference. The third line is <code>null</code>. The box did not build it. The caller passed it.</li></ol>
+<p>Storing a reference still works after erasure. <code>new T()</code> does not.</p>
+<figure class="code"><figcaption><span>CallerValueAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Held&lt;T&gt; {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> T value;
+
+    Held(T value) {
+        <span class="tok-k">this</span>.value = value;
+    }
+
+    T get() {
+        <span class="tok-k">return</span> value;
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CallerValueAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the caller builds the value; the box only stores the reference</span>
+        Held&lt;String&gt; name = <span class="tok-k">new</span> Held&lt;&gt;(<span class="tok-s">&quot;Abhishek&quot;</span>);
+        System.out.println(name.get());
+        System.out.println(<span class="tok-k">new</span> Held&lt;&gt;(<span class="tok-s">&quot;&quot;</span>).get().isEmpty());
+        System.out.println(String.valueOf(<span class="tok-k">new</span> Held&lt;String&gt;(<span class="tok-l">null</span>).get()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
+true
+null</code></pre></figure>
+<p><strong>Edges:</strong> Call <code>get</code> twice on one value and the same text comes back. In <code>new Held&lt;Integer&gt;(10)</code>, the <code>10</code> is autoboxed on the caller side. The box does not hand-write <code>new Integer</code>. <code>new T[10]</code> fails for this same erasure. If the inside truly needs a fresh object, take a factory from the caller instead of <code>new T()</code>.</p></div></details>
+<ol start="6"><li>Why is <code>extends</code> written when the bound is the <code>Comparable</code> interface? Why does <code>bigger(3, 8)</code> return <code>8</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>extends</code> is written even though the bound is the <code>Comparable</code> interface, because <code>extends</code> is the keyword for a type-parameter bound. <code>implements</code> does not compile in that position. <code>bigger(3, 8)</code> returns <code>8</code> because <code>3.compareTo(8)</code> is negative, the test <code>&gt;= 0</code> fails, and the method returns <code>b</code>.</p>
+<p><code>compareTo</code> is negative when the left value is smaller, zero when the two are equal, and positive when the left value is greater.</p>
+<ol><li><code>3</code> and <code>8</code> become <code>Integer</code>. <code>Integer</code> implements <code>Comparable&lt;Integer&gt;</code>, so the bound is satisfied.</li><li><code>Integer.valueOf(3).compareTo(8)</code> is <code>-1</code>. The first line is <code>-1</code>. The left value is smaller.</li><li>Inside <code>bigger</code>, <code>if (a.compareTo(b) &gt;= 0)</code> is false. <code>return b</code> runs. The second line is <code>8</code>.</li><li>On <code>bigger(8, 8)</code>, <code>compareTo</code> is zero. <code>&gt;= 0</code> is true, so the left value stays. The third line is <code>8</code>.</li><li>Without the bound, <code>compareTo</code> is not available on <code>T</code>, because <code>Object</code> has no such method.</li></ol>
+<p>The left side wins a tie because the test is <code>&gt;=</code>, not a strict <code>&gt;</code>.</p>
+<figure class="code"><figcaption><span>BoundBiggerAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BoundBiggerAnswer {
+    <span class="tok-k">static</span> &lt;T <span class="tok-k">extends</span> Comparable&lt;T&gt;&gt; T bigger(T a, T b) {
+        <span class="tok-k">if</span> (a.compareTo(b) &gt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> a;
+        }
+        <span class="tok-k">return</span> b;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 compared with 8 is negative, so the method returns 8</span>
+        System.out.println(Integer.valueOf(<span class="tok-n">3</span>).compareTo(<span class="tok-n">8</span>));
+        System.out.println(bigger(<span class="tok-n">3</span>, <span class="tok-n">8</span>));
+        System.out.println(bigger(<span class="tok-n">8</span>, <span class="tok-n">8</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+8
+8</code></pre></figure>
+<p><strong>Edges:</strong> <code>compareTo</code> on null throws <code>NullPointerException</code>. <code>bigger</code> does not check null. One number, <code>bigger(8, 8)</code>, keeps the left side. <code>String</code> satisfies this same bound, and the next question uses that. A class that does not implement <code>Comparable</code> cannot enter this method.</p></div></details>
+<ol start="7"><li>Why does <code>bigger</code> choose <code>&quot;jdk&quot;</code> between <code>&quot;java&quot;</code> and <code>&quot;jdk&quot;</code>? Where does <code>compareTo</code> look at the first character that differs?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>bigger</code> chooses <code>&quot;jdk&quot;</code> because <code>&quot;java&quot;.compareTo(&quot;jdk&quot;)</code> is negative. <code>compareTo</code> looks at the first character that differs. Both strings start with <code>j</code>. The second characters are <code>a</code> and <code>d</code>. <code>a</code> comes first, so <code>&quot;java&quot;</code> is smaller and the method returns the right-hand string.</p>
+<ol><li>Index <code>0</code> is <code>j</code> on both sides. The first line is <code>j</code>. There is no difference there.</li><li>At index <code>1</code>, <code>&quot;java&quot;</code> has <code>a</code>. The second line is <code>a</code>.</li><li>At index <code>1</code>, <code>&quot;jdk&quot;</code> has <code>d</code>. The third line is <code>d</code>.</li><li>In the character codes, <code>a</code> is below <code>d</code>. The gap is <code>97 - 100</code>, which is <code>-3</code>. The fourth line is <code>-3</code>.</li><li>A negative result fails <code>&gt;= 0</code>. <code>bigger</code> returns <code>&quot;jdk&quot;</code>. The fifth line is <code>jdk</code>.</li></ol>
+<p>A different case produces a different order, because this compare reads character codes, not a softened dictionary.</p>
+<figure class="code"><figcaption><span>TextBiggerAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TextBiggerAnswer {
+    <span class="tok-k">static</span> &lt;T <span class="tok-k">extends</span> Comparable&lt;T&gt;&gt; T bigger(T a, T b) {
+        <span class="tok-k">if</span> (a.compareTo(b) &gt;= <span class="tok-n">0</span>) {
+            <span class="tok-k">return</span> a;
+        }
+        <span class="tok-k">return</span> b;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the first different character is a versus d</span>
+        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">0</span>));
+        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">1</span>));
+        System.out.println(<span class="tok-s">&quot;jdk&quot;</span>.charAt(<span class="tok-n">1</span>));
+        System.out.println(<span class="tok-s">&quot;java&quot;</span>.compareTo(<span class="tok-s">&quot;jdk&quot;</span>));
+        System.out.println(bigger(<span class="tok-s">&quot;java&quot;</span>, <span class="tok-s">&quot;jdk&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>j
+a
+d
+-3
+jdk</code></pre></figure>
+<p><strong>Edges:</strong> When both strings are equal, <code>compareTo</code> is zero and <code>bigger</code> keeps the left one. A one-character pair <code>&quot;a&quot;</code> and <code>&quot;d&quot;</code> already differs at index <code>0</code>. An empty string <code>&quot;&quot;</code> is smaller than <code>&quot;jdk&quot;</code>, because the first string ends while it is still a prefix of the second. <code>compareTo</code> throws on null.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>Pair.java</code>. A generic class <code>Pair&lt;T&gt;</code> keeps two fields, <code>left</code> and <code>right</code>, both private and final. The constructor takes both values. <code>getLeft</code> and <code>getRight</code> return them. Do not write <code>new T()</code> inside. The caller supplies both values.</p>
 <p>In <code>main</code>, build a <code>Pair&lt;String&gt;</code> whose left is <code>&quot;UPI&quot;</code> and whose right is a sample handle, such as <code>&quot;abhi@upi&quot;</code>. Build a <code>Pair&lt;Integer&gt;</code> whose left is <code>10</code> and whose right is <code>15</code>, such as two card fees. Print four values, each value on its own line.</p>
@@ -302,6 +739,7 @@ jdk</code></pre></figure>
 <p><code>Box&lt;T&gt;</code> and the bound on <code>bigger</code> are your real tools. Keep the wildcard as a recognition, and leave the long design for later. When a method only wants the size of a list and the type name is useless, <code>?</code> will come back to mind. When you must return the type, keep a named <code>T</code>.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../wrapper-classes/"><span>Previous</span><strong>Wrapper Classes</strong></a><a class="pager__next" href="../collections-list-set/"><span>Next</span><strong>Collections List and Set</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -309,7 +747,7 @@ jdk</code></pre></figure>
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

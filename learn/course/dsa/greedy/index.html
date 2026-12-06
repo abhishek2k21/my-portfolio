@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Greedy — DSA in Java" data-title-en="Greedy — DSA in Java" data-desc-hi="Activity selection by earliest finish, and coin change with 10, 5, and 1." data-desc-en="Activity selection by earliest finish, and coin change with 10, 5, and 1.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Greedy — DSA in Java</title>
   <meta name="description" content="Activity selection by earliest finish, and coin change with 10, 5, and 1.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,24 +66,25 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Greedy</span><span class="lang-en">Greedy</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 18 of 23</p>
-      <h1>Greedy</h1>
       <p class="lede">Activity selection by earliest finish, and coin change with 10, 5, and 1.</p>
       <ul class="meta">
-        <li>18 min read</li>
+        <li>33 min read</li>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-local-rule">1. A local rule</a><ol><li><a href="#hi-11-one-choice-now">1.1 One choice now</a></li><li><a href="#hi-12-the-rule-must-be-safe">1.2 The rule must be safe</a></li></ol></li><li><a href="#hi-2-activities">2. Activities</a><ol><li><a href="#hi-21-sort-by-end-time">2.1 Sort by end time</a></li><li><a href="#hi-22-next-start">2.2 Next start</a></li></ol></li><li><a href="#hi-3-coins">3. Coins</a><ol><li><a href="#hi-31-largest-coin-first">3.1 Largest coin first</a></li><li><a href="#hi-32-this-coin-set-is-safe">3.2 This coin set is safe</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-local-rule">1. A local rule</a><ol><li><a href="#hi-11-one-choice-now">1.1 One choice now</a></li><li><a href="#hi-12-the-rule-must-be-safe">1.2 The rule must be safe</a></li></ol></li><li><a href="#hi-2-activities">2. Activities</a><ol><li><a href="#hi-21-sort-by-end-time">2.1 Sort by end time</a></li><li><a href="#hi-22-next-start">2.2 Next start</a></li></ol></li><li><a href="#hi-3-coins">3. Coins</a><ol><li><a href="#hi-31-largest-coin-first">3.1 Largest coin first</a></li><li><a href="#hi-32-this-coin-set-is-safe">3.2 This coin set is safe</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Abhishek, pichhle chapters mein aap graph ghum rahe the. Greedy ghumna nahi hai. Greedy ek local rule hai. Abhi jo choice rule ke hisaab se sabse achhi lage, use le lo, aur peeche mud kar use mat badlo. Rule tabhi kaam ka hai jab yeh local choice baad ka best answer kharab na kare. Har problem ka rule alag hota hai. &quot;Hamesha sabse bada lo&quot; greedy ka poora matlab nahi hai.</p>
 <p>Is chapter mein do problems hain. Pehli activities hain, pehle se end time pe sorted: <code>(1,3)</code>, <code>(2,4)</code>, <code>(3,5)</code>, <code>(5,7)</code>. Rule yeh hai ki jo sabse pehle khatam ho use lo, phir agli woh lo jo uske end ke baad shuru ho. Teen activities fit hoti hain. Doosri problem coins <code>10</code>, <code>5</code>, aur <code>1</code> se amount <code>16</code> banati hai. Sabse bada coin pehle. Teen coins lagte hain, <code>10 + 5 + 1</code>, aur leftover <code>0</code> hai.</p>
 <p>Is chapter mein teen sawal hain. Local choice abhi kyun lete hain, aur rule safe hone ka matlab kya hai? Activities ko end time se sort karke next start kaise chunte hain? Coins mein sabse bada pehle kyun chalega, aur <code>10, 5, 1</code> pe yeh rule safe kyun hai?</p>
 <p>Do poori files hain. <code>ActivityPick</code> ek number print karti hai, count <code>3</code>. <code>CoinGreedy</code> do numbers print karti hai, coins <code>3</code> aur leftover <code>0</code>. Dono files sort nahi karti. Data us order mein aata hai jis order ki rule ko zaroorat hai. Pehle kagaz pe choice likho, phir output milao.</p>
 <h2 id="hi-1-a-local-rule"><a href="#hi-1-a-local-rule">1. A local rule</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise IRCTC woh activity chun sakta hai jo sabse pehle khatam ho, aur us choice ko wapas na khole. Yeh public greedy idea hai, IRCTC ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like IRCTC's could pick the activity that ends first and keep that choice. This is a public greedy idea, not a private IRCTC number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">One choice, then move on</p><p class="diagram__sub">Jaise IRCTC sabse pehle khatam hone wali activity le</p><p class="diagram__pill diagram__pill--ok">greedy</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Choices</strong><span>what is left</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Rule</strong><span>ends first</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Keep</strong><span>do not undo</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Pick now","line":"Jo rule abhi sabse achhi choice de, use lo"},{"title":"2. Do not undo","line":"Agla faisla bachi hui jagah pe hota hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps woh activity chun sakta hai jo sabse pehle khatam ho, aur us choice ko wapas na khole.</p><p class="company__line lang-en">A system like Google Maps's could pick the activity that ends first and keep that choice.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One choice, then move on</p><p class="diagram__sub">Jaise Google Maps sabse pehle khatam hone wali activity le</p><p class="diagram__pill diagram__pill--ok">greedy</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Choices</strong><span>what is left</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Rule</strong><span>ends first</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Keep</strong><span>do not undo</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Pick now","line":"Jo rule abhi sabse achhi choice de, use lo","focus":0},{"title":"2. Do not undo","line":"Agla faisla bachi hui jagah pe hota hai","focus":1},{"title":"3. Keep","line":"Yeh node Keep hai. Picture mein iska kaam do not undo hai.","focus":2}]</script></figure>
 <h3 id="hi-11-one-choice-now"><a href="#hi-11-one-choice-now">1.1 One choice now</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">One choice now</p><p class="diagram__sub">Jaise One choice now ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>One</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>choice</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>now</strong><span>result</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. One","line":"Greedy mein aap poore future ko ek saath try nahi karte.","focus":0},{"title":"2. choice","line":"Aap ek rule likhte ho jo abhi ki choice de.","focus":1},{"title":"3. now","line":"Activities mein rule yeh hai: jo meeting sabse pehle khatam hoti hai, use room do.","focus":2}]</script></figure>
 <p>Greedy mein aap poore future ko ek saath try nahi karte. Aap ek rule likhte ho jo abhi ki choice de. Activities mein rule yeh hai: jo meeting sabse pehle khatam hoti hai, use room do. Coins mein rule yeh hai: jo sabse bada coin amount mein fit ho jaye, utne lo. Choice ho jaane ke baad use undo nahi karte. Agla faisla us choice ke baad ki bachi hui jagah pe hota hai.</p>
 <p>Yeh BFS se alag hai. BFS queue mein kai nodes ek saath rakhti thi. Greedy ek choice rakh kar aage badhti hai. Yeh Dijkstra se bhi alag hai. Dijkstra purana distance improve kar sakta tha, relax se. Greedy apni purani choice ko &quot;shayad woh galat thi&quot; keh kar nahi kholti. Isliye rule ko pehle se safe hona padta hai. Galat rule tez to hogi, jawab kamzor hoga.</p>
 <p>Socho ek meeting room aur ek cashier. Room wale ko har minute poora calendar nahi ghumna. Use yeh pata hona chahiye ki abhi jo meetings bachi hain, unmein se kaun si room ko sabse jaldi khali karegi. Cashier ko yeh pata hona chahiye ki sabse bade note se kitna cover hota hai. Dono rules chhoti hain. Dono is chapter ke data pe sahi count deti hain. Dono har naye data pe apne aap sahi nahi ho jaati.</p>
@@ -81,9 +94,10 @@
 <blockquote><p>Yaad rakho: greedy ek local rule hai jo choice wapas nahi kholti. Rule tabhi rakho jab woh best jawab ko kharab na kare. Jaldi shuru hone wali meeting aur har coin set, yeh dono unsafe misaal hain. Is chapter ke do rules apne data pe safe hain.</p></blockquote>
 <p>Safe ko mehsoos karne ka chhota tareeka yeh hai. Activities mein agar aap koi aur pehli meeting choose karo jo baad mein khatam hoti hai, to room baad mein khali hoga. Baaki meetings ke liye time kam bachega, zyada nahi. Coins <code>10, 5, 1</code> mein ek <code>10</code> ki jagah do <code>5</code> use karoge to count badhega. Ek <code>5</code> ki jagah paanch <code>1</code> use karoge to count badhega. Is set pe bada coin lena count ko ghatata hai.</p>
 <h2 id="hi-2-activities"><a href="#hi-2-activities">2. Activities</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise IRCTC activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho. Yeh public idea hai, IRCTC ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like IRCTC's could order activities by end time and take the next one that starts after the chosen activity ends. This is a public idea, not a private IRCTC number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Pick the early finish</p><p class="diagram__sub">Jaise IRCTC jaldi khatam hone wali activity pehle le</p><p class="diagram__pill diagram__pill--ok">activities</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>End time</strong><span>sort order</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Next start</strong><span>start &gt;= end</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Count</strong><span>taken</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Earliest finish","line":"Pehli activity woh hai jo sabse pehle khatam ho"},{"title":"2. Next start","line":"Start end ke barabar ya baad ho to use lo"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho.</p><p class="company__line lang-en">A system like Zomato's could order activities by end time and take the next one that starts after the chosen activity ends.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Pick the early finish</p><p class="diagram__sub">Jaise Zomato jaldi khatam hone wali activity pehle le</p><p class="diagram__pill diagram__pill--ok">activities</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>End time</strong><span>sort order</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Next start</strong><span>start &gt;= end</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Count</strong><span>taken</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Earliest finish","line":"Pehli activity woh hai jo sabse pehle khatam ho","focus":0},{"title":"2. Next start","line":"Start end ke barabar ya baad ho to use lo","focus":1},{"title":"3. Count","line":"Yeh node Count hai. Picture mein iska kaam taken hai.","focus":2}]</script></figure>
 <h3 id="hi-21-sort-by-end-time"><a href="#hi-21-sort-by-end-time">2.1 Sort by end time</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Sort by end time</p><p class="diagram__sub">Jaise Sort by end time ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a[i][0]</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>a[i][1]</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>{1, 3}</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>{2, 4}</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. a[i][0]","line":"Activity ek pair hai: start aur end.","focus":0},{"title":"2. a[i][1]","line":"File ka array yeh hai: , , , .","focus":1},{"title":"3. {1, 3}","line":"Yeh pehle se badhte hue hain.","focus":2},{"title":"4. {2, 4}","line":"Agar aap pairs ko bigad kar daaloge, loop galat pehli meeting utha lega, kyunki woh index ko hi sabse pehle khatam hone wali maanti hai.","focus":3}]</script></figure>
 <p>Activity ek pair hai: start aur end. <code>a[i][0]</code> start hai. <code>a[i][1]</code> end hai. File ka array yeh hai: <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code>. End times <code>3</code>, <code>4</code>, <code>5</code>, <code>7</code> hain. Yeh pehle se badhte hue hain. <code>ActivityPick</code> <code>sort</code> call nahi karti. Agar aap pairs ko bigad kar daaloge, loop galat pehli meeting utha lega, kyunki woh index <code>0</code> ko hi sabse pehle khatam hone wali maanti hai.</p>
 <p>Rule do hisse ki hai. Pehla hissa: end time se sort. Doosra hissa: us order mein chalte hue woh meetings lo jo pichhli chuni hui meeting ke end ke baad shuru hoti hain. Yeh file sirf doosra hissa karti hai. Sort aapke kagaz pe ho chuka hai, sample ke through. Assignment mein data unsorted hoga. Wahan pehle sort karna hoga, phir yahi loop sochna hoga.</p>
 <p><code>count</code> shuru mein <code>1</code> hai, <code>0</code> nahi. Pehli meeting seedha chun li gayi hai, loop se pehle. <code>end</code> uski finish hai, <code>a[0][1]</code>, matlab <code>3</code>. Loop index <code>1</code> se chalta hai, baaki meetings pe. Khaali array pe <code>a[0]</code> gir jayega. Is file mein char pairs hain. Khaali list is <code>main</code> ka case nahi hai.</p>
@@ -97,7 +111,7 @@
 <p>Chuni hui teen: <code>(1,3)</code>, <code>(3,5)</code>, <code>(5,7)</code>. Chhodi hui ek: <code>(2,4)</code>. Teen ek dusre se takraati nahi. <code>(1,3)</code> aur <code>(3,5)</code> <code>3</code> pe milte hain, code use allowed maanta hai. <code>(3,5)</code> aur <code>(5,7)</code> <code>5</code> pe milte hain. <code>(2,4)</code> ko beech mein ghusane ki jagah nahi, kyunki <code>2</code> se <code>3</code> tak pehli meeting abhi chal rahi hoti.</p>
 <figure class="code"><figcaption><span>ActivityPick.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ActivityPick {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
         <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
         <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
@@ -114,9 +128,10 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
 <p>Ek hi line count hai. Naam print nahi hote. Kaun si teen chuni, woh aap trace se jaante ho. Agar output <code>4</code> aaye, to overlap check hatt gaya hai. Agar <code>2</code> aaye, to <code>&gt;=</code> ki jagah <code>&gt;</code> ho gaya hai. <code>(3,5)</code> ka start <code>3</code> barabar hone ki wajah se reject ho jaata hai, <code>end</code> <code>3</code> pe rehta hai, aur <code>(5,7)</code> phir bhi chun li jaati hai kyunki <code>5</code> us <code>3</code> se bada hai. Count <code>3</code> se <code>2</code> ho jaata hai. <code>javac ActivityPick.java</code> phir <code>java ActivityPick</code>.</p>
 <h2 id="hi-3-coins"><a href="#hi-3-coins">3. Coins</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm amount banate waqt sabse bada coin pehle le sakta hai, jab yeh chapter wala set 10, 5, aur 1 ho. Yeh public idea hai, Paytm ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm's could make an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter. This is a public idea, not a private Paytm number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Largest coin that fits</p><p class="diagram__sub">Jaise Paytm bada coin pehle use kare</p><p class="diagram__pill diagram__pill--ok">coins</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Amount</strong><span>what remains</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Largest</strong><span>divide</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Leftover</strong><span>next coin</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. How many fit","line":"Amount ko coin se divide karo"},{"title":"2. Remainder","line":"Bacha hua amount agle coin pe jaata hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy amount banate waqt sabse bada coin pehle le sakta hai, jab yeh chapter wala set 10, 5, aur 1 ho.</p><p class="company__line lang-en">A system like Swiggy's could make an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Largest coin that fits</p><p class="diagram__sub">Jaise Swiggy bada coin pehle use kare</p><p class="diagram__pill diagram__pill--ok">coins</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Amount</strong><span>what remains</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Largest</strong><span>divide</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Leftover</strong><span>next coin</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. How many fit","line":"Amount ko coin se divide karo","focus":0},{"title":"2. Remainder","line":"Bacha hua amount agle coin pe jaata hai","focus":1},{"title":"3. Leftover","line":"Yeh node Leftover hai. Picture mein iska kaam next coin hai.","focus":2}]</script></figure>
 <h3 id="hi-31-largest-coin-first"><a href="#hi-31-largest-coin-first">3.1 Largest coin first</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Largest coin first</p><p class="diagram__sub">Jaise Largest coin first ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>CoinGreedy</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>16</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>10</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>5</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. CoinGreedy","line":"amount ko coins , , se banata hai.","focus":0},{"title":"2. 16","line":"Array ka order hi rule hai: bada pehle.","focus":1},{"title":"3. 10","line":"ko pehle likh doge to loop pehle se poora amount bhar dega, solah coins, aur kabhi kaam nahi aayega.","focus":2},{"title":"4. 5","line":"Order bada-se-chhota isliye likha hai.","focus":3}]</script></figure>
 <p><code>CoinGreedy</code> amount <code>16</code> ko coins <code>10</code>, <code>5</code>, <code>1</code> se banata hai. Array ka order hi rule hai: bada pehle. Loop sort nahi karta. <code>1</code> ko pehle likh doge to loop pehle <code>1</code> se poora amount bhar dega, solah coins, aur <code>10</code> kabhi kaam nahi aayega. Order bada-se-chhota isliye likha hai.</p>
 <p>Har coin pe do integer lines hain. <code>amount / coin</code> batata hai kitne aise coins fit hote hain. Integer division fraction kaat deti hai. <code>16 / 10</code> ka matlab <code>1</code> hai, <code>1.6</code> nahi. <code>used</code> mein wahi count judta hai. <code>amount %= coin</code> leftover hai. <code>16 % 10</code> ka matlab <code>6</code> hai. Agla coin is <code>6</code> pe chalta hai, purane <code>16</code> pe nahi.</p>
 <p>Trace: <code>used = 0</code>, <code>amount = 16</code>.</p>
@@ -126,12 +141,13 @@
 <p>Print <code>used</code> hai <code>3</code>. Print bacha hua <code>amount</code> hai <code>0</code>. Teen coins <code>10 + 5 + 1</code> hain. Do coins se <code>16</code> nahi banta: <code>10 + 5 = 15</code>, <code>10 + 10 = 20</code>. Teen se kam combination is set mein hai hi nahi.</p>
 <p>Beech ka coin zero baar bhi lag sakta hai. Amount <code>23</code> socho, yahi coins. Do <code>10</code> se <code>20</code>, leftover <code>3</code>. <code>3 / 5 = 0</code>, <code>used</code> nahi badalta, leftover <code>3</code> rehta hai. Phir teen <code>1</code>. Total paanch coins, leftover <code>0</code>. <code>5</code> ka note is amount mein fit nahi hua. Loop use skip karne ke liye alag <code>if</code> nahi maangta. Division ka <code>0</code> hi skip hai.</p>
 <h3 id="hi-32-this-coin-set-is-safe"><a href="#hi-32-this-coin-set-is-safe">3.2 This coin set is safe</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">This coin set is safe</p><p class="diagram__sub">Jaise This coin set is safe ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>10</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>5</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>0</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 10","line":", , aur pe largest-first best count deta hai.","focus":0},{"title":"2. 5","line":"ek ka multiple hai, do guna.","focus":1},{"title":"3. 1","line":"Bada coin tod kar chhote coins se banoge to coin count badhega, ghatenga nahi.","focus":2},{"title":"4. 0","line":"Isliye jo bada coin abhi fit ho raha hai, use chhod kar chhote se shuru karna behtar nahi hota.","focus":3}]</script></figure>
 <p><code>10</code>, <code>5</code>, aur <code>1</code> pe largest-first best count deta hai. <code>10</code> ek <code>5</code> ka multiple hai, do guna. <code>5</code> paanch <code>1</code> ka multiple hai. Bada coin tod kar chhote coins se banoge to coin count badhega, ghatenga nahi. Isliye jo bada coin abhi fit ho raha hai, use chhod kar chhote se shuru karna behtar nahi hota. <code>1</code> ant mein hai, isliye koi positive leftover atakta nahi. Doosri line <code>0</code> is set pe har non-negative amount ke baad <code>0</code> hi aayegi, jab tak amount shuru mein <code>0</code> ya usse bada ho aur coins mein <code>1</code> ho.</p>
 <p><code>4</code>, <code>3</code>, <code>1</code> pe yeh multiple wala chain nahi hai. <code>4</code> do <code>3</code> se nahi banta. Amount <code>6</code> pe ek <code>4</code> le lo to <code>2</code> bachta hai, jise <code>3</code> cover nahi karta, aur do <code>1</code> lagte hain. Do <code>3</code> behtar the. Greedy wahan phans jaati hai kyunki pehli choice wapas nahi khulti. Is file ka array woh set hai hi nahi.</p>
 <p>Leftover ki line isliye print hoti hai taaki aap dekh sako rule amount ko khatam kar paya. <code>0</code> ka matlab kuch bacha nahi. Agar coin list mein <code>1</code> na ho aur amount <code>16</code> ho, coins sirf <code>10</code> aur <code>5</code>, to <code>used</code> <code>2</code> hoga aur leftover <code>1</code> hoga. Program crash nahi karega. Woh adhoora amount dikha dega. Is file mein <code>1</code> hai, isliye doosri line <code>0</code> hai.</p>
 <figure class="code"><figcaption><span>CoinGreedy.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CoinGreedy {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
         <span class="tok-k">int</span> amount = <span class="tok-n">16</span>;
         <span class="tok-k">int</span> used = <span class="tok-n">0</span>;
@@ -154,9 +170,333 @@
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Activity walk, already sorted</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>End time ka order diya hai. Teen activities is sample mein.</td></tr><tr><td>Activity sort plus walk</td><td><code>O(n log n)</code></td><td><code>O(1) extra</code></td><td>Sort bill alag hai. Walk uske baad <code>O(n)</code> hai.</td></tr><tr><td>Coins 10, 5, 1</td><td><code>O(1) here</code></td><td><code>O(1)</code></td><td>Teen fixed coins, division. Amount <code>16</code> teen coins.</td></tr><tr><td>Greedy coins, non-canonical</td><td><code>wrong answer</code></td><td><code>O(1)</code></td><td><code>1, 3, 4</code> amount <code>6</code> pe greedy optimal nahi. DP use karo.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a>. Ek max reach <code>O(n)</code>. Aakhri index reach ho ya na ho. <code>0</code> jump beech mein phansa sakta hai.</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a>. BFS layers jaise <code>O(n)</code> jumps. Current end aur farthest.</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a>. Ek walk <code>O(n)</code>. Total gas kam ho to <code>-1</code>. Start wahan se jahan tank zero se neeche gira.</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a>. End se sort <code>O(n log n)</code>, phir activity jaisa walk. Hatane ki ginti.</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a>. Last index of each letter <code>O(n)</code>. Cut jab window us last tak pahunch jaaye.</li><li><a href="https://leetcode.com/problems/hand-of-straights/" rel="noopener noreferrer" target="_blank">Hand of Straights</a>. Sort ya map. Group size <code>k</code>. Bachi hui card false.</li><li><a href="https://leetcode.com/problems/assign-cookies/" rel="noopener noreferrer" target="_blank">Assign Cookies</a>. Dono sort <code>O(n log n)</code>, phir do pointers. Sabse chhota bachcha jo satisfy ho.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a>. Ek max reach <code>O(n)</code>. Aakhri index reach ho ya na ho. <code>0</code> jump beech mein phansa sakta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2, 3, 1, 1, 4</code> end tak pahunchta hai. <code>3, 2, 1, 0, 4</code> beech ke <code>0</code> pe atak jaata hai.</p>
+<p>Pehle array mein reach <code>0</code> se <code>2</code>, phir index <code>1</code> se <code>1+3 = 4</code> ho jaata hai. Last index <code>4</code> us reach ke andar hai. Doosre array mein index <code>3</code> tak reach <code>3</code> hai, wahan jump <code>0</code> hai, index <code>4</code> reach se bahar padta hai.</p>
+<figure class="code"><figcaption><span>Dsa18I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I1 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> reach = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (i &gt; reach) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            reach = Math.max(reach, i + a[i]);
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one running max reach, stop if the index is past it</span>
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>}));
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">4</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai aur reach ek number hai, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Ek element <code>0</code> pe answer true hai, woh khud end hai. Khali array is problem ka input nahi. Beech mein <code>0</code> aur reach usse aage na ho to false. Negative jump is statement mein nahi aata.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a>. BFS layers jaise <code>O(n)</code> jumps. Current end aur farthest.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2, 3, 1, 1, 4</code> pe <code>2</code> jumps lagte hain.</p>
+<p>Index <code>0</code> pe far <code>2</code> hai aur end bhi <code>0</code> tha, isliye pehli jump ke baad end <code>2</code> ho jaata hai. Index <code>1</code> far ko <code>4</code> kar deta hai. Index <code>2</code> end se milta hai, doosri jump, naya end <code>4</code>. Last index tak do layers hain.</p>
+<figure class="code"><figcaption><span>Dsa18I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> jumps(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> jump = <span class="tok-n">0</span>, end = <span class="tok-n">0</span>, far = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length - <span class="tok-n">1</span>; i++) {
+            far = Math.max(far, i + a[i]);
+            <span class="tok-k">if</span> (i == end) {
+                jump++;
+                end = far;
+            }
+        }
+        <span class="tok-k">return</span> jump;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each time i hits the current end, one layer is spent</span>
+        System.out.println(jumps(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai. End aur farthest do numbers hain, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Ek element pe loop nahi chalti, jumps <code>0</code>. Do elements <code>1, 0</code> shape mein ek jump. <code>0</code> beech mein ho aur end usse aage na badhe to far atak sakta hai. Negative jump is problem mein nahi.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a>. Ek walk <code>O(n)</code>. Total gas kam ho to <code>-1</code>. Start wahan se jahan tank zero se neeche gira.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> start index <code>3</code> hai. Total gas kam ho to <code>-1</code>.</p>
+<p><code>1-3</code>, <code>2-4</code>, <code>3-5</code> teeno tank ko zero se neeche girate hain, isliye start <code>1</code>, phir <code>2</code>, phir <code>3</code> ho jaata hai. <code>4-1 = 3</code> tank ko <code>3</code> karta hai. <code>5-2 = 3</code> tank ko <code>6</code> karta hai. Total <code>0</code> hai, start <code>3</code> rehta hai. <code>gas 2</code> aur <code>cost 3</code> pe total <code>-1</code> hai, jawab <code>-1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> start(<span class="tok-k">int</span>[] gas, <span class="tok-k">int</span>[] cost) {
+        <span class="tok-k">int</span> tank = <span class="tok-n">0</span>, total = <span class="tok-n">0</span>, start = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; gas.length; i++) {
+            <span class="tok-k">int</span> gain = gas[i] - cost[i];
+            tank += gain;
+            total += gain;
+            <span class="tok-k">if</span> (tank &lt; <span class="tok-n">0</span>) {
+                start = i + <span class="tok-n">1</span>;
+                tank = <span class="tok-n">0</span>;
+            }
+        }
+        <span class="tok-k">return</span> total &lt; <span class="tok-n">0</span> ? -<span class="tok-n">1</span> : start;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// restart wherever the running tank drops below zero</span>
+        System.out.println(start(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>}));
+        System.out.println(start(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai aur tank, total, start teen numbers hain, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Khali arrays pe loop nahi chalti, total <code>0</code>, start <code>0</code>, lekin station hai hi nahi. Ek station jahan gas cost ke barabar ho, start <code>0</code>. Total negative ho to <code>-1</code>. Duplicate station values allowed hain, rule wahi rehta hai.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a>. End se sort <code>O(n log n)</code>, phir activity jaisa walk. Hatane ki ginti.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> ek interval hatana padta hai. Woh <code>[1, 3]</code> hai.</p>
+<p>End se sort: <code>[1,2]</code>, <code>[2,3]</code>, <code>[1,3]</code>, <code>[3,4]</code>. Pehla end <code>2</code>. <code>[2,3]</code> ka start <code>2</code> barabar hai, rakho, end <code>3</code>. <code>[1,3]</code> ka start <code>1</code> us <code>3</code> se pehle hai, hatao. <code>[3,4]</code> ka start <code>3</code> barabar hai, rakho. Hatane ki ginti <code>1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sort by end, then drop a start that lands before that end</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}, {<span class="tok-n">3</span>, <span class="tok-n">4</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}};
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        <span class="tok-k">int</span> remove = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &lt; end) remove++;
+            <span class="tok-k">else</span> end = a[i][<span class="tok-n">1</span>];
+        }
+        System.out.println(remove);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Sort <code>O(n log n)</code> time hai. Walk <code>O(n)</code> hai. Extra space <code>O(1)</code> hai, sort ka space alag.</p>
+<p><strong>Edges:</strong> Khali list pe hatane ko <code>0</code> rakho, <code>a[0]</code> mat padhna. Ek interval pe <code>0</code>. Back to back <code>[1,2]</code> aur <code>[2,3]</code> overlap nahi, <code>start &lt; end</code> strict hai. Duplicate same interval doosra hataata hai.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a>. Last index of each letter <code>O(n)</code>. Cut jab window us last tak pahunch jaaye.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> tukde <code>9</code>, <code>7</code>, aur <code>8</code> hain.</p>
+<p><code>a</code> ka last index <code>8</code> hai, <code>b</code> ka <code>5</code>, lekin window <code>8</code> tak khinchti hai. Index <code>8</code> pe cut, lambai <code>9</code>, string <code>ababcbaca</code>. Agla last <code>e</code> aur <code>g</code> aur <code>d</code> ko <code>15</code> tak le jaata hai, lambai <code>7</code>. Bacha hua <code>hijhklij</code> lambai <code>8</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// cut when the scan reaches the farthest last index in the window</span>
+        String s = <span class="tok-s">&quot;ababcbacadefegdehijhklij&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) last[s.charAt(i) - <span class="tok-s">'a'</span>] = i;
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>, end = <span class="tok-n">0</span>;
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            end = Math.max(end, last[s.charAt(i) - <span class="tok-s">'a'</span>]);
+            <span class="tok-k">if</span> (i == end) {
+                <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+                out.append(i - start + <span class="tok-n">1</span>);
+                start = i + <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9 7 8</code></pre></figure>
+<p><strong>Time and space:</strong> Last index aur ek walk <code>O(n)</code> time hain. <code>26</code> slots <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali string pe koi tukda nahi. Ek letter ki lambai <code>1</code>. Saare same letters ek tukda, lambai <code>n</code>. Do alag letters pe do tukde <code>1 1</code> ho sakte hain.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/hand-of-straights/" rel="noopener noreferrer" target="_blank">Hand of Straights</a>. Sort ya map. Group size <code>k</code>. Bachi hui card false.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1,2,3,6,2,3,4,7,8</code> group size <code>3</code> pe true hai. <code>1,2,3,4</code> size <code>3</code> pe false hai.</p>
+<p>Nau cards teen groups banate hain: <code>1,2,3</code>, phir bacha <code>2,3,4</code>, phir <code>6,7,8</code>. Chaar cards <code>3</code> se divide nahi hote, <code>4 % 3 = 1</code>, ek card bachta hai, false.</p>
+<figure class="code"><figcaption><span>Dsa18I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.TreeMap;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I6 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> hand(<span class="tok-k">int</span>[] cards, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (cards.length % k != <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        TreeMap&lt;Integer, Integer&gt; map = <span class="tok-k">new</span> TreeMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : cards) map.merge(x, <span class="tok-n">1</span>, Integer::sum);
+        <span class="tok-k">while</span> (!map.isEmpty()) {
+            <span class="tok-k">int</span> start = map.firstKey();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; k; i++) {
+                <span class="tok-k">int</span> v = start + i;
+                Integer has = map.get(v);
+                <span class="tok-k">if</span> (has == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">if</span> (has == <span class="tok-n">1</span>) map.remove(v);
+                <span class="tok-k">else</span> map.put(v, has - <span class="tok-n">1</span>);
+            }
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every group must be k consecutive values</span>
+        System.out.println(hand(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>, <span class="tok-n">8</span>}, <span class="tok-n">3</span>));
+        System.out.println(hand(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>}, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> Map <code>O(n log n)</code> time hai kyunki har card ek baar insert hota hai. Space <code>O(n)</code> hai.</p>
+<p><strong>Edges:</strong> Khali hand aur <code>k &gt; 0</code> pe true, koi card bacha nahi. <code>k = 1</code> pe har card akela group hai, true. <code>k</code> length se bada ho to false. Duplicate values group ke andar consecutive chain tod sakte hain agar count kam pad jaaye.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/assign-cookies/" rel="noopener noreferrer" target="_blank">Assign Cookies</a>. Dono sort <code>O(n log n)</code>, phir do pointers. Sabse chhota bachcha jo satisfy ho.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> bachcha satisfy hota hai. Khali cookie pe <code>0</code>.</p>
+<p>Bachche <code>1, 2, 3</code>. Cookies <code>1, 1</code>. Pehli cookie <code>1</code> pehle bachche <code>1</code> ko milti hai. Doosri cookie <code>1</code> doosre bachche <code>2</code> se chhoti hai, isliye cookie aage badhti hai aur bachcha nahi. Cookies khatam. Count <code>1</code>. Khali cookie array pe loop nahi chalti, count <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> content(<span class="tok-k">int</span>[] child, <span class="tok-k">int</span>[] cookie) {
+        Arrays.sort(child);
+        Arrays.sort(cookie);
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (i &lt; child.length &amp;&amp; j &lt; cookie.length) {
+            <span class="tok-k">if</span> (cookie[j] &gt;= child[i]) i++;
+            j++;
+        }
+        <span class="tok-k">return</span> i;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// give the smallest fitting cookie to the smallest child</span>
+        System.out.println(content(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">1</span>}));
+        System.out.println(content(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Dono sort <code>O(n log n)</code> time hain. Do pointers <code>O(n)</code> hain. Extra space <code>O(1)</code> hai.</p>
+<p><strong>Edges:</strong> Khali bachche pe <code>0</code>. Ek cookie exactly barabar ho to woh bachcha mil jaata hai. Cookie negative ho to koi positive greed satisfy nahi hoti. Duplicate cookies chhote bachchon ko ek ek karke mil sakti hain.</p></div></details>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. A local rule.</strong> Greedy mein aap poore future ko ek saath try nahi karte.</li><li><strong>2. Activities.</strong> File ka array yeh hai: <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code>.</li><li><strong>3. Coins.</strong> <code>CoinGreedy</code> amount <code>16</code> ko coins <code>10</code>, <code>5</code>, <code>1</code> se banata hai.</li><li>greedy ek local rule hai jo choice wapas nahi kholti. Rule tabhi rakho jab woh best jawab ko kharab na kare. Jaldi shuru hone wali meeting aur har coin set, yeh dono unsafe misaal hain. Is chapter ke do rules apne data pe safe hain.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>(2,4)</code> skip kyun hoti hai jab <code>(3,5)</code> chun li jaati hai?</li><li><code>count</code> shuru mein <code>0</code> kyun nahi hai?</li><li><code>&gt;=</code> ki jagah <code>&gt;</code> karoge to kaun si meetings girengi?</li><li>File activities ko sort kyun nahi karti? Array ka order kya maan ke chalti hai?</li><li><code>16</code> pe <code>10</code>, <code>5</code>, <code>1</code> kitni baar lagte hain? Division ki teen steps likho.</li><li>Amount <code>23</code> pe <code>5</code> wala coin zero baar kyun lagta hai?</li><li>Coins <code>4</code>, <code>3</code>, <code>1</code> aur amount <code>6</code> pe largest-first teen coins kyun ginta hai, jab do <code>3</code> kaafi hain?</li></ol>
+<ol><li><code>(2,4)</code> skip kyun hoti hai jab <code>(3,5)</code> chun li jaati hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(2,4)</code> skip hoti hai kyunki start <code>2</code> end <code>3</code> se pehle hai. <code>(3,5)</code> chunti hai kyunki <code>3 &gt;= 3</code>.</p>
+<p>Pehli meeting <code>(1,3)</code> le chuke hain, end <code>3</code> hai. <code>(2,4)</code> us meeting ke andar shuru hoti hai, <code>2 &gt;= 3</code> false. <code>(3,5)</code> usi minute pe shuru hoti hai, <code>3 &gt;= 3</code> true, count badhta hai aur naya end <code>5</code> ho jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// (2,4) starts before end 3; (3,5) starts on that end</span>
+        <span class="tok-k">int</span> end = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> startSkip = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> startTake = <span class="tok-n">3</span>;
+        System.out.println(startSkip &gt;= end);
+        System.out.println(startTake &gt;= end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
+<p><strong>Time and space:</strong> Ek comparison <code>O(1)</code> time aur <code>O(1)</code> space hai. Poori sorted walk <code>O(n)</code> hai.</p>
+<p><strong>Edges:</strong> Khali list pe pehli meeting hai hi nahi. Ek meeting pe skip ka sawal nahi. Start negative ho to woh end <code>3</code> se pehle hi padegi. Do meetings same start <code>2</code> hon to dono skip hoti hain jab tak end <code>3</code> hai.</p></div></details>
+<ol start="2"><li><code>count</code> shuru mein <code>0</code> kyun nahi hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>count</code> <code>1</code> se shuru hota hai kyunki <code>(1,3)</code> loop se pehle chun li gayi hai. Uska end <code>3</code> hai.</p>
+<p><code>0</code> se shuru karoge to pehli meeting ka hisaab gayab ho jaayega aur aakhri print <code>3</code> ki jagah <code>2</code> ban sakta hai. Loop index <code>1</code> se chalti hai, isliye seed <code>1</code> hi pehli choice hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the first meeting is taken before the loop, so count starts at 1</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        System.out.println(count);
+        System.out.println(end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Seed <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array pe <code>a[0]</code> girta hai, is sample ka case nahi. Ek meeting pe count <code>1</code> rehta hai, loop ek baar bhi nahi chalti. Negative end ho to agli meeting ka <code>&gt;=</code> us negative se compare hoga. Duplicate pehli meeting do baar count nahi hoti.</p></div></details>
+<ol start="3"><li><code>&gt;=</code> ki jagah <code>&gt;</code> karoge to kaun si meetings girengi?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(3,5)</code> girti hai. Count <code>3</code> se <code>2</code> ho jaata hai.</p>
+<p><code>&gt;</code> pe <code>(2,4)</code> pehle jaisi skip rehti hai, start <code>2</code> end <code>3</code> se chhota hai. <code>(3,5)</code> ka start <code>3</code> end <code>3</code> ke barabar hai, <code>3 &gt; 3</code> false, yeh nayi meeting girti hai. End <code>3</code> hi rehta hai. <code>(5,7)</code> ka start <code>5</code> us <code>3</code> se bada hai, woh phir bhi chun li jaati hai. Count <code>2</code>.</p>
+<figure class="code"><figcaption><span>Dsa18Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// strict &gt; rejects the meeting that starts exactly at the end</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        String fell = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt; end) {
+                count++;
+                end = a[i][<span class="tok-n">1</span>];
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] == end) {
+                fell = a[i][<span class="tok-n">0</span>] + <span class="tok-s">&quot;,&quot;</span> + a[i][<span class="tok-n">1</span>];
+            }
+        }
+        System.out.println(fell);
+        System.out.println(count);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,5
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Koi meeting end ke barabar na ho to <code>&gt;</code> aur <code>&gt;=</code> same count dete hain. Ek meeting pe koi girti nahi. Khali list pe <code>a[0]</code> girta hai. Negative start <code>&gt;</code> test mein bhi skip rehti hai.</p></div></details>
+<ol start="4"><li>File activities ko sort kyun nahi karti? Array ka order kya maan ke chalti hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> file sort nahi karti. Woh maan ke chalti hai ki ends pehle se <code>3, 4, 5, 7</code> hain.</p>
+<p>Array <code>{{1,3},{2,4},{3,5},{5,7}}</code> hai. Loop index <code>0</code> ko sabse jaldi khatam hone wali maanti hai. Ends badhte hue hain, isliye yahi order safe hai. Pairs bigad doge to pehli choice galat meeting ho sakti hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the file trusts index 0 as the earliest finish</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : a) System.out.println(row[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4
+5
+7</code></pre></figure>
+<p><strong>Time and space:</strong> Ends padhna <code>O(n)</code> time aur <code>O(1)</code> extra space hai. Sort alag se <code>O(n log n)</code> hota.</p>
+<p><strong>Edges:</strong> Khali array pe koi end nahi. Ek pair pe wahi uska end maan lo. Negative end pehle aa jaye to bina sort ke woh pehli choice nahi banegi. Duplicate end <code>3, 3</code> pe file order ko hi pehla maanti hai.</p></div></details>
+<ol start="5"><li><code>16</code> pe <code>10</code>, <code>5</code>, <code>1</code> kitni baar lagte hain? Division ki teen steps likho.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>10</code> ek baar, <code>5</code> ek baar, <code>1</code> ek baar. Steps <code>16/10</code>, <code>6/5</code>, <code>1/1</code> hain.</p>
+<p><code>16 / 10 = 1</code>, bacha <code>6</code>. <code>6 / 5 = 1</code>, bacha <code>1</code>. <code>1 / 1 = 1</code>, bacha <code>0</code>. Teen coins <code>10 + 5 + 1</code> hain.</p>
+<figure class="code"><figcaption><span>Dsa18Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// integer division, then the remainder becomes the next amount</span>
+        <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> amount = <span class="tok-n">16</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            System.out.println((amount / coin) + <span class="tok-s">&quot; &quot;</span> + (amount % coin));
+            amount %= coin;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 6
+1 1
+1 0</code></pre></figure>
+<p><strong>Time and space:</strong> Teen fixed coins pe <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> pe teeno counts <code>0</code> aur leftover <code>0</code>. Ek coin <code>1</code> ho to count amount jitna hai. Negative amount is loop ka case nahi. Duplicate <code>10</code> do baar likh doge to doosri <code>10</code> leftover pe <code>0</code> degi.</p></div></details>
+<ol start="6"><li>Amount <code>23</code> pe <code>5</code> wala coin zero baar kyun lagta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>5</code> zero baar lagta hai kyunki do <code>10</code> ke baad bacha <code>3</code> hai, aur <code>3 / 5 = 0</code>.</p>
+<p><code>23 / 10 = 2</code>, leftover <code>3</code>. <code>3 / 5 = 0</code>, used nahi badalta, leftover <code>3</code> rehta hai. <code>3 / 1 = 3</code>. Total coins <code>2 + 0 + 3 = 5</code>. Alag <code>if</code> ki zaroorat nahi, division ka <code>0</code> hi skip hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 is smaller than 5, so the middle division is zero</span>
+        <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> amount = <span class="tok-n">23</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            System.out.println(amount / coin);
+            amount %= coin;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Teen coins <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Amount <code>5</code> pe <code>5</code> ek baar lagta hai. Amount <code>0</code> pe <code>5</code> phir zero. Ek coin list mein <code>5</code> na ho to yeh step aata hi nahi. Negative amount division ka sign ulat sakta hai, yeh sample non-negative hai.</p></div></details>
+<ol start="7"><li>Coins <code>4</code>, <code>3</code>, <code>1</code> aur amount <code>6</code> pe largest-first teen coins kyun ginta hai, jab do <code>3</code> kaafi hain?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> largest-first <code>3</code> coins ginta hai: ek <code>4</code> aur do <code>1</code>. Do <code>3</code> se kaam <code>2</code> coins mein ho jaata hai.</p>
+<p><code>6 / 4 = 1</code>, bacha <code>2</code>. <code>2 / 3 = 0</code>. <code>2 / 1 = 2</code>. Total <code>3</code>. <code>4</code> do <code>3</code> ka multiple nahi hai, isliye pehli choice wapas nahi khulti aur behtar <code>3+3</code> chhoot jaata hai.</p>
+<figure class="code"><figcaption><span>Dsa18Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> greedy(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">int</span> used = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            used += amount / coin;
+            amount %= coin;
+        }
+        <span class="tok-k">return</span> used;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 4 then two 1s is 3 coins; two 3s is the better 2</span>
+        System.out.println(greedy(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">4</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, <span class="tok-n">6</span>));
+        System.out.println(<span class="tok-n">6</span> / <span class="tok-n">3</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Coin list jitna time, yahan <code>O(1)</code>, space <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> pe count <code>0</code>. Sirf coin <code>1</code> ho to count <code>6</code>. Negative coin is division ko tod sakti hai. Duplicate <code>3, 3, 1</code> pe pehli <code>3</code> do baar lagti hai aur doosri <code>3</code> zero, count <code>2</code> ban jaata hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Kagaz pe char meetings ko end time se sort karo, phir wahi next-start rule lagao. Pairs yeh hain, abhi unsorted: <code>(6,8)</code>, <code>(1,3)</code>, <code>(2,5)</code>, <code>(5,7)</code>. Sort ke baad order <code>(1,3)</code>, <code>(2,5)</code>, <code>(5,7)</code>, <code>(6,8)</code> hona chahiye. Pehli meeting le lo. Jis ka start current end se pehle hai, use chhodo. Jis ka start end ke barabar ya baad hai, use lo aur end badal do. Count aur chuni hui pairs likho.</p>
 <p>Count <code>2</code> hona chahiye. <code>(1,3)</code> chunti hai, end <code>3</code>. <code>(2,5)</code> start <code>2</code> pe takraati hai. <code>(5,7)</code> start <code>5</code> pe chunti hai, end <code>7</code>. <code>(6,8)</code> start <code>6</code> pe is naye end se takraati hai. Chuni hui <code>(1,3)</code> aur <code>(5,7)</code> hain. Saath mein coins <code>10</code>, <code>5</code>, <code>1</code> se amount <code>23</code> ka hisaab likho. Do <code>10</code>, zero <code>5</code>, teen <code>1</code>, total paanch coins, leftover <code>0</code>. Phir <code>ActivityPick</code> aur <code>CoinGreedy</code> ke numbers ko in samples se badal ke chalao. Meetings ko sort kiye bina file mein mat daalna, kyunki woh file sort nahi karti. Coins ka array bada-se-chhota hi rehne dena.</p>
@@ -177,13 +517,12 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 18 of 23</p>
-      <h1>Greedy</h1>
       <p class="lede">Activity selection by earliest finish, and coin change with 10, 5, and 1.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>35 min read</li>
         <li><a class="tag" href="../../../search/?tag=greedy">greedy</a> <a class="tag" href="../../../search/?tag=activity">activity</a> <a class="tag" href="../../../search/?tag=coins">coins</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-local-rule">1. A local rule</a><ol><li><a href="#en-11-one-choice-now">1.1 One choice now</a></li><li><a href="#en-12-the-rule-must-be-safe">1.2 The rule must be safe</a></li></ol></li><li><a href="#en-2-activities">2. Activities</a><ol><li><a href="#en-21-sort-by-end-time">2.1 Sort by end time</a></li><li><a href="#en-22-next-start">2.2 Next start</a></li></ol></li><li><a href="#en-3-coins">3. Coins</a><ol><li><a href="#en-31-largest-coin-first">3.1 Largest coin first</a></li><li><a href="#en-32-this-coin-set-is-safe">3.2 This coin set is safe</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-local-rule">1. A local rule</a><ol><li><a href="#en-11-one-choice-now">1.1 One choice now</a></li><li><a href="#en-12-the-rule-must-be-safe">1.2 The rule must be safe</a></li></ol></li><li><a href="#en-2-activities">2. Activities</a><ol><li><a href="#en-21-sort-by-end-time">2.1 Sort by end time</a></li><li><a href="#en-22-next-start">2.2 Next start</a></li></ol></li><li><a href="#en-3-coins">3. Coins</a><ol><li><a href="#en-31-largest-coin-first">3.1 Largest coin first</a></li><li><a href="#en-32-this-coin-set-is-safe">3.2 This coin set is safe</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>In the previous chapters you were walking a graph. Greedy is not a walk. Greedy is a local rule. Take the choice that looks best right now by the rule, and do not go back and change it. The rule is useful only when this local choice does not spoil the best answer later. Every problem has a different rule. &quot;Always take the largest&quot; is not the whole meaning of greedy.</p>
 <p>This chapter has two problems. The first is activities, already sorted by end time: <code>(1,3)</code>, <code>(2,4)</code>, <code>(3,5)</code>, <code>(5,7)</code>. The rule is to take the one that finishes first, then take the next one that starts after that end. Three activities fit. The second problem makes the amount <code>16</code> from the coins <code>10</code>, <code>5</code>, and <code>1</code>. The largest coin comes first. Three coins are used, <code>10 + 5 + 1</code>, and the leftover is <code>0</code>.</p>
@@ -191,9 +530,10 @@
 <p>There are two complete files. <code>ActivityPick</code> prints one number, the count <code>3</code>. <code>CoinGreedy</code> prints two numbers, the coins <code>3</code> and the leftover <code>0</code>. Neither file sorts. The data arrives in the order the rule needs. Write the choice on paper first, then match the output.</p>
 <p>A system like IRCTC's could pick the activity that ends first and keep that choice. A system like Paytm's could try the largest coin first when the coin set makes that rule safe, as <code>10</code>, <code>5</code>, and <code>1</code> do in this chapter. Those are public greedy ideas. They are not a private IRCTC timetable and not a private Paytm number.</p>
 <h2 id="en-1-a-local-rule"><a href="#en-1-a-local-rule">1. A local rule</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise IRCTC woh activity chun sakta hai jo sabse pehle khatam ho, aur us choice ko wapas na khole. Yeh public greedy idea hai, IRCTC ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like IRCTC's could pick the activity that ends first and keep that choice. This is a public greedy idea, not a private IRCTC number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">One choice, then move on</p><p class="diagram__sub">Like IRCTC, the activity that ends first is the one you take</p><p class="diagram__pill diagram__pill--ok">greedy</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Choices</strong><span>what is left</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Rule</strong><span>ends first</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Keep</strong><span>do not undo</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Pick now","line":"Take the choice the rule calls best at this moment"},{"title":"2. Do not undo","line":"The next decision happens on the room that choice left behind"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps woh activity chun sakta hai jo sabse pehle khatam ho, aur us choice ko wapas na khole.</p><p class="company__line lang-en">A system like Google Maps's could pick the activity that ends first and keep that choice.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One choice, then move on</p><p class="diagram__sub">Like Google Maps, the activity that ends first is the one you take</p><p class="diagram__pill diagram__pill--ok">greedy</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Choices</strong><span>what is left</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Rule</strong><span>ends first</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Keep</strong><span>do not undo</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Pick now","line":"Take the choice the rule calls best at this moment","focus":0},{"title":"2. Do not undo","line":"The next decision happens on the room that choice left behind","focus":1},{"title":"3. Keep","line":"This node is Keep. Its role in the picture is do not undo.","focus":2}]</script></figure>
 <h3 id="en-11-one-choice-now"><a href="#en-11-one-choice-now">1.1 One choice now</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">One choice now</p><p class="diagram__sub">Like a worked trace of One choice now</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>One</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>choice</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>now</strong><span>result</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. One","line":"In greedy you do not try the whole future at once.","focus":0},{"title":"2. choice","line":"You write a rule that gives the choice now.","focus":1},{"title":"3. now","line":"For activities the rule is: give the room to the meeting that finishes first.","focus":2}]</script></figure>
 <p>In greedy you do not try the whole future at once. You write a rule that gives the choice now. For activities the rule is: give the room to the meeting that finishes first. For coins the rule is: take as many of the largest coin as fit in the amount. After the choice is made, you do not undo it. The next decision happens on the space that remains after that choice.</p>
 <p>This is different from BFS. BFS kept many nodes in the queue at once. Greedy keeps one choice and moves forward. It is also different from Dijkstra. Dijkstra could improve an old distance, by relaxing. Greedy does not open its old choice and say &quot;maybe that was wrong.&quot; That is why the rule has to be safe in advance. A wrong rule will be fast, and the answer will be weak.</p>
 <p>Picture one meeting room and one cashier. The person with the room does not have to walk the whole calendar every minute. They need to know which of the meetings that remain will free the room soonest. The cashier needs to know how much the largest note covers. Both rules are small. Both give the right count on the data in this chapter. Neither becomes correct by itself on every new set of data.</p>
@@ -204,9 +544,10 @@
 <blockquote><p>Remember: greedy is a local rule that does not open a choice again. Keep a rule only when it does not spoil the best answer. A meeting that starts early, and an arbitrary coin set, are both unsafe examples. The two rules in this chapter are safe on their own data.</p></blockquote>
 <p>A small way to feel safety is this. In activities, if you choose some other first meeting that finishes later, the room becomes free later. Less time remains for the other meetings, not more. On coins <code>10, 5, 1</code>, if you use two <code>5</code> coins in place of one <code>10</code>, the count grows. If you use five <code>1</code> coins in place of one <code>5</code>, the count grows. On this set, taking the larger coin reduces the count.</p>
 <h2 id="en-2-activities"><a href="#en-2-activities">2. Activities</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise IRCTC activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho. Yeh public idea hai, IRCTC ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like IRCTC's could order activities by end time and take the next one that starts after the chosen activity ends. This is a public idea, not a private IRCTC number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Pick the early finish</p><p class="diagram__sub">Like IRCTC, the activity that finishes earlier is taken first</p><p class="diagram__pill diagram__pill--ok">activities</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>End time</strong><span>sort order</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Next start</strong><span>start &gt;= end</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Count</strong><span>taken</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Earliest finish","line":"The first activity is the one that ends first"},{"title":"2. Next start","line":"Take it when the start is at the end or after the end"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho.</p><p class="company__line lang-en">A system like Zomato's could order activities by end time and take the next one that starts after the chosen activity ends.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Pick the early finish</p><p class="diagram__sub">Like Zomato, the activity that finishes earlier is taken first</p><p class="diagram__pill diagram__pill--ok">activities</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>End time</strong><span>sort order</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Next start</strong><span>start &gt;= end</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Count</strong><span>taken</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Earliest finish","line":"The first activity is the one that ends first","focus":0},{"title":"2. Next start","line":"Take it when the start is at the end or after the end","focus":1},{"title":"3. Count","line":"This node is Count. Its role in the picture is taken.","focus":2}]</script></figure>
 <h3 id="en-21-sort-by-end-time"><a href="#en-21-sort-by-end-time">2.1 Sort by end time</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Sort by end time</p><p class="diagram__sub">Like a worked trace of Sort by end time</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a[i][0]</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>a[i][1]</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>{1, 3}</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>{2, 4}</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. a[i][0]","line":"An activity is a pair: start and end.","focus":0},{"title":"2. a[i][1]","line":"The array in the file is , , , .","focus":1},{"title":"3. {1, 3}","line":"The end times are , , , and .","focus":2},{"title":"4. {2, 4}","line":"They are already increasing.","focus":3}]</script></figure>
 <p>An activity is a pair: start and end. <code>a[i][0]</code> is the start. <code>a[i][1]</code> is the end. The array in the file is <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code>. The end times are <code>3</code>, <code>4</code>, <code>5</code>, and <code>7</code>. They are already increasing. <code>ActivityPick</code> does not call <code>sort</code>. If you drop the pairs in a scrambled order, the loop will pick the wrong first meeting, because it treats index <code>0</code> as the one that finishes first.</p>
 <p>The rule has two parts. The first part: sort by end time. The second part: walk that order and take the meetings that start after the end of the meeting you already chose. This file does only the second part. The sort has already happened on your paper, through the sample. In the assignment the data will be unsorted. There you will sort first, then think through this same loop.</p>
 <p><code>count</code> starts at <code>1</code>, not at <code>0</code>. The first meeting has been chosen directly, before the loop. <code>end</code> is its finish, <code>a[0][1]</code>, which means <code>3</code>. The loop starts at index <code>1</code>, on the remaining meetings. On an empty array <code>a[0]</code> will crash. This file has four pairs. An empty list is not the case of this <code>main</code>.</p>
@@ -221,7 +562,7 @@
 <p>The three chosen meetings are <code>(1,3)</code>, <code>(3,5)</code>, and <code>(5,7)</code>. The one left out is <code>(2,4)</code>. The three do not collide with each other. <code>(1,3)</code> and <code>(3,5)</code> meet at <code>3</code>, and the code treats that as allowed. <code>(3,5)</code> and <code>(5,7)</code> meet at <code>5</code>. There is no place to insert <code>(2,4)</code> in the middle, because from <code>2</code> to <code>3</code> the first meeting is still running.</p>
 <figure class="code"><figcaption><span>ActivityPick.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ActivityPick {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
         <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
         <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
@@ -238,9 +579,10 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
 <p>The single line is the count. Names are not printed. Which three were chosen is something you know from the trace. If the output is <code>4</code>, the overlap check has been removed. If it is <code>2</code>, <code>&gt;=</code> has become <code>&gt;</code>. <code>(3,5)</code> is rejected because its start <code>3</code> is equal, <code>end</code> stays at <code>3</code>, and <code>(5,7)</code> is still chosen because <code>5</code> is larger than that <code>3</code>. The count falls from <code>3</code> to <code>2</code>. Run <code>javac ActivityPick.java</code> and then <code>java ActivityPick</code>.</p>
 <h2 id="en-3-coins"><a href="#en-3-coins">3. Coins</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm amount banate waqt sabse bada coin pehle le sakta hai, jab yeh chapter wala set 10, 5, aur 1 ho. Yeh public idea hai, Paytm ka private number nahi.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm's could make an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter. This is a public idea, not a private Paytm number.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Largest coin that fits</p><p class="diagram__sub">Like Paytm, the larger coin is used first</p><p class="diagram__pill diagram__pill--ok">coins</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Amount</strong><span>what remains</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Largest</strong><span>divide</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Leftover</strong><span>next coin</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. How many fit","line":"Divide the amount by the coin"},{"title":"2. Remainder","line":"The leftover amount moves on to the next coin"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy amount banate waqt sabse bada coin pehle le sakta hai, jab yeh chapter wala set 10, 5, aur 1 ho.</p><p class="company__line lang-en">A system like Swiggy's could make an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Largest coin that fits</p><p class="diagram__sub">Like Swiggy, the larger coin is used first</p><p class="diagram__pill diagram__pill--ok">coins</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Amount</strong><span>what remains</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Largest</strong><span>divide</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>Leftover</strong><span>next coin</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. How many fit","line":"Divide the amount by the coin","focus":0},{"title":"2. Remainder","line":"The leftover amount moves on to the next coin","focus":1},{"title":"3. Leftover","line":"This node is Leftover. Its role in the picture is next coin.","focus":2}]</script></figure>
 <h3 id="en-31-largest-coin-first"><a href="#en-31-largest-coin-first">3.1 Largest coin first</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Largest coin first</p><p class="diagram__sub">Like a worked trace of Largest coin first</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>CoinGreedy</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>16</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>10</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>5</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. CoinGreedy","line":"makes the amount from the coins , , and .","focus":0},{"title":"2. 16","line":"The order of the array is the rule: largest first.","focus":1},{"title":"3. 10","line":"If you write first, the loop will fill the whole amount with first, sixteen coins, and will never get any work.","focus":2},{"title":"4. 5","line":"The order is written from large to small for that reason.","focus":3}]</script></figure>
 <p><code>CoinGreedy</code> makes the amount <code>16</code> from the coins <code>10</code>, <code>5</code>, and <code>1</code>. The order of the array is the rule: largest first. The loop does not sort. If you write <code>1</code> first, the loop will fill the whole amount with <code>1</code> first, sixteen coins, and <code>10</code> will never get any work. The order is written from large to small for that reason.</p>
 <p>Each coin has two integer lines. <code>amount / coin</code> says how many such coins fit. Integer division cuts off the fraction. <code>16 / 10</code> means <code>1</code>, not <code>1.6</code>. That count is added into <code>used</code>. <code>amount %= coin</code> is the leftover. <code>16 % 10</code> means <code>6</code>. The next coin runs on this <code>6</code>, not on the old <code>16</code>.</p>
 <p>The trace: <code>used = 0</code>, <code>amount = 16</code>.</p>
@@ -251,12 +593,13 @@
 <p>A coin in the middle can also be used zero times. Picture the amount <code>23</code>, with the same coins. Two <code>10</code> coins make <code>20</code>, leftover <code>3</code>. <code>3 / 5 = 0</code>, <code>used</code> does not grow, and the leftover stays <code>3</code>. Then three <code>1</code> coins. Five coins in total, leftover <code>0</code>. The <code>5</code> note did not fit in this amount. The loop does not ask for a separate <code>if</code> in order to skip it. A division result of <code>0</code> is the skip.</p>
 <p>A system like Paytm's could try the largest coin that fits, then the next coin on whatever amount remains. In this chapter that rule is safe for <code>10</code>, <code>5</code>, and <code>1</code>. Those values are the chapter's sample. They are not a private Paytm denomination list.</p>
 <h3 id="en-32-this-coin-set-is-safe"><a href="#en-32-this-coin-set-is-safe">3.2 This coin set is safe</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">This coin set is safe</p><p class="diagram__sub">Like a worked trace of This coin set is safe</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>10</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>5</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>0</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 10","line":"On , , and , largest-first gives the best count.","focus":0},{"title":"2. 5","line":"is a multiple of , twice.","focus":1},{"title":"3. 1","line":"is a multiple of five coins.","focus":2},{"title":"4. 0","line":"If you break a larger coin into smaller coins, the coin count grows.","focus":3}]</script></figure>
 <p>On <code>10</code>, <code>5</code>, and <code>1</code>, largest-first gives the best count. <code>10</code> is a multiple of <code>5</code>, twice. <code>5</code> is a multiple of five <code>1</code> coins. If you break a larger coin into smaller coins, the coin count grows. It does not shrink. That is why it is not better to skip a larger coin that fits now and start with smaller coins. <code>1</code> is at the end, so no positive leftover gets stuck. On this set the second line will be <code>0</code> after every non-negative amount, as long as the amount starts at <code>0</code> or above and the coins include <code>1</code>.</p>
 <p>On <code>4</code>, <code>3</code>, <code>1</code> there is no chain of multiples like that. <code>4</code> is not made of two <code>3</code> coins. On the amount <code>6</code>, if you take one <code>4</code>, <code>2</code> remains, <code>3</code> does not cover that <code>2</code>, and two <code>1</code> coins are used. Two <code>3</code> coins were better. Greedy gets stuck there because the first choice does not open again. The array in this file is not that set.</p>
 <p>The leftover line is printed so you can see that the rule was able to finish the amount. <code>0</code> means nothing remained. If the coin list had no <code>1</code> and the amount were <code>16</code>, with only <code>10</code> and <code>5</code>, then <code>used</code> would be <code>2</code> and the leftover would be <code>1</code>. The program would not crash. It would show an unfinished amount. This file has <code>1</code>, so the second line is <code>0</code>.</p>
 <figure class="code"><figcaption><span>CoinGreedy.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CoinGreedy {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
         <span class="tok-k">int</span> amount = <span class="tok-n">16</span>;
         <span class="tok-k">int</span> used = <span class="tok-n">0</span>;
@@ -279,9 +622,333 @@
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Activity walk, already sorted</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>The end-time order is given. Three activities fit in this sample.</td></tr><tr><td>Activity sort plus walk</td><td><code>O(n log n)</code></td><td><code>O(1) extra</code></td><td>The sort is a separate bill. The walk after it is <code>O(n)</code>.</td></tr><tr><td>Coins 10, 5, 1</td><td><code>O(1) here</code></td><td><code>O(1)</code></td><td>Three fixed coins, division. Amount <code>16</code> is three coins.</td></tr><tr><td>Greedy coins, non-canonical</td><td><code>wrong answer</code></td><td><code>O(1)</code></td><td>On <code>1, 3, 4</code> and amount <code>6</code>, greedy is not optimal. Use DP.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a>. One max reach is <code>O(n)</code>. Either the last index is reachable or it is not. A <code>0</code> jump can trap you in the middle.</li><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a>. Like BFS layers, <code>O(n)</code> for the jumps. Keep the current end and the farthest.</li><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a>. One walk is <code>O(n)</code>. If the total gas is short, return <code>-1</code>. Start where the tank fell below zero.</li><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a>. Sort by end in <code>O(n log n)</code>, then a walk like the activity rule. Count the removals.</li><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a>. The last index of each letter is <code>O(n)</code>. Cut when the window reaches that last index.</li><li><a href="https://leetcode.com/problems/hand-of-straights/" rel="noopener noreferrer" target="_blank">Hand of Straights</a>. A sort or a map. Group size <code>k</code>. A leftover card is false.</li><li><a href="https://leetcode.com/problems/assign-cookies/" rel="noopener noreferrer" target="_blank">Assign Cookies</a>. Sort both in <code>O(n log n)</code>, then two pointers. The smallest child who is satisfied.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/jump-game/" rel="noopener noreferrer" target="_blank">Jump Game</a>. One max reach is <code>O(n)</code>. Either the last index is reachable or it is not. A <code>0</code> jump can trap you in the middle.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2, 3, 1, 1, 4</code> reaches the end. <code>3, 2, 1, 0, 4</code> gets stuck on the middle <code>0</code>.</p>
+<p>On the first array the reach grows from <code>0</code> to <code>2</code>, then index <code>1</code> pushes it to <code>1 + 3 = 4</code>. The last index <code>4</code> is inside that reach. On the second array the reach only gets to <code>3</code>, the jump there is <code>0</code>, and index <code>4</code> sits past the reach.</p>
+<figure class="code"><figcaption><span>Dsa18I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I1 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> reach = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (i &gt; reach) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+            reach = Math.max(reach, i + a[i]);
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one running max reach, stop if the index is past it</span>
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>}));
+        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">4</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time and the reach is one number, so space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> A single element, even <code>0</code>, is true because it is the end. An empty array is not an input here. A middle <code>0</code> with no reach beyond it is false. A negative jump is not in this statement.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/jump-game-ii/" rel="noopener noreferrer" target="_blank">Jump Game II</a>. Like BFS layers, <code>O(n)</code> for the jumps. Keep the current end and the farthest.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2, 3, 1, 1, 4</code> takes <code>2</code> jumps.</p>
+<p>At index <code>0</code> the far value is <code>2</code> and the end was <code>0</code>, so the first jump moves the end to <code>2</code>. Index <code>1</code> pushes far to <code>4</code>. Index <code>2</code> meets the end, the second jump lands on end <code>4</code>. Two layers cover the last index.</p>
+<figure class="code"><figcaption><span>Dsa18I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> jumps(<span class="tok-k">int</span>[] a) {
+        <span class="tok-k">int</span> jump = <span class="tok-n">0</span>, end = <span class="tok-n">0</span>, far = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length - <span class="tok-n">1</span>; i++) {
+            far = Math.max(far, i + a[i]);
+            <span class="tok-k">if</span> (i == end) {
+                jump++;
+                end = far;
+            }
+        }
+        <span class="tok-k">return</span> jump;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// each time i hits the current end, one layer is spent</span>
+        System.out.println(jumps(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. End and farthest are two numbers, so space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> One element never enters the loop, so the jump count is <code>0</code>. Two elements of the shape <code>1, 0</code> take one jump. A middle <code>0</code> can freeze far if the end never moves past it. A negative jump is not in this problem.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/gas-station/" rel="noopener noreferrer" target="_blank">Gas Station</a>. One walk is <code>O(n)</code>. If the total gas is short, return <code>-1</code>. Start where the tank fell below zero.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The start index is <code>3</code>. If the total gas is short, the result is <code>-1</code>.</p>
+<p><code>1-3</code>, <code>2-4</code>, and <code>3-5</code> each pull the tank below zero, so the start moves to <code>1</code>, then <code>2</code>, then <code>3</code>. <code>4-1 = 3</code> lifts the tank to <code>3</code>. <code>5-2 = 3</code> lifts it to <code>6</code>. The total is <code>0</code>, so the start stays <code>3</code>. With gas <code>2</code> and cost <code>3</code> the total is <code>-1</code>, so the result is <code>-1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I3 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> start(<span class="tok-k">int</span>[] gas, <span class="tok-k">int</span>[] cost) {
+        <span class="tok-k">int</span> tank = <span class="tok-n">0</span>, total = <span class="tok-n">0</span>, start = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; gas.length; i++) {
+            <span class="tok-k">int</span> gain = gas[i] - cost[i];
+            tank += gain;
+            total += gain;
+            <span class="tok-k">if</span> (tank &lt; <span class="tok-n">0</span>) {
+                start = i + <span class="tok-n">1</span>;
+                tank = <span class="tok-n">0</span>;
+            }
+        }
+        <span class="tok-k">return</span> total &lt; <span class="tok-n">0</span> ? -<span class="tok-n">1</span> : start;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// restart wherever the running tank drops below zero</span>
+        System.out.println(start(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>}));
+        System.out.println(start(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">3</span>}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. Tank, total, and start are three numbers, so space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Empty arrays skip the loop, total stays <code>0</code> and start stays <code>0</code>, but there is no station. One station whose gas equals its cost starts at <code>0</code>. A negative total returns <code>-1</code>. Duplicate station values still follow the same rule.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/non-overlapping-intervals/" rel="noopener noreferrer" target="_blank">Non-overlapping Intervals</a>. Sort by end in <code>O(n log n)</code>, then a walk like the activity rule. Count the removals.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One interval has to be removed. It is <code>[1, 3]</code>.</p>
+<p>Sorted by end: <code>[1,2]</code>, <code>[2,3]</code>, <code>[1,3]</code>, <code>[3,4]</code>. The first end is <code>2</code>. <code>[2,3]</code> starts at <code>2</code>, which is equal, so keep it and move the end to <code>3</code>. <code>[1,3]</code> starts at <code>1</code>, before that <code>3</code>, so remove it. <code>[3,4]</code> starts at <code>3</code>, equal, so keep it. The removal count is <code>1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// sort by end, then drop a start that lands before that end</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}, {<span class="tok-n">3</span>, <span class="tok-n">4</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}};
+        Arrays.sort(a, (x, y) -&gt; Integer.compare(x[<span class="tok-n">1</span>], y[<span class="tok-n">1</span>]));
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        <span class="tok-k">int</span> remove = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &lt; end) remove++;
+            <span class="tok-k">else</span> end = a[i][<span class="tok-n">1</span>];
+        }
+        System.out.println(remove);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> The sort is <code>O(n log n)</code> time. The walk is <code>O(n)</code>. Extra space is <code>O(1)</code>, apart from the sort.</p>
+<p><strong>Edges:</strong> An empty list should report <code>0</code> removals and must not read <code>a[0]</code>. One interval removes <code>0</code>. Back-to-back <code>[1,2]</code> and <code>[2,3]</code> do not overlap, because the test is strict <code>start &lt; end</code>. A duplicate of the same interval removes the second copy.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/partition-labels/" rel="noopener noreferrer" target="_blank">Partition Labels</a>. The last index of each letter is <code>O(n)</code>. Cut when the window reaches that last index.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The parts are <code>9</code>, <code>7</code>, and <code>8</code>.</p>
+<p>The last <code>a</code> is at index <code>8</code> and the last <code>b</code> is at <code>5</code>, but the window is pulled out to <code>8</code>. The cut at index <code>8</code> has length <code>9</code>, the string <code>ababcbaca</code>. The next letters pull the last index to <code>15</code>, length <code>7</code>. The remainder <code>hijhklij</code> has length <code>8</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// cut when the scan reaches the farthest last index in the window</span>
+        String s = <span class="tok-s">&quot;ababcbacadefegdehijhklij&quot;</span>;
+        <span class="tok-k">int</span>[] last = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) last[s.charAt(i) - <span class="tok-s">'a'</span>] = i;
+        <span class="tok-k">int</span> start = <span class="tok-n">0</span>, end = <span class="tok-n">0</span>;
+        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            end = Math.max(end, last[s.charAt(i) - <span class="tok-s">'a'</span>]);
+            <span class="tok-k">if</span> (i == end) {
+                <span class="tok-k">if</span> (out.length() &gt; <span class="tok-n">0</span>) out.append(<span class="tok-s">' '</span>);
+                out.append(i - start + <span class="tok-n">1</span>);
+                start = i + <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(out);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9 7 8</code></pre></figure>
+<p><strong>Time and space:</strong> The last-index pass and the walk are <code>O(n)</code> time. The <code>26</code> slots are <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty string has no part. One letter has length <code>1</code>. All equal letters are one part of length <code>n</code>. Two different letters can be two parts, <code>1 1</code>.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/hand-of-straights/" rel="noopener noreferrer" target="_blank">Hand of Straights</a>. A sort or a map. Group size <code>k</code>. A leftover card is false.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1,2,3,6,2,3,4,7,8</code> with group size <code>3</code> is true. <code>1,2,3,4</code> with size <code>3</code> is false.</p>
+<p>Nine cards make three groups: <code>1,2,3</code>, then the leftover <code>2,3,4</code>, then <code>6,7,8</code>. Four cards are not divisible by <code>3</code>, <code>4 % 3 = 1</code>, so one card is left over and the result is false.</p>
+<figure class="code"><figcaption><span>Dsa18I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.TreeMap;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I6 {
+    <span class="tok-k">static</span> <span class="tok-k">boolean</span> hand(<span class="tok-k">int</span>[] cards, <span class="tok-k">int</span> k) {
+        <span class="tok-k">if</span> (cards.length % k != <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        TreeMap&lt;Integer, Integer&gt; map = <span class="tok-k">new</span> TreeMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : cards) map.merge(x, <span class="tok-n">1</span>, Integer::sum);
+        <span class="tok-k">while</span> (!map.isEmpty()) {
+            <span class="tok-k">int</span> start = map.firstKey();
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; k; i++) {
+                <span class="tok-k">int</span> v = start + i;
+                Integer has = map.get(v);
+                <span class="tok-k">if</span> (has == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
+                <span class="tok-k">if</span> (has == <span class="tok-n">1</span>) map.remove(v);
+                <span class="tok-k">else</span> map.put(v, has - <span class="tok-n">1</span>);
+            }
+        }
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// every group must be k consecutive values</span>
+        System.out.println(hand(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>, <span class="tok-n">8</span>}, <span class="tok-n">3</span>));
+        System.out.println(hand(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>}, <span class="tok-n">3</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p><strong>Time and space:</strong> The map is <code>O(n log n)</code> time because every card is inserted once. Space is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> An empty hand with <code>k &gt; 0</code> is true, since nothing is left over. <code>k = 1</code> makes every card its own group, which is true. If <code>k</code> is larger than the length, the result is false. Duplicate values can break a consecutive chain when a count runs out.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/assign-cookies/" rel="noopener noreferrer" target="_blank">Assign Cookies</a>. Sort both in <code>O(n log n)</code>, then two pointers. The smallest child who is satisfied.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> child is satisfied. An empty cookie list gives <code>0</code>.</p>
+<p>Children are <code>1, 2, 3</code>. Cookies are <code>1, 1</code>. The first cookie <code>1</code> fits the first child <code>1</code>. The second cookie <code>1</code> is smaller than the next child <code>2</code>, so the cookie moves on and the child does not. The cookies end. The count is <code>1</code>. An empty cookie array never enters the loop, so the count is <code>0</code>.</p>
+<figure class="code"><figcaption><span>Dsa18I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
+<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18I7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> content(<span class="tok-k">int</span>[] child, <span class="tok-k">int</span>[] cookie) {
+        Arrays.sort(child);
+        Arrays.sort(cookie);
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (i &lt; child.length &amp;&amp; j &lt; cookie.length) {
+            <span class="tok-k">if</span> (cookie[j] &gt;= child[i]) i++;
+            j++;
+        }
+        <span class="tok-k">return</span> i;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// give the smallest fitting cookie to the smallest child</span>
+        System.out.println(content(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">1</span>}));
+        System.out.println(content(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Both sorts are <code>O(n log n)</code> time. The two pointers are <code>O(n)</code>. Extra space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> No children gives <code>0</code>. One cookie that is exactly equal satisfies that child. A negative cookie satisfies no positive greed. Duplicate cookies can satisfy the smaller children one by one.</p></div></details>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. A local rule.</strong> In greedy you do not try the whole future at once.</li><li><strong>2. Activities.</strong> The array in the file is <code>{1, 3}</code>, <code>{2, 4}</code>, <code>{3, 5}</code>, <code>{5, 7}</code>.</li><li><strong>3. Coins.</strong> <code>CoinGreedy</code> makes the amount <code>16</code> from the coins <code>10</code>, <code>5</code>, and <code>1</code>.</li><li>greedy is a local rule that does not open a choice again. Keep a rule only when it does not spoil the best answer. A meeting that starts early, and an arbitrary coin set, are both unsafe examples. The two rules in this chapter are safe on their own data.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why is <code>(2,4)</code> skipped when <code>(3,5)</code> is chosen?</li><li>Why does <code>count</code> not start at <code>0</code>?</li><li>If you replace <code>&gt;=</code> with <code>&gt;</code>, which meetings fall out?</li><li>Why does the file not sort the activities? What order does it assume the array is in?</li><li>How many times are <code>10</code>, <code>5</code>, and <code>1</code> used on <code>16</code>? Write the three division steps.</li><li>Why is the <code>5</code> coin used zero times on the amount <code>23</code>?</li><li>On coins <code>4</code>, <code>3</code>, <code>1</code> and the amount <code>6</code>, why does largest-first count three coins, when two <code>3</code> coins are enough?</li></ol>
+<ol><li>Why is <code>(2,4)</code> skipped when <code>(3,5)</code> is chosen?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>(2,4)</code> is skipped because start <code>2</code> is before end <code>3</code>. <code>(3,5)</code> is chosen because <code>3 &gt;= 3</code>.</p>
+<p>The first meeting <code>(1,3)</code> is already taken, so the end is <code>3</code>. <code>(2,4)</code> begins during that meeting, and <code>2 &gt;= 3</code> is false. <code>(3,5)</code> begins on that same minute, <code>3 &gt;= 3</code> is true, the count grows, and the new end becomes <code>5</code>.</p>
+<figure class="code"><figcaption><span>Dsa18Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// (2,4) starts before end 3; (3,5) starts on that end</span>
+        <span class="tok-k">int</span> end = <span class="tok-n">3</span>;
+        <span class="tok-k">int</span> startSkip = <span class="tok-n">2</span>;
+        <span class="tok-k">int</span> startTake = <span class="tok-n">3</span>;
+        System.out.println(startSkip &gt;= end);
+        System.out.println(startTake &gt;= end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true</code></pre></figure>
+<p><strong>Time and space:</strong> One comparison is <code>O(1)</code> time and <code>O(1)</code> space. The full sorted walk is <code>O(n)</code>.</p>
+<p><strong>Edges:</strong> An empty list has no first meeting. One meeting never asks about a skip. A negative start still falls before end <code>3</code>. Two meetings that both start at <code>2</code> are both skipped while the end is <code>3</code>.</p></div></details>
+<ol start="2"><li>Why does <code>count</code> not start at <code>0</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>count</code> starts at <code>1</code> because <code>(1,3)</code> is chosen before the loop. Its end is <code>3</code>.</p>
+<p>A start of <code>0</code> would drop that first meeting, and the final print could become <code>2</code> instead of <code>3</code>. The loop begins at index <code>1</code>, so the seed <code>1</code> is the first choice.</p>
+<figure class="code"><figcaption><span>Dsa18Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the first meeting is taken before the loop, so count starts at 1</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        System.out.println(count);
+        System.out.println(end);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> The seed is <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array crashes on <code>a[0]</code>, and that is not this sample. One meeting keeps count <code>1</code> and the loop never runs. A negative end would be what the next <code>&gt;=</code> compares against. A duplicate of the first meeting is not counted twice by the seed.</p></div></details>
+<ol start="3"><li>If you replace <code>&gt;=</code> with <code>&gt;</code>, which meetings fall out?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>(3,5)</code> falls out. The count drops from <code>3</code> to <code>2</code>.</p>
+<p>Under <code>&gt;</code>, <code>(2,4)</code> is still skipped, because start <code>2</code> is smaller than end <code>3</code>. <code>(3,5)</code> starts at <code>3</code>, equal to end <code>3</code>, and <code>3 &gt; 3</code> is false, so this is the meeting that newly falls. The end stays <code>3</code>. <code>(5,7)</code> starts at <code>5</code>, which is greater than that <code>3</code>, so it is still chosen. The count is <code>2</code>.</p>
+<figure class="code"><figcaption><span>Dsa18Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// strict &gt; rejects the meeting that starts exactly at the end</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">int</span> count = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> end = a[<span class="tok-n">0</span>][<span class="tok-n">1</span>];
+        String fell = <span class="tok-s">&quot;&quot;</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
+            <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] &gt; end) {
+                count++;
+                end = a[i][<span class="tok-n">1</span>];
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[i][<span class="tok-n">0</span>] == end) {
+                fell = a[i][<span class="tok-n">0</span>] + <span class="tok-s">&quot;,&quot;</span> + a[i][<span class="tok-n">1</span>];
+            }
+        }
+        System.out.println(fell);
+        System.out.println(count);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3,5
+2</code></pre></figure>
+<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> If no meeting starts exactly at the end, <code>&gt;</code> and <code>&gt;=</code> give the same count. One meeting has nothing to drop. An empty list crashes on <code>a[0]</code>. A negative start is still skipped by the <code>&gt;</code> test.</p></div></details>
+<ol start="4"><li>Why does the file not sort the activities? What order does it assume the array is in?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The file does not sort. It assumes the ends are already <code>3, 4, 5, 7</code>.</p>
+<p>The array is <code>{{1,3},{2,4},{3,5},{5,7}}</code>. The loop treats index <code>0</code> as the earliest finish. The ends increase, so this order is safe. Scramble the pairs and the first choice can be the wrong meeting.</p>
+<figure class="code"><figcaption><span>Dsa18Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the file trusts index 0 as the earliest finish</span>
+        <span class="tok-k">int</span>[][] a = {{<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">3</span>, <span class="tok-n">5</span>}, {<span class="tok-n">5</span>, <span class="tok-n">7</span>}};
+        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : a) System.out.println(row[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+4
+5
+7</code></pre></figure>
+<p><strong>Time and space:</strong> Reading the ends is <code>O(n)</code> time and <code>O(1)</code> extra space. A sort on top is <code>O(n log n)</code>.</p>
+<p><strong>Edges:</strong> An empty array has no end. One pair is treated as its own end. A negative end that should come first will not become the first choice without a sort. Duplicate ends <code>3, 3</code> keep whichever pair the file already has first.</p></div></details>
+<ol start="5"><li>How many times are <code>10</code>, <code>5</code>, and <code>1</code> used on <code>16</code>? Write the three division steps.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>10</code> is used once, <code>5</code> once, and <code>1</code> once. The steps are <code>16/10</code>, <code>6/5</code>, and <code>1/1</code>.</p>
+<p><code>16 / 10 = 1</code>, remainder <code>6</code>. <code>6 / 5 = 1</code>, remainder <code>1</code>. <code>1 / 1 = 1</code>, remainder <code>0</code>. The three coins are <code>10 + 5 + 1</code>.</p>
+<figure class="code"><figcaption><span>Dsa18Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// integer division, then the remainder becomes the next amount</span>
+        <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> amount = <span class="tok-n">16</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            System.out.println((amount / coin) + <span class="tok-s">&quot; &quot;</span> + (amount % coin));
+            amount %= coin;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 6
+1 1
+1 0</code></pre></figure>
+<p><strong>Time and space:</strong> Three fixed coins are <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> gives three counts of <code>0</code> and leftover <code>0</code>. A single coin <code>1</code> uses a count equal to the amount. A negative amount is not a case for this loop. A duplicate <code>10</code> written twice gives <code>0</code> on the second <code>10</code> once the remainder is already smaller.</p></div></details>
+<ol start="6"><li>Why is the <code>5</code> coin used zero times on the amount <code>23</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The <code>5</code> coin is used zero times because two <code>10</code>s leave <code>3</code>, and <code>3 / 5 = 0</code>.</p>
+<p><code>23 / 10 = 2</code>, leftover <code>3</code>. <code>3 / 5 = 0</code>, the used count does not grow, and the leftover stays <code>3</code>. <code>3 / 1 = 3</code>. Total coins are <code>2 + 0 + 3 = 5</code>. No extra <code>if</code> is required. A division of <code>0</code> is the skip.</p>
+<figure class="code"><figcaption><span>Dsa18Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 3 is smaller than 5, so the middle division is zero</span>
+        <span class="tok-k">int</span>[] coins = {<span class="tok-n">10</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>};
+        <span class="tok-k">int</span> amount = <span class="tok-n">23</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            System.out.println(amount / coin);
+            amount %= coin;
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Three coins are <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> Amount <code>5</code> uses the <code>5</code> coin once. Amount <code>0</code> uses it zero times again. If the coin list has no <code>5</code>, this step never appears. A negative amount can flip the sign of division, and this sample is non-negative.</p></div></details>
+<ol start="7"><li>On coins <code>4</code>, <code>3</code>, <code>1</code> and the amount <code>6</code>, why does largest-first count three coins, when two <code>3</code> coins are enough?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Largest-first counts <code>3</code> coins: one <code>4</code> and two <code>1</code>s. Two <code>3</code>s finish the job in <code>2</code> coins.</p>
+<p><code>6 / 4 = 1</code>, remainder <code>2</code>. <code>2 / 3 = 0</code>. <code>2 / 1 = 2</code>. The total is <code>3</code>. <code>4</code> is not a multiple of <code>3</code>, so the first choice is never reopened and the better <code>3+3</code> is missed.</p>
+<figure class="code"><figcaption><span>Dsa18Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa18Q7 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> greedy(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">int</span> used = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
+            used += amount / coin;
+            amount %= coin;
+        }
+        <span class="tok-k">return</span> used;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 4 then two 1s is 3 coins; two 3s is the better 2</span>
+        System.out.println(greedy(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">4</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, <span class="tok-n">6</span>));
+        System.out.println(<span class="tok-n">6</span> / <span class="tok-n">3</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Time is the length of the coin list, here <code>O(1)</code>, and space is <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Amount <code>0</code> has count <code>0</code>. A lone coin <code>1</code> uses count <code>6</code>. A negative coin can break the division. With duplicate coins <code>3, 3, 1</code>, the first <code>3</code> is used twice and the second <code>3</code> is zero, so the count becomes <code>2</code>.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, sort four meetings by end time, then apply the same next-start rule. The pairs are these, unsorted for now: <code>(6,8)</code>, <code>(1,3)</code>, <code>(2,5)</code>, <code>(5,7)</code>. After the sort the order should be <code>(1,3)</code>, <code>(2,5)</code>, <code>(5,7)</code>, <code>(6,8)</code>. Take the first meeting. Skip the one whose start is before the current end. Take the one whose start is equal to the end or after it, and change the end. Write the count and the chosen pairs.</p>
 <p>The count should be <code>2</code>. <code>(1,3)</code> is chosen, and the end is <code>3</code>. <code>(2,5)</code> collides at start <code>2</code>. <code>(5,7)</code> is chosen at start <code>5</code>, and the end is <code>7</code>. <code>(6,8)</code> collides with this new end at start <code>6</code>. The chosen pairs are <code>(1,3)</code> and <code>(5,7)</code>. Along with that, write the account of the amount <code>23</code> from coins <code>10</code>, <code>5</code>, and <code>1</code>. Two <code>10</code> coins, zero <code>5</code> coins, three <code>1</code> coins, five coins in total, leftover <code>0</code>. Then change the numbers in <code>ActivityPick</code> and <code>CoinGreedy</code> to these samples and run them. Do not put the meetings into the file without sorting them, because that file does not sort. Leave the coin array in large-to-small order.</p>
@@ -300,6 +967,7 @@
 <p>On <code>10, 5, 1</code> there is no getting stuck like that, because a larger coin is made of the smaller coins and the count grows when you break it. With <code>1</code> present, the leftover reaches <code>0</code>. That is why the array in <code>CoinGreedy</code> is a safe set. Copying this same loop onto every coin list does not turn greedy into magic.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../shortest-path/"><span>Previous</span><strong>Shortest Path</strong></a><a class="pager__next" href="../backtracking/"><span>Next</span><strong>Backtracking</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -307,7 +975,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

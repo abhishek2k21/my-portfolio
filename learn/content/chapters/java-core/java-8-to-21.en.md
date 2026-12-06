@@ -14,29 +14,42 @@ This chapter asks three questions. What have you already taken from Java 8, and 
 
 The programs run on Java 21 and they finish. A record and a switch share one file. A sealed type is the second file. A text block is the third file. A virtual thread is the fourth file. A full class for lambda, stream, and `Optional` is not repeated here. That work belongs to earlier chapters. Here you only get their place, and the newer tools around them.
 
-A backend job's JDK is often one LTS release. Java 17 stayed for a long time. Java 21 is the LTS that new projects choose now. The examples on this site were checked on Java 21. If you read an old blog you may treat `var` as magic, or treat a record as "just a class". This chapter removes that confusion first.
+A backend job's JDK is often one LTS release. Java 17 stayed for a long time. Java 21 is also an LTS, and since September 2025 Java 25 is the LTS that new projects choose. The examples on this site were checked on Java 21, which is still a supported LTS. If you read an old blog you may treat `var` as magic, or treat a record as "just a class". This chapter removes that confusion first.
 
 A system like LinkedIn could use records and virtual threads in a Java service. The samples show those language features. They are not LinkedIn's private JDK choice, record schema, or thread pool.
 
 ## 1. Java 8 in one sitting
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ka Java service lambda, stream, aur Optional use kare. Yeh LinkedIn ka private JDK choice nahi hai.
-en: A system like LinkedIn could use lambdas, streams, and Optional in a Java service. This is not a claim about LinkedIn's private JDK choice.
+name: Google Maps
+hi: Ek system jaise Google Maps ka Java service lambda, stream, aur Optional use kare.
+en: A system like Google Maps could use lambdas, streams, and Optional in a Java service.
 :::
 
 :::steps
 title: Java 8 tools
-subtitle: Like LinkedIn using a lambda in a Java service
+subtitle: Like Google Maps using a lambda in a Java service
 nodes: Lambda | Stream | Optional
 captions: small behaviour | pipeline | missing value
 pill: ok | since Java 8
-step: 1. Pass the behaviour | A lambda is a small function
-step: 2. A missing value | Optional shows a value or an empty box
+step: 1. Pass the behaviour | A lambda is a small function | focus: 0
+step: 2. A missing value | Optional shows a value or an empty box | focus: 2
+step: 3. Stream | This node is Stream. Its role in the picture is pipeline. | focus: 1
 :::
 
 ### 1.1 Lambda, stream, and Optional
+
+:::steps
+title: Lambda, stream, and Optional
+subtitle: Like a worked trace of Lambda, stream, and Optional
+nodes: Optional | () -> 21 | PoolDemo | null
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Optional | Lambda, stream, and already have their own chapters. | focus: 0
+step: 2. () -> 21 | You do not learn them again here. | focus: 1
+step: 3. PoolDemo | Only place them on the timeline. | focus: 2
+step: 4. null | Before Java 8, passing a small behaviour meant writing a whole anonymous class. | focus: 3
+:::
 
 Lambda, stream, and `Optional` already have their own chapters. You do not learn them again here. Only place them on the timeline. Before Java 8, passing a small behaviour meant writing a whole anonymous class. A lambda turned that behaviour into something like a short function. `() -> 21` in `PoolDemo` is that shape. The detail lives in the chapter about functional interfaces.
 
@@ -72,22 +85,35 @@ A default method can give an interface a small utility. Do not turn it into a wh
 ## 2. Java 11 to 17
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ka Java service record se chhota data packet rakhe. Yeh LinkedIn ka private record schema nahi hai.
-en: A system like LinkedIn could use a record for a small data packet in a Java service. This is not LinkedIn's private record schema.
+name: Zomato
+hi: Ek system jaise Zomato ka Java service record se chhota data packet rakhe.
+en: A system like Zomato could use a record for a small data packet in a Java service.
 :::
 
 :::steps
 title: Record as data
-subtitle: Like LinkedIn using a record in a Java service
+subtitle: Like Zomato using a record in a Java service
 nodes: Fields | Record | Switch
 captions: id and total | value object | band
 pill: ok | data held
-step: 1. Build the record | The constructor holds the data from the components
-step: 2. Choose with switch | The total maps to one band number
+step: 1. Build the record | The constructor holds the data from the components | focus: 0
+step: 2. Choose with switch | The total maps to one band number | focus: 1
+step: 3. Switch | This node is Switch. Its role in the picture is band. | focus: 2
 :::
 
 ### 2.1 var, text blocks, switch
+
+:::steps
+title: var, text blocks, switch
+subtitle: Like a worked trace of var, text blocks, switch
+nodes: var | var city = "Bengaluru" | String | new ArrayList<String>()
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. var | arrived in Java 10, and people picked it up on the Java 11 LTS. | focus: 0
+step: 2. var city = "Bengaluru" | It is for a local variable. | focus: 1
+step: 3. String | The compiler looks at the right side and works out the type. | focus: 2
+step: 4. new ArrayList<String>() | You cannot later put a number into that same variable. | focus: 3
+:::
 
 `var` arrived in Java 10, and people picked it up on the Java 11 LTS. It is for a local variable. The compiler looks at the right side and works out the type. `var city = "Bengaluru"` is a `String`. You cannot later put a number into that same variable. `var` is not dynamic typing. Java still knows the type at compile time. You simply did not write the name twice on the left.
 
@@ -203,22 +229,35 @@ If you remove `strip`, the newline at the end of the text block can meet the new
 ## 3. Java 21
 
 :::company
-name: LinkedIn
-hi: Ek system jaise LinkedIn ka Java service virtual threads use kare jab kaam network ka wait kare. Yeh LinkedIn ka private thread pool nahi hai.
-en: A system like LinkedIn could use virtual threads in a Java service when work waits on the network. This is not LinkedIn's private thread pool.
+name: Swiggy
+hi: Ek system jaise Swiggy ka Java service virtual threads use kare jab kaam network ka wait kare.
+en: A system like Swiggy could use virtual threads in a Java service when work waits on the network.
 :::
 
 :::steps
 title: Virtual threads
-subtitle: Like LinkedIn using a virtual thread in a Java service
+subtitle: Like Swiggy using a virtual thread in a Java service
 nodes: Task | Virtual | Carrier
 captions: waiting work | light thread | platform thread
 pill: ok | for waiting work
-step: 1. A light thread | ofVirtual starts one virtual thread
-step: 2. Join waits | main moves on after the worker prints
+step: 1. A light thread | ofVirtual starts one virtual thread | focus: 0
+step: 2. Join waits | main moves on after the worker prints | focus: 1
+step: 3. Carrier | This node is Carrier. Its role in the picture is platform thread. | focus: 2
 :::
 
 ### 3.1 Virtual threads
+
+:::steps
+title: Virtual threads
+subtitle: Like a worked trace of Virtual threads
+nodes: Thread | main | join | virtual
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Thread | Before Java 21 every was a platform thread, tied to an operating-system thread. | focus: 0
+step: 2. main | Many requests that wait on the network ask for that many OS threads. | focus: 1
+step: 3. join | An OS thread is expensive. | focus: 2
+step: 4. virtual | A virtual thread is a light thread of the JVM. | focus: 3
+:::
 
 Before Java 21 every `Thread` was a platform thread, tied to an operating-system thread. Many requests that wait on the network ask for that many OS threads. An OS thread is expensive. A virtual thread is a light thread of the JVM. Many virtual threads run on top of a few platform threads. When a virtual thread waits on the network, the JVM can take that thread off the carrier and run other work on the same carrier.
 
@@ -252,7 +291,19 @@ A system like LinkedIn could use virtual threads in a Java service when work wai
 
 ### 3.2 What a beginner should actually use
 
-Keep the JDK on Java 21. It is an LTS, and the programs on this site run on it. In code, first use the things you can explain on a whiteboard in a minute.
+:::steps
+title: What a beginner should actually use
+subtitle: Like a worked trace of What a beginner should actually use
+nodes: Order | Optional | join | var city = "Bengaluru"
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. Order | It is an LTS, and the programs on this site run on it. | focus: 0
+step: 2. Optional | In code, first use the things you can explain on a whiteboard in a minute. | focus: 1
+step: 3. join | - Use a record for small packets of data, such as . | focus: 2
+step: 4. var city = "Bengaluru" | Keep an ordinary class for a large mutable entity. | focus: 3
+:::
+
+For a new project, keep the JDK on Java 25. It has been the current LTS since September 2025. The programs on this site were checked on Java 21, which is still an LTS. In code, first use the things you can explain on a whiteboard in a minute.
 
 - Use a record for small packets of data, such as `Order`. Keep an ordinary class for a large mutable entity.
 - Use a switch expression when you want a result from a few values and you do not want fall-through.
@@ -264,15 +315,264 @@ Keep the JDK on Java 21. It is an LTS, and the programs on this site run on it. 
 
 > Remember: Java 8 gave lambda, stream, and Optional. A record is a small class for data. Sealed closes the list. A virtual thread is a light thread for work that waits. If you cannot explain a feature, do not put it in the code yet.
 
+## Summary
+
+- **1. Java 8 in one sitting.** Lambda, stream, and `Optional` already have their own chapters.
+- **2. Java 11 to 17.** `var` arrived in Java 10, and people picked it up on the Java 11 LTS.
+- **3. Java 21.** Before Java 21 every `Thread` was a platform thread, tied to an operating-system thread.
+- Java 8 gave lambda, stream, and Optional. A record is a small class for data. Sealed closes the list. A virtual thread is a light thread for work that waits. If you cannot explain a feature, do not put it in the code yet.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. Which release do lambda, stream, and `Optional` belong to, and why is their full detail not in this chapter?
+
+:::answer
+**Answer:** Lambda, stream, and `Optional` belong to Java 8. Their full detail is not in this chapter because earlier chapters already walk through them. This chapter is a map of which release brought which tool.
+
+A lambda is a function written inline. A stream is a pipeline over a sequence. `Optional` is the box that is either empty or present. Java 8 shipped all three together.
+
+Walk the prints. The first line is `8`, the release. `Optional.of("Bengaluru").orElse("x")` prints `Bengaluru`. `List.of("a").stream().count()` prints `1`. An empty box prints the default `none`. An empty list's stream prints `0`. The five lines mark the release and show that the tools run. They are not a second copy of those chapters.
+
+```java Java8FeaturesAnswer.java run
+import java.util.List;
+import java.util.Optional;
+
+public class Java8FeaturesAnswer {
+    public static void main(String[] args) {
+        // Lambda, stream, and Optional arrived together in Java 8
+        System.out.println(8);
+        System.out.println(Optional.of("Bengaluru").orElse("x"));
+        System.out.println(List.of("a").stream().count());
+        System.out.println(Optional.empty().orElse("none"));
+        System.out.println(List.of().stream().count());
+    }
+}
+```
+
+```output
+8
+Bengaluru
+1
+none
+0
+```
+
+**Edges:** An empty stream counts 0. One element counts 1. `Optional.of(null)` throws, while `empty()` is the absent case and prints the default. The limit of this chapter is the overview: these lines are not the whole `Optional` or stream API.
+:::
+
 2. How does a default method keep an old implementing class from breaking?
+
+:::answer
+**Answer:** A default method keeps an old implementing class from breaking because the new interface method already has a body. Classes that only implemented the earlier methods still compile, and they inherit that body.
+
+A default method is a concrete method written on an interface. A class may override it. It does not have to, which is why an old class survives the new method.
+
+Walk the prints. `Notifier` declares `send` with no body and `copies` with a default that returns 2. `OldNotifier` implements only `send`. `main` calls `send("ping")`, which prints `ping`. `copies()` was never written on `OldNotifier`, so the default runs and the next line is `2`. The last line is `true` because the object is a `Notifier`. If `copies` had been abstract, `OldNotifier` would not have compiled.
+
+```java DefaultMethodAnswer.java run
+public class DefaultMethodAnswer {
+    interface Notifier {
+        void send(String message);
+
+        default int copies() {
+            return 2;
+        }
+    }
+
+    static class OldNotifier implements Notifier {
+        public void send(String message) {
+            System.out.println(message);
+        }
+    }
+
+    public static void main(String[] args) {
+        // The old class has no copies method. The interface default fills it in.
+        Notifier notifier = new OldNotifier();
+        notifier.send("ping");
+        System.out.println(notifier.copies());
+        System.out.println(notifier instanceof Notifier);
+    }
+}
+```
+
+```output
+ping
+2
+true
+```
+
+**Edges:** One old class survives the added method. An empty message still goes through `send` and prints a blank line. A class may override `copies` and return another number. The limit is two interfaces whose default methods collide: the class must then choose a body. A brand-new abstract method, with no default, is the change that breaks the old class.
+:::
+
 3. After `var city = "Bengaluru"`, what is the type of `city`, and why does `var` not work on a field?
+
+:::answer
+**Answer:** After `var city = "Bengaluru"`, the type of `city` is `String`. The compiler reads it from the initializer. `var` does not work on a field because a field's type is part of the class other files compile against, and `var` is allowed only for a local variable that already has an initializer.
+
+`var` is not a dynamic type. The variable still has one fixed type. The word only lets the compiler copy that type from the right-hand side.
+
+Walk the prints. The initializer is a string literal, so `city` is a `String`. The first line is `Bengaluru`. `getClass().getSimpleName()` prints `String`. `var empty = ""` is also a `String`, and its length prints `0`. A field written as `var city` is illegal and is not in this file. `var mystery = null` is illegal too, because `null` alone has no type to copy.
+
+```java VarLocalAnswer.java run
+public class VarLocalAnswer {
+    public static void main(String[] args) {
+        var city = "Bengaluru";
+        // var is inferred here as String. A field would need the type written out.
+        System.out.println(city);
+        System.out.println(city.getClass().getSimpleName());
+        var empty = "";
+        System.out.println(empty.length());
+    }
+}
+```
+
+```output
+Bengaluru
+String
+0
+```
+
+**Edges:** An empty string is still `String`, length 0. One word, `Bengaluru`, is `String`. `null` with no target type cannot initialize `var`. The limit is a field, a parameter, or a return type: those need a written type. `var` stays on the local.
+:::
+
 4. Why does `ModernJava` print `Order[id=A1, total=90]` on the third line?
+
+:::answer
+**Answer:** The third line is `Order[id=A1, total=90]` because a record generates `toString` from its components. Nobody wrote that method. The first line is the id `A1`. The second line is band `1`, because `total` is 90 and that case returns 1.
+
+A record is a class whose job is to hold named values. The compiler builds the constructor, the accessors, `equals`, `hashCode`, and `toString`. The accessor here is `id()`, not a hand-written `getId`.
+
+Walk the prints. `new Order("A1", 90)` stores the two components. `order.id()` prints `A1`. The switch matches 90 and the band prints `1`. `println(order)` uses the generated text, so the third line is `Order[id=A1, total=90]`. A total of 100 selects band 2, and that check prints `2`. A total of 0 matches no listed case, the default band is 0, and the last line is `0`.
+
+```java RecordPrintAnswer.java run
+public class RecordPrintAnswer {
+    record Order(String id, int total) {}
+
+    public static void main(String[] args) {
+        Order order = new Order("A1", 90);
+        int band = switch (order.total()) {
+            case 90 -> 1;
+            case 100 -> 2;
+            default -> 0;
+        };
+        System.out.println(order.id());
+        System.out.println(band);
+        // The record prints its own components. Nobody wrote toString.
+        System.out.println(order);
+        System.out.println(new Order("A1", 100).total() == 100 ? 2 : 0);
+        System.out.println(new Order("A1", 0).total() == 0 ? 0 : 1);
+    }
+}
+```
+
+```output
+A1
+1
+Order[id=A1, total=90]
+2
+0
+```
+
+**Edges:** One record value prints one generated line. An empty id would still print, as `Order[id=, total=90]`, if you passed `""`. A `null` id prints `Order[id=null, total=90]`. The limit of the switch is a total that matches no listed case: it uses `default` and band 0. There is no setter. A different total is a new `Order`.
+:::
+
 5. How does the switch in a sealed `Result` compile even without `default`?
+
+:::answer
+**Answer:** The switch compiles without `default` because `Result` is sealed and `permits` names only `Ok` and `Err`. Both have a `case`, so every value the type allows is covered.
+
+Sealed means no other class may implement `Result` unless it is added to `permits`. The compiler knows the full list, so the switch is exhaustive: nothing legal is left over.
+
+Walk the prints. `label(new Ok(7))` matches `case Ok ok`, reads `value()` 7, and prints `ok 7`. `label(new Err("missing"))` matches `case Err err` and prints `err missing`. There is no `default` arm. Add a third type to `permits` and leave this switch as it is, and compilation fails until a third `case` exists. A forgotten case does not fall into a silent default.
+
+```java SealedSwitchAnswer.java run
+public class SealedSwitchAnswer {
+    sealed interface Result permits Ok, Err {}
+
+    record Ok(int value) implements Result {}
+
+    record Err(String message) implements Result {}
+
+    static String label(Result result) {
+        return switch (result) {
+            case Ok ok -> "ok " + ok.value();
+            case Err err -> "err " + err.message();
+        };
+    }
+
+    public static void main(String[] args) {
+        // permits lists only Ok and Err, so the switch needs no default
+        System.out.println(label(new Ok(7)));
+        System.out.println(label(new Err("missing")));
+    }
+}
+```
+
+```output
+ok 7
+err missing
+```
+
+**Edges:** One `Ok` prints `ok` plus the number. An empty message prints `err ` with nothing after the space. A `null` `Result` matches neither `Ok` nor `Err`, and the switch throws. The limit is a new permitted type: the switch has to grow in the same change. This file permits exactly two types.
+:::
+
 6. Why does `BlockDemo` print only `hello`?
+
+:::answer
+**Answer:** `BlockDemo` prints only `hello` because `strip()` removes the leftover indentation and the newline the text block keeps at the end. `println` then writes that one word and its own newline.
+
+A text block is a string between triple quotes. It keeps line breaks. The closing quotes also decide how much leading space was only indentation. `strip` deletes whitespace at both ends, including a final newline.
+
+Walk the prints. After incidental indentation is removed, the block's content is `hello` plus a newline. `text.strip()` returns `hello` with no newline. `println` writes that word and one newline. The screen is the single line `hello`.
+
+```java TextBlockHelloAnswer.java run
+public class TextBlockHelloAnswer {
+    public static void main(String[] args) {
+        String text = """
+                hello
+                """;
+        // strip removes the leftover newline, so println writes one line
+        System.out.println(text.strip());
+    }
+}
+```
+
+```output
+hello
+```
+
+**Edges:** An empty text block strips to an empty string, and `println` then writes a blank line. One word does not need a text block; ordinary quotes are enough. A `null` string has no `strip` to call. The limit is forgetting `strip` when the block ends in a newline: `println` adds another newline, and a blank line shows up under `hello`.
+:::
+
 7. Why does a virtual thread not speed up a CPU-heavy loop, and why is `join` in the demo?
+
+:::answer
+**Answer:** A virtual thread does not speed up a CPU-heavy loop because that loop keeps a carrier platform thread busy the whole time. Virtual threads help when the work waits, for example on a socket, because the runtime can park the virtual thread and reuse the carrier. `join` is in the demo so `main` does not return before the worker prints. If only virtual threads are still running, the JVM is allowed to exit.
+
+A virtual thread is a light thread the JVM schedules onto a small set of platform threads. A platform thread is tied to an operating-system thread. The carrier is the platform thread currently running that virtual thread.
+
+Walk the prints. `Thread.ofVirtual().start` runs a lambda that prints `worker`. `join` holds `main` until that lambda returns. The next line is `main`. `isVirtual()` prints `true`. This file has no counting loop, so the third line is not a timing result. Marking a tight numeric loop virtual would not make the arithmetic faster.
+
+```java VirtualJoinAnswer.java run
+public class VirtualJoinAnswer {
+    public static void main(String[] args) throws Exception {
+        Thread worker = Thread.ofVirtual().start(() -> System.out.println("worker"));
+        // join keeps main alive until the virtual worker has printed
+        worker.join();
+        System.out.println("main");
+        System.out.println(worker.isVirtual());
+    }
+}
+```
+
+```output
+worker
+main
+true
+```
+
+**Edges:** One virtual thread still needs `join` if `main` must see its print. Zero `join` is the limit where the line can vanish because the process exits. A `null` task is not started. A CPU-bound loop is the other limit: the virtual label does not speed it up.
+:::
 
 ## Assignment
 

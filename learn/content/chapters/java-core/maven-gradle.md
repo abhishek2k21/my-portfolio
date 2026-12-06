@@ -19,22 +19,35 @@ Backend job ka pehla din aksar yahi hota hai: repo kholo, `mvn test` ya `gradle 
 ## 1. Why build tools
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay ka build tool libraries ko coordinate se kheench kar classpath bana de. Yeh Razorpay ka private build file nahi hai.
-en: A system like Razorpay could use a build tool that pulls libraries by coordinate and builds the classpath. This is not Razorpay's private build file.
+name: Swiggy
+hi: Ek system jaise Swiggy ka build tool libraries ko coordinate se kheench kar classpath bana de.
+en: A system like Swiggy could use a build tool that pulls libraries by coordinate and builds the classpath.
 :::
 
 :::steps
 title: Pull a library
-subtitle: Jaise Razorpay build tool library kheenche
+subtitle: Jaise Swiggy build tool library kheenche
 nodes: Coordinate | Cache | Classpath
 captions: group artifact version | jar | ready to compile
 pill: ok | tool fetches
-step: 1. Pata likho | group, artifact, aur version ek library chunte hain
-step: 2. Tool lata hai | Jar classpath pe aata hai, haath se path nahi
+step: 1. Pata likho | group, artifact, aur version ek library chunte hain | focus: 0
+step: 2. Tool lata hai | Jar classpath pe aata hai, haath se path nahi | focus: 1
+step: 3. Classpath | Yeh node Classpath hai. Picture mein iska kaam ready to compile hai. | focus: 2
 :::
 
 ### 1.1 Classpath pain
+
+:::steps
+title: Classpath pain
+subtitle: Jaise Classpath pain ko chhote example se trace karo
+nodes: java -cp . App | ClassNotFoundException | test | .java
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. java -cp . App | Classpath woh list hai jahan se JVM classes dhundhti hai. | focus: 0
+step: 2. ClassNotFoundException | Ek folder ho to kaafi lagta hai. | focus: 1
+step: 3. test | Doosri library aayi to aap uska jar path lagate ho. | focus: 2
+step: 4. .java | Teesri library us jar ke andar se aur jars maangti hai. | focus: 3
+:::
 
 Classpath woh list hai jahan se JVM classes dhundhti hai. Ek folder ho to `java -cp . App` kaafi lagta hai. Doosri library aayi to aap uska jar path lagate ho. Teesri library us jar ke andar se aur jars maangti hai. Path galat hua, version galat hua, ya Windows aur Linux pe separator alag hua, to `ClassNotFoundException` aata hai. Yeh galti code mein nahi hoti. Yeh galti bag mein hoti hai.
 
@@ -85,22 +98,35 @@ Version number ko string samajh ke mat kaato. `1.10` aur `1.9` ko number ki tara
 ## 2. Maven
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay Maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe. Yeh Razorpay ka private pom nahi hai.
-en: A system like Razorpay could compile src/main/java with Maven and keep a test-scoped library out of the final jar. This is not Razorpay's private pom.
+name: Netflix
+hi: Ek system jaise Netflix Maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe.
+en: A system like Netflix could compile src/main/java with Maven and keep a test-scoped library out of the final jar.
 :::
 
 :::steps
 title: Maven commands
-subtitle: Jaise Razorpay Maven se library aur jar sambhale
+subtitle: Jaise Netflix Maven se library aur jar sambhale
 nodes: Compile | Test | Package
 captions: classes | tests | jar
 pill: ok | one lifecycle
-step: 1. Compile | Main source se class files bante hain
-step: 2. Package | Jar banta hai, test library usme nahi jaati
+step: 1. Compile | Main source se class files bante hain | focus: 0
+step: 2. Package | Jar banta hai, test library usme nahi jaati | focus: 2
+step: 3. Test | Yeh node Test hai. Picture mein iska kaam tests hai. | focus: 1
 :::
 
 ### 2.1 Folders src/main/java
+
+:::steps
+title: Folders src/main/java
+subtitle: Jaise Folders src/main/java ko chhote example se trace karo
+nodes: src/main/java | src/test/java | pom.xml | App.java
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. src/main/java | Maven ek convention maanta hai. | focus: 0
+step: 2. src/test/java | Source code mein hota hai. | focus: 1
+step: 3. pom.xml | project ke root pe hota hai. | focus: 2
+step: 4. App.java | Aap yeh batate nahi ki kahan hai, jab tak aap convention se bahar na jao. | focus: 3
+:::
 
 Maven ek convention maanta hai. Source code `src/main/java` mein hota hai. Test code `src/test/java` mein hota hai. `pom.xml` project ke root pe hota hai. Aap yeh batate nahi ki `App.java` kahan hai, jab tak aap convention se bahar na jao. Tool folder dekh kar classes dhundh leta hai.
 
@@ -190,22 +216,35 @@ Agar `mvn` terminal mein nahi milta, to Maven install nahi hai ya PATH mein nahi
 ## 3. Gradle
 
 :::company
-name: Razorpay
-hi: Ek system jaise Razorpay Gradle se wahi libraries kheenche, syntax alag ho par folders same hon. Yeh Razorpay ka private Gradle script nahi hai.
-en: A system like Razorpay could pull the same libraries with Gradle, with different syntax and the same source folders. This is not Razorpay's private Gradle script.
+name: IRCTC
+hi: Ek system jaise IRCTC Gradle se wahi libraries kheenche, syntax alag ho par folders same hon.
+en: A system like IRCTC could pull the same libraries with Gradle, with different syntax and the same source folders.
 :::
 
 :::steps
 title: Same idea, other syntax
-subtitle: Jaise Razorpay Gradle se bhi library kheenche
+subtitle: Jaise IRCTC Gradle se bhi library kheenche
 nodes: Script | Task | Jar
 captions: build.gradle | test | artifact
 pill: ok | same folders
-step: 1. Coordinate likho | testImplementation wahi teen hisse rakhta hai
-step: 2. Task chalao | compileJava, test, aur jar Maven ke naam se milte hain
+step: 1. Coordinate likho | testImplementation wahi teen hisse rakhta hai | focus: 0
+step: 2. Task chalao | compileJava, test, aur jar Maven ke naam se milte hain | focus: 1
+step: 3. Jar | Yeh node Jar hai. Picture mein iska kaam artifact hai. | focus: 2
 :::
 
 ### 3.1 build file
+
+:::steps
+title: build file
+subtitle: Jaise build file ko chhote example se trace karo
+nodes: build.gradle | pom.xml | plugins | group
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. build.gradle | Gradle mein bhi ek build file hoti hai, aksar . | focus: 0
+step: 2. pom.xml | Woh ki tarah project ka pata aur dependencies rakhti hai. | focus: 1
+step: 3. plugins | Yeh ek chhota script hai. | focus: 2
+step: 4. group | batata hai ki Java ka support chahiye. | focus: 3
+:::
 
 Gradle mein bhi ek build file hoti hai, aksar `build.gradle`. Woh `pom.xml` ki tarah project ka pata aur dependencies rakhti hai. Syntax XML nahi hai. Yeh ek chhota script hai. `plugins` batata hai ki Java ka support chahiye. `group` `com.learn` hai aur `version` `1.0.0` hai. Artifact ka naam is chhoti file mein alag tag ki tarah nahi likha. Gradle aksar project folder ka naam, ya `settings.gradle` ka root name, artifact maan leta hai. Folder `notes` ho to coordinate `com.learn:notes:1.0.0` ban sakta hai, wahi teen hisse jo Maven ke `pom` mein seedha likhe hain.
 
@@ -240,6 +279,18 @@ Folder convention Maven se milti-julti hai: `src/main/java` aur `src/test/java`.
 
 ### 3.2 Same idea different syntax
 
+:::steps
+title: Same idea different syntax
+subtitle: Jaise Same idea different syntax ko chhote example se trace karo
+nodes: compile | test | package | compileJava
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. compile | Maven lifecycle ke naam fixed hain: , , . | focus: 0
+step: 2. test | Gradle tasks ke naam rakhta hai. | focus: 1
+step: 3. package | main code compile karta hai. | focus: 2
+step: 4. compileJava | package jaisa jar banata hai. | focus: 3
+:::
+
 Maven lifecycle ke naam fixed hain: `compile`, `test`, `package`. Gradle tasks ke naam rakhta hai. `compileJava` main code compile karta hai. `test` tests chalata hai. `jar` package jaisa jar banata hai. Aap `./gradlew test` likhte ho. Andar Gradle dekhta hai ki `jar` se pehle compile hona chahiye, to woh order khud bana leta hai. Aapko teeno ko hamesha haath se chain nahi karna.
 
 | Maven | Gradle | Matlab |
@@ -254,15 +305,222 @@ Farak syntax ka hai aur thoda model ka. Maven XML aur ek lamba fixed lifecycle m
 
 > Yaad rakho: build tool classpath banata hai aur ek command se compile, test, package karta hai. Coordinate `group:artifact:version` hai. `1.0.0` release hai. `1.0.0-SNAPSHOT` abhi hil raha hai. Maven XML bolta hai, Gradle script. Dono ka folder `src/main/java` hai.
 
+## Summary
+
+- **1. Why build tools.** Classpath woh list hai jahan se JVM classes dhundhti hai.
+- **2. Maven.** Source code `src/main/java` mein hota hai.
+- **3. Gradle.** Gradle mein bhi ek build file hoti hai, aksar `build.gradle`.
+- build tool classpath banata hai aur ek command se compile, test, package karta hai. Coordinate `group:artifact:version` hai. `1.0.0` release hai. `1.0.0-SNAPSHOT` abhi hil raha hai. Maven XML bolta hai, Gradle script. Dono ka folder `src/main/java` hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Ek nayi library aate hi haath se classpath kyun tootne lagti hai?
+
+:::answer
+**Jawab:** Haath se likhi classpath nayi library aate hi tootne lagti hai, kyunki woh list haath se chalti hai. Har script, har saathi, aur har woh jar jo nayi library khud maangti hai, update hona chahiye. Ek jar chhoot jaaye to JVM class load nahi kar paati.
+
+Classpath folders aur jars ki ordered list hai jise JVM class ka naam resolve karte waqt dhoondhti hai. Build tool coordinates padh kar yeh list banata hai. Jo aadmi jars type kare, use un jars ki zaroorat wale jars dikhte nahi.
+
+`path` `notes.jar` se shuru hota hai, pehli line wahi hai. JUnit jodna `:junit.jar` chipkata hai. Doosri line `notes.jar:junit.jar`. Program sirf list badhti dikhata hai. Asli use mein JUnit ko aur jars chahiye. Haath ki list un naam ko tabhi jaanti hai jab koi type kare.
+
+```java ClasspathBreakAnswer.java run
+public class ClasspathBreakAnswer {
+    public static void main(String[] args) {
+        String path = "notes.jar";
+        System.out.println(path);
+        // A new library is another jar the hand-written list must not forget
+        path = path + ":junit.jar";
+        System.out.println(path);
+    }
+}
+```
+
+```output
+notes.jar
+notes.jar:junit.jar
+```
+
+**Edges:** Khaali classpath sirf platform classes dekhti hai. Ek jar type karna aasaan hai. `null` entry jar nahi hai. Had woh transitive jar hai jise aap jaante nahi the: nayi library list pe hai, run phir bhi fail, kyunki doosri jar gayab hai.
+:::
+
 2. `com.learn:notes:1.0.0` ke teen hisson ke naam kya hain?
+
+:::answer
+**Jawab:** `com.learn:notes:1.0.0` ke teen hisse `groupId`, `artifactId`, aur `version` hain. `com.learn` group hai, `notes` artifact hai, `1.0.0` version hai.
+
+`groupId` parivaar ka naam hai, aksar ulta domain. `artifactId` is project ka naam hai. `version` batata hai us project ki kaun si release chahiye. Repository teenon ko mila kar ek jar dhoondhti hai.
+
+Pehli teen lines labels hain: `groupId`, `artifactId`, `version`. `group` `com.learn` hai, `artifact` `notes`, `version` `1.0.0`. Aakhri line unhe colon se jodti hai: `com.learn:notes:1.0.0`. `pom` wahi teen naam alag tags mein rakhta hai. Print wali line compact form hai.
+
+```java CoordPartsAnswer.java run
+public class CoordPartsAnswer {
+    public static void main(String[] args) {
+        String group = "com.learn";
+        String artifact = "notes";
+        String version = "1.0.0";
+        // groupId, artifactId, version
+        System.out.println("groupId");
+        System.out.println("artifactId");
+        System.out.println("version");
+        System.out.println(group + ":" + artifact + ":" + version);
+    }
+}
+```
+
+```output
+groupId
+artifactId
+version
+com.learn:notes:1.0.0
+```
+
+**Edges:** Version gayab ho to coordinate poora nahi. Ek artifact ko group chahiye, warna repository mein unique nahi. Khaali artifact naam jar nahi chunega. Had version strings ko decimal samajhna hai: `1.10` aur `1.9` decimal numbers nahi. Poori version string rakho.
+:::
+
 3. `1.0.0-SNAPSHOT` aur `1.0.0` mein version ka wada alag kaise hai?
+
+:::answer
+**Jawab:** `1.0.0-SNAPSHOT` badalte jar ka wada hai. Baad ki build usi version string ke neeche bytes badal sakti hai. `1.0.0` release ka wada hai. Publish hone ke baad woh bytes frozen rehne chahiye, taaki agle hafte ki build wahi jar resolve kare jise aapne test kiya.
+
+Suffix `SNAPSHOT` version ko abhi hilta hua mark karta hai. Bina us suffix ke version publish ke baad badalna nahi chahiye.
+
+Chaar lines hain: `1.0.0-SNAPSHOT`, word `changing`, `1.0.0`, aur word `frozen`. Kuch download nahi hota. Lines har string ka wada hain. Lesson ki dependency frozen form use kare taaki do runs ke bytes same hon. Snapshot tab rakho jab sach mein apni library ka hilta hua build publish kar rahe ho.
+
+```java SnapshotFreezeAnswer.java run
+public class SnapshotFreezeAnswer {
+    public static void main(String[] args) {
+        // SNAPSHOT may be replaced. A release version stays the bytes you tested.
+        System.out.println("1.0.0-SNAPSHOT");
+        System.out.println("changing");
+        System.out.println("1.0.0");
+        System.out.println("frozen");
+    }
+}
+```
+
+```output
+1.0.0-SNAPSHOT
+changing
+1.0.0
+frozen
+```
+
+**Edges:** Suffix na ho to version ko frozen maano. Ek snapshot coordinate kal alag bytes pe point kar sakta hai. Khaali version na release hai na snapshot. Had woh bug hai jo isliye gayab ho jaaye kyunki snapshot jar neeche se badal gayi.
+:::
+
 4. `src/main/java` aur `src/test/java` alag kyun hain?
+
+:::answer
+**Jawab:** `src/main/java` aur `src/test/java` isliye alag hain taaki ship hone wala code aur test code mix na hon. Main se jar banta hai. Test code test command compile aur run karti hai, aur customer ko diye jar mein nahi jaata.
+
+Maven yeh folders convention se dhoondhta hai. File list tabhi dete ho jab convention chhod do. Test tree main code ko bula sakta hai. Main code test tree pe depend nahi kar sakta, warna product ko compile ke liye tests chahiye honge.
+
+Pehli line `src/main/java`. Doosri line `src/test/java`. Application jaisi class pehle tree mein rehti hai. Jo check use bulaye, doosre tree mein.
+
+```java SourceSplitAnswer.java run
+public class SourceSplitAnswer {
+    public static void main(String[] args) {
+        // Shipped code and test code live in different trees
+        System.out.println("src/main/java");
+        System.out.println("src/test/java");
+    }
+}
+```
+
+```output
+src/main/java
+src/test/java
+```
+
+**Edges:** Khaali test tree allowed hai. Test command ke paas phir chalane ko kuch nahi. Main mein ek class `compile` ke liye kaafi hai. Package line na ho to default package hai, chhota lesson use kar sakta hai, badi service nahi. Had test ko `src/main/java` mein daal dena hai: woh test ship ho jaayega.
+:::
+
 5. `mvn -q compile` program ko chala kar `learn-app` kyun nahi print karta?
+
+:::answer
+**Jawab:** `mvn -q compile` `learn-app` isliye nahi print karta kyunki `compile` sirf main sources ko `target/classes` mein `.class` files banata hai. `main` ko kabhi nahi bulata. `-q` progress log chhupata hai. Run ko nahi chhupata, kyunki run hai hi nahi.
+
+`compile` tayyari hai. Run JVM ko class pe start karna hai, ya alag exec plugin. Is chapter ke teen naam compile, test, aur package hain. Kisi ka matlab "main bulao" nahi.
+
+Jab yeh class launch ho, `main` `learn-app` likhta hai aur `add(2, 3)`, jo `5` hai. Woh do lines run ki shakal hain. `mvn -q compile` tab rukta hai jab `javac` class file likh chuka. Maven ki console mein `learn-app` nahi aata. Yeh lines tab dikhti hain jab koi class ko sach mein start kare.
+
+```java CompileNotRunAnswer.java run
+public class CompileNotRunAnswer {
+    static int add(int left, int right) {
+        return left + right;
+    }
+
+    public static void main(String[] args) {
+        // This main is a run. mvn compile stops after writing class files.
+        System.out.println("learn-app");
+        System.out.println(add(2, 3));
+    }
+}
+```
+
+```output
+learn-app
+5
+```
+
+**Edges:** Sources na hon to compile kuch nahi likhta aur program phir bhi nahi chalata. Ek class bhi sirf compile hoti hai. `compile` `null` main bhi nahi dhoondhta. Had yeh ummeed hai ki `package` run hai: `package` jar banata hai, `main` phir bhi nahi bulata.
+:::
+
 6. JUnit ki dependency pe `test` scope lagane se final jar mein kya nahi jaata?
+
+:::answer
+**Jawab:** `test` scope pe JUnit ki dependency final jar mein nahi jaati. `src/main/java` ke compile classpath pe bhi nahi. Test sources use dekh sakti hain. Jo jar ship hota hai, woh nahi dekh sakta.
+
+Scope dependency ki boundary hai. `test` ka matlab tests compile aur run karne ke liye chahiye, application compile ya run karne ke liye nahi. Haath ki classpath aksar har step ke liye ek list rakhti hai, test library product mein wahin se ghus jaati hai.
+
+Lines artifact `junit-jupiter`, scope `scope:test`, aur shipping result `in-final-jar:no` batati hain. Main code JUnit import nahi karta, isliye main compile ko woh jar nahi chahiye. `package` wale jar mein application classes hain, JUnit nahi.
+
+```java TestScopeAnswer.java run
+public class TestScopeAnswer {
+    public static void main(String[] args) {
+        // test scope stays out of the jar that ships
+        System.out.println("junit-jupiter");
+        System.out.println("scope:test");
+        System.out.println("in-final-jar:no");
+    }
+}
+```
+
+```output
+junit-jupiter
+scope:test
+in-final-jar:no
+```
+
+**Edges:** Koi dependency na ho to jar mein sirf aapki classes. `compile` scope ki ek library app ke saath jaati hai. Khaali test tree test jar ko package mein nahi kheenchta. Had JUnit ko galti se main classpath pe chhod dena hai. `test` scope wahi boundary hai jo use bahar rakhti hai.
+:::
+
 7. Gradle mein `useJUnitPlatform()` bhoolne se JUnit 5 test chhup kyun sakta hai?
+
+:::answer
+**Jawab:** Gradle mein `useJUnitPlatform()` bhoolne se JUnit 5 test chhup sakta hai, kyunki `test` task purane JUnit 4 runner ko dhoondh sakta hai. Jupiter tests us runner ko nahi milte, isliye build keh sakta hai tests hain hi nahi, chahe methods disk pe hon.
+
+JUnit 5 JUnit Platform pe chalta hai. `test` block ke andar `useJUnitPlatform()` Gradle ko woh engine use karne ko kehta hai. Source folders sahi hon, phir bhi is line ke bina tests andekhe reh sakte hain.
+
+Lines `useJUnitPlatform` aur `junit5-visible` hain. Yeh do words jodne hain: `test` block ka method hi Jupiter methods ko dikhata hai. Yeh file Gradle nahi chalati. Switch record karti hai. Line ho to `test` `@Test` method dekh sakta hai. Bina line ke Jupiter-only project khaali dikhta hai.
+
+```java JunitPlatformAnswer.java run
+public class JunitPlatformAnswer {
+    public static void main(String[] args) {
+        // Jupiter tests stay hidden until the platform runner is turned on
+        System.out.println("useJUnitPlatform");
+        System.out.println("junit5-visible");
+    }
+}
+```
+
+```output
+useJUnitPlatform
+junit5-visible
+```
+
+**Edges:** Zero tests sach mein khaali result hai, platform line test gadhati nahi. Ek JUnit 4 test purane runner pe chal sakta hai. `null` test class woh failure nahi jo yeh sawal kehta hai. Had JUnit 5 class hai jiske saath platform line gayab ho: task green hai aur assertion chali hi nahi.
+:::
 
 ## Assignment
 

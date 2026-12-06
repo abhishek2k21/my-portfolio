@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Query Optimization — SQL &amp; Databases" data-title-en="Query Optimization — SQL &amp; Databases" data-desc-hi="Slow query ka plan, SELECT star, N+1, function, leading wildcard, aur keyset page." data-desc-en="Read a slow plan, the cost of SELECT *, N+1, a function on a column, a leading wildcard, and keyset pages.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Query Optimization — SQL &amp; Databases</title>
   <meta name="description" content="Slow query ka plan, SELECT star, N+1, function, leading wildcard, aur keyset page.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,23 +66,24 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 12 of 15</p>
-      <h1>Query Optimization</h1>
       <p class="lede">Slow query ka plan, SELECT star, N+1, function, leading wildcard, aur keyset page.</p>
       <ul class="meta">
-        <li>14 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=explain">explain</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=n-plus-one">n-plus-one</a> <a class="tag" href="../../../search/?tag=keyset">keyset</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-read-the-slow-query">1. Read the slow query</a><ol><li><a href="#hi-11-scan-search-and-rows-you-throw-away">1.1 Scan, search, and rows you throw away</a></li><li><a href="#hi-12-the-city-index-is-not-ordered-by-id">1.2 The city index is not ordered by id</a></li></ol></li><li><a href="#hi-2-the-cost-of-select">2. The cost of SELECT *</a><ol><li><a href="#hi-21-extra-columns-travel-with-the-row">2.1 Extra columns travel with the row</a></li><li><a href="#hi-22-positions-break-when-the-list-changes">2.2 Positions break when the list changes</a></li></ol></li><li><a href="#hi-3-n-plus-one-round-trips">3. N plus one round trips</a><ol><li><a href="#hi-31-four-trips-then-one">3.1 Four trips, then one</a></li><li><a href="#hi-32-same-rows-from-a-subquery-or-a-join">3.2 Same rows from a subquery or a join</a></li></ol></li><li><a href="#hi-4-do-not-hide-the-indexed-column">4. Do not hide the indexed column</a><ol><li><a href="#hi-41-upper-turns-a-search-into-a-scan">4.1 UPPER turns a search into a scan</a></li><li><a href="#hi-42-the-leading-wildcard-still-scans">4.2 The leading wildcard still scans</a></li></ol></li><li><a href="#hi-5-keyset-pages-instead-of-offset">5. Keyset pages instead of OFFSET</a><ol><li><a href="#hi-51-offset-still-walks-the-skipped-rows">5.1 OFFSET still walks the skipped rows</a></li><li><a href="#hi-52-the-next-page-is-id-greater-than-the-last-one">5.2 The next page is id greater than the last one</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-read-the-slow-query">1. Read the slow query</a><ol><li><a href="#hi-11-scan-search-and-rows-you-throw-away">1.1 Scan, search, and rows you throw away</a></li><li><a href="#hi-12-the-city-index-is-not-ordered-by-id">1.2 The city index is not ordered by id</a></li></ol></li><li><a href="#hi-2-the-cost-of-select">2. The cost of SELECT *</a><ol><li><a href="#hi-21-extra-columns-travel-with-the-row">2.1 Extra columns travel with the row</a></li><li><a href="#hi-22-positions-break-when-the-list-changes">2.2 Positions break when the list changes</a></li></ol></li><li><a href="#hi-3-n-plus-one-round-trips">3. N plus one round trips</a><ol><li><a href="#hi-31-four-trips-then-one">3.1 Four trips, then one</a></li><li><a href="#hi-32-same-rows-from-a-subquery-or-a-join">3.2 Same rows from a subquery or a join</a></li></ol></li><li><a href="#hi-4-do-not-hide-the-indexed-column">4. Do not hide the indexed column</a><ol><li><a href="#hi-41-upper-turns-a-search-into-a-scan">4.1 UPPER turns a search into a scan</a></li><li><a href="#hi-42-the-leading-wildcard-still-scans">4.2 The leading wildcard still scans</a></li></ol></li><li><a href="#hi-5-keyset-pages-instead-of-offset">5. Keyset pages instead of OFFSET</a><ol><li><a href="#hi-51-offset-still-walks-the-skipped-rows">5.1 OFFSET still walks the skipped rows</a></li><li><a href="#hi-52-the-next-page-is-id-greater-than-the-last-one">5.2 The next page is id greater than the last one</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Slow query ka pehla kaam andaza nahi, plan padhna hai. <code>EXPLAIN QUERY PLAN</code> batata hai ki engine scan kar rahi hai ya index se search. <code>SELECT *</code> extra columns khinchta hai aur ordinal tod sakta hai. N+1 ka matlab hai teen parents ke liye chaar round trips, jab ek join ek trip mein kaam khatam kar de.</p>
 <p>Is chapter mein paanch sawal hain. City index search kyun hai, phir bhi <code>ORDER BY id</code> temp b-tree kyun maangta hai? Screen ko naam chahiye to salary result mein kyun aati hai? Teen orders aur har user ki alag query chaar trips kyun hai? <code>UPPER(city)</code> aur leading <code>%</code> index kyun chhodte hain? <code>OFFSET</code> skipped rows kyun chalta hai, aur keyset <code>id &gt; ?</code> kyun seedha shuru hota hai?</p>
 <p>Scripts SQLite pe chalti hain. Scores aur salaries lesson numbers hain. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> ne <code>WHERE</code>, <code>LIKE</code>, aur <code>OFFSET</code> dikhaya tha. <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> ne saved <code>SELECT</code> dikhaya. Java loop <a href="../jdbc/">JDBC</a> mein phir aata hai. Yahan ka hisaab kisi company ka production log nahi hai.</p>
 <h2 id="hi-1-read-the-slow-query"><a href="#hi-1-read-the-slow-query">1. Read the slow query</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart slow query ka plan padh kar scan aur search alag kar sakta hai. Yeh Flipkart ka planner log nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could read a slow query plan and separate a scan from a search. This is not Flipkart's planner log.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Read the plan</p><p class="diagram__sub">Jaise Flipkart plan mein scan aur search alag kare</p><p class="diagram__pill diagram__pill--ok">idx_city</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SCAN</strong><span>whole table</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>SEARCH</strong><span>index</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>sort</strong><span>temp tree</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Filter","line":"city = Delhi index se search hai"},{"title":"2. Order","line":"ORDER BY id temp b-tree maangta hai"},{"title":"3. Next index","line":"(city, id) dono kaam kar sakta hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps slow query ka plan padh kar scan aur search alag kar sakta hai.</p><p class="company__line lang-en">A system like Google Maps could read a slow query plan and separate a scan from a search.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Read the plan</p><p class="diagram__sub">Jaise Google Maps plan mein scan aur search alag kare</p><p class="diagram__pill diagram__pill--ok">idx_city</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SCAN</strong><span>whole table</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>SEARCH</strong><span>index</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>sort</strong><span>temp tree</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Filter","line":"city = Delhi index se search hai","focus":0},{"title":"2. Order","line":"ORDER BY id temp b-tree maangta hai","focus":1},{"title":"3. Next index","line":"(city, id) dono kaam kar sakta hai","focus":2}]</script></figure>
 <h3 id="hi-11-scan-search-and-rows-you-throw-away"><a href="#hi-11-scan-search-and-rows-you-throw-away">1.1 Scan, search, and rows you throw away</a></h3>
+<p><img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="Ek indexed lookup, kai chhoti queries ke bajaye"></p>
 <p>Slow query padhte waqt teen cheezein dekho. Pehli, time. Doosri, kitni rows padhi gayin aur kitni rows result mein aayi. Teesri, plan: <code>SCAN</code> poori table hai, <code>SEARCH ... USING INDEX</code> index se kam rows hai. Bahut rows padhna aur thodi rows dena aksar slow ka matlab hai. Is lesson mein company ka timer nahi hai. Plan hi padhai hai.</p>
 <p>Sample table <code>t</code> mein teen rows hain: id <code>1</code> aur <code>2</code> Delhi, scores <code>90</code> aur <code>80</code>, id <code>3</code> Pune score <code>70</code>. Index <code>idx_city</code> sirf <code>city</code> pe hai. <code>WHERE city = 'Delhi'</code> is index se search karti hai. Plan kehta hai <code>SEARCH t USING INDEX idx_city (city=?)</code>. <code>?</code> ka matlab hai value bind ho sakti hai. Yahan literal <code>'Delhi'</code> hai, lekin plan shape wahi hai.</p>
 <h3 id="hi-12-the-city-index-is-not-ordered-by-id"><a href="#hi-12-the-city-index-is-not-ordered-by-id">1.2 The city index is not ordered by id</a></h3>
@@ -96,9 +109,10 @@ EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi' ORDER BY id;</code></pr
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
 SEARCH t USING COVERING INDEX idx_city_id (city=?)</code></pre></figure>
 <h2 id="hi-2-the-cost-of-select"><a href="#hi-2-the-cost-of-select">2. The cost of SELECT *</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra screen ke liye sirf naam maange, poori salary row nahi. Yeh Myntra ka catalog query nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra could ask only for the name the screen needs, not every salary column. This is not Myntra's catalog query.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Ask for the columns you show</p><p class="diagram__sub">Jaise Myntra sirf naam maange, salary nahi</p><p class="diagram__pill diagram__pill--warn">salary rides along</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SELECT *</strong><span>extra columns</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>name</strong><span>screen</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ordinal</strong><span>position</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Star","line":"id, name, aur salary teeno aate hain"},{"title":"2. Need","line":"Screen ko sirf name chahiye"},{"title":"3. Ordinal","line":"Column 2 tab tak name hai jab list na badle"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato screen ke liye sirf naam maange, poori salary row nahi.</p><p class="company__line lang-en">A system like Zomato could ask only for the name the screen needs, not every salary column.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Ask for the columns you show</p><p class="diagram__sub">Jaise Zomato sirf naam maange, salary nahi</p><p class="diagram__pill diagram__pill--warn">salary rides along</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SELECT *</strong><span>extra columns</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>name</strong><span>screen</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ordinal</strong><span>position</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Star","line":"id, name, aur salary teeno aate hain","focus":1},{"title":"2. Need","line":"Screen ko sirf name chahiye","focus":1},{"title":"3. Ordinal","line":"Column 2 tab tak name hai jab list na badle","focus":1},{"title":"4. SELECT *","line":"Yeh node SELECT * hai. Picture mein iska kaam extra columns hai.","focus":0},{"title":"5. ordinal","line":"Yeh node ordinal hai. Picture mein iska kaam position hai.","focus":2}]</script></figure>
 <h3 id="hi-21-extra-columns-travel-with-the-row"><a href="#hi-21-extra-columns-travel-with-the-row">2.1 Extra columns travel with the row</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Extra columns travel with the row</p><p class="diagram__sub">Jaise Extra columns travel with the row ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SELECT *</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>id</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>name</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>salary</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. SELECT *","line":"table ke saare columns laata hai.","focus":0},{"title":"2. id","line":"Is sample mein , , aur hain.","focus":1},{"title":"3. name","line":"Screen agar sirf naam dikhati hai, to salary phir bhi result mein aati hai.","focus":2},{"title":"4. salary","line":"Woh network pe, memory mein, aur log mein extra hain.","focus":3}]</script></figure>
 <p><code>SELECT *</code> table ke saare columns laata hai. Is sample mein <code>id</code>, <code>name</code>, aur <code>salary</code> hain. Screen agar sirf naam dikhati hai, to salary phir bhi result mein aati hai. <code>900</code> aur <code>400</code> lesson numbers hain. Woh network pe, memory mein, aur log mein extra hain. Chhoti table pe farak chhota hai. Lambi row aur bahut pages pe yahi star mehnga ho jaata hai, kyunki aap woh bytes padhte ho jo screen use nahi karti.</p>
 <p>Doosri query <code>SELECT name</code> hai. Result mein salary hai hi nahi. Yahi view wala idea hai: jo column chahiye, wahi likho. <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> ne <code>delhi</code> se salary hataayi thi. Yahan wahi hisaab seedhi query pe hai. <code>ORDER BY id</code> dono results ko stable rakhta hai.</p>
 <h3 id="hi-22-positions-break-when-the-list-changes"><a href="#hi-22-positions-break-when-the-list-changes">2.2 Positions break when the list changes</a></h3>
@@ -117,8 +131,8 @@ name
 Asha
 Rahul</code></pre></figure>
 <h2 id="hi-3-n-plus-one-round-trips"><a href="#hi-3-n-plus-one-round-trips">3. N plus one round trips</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">LinkedIn</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise LinkedIn teen orders ke users ek join se laa sakta hai. Yeh LinkedIn ka feed query nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like LinkedIn could load the users for three orders with one join. This is not LinkedIn's feed query.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">One join, one trip</p><p class="diagram__sub">Jaise LinkedIn teen orders ke users ek join se laaye</p><p class="diagram__pill diagram__pill--bad">4 trips</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1 list</strong><span>orders</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3 lookups</strong><span>per user</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>1 join</strong><span>together</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Parents","line":"Teen orders ek query hai"},{"title":"2. Loop","line":"Har user ki alag query teen aur hai"},{"title":"3. Join","line":"Wahi rows ek round trip mein"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy teen orders ke users ek join se laa sakta hai.</p><p class="company__line lang-en">A system like Swiggy could load the users for three orders with one join.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One join, one trip</p><p class="diagram__sub">Jaise Swiggy teen orders ke users ek join se laaye</p><p class="diagram__pill diagram__pill--bad">4 trips</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1 list</strong><span>orders</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3 lookups</strong><span>per user</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>1 join</strong><span>together</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Parents","line":"Teen orders ek query hai","focus":0},{"title":"2. Loop","line":"Har user ki alag query teen aur hai","focus":1},{"title":"3. Join","line":"Wahi rows ek round trip mein","focus":2}]</script></figure>
 <h3 id="hi-31-four-trips-then-one"><a href="#hi-31-four-trips-then-one">3.1 Four trips, then one</a></h3>
 <p>Is lesson mein teen orders hain. Ek query orders laati hai. Phir loop har order ke user ke liye alag query chalaata hai. <code>1 + 3</code> matlab <code>4</code> round trips. Do orders ka user Asha hi ho, tab bhi naive loop teen baar poochhta hai. Woh repeat notice nahi karta. Ek join order aur user ek saath laata hai. App ek round trip karti hai. Yeh lesson ki ginti hai, kisi feed ka traffic nahi.</p>
 <p>Picture wahi farak dikhati hai: kai chhoti queries ek taraf, ek indexed lookup doosri taraf.</p>
@@ -127,17 +141,54 @@ Rahul</code></pre></figure>
 <h3 id="hi-32-same-rows-from-a-subquery-or-a-join"><a href="#hi-32-same-rows-from-a-subquery-or-a-join">3.2 Same rows from a subquery or a join</a></h3>
 <p>Correlated subquery ek SQL statement hai, lekin andar ka <code>SELECT</code> bahar ki row se juda hai. Engine use har order pe dobara soch sakti hai. Join wahi kaam set ki tarah karta hai. Neeche dono queries same rows deti hain: order <code>10</code> Asha, <code>11</code> Rahul, <code>12</code> Asha. Neha <code>usr</code> mein hai, lekin uska order nahi hai, isliye result mein nahi. Inner join aur yeh subquery dono orders se shuru hote hain.</p>
 <p>App wala N+1 alag hai. Wahan client teen extra statements bhejta hai. Yahan client ek statement bhejta hai, chahe andar correlation ho. Rewrite isliye join hai: ek plan, ek trip, wahi rows. JDBC chapter us Java loop ko alag dikhata hai. Yahan SQL dono shapes ko same output pe milaata hai.</p>
-<figure class="code"><figcaption><span>RoundTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RoundTrips {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 3 parents: one list query plus one query each is 4. One join is 1.</span>
-        <span class="tok-k">int</span> parents = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> nplus1 = <span class="tok-n">1</span> + parents;
-        <span class="tok-k">int</span> join = <span class="tok-n">1</span>;
-        System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
-        System.out.println(nplus1);
-        System.out.println(<span class="tok-s">&quot;join&quot;</span>);
-        System.out.println(join);
+<figure class="code"><figcaption><span>RoundTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RoundTrips {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:RoundTrips;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// 3 parents: one list query plus one query each is 4. One join is 1.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amt INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO ord VALUES (10,1,50),(11,2,20),(12,1,30)&quot;</span>);
+            <span class="tok-k">int</span> trips = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement list = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM usr ORDER BY id&quot;</span>);
+                 ResultSet ids = list.executeQuery()) {
+                trips++;
+                <span class="tok-k">try</span> (PreparedStatement one = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM ord WHERE uid = ?&quot;</span>)) {
+                    <span class="tok-k">while</span> (ids.next()) {
+                        one.setInt(<span class="tok-n">1</span>, ids.getInt(<span class="tok-n">1</span>));
+                        <span class="tok-k">try</span> (ResultSet rs = one.executeQuery()) { rs.next(); }
+                        trips++;
+                    }
+                }
+            }
+            <span class="tok-k">int</span> joins = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement join = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT u.name, o.id FROM usr u JOIN ord o ON u.id = o.uid&quot;</span>);
+                 ResultSet rs = join.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) { <span class="tok-c">/* walk the one result */</span> }
+                joins++;
+            }
+            System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
+            System.out.println(trips);
+            System.out.println(<span class="tok-s">&quot;join&quot;</span>);
+            System.out.println(joins);
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>nplus1
@@ -161,9 +212,10 @@ id|name
 11|Rahul
 12|Asha</code></pre></figure>
 <h2 id="hi-4-do-not-hide-the-indexed-column"><a href="#hi-4-do-not-hide-the-indexed-column">4. Do not hide the indexed column</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Uber city column ko function mein lapet kar index chhod sakta hai. Yeh Uber ka search index nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Uber could wrap a city column in a function and miss the index. This is not Uber's search index.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Keep the column bare</p><p class="diagram__sub">Jaise Uber function se index na chhode</p><p class="diagram__pill diagram__pill--warn">index missed</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>bare column</strong><span>search</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>UPPER</strong><span>scan</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>%ha</strong><span>scan</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Equal","line":"city = Delhi idx_city se search hai"},{"title":"2. Function","line":"UPPER(city) poori table scan karti hai"},{"title":"3. Wildcard","line":"Leading % index ki shuruaat chhupa deta hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line lang-hi">Ek system jaise Netflix city column ko function mein lapet kar index chhod sakta hai.</p><p class="company__line lang-en">A system like Netflix could wrap a city column in a function and miss the index.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Keep the column bare</p><p class="diagram__sub">Jaise Netflix function se index na chhode</p><p class="diagram__pill diagram__pill--warn">index missed</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>bare column</strong><span>search</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>UPPER</strong><span>scan</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>%ha</strong><span>scan</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Equal","line":"city = Delhi idx_city se search hai","focus":0},{"title":"2. Function","line":"UPPER(city) poori table scan karti hai","focus":1},{"title":"3. Wildcard","line":"Leading % index ki shuruaat chhupa deta hai","focus":2}]</script></figure>
 <h3 id="hi-41-upper-turns-a-search-into-a-scan"><a href="#hi-41-upper-turns-a-search-into-a-scan">4.1 UPPER turns a search into a scan</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">UPPER turns a search into a scan</p><p class="diagram__sub">Jaise UPPER turns a search into a scan ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>city = 'Delhi'</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>SEARCH t USING INDEX idx_cit</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>UPPER(city) = 'DELHI'</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>SCAN t</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. city = 'Delhi'","line":"Index stored value pe sorted hai.","focus":0},{"title":"2. SEARCH t USING INDEX idx_cit","line":"us value ko seedha dhoondhti hai, isliye plan hai.","focus":1},{"title":"3. UPPER(city) = 'DELHI'","line":"har row pe function chalaati hai.","focus":2},{"title":"4. SCAN t","line":"Stored city ab key nahi rahi.","focus":3}]</script></figure>
 <p>Index stored value pe sorted hai. <code>city = 'Delhi'</code> us value ko seedha dhoondhti hai, isliye plan <code>SEARCH t USING INDEX idx_city</code> hai. <code>UPPER(city) = 'DELHI'</code> har row pe function chalaati hai. Stored city ab key nahi rahi. Plan <code>SCAN t</code> hai. Matlab index maujood hai aur phir bhi use nahi hua. Function ko column se hatao. Value ko query side pe badlo, column ko mat lapeto.</p>
 <p>Default <code>LIKE</code> bhi is script mein scan hai, <code>As%</code> pe bhi aur <code>%ha</code> pe bhi. SQLite ka default <code>LIKE</code> ASCII case ignore karta hai, isliye prefix bhi aksar index nahi leta. Yeh wahi rule hai jo filtering chapter ne case ke baare mein kaha tha. Function aur default <code>LIKE</code> dono yahan scan dikhate hain. Equal city search hai.</p>
 <h3 id="hi-42-the-leading-wildcard-still-scans"><a href="#hi-42-the-leading-wildcard-still-scans">4.2 The leading wildcard still scans</a></h3>
@@ -211,12 +263,14 @@ id|name
 1|Asha
 2|Neha</code></pre></figure>
 <h2 id="hi-5-keyset-pages-instead-of-offset"><a href="#hi-5-keyset-pages-instead-of-offset">5. Keyset pages instead of OFFSET</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise IRCTC agli page ek id ke baad se shuru kar sakta hai. Yeh IRCTC ka paging code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like IRCTC could start the next page after an id. This is not IRCTC's paging code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Start after the last id</p><p class="diagram__sub">Jaise IRCTC agli page id ke baad se shuru kare</p><p class="diagram__pill diagram__pill--ok">ids 3 and 4</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>OFFSET</strong><span>walk</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>skip</strong><span>thrown away</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>id &gt;</strong><span>keyset</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Offset","line":"Pehli do rows padhi jaati hain, phir phenk di jaati hain"},{"title":"2. Keyset","line":"id > 2 seedha agle id pe jaata hai"},{"title":"3. Page","line":"Neha aur Kabir, id 3 phir 4"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC agli page ek id ke baad se shuru kar sakta hai.</p><p class="company__line lang-en">A system like IRCTC could start the next page after an id.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Start after the last id</p><p class="diagram__sub">Jaise IRCTC agli page id ke baad se shuru kare</p><p class="diagram__pill diagram__pill--ok">ids 3 and 4</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>OFFSET</strong><span>walk</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>skip</strong><span>thrown away</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>id &gt;</strong><span>keyset</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Offset","line":"Pehli do rows padhi jaati hain, phir phenk di jaati hain","focus":0},{"title":"2. Keyset","line":"id > 2 seedha agle id pe jaata hai","focus":2},{"title":"3. Page","line":"Neha aur Kabir, id 3 phir 4","focus":2},{"title":"4. skip","line":"Yeh node skip hai. Picture mein iska kaam thrown away hai.","focus":1}]</script></figure>
 <h3 id="hi-51-offset-still-walks-the-skipped-rows"><a href="#hi-51-offset-still-walks-the-skipped-rows">5.1 OFFSET still walks the skipped rows</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">OFFSET still walks the skipped rows</p><p class="diagram__sub">Jaise OFFSET still walks the skipped rows ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>LIMIT 2 OFFSET 2</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>4</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>OFFSET 2</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. LIMIT 2 OFFSET 2","line":"is chaar-row table pe id aur deta hai, Neha aur Kabir.","focus":0},{"title":"2. 3","line":"Wahi do rows keyset bhi deta hai.","focus":1},{"title":"3. 4","line":"pehle sorted rows banata hai, do ko chhodta hai, phir agli do rakhta hai.","focus":2},{"title":"4. OFFSET 2","line":"Engine chhodi hui rows phir bhi padhta hai.","focus":3}]</script></figure>
 <p><code>LIMIT 2 OFFSET 2</code> is chaar-row table pe id <code>3</code> aur <code>4</code> deta hai, Neha aur Kabir. Wahi do rows keyset bhi deta hai. Printed result same hai. Kaam same nahi hai. <code>OFFSET 2</code> pehle sorted rows banata hai, do ko chhodta hai, phir agli do rakhta hai. Engine chhodi hui rows phir bhi padhta hai. Page jitni aage, utna pheka hua kaam. Is chhoti table pe time ka farak dikhta nahi. Shape dikhta hai.</p>
 <p>Bada offset isi wajah se dheema hota hai. <code>OFFSET 10000</code> ka matlab hai das hazaar rows sort karke phenkna, phir agli page dena. Yeh lesson number hai, kisi listing ka page size nahi. Filtering chapter ne chhota offset dikhaya tha. Yahan uska cost wala hissa hai.</p>
 <h3 id="hi-52-the-next-page-is-id-greater-than-the-last-one"><a href="#hi-52-the-next-page-is-id-greater-than-the-last-one">5.2 The next page is id greater than the last one</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The next page is id greater than the last one</p><p class="diagram__sub">Jaise The next page is id greater than the last one ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>id &gt; 2</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ORDER BY id</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIMIT 2</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. id > 2","line":"Id Asha aur id Rahul pehle page man lo.","focus":0},{"title":"2. ORDER BY id","line":"Agli page unke baad shuru hoti hai.","focus":1},{"title":"3. LIMIT 2","line":"Result id Neha aur id Kabir hai.","focus":2},{"title":"4. 1","line":"Index primary key pe seedha us id ke baad ja sakta hai.","focus":3}]</script></figure>
 <p>Keyset kehta hai: <code>id &gt; 2</code>, <code>ORDER BY id</code>, <code>LIMIT 2</code>. Id <code>1</code> Asha aur id <code>2</code> Rahul pehle page man lo. Agli page unke baad shuru hoti hai. Result id <code>3</code> Neha aur id <code>4</code> Kabir hai. Index primary key pe seedha us id ke baad ja sakta hai. Skipped rows ko banakar phenkna nahi padta. Yeh tab chalta hai jab order ek stable key ho. Sirf naam pe keyset hil sakta hai, kyunki do logon ka naam same ho sakta hai. Id stable hai.</p>
 <p>Java wahi page print karti hai: ids <code>3</code> aur <code>4</code>. Loop <code>id &gt; 2</code> rakhta hai aur do ke baad rukta hai. SQL script wahi rows name ke saath dikhati hai. Dono ko milao. Offset wala script same names deta hai, taaki farak result mein nahi, walk mein ho.</p>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
@@ -233,25 +287,222 @@ SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
 3|Neha
 4|Kabir</code></pre></figure>
-<figure class="code"><figcaption><span>KeysetPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KeysetPage {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+<figure class="code"><figcaption><span>KeysetPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> KeysetPage {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:KeysetPage;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
         <span class="tok-c">// keyset page: id greater than 2, limit 2, in id order</span>
-        <span class="tok-k">int</span>[] ids = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> shown = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> id : ids) {
-            <span class="tok-k">if</span> (id &gt; <span class="tok-n">2</span> &amp;&amp; shown &lt; <span class="tok-n">2</span>) {
-                System.out.println(id);
-                shown = shown + <span class="tok-n">1</span>;
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE item (id INT PRIMARY KEY)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO item (id) VALUES (?)&quot;</span>)) {
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> id : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>}) { ps.setInt(<span class="tok-n">1</span>, id); ps.executeUpdate(); }
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM item WHERE id &gt; ? ORDER BY id LIMIT 2&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
             }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 4</code></pre></figure>
 <blockquote><p>Yaad rakho: <code>idx_city</code> search karta hai, <code>ORDER BY id</code> temp b-tree maangta hai. <code>SELECT *</code> salary bhi laata hai. Teen orders ka loop chaar trips hai, join ek. Function aur leading <code>%</code> scan karte hain. Keyset <code>id &gt; 2</code> hai.</p></blockquote>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. Read the slow query.</strong> <img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="Ek indexed lookup, kai chhoti queries ke bajaye"></li><li><strong>2. The cost of SELECT *.</strong> <code>SELECT *</code> table ke saare columns laata hai.</li><li><strong>3. N plus one round trips.</strong> Phir loop har order ke user ke liye alag query chalaata hai.</li><li><strong>4. Do not hide the indexed column.</strong> <code>city = 'Delhi'</code> us value ko seedha dhoondhti hai, isliye plan <code>SEARCH t USING INDEX idx_city</code> hai.</li><li><strong>5. Keyset pages instead of OFFSET.</strong> <code>LIMIT 2 OFFSET 2</code> is chaar-row table pe id <code>3</code> aur <code>4</code> deta hai, Neha aur Kabir.</li><li><code>idx_city</code> search karta hai, <code>ORDER BY id</code> temp b-tree maangta hai. <code>SELECT *</code> salary bhi laata hai. Teen orders ka loop chaar trips hai, join ek. Function aur leading <code>%</code> scan karte hain. Keyset <code>id &gt; 2</code> hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Pehli plan line <code>SEARCH t USING INDEX idx_city</code> kyun hai, aur doosri plan mein temp b-tree kyun hai?</li><li><code>(city, id)</code> wale plan mein temp b-tree ki line kyun nahi hai?</li><li><code>SELECT *</code> salary kyun laata hai jab screen ko naam chahiye, aur column <code>2</code> kab galat field ban jaata hai?</li><li>Teen orders pe N+1 <code>4</code> kyun hai aur join <code>1</code> kyun hai? Do orders ka user same ho to naive loop kya karta hai?</li><li><code>UPPER(city)</code> scan kyun hai, aur <code>LIKE '%ha'</code> case-sensitive like on hone ke baad bhi scan kyun rehta hai?</li><li><code>OFFSET 2</code> aur <code>id &gt; 2</code> is chhoti table pe same rows kyun dete hain, aur bada offset dheema kyun hai?</li></ol>
+<ol><li>Pehli plan line <code>SEARCH t USING INDEX idx_city</code> kyun hai, aur doosri plan mein temp b-tree kyun hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pehli plan line <code>SEARCH t USING INDEX idx_city (city=?)</code> hai, kyunki <code>city = 'Delhi'</code> index ke column se milta hai. Doosri plan mein temp b-tree hai, kyunki wahi filter <code>ORDER BY id</code> maangta hai aur <code>idx_city</code> id ka order nahi rakhta.</p>
+<ol><li>Index <code>idx_city</code> sirf <code>city</code> pe hai. Index woh structure hai jo column ki value se row tak jump karta hai. <code>Delhi</code> us jump se mil sakta hai, isliye pehli line search hai, scan nahi.</li><li>Doosri query wahi city filter rakhti hai aur <code>ORDER BY id</code> jodti hai. Search phir <code>idx_city</code> se hota hai.</li><li>Us index ke andar Delhi ki rows id ke order mein hone ka wada nahi. Engine alag se sort karta hai. Agli line <code>USE TEMP B-TREE FOR ORDER BY</code> hai.</li><li>Temp b-tree us sort ki temporary structure hai. Woh index nahi jo aapne <code>CREATE INDEX</code> se banaya. Primary key <code>id</code> alag index hai. Primary key woh column hai jo row ko pehchanta hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Delhi', 80), (3, 'Pune', 70);
+CREATE INDEX idx_city ON t(city);
+EXPLAIN QUERY PLAN SELECT id, city FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_city (city=?)
+
+plan
+SEARCH t USING INDEX idx_city (city=?)
+USE TEMP B-TREE FOR ORDER BY</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe bhi yahi do plans chhapte hain. <code>ORDER BY city</code> is index pe temp b-tree na maange, kyunki order index ke barabar hai. <code>UPPER(city)</code> search ko scan bana deta hai. Bahut saari Delhi rows pe bhi sort ki line reh sakti hai. Plan yeh nahi batata ki result mein kitni rows aayengi.</p></div></details>
+<ol start="2"><li><code>(city, id)</code> wale plan mein temp b-tree ki line kyun nahi hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(city, id)</code> wale plan mein temp b-tree ki line nahi hai, kyunki index pehle city se Delhi chunta hai aur uske andar id ka order pehle se hai.</p>
+<ol><li><code>idx_city_id</code> do columns pe hai, pehle <code>city</code>, phir <code>id</code>. Left prefix <code>city = 'Delhi'</code> search karta hai.</li><li>Us prefix ke andar rows id ke hisaab se rakhi hain. <code>ORDER BY id</code> wahi order maangta hai. Alag sort ki zaroorat nahi.</li><li>Plan <code>SEARCH t USING COVERING INDEX idx_city_id (city=?)</code> hai. Covering ka matlab hai yeh query jo columns maangti hai, woh index mein hi hain, table pe wapas jaane ki zaroorat nahi.</li><li><code>USE TEMP B-TREE FOR ORDER BY</code> is plan mein nahi aata. Sirf city wala index yeh line maangta tha, kyunki usme id ka order nahi tha.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Delhi', 80), (3, 'Pune', 70);
+CREATE INDEX idx_city_id ON t(city, id);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING COVERING INDEX idx_city_id (city=?)</code></pre></figure>
+<p><strong>Edges:</strong> <code>ORDER BY id DESC</code> is covering index pe bhi temp b-tree laa sakta hai, kyunki stored order ulta hai. <code>SELECT score</code> covering tod sakta hai, kyunki score index mein nahi. Khali table pe plan wahi rehta hai. <code>WHERE id = 1</code> bina city ke is index ka left prefix nahi hai, scan ho sakta hai.</p></div></details>
+<ol start="3"><li><code>SELECT *</code> salary kyun laata hai jab screen ko naam chahiye, aur column <code>2</code> kab galat field ban jaata hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>SELECT *</code> salary laata hai, chahe screen ko sirf naam chahiye. Aaj column <code>2</code> naam hai. Beech mein naya column aa jaaye to number <code>2</code> galat field ban jaata hai.</p>
+<ol><li>Table ke columns <code>id</code>, <code>name</code>, <code>salary</code> hain. <code>SELECT *</code> teeno laata hai. Pehli result mein Asha ki salary <code>900</code> aur Rahul ki <code>400</code> bhi hain.</li><li>Screen naam chahati hai. Doosri query <code>SELECT name</code> sirf <code>Asha</code> aur <code>Rahul</code> deti hai. Salary network pe nahi jaati.</li><li>Star result mein column <code>1</code> id hai, column <code>2</code> name hai, column <code>3</code> salary hai. Reader agar number <code>2</code> ko hamesha naam maane, to aaj sahi hai.</li><li><code>ALTER</code> se <code>id</code> aur <code>name</code> ke beech naya column aa jaaye to number <code>2</code> us naye column pe khisak jaata hai. Naam se padhna is khisak se bachata hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT, salary INT);
+INSERT INTO t VALUES (1, 'Asha', 900), (2, 'Rahul', 400);
+SELECT * FROM t ORDER BY id;
+SELECT name FROM t ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|salary
+1|Asha|900
+2|Rahul|400
+
+name
+Asha
+Rahul</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe star sirf teen columns ka header deta hai, salary phir bhi us shape mein hai. Ek hi column ki table pe <code>SELECT *</code> aur naam wali query ek jaisi hoti hain. NULL salary star result mein <code>NULL</code> chhapti hai. <code>SELECT *</code> view pe view ke columns deta hai, base table ke chhupe columns nahi.</p></div></details>
+<ol start="4"><li>Teen orders pe N+1 <code>4</code> kyun hai aur join <code>1</code> kyun hai? Do orders ka user same ho to naive loop kya karta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Teen orders pe N+1 <code>4</code> hai, kyunki ek list query aur har order ki ek lookup mil kar chaar trips hain. Join <code>1</code> hai, kyunki ek statement teen naam laati hai. Do orders ka user Asha ho to naive loop Asha ko do baar poochta hai. <code>asha_lookups</code> <code>2</code> hai.</p>
+<ol><li>Orders <code>10</code> aur <code>12</code> uid <code>1</code> Asha pe hain. Order <code>11</code> uid <code>2</code> Rahul pe hai. Neha ka order nahi.</li><li>Naive loop pehle orders ki list leta hai, yeh ek trip hai. Phir har uid ki alag query chalata hai. Teen orders, teen lookups. Kul <code>4</code>.</li><li>Asha do orders pe hai. Loop yaad nahi rakhta. Woh uid <code>1</code> do baar poochta hai, isliye <code>asha_lookups</code> <code>2</code> hai.</li><li>Join do tables ki rows ko condition pe jodata hai. Ek <code>JOIN</code> teen lines laata hai: <code>10</code> Asha, <code>11</code> Rahul, <code>12</code> Asha. Client ki trips <code>1</code> hain. SQL wahi teen lines do shapes se dikhata hai, ginnti Java model dikhati hai.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, user_id INT, amt INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 50), (11, 2, 20), (12, 1, 30);
+SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id ORDER BY o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+10|Asha
+11|Rahul
+12|Asha</code></pre></figure>
+<figure class="code"><figcaption><span>OptAnsTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> OptAnsTrips {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// Three orders: one list plus one lookup each is 4. Orders 10 and 12 both ask for Asha.</span>
+        <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:OptAnsTrips&quot;</span>);
+             Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO ord VALUES (10,1),(11,2),(12,1)&quot;</span>);
+            <span class="tok-k">int</span> trips = <span class="tok-n">0</span>;
+            <span class="tok-k">int</span> ashaLookups = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement list = c.prepareStatement(<span class="tok-s">&quot;SELECT uid FROM ord ORDER BY id&quot;</span>);
+                 ResultSet ids = list.executeQuery()) {
+                trips++;
+                <span class="tok-k">try</span> (PreparedStatement one = c.prepareStatement(
+                        <span class="tok-s">&quot;SELECT name FROM usr WHERE id = ?&quot;</span>)) {
+                    <span class="tok-k">while</span> (ids.next()) {
+                        <span class="tok-k">int</span> uid = ids.getInt(<span class="tok-n">1</span>);
+                        one.setInt(<span class="tok-n">1</span>, uid);
+                        <span class="tok-k">try</span> (ResultSet rs = one.executeQuery()) {
+                            rs.next();
+                        }
+                        trips++;
+                        <span class="tok-k">if</span> (uid == <span class="tok-n">1</span>) {
+                            ashaLookups++;
+                        }
+                    }
+                }
+            }
+            <span class="tok-k">int</span> joins = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement join = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.uid&quot;</span>);
+                 ResultSet rs = join.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) {
+                    <span class="tok-c">// one statement walks every order name</span>
+                }
+                joins++;
+            }
+            System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
+            System.out.println(trips);
+            System.out.println(<span class="tok-s">&quot;asha_lookups&quot;</span>);
+            System.out.println(ashaLookups);
+            System.out.println(<span class="tok-s">&quot;join&quot;</span>);
+            System.out.println(joins);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>nplus1
+4
+asha_lookups
+2
+join
+1</code></pre></figure>
+<p><strong>Edges:</strong> Zero orders pe loop sirf ek list trip hai, <code>1</code>, lookups <code>0</code>. Khali <code>usr</code> pe join koi naam nahi deta, statement phir bhi ek hai. Loop agar user id ko map mein rakh le to Asha ki doosri lookup nahi jaati, trips <code>3</code> ho jaati hain: list aur do alag users. Index har lookup ko tez kar sakta hai, trips ki ginnti nahi mitaata.</p></div></details>
+<ol start="5"><li><code>UPPER(city)</code> scan kyun hai, aur <code>LIKE '%ha'</code> case-sensitive like on hone ke baad bhi scan kyun rehta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>UPPER(city)</code> scan hai, kyunki function column ko dhak deta hai aur <code>idx_city</code> <code>Delhi</code> store karta hai, <code>DELHI</code> nahi. <code>LIKE '%ha'</code> case-sensitive like on hone ke baad bhi scan rehta hai, kyunki leading <code>%</code> prefix nahi deta.</p>
+<ol><li><code>city = 'Delhi'</code> search hai: <code>SEARCH t USING INDEX idx_city</code>. Index stored value se jump karta hai.</li><li><code>UPPER(city) = 'DELHI'</code> pehle har city ko badalta hai. Index ki entry <code>Delhi</code> hai. Plan <code>SCAN t</code> hai.</li><li><code>PRAGMA case_sensitive_like = ON</code> ke baad <code>LIKE 'As%'</code> range search hai, <code>name&gt;? AND name&lt;?</code>. Prefix <code>As</code> Asha ko chunta hai.</li><li><code>LIKE '%ha'</code> shuru mein <code>%</code> rakhta hai. Case-sensitive setting range tab banati hai jab pattern letter se shuru ho. Leading wildcard pe plan <code>SCAN t</code> rehta hai. Rows phir bhi Asha aur Neha hain, kyunki dono <code>ha</code> pe khatam hote hain.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Delhi', 'Neha', 80), (3, 'Pune', 'Rahul', 70);
+CREATE INDEX idx_city ON t(city);
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(city) = 'DELHI';
+PRAGMA case_sensitive_like = ON;
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'As%';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
+SELECT id, name FROM t WHERE name LIKE 'As%' ORDER BY id;
+SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_city (city=?)
+
+plan
+SCAN t
+
+plan
+SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)
+
+plan
+SCAN t
+
+id|name
+1|Asha
+
+id|name
+1|Asha
+2|Neha</code></pre></figure>
+<p><strong>Edges:</strong> Khali table pe scan aur search wahi rehte hain, selects sirf header dete hain. <code>LIKE 'as%'</code> case-sensitive mode mein Asha ko nahi chunta. NULL city pe <code>UPPER</code> NULL hai aur <code>= 'DELHI'</code> use nahi rakhta. Beech ka <code>%</code>, jaise <code>A%a</code>, prefix se shuru ho to search reh sakta hai.</p></div></details>
+<ol start="6"><li><code>OFFSET 2</code> aur <code>id &gt; 2</code> is chhoti table pe same rows kyun dete hain, aur bada offset dheema kyun hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Is chhoti table pe <code>OFFSET 2</code> aur <code>id &gt; 2</code> dono id <code>3</code> Neha aur id <code>4</code> Kabir dete hain. Ids <code>1, 2, 3, 4</code> mein koi gap nahi, isliye pehli do rows chhodna aur <code>id &gt; 2</code> ek jaise hain. Bada offset dheema hai kyunki engine chhodi hui rows phir bhi padhta hai.</p>
+<ol><li>Rows id order mein Asha, Rahul, Neha, Kabir hain. <code>LIMIT 2 OFFSET 2</code> do rows chhod kar agle do leta hai. <code>id &gt; 2</code> bhi Neha aur Kabir deta hai.</li><li>Barabar isliye hai kyunki pehli do ids exactly woh hain jo <code>2</code> se bade nahi. Gap nahi hai.</li><li>Id <code>2</code> delete ke baad order <code>1, 3, 4</code> hai. <code>OFFSET 2</code> Asha aur Neha chhod kar sirf Kabir deta hai. <code>id &gt; 2</code> Neha aur Kabir deta hai. Ab dono alag hain.</li><li>Bada offset, jaise <code>OFFSET 10000</code>, un das hazaar rows ko walk karke phenkta hai. Keyset <code>id &gt; last</code> seedha agle id se shuru hota hai, chhodi hui pages ko nahi ginta.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha'), (4, 'Kabir');
+SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;
+SELECT id, name FROM t WHERE id &gt; 2 ORDER BY id LIMIT 2;
+DELETE FROM t WHERE id = 2;
+SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;
+SELECT id, name FROM t WHERE id &gt; 2 ORDER BY id LIMIT 2;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+3|Neha
+4|Kabir
+
+id|name
+3|Neha
+4|Kabir
+
+id|name
+4|Kabir
+
+id|name
+3|Neha
+4|Kabir</code></pre></figure>
+<p><strong>Edges:</strong> Khali table chaaron queries pe sirf header deti hai. <code>OFFSET</code> rows se bada ho to sirf header, error nahi. Duplicate id primary key reject karti hai, isliye do rows ek id pe offset ko confuse nahi karti. <code>ORDER BY</code> hata do to offset ka matlab plan pe depend karta hai. NULL id is table mein allowed nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>PageIds.java</code> likho. Ids <code>1, 2, 3, 4</code> mein se keyset page print karo: <code>id &gt; 2</code>, limit <code>2</code>, order id. Sirf <code>3</code> phir <code>4</code> print karo. Usse pehle lesson ki round-trip lines print karo: <code>nplus1</code>, <code>4</code>, <code>join</code>, <code>1</code>. Teen parents ka yeh hisaab hai. Public class aur file ka naam same rakho. Keyboard se mat padho. SQL keyset script se naam Neha aur Kabir milao.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>nplus1
@@ -277,21 +528,21 @@ join
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 12 of 15</p>
-      <h1>Query Optimization</h1>
       <p class="lede">Read a slow plan, the cost of SELECT *, N+1, a function on a column, a leading wildcard, and keyset pages.</p>
       <ul class="meta">
-        <li>14 min read</li>
+        <li>26 min read</li>
         <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=explain">explain</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=n-plus-one">n-plus-one</a> <a class="tag" href="../../../search/?tag=keyset">keyset</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-read-the-slow-query">1. Read the slow query</a><ol><li><a href="#en-11-scan-search-and-rows-you-throw-away">1.1 Scan, search, and rows you throw away</a></li><li><a href="#en-12-the-city-index-is-not-ordered-by-id">1.2 The city index is not ordered by id</a></li></ol></li><li><a href="#en-2-the-cost-of-select">2. The cost of SELECT *</a><ol><li><a href="#en-21-extra-columns-travel-with-the-row">2.1 Extra columns travel with the row</a></li><li><a href="#en-22-positions-break-when-the-list-changes">2.2 Positions break when the list changes</a></li></ol></li><li><a href="#en-3-n-plus-one-round-trips">3. N plus one round trips</a><ol><li><a href="#en-31-four-trips-then-one">3.1 Four trips, then one</a></li><li><a href="#en-32-same-rows-from-a-subquery-or-a-join">3.2 Same rows from a subquery or a join</a></li></ol></li><li><a href="#en-4-do-not-hide-the-indexed-column">4. Do not hide the indexed column</a><ol><li><a href="#en-41-upper-turns-a-search-into-a-scan">4.1 UPPER turns a search into a scan</a></li><li><a href="#en-42-the-leading-wildcard-still-scans">4.2 The leading wildcard still scans</a></li></ol></li><li><a href="#en-5-keyset-pages-instead-of-offset">5. Keyset pages instead of OFFSET</a><ol><li><a href="#en-51-offset-still-walks-the-skipped-rows">5.1 OFFSET still walks the skipped rows</a></li><li><a href="#en-52-the-next-page-is-id-greater-than-the-last-one">5.2 The next page is id greater than the last one</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-read-the-slow-query">1. Read the slow query</a><ol><li><a href="#en-11-scan-search-and-rows-you-throw-away">1.1 Scan, search, and rows you throw away</a></li><li><a href="#en-12-the-city-index-is-not-ordered-by-id">1.2 The city index is not ordered by id</a></li></ol></li><li><a href="#en-2-the-cost-of-select">2. The cost of SELECT *</a><ol><li><a href="#en-21-extra-columns-travel-with-the-row">2.1 Extra columns travel with the row</a></li><li><a href="#en-22-positions-break-when-the-list-changes">2.2 Positions break when the list changes</a></li></ol></li><li><a href="#en-3-n-plus-one-round-trips">3. N plus one round trips</a><ol><li><a href="#en-31-four-trips-then-one">3.1 Four trips, then one</a></li><li><a href="#en-32-same-rows-from-a-subquery-or-a-join">3.2 Same rows from a subquery or a join</a></li></ol></li><li><a href="#en-4-do-not-hide-the-indexed-column">4. Do not hide the indexed column</a><ol><li><a href="#en-41-upper-turns-a-search-into-a-scan">4.1 UPPER turns a search into a scan</a></li><li><a href="#en-42-the-leading-wildcard-still-scans">4.2 The leading wildcard still scans</a></li></ol></li><li><a href="#en-5-keyset-pages-instead-of-offset">5. Keyset pages instead of OFFSET</a><ol><li><a href="#en-51-offset-still-walks-the-skipped-rows">5.1 OFFSET still walks the skipped rows</a></li><li><a href="#en-52-the-next-page-is-id-greater-than-the-last-one">5.2 The next page is id greater than the last one</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>The first job on a slow query is to read the plan, not to guess. <code>EXPLAIN QUERY PLAN</code> says whether the engine is scanning or searching an index. <code>SELECT *</code> pulls extra columns and can break an ordinal. N+1 means four round trips for three parents, when one join finishes the work in one trip.</p>
 <p>This chapter answers five questions. Why is the city filter a search, and why does <code>ORDER BY id</code> still want a temp b-tree? Why does salary show up when the screen needs a name? Why is one query for three orders plus one query per user four trips? Why do <code>UPPER(city)</code> and a leading <code>%</code> miss the index? Why does <code>OFFSET</code> still walk skipped rows, and why does a keyset <code>id &gt; ?</code> start directly?</p>
 <p>The scripts run on SQLite. Scores and salaries are lesson numbers. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> showed <code>WHERE</code>, <code>LIKE</code>, and <code>OFFSET</code>. <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> showed a saved <code>SELECT</code>. The Java loop comes back in <a href="../jdbc/">JDBC</a>. The counts here are not a company's production log.</p>
 <h2 id="en-1-read-the-slow-query"><a href="#en-1-read-the-slow-query">1. Read the slow query</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart slow query ka plan padh kar scan aur search alag kar sakta hai. Yeh Flipkart ka planner log nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could read a slow query plan and separate a scan from a search. This is not Flipkart's planner log.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Read the plan</p><p class="diagram__sub">Like Flipkart separating a scan from a search in the plan</p><p class="diagram__pill diagram__pill--ok">idx_city</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SCAN</strong><span>whole table</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>SEARCH</strong><span>index</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>sort</strong><span>temp tree</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Filter","line":"city = Delhi searches the index"},{"title":"2. Order","line":"ORDER BY id wants a temp b-tree"},{"title":"3. Next index","line":"(city, id) can serve both"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps slow query ka plan padh kar scan aur search alag kar sakta hai.</p><p class="company__line lang-en">A system like Google Maps could read a slow query plan and separate a scan from a search.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Read the plan</p><p class="diagram__sub">Like Google Maps separating a scan from a search in the plan</p><p class="diagram__pill diagram__pill--ok">idx_city</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SCAN</strong><span>whole table</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>SEARCH</strong><span>index</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>sort</strong><span>temp tree</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Filter","line":"city = Delhi searches the index","focus":0},{"title":"2. Order","line":"ORDER BY id wants a temp b-tree","focus":1},{"title":"3. Next index","line":"(city, id) can serve both","focus":2}]</script></figure>
 <h3 id="en-11-scan-search-and-rows-you-throw-away"><a href="#en-11-scan-search-and-rows-you-throw-away">1.1 Scan, search, and rows you throw away</a></h3>
+<p><img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="One indexed lookup instead of many small queries"></p>
 <p>When you read a slow query, look at three things. First, the time. Second, how many rows were read and how many rows came back. Third, the plan: <code>SCAN</code> is the whole table, and <code>SEARCH ... USING INDEX</code> is fewer rows through an index. Reading many rows to return a few is often what &quot;slow&quot; means. This lesson has no company timer. The plan is the reading.</p>
 <p>The sample table <code>t</code> has three rows: id <code>1</code> and id <code>2</code> are Delhi, with scores <code>90</code> and <code>80</code>, and id <code>3</code> is Pune with score <code>70</code>. The index <code>idx_city</code> is only on <code>city</code>. <code>WHERE city = 'Delhi'</code> searches that index. The plan says <code>SEARCH t USING INDEX idx_city (city=?)</code>. The <code>?</code> means the value can be bound. Here the literal is <code>'Delhi'</code>, and the plan shape is the same.</p>
 <h3 id="en-12-the-city-index-is-not-ordered-by-id"><a href="#en-12-the-city-index-is-not-ordered-by-id">1.2 The city index is not ordered by id</a></h3>
@@ -317,9 +568,10 @@ EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi' ORDER BY id;</code></pr
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
 SEARCH t USING COVERING INDEX idx_city_id (city=?)</code></pre></figure>
 <h2 id="en-2-the-cost-of-select"><a href="#en-2-the-cost-of-select">2. The cost of SELECT *</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Myntra</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Myntra screen ke liye sirf naam maange, poori salary row nahi. Yeh Myntra ka catalog query nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Myntra could ask only for the name the screen needs, not every salary column. This is not Myntra's catalog query.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Ask for the columns you show</p><p class="diagram__sub">Like Myntra asking only for the name</p><p class="diagram__pill diagram__pill--warn">salary rides along</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SELECT *</strong><span>extra columns</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>name</strong><span>screen</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ordinal</strong><span>position</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Star","line":"id, name, and salary all come back"},{"title":"2. Need","line":"The screen only needs the name"},{"title":"3. Ordinal","line":"Column 2 stays the name only while the list stays still"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato screen ke liye sirf naam maange, poori salary row nahi.</p><p class="company__line lang-en">A system like Zomato could ask only for the name the screen needs, not every salary column.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Ask for the columns you show</p><p class="diagram__sub">Like Zomato asking only for the name</p><p class="diagram__pill diagram__pill--warn">salary rides along</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SELECT *</strong><span>extra columns</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>name</strong><span>screen</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ordinal</strong><span>position</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Star","line":"id, name, and salary all come back","focus":1},{"title":"2. Need","line":"The screen only needs the name","focus":1},{"title":"3. Ordinal","line":"Column 2 stays the name only while the list stays still","focus":1},{"title":"4. SELECT *","line":"This node is SELECT *. Its role in the picture is extra columns.","focus":0},{"title":"5. ordinal","line":"This node is ordinal. Its role in the picture is position.","focus":2}]</script></figure>
 <h3 id="en-21-extra-columns-travel-with-the-row"><a href="#en-21-extra-columns-travel-with-the-row">2.1 Extra columns travel with the row</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Extra columns travel with the row</p><p class="diagram__sub">Like a worked trace of Extra columns travel with the row</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>SELECT *</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>id</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>name</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>salary</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. SELECT *","line":"returns every column in the table.","focus":0},{"title":"2. id","line":"In this sample those are , , and .","focus":1},{"title":"3. name","line":"If the screen shows only the name, salary is still in the result.","focus":2},{"title":"4. salary","line":"They are extra on the network, in memory, and in a log.","focus":3}]</script></figure>
 <p><code>SELECT *</code> returns every column in the table. In this sample those are <code>id</code>, <code>name</code>, and <code>salary</code>. If the screen shows only the name, salary is still in the result. <code>900</code> and <code>400</code> are lesson numbers. They are extra on the network, in memory, and in a log. On a tiny table the gap is small. On a wide row and many pages, the star gets expensive, because you read bytes the screen does not use.</p>
 <p>The second query is <code>SELECT name</code>. Salary is not in that result. This is the same idea as a view: write the column you need. <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> removed salary from <code>delhi</code>. Here the same choice is a direct query. <code>ORDER BY id</code> keeps both results stable.</p>
 <h3 id="en-22-positions-break-when-the-list-changes"><a href="#en-22-positions-break-when-the-list-changes">2.2 Positions break when the list changes</a></h3>
@@ -338,8 +590,8 @@ name
 Asha
 Rahul</code></pre></figure>
 <h2 id="en-3-n-plus-one-round-trips"><a href="#en-3-n-plus-one-round-trips">3. N plus one round trips</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">LinkedIn</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise LinkedIn teen orders ke users ek join se laa sakta hai. Yeh LinkedIn ka feed query nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like LinkedIn could load the users for three orders with one join. This is not LinkedIn's feed query.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">One join, one trip</p><p class="diagram__sub">Like LinkedIn loading users for three orders with one join</p><p class="diagram__pill diagram__pill--bad">4 trips</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1 list</strong><span>orders</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3 lookups</strong><span>per user</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>1 join</strong><span>together</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Parents","line":"Three orders are one query"},{"title":"2. Loop","line":"One query per user adds three more"},{"title":"3. Join","line":"The same rows in one round trip"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy teen orders ke users ek join se laa sakta hai.</p><p class="company__line lang-en">A system like Swiggy could load the users for three orders with one join.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">One join, one trip</p><p class="diagram__sub">Like Swiggy loading users for three orders with one join</p><p class="diagram__pill diagram__pill--bad">4 trips</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1 list</strong><span>orders</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3 lookups</strong><span>per user</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>1 join</strong><span>together</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Parents","line":"Three orders are one query","focus":0},{"title":"2. Loop","line":"One query per user adds three more","focus":1},{"title":"3. Join","line":"The same rows in one round trip","focus":2}]</script></figure>
 <h3 id="en-31-four-trips-then-one"><a href="#en-31-four-trips-then-one">3.1 Four trips, then one</a></h3>
 <p>This lesson has three orders. One query loads the orders. A loop then runs a separate query for each order's user. <code>1 + 3</code> is <code>4</code> round trips. Even when two orders share Asha, a naive loop still asks three times. It does not notice the repeat. One join brings the order and the user back together. The app makes one round trip. These are lesson counts, not the traffic of a feed.</p>
 <p>The picture shows that gap: many small queries on one side, one indexed lookup on the other.</p>
@@ -348,17 +600,54 @@ Rahul</code></pre></figure>
 <h3 id="en-32-same-rows-from-a-subquery-or-a-join"><a href="#en-32-same-rows-from-a-subquery-or-a-join">3.2 Same rows from a subquery or a join</a></h3>
 <p>A correlated subquery is one SQL statement, but the inner <code>SELECT</code> is tied to the outer row. The engine may think about it again for every order. A join does that work as a set. The two queries below return the same rows: order <code>10</code> is Asha, <code>11</code> is Rahul, and <code>12</code> is Asha. Neha is in <code>usr</code>, but she has no order, so she is not in the result. The inner join and this subquery both start from the orders.</p>
 <p>The app N+1 is a different problem. There the client sends three extra statements. Here the client sends one statement, even when the inside is correlated. The rewrite is the join: one plan, one trip, the same rows. The JDBC chapter shows that Java loop on its own. Here the SQL matches both shapes on the same output.</p>
-<figure class="code"><figcaption><span>RoundTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RoundTrips {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 3 parents: one list query plus one query each is 4. One join is 1.</span>
-        <span class="tok-k">int</span> parents = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> nplus1 = <span class="tok-n">1</span> + parents;
-        <span class="tok-k">int</span> join = <span class="tok-n">1</span>;
-        System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
-        System.out.println(nplus1);
-        System.out.println(<span class="tok-s">&quot;join&quot;</span>);
-        System.out.println(join);
+<figure class="code"><figcaption><span>RoundTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> RoundTrips {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:RoundTrips;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
     }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// 3 parents: one list query plus one query each is 4. One join is 1.</span>
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT, amt INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO ord VALUES (10,1,50),(11,2,20),(12,1,30)&quot;</span>);
+            <span class="tok-k">int</span> trips = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement list = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM usr ORDER BY id&quot;</span>);
+                 ResultSet ids = list.executeQuery()) {
+                trips++;
+                <span class="tok-k">try</span> (PreparedStatement one = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM ord WHERE uid = ?&quot;</span>)) {
+                    <span class="tok-k">while</span> (ids.next()) {
+                        one.setInt(<span class="tok-n">1</span>, ids.getInt(<span class="tok-n">1</span>));
+                        <span class="tok-k">try</span> (ResultSet rs = one.executeQuery()) { rs.next(); }
+                        trips++;
+                    }
+                }
+            }
+            <span class="tok-k">int</span> joins = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement join = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT u.name, o.id FROM usr u JOIN ord o ON u.id = o.uid&quot;</span>);
+                 ResultSet rs = join.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) { <span class="tok-c">/* walk the one result */</span> }
+                joins++;
+            }
+            System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
+            System.out.println(trips);
+            System.out.println(<span class="tok-s">&quot;join&quot;</span>);
+            System.out.println(joins);
+        }
+    }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>nplus1
@@ -382,9 +671,10 @@ id|name
 11|Rahul
 12|Asha</code></pre></figure>
 <h2 id="en-4-do-not-hide-the-indexed-column"><a href="#en-4-do-not-hide-the-indexed-column">4. Do not hide the indexed column</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Uber</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Uber city column ko function mein lapet kar index chhod sakta hai. Yeh Uber ka search index nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Uber could wrap a city column in a function and miss the index. This is not Uber's search index.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Keep the column bare</p><p class="diagram__sub">Like Uber keeping the indexed column out of a function</p><p class="diagram__pill diagram__pill--warn">index missed</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>bare column</strong><span>search</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>UPPER</strong><span>scan</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>%ha</strong><span>scan</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Equal","line":"city = Delhi searches idx_city"},{"title":"2. Function","line":"UPPER(city) scans the whole table"},{"title":"3. Wildcard","line":"A leading % hides the start of the index"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Netflix</p><p class="company__line lang-hi">Ek system jaise Netflix city column ko function mein lapet kar index chhod sakta hai.</p><p class="company__line lang-en">A system like Netflix could wrap a city column in a function and miss the index.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Keep the column bare</p><p class="diagram__sub">Like Netflix keeping the indexed column out of a function</p><p class="diagram__pill diagram__pill--warn">index missed</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>bare column</strong><span>search</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>UPPER</strong><span>scan</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>%ha</strong><span>scan</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Equal","line":"city = Delhi searches idx_city","focus":0},{"title":"2. Function","line":"UPPER(city) scans the whole table","focus":1},{"title":"3. Wildcard","line":"A leading % hides the start of the index","focus":2}]</script></figure>
 <h3 id="en-41-upper-turns-a-search-into-a-scan"><a href="#en-41-upper-turns-a-search-into-a-scan">4.1 UPPER turns a search into a scan</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">UPPER turns a search into a scan</p><p class="diagram__sub">Like a worked trace of UPPER turns a search into a scan</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>city = 'Delhi'</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>SEARCH t USING INDEX idx_cit</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>UPPER(city) = 'DELHI'</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>SCAN t</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. city = 'Delhi'","line":"An index is sorted on the stored value.","focus":0},{"title":"2. SEARCH t USING INDEX idx_cit","line":"looks that value up directly, so the plan is .","focus":1},{"title":"3. UPPER(city) = 'DELHI'","line":"runs a function on every row.","focus":2},{"title":"4. SCAN t","line":"The stored city is no longer the key.","focus":3}]</script></figure>
 <p>An index is sorted on the stored value. <code>city = 'Delhi'</code> looks that value up directly, so the plan is <code>SEARCH t USING INDEX idx_city</code>. <code>UPPER(city) = 'DELHI'</code> runs a function on every row. The stored city is no longer the key. The plan is <code>SCAN t</code>. The index exists and is still unused. Take the function off the column. Change the value on the query side, and do not wrap the column.</p>
 <p>Default <code>LIKE</code> is also a scan in this script, both for <code>As%</code> and for <code>%ha</code>. SQLite's default <code>LIKE</code> ignores ASCII case, so a prefix often misses the index too. That is the case rule from the filtering chapter. The function and the default <code>LIKE</code> both show a scan here. Equality on city is the search.</p>
 <h3 id="en-42-the-leading-wildcard-still-scans"><a href="#en-42-the-leading-wildcard-still-scans">4.2 The leading wildcard still scans</a></h3>
@@ -432,12 +722,14 @@ id|name
 1|Asha
 2|Neha</code></pre></figure>
 <h2 id="en-5-keyset-pages-instead-of-offset"><a href="#en-5-keyset-pages-instead-of-offset">5. Keyset pages instead of OFFSET</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise IRCTC agli page ek id ke baad se shuru kar sakta hai. Yeh IRCTC ka paging code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like IRCTC could start the next page after an id. This is not IRCTC's paging code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Start after the last id</p><p class="diagram__sub">Like IRCTC starting the next page after an id</p><p class="diagram__pill diagram__pill--ok">ids 3 and 4</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>OFFSET</strong><span>walk</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>skip</strong><span>thrown away</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>id &gt;</strong><span>keyset</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Offset","line":"The first two rows are read and then thrown away"},{"title":"2. Keyset","line":"id > 2 starts at the next id"},{"title":"3. Page","line":"Neha and Kabir, id 3 then 4"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">IRCTC</p><p class="company__line lang-hi">Ek system jaise IRCTC agli page ek id ke baad se shuru kar sakta hai.</p><p class="company__line lang-en">A system like IRCTC could start the next page after an id.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Start after the last id</p><p class="diagram__sub">Like IRCTC starting the next page after an id</p><p class="diagram__pill diagram__pill--ok">ids 3 and 4</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>OFFSET</strong><span>walk</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>skip</strong><span>thrown away</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>id &gt;</strong><span>keyset</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Offset","line":"The first two rows are read and then thrown away","focus":0},{"title":"2. Keyset","line":"id > 2 starts at the next id","focus":2},{"title":"3. Page","line":"Neha and Kabir, id 3 then 4","focus":2},{"title":"4. skip","line":"This node is skip. Its role in the picture is thrown away.","focus":1}]</script></figure>
 <h3 id="en-51-offset-still-walks-the-skipped-rows"><a href="#en-51-offset-still-walks-the-skipped-rows">5.1 OFFSET still walks the skipped rows</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">OFFSET still walks the skipped rows</p><p class="diagram__sub">Like a worked trace of OFFSET still walks the skipped rows</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>LIMIT 2 OFFSET 2</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>4</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>OFFSET 2</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. LIMIT 2 OFFSET 2","line":"on this four-row table returns id and id , Neha and Kabir.","focus":0},{"title":"2. 3","line":"The keyset returns those same two rows.","focus":1},{"title":"3. 4","line":"The printed result is the same.","focus":2},{"title":"4. OFFSET 2","line":"builds the sorted rows, skips two, and then keeps the next two.","focus":3}]</script></figure>
 <p><code>LIMIT 2 OFFSET 2</code> on this four-row table returns id <code>3</code> and id <code>4</code>, Neha and Kabir. The keyset returns those same two rows. The printed result is the same. The work is not. <code>OFFSET 2</code> builds the sorted rows, skips two, and then keeps the next two. The engine still reads the skipped rows. The further the page, the more thrown-away work. On this tiny table you do not see a time gap. You do see the shape.</p>
 <p>A large offset is slow for that reason. <code>OFFSET 10000</code> means sort ten thousand rows and throw them away, then return the next page. That is a lesson number, not a listing's page size. The filtering chapter showed a small offset. Here is the cost side of it.</p>
 <h3 id="en-52-the-next-page-is-id-greater-than-the-last-one"><a href="#en-52-the-next-page-is-id-greater-than-the-last-one">5.2 The next page is id greater than the last one</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">The next page is id greater than the last one</p><p class="diagram__sub">Like a worked trace of The next page is id greater than the last one</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>id &gt; 2</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>ORDER BY id</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LIMIT 2</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. id > 2","line":"Treat id Asha and id Rahul as the previous page.","focus":0},{"title":"2. ORDER BY id","line":"The next page starts after them.","focus":1},{"title":"3. LIMIT 2","line":"The result is id Neha and id Kabir.","focus":2},{"title":"4. 1","line":"A primary-key index can jump to just after that id.","focus":3}]</script></figure>
 <p>The keyset says <code>id &gt; 2</code>, <code>ORDER BY id</code>, <code>LIMIT 2</code>. Treat id <code>1</code> Asha and id <code>2</code> Rahul as the previous page. The next page starts after them. The result is id <code>3</code> Neha and id <code>4</code> Kabir. A primary-key index can jump to just after that id. It does not have to build the skipped rows and throw them away. This works when the order is a stable key. A keyset on name alone can move, because two people can share a name. An id is stable.</p>
 <p>The Java prints that page: ids <code>3</code> and <code>4</code>. The loop keeps <code>id &gt; 2</code> and stops after two. The SQL script shows the same rows with names. Match the two. The offset script returns the same names, so the gap is in the walk, not in the result.</p>
 <figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
@@ -454,25 +746,222 @@ SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
 3|Neha
 4|Kabir</code></pre></figure>
-<figure class="code"><figcaption><span>KeysetPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KeysetPage {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+<figure class="code"><figcaption><span>KeysetPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> KeysetPage {
+    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
+        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:KeysetPage;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+    }
+    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
+        String value = rs.getString(i);
+        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
         <span class="tok-c">// keyset page: id greater than 2, limit 2, in id order</span>
-        <span class="tok-k">int</span>[] ids = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> shown = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> id : ids) {
-            <span class="tok-k">if</span> (id &gt; <span class="tok-n">2</span> &amp;&amp; shown &lt; <span class="tok-n">2</span>) {
-                System.out.println(id);
-                shown = shown + <span class="tok-n">1</span>;
+        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE item (id INT PRIMARY KEY)&quot;</span>);
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO item (id) VALUES (?)&quot;</span>)) {
+                <span class="tok-k">for</span> (<span class="tok-k">int</span> id : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>}) { ps.setInt(<span class="tok-n">1</span>, id); ps.executeUpdate(); }
+            }
+            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id FROM item WHERE id &gt; ? ORDER BY id LIMIT 2&quot;</span>)) {
+                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>);
+                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
+                    <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>));
+                }
             }
         }
     }
+
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 4</code></pre></figure>
 <blockquote><p>Keep this: <code>idx_city</code> searches, and <code>ORDER BY id</code> wants a temp b-tree. <code>SELECT *</code> also brings salary. A loop over three orders is four trips, and a join is one. A function and a leading <code>%</code> scan. The keyset is <code>id &gt; 2</code>.</p></blockquote>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. Read the slow query.</strong> <img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="One indexed lookup instead of many small queries"></li><li><strong>2. The cost of SELECT *.</strong> <code>SELECT *</code> returns every column in the table.</li><li><strong>3. N plus one round trips.</strong> A loop then runs a separate query for each order's user.</li><li><strong>4. Do not hide the indexed column.</strong> <code>city = 'Delhi'</code> looks that value up directly, so the plan is <code>SEARCH t USING INDEX idx_city</code>.</li><li><strong>5. Keyset pages instead of OFFSET.</strong> <code>LIMIT 2 OFFSET 2</code> on this four-row table returns id <code>3</code> and id <code>4</code>, Neha and Kabir.</li><li><code>idx_city</code> searches, and <code>ORDER BY id</code> wants a temp b-tree. <code>SELECT *</code> also brings salary. A loop over three orders is four trips, and a join is one. A function and a leading <code>%</code> scan. The keyset is <code>id &gt; 2</code>.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why is the first plan line <code>SEARCH t USING INDEX idx_city</code>, and why does the second plan have a temp b-tree?</li><li>Why is there no temp b-tree line in the <code>(city, id)</code> plan?</li><li>Why does <code>SELECT *</code> bring salary when the screen needs a name, and when does column <code>2</code> become the wrong field?</li><li>Why is N+1 <code>4</code> for three orders, and why is the join <code>1</code>? What does a naive loop do when two orders share a user?</li><li>Why is <code>UPPER(city)</code> a scan, and why does <code>LIKE '%ha'</code> stay a scan after case-sensitive like is on?</li><li>Why do <code>OFFSET 2</code> and <code>id &gt; 2</code> return the same rows on this small table, and why is a large offset slow?</li></ol>
+<ol><li>Why is the first plan line <code>SEARCH t USING INDEX idx_city</code>, and why does the second plan have a temp b-tree?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first plan line is <code>SEARCH t USING INDEX idx_city (city=?)</code> because <code>city = 'Delhi'</code> matches the indexed column. The second plan has a temp b-tree because that same filter also asks for <code>ORDER BY id</code>, and <code>idx_city</code> does not keep id order.</p>
+<ol><li>Index <code>idx_city</code> is only on <code>city</code>. An index is a structure that jumps from a column value to a row. <code>Delhi</code> can be found by that jump, so the first line is a search, not a scan.</li><li>The second query keeps the same city filter and adds <code>ORDER BY id</code>. The search still uses <code>idx_city</code>.</li><li>Rows for Delhi inside that index are not promised to sit in id order. The engine sorts them separately. The next line is <code>USE TEMP B-TREE FOR ORDER BY</code>.</li><li>The temp b-tree is the temporary structure for that sort. It is not an index you built with <code>CREATE INDEX</code>. The primary key <code>id</code> is a different index. A primary key is the column that identifies a row.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Delhi', 80), (3, 'Pune', 70);
+CREATE INDEX idx_city ON t(city);
+EXPLAIN QUERY PLAN SELECT id, city FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_city (city=?)
+
+plan
+SEARCH t USING INDEX idx_city (city=?)
+USE TEMP B-TREE FOR ORDER BY</code></pre></figure>
+<p><strong>Edges:</strong> An empty table still prints these two plans. <code>ORDER BY city</code> may skip the temp b-tree, because that order matches the index. <code>UPPER(city)</code> turns the search into a scan. A large number of Delhi rows can still keep the sort line. The plan does not say how many rows the result will contain.</p></div></details>
+<ol start="2"><li>Why is there no temp b-tree line in the <code>(city, id)</code> plan?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The <code>(city, id)</code> plan has no temp b-tree line, because the index first selects Delhi by city and the rows inside that city are already in id order.</p>
+<ol><li><code>idx_city_id</code> has two columns, <code>city</code> first and <code>id</code> second. The left prefix <code>city = 'Delhi'</code> is a search.</li><li>Inside that prefix the rows are stored by id. <code>ORDER BY id</code> asks for that same order. A separate sort is not required.</li><li>The plan is <code>SEARCH t USING COVERING INDEX idx_city_id (city=?)</code>. Covering means the columns this query asks for are already in the index, so it does not have to go back to the table.</li><li><code>USE TEMP B-TREE FOR ORDER BY</code> does not appear in this plan. The city-only index needed that line, because it had no id order.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Delhi', 80), (3, 'Pune', 70);
+CREATE INDEX idx_city_id ON t(city, id);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING COVERING INDEX idx_city_id (city=?)</code></pre></figure>
+<p><strong>Edges:</strong> <code>ORDER BY id DESC</code> can still bring a temp b-tree on this covering index, because the stored order is the other direction. <code>SELECT score</code> can break covering, because score is not in the index. An empty table keeps the same plan. <code>WHERE id = 1</code> without city is not the left prefix of this index, so it can be a scan.</p></div></details>
+<ol start="3"><li>Why does <code>SELECT *</code> bring salary when the screen needs a name, and when does column <code>2</code> become the wrong field?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>SELECT *</code> brings salary even when the screen needs a name. Today column <code>2</code> is the name. A new column in the middle makes number <code>2</code> the wrong field.</p>
+<ol><li>The table columns are <code>id</code>, <code>name</code>, and <code>salary</code>. <code>SELECT *</code> returns all three. The first result includes Asha's salary <code>900</code> and Rahul's salary <code>400</code>.</li><li>The screen wants the name. The second query, <code>SELECT name</code>, returns only <code>Asha</code> and <code>Rahul</code>. Salary does not travel.</li><li>In the star result, column <code>1</code> is id, column <code>2</code> is name, and column <code>3</code> is salary. A reader that always treats number <code>2</code> as the name is right today.</li><li>If <code>ALTER</code> adds a column between <code>id</code> and <code>name</code>, number <code>2</code> slides onto that new column. Reading by name avoids that slide.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT, salary INT);
+INSERT INTO t VALUES (1, 'Asha', 900), (2, 'Rahul', 400);
+SELECT * FROM t ORDER BY id;
+SELECT name FROM t ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|salary
+1|Asha|900
+2|Rahul|400
+
+name
+Asha
+Rahul</code></pre></figure>
+<p><strong>Edges:</strong> An empty table makes star print only a three-column header, and salary is still part of that shape. On a one-column table, <code>SELECT *</code> and the named query look the same. A NULL salary prints <code>NULL</code> in the star result. <code>SELECT *</code> on a view returns the view's columns, not hidden columns of the base table.</p></div></details>
+<ol start="4"><li>Why is N+1 <code>4</code> for three orders, and why is the join <code>1</code>? What does a naive loop do when two orders share a user?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> N+1 is <code>4</code> for three orders, because one list query plus one lookup per order is four trips. The join is <code>1</code>, because one statement returns the three names. When two orders share Asha, the naive loop asks for Asha twice. <code>asha_lookups</code> is <code>2</code>.</p>
+<ol><li>Orders <code>10</code> and <code>12</code> use uid <code>1</code>, Asha. Order <code>11</code> uses uid <code>2</code>, Rahul. Neha has no order.</li><li>The naive loop first reads the list of orders. That is one trip. It then runs a separate query for each uid. Three orders, three lookups. The total is <code>4</code>.</li><li>Asha is on two orders. The loop does not remember. It asks for uid <code>1</code> twice, so <code>asha_lookups</code> is <code>2</code>.</li><li>A join pairs rows from two tables when a condition is true. One <code>JOIN</code> returns three lines: <code>10</code> Asha, <code>11</code> Rahul, <code>12</code> Asha. The client trips are <code>1</code>. The SQL shows those three lines from both shapes, and the Java model shows the counts.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE usr (id INT PRIMARY KEY, name TEXT);
+CREATE TABLE ord (id INT PRIMARY KEY, user_id INT, amt INT);
+INSERT INTO usr VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha');
+INSERT INTO ord VALUES (10, 1, 50), (11, 2, 20), (12, 1, 30);
+SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id ORDER BY o.id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+10|Asha
+11|Rahul
+12|Asha</code></pre></figure>
+<figure class="code"><figcaption><span>OptAnsTrips.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
+<span class="tok-k">import</span> java.sql.DriverManager;
+<span class="tok-k">import</span> java.sql.PreparedStatement;
+<span class="tok-k">import</span> java.sql.ResultSet;
+<span class="tok-k">import</span> java.sql.Statement;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> OptAnsTrips {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// Three orders: one list plus one lookup each is 4. Orders 10 and 12 both ask for Asha.</span>
+        <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:OptAnsTrips&quot;</span>);
+             Statement st = c.createStatement()) {
+            st.execute(<span class="tok-s">&quot;CREATE TABLE usr (id INT PRIMARY KEY, name VARCHAR(20))&quot;</span>);
+            st.execute(<span class="tok-s">&quot;CREATE TABLE ord (id INT PRIMARY KEY, uid INT)&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO usr VALUES (1,'Asha'),(2,'Rahul'),(3,'Neha')&quot;</span>);
+            st.execute(<span class="tok-s">&quot;INSERT INTO ord VALUES (10,1),(11,2),(12,1)&quot;</span>);
+            <span class="tok-k">int</span> trips = <span class="tok-n">0</span>;
+            <span class="tok-k">int</span> ashaLookups = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement list = c.prepareStatement(<span class="tok-s">&quot;SELECT uid FROM ord ORDER BY id&quot;</span>);
+                 ResultSet ids = list.executeQuery()) {
+                trips++;
+                <span class="tok-k">try</span> (PreparedStatement one = c.prepareStatement(
+                        <span class="tok-s">&quot;SELECT name FROM usr WHERE id = ?&quot;</span>)) {
+                    <span class="tok-k">while</span> (ids.next()) {
+                        <span class="tok-k">int</span> uid = ids.getInt(<span class="tok-n">1</span>);
+                        one.setInt(<span class="tok-n">1</span>, uid);
+                        <span class="tok-k">try</span> (ResultSet rs = one.executeQuery()) {
+                            rs.next();
+                        }
+                        trips++;
+                        <span class="tok-k">if</span> (uid == <span class="tok-n">1</span>) {
+                            ashaLookups++;
+                        }
+                    }
+                }
+            }
+            <span class="tok-k">int</span> joins = <span class="tok-n">0</span>;
+            <span class="tok-k">try</span> (PreparedStatement join = c.prepareStatement(
+                    <span class="tok-s">&quot;SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.uid&quot;</span>);
+                 ResultSet rs = join.executeQuery()) {
+                <span class="tok-k">while</span> (rs.next()) {
+                    <span class="tok-c">// one statement walks every order name</span>
+                }
+                joins++;
+            }
+            System.out.println(<span class="tok-s">&quot;nplus1&quot;</span>);
+            System.out.println(trips);
+            System.out.println(<span class="tok-s">&quot;asha_lookups&quot;</span>);
+            System.out.println(ashaLookups);
+            System.out.println(<span class="tok-s">&quot;join&quot;</span>);
+            System.out.println(joins);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>nplus1
+4
+asha_lookups
+2
+join
+1</code></pre></figure>
+<p><strong>Edges:</strong> Zero orders leave the loop as one list trip, <code>1</code>, with <code>0</code> lookups. An empty <code>usr</code> makes the join return no name, and the statement is still one. If the loop remembers user ids in a map, the second Asha lookup is not sent, and the trips become <code>3</code>: the list plus two distinct users. An index can make each lookup faster. It does not erase the trip count.</p></div></details>
+<ol start="5"><li>Why is <code>UPPER(city)</code> a scan, and why does <code>LIKE '%ha'</code> stay a scan after case-sensitive like is on?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>UPPER(city)</code> is a scan because the function hides the column, and <code>idx_city</code> stores <code>Delhi</code>, not <code>DELHI</code>. <code>LIKE '%ha'</code> stays a scan after case-sensitive like is on, because a leading <code>%</code> does not give a prefix.</p>
+<ol><li><code>city = 'Delhi'</code> is a search: <code>SEARCH t USING INDEX idx_city</code>. The index jumps from the stored value.</li><li><code>UPPER(city) = 'DELHI'</code> changes every city first. The index entry is <code>Delhi</code>. The plan is <code>SCAN t</code>.</li><li>After <code>PRAGMA case_sensitive_like = ON</code>, <code>LIKE 'As%'</code> is a range search, <code>name&gt;? AND name&lt;?</code>. The prefix <code>As</code> selects Asha.</li><li><code>LIKE '%ha'</code> keeps <code>%</code> at the front. The case-sensitive setting builds a range when the pattern starts with a letter. With a leading wildcard the plan stays <code>SCAN t</code>. The rows are still Asha and Neha, because both end in <code>ha</code>.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Delhi', 'Neha', 80), (3, 'Pune', 'Rahul', 70);
+CREATE INDEX idx_city ON t(city);
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(city) = 'DELHI';
+PRAGMA case_sensitive_like = ON;
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'As%';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
+SELECT id, name FROM t WHERE name LIKE 'As%' ORDER BY id;
+SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
+SEARCH t USING INDEX idx_city (city=?)
+
+plan
+SCAN t
+
+plan
+SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)
+
+plan
+SCAN t
+
+id|name
+1|Asha
+
+id|name
+1|Asha
+2|Neha</code></pre></figure>
+<p><strong>Edges:</strong> An empty table keeps the same scan and search, and the selects print only a header. <code>LIKE 'as%'</code> in case-sensitive mode does not select Asha. <code>UPPER</code> of a NULL city is NULL, and <code>= 'DELHI'</code> does not keep it. A <code>%</code> in the middle, such as <code>A%a</code>, can stay a search when the pattern starts with a prefix.</p></div></details>
+<ol start="6"><li>Why do <code>OFFSET 2</code> and <code>id &gt; 2</code> return the same rows on this small table, and why is a large offset slow?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On this small table, <code>OFFSET 2</code> and <code>id &gt; 2</code> both return id <code>3</code> Neha and id <code>4</code> Kabir. The ids are <code>1, 2, 3, 4</code> with no gap, so skipping the first two rows and <code>id &gt; 2</code> match. A large offset is slow because the engine still reads the skipped rows.</p>
+<ol><li>In id order the rows are Asha, Rahul, Neha, Kabir. <code>LIMIT 2 OFFSET 2</code> skips two rows and takes the next two. <code>id &gt; 2</code> also returns Neha and Kabir.</li><li>They match because the first two ids are exactly the ids that are not greater than <code>2</code>. There is no gap.</li><li>After id <code>2</code> is deleted, the order is <code>1, 3, 4</code>. <code>OFFSET 2</code> skips Asha and Neha and returns only Kabir. <code>id &gt; 2</code> returns Neha and Kabir. The two results no longer match.</li><li>A large offset, such as <code>OFFSET 10000</code>, walks those ten thousand rows and throws them away. A keyset <code>id &gt; last</code> starts at the next id and does not count the skipped pages.</li></ol>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul'), (3, 'Neha'), (4, 'Kabir');
+SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;
+SELECT id, name FROM t WHERE id &gt; 2 ORDER BY id LIMIT 2;
+DELETE FROM t WHERE id = 2;
+SELECT id, name FROM t ORDER BY id LIMIT 2 OFFSET 2;
+SELECT id, name FROM t WHERE id &gt; 2 ORDER BY id LIMIT 2;</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
+3|Neha
+4|Kabir
+
+id|name
+3|Neha
+4|Kabir
+
+id|name
+4|Kabir
+
+id|name
+3|Neha
+4|Kabir</code></pre></figure>
+<p><strong>Edges:</strong> An empty table prints only a header for all four queries. An <code>OFFSET</code> larger than the row count leaves only a header and no error. A duplicate id is rejected by the primary key, so two rows cannot share an id and confuse the offset. Remove <code>ORDER BY</code> and the meaning of the offset depends on the plan. A NULL id is not allowed in this table.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>PageIds.java</code>. From the ids <code>1, 2, 3, 4</code>, print the keyset page: <code>id &gt; 2</code>, limit <code>2</code>, in id order. Print only <code>3</code> then <code>4</code>. Before that, print the lesson round-trip lines: <code>nplus1</code>, <code>4</code>, <code>join</code>, <code>1</code>. That count is for three parents. The public class and the file name must match. Do not read from the keyboard. Match the names Neha and Kabir with the SQL keyset script.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>nplus1
@@ -496,6 +985,7 @@ join
 <p>A keyset is safe when the order is a stable key. Id is the primary key, so <code>id &gt; 2</code> fixes the next page. A next page on name alone can move. Java prints <code>3</code> and <code>4</code>. SQL also shows the names on those ids.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../views-stored-procedures/"><span>Previous</span><strong>Views &amp; Stored Procedures</strong></a><a class="pager__next" href="../jdbc/"><span>Next</span><strong>JDBC</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -503,7 +993,7 @@ join
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

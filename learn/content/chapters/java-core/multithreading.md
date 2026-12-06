@@ -19,22 +19,35 @@ Backend mein do requests ek saath counter badal sakti hain. Agle chapter mein po
 ## 1. Thread and Runnable
 
 :::company
-name: Flipkart
-hi: Big Billion Days Flipkart ka public sale naam hai. Thread wali tasveer sirf analogy hai. Ek system jaise Flipkart kai workers se kaam baant sakta hai. Yeh Flipkart ka private thread code nahi hai.
-en: Big Billion Days is a public sale name. The threading picture is an analogy. A system like Flipkart could give work to many workers during that sale. This is not Flipkart's private thread code.
+name: Google Maps
+hi: Big Billion Days Google Maps ka public sale naam hai. Thread wali tasveer sirf analogy hai. Ek system jaise Google Maps kai workers se kaam baant sakta hai.
+en: Big Billion Days is a public sale name. The threading picture is an analogy. A system like Google Maps could give work to many workers during that sale.
 :::
 
 :::steps
 title: Many workers
-subtitle: Jaise Flipkart Big Billion Days pe kai workers chalaye
+subtitle: Jaise Google Maps Big Billion Days pe kai workers chalaye
 nodes: Sale | Worker | Task
 captions: public name | thread | Runnable
 pill: ok | analogy
-step: 1. Sale ka naam | Big Billion Days public naam hai
-step: 2. Worker alag | start naya thread maangta hai, run nahi
+step: 1. Sale ka naam | Big Billion Days public naam hai | focus: 0
+step: 2. Worker alag | start naya thread maangta hai, run nahi | focus: 1
+step: 3. Task | Yeh node Task hai. Picture mein iska kaam Runnable hai. | focus: 2
 :::
 
 ### 1.1 A thread is not a process
+
+:::steps
+title: A thread is not a process
+subtitle: Jaise A thread is not a process ko chhote example se trace karo
+nodes: JoinDemo | main | new Thread(...) | System.out
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. JoinDemo | Process ka matlab poora program hai. | focus: 0
+step: 2. main | Uska apna address space hota hai. | focus: 1
+step: 3. new Thread(...) | Doosra process uski memory seedha nahi likhta. | focus: 2
+step: 4. System.out | Thread us process ke andar hota hai. | focus: 3
+:::
 
 Process ka matlab poora program hai. Uska apna address space hota hai. Doosra process uski memory seedha nahi likhta. Thread us process ke andar hota hai. `JoinDemo` ek process hai. Uske andar `main` thread pehle se hai, kyunki `main` method ek thread pe chalta hai. `new Thread(...)` doosra thread banane ki taiyari hai. Dono ek hi `System.out` dekh sakte hain. Dono ek hi static `count` dekh sakte hain, jab woh variable ho.
 
@@ -67,22 +80,35 @@ Ek `Thread` object pe `start` ek baar hota hai. Doosri baar `IllegalThreadStateE
 ## 2. join
 
 :::company
-name: Flipkart
-hi: Big Billion Days Flipkart ka public sale naam hai. Join wali tasveer analogy hai. Ek system jaise Flipkart main ko tab tak rok sake jab tak worker khatam na ho. Yeh Flipkart ka private scheduler nahi hai.
-en: Big Billion Days is a public sale name. The join picture is an analogy. A system like Flipkart could wait until a worker finishes before the main flow continues. This is not Flipkart's private scheduler.
+name: Zomato
+hi: Big Billion Days Zomato ka public sale naam hai. Join wali tasveer analogy hai. Ek system jaise Zomato main ko tab tak rok sake jab tak worker khatam na ho.
+en: Big Billion Days is a public sale name. The join picture is an analogy. A system like Zomato could wait until a worker finishes before the main flow continues.
 :::
 
 :::steps
 title: Wait for the worker
-subtitle: Jaise Flipkart worker ke baad hi aage badhe
+subtitle: Jaise Zomato worker ke baad hi aage badhe
 nodes: Start | Join | Main
 captions: worker | wait | then print
 pill: ok | order held
-step: 1. Worker chalu | start ke baad worker apna word likhta hai
-step: 2. Join rukta hai | main tab print hota hai jab worker khatam ho
+step: 1. Worker chalu | start ke baad worker apna word likhta hai | focus: 0
+step: 2. Join rukta hai | main tab print hota hai jab worker khatam ho | focus: 1
+step: 3. Main | Yeh node Main hai. Picture mein iska kaam then print hai. | focus: 2
 :::
 
 ### 2.1 Wait until work finishes
+
+:::steps
+title: Wait until work finishes
+subtitle: Jaise Wait until work finishes ko chhote example se trace karo
+nodes: worker.join() | worker | join | main
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. worker.join() | bolta hai: is line pe tiko jab tak worker terminated na ho. | focus: 0
+step: 2. worker | Worker ka lambda print karta hai, phir method khatam, phir thread terminated. | focus: 1
+step: 3. join | Uske baad print karta hai. | focus: 2
+step: 4. main | Isliye output ki pehli line hai aur doosri . | focus: 3
+:::
 
 `worker.join()` bolta hai: is line pe tiko jab tak worker terminated na ho. Worker ka lambda `worker` print karta hai, phir method khatam, phir thread terminated. Tab `join` return hota hai. Uske baad `main` `main` print karta hai. Isliye output ki pehli line `worker` hai aur doosri `main`. Yeh order `join` ka wada hai, luck nahi.
 
@@ -133,22 +159,35 @@ Is chapter ke sample mein `sleep` hai hi nahi. Na `JoinDemo` mein, na `SafeCount
 ## 3. Shared data
 
 :::company
-name: Flipkart
-hi: Big Billion Days Flipkart ka public sale naam hai. Shared count ki tasveer analogy hai. Ek system jaise Flipkart ek counter ko synchronized se exact rakhe. Yeh Flipkart ka private counter nahi hai.
-en: Big Billion Days is a public sale name. The shared-count picture is an analogy. A system like Flipkart could keep one counter exact with synchronized. This is not Flipkart's private counter.
+name: Swiggy
+hi: Big Billion Days Swiggy ka public sale naam hai. Shared count ki tasveer analogy hai. Ek system jaise Swiggy ek counter ko synchronized se exact rakhe.
+en: Big Billion Days is a public sale name. The shared-count picture is an analogy. A system like Swiggy could keep one counter exact with synchronized.
 :::
 
 :::steps
 title: One exact count
-subtitle: Jaise Flipkart kai workers se ek count exact rakhe
+subtitle: Jaise Swiggy kai workers se ek count exact rakhe
 nodes: Workers | Lock | Count
 captions: two threads | synchronized | exact total
 pill: ok | no lost update
-step: 1. Dono jodte hain | Har add ek lock ke andar chalti hai
-step: 2. Join ke baad | Print tab hota hai jab dono loops khatam hon
+step: 1. Dono jodte hain | Har add ek lock ke andar chalti hai | focus: 0
+step: 2. Join ke baad | Print tab hota hai jab dono loops khatam hon | focus: 1
+step: 3. Count | Yeh node Count hai. Picture mein iska kaam exact total hai. | focus: 2
 :::
 
 ### 3.1 A race in words
+
+:::steps
+title: A race in words
+subtitle: Jaise A race in words ko chhote example se trace karo
+nodes: count = count + 1 | SafeCount | synchronized | JoinDemo
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. count = count + 1 | CPU ke liye yeh teen kadam hain. | focus: 0
+step: 2. SafeCount | Do threads yeh teen kadam ek saath kar sakte hain. | focus: 1
+step: 3. synchronized | Do jod hone chahiye the, number ek hi baar badha. | focus: 2
+step: 4. JoinDemo | Result is baar pe depend karta hai ki kadam kaise ghuse. | focus: 3
+:::
 
 `count = count + 1` ek line dikhti hai. CPU ke liye yeh teen kadam hain. Number padho. Usme ek jodo. Wapas likho. Do threads yeh teen kadam ek saath kar sakte hain. Dono ne 10 padh liya. Dono ne 11 likh diya. Do jod hone chahiye the, number ek hi baar badha. Ek update kho gaya. Ise race kehte hain. Result is baar pe depend karta hai ki kadam kaise ghuse.
 
@@ -159,6 +198,18 @@ Race tabhi hai jab dono threads ek hi variable likhte hain. Sirf padhna, alag va
 `volatile` is kho gaye update ko nahi bachata. Woh latest value ko threads tak dikhane mein madad karta hai. Padhna, jodna, likhna phir bhi teen kadam rehte hain. Do threads phir bhi ek hi 10 padh sakte hain. Is program ka ilaaj `volatile` nahi hai. Ilaaj yeh hai ki ek waqt pe ek thread hi `add` kare.
 
 ### 3.2 synchronized
+
+:::steps
+title: synchronized
+subtitle: Jaise synchronized ko chhote example se trace karo
+nodes: static synchronized void add | SafeCount | this | add
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. static synchronized void add | ka matlab hai: is method ka body ek lock ke andar hai, aur lock class ka object hai. | focus: 0
+step: 2. SafeCount | Static method pe lock nahi hota, kyunki koi instance nahi hai. | focus: 1
+step: 3. this | Jo thread mein hai, doosra ke darwaze pe rukta hai. | focus: 2
+step: 4. add | Uski haalat blocked ho sakti hai jab tak pehla method se bahar na nikle. | focus: 3
+:::
 
 `static synchronized void add` ka matlab hai: is method ka body ek lock ke andar hai, aur lock `SafeCount` class ka object hai. Static method pe lock `this` nahi hota, kyunki `this` koi instance nahi hai. Lock class object hai. Jo thread `add` mein hai, doosra `add` ke darwaze pe rukta hai. Uski haalat blocked ho sakti hai jab tak pehla method se bahar na nikle. Phir doosra andar aata hai. Padhna aur likhna beech mein doosre thread se nahi tukde hota. Har `+ 1` bachta hai.
 
@@ -205,14 +256,260 @@ Instance wala `synchronized` method alag lock leta hai, us object ka `this`. Sta
 
 `Thread.stop` yahan bhi mana hai. Beech mein thread tod doge to `count` ek aisi haalat mein reh sakta hai jise doosra thread padh le. Loop ko 1000 tak khud jaane do. `join` us khatam hone ka intezaar kare. Agle chapter mein pool hai, atomic numbers hain, aur deadlock jab do locks ulta order mein pakdi jayein. Aaj ek lock aur ek `join` kaafi hain.
 
+## Summary
+
+- **1. Thread and Runnable.** Doosra process uski memory seedha nahi likhta.
+- **2. join.** `worker.join()` bolta hai: is line pe tiko jab tak worker terminated na ho.
+- **3. Shared data.** Do threads yeh teen kadam ek saath kar sakte hain.
+- naya thread start se banta hai, run se nahi. Khatam hone ka intezaar join se karo. Thread.stop kabhi mat call karna.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. Thread process se alag kaise hai? `count` do threads ko ek hi variable kyun dikhta hai?
+
+:::answer
+**Jawab:** Thread process se alag hai. Process chalta hua program hai, uska apna heap hai. Thread us process ke andar ek raasta hai. Do threads ek hi heap baantte hain, isliye static `count` ek variable hai, har thread ki private copy nahi.
+
+Static field class ke saath shared heap pe rehta hai. Har thread ki stack locals ke liye alag hai. `count` local nahi, dono threads wahi cell padhte hain.
+
+Worker se pehle `count` 7 hai. Worker us static ko padh kar `7` likhta hai. `join` tab tak rukta hai jab tak print ho. `main` phir wahi static padhta hai aur dubara `7` likhta hai. Field worker mein copy nahi hui.
+
+```java ThreadShareAnswer.java run
+public class ThreadShareAnswer {
+    static int count = 7;
+
+    public static void main(String[] args) throws Exception {
+        Thread worker = new Thread(() -> System.out.println(count));
+        worker.start();
+        // Same process, so the static count is one variable for both threads
+        worker.join();
+        System.out.println(count);
+    }
+}
+```
+
+```output
+7
+7
+```
+
+**Edges:** Ek extra thread bhi wahi ek static dekhta hai. Zero extra threads pe sirf `main` padhta hai, value phir bhi 7. `int` cell `null` nahi hota. Had yeh hai: do threads usi cell ko bina lock ke likhein, dono update ek doosre pe chad sakte hain.
+:::
+
 2. `new`, `runnable`, `blocked`, `waiting`, aur `terminated` is program mein kab lagte hain?
+
+:::answer
+**Jawab:** `new` woh `Thread` object hai jispe `start` abhi nahi hua. `runnable` ka matlab thread chal raha hai ya chal sakta hai. `blocked` ka matlab woh lock pe khada hai jo doosra thread abhi pakde hai. `waiting` ka matlab bina timeout ke park hai, jaise `Object.wait` aur `join`. `terminated` ka matlab body return ho chuki.
+
+Yeh `Thread.State` ke naam hain. Program har naam ko ek pal ke liye banata hai aur print karta hai. `join` wale demo mein worker `start` se pehle `new` hai, phir runnable, `join` ke andar `main` waiting hai, aur print ke baad worker terminated.
+
+Jo thread bana aur start nahi hua, woh `NEW` likhta hai. `main` isi method mein hai, isliye uski state `RUNNABLE`. `main` `gate` pakde hai aur doosra thread `synchronized (gate)` mein ghusna chahta hai. Nahi ghusta, teesri line `BLOCKED`. Lock chhootne ke baad doosra worker notify karta hai aur `lock.wait()` bina timeout ke bulata hai. Loop tab tak ghumta hai jab tak state `WAITING` na ho, chauthi line wahi hai. `notifyAll` aur `join` use khatam karte hain. `fresh` start hota hai, join hota hai, aakhri line `TERMINATED`.
+
+```java ThreadStateAnswer.java run
+public class ThreadStateAnswer {
+    public static void main(String[] args) throws Exception {
+        Thread fresh = new Thread(() -> { });
+        // Sample each state name without leaving a thread parked
+        System.out.println(fresh.getState());
+        System.out.println(Thread.currentThread().getState());
+        Object gate = new Object();
+        Thread blocked = new Thread(() -> {
+            synchronized (gate) {
+                gate.notifyAll();
+            }
+        });
+        synchronized (gate) {
+            blocked.start();
+            while (blocked.getState() != Thread.State.BLOCKED) {
+                Thread.onSpinWait();
+            }
+            System.out.println(blocked.getState());
+        }
+        blocked.join();
+        Object lock = new Object();
+        Thread parked = new Thread(() -> {
+            synchronized (lock) {
+                lock.notifyAll();
+                try {
+                    lock.wait();
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        });
+        synchronized (lock) {
+            parked.start();
+            lock.wait();
+        }
+        while (parked.getState() != Thread.State.WAITING) {
+            Thread.onSpinWait();
+        }
+        System.out.println(parked.getState());
+        synchronized (lock) {
+            lock.notifyAll();
+        }
+        parked.join();
+        fresh.start();
+        fresh.join();
+        System.out.println(fresh.getState());
+    }
+}
+```
+
+```output
+NEW
+RUNNABLE
+BLOCKED
+WAITING
+TERMINATED
+```
+
+**Edges:** Ek thread jispe start kabhi nahi hua, `NEW` rehta hai. Pehle se terminated thread pe `join` turant return karta hai. Is run mein `null` thread nahi. `sleep` ki had alag state hai, `TIMED_WAITING`: current thread ka pause, doosre thread ke khatam hone ka intezaar nahi.
+:::
+
 3. `start` aur `run` mein farak kya hai? `run` seedha call karne pe output `worker` phir `main` dikhe to bhi galti kyun ho sakti hai?
+
+:::answer
+**Jawab:** `start` JVM se kehta hai body naye thread pe chalao. `run` current thread pe ordinary call hai. Output mein pehle worker line aur phir `main` dikhe, phir bhi galti ho sakti hai agar `run` seedha call hua, kyunki woh order ek hi thread ki do statements ka order hai.
+
+`start` doosra raasta schedule karta hai. `run` nahi. Saaf order yeh saboot nahi ki doosra thread tha.
+
+`direct` pehle banta hai, object ka naam `Thread-0` hota, lekin `direct.run()` lambda ko `main` pe chalata hai. Pehli line `direct:main`. `started` doosra `Thread` object hai, naam `Thread-1`. `start` aur `join` lambda wahan chalate hain, doosri line `started:Thread-1`. Aakhri line `main:main`. Lines seedhi hain, aur naam batate hain pehli body `main` se nikli hi nahi.
+
+```java StartVsRunAnswer.java run
+public class StartVsRunAnswer {
+    public static void main(String[] args) throws Exception {
+        Thread direct = new Thread(() -> System.out.println("direct:" + Thread.currentThread().getName()));
+        // run stays on the caller. start schedules the body on a new thread.
+        direct.run();
+        Thread started = new Thread(() -> System.out.println("started:" + Thread.currentThread().getName()));
+        started.start();
+        started.join();
+        System.out.println("main:" + Thread.currentThread().getName());
+    }
+}
+```
+
+```output
+direct:main
+started:Thread-1
+main:main
+```
+
+**Edges:** Ek `start` ek extra thread banata hai. Zero `start` pe lambda `main` pe hi chalta hai, chahe `Thread` object maujood ho. `null` task start nahi hoti. Had sirf line order pe bharosa karna hai: seedha `run()` se worker-phir-main galti hai, `start` ka saboot nahi.
+:::
+
 4. `join` ke bina `JoinDemo` ki lines pakki kyun nahi? `sleep` us intezaar ki jagah kyun nahi hai?
+
+:::answer
+**Jawab:** `join` ke bina `JoinDemo` ki lines pakki nahi, kyunki `start` tab return karta hai jab worker schedule ho gaya, print ke baad nahi. `main` pehle likh sakta hai. `sleep` us intezaar ki jagah nahi: woh current thread ko kuch der ke liye rokta hai, doosre thread ke terminate hone ka wait nahi karta.
+
+`join` caller ko tab tak rokta hai jab tak target thread terminated na ho.
+
+Worker start hota hai, phir `join` `main` ko us line pe rokta hai. Worker `worker` likhta hai aur return karta hai. `join` return karta hai. `main` `main` likhta hai. Aakhri line `TERMINATED` hai, body khatam hone ke baad worker se padhi gayi. Order `join` se aaya, pause se nahi, luck se nahi.
+
+```java JoinWaitAnswer.java run
+public class JoinWaitAnswer {
+    public static void main(String[] args) throws Exception {
+        Thread worker = new Thread(() -> System.out.println("worker"));
+        worker.start();
+        // join returns only after the worker has terminated
+        worker.join();
+        System.out.println("main");
+        System.out.println(worker.getState());
+    }
+}
+```
+
+```output
+worker
+main
+TERMINATED
+```
+
+**Edges:** Ek worker aur `join` yeh order pakka karte hain. Jo thread pehle se terminated hai, uspe `join` turant laut aata hai. Is run mein `null` worker nahi. `sleep` ki had yeh hai: chhota sleep tez machine pe sahi lage aur dheemi machine pe `main` pehle jeet jaaye. Worker kabhi return na kare to `join` bina timeout ke wait karta rehta hai.
+:::
+
 5. `count = count + 1` pe update kaise kho jaata hai? `volatile` use kyun nahi bachata?
+
+:::answer
+**Jawab:** `count = count + 1` pe update tab kho jaata hai jab do threads purana number padh lein, usse pehle ki koi likhe. Dono agla number same nikalte hain, doosri write wahi rakh deti hai, ek add gayab. `volatile` use nahi bachata, kyunki woh sirf itna karta hai ki read latest stored value dekhe. Padhna, jodna, aur likhna teen alag step rehte hain.
+
+`volatile` field ki visibility ka wada hai. Lock nahi, atomic add nahi.
+
+`shared` 10 se shuru. Do reads locals mein hain, dono 10. Har ek 1 jod kar 11 banata hai. Pehli store `shared` ko 11 karti hai. Doosri store phir 11 karti hai. Lines `10`, `11`, `11`. Do add, ek bacha hua badlaav. `volatile int` pe bhi dono reads 10 dekh sakte hain agar dono reads kisi write se pehle hon.
+
+```java LostUpdateAnswer.java run
+public class LostUpdateAnswer {
+    public static void main(String[] args) {
+        int shared = 10;
+        int readA = shared;
+        int readB = shared;
+        int writeA = readA + 1;
+        int writeB = readB + 1;
+        shared = writeA;
+        shared = writeB;
+        // Both reads saw 10, so the second write keeps 11 and one add is gone
+        System.out.println(readA);
+        System.out.println(writeA);
+        System.out.println(shared);
+    }
+}
+```
+
+```output
+10
+11
+11
+```
+
+**Edges:** Ek thread ek add kare to 10 se 11. Zero add pe 10 rehta hai. `int` `null` nahi hota. Had do read-add-write ka overlap hai. Ek thread flag likhe aur baaki sirf padhein, wahan `volatile` baithta hai. Shared counter woh case nahi.
+:::
+
 6. `SafeCount` 2000 tab kyun deta hai jab `synchronized` aur dono `join` saath hon? `Thread.stop` kyun mana hai?
+
+:::answer
+**Jawab:** `SafeCount` 2000 tab deta hai jab `add` `synchronized` ho aur dono `join` return ho chuke hon. Lock har `count = count + 1` ko khatam karta hai, usse pehle doosra thread agla add shuru kare, isliye 2000 mein se koi add purani read ke upar nahi likhta. `join` print ko dono loops ke baad rakhta hai. `Thread.stop` mana hai, kyunki woh thread ko beech ke bytecode pe maar deta hai. `count` aadha update reh sakta hai, lock pakda reh sakta hai.
+
+Static method pe `synchronized` class object ko lock karta hai. Dono threads wahi ek lock baantte hain.
+
+`count` 0 se shuru. Do threads mein se har ek `add` ko 1000 baar bulata hai. Class lock ek waqt pe ek `add` body ko andar laata hai. `first.join()` aur `second.join()` dono return karte hain. Sirf ek line hai, `2000`.
+
+```java SafeTwoKAnswer.java run
+public class SafeTwoKAnswer {
+    static int count = 0;
+
+    static synchronized void add() {
+        count = count + 1;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Thread first = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                add();
+            }
+        });
+        Thread second = new Thread(() -> {
+            for (int i = 0; i < 1000; i++) {
+                add();
+            }
+        });
+        first.start();
+        second.start();
+        // Both joins, plus one shared lock, make 2000 a promise
+        first.join();
+        second.join();
+        System.out.println(count);
+    }
+}
+```
+
+```output
+2000
+```
+
+**Edges:** Ek thread aur 1000 calls `1000` likhenge. Zero calls `0` likhenge. Har call pe naya lock object kuch nahi rokta, kyunki har thread alag object lock karega. Had `synchronized` hata dena ya ek `join` hata dena hai: number wada nahi rehta. `Thread.stop` is program mein jaan kar nahi hai.
+:::
 
 ## Assignment
 

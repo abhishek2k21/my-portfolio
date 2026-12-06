@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Binary Search — DSA in Java" data-title-en="Binary Search — DSA in Java" data-desc-hi="Search a sorted array, and the first index that is not smaller than the target." data-desc-en="Search a sorted array, and the first index that is not smaller than the target.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Binary Search — DSA in Java</title>
   <meta name="description" content="Search a sorted array, and the first index that is not smaller than the target.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,25 +66,26 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Binary Search</span><span class="lang-en">Binary Search</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 6 of 23</p>
-      <h1>Binary Search</h1>
       <p class="lede">Search a sorted array, and the first index that is not smaller than the target.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>32 min read</li>
         <li><a class="tag" href="../../../search/?tag=binary-search">binary-search</a> <a class="tag" href="../../../search/?tag=lower-bound">lower-bound</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-half-the-array">1. Half the array</a><ol><li><a href="#hi-11-sorted-only">1.1 Sorted only</a></li><li><a href="#hi-12-lo-mid-hi">1.2 lo mid hi</a></li></ol></li><li><a href="#hi-2-find-the-value">2. Find the value</a><ol><li><a href="#hi-21-equal">2.1 Equal</a></li><li><a href="#hi-22-missing">2.2 Missing</a></li></ol></li><li><a href="#hi-3-lower-bound">3. Lower bound</a><ol><li><a href="#hi-31-first-fit">3.1 First fit</a></li><li><a href="#hi-32-hi-starts-at-length">3.2 hi starts at length</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-half-the-array">1. Half the array</a><ol><li><a href="#hi-11-sorted-only">1.1 Sorted only</a></li><li><a href="#hi-12-lo-mid-hi">1.2 lo mid hi</a></li></ol></li><li><a href="#hi-2-find-the-value">2. Find the value</a><ol><li><a href="#hi-21-equal">2.1 Equal</a></li><li><a href="#hi-22-missing">2.2 Missing</a></li></ol></li><li><a href="#hi-3-lower-bound">3. Lower bound</a><ol><li><a href="#hi-31-first-fit">3.1 First fit</a></li><li><a href="#hi-32-hi-starts-at-length">3.2 hi starts at length</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Ek sorted array mein number dhundhna har slot ko chhukar bhi ho sakta hai. Woh <code>O(n)</code> hai. Binary search beech se poochta hai aur aadha hissa phenk deta hai. Bache hue hisse pe wahi sawal hai. Isliye badi list pe yeh bahut kam checks leta hai.</p>
 <p>Is chapter mein teen sawal hain. Aadha phenkna sirf sorted array pe hi sach kyun hai, aur <code>lo</code>, <code>mid</code>, <code>hi</code> window ko kaise chhota karte hain? Exact value mil jaaye to index kyun lautate hain, aur na mile to <code>-1</code> kyun? Lower bound exact match se alag kyun hai, aur uska <code>hi</code> length se kyun shuru hota hai?</p>
 <p>Do programs hain. Array <code>1, 3, 5, 7, 9</code> hai. Target <code>7</code> index <code>3</code> pe hai. Target <code>4</code> hai hi nahi, isliye <code>-1</code>. Doosra array <code>1, 2, 2, 4</code> hai. Jo value <code>2</code> se chhoti na ho, uska pehla index <code>1</code> hai. Jo value <code>3</code> se chhoti na ho, uska pehla index <code>3</code> hai, yaani <code>4</code>. Dono ko exact search mat samajh lena. Doosra &quot;pehli fit&quot; dhundhta hai.</p>
 <p>Jaise dictionary ka beech kholte ho, waisa hi yeh idea hai. Beech wala shabd aapke shabd se pehle hai to aage ka hissa rakho. Baad mein hai to peeche ka hissa rakho. Random list pe yeh nahi chalega. Pehle sort, phir yeh search. Ya list pehle se sorted ho.</p>
 <h2 id="hi-1-half-the-array"><a href="#hi-1-half-the-array">1. Half the array</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart sorted price list ke beech wale price se poochhe aur aadha hissa hata de. Yeh Flipkart ka search code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could check the middle price of a sorted list and drop the half that cannot hold the target. This is not Flipkart's search code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Drop half</p><p class="diagram__sub">Jaise Flipkart sorted prices ke beech se aadha hataaye</p><p class="diagram__pill diagram__pill--ok">log n</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Low</strong><span>lo</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Mid</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>High</strong><span>hi</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Beech","line":"mid = lo + (hi - lo) / 2"},{"title":"2. Target bada","line":"Left hissa hatao, lo = mid + 1"},{"title":"3. Target chhota","line":"Right hissa hatao, hi = mid - 1"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps sorted price list ke beech wale price se poochhe aur aadha hissa hata de.</p><p class="company__line lang-en">A system like Google Maps could check the middle price of a sorted list and drop the half that cannot hold the target.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Drop half</p><p class="diagram__sub">Jaise Google Maps sorted prices ke beech se aadha hataaye</p><p class="diagram__pill diagram__pill--ok">log n</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Low</strong><span>lo</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Mid</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>High</strong><span>hi</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Beech","line":"mid = lo + (hi - lo) / 2","focus":0},{"title":"2. Target bada","line":"Left hissa hatao, lo = mid + 1","focus":1},{"title":"3. Target chhota","line":"Right hissa hatao, hi = mid - 1","focus":2}]</script></figure>
 <p>Har step window ko lagbhag aadha kar deta hai. Window woh indexes hain jahan jawab abhi ho sakta hai. Bahar wale indexes ho nahi sakte, kyunki order unhe mana kar chuka hai.</p>
 <h3 id="hi-11-sorted-only"><a href="#hi-11-sorted-only">1.1 Sorted only</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Sorted only</p><p class="diagram__sub">Jaise Sorted only ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1, 3, 5, 7, 9</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>5</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>7</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>7, 1, 9, 3, 5</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 1, 3, 5, 7, 9","line":"Sorted ka matlab hai left se right badhta hua order.","focus":0},{"title":"2. 5","line":"Sorted line mein bada number beech ke left mein nahi baith sakta.","focus":1},{"title":"3. 7","line":"Left hissa jaayaz taur pe phenka ja sakta hai.","focus":2},{"title":"4. 7, 1, 9, 3, 5","line":"Yahi adhikaar binary search ko tez banata hai.","focus":3}]</script></figure>
 <p>Sorted ka matlab hai left se right badhta hua order. <code>1, 3, 5, 7, 9</code> sorted hai. Beech mein <code>5</code> hai. Target <code>7</code> hai. <code>7</code> bada hai <code>5</code> se. Sorted line mein bada number beech ke left mein nahi baith sakta. Left hissa jaayaz taur pe phenka ja sakta hai. Yahi adhikaar binary search ko tez banata hai.</p>
 <p>Agar array <code>7, 1, 9, 3, 5</code> ho, to beech <code>9</code> hai. Target <code>3</code> chhota hai <code>9</code> se. Unsorted line mein chhota number right mein bhi pada hai. Left phenk doge to <code>1</code> chala jayega. Right phenk doge to <code>3</code> chala jayega. Koi bhi phenkna surakshit nahi. Search <code>-1</code> de sakti hai jab value array mein maujood ho. Yeh bug dheeme nahi dikhta. Chhoti list pe aankh dekh leti hai. Badi list pe aap galat &quot;nahi mila&quot; maan loge.</p>
 <p>Isliye pehla kadam yeh poochna hai: kya order ka wada hai? Problem &quot;sorted&quot; likhe to aage badho. Na likhe to pehle sort karo, aur sort ka cost alag se jodo. Ya seedha linear scan karo. Galat jagah binary search lagana tez galat jawab hai. Tez hona us jhoot ko aur bura banata hai, kyunki aap use trust kar lete ho.</p>
@@ -84,10 +97,11 @@
 <p>Har branch window ko chhota karti hai. <code>mid</code> ko window mein wapas waisa ka waisa mat chhodna, jab woh jawab na ho. Warna agli baar wahi <code>mid</code> aayega aur loop rukega nahi. Yeh infinite loop hai, crash se bhi chuppi wala bug. Condition har baar <code>lo</code> ko upar kare ya <code>hi</code> ko neeche, <code>mid</code> ke paar. Rukna tab hai jab window khatam ho, ya jab value mil jaaye.</p>
 <p>Kitne steps? <code>n</code>, phir lagbhag <code>n/2</code>, phir <code>n/4</code>, jab tak ek na bache. Yeh <code>log n</code> hai. Dus lakh sorted ids pe bhi checks bees ke kareeb hain, dus lakh nahi. Paanch numbers pe farq chhupa hai. Shape ko chhote trace se mat naapo. Trace se sahi index naapo. Shape se cost naapo.</p>
 <h2 id="hi-2-find-the-value"><a href="#hi-2-find-the-value">2. Find the value</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart exact price ka index lautaye, aur woh price list mein na ho to -1 de. Yeh Flipkart ka price API nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could return the index of an exact price, and -1 when that price is not in the list. This is not Flipkart's price API.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Exact price</p><p class="diagram__sub">Jaise Flipkart sorted list mein exact price ka index dhundhe</p><p class="diagram__pill diagram__pill--ok">index or -1</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>5</strong><span>mid</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>7</strong><span>hit</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>9</strong><span>keep</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Mid 5","line":"Target 7 bada hai, lo aage badhta hai"},{"title":"2. Mid 7","line":"Barabar mila, return index 3"},{"title":"3. Missing 4","line":"Window khatam, return -1"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato exact price ka index lautaye, aur woh price list mein na ho to -1 de.</p><p class="company__line lang-en">A system like Zomato could return the index of an exact price, and -1 when that price is not in the list.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Exact price</p><p class="diagram__sub">Jaise Zomato sorted list mein exact price ka index dhundhe</p><p class="diagram__pill diagram__pill--ok">index or -1</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>5</strong><span>mid</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>7</strong><span>hit</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>9</strong><span>keep</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Mid 5","line":"Target 7 bada hai, lo aage badhta hai","focus":2},{"title":"2. Mid 7","line":"Barabar mila, return index 3","focus":3},{"title":"3. Missing 4","line":"Window khatam, return -1","focus":2},{"title":"4. 1","line":"Yeh node 1 hai. Picture mein iska kaam drop hai.","focus":0},{"title":"5. 3","line":"Yeh node 3 hai. Picture mein iska kaam drop hai.","focus":1},{"title":"6. 9","line":"Yeh node 9 hai. Picture mein iska kaam keep hai.","focus":4}]</script></figure>
 <p>Exact search ka kaam hai: yeh value kis index pe hai? Kahin nahi hai to aisa number do jo index ho hi na sake.</p>
 <h3 id="hi-21-equal"><a href="#hi-21-equal">2.1 Equal</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Equal</p><p class="diagram__sub">Jaise Equal ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a[mid] == target</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>mid</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>7</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. a[mid] == target","line":"Caller ne value khud bheji thi.","focus":0},{"title":"2. mid","line":"Agar aap return kar do, to caller use index maan sakta hai.","focus":1},{"title":"3. 3","line":"is array ki length se bhi bahar hai.","focus":2},{"title":"4. 7","line":"Woh khoj ka pata nahi, khoj ka shikaar hai.","focus":3}]</script></figure>
 <p><code>a[mid] == target</code> milte hi <code>mid</code> return karo. Value return mat karo. Caller ne value khud bheji thi. Use jagah chahiye. Index <code>3</code> pe <code>7</code> pada hai. Agar aap <code>7</code> return kar do, to caller use index maan sakta hai. <code>7</code> is array ki length se bhi bahar hai. Woh khoj ka pata nahi, khoj ka shikaar hai. Method ka return index hai.</p>
 <p><code>7</code> ka trace chhota hai. <code>lo = 0</code>, <code>hi = 4</code>, <code>mid = 2</code>, value <code>5</code>. <code>5 &lt; 7</code>, isliye left mar chuka. <code>lo = mid + 1</code>, yaani <code>3</code>. Ab <code>lo = 3</code>, <code>hi = 4</code>, <code>mid = 3</code>, value <code>7</code>. Barabar. Return <code>3</code>. <code>lo = mid</code> nahi kiya, jab <code>5</code> dekha tha. <code>5</code> jawab nahi tha. Use window mein rakhoge to wahi slot phir aayega.</p>
 <p><code>mid + 1</code> aur <code>mid - 1</code> isliye <code>mid</code> ko chhodte hain. Woh slot check ho chuka hai. Woh target nahi tha. Bachi hui window uske sirf ek taraf hai. Sorted hone ki wajah se doosri taraf mein target ho hi nahi sakta. Yeh phenkna hi poora algorithm hai. Baaki loop sirf window ko variables mein rakhta hai.</p>
@@ -107,7 +121,7 @@
         <span class="tok-k">return</span> -<span class="tok-n">1</span>;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>};
         System.out.println(search(a, <span class="tok-n">7</span>));
         System.out.println(search(a, <span class="tok-n">4</span>));
@@ -118,15 +132,17 @@
 -1</code></pre></figure>
 <p>Pehli line target <code>7</code> ka index hai. Array <code>1, 3, 5, 7, 9</code> mein <code>7</code> chaarwa slot hai, aur index <code>0</code> se ginti hoti hai, isliye <code>3</code>. Doosri line target <code>4</code> hai. Woh maujood nahi, isliye <code>-1</code>.</p>
 <h2 id="hi-3-lower-bound"><a href="#hi-3-lower-bound">3. Lower bound</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart pehli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho. Yeh Flipkart ka filter code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could find the first price that is not smaller than a target, even when that exact price is missing. This is not Flipkart's filter code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">First fitting price</p><p class="diagram__sub">Jaise Flipkart pehli price dhundhe jo target se chhoti na ho</p><p class="diagram__pill diagram__pill--ok">lower bound</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>too small</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>first fit</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>later</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>4</strong><span>next fit</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Chhoti price","line":"lo = mid + 1, yeh fit nahi"},{"title":"2. Barabar ya badi","line":"hi = mid, is slot ko mat phenko"},{"title":"3. Target 3","line":"Pehli fit index 3 hai, value 4"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy pehli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho.</p><p class="company__line lang-en">A system like Swiggy could find the first price that is not smaller than a target, even when that exact price is missing.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">First fitting price</p><p class="diagram__sub">Jaise Swiggy pehli price dhundhe jo target se chhoti na ho</p><p class="diagram__pill diagram__pill--ok">lower bound</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>too small</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>first fit</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>later</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>4</strong><span>next fit</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Chhoti price","line":"lo = mid + 1, yeh fit nahi","focus":0},{"title":"2. Barabar ya badi","line":"hi = mid, is slot ko mat phenko","focus":1},{"title":"3. Target 3","line":"Pehli fit index 3 hai, value 4","focus":3},{"title":"4. 2","line":"Yeh node 2 hai. Picture mein iska kaam later hai.","focus":2}]</script></figure>
 <p>Lower bound exact value ka koi bhi index nahi maangta. Woh pehla index maangta hai jiski value target se chhoti na ho. Chhoti nahi, matlab <code>&gt;=</code>. Barabar bhi chalega. Bada bhi chalega, agar barabar kahin na ho.</p>
 <h3 id="hi-31-first-fit"><a href="#hi-31-first-fit">3.1 First fit</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">First fit</p><p class="diagram__sub">Jaise First fit ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1, 2, 2, 4</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>0</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 1, 2, 2, 4","line":"Index bhi hai, lekin woh pehla nahi hai.","focus":0},{"title":"2. 2","line":"Duplicates hon to pehla wala chuno.","focus":1},{"title":"3. 0","line":"Exact search beech wale pe bhi ruk sakti thi, ke hisaab se.","focus":2},{"title":"4. 1","line":"Lower bound ka ek hi sahi index hai.","focus":3}]</script></figure>
 <p>Array <code>1, 2, 2, 4</code> hai. Target <code>2</code>. Index <code>0</code> ki value <code>1</code> hai. Yeh <code>2</code> se chhoti hai. Index <code>1</code> ki value <code>2</code> hai. Yeh chhoti nahi hai. Yahi pehli fit hai. Index <code>2</code> bhi <code>2</code> hai, lekin woh pehla nahi hai. Duplicates hon to pehla wala chuno. Exact search beech wale <code>2</code> pe bhi ruk sakti thi, <code>mid</code> ke hisaab se. Lower bound ka ek hi sahi index hai.</p>
 <p>Target <code>3</code>. <code>1</code> chhoti hai. Dono <code>2</code> chhote hain. <code>4</code> chhoti nahi hai. Pehli fit index <code>3</code> hai. Array mein <code>3</code> hai hi nahi. Phir bhi jawab <code>-1</code> nahi hai. Lower bound yeh nahi kehta ki value maujood hai. Woh kehta hai ki yahan se aage values target se chhoti nahi hain. <code>3</code> yahan baithta to <code>4</code> se pehle baithta. Wahi jagah return hoti hai.</p>
 <p>Yeh &quot;insert yahan karo&quot; wala index bhi hai. Sorted line mein nayi value ko isi jagah rakhoge to order nahi tootega. Is chapter mein hum insert nahi karte. Hum sirf index bolte hain. Idea wahi hai.</p>
 <p><code>a[mid] &lt; target</code> ho to <code>mid</code> bahut chhota hai. Fit uske baad hai. <code>lo = mid + 1</code>. <code>a[mid] &gt;= target</code> ho to <code>mid</code> khud fit ho sakta hai. Use phenkna mana hai. <code>hi = mid</code> rakho, <code>hi = mid - 1</code> nahi. <code>mid - 1</code> sahi jagah ko window se nikaal dega. Phir aap doosre duplicate pe chale jaoge, ya ek aage ki value pe. Pehli fit ka wada toot jayega.</p>
 <h3 id="hi-32-hi-starts-at-length"><a href="#hi-32-hi-starts-at-length">3.2 hi starts at length</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">hi starts at length</p><p class="diagram__sub">Jaise hi starts at length ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>hi</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>length - 1</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>-1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>a.length</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. hi","line":"Exact search mein tha, kyunki jawab ya to andar koi index hai ya .","focus":0},{"title":"2. length - 1","line":"Lower bound mein jawab array ke baad wala index bhi ho sakta hai.","focus":1},{"title":"3. -1","line":"Target sabse bade se bhi bada ho to pehli fit \"ant ke baad\" hai.","focus":2},{"title":"4. a.length","line":"Wahan insert hota to naya ant hota.","focus":3}]</script></figure>
 <p>Exact search mein <code>hi</code> <code>length - 1</code> tha, kyunki jawab ya to andar koi index hai ya <code>-1</code>. Lower bound mein jawab array ke baad wala index bhi ho sakta hai. Target sabse bade se bhi bada ho to pehli fit &quot;ant ke baad&quot; hai. Woh index <code>a.length</code> hai. Wahan slot nahi hai. Wahan insert hota to naya ant hota. Isliye <code>hi</code> shuru mein <code>a.length</code> hai, <code>a.length - 1</code> nahi.</p>
 <p>Window aadhi-khuli hai. <code>lo</code> shaamil hai. <code>hi</code> shaamil nahi. Jab <code>lo == hi</code>, loop rukta hai. Condition <code>lo &lt; hi</code> hai, <code>lo &lt;= hi</code> nahi. <code>&lt;=</code> is <code>hi</code> ke saath <code>a[length]</code> padh sakta hai. Woh slot nahi hai. Crash hoga. Strict <code>&lt;</code> is half-open window se milta hai.</p>
 <p><code>hi = mid</code> window ko phir bhi chhota karta hai. <code>lo &lt; hi</code> ho to safer <code>mid</code> hamesha <code>hi</code> se chhota nikalta hai. <code>mid</code> left ki taraf sata hua hai, point kaatne ki wajah se. Isliye <code>hi = mid</code> ek kadam zaroor ghatata hai. Infinite loop nahi banta. Yeh baat <code>mid - 1</code> wale version se alag hai. Wahan aap candidate ko hata dete ho. Yahan aap candidate ko nayi <code>hi</code> bana dete ho, taaki woh abhi window ke bahar na ho, lekin agli baar left side mein aaye.</p>
@@ -143,7 +159,7 @@
         <span class="tok-k">return</span> lo;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
         System.out.println(lower(a, <span class="tok-n">2</span>));
         System.out.println(lower(a, <span class="tok-n">3</span>));
@@ -162,9 +178,334 @@
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Linear scan</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Har slot. Sorted hone ka faayda nahi uthata.</td></tr><tr><td>Exact binary search</td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td>Aadha phenko. Unsorted pe yeh galat hai.</td></tr><tr><td>Lower bound</td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td>Pehli seat jo target se chhoti nahi. Gayab target pe bhi rukti hai.</td></tr><tr><td>Safer mid</td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td><code>lo + (hi - lo) / 2</code> overflow se bachta hai. Steps nahi badalte.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/binary-search/" rel="noopener noreferrer" target="_blank">Binary Search</a>. Sorted hona zaroori hai. Na mile to <code>-1</code>. <code>lo</code> aur <code>hi</code> ko galat update karoge to loop atak sakti hai.</li><li><a href="https://leetcode.com/problems/search-insert-position/" rel="noopener noreferrer" target="_blank">Search Insert Position</a>. Lower bound <code>O(log n)</code>. Jawab <code>0</code> se <code>length</code> tak ho sakta hai.</li><li><a href="https://leetcode.com/problems/first-bad-version/" rel="noopener noreferrer" target="_blank">First Bad Version</a>. Pehla true <code>O(log n)</code>. Ek call mehngi ho to linear scan mat chalao.</li><li><a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" rel="noopener noreferrer" target="_blank">Find Minimum in Rotated Sorted Array</a>. Aadha hissa sorted hota hai. Duplicates hon to worst <code>O(n)</code> ho sakta hai.</li><li><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/" rel="noopener noreferrer" target="_blank">Search in Rotated Sorted Array</a>. Pehle decide karo kaun sa hissa sorted hai. Time <code>O(log n)</code> bina duplicates.</li><li><a href="https://leetcode.com/problems/sqrtx/" rel="noopener noreferrer" target="_blank">Sqrt(x)</a>. Answer pe binary search <code>O(log x)</code>. <code>mid * mid</code> overflow karta hai, isliye divide se compare karo.</li><li><a href="https://leetcode.com/problems/koko-eating-bananas/" rel="noopener noreferrer" target="_blank">Koko Eating Bananas</a>. Speed pe binary search. Har check <code>O(n)</code> hai, total <code>O(n log m)</code>.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/binary-search/" rel="noopener noreferrer" target="_blank">Binary Search</a>. Sorted hona zaroori hai. Na mile to <code>-1</code>. <code>lo</code> aur <code>hi</code> ko galat update karoge to loop atak sakti hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> target <code>7</code> ka index <code>3</code> hai. Missing <code>4</code> pe <code>-1</code>.</p>
+<p>Sorted <code>1, 3, 5, 7, 9</code>. Pehla mid <code>5</code>, <code>7</code> bada hai, <code>lo = 3</code>. Agle mid pe <code>7</code> milta hai. <code>4</code> ke liye window <code>5</code> se left jaati hai, phir <code>1</code> aur <code>3</code> dono chhote padte hain, <code>lo</code> <code>hi</code> se aage nikal jaata hai. <code>lo</code> ya <code>hi</code> ko <code>mid</code> ke paar update na karo to wahi mid phir aata hai aur loop atak sakti hai.</p>
+<figure class="code"><figcaption><span>Dsa06I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I1 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> search(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] == target) <span class="tok-k">return</span> mid;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid - <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// hit, then a missing value</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>};
+        System.out.println(search(a, <span class="tok-n">7</span>));
+        System.out.println(search(a, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> Search <code>O(log n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array <code>-1</code>. Ek element hit pe <code>0</code>, miss pe <code>-1</code>. Unsorted input pe yeh phenkna galat ho sakta hai.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/search-insert-position/" rel="noopener noreferrer" target="_blank">Search Insert Position</a>. Lower bound <code>O(log n)</code>. Jawab <code>0</code> se <code>length</code> tak ho sakta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> target <code>2</code> ka insert index <code>1</code> hai.</p>
+<p><code>1, 3, 5, 6</code> pe pehli value jo <code>2</code> se chhoti na ho, index <code>1</code> ki <code>3</code> hai. <code>2</code> wahan baithta to order rehta. Jawab <code>0</code> se <code>length</code> tak ho sakta hai. Exact search missing pe <code>-1</code> deti hai. Yahan missing bhi ek jagah hai.</p>
+<figure class="code"><figcaption><span>Dsa06I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lower(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid;
+        }
+        <span class="tok-k">return</span> lo;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 2 would sit between 1 and 3</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>};
+        System.out.println(lower(a, <span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Lower bound <code>O(log n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Target sabse aage ho to <code>0</code>. Sabse peeche ho to <code>length</code>, yahan <code>4</code>. Duplicates pe pehla fit. Khali array pe <code>0</code>.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/first-bad-version/" rel="noopener noreferrer" target="_blank">First Bad Version</a>. Pehla true <code>O(log n)</code>. Ek call mehngi ho to linear scan mat chalao.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla bad version <code>4</code> hai.</p>
+<p>Versions <code>1</code> se <code>5</code>, bad ka shuru <code>4</code> se hai. Mid <code>3</code> abhi good hai, <code>lo = 4</code>. Mid <code>4</code> bad hai, <code>hi = 4</code>. Dono milte hain. Linear scan har version ko ek mehngi call dega. Yahan calls log ke around hain. Pehla true lower bound jaisa hai: candidate ko mat phenko.</p>
+<figure class="code"><figcaption><span>Dsa06I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// versions 1..5, the first bad one is 4</span>
+        <span class="tok-k">int</span> lo = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> hi = <span class="tok-n">5</span>;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (mid &gt;= <span class="tok-n">4</span>) hi = mid;
+            <span class="tok-k">else</span> lo = mid + <span class="tok-n">1</span>;
+        }
+        System.out.println(lo);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> Calls <code>O(log n)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Pehla hi version bad ho to jawab <code>1</code>. Aakhri hi bad ho to jawab <code>n</code>. Ek hi version pe wahi version. Good/bad ka order ulta ho to yeh half drop galat hai.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" rel="noopener noreferrer" target="_blank">Find Minimum in Rotated Sorted Array</a>. Aadha hissa sorted hota hai. Duplicates hon to worst <code>O(n)</code> ho sakta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> minimum <code>1</code> hai.</p>
+<p><code>3, 4, 5, 1, 2</code>. Mid <code>5</code> end <code>2</code> se bada hai, isliye chhota hissa right mein hai, <code>lo = 3</code>. Agle mid <code>1</code> end se bada nahi, <code>hi = 3</code>. <code>a[3] = 1</code>. Ek half sorted rehta hai. Duplicates hon to <code>a[mid] == a[hi]</code> wala case half safely nahi phenkta, worst <code>O(n)</code> ho sakta hai.</p>
+<figure class="code"><figcaption><span>Dsa06I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the right side of mid holds the smaller run</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] &gt; a[hi]) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid;
+        }
+        System.out.println(a[lo]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Bina duplicates <code>O(log n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Already sorted pe minimum pehla element hai. Ek element wahi hai. Poora rotate, jaise <code>2, 1</code>, bhi yahi compare pakadta hai.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/" rel="noopener noreferrer" target="_blank">Search in Rotated Sorted Array</a>. Pehle decide karo kaun sa hissa sorted hai. Time <code>O(log n)</code> bina duplicates.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> target <code>0</code> index <code>4</code> pe hai.</p>
+<p><code>4, 5, 6, 7, 0, 1, 2</code>. Pehla mid <code>7</code>. Left <code>4..7</code> sorted hai, <code>0</code> us range mein nahi, <code>lo = 4</code>. Agle mid <code>1</code>. Left <code>0, 1</code> sorted hai aur <code>0</code> usme hai, <code>hi</code> peeche aata hai. Agle mid pe <code>0</code> milta hai. Pehle yeh decide karo kaun sa half sorted hai, phir target us half mein hai ya nahi.</p>
+<figure class="code"><figcaption><span>Dsa06I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// decide which half is sorted, then keep or drop it</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">7</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> ans = -<span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] == target) {
+                ans = mid;
+                <span class="tok-k">break</span>;
+            }
+            <span class="tok-k">if</span> (a[lo] &lt;= a[mid]) {
+                <span class="tok-k">if</span> (a[lo] &lt;= target &amp;&amp; target &lt; a[mid]) hi = mid - <span class="tok-n">1</span>;
+                <span class="tok-k">else</span> lo = mid + <span class="tok-n">1</span>;
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[mid] &lt; target &amp;&amp; target &lt;= a[hi]) {
+                lo = mid + <span class="tok-n">1</span>;
+            } <span class="tok-k">else</span> {
+                hi = mid - <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(ans);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> Bina duplicates <code>O(log n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Missing target <code>-1</code>. Ek element match pe <code>0</code>. Duplicates half ka faisla dhundhla kar dete hain aur worst <code>O(n)</code> ho sakta hai.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/sqrtx/" rel="noopener noreferrer" target="_blank">Sqrt(x)</a>. Answer pe binary search <code>O(log x)</code>. <code>mid * mid</code> overflow karta hai, isliye divide se compare karo.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>sqrt(8)</code> ka floor <code>2</code> hai.</p>
+<p><code>lo = 0</code>, <code>hi = 8</code>. Mid <code>4</code>, <code>4 &lt;= 8/4</code> jhoot, <code>hi = 3</code>. Mid <code>1</code> fit hai, answer <code>1</code>. Mid <code>2</code> fit hai, answer <code>2</code>. Mid <code>3</code> <code>8/3</code> se bada hai, ruk jao. <code>mid * mid</code> bade <code>mid</code> pe <code>int</code> overflow karta hai. Divide se compare karo: <code>mid &lt;= x / mid</code>.</p>
+<figure class="code"><figcaption><span>Dsa06I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compare by division so mid * mid never overflows</span>
+        <span class="tok-k">int</span> x = <span class="tok-n">8</span>;
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = x;
+        <span class="tok-k">int</span> ans = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (mid == <span class="tok-n">0</span> || mid &lt;= x / mid) {
+                ans = mid;
+                lo = mid + <span class="tok-n">1</span>;
+            } <span class="tok-k">else</span> {
+                hi = mid - <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(ans);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> Search <code>O(log x)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>x = 0</code> aur <code>x = 1</code> apne aap floor hain. <code>x = 2</code> floor <code>1</code> hai. Negative is method ka wada nahi.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/koko-eating-bananas/" rel="noopener noreferrer" target="_blank">Koko Eating Bananas</a>. Speed pe binary search. Har check <code>O(n)</code> hai, total <code>O(n log m)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> speed <code>4</code> hai.</p>
+<p>Piles <code>3, 6, 7, 11</code>, hours <code>8</code>. Speed <code>4</code>: ghante <code>1 + 2 + 2 + 3 = 8</code>, fit. Speed <code>3</code>: <code>1 + 2 + 3 + 4 = 10</code>, zyada. Binary search speed pe chalti hai, har check saari piles padhta hai. Total <code>O(n log m)</code>, <code>m</code> sabse badi pile.</p>
+<figure class="code"><figcaption><span>Dsa06I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// search the speed, count hours at the middle speed</span>
+        <span class="tok-k">int</span>[] piles = {<span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>};
+        <span class="tok-k">int</span> h = <span class="tok-n">8</span>;
+        <span class="tok-k">int</span> lo = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> hi = <span class="tok-n">11</span>;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">int</span> hours = <span class="tok-n">0</span>;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> p : piles) hours += (p + mid - <span class="tok-n">1</span>) / mid;
+            <span class="tok-k">if</span> (hours &lt;= h) hi = mid;
+            <span class="tok-k">else</span> lo = mid + <span class="tok-n">1</span>;
+        }
+        System.out.println(lo);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> Total <code>O(n log m)</code> time aur <code>O(1)</code> extra space hai.</p>
+<p><strong>Edges:</strong> Ek pile ho to speed <code>ceil(pile / h)</code> hai. <code>h</code> piles jitna ho to speed sabse badi pile hai. Khali piles is sawal ka normal input nahi.</p></div></details>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. Half the array.</strong> Har step window ko lagbhag aadha kar deta hai.</li><li><strong>2. Find the value.</strong> Exact search ka kaam hai: yeh value kis index pe hai?</li><li><strong>3. Lower bound.</strong> Lower bound exact value ka koi bhi index nahi maangta.</li><li>binary search sirf sorted array pe sach bolta hai. Exact miss <code>-1</code> hai. Lower bound mein <code>hi</code> length se shuru hota hai, kyunki fit ant ke baad bhi ho sakti hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Array unsorted ho to beech se left phenkna galat kyun ho sakta hai? Ek chhota counterexample socho.</li><li><code>lo + (hi - lo) / 2</code> ko <code>(lo + hi) / 2</code> se alag kyun rakha gaya hai, jab chhoti list pe dono same hain?</li><li>Target <code>7</code> pe pehla <code>mid</code> <code>5</code> kyun dekhta hai, aur <code>lo</code> uske baad <code>3</code> kyun hota hai?</li><li>Missing <code>4</code> pe <code>-1</code> kyun hai? Sabse kareeb <code>3</code> return karna wade ke khilaaf kyun hai?</li><li><code>1, 2, 2, 4</code> mein target <code>2</code> ka lower bound <code>2</code> index kyun nahi hai?</li><li>Lower bound ka <code>hi</code> <code>length</code> se kyun shuru hota hai? <code>lo &lt;= hi</code> is version mein kya bigaad sakta hai?</li></ol>
+<ol><li>Array unsorted ho to beech se left phenkna galat kyun ho sakta hai? Ek chhota counterexample socho.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> haan, galat ho sakta hai. Counterexample: <code>7, 1, 9, 3, 5</code> mein beech <code>9</code> hai, aur target <code>1</code> uske left pe hai.</p>
+<p>Index <code>2</code> ki value <code>9</code> hai. Left phenk doge to indexes <code>0</code> aur <code>1</code> jaate hain, unme <code>1</code> pada hai. Sorted line mein aap yeh tab karte ho jab target beech se bada ho aur left mein bada number ho hi na sake. Yahan order ka wada nahi, isliye <code>1</code> left mein zinda hai. Use phenkna &quot;nahi mila&quot; jhoot de sakta hai.</p>
+<figure class="code"><figcaption><span>Dsa06Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// middle is 9, and 1 sits on its left</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">9</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>};
+        <span class="tok-k">int</span> mid = a.length / <span class="tok-n">2</span>;
+        System.out.println(a[mid]);
+        System.out.println(a[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Is counterexample ko dekhna <code>O(1)</code> time aur <code>O(1)</code> space hai. Unsorted scan <code>O(n)</code> time hai.</p>
+<p><strong>Edges:</strong> Khali array pe beech hai hi nahi. Ek element pe left phenkne ko kuch nahi bachta. Duplicates sorted line mein reh sakte hain, unsorted line mein nahi.</p></div></details>
+<ol start="2"><li><code>lo + (hi - lo) / 2</code> ko <code>(lo + hi) / 2</code> se alag kyun rakha gaya hai, jab chhoti list pe dono same hain?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> chhoti list pe dono <code>2</code> dete hain. Bade indexes pe <code>lo + hi</code> <code>-794967296</code> ban jaata hai, safe form <code>1750000000</code> rehti hai.</p>
+<p><code>lo = 0</code>, <code>hi = 4</code> pe sum chhota hai, aadha <code>2</code> hi hai. <code>lo = 1500000000</code> aur <code>hi = 2000000000</code> ka seedha sum <code>int</code> ki limit ke bahar jaata hai aur negative ban jaata hai. Negative mid galat slot hai. Pehle farq <code>hi - lo</code> nikaalo, phir aadha karo, phir <code>lo</code> jodo. Chhoti list pe farq chhupta hai, isliye form ko bade index ki aadat banao.</p>
+<figure class="code"><figcaption><span>Dsa06Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// short indexes agree; large indexes overflow the sum</span>
+        <span class="tok-k">int</span> slo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> shi = <span class="tok-n">4</span>;
+        System.out.println((slo + shi) / <span class="tok-n">2</span>);
+        System.out.println(slo + (shi - slo) / <span class="tok-n">2</span>);
+        <span class="tok-k">int</span> lo = <span class="tok-n">1500000000</span>;
+        <span class="tok-k">int</span> hi = <span class="tok-n">2000000000</span>;
+        System.out.println(lo + hi);
+        System.out.println(lo + (hi - lo) / <span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2
+-794967296
+1750000000</code></pre></figure>
+<p><strong>Time and space:</strong> Beech nikalna <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> <code>lo == hi</code> pe dono forms wahi index dete hain. Ek element pe mid <code>0</code> hai. Overflow tab dikhta hai jab indexes <code>int</code> ke aadhe se bade hon.</p></div></details>
+<ol start="3"><li>Target <code>7</code> pe pehla <code>mid</code> <code>5</code> kyun dekhta hai, aur <code>lo</code> uske baad <code>3</code> kyun hota hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla <code>mid</code> index <code>2</code> hai, value <code>5</code>. <code>5 &lt; 7</code> hai, isliye <code>lo</code> <code>mid + 1</code> ban ke <code>3</code> hota hai.</p>
+<p>Array <code>1, 3, 5, 7, 9</code>. <code>lo = 0</code>, <code>hi = 4</code>. <code>mid = 0 + (4 - 0) / 2 = 2</code>. Slot <code>5</code> target <code>7</code> se chhota hai, left mar chuka. <code>5</code> khud jawab nahi, use window mein mat chhodo. Agli window <code>lo = 3</code>, <code>hi = 4</code>, agla mid <code>3</code>, value <code>7</code>, wahi hit.</p>
+<figure class="code"><figcaption><span>Dsa06Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first mid is index 2, value 5, so lo jumps to 3</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>};
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+        System.out.println(a[mid]);
+        System.out.println(mid);
+        lo = mid + <span class="tok-n">1</span>;
+        System.out.println(lo);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+2
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Har step <code>O(1)</code> hai. Poori search <code>O(log n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Target pehle slot pe ho to <code>lo</code> nahi badalta. Ek element pe mid <code>0</code> hai. Missing value <code>lo</code> ko <code>hi</code> se aage nikaal deti hai aur <code>-1</code> aata hai.</p></div></details>
+<ol start="4"><li>Missing <code>4</code> pe <code>-1</code> kyun hai? Sabse kareeb <code>3</code> return karna wade ke khilaaf kyun hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>-1</code>, kyunki <code>4</code> array mein hai hi nahi. Sabse kareeb <code>3</code> value <code>4</code> nahi hai.</p>
+<p>Walk: mid <code>5</code>, <code>5 &gt; 4</code>, <code>hi = 1</code>. Mid <code>1</code>, <code>1 &lt; 4</code>, <code>lo = 1</code>. Mid <code>3</code>, <code>3 &lt; 4</code>, <code>lo = 2</code>. Ab <code>lo = 2</code> aur <code>hi = 1</code>, window khatam, return <code>-1</code>. Index <code>1</code> ki value <code>3</code> hai. Use return karoge to caller sochega target mil gaya. Wada exact match hai. Kareebi value doosra sawal hai.</p>
+<figure class="code"><figcaption><span>Dsa06Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q4 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> search(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] == target) <span class="tok-k">return</span> mid;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid - <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 4 is absent, and the nearby 3 is a different value</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>};
+        System.out.println(search(a, <span class="tok-n">4</span>));
+        System.out.println(a[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Search <code>O(log n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array turant <code>-1</code>. Ek element match ho to <code>0</code>, na ho to <code>-1</code>. Duplicates pe koi bhi matching index chal sakta hai, missing pe hamesha <code>-1</code>.</p></div></details>
+<ol start="5"><li><code>1, 2, 2, 4</code> mein target <code>2</code> ka lower bound <code>2</code> index kyun nahi hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> lower bound index <code>1</code> hai, index <code>2</code> nahi. Dono slots <code>2</code> hain, pehla wala index <code>1</code> hai.</p>
+<p><code>1, 2, 2, 4</code>. Target <code>2</code>. Index <code>0</code> ki <code>1</code> chhoti hai. Index <code>1</code> ki <code>2</code> chhoti nahi. Yahi pehli fit. Index <code>2</code> bhi <code>2</code> hai, lekin woh baad ka duplicate hai. Exact search beech wale <code>2</code> pe ruk sakti thi. Lower bound ka ek hi sahi index hai: pehla <code>&gt;=</code>.</p>
+<figure class="code"><figcaption><span>Dsa06Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lower(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid;
+        }
+        <span class="tok-k">return</span> lo;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first slot that is not below 2</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
+        System.out.println(lower(a, <span class="tok-n">2</span>));
+        System.out.println(a[<span class="tok-n">1</span>]);
+        System.out.println(a[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Lower bound <code>O(log n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Target sabse chhote se bhi chhota ho to index <code>0</code>. Sabse bade se bada ho to <code>length</code>. Koi duplicate na ho to exact index aur lower bound same ho sakte hain.</p></div></details>
+<ol start="6"><li>Lower bound ka <code>hi</code> <code>length</code> se kyun shuru hota hai? <code>lo &lt;= hi</code> is version mein kya bigaad sakta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>hi</code> <code>length</code> se shuru hota hai kyunki jawab <code>4</code> ho sakta hai, array ke baad wala index. <code>lo &lt;= hi</code> us index ko padh ke crash karta hai.</p>
+<p><code>a.length</code> <code>4</code> hai. Slot <code>4</code> nahi hai, read crash. Target <code>5</code> har value se bada hai, pehli fit &quot;ant ke baad&quot; hai, return <code>4</code>. <code>hi</code> shuru se <code>4</code> hai taaki yeh jawab window mein rahe. Condition <code>lo &lt; hi</code> hai. <code>lo &lt;= hi</code> jab <code>lo</code> aur <code>hi</code> dono <code>4</code> hon, <code>mid</code> <code>4</code> bana ke <code>a[4]</code> padhega. Strict <code>&lt;</code> us read ko rokta hai.</p>
+<figure class="code"><figcaption><span>Dsa06Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lower(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid;
+        }
+        <span class="tok-k">return</span> lo;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// hi begins at length, and that index is not a slot</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
+        System.out.println(a.length);
+        <span class="tok-k">try</span> {
+            <span class="tok-k">int</span> ignored = a[a.length];
+            System.out.println(ignored);
+        } <span class="tok-k">catch</span> (ArrayIndexOutOfBoundsException ex) {
+            System.out.println(<span class="tok-s">&quot;crash&quot;</span>);
+        }
+        System.out.println(lower(a, <span class="tok-n">5</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+crash
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Lower bound <code>O(log n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali array ka lower bound <code>0</code> hai, jo length bhi hai. Ek element target se chhota ho to jawab <code>1</code>. Duplicates pe pehla fit hi rehta hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>BoundPractice.java</code> likho. Sorted array <code>{2, 4, 6, 8, 10}</code> pe exact search likho, <code>lo</code> aur <code>hi</code> wala, safer <code>mid</code> ke saath. <code>search(a, 6)</code> print karo. Index <code>2</code> hona chahiye. <code>search(a, 5)</code> print karo. <code>5</code> nahi hai, line <code>-1</code> honi chahiye.</p>
 <p>Phir lower bound likho. <code>hi</code> ko <code>a.length</code> se shuru karo. Loop <code>lo &lt; hi</code>. Value <code>mid</code> pe target se chhoti ho to <code>lo = mid + 1</code>, warna <code>hi = mid</code>. <code>lower(a, 5)</code> print karo. Pehli value jo <code>5</code> se chhoti nahi, woh <code>6</code> hai, index <code>2</code>. <code>lower(a, 11)</code> print karo. Sab values chhoti hain, isliye fit ant ke baad hai. Line <code>5</code> honi chahiye, jo length hai.</p>
@@ -190,13 +531,12 @@
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 6 of 23</p>
-      <h1>Binary Search</h1>
       <p class="lede">Search a sorted array, and the first index that is not smaller than the target.</p>
       <ul class="meta">
-        <li>19 min read</li>
+        <li>35 min read</li>
         <li><a class="tag" href="../../../search/?tag=binary-search">binary-search</a> <a class="tag" href="../../../search/?tag=lower-bound">lower-bound</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-half-the-array">1. Half the array</a><ol><li><a href="#en-11-sorted-only">1.1 Sorted only</a></li><li><a href="#en-12-lo-mid-hi">1.2 lo mid hi</a></li></ol></li><li><a href="#en-2-find-the-value">2. Find the value</a><ol><li><a href="#en-21-equal">2.1 Equal</a></li><li><a href="#en-22-missing">2.2 Missing</a></li></ol></li><li><a href="#en-3-lower-bound">3. Lower bound</a><ol><li><a href="#en-31-first-fit">3.1 First fit</a></li><li><a href="#en-32-hi-starts-at-length">3.2 hi starts at length</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-half-the-array">1. Half the array</a><ol><li><a href="#en-11-sorted-only">1.1 Sorted only</a></li><li><a href="#en-12-lo-mid-hi">1.2 lo mid hi</a></li></ol></li><li><a href="#en-2-find-the-value">2. Find the value</a><ol><li><a href="#en-21-equal">2.1 Equal</a></li><li><a href="#en-22-missing">2.2 Missing</a></li></ol></li><li><a href="#en-3-lower-bound">3. Lower bound</a><ol><li><a href="#en-31-first-fit">3.1 First fit</a></li><li><a href="#en-32-hi-starts-at-length">3.2 hi starts at length</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>Finding a number in a sorted array can also be done by touching every slot. That is <code>O(n)</code>. Binary search asks the middle and throws away half. The same question remains on the part that is left. That is why a long list takes very few checks.</p>
 <p>This chapter asks three questions. Why is throwing away half true only on a sorted array, and how do <code>lo</code>, <code>mid</code>, and <code>hi</code> shrink the window? When the exact value is found, why do we return the index, and why <code>-1</code> when it is missing? Why is a lower bound different from an exact match, and why does its <code>hi</code> start at the length?</p>
@@ -204,10 +544,11 @@
 <p>It is the same idea as opening a dictionary in the middle. If the middle word comes before your word, keep the later part. If it comes after, keep the earlier part. This will not run on a random list. Sort first, then this search. Or the list is already sorted.</p>
 <p>A system like Flipkart could do this on a sorted list of prices: find an exact price, or find the first price that is not smaller than a budget. The arrays below are the chapter samples, not a live catalogue.</p>
 <h2 id="en-1-half-the-array"><a href="#en-1-half-the-array">1. Half the array</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart sorted price list ke beech wale price se poochhe aur aadha hissa hata de. Yeh Flipkart ka search code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could check the middle price of a sorted list and drop the half that cannot hold the target. This is not Flipkart's search code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Drop half</p><p class="diagram__sub">Like Flipkart dropping half of a sorted price list from the middle</p><p class="diagram__pill diagram__pill--ok">log n</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Low</strong><span>lo</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Mid</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>High</strong><span>hi</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Middle","line":"mid = lo + (hi - lo) / 2"},{"title":"2. Target is larger","line":"Drop the left half, lo = mid + 1"},{"title":"3. Target is smaller","line":"Drop the right half, hi = mid - 1"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps sorted price list ke beech wale price se poochhe aur aadha hissa hata de.</p><p class="company__line lang-en">A system like Google Maps could check the middle price of a sorted list and drop the half that cannot hold the target.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Drop half</p><p class="diagram__sub">Like Google Maps dropping half of a sorted price list from the middle</p><p class="diagram__pill diagram__pill--ok">log n</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Low</strong><span>lo</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>Mid</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>High</strong><span>hi</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Middle","line":"mid = lo + (hi - lo) / 2","focus":0},{"title":"2. Target is larger","line":"Drop the left half, lo = mid + 1","focus":1},{"title":"3. Target is smaller","line":"Drop the right half, hi = mid - 1","focus":2}]</script></figure>
 <p>Each step cuts the window about in half. The window is the indexes where the answer can still live. The indexes outside cannot, because the order has already forbidden them.</p>
 <h3 id="en-11-sorted-only"><a href="#en-11-sorted-only">1.1 Sorted only</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Sorted only</p><p class="diagram__sub">Like a worked trace of Sorted only</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1, 3, 5, 7, 9</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>5</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>7</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>7, 1, 9, 3, 5</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 1, 3, 5, 7, 9","line":"Sorted means increasing order from left to right.","focus":0},{"title":"2. 5","line":"In a sorted line, a larger number cannot sit to the left of the middle.","focus":1},{"title":"3. 7","line":"The left part can legally be thrown away.","focus":2},{"title":"4. 7, 1, 9, 3, 5","line":"That right is what makes binary search fast.","focus":3}]</script></figure>
 <p>Sorted means increasing order from left to right. <code>1, 3, 5, 7, 9</code> is sorted. The middle is <code>5</code>. The target is <code>7</code>. <code>7</code> is larger than <code>5</code>. In a sorted line, a larger number cannot sit to the left of the middle. The left part can legally be thrown away. That right is what makes binary search fast.</p>
 <p>If the array were <code>7, 1, 9, 3, 5</code>, the middle would be <code>9</code>. The target <code>3</code> is smaller than <code>9</code>. In an unsorted line the smaller number also sits on the right. Throw away the left and <code>1</code> is gone. Throw away the right and <code>3</code> is gone. Neither throw is safe. The search can return <code>-1</code> when the value is present in the array. This bug does not look slow. On a short list the eye catches it. On a long list you will believe a wrong &quot;not found.&quot;</p>
 <p>So the first step is to ask: is there a promise of order? If the problem writes &quot;sorted,&quot; go ahead. If it does not, sort first, and add the cost of the sort separately. Or scan linearly. Putting binary search in the wrong place is a fast wrong answer. Being fast makes that lie worse, because you trust it.</p>
@@ -220,10 +561,11 @@
 <p>Each branch makes the window smaller. Do not leave <code>mid</code> inside the window exactly as it was, when it is not the answer. Otherwise the next time the same <code>mid</code> arrives and the loop does not stop. That is an infinite loop, a quiet bug rather than a crash. On every failure, move <code>lo</code> up or <code>hi</code> down, past <code>mid</code>. Stop when the window is finished, or when the value is found.</p>
 <p>How many steps? <code>n</code>, then about <code>n/2</code>, then <code>n/4</code>, until one remains. That is <code>log n</code>. Even on a million sorted ids the checks are around twenty, not a million. On five numbers the gap is hidden. Do not measure the shape from the small trace. Measure the correct index from the trace. Measure the cost from the shape.</p>
 <h2 id="en-2-find-the-value"><a href="#en-2-find-the-value">2. Find the value</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart exact price ka index lautaye, aur woh price list mein na ho to -1 de. Yeh Flipkart ka price API nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could return the index of an exact price, and -1 when that price is not in the list. This is not Flipkart's price API.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Exact price</p><p class="diagram__sub">Like Flipkart finding the index of an exact price in a sorted list</p><p class="diagram__pill diagram__pill--ok">index or -1</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>5</strong><span>mid</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>7</strong><span>hit</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>9</strong><span>keep</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Mid is 5","line":"Target 7 is larger, so lo moves forward"},{"title":"2. Mid is 7","line":"They match, so return index 3"},{"title":"3. Missing 4","line":"The window ends, so return -1"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato exact price ka index lautaye, aur woh price list mein na ho to -1 de.</p><p class="company__line lang-en">A system like Zomato could return the index of an exact price, and -1 when that price is not in the list.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Exact price</p><p class="diagram__sub">Like Zomato finding the index of an exact price in a sorted list</p><p class="diagram__pill diagram__pill--ok">index or -1</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>3</strong><span>drop</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>5</strong><span>mid</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>7</strong><span>hit</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>9</strong><span>keep</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Mid is 5","line":"Target 7 is larger, so lo moves forward","focus":2},{"title":"2. Mid is 7","line":"They match, so return index 3","focus":3},{"title":"3. Missing 4","line":"The window ends, so return -1","focus":2},{"title":"4. 1","line":"This node is 1. Its role in the picture is drop.","focus":0},{"title":"5. 3","line":"This node is 3. Its role in the picture is drop.","focus":1},{"title":"6. 9","line":"This node is 9. Its role in the picture is keep.","focus":4}]</script></figure>
 <p>The job of an exact search is: at which index is this value? If it is nowhere, give a number that cannot be an index.</p>
 <h3 id="en-21-equal"><a href="#en-21-equal">2.1 Equal</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Equal</p><p class="diagram__sub">Like a worked trace of Equal</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a[mid] == target</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>mid</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>3</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>7</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. a[mid] == target","line":"The caller sent the value.","focus":0},{"title":"2. mid","line":"If you return , the caller can treat it as an index.","focus":1},{"title":"3. 3","line":"is also past the length of this array.","focus":2},{"title":"4. 7","line":"That is not the address of the search.","focus":3}]</script></figure>
 <p>As soon as <code>a[mid] == target</code>, return <code>mid</code>. Do not return the value. The caller sent the value. They want the place. Index <code>3</code> holds <code>7</code>. If you return <code>7</code>, the caller can treat it as an index. <code>7</code> is also past the length of this array. That is not the address of the search. It is the thing that was hunted. The return of the method is an index.</p>
 <p>The trace of <code>7</code> is short. <code>lo = 0</code>, <code>hi = 4</code>, <code>mid = 2</code>, value <code>5</code>. <code>5 &lt; 7</code>, so the left side is dead. <code>lo = mid + 1</code>, which is <code>3</code>. Now <code>lo = 3</code>, <code>hi = 4</code>, <code>mid = 3</code>, value <code>7</code>. Equal. Return <code>3</code>. We did not set <code>lo = mid</code> when we saw <code>5</code>. <code>5</code> was not the answer. If you keep it in the window, that same slot comes again.</p>
 <p><code>mid + 1</code> and <code>mid - 1</code> leave <code>mid</code> behind for that reason. That slot has been checked. It was not the target. The remaining window is only on one side of it. Because the array is sorted, the target cannot be on the other side. That throw is the whole algorithm. The rest of the loop only keeps the window in variables.</p>
@@ -244,7 +586,7 @@
         <span class="tok-k">return</span> -<span class="tok-n">1</span>;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>};
         System.out.println(search(a, <span class="tok-n">7</span>));
         System.out.println(search(a, <span class="tok-n">4</span>));
@@ -255,16 +597,18 @@
 -1</code></pre></figure>
 <p>The first line is the index of target <code>7</code>. In the array <code>1, 3, 5, 7, 9</code>, <code>7</code> is the fourth slot, and counting starts at index <code>0</code>, so <code>3</code>. The second line is target <code>4</code>. It is not present, so <code>-1</code>.</p>
 <h2 id="en-3-lower-bound"><a href="#en-3-lower-bound">3. Lower bound</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Flipkart</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Flipkart pehli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho. Yeh Flipkart ka filter code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Flipkart could find the first price that is not smaller than a target, even when that exact price is missing. This is not Flipkart's filter code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">First fitting price</p><p class="diagram__sub">Like Flipkart finding the first price that is not smaller than the target</p><p class="diagram__pill diagram__pill--ok">lower bound</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>too small</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>first fit</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>later</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>4</strong><span>next fit</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Smaller price","line":"lo = mid + 1, this one is not a fit"},{"title":"2. Equal or larger","line":"hi = mid, do not throw this slot away"},{"title":"3. Target 3","line":"The first fit is index 3, and the value is 4"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy pehli price dhundhe jo maangi hui price se chhoti na ho, chahe exact price list mein ho ya na ho.</p><p class="company__line lang-en">A system like Swiggy could find the first price that is not smaller than a target, even when that exact price is missing.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">First fitting price</p><p class="diagram__sub">Like Swiggy finding the first price that is not smaller than the target</p><p class="diagram__pill diagram__pill--ok">lower bound</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1</strong><span>too small</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>first fit</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>2</strong><span>later</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>4</strong><span>next fit</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Smaller price","line":"lo = mid + 1, this one is not a fit","focus":0},{"title":"2. Equal or larger","line":"hi = mid, do not throw this slot away","focus":1},{"title":"3. Target 3","line":"The first fit is index 3, and the value is 4","focus":3},{"title":"4. 2","line":"This node is 2. Its role in the picture is later.","focus":2}]</script></figure>
 <p>A lower bound does not ask for any index of the exact value. It asks for the first index whose value is not smaller than the target. Not smaller means <code>&gt;=</code>. Equal is fine. Larger is also fine, if equal is nowhere.</p>
 <h3 id="en-31-first-fit"><a href="#en-31-first-fit">3.1 First fit</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">First fit</p><p class="diagram__sub">Like a worked trace of First fit</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>1, 2, 2, 4</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>2</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>0</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>1</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 1, 2, 2, 4","line":"Index is also , but it is not the first.","focus":0},{"title":"2. 2","line":"When there are duplicates, choose the first one.","focus":1},{"title":"3. 0","line":"An exact search could also stop on the middle , depending on .","focus":2},{"title":"4. 1","line":"A lower bound has only one correct index.","focus":3}]</script></figure>
 <p>The array is <code>1, 2, 2, 4</code>. The target is <code>2</code>. The value at index <code>0</code> is <code>1</code>. That is smaller than <code>2</code>. The value at index <code>1</code> is <code>2</code>. That is not smaller. That is the first fit. Index <code>2</code> is also <code>2</code>, but it is not the first. When there are duplicates, choose the first one. An exact search could also stop on the middle <code>2</code>, depending on <code>mid</code>. A lower bound has only one correct index.</p>
 <p>The target is <code>3</code>. <code>1</code> is smaller. Both <code>2</code> values are smaller. <code>4</code> is not smaller. The first fit is index <code>3</code>. The array does not contain <code>3</code> at all. Even so, the answer is not <code>-1</code>. A lower bound does not say the value is present. It says that from here onward the values are not smaller than the target. If <code>3</code> sat here, it would sit before <code>4</code>. That place is what is returned.</p>
 <p>This is also the index of &quot;insert here.&quot; If you put a new value at this place in a sorted line, the order will not break. In this chapter we do not insert. We only say the index. The idea is the same.</p>
 <p>If <code>a[mid] &lt; target</code>, then <code>mid</code> is too small. The fit is after it. <code>lo = mid + 1</code>. If <code>a[mid] &gt;= target</code>, then <code>mid</code> itself can be the fit. Throwing it away is forbidden. Keep <code>hi = mid</code>, not <code>hi = mid - 1</code>. <code>mid - 1</code> will push the correct place out of the window. Then you will walk to the other duplicate, or to the next value. The promise of the first fit will break.</p>
 <p>The nodes <code>1 | 2 | 2 | 4</code> are that sorted row, duplicates included. A system like Flipkart could use it as a price filter: the first price that is not smaller than the target. For target <code>2</code> the first fit is the first <code>2</code>. For target <code>3</code> the first fit is <code>4</code>, because <code>3</code> itself is missing.</p>
 <h3 id="en-32-hi-starts-at-length"><a href="#en-32-hi-starts-at-length">3.2 hi starts at length</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">hi starts at length</p><p class="diagram__sub">Like a worked trace of hi starts at length</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>hi</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>length - 1</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>-1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>a.length</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. hi","line":"In the exact search, was , because the answer is either some index inside or .","focus":0},{"title":"2. length - 1","line":"In a lower bound the answer can also be the index after the array.","focus":1},{"title":"3. -1","line":"If the target is larger than the largest value, the first fit is \"after the end.\" That index is .","focus":2},{"title":"4. a.length","line":"An insert there would be a new end.","focus":3}]</script></figure>
 <p>In the exact search, <code>hi</code> was <code>length - 1</code>, because the answer is either some index inside or <code>-1</code>. In a lower bound the answer can also be the index after the array. If the target is larger than the largest value, the first fit is &quot;after the end.&quot; That index is <code>a.length</code>. There is no slot there. An insert there would be a new end. So <code>hi</code> starts at <code>a.length</code>, not at <code>a.length - 1</code>.</p>
 <p>The window is half-open. <code>lo</code> is included. <code>hi</code> is not included. When <code>lo == hi</code>, the loop stops. The condition is <code>lo &lt; hi</code>, not <code>lo &lt;= hi</code>. <code>&lt;=</code> together with this <code>hi</code> can read <code>a[length]</code>. That slot does not exist. It will crash. A strict <code>&lt;</code> matches this half-open window.</p>
 <p><code>hi = mid</code> still makes the window smaller. While <code>lo &lt; hi</code>, the safer <code>mid</code> always comes out smaller than <code>hi</code>. <code>mid</code> sticks toward the left, because the fraction is cut off. So <code>hi = mid</code> is sure to shrink by one step. An infinite loop does not form. This is different from the <code>mid - 1</code> version. There you remove the candidate. Here you make the candidate the new <code>hi</code>, so it is not yet outside the window, but on the next trip it arrives on the left side.</p>
@@ -281,7 +625,7 @@
         <span class="tok-k">return</span> lo;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
         System.out.println(lower(a, <span class="tok-n">2</span>));
         System.out.println(lower(a, <span class="tok-n">3</span>));
@@ -300,9 +644,334 @@
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Linear scan</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Every slot. It does not use the fact that the array is sorted.</td></tr><tr><td>Exact binary search</td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td>Throw away half. On unsorted input this is wrong.</td></tr><tr><td>Lower bound</td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td>The first seat that is not smaller than the target. It still stops when the target is missing.</td></tr><tr><td>Safer mid</td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td><code>lo + (hi - lo) / 2</code> avoids overflow. The number of steps does not change.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/binary-search/" rel="noopener noreferrer" target="_blank">Binary Search</a>. The array must be sorted. Return <code>-1</code> when it is missing. A bad update of <code>lo</code> or <code>hi</code> can stick the loop.</li><li><a href="https://leetcode.com/problems/search-insert-position/" rel="noopener noreferrer" target="_blank">Search Insert Position</a>. Lower bound is <code>O(log n)</code>. The answer can be from <code>0</code> through <code>length</code>.</li><li><a href="https://leetcode.com/problems/first-bad-version/" rel="noopener noreferrer" target="_blank">First Bad Version</a>. The first true is <code>O(log n)</code>. When one call is expensive, do not run a linear scan.</li><li><a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" rel="noopener noreferrer" target="_blank">Find Minimum in Rotated Sorted Array</a>. One half is sorted. With duplicates the worst case can become <code>O(n)</code>.</li><li><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/" rel="noopener noreferrer" target="_blank">Search in Rotated Sorted Array</a>. First decide which half is sorted. The time is <code>O(log n)</code> without duplicates.</li><li><a href="https://leetcode.com/problems/sqrtx/" rel="noopener noreferrer" target="_blank">Sqrt(x)</a>. Binary search on the answer is <code>O(log x)</code>. <code>mid * mid</code> overflows, so compare with division.</li><li><a href="https://leetcode.com/problems/koko-eating-bananas/" rel="noopener noreferrer" target="_blank">Koko Eating Bananas</a>. Binary search on the speed. Each check is <code>O(n)</code>, so the total is <code>O(n log m)</code>.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/binary-search/" rel="noopener noreferrer" target="_blank">Binary Search</a>. The array must be sorted. Return <code>-1</code> when it is missing. A bad update of <code>lo</code> or <code>hi</code> can stick the loop.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Target <code>7</code> is index <code>3</code>. Missing <code>4</code> returns <code>-1</code>.</p>
+<p>The sorted row is <code>1, 3, 5, 7, 9</code>. The first mid is <code>5</code>, <code>7</code> is larger, and <code>lo</code> becomes <code>3</code>. The next mid finds <code>7</code>. For <code>4</code> the window moves left of <code>5</code>, then both <code>1</code> and <code>3</code> are too small, and <code>lo</code> passes <code>hi</code>. If <code>lo</code> or <code>hi</code> is not moved past <code>mid</code>, the same mid returns and the loop can stick.</p>
+<figure class="code"><figcaption><span>Dsa06I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I1 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> search(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] == target) <span class="tok-k">return</span> mid;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid - <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// hit, then a missing value</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>};
+        System.out.println(search(a, <span class="tok-n">7</span>));
+        System.out.println(search(a, <span class="tok-n">4</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+-1</code></pre></figure>
+<p><strong>Time and space:</strong> The search is <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array returns <code>-1</code>. One element returns <code>0</code> on a hit and <code>-1</code> on a miss. On unsorted input this discard can be wrong.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/search-insert-position/" rel="noopener noreferrer" target="_blank">Search Insert Position</a>. Lower bound is <code>O(log n)</code>. The answer can be from <code>0</code> through <code>length</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The insert index for target <code>2</code> is <code>1</code>.</p>
+<p>On <code>1, 3, 5, 6</code> the first value that is not smaller than <code>2</code> is <code>3</code> at index <code>1</code>. Sitting <code>2</code> there would keep the order. The answer can run from <code>0</code> through <code>length</code>. An exact search returns <code>-1</code> on a miss. Here a miss is still a place.</p>
+<figure class="code"><figcaption><span>Dsa06I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I2 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lower(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid;
+        }
+        <span class="tok-k">return</span> lo;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 2 would sit between 1 and 3</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>};
+        System.out.println(lower(a, <span class="tok-n">2</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Lower bound is <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> A target in front of every value returns <code>0</code>. A target past every value returns <code>length</code>, here <code>4</code>. Duplicates keep the first fit. An empty array returns <code>0</code>.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/first-bad-version/" rel="noopener noreferrer" target="_blank">First Bad Version</a>. The first true is <code>O(log n)</code>. When one call is expensive, do not run a linear scan.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first bad version is <code>4</code>.</p>
+<p>Versions run from <code>1</code> through <code>5</code>, and bad starts at <code>4</code>. Mid <code>3</code> is still good, so <code>lo = 4</code>. Mid <code>4</code> is bad, so <code>hi = 4</code>. They meet. A linear scan would spend one expensive call on every version. Here the calls stay near a log. The first true is like a lower bound: do not throw the candidate away.</p>
+<figure class="code"><figcaption><span>Dsa06I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// versions 1..5, the first bad one is 4</span>
+        <span class="tok-k">int</span> lo = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> hi = <span class="tok-n">5</span>;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (mid &gt;= <span class="tok-n">4</span>) hi = mid;
+            <span class="tok-k">else</span> lo = mid + <span class="tok-n">1</span>;
+        }
+        System.out.println(lo);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> The calls are <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> If the first version is already bad, the answer is <code>1</code>. If only the last is bad, the answer is <code>n</code>. One version is that version. A reversed good/bad order makes this half-drop wrong.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" rel="noopener noreferrer" target="_blank">Find Minimum in Rotated Sorted Array</a>. One half is sorted. With duplicates the worst case can become <code>O(n)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The minimum is <code>1</code>.</p>
+<p>The row is <code>3, 4, 5, 1, 2</code>. Mid <code>5</code> is larger than the end <code>2</code>, so the smaller run is on the right and <code>lo = 3</code>. The next mid <code>1</code> is not larger than the end, so <code>hi = 3</code>. <code>a[3]</code> is <code>1</code>. One half stays sorted. With duplicates, the case <code>a[mid] == a[hi]</code> cannot drop a half safely, and the worst case can become <code>O(n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa06I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the right side of mid holds the smaller run</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] &gt; a[hi]) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid;
+        }
+        System.out.println(a[lo]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p><strong>Time and space:</strong> Without duplicates this is <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An already sorted row has its minimum in the first slot. One element is itself. A full rotation, such as <code>2, 1</code>, is still caught by this compare.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/" rel="noopener noreferrer" target="_blank">Search in Rotated Sorted Array</a>. First decide which half is sorted. The time is <code>O(log n)</code> without duplicates.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Target <code>0</code> is at index <code>4</code>.</p>
+<p>The row is <code>4, 5, 6, 7, 0, 1, 2</code>. The first mid is <code>7</code>. The left side <code>4..7</code> is sorted, <code>0</code> is not in that range, and <code>lo</code> becomes <code>4</code>. The next mid is <code>1</code>. The left side <code>0, 1</code> is sorted and <code>0</code> is inside it, so <code>hi</code> moves back. The next mid finds <code>0</code>. First decide which half is sorted, then decide whether the target sits in that half.</p>
+<figure class="code"><figcaption><span>Dsa06I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// decide which half is sorted, then keep or drop it</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>, <span class="tok-n">7</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
+        <span class="tok-k">int</span> target = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> ans = -<span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] == target) {
+                ans = mid;
+                <span class="tok-k">break</span>;
+            }
+            <span class="tok-k">if</span> (a[lo] &lt;= a[mid]) {
+                <span class="tok-k">if</span> (a[lo] &lt;= target &amp;&amp; target &lt; a[mid]) hi = mid - <span class="tok-n">1</span>;
+                <span class="tok-k">else</span> lo = mid + <span class="tok-n">1</span>;
+            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[mid] &lt; target &amp;&amp; target &lt;= a[hi]) {
+                lo = mid + <span class="tok-n">1</span>;
+            } <span class="tok-k">else</span> {
+                hi = mid - <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(ans);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> Without duplicates this is <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> A missing target returns <code>-1</code>. One element returns <code>0</code> on a match. Duplicates blur the half decision and can push the worst case to <code>O(n)</code>.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/sqrtx/" rel="noopener noreferrer" target="_blank">Sqrt(x)</a>. Binary search on the answer is <code>O(log x)</code>. <code>mid * mid</code> overflows, so compare with division.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The floor of <code>sqrt(8)</code> is <code>2</code>.</p>
+<p><code>lo = 0</code> and <code>hi = 8</code>. Mid <code>4</code> fails <code>4 &lt;= 8/4</code>, so <code>hi = 3</code>. Mid <code>1</code> fits, and the answer is <code>1</code>. Mid <code>2</code> fits, and the answer is <code>2</code>. Mid <code>3</code> is larger than <code>8/3</code>, so stop. <code>mid * mid</code> overflows <code>int</code> on a large mid. Compare with division: <code>mid &lt;= x / mid</code>.</p>
+<figure class="code"><figcaption><span>Dsa06I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// compare by division so mid * mid never overflows</span>
+        <span class="tok-k">int</span> x = <span class="tok-n">8</span>;
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = x;
+        <span class="tok-k">int</span> ans = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (mid == <span class="tok-n">0</span> || mid &lt;= x / mid) {
+                ans = mid;
+                lo = mid + <span class="tok-n">1</span>;
+            } <span class="tok-k">else</span> {
+                hi = mid - <span class="tok-n">1</span>;
+            }
+        }
+        System.out.println(ans);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
+<p><strong>Time and space:</strong> The search is <code>O(log x)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> <code>x = 0</code> and <code>x = 1</code> are their own floors. <code>x = 2</code> has floor <code>1</code>. A negative is outside this method.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/koko-eating-bananas/" rel="noopener noreferrer" target="_blank">Koko Eating Bananas</a>. Binary search on the speed. Each check is <code>O(n)</code>, so the total is <code>O(n log m)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The speed is <code>4</code>.</p>
+<p>Piles are <code>3, 6, 7, 11</code> and the hours are <code>8</code>. Speed <code>4</code> costs <code>1 + 2 + 2 + 3 = 8</code>, which fits. Speed <code>3</code> costs <code>1 + 2 + 3 + 4 = 10</code>, which is too many. Binary search runs on the speed, and each check reads every pile. The total is <code>O(n log m)</code>, where <code>m</code> is the largest pile.</p>
+<figure class="code"><figcaption><span>Dsa06I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// search the speed, count hours at the middle speed</span>
+        <span class="tok-k">int</span>[] piles = {<span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>};
+        <span class="tok-k">int</span> h = <span class="tok-n">8</span>;
+        <span class="tok-k">int</span> lo = <span class="tok-n">1</span>;
+        <span class="tok-k">int</span> hi = <span class="tok-n">11</span>;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">int</span> hours = <span class="tok-n">0</span>;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> p : piles) hours += (p + mid - <span class="tok-n">1</span>) / mid;
+            <span class="tok-k">if</span> (hours &lt;= h) hi = mid;
+            <span class="tok-k">else</span> lo = mid + <span class="tok-n">1</span>;
+        }
+        System.out.println(lo);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
+<p><strong>Time and space:</strong> The total is <code>O(n log m)</code> time and <code>O(1)</code> extra space.</p>
+<p><strong>Edges:</strong> One pile makes the speed <code>ceil(pile / h)</code>. When <code>h</code> equals the number of piles, the speed is the largest pile. Empty piles are not a normal input here.</p></div></details>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. Half the array.</strong> The window is the indexes where the answer can still live.</li><li><strong>2. Find the value.</strong> The job of an exact search is: at which index is this value?</li><li><strong>3. Lower bound.</strong> A lower bound does not ask for any index of the exact value.</li><li>binary search tells the truth only on a sorted array. An exact miss is <code>-1</code>. In a lower bound, <code>hi</code> starts at the length, because the fit can also sit after the end.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>If the array is unsorted, why can throwing away the left from the middle be wrong? Think of one small counterexample.</li><li>Why is <code>lo + (hi - lo) / 2</code> kept different from <code>(lo + hi) / 2</code>, when they are the same on a short list?</li><li>On target <code>7</code>, why does the first <code>mid</code> see <code>5</code>, and why is <code>lo</code> equal to <code>3</code> after that?</li><li>Why is <code>-1</code> the answer for the missing <code>4</code>? Why does returning the nearest <code>3</code> break the promise?</li><li>In <code>1, 2, 2, 4</code>, why is the lower bound of target <code>2</code> not index <code>2</code>?</li><li>Why does the lower bound's <code>hi</code> start at <code>length</code>? What can <code>lo &lt;= hi</code> break in this version?</li></ol>
+<ol><li>If the array is unsorted, why can throwing away the left from the middle be wrong? Think of one small counterexample.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Yes, it can be wrong. Counterexample: in <code>7, 1, 9, 3, 5</code> the middle is <code>9</code>, and target <code>1</code> sits on its left.</p>
+<p>Index <code>2</code> holds <code>9</code>. Throw away the left and indexes <code>0</code> and <code>1</code> go with it, including the <code>1</code>. On a sorted line you drop the left only when the target is larger than the middle and a larger value cannot sit on the left. This row has no order promise, so <code>1</code> is still alive on the left. Dropping it can report a false miss.</p>
+<figure class="code"><figcaption><span>Dsa06Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// middle is 9, and 1 sits on its left</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">9</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>};
+        <span class="tok-k">int</span> mid = a.length / <span class="tok-n">2</span>;
+        System.out.println(a[mid]);
+        System.out.println(a[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Reading this counterexample is <code>O(1)</code> time and <code>O(1)</code> space. An unsorted scan is <code>O(n)</code> time.</p>
+<p><strong>Edges:</strong> An empty array has no middle. One element leaves nothing to throw away. Duplicates can remain on a sorted line, and they do not repair an unsorted one.</p></div></details>
+<ol start="2"><li>Why is <code>lo + (hi - lo) / 2</code> kept different from <code>(lo + hi) / 2</code>, when they are the same on a short list?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On a short list both forms give <code>2</code>. On large indexes <code>lo + hi</code> becomes <code>-794967296</code>, while the safe form stays <code>1750000000</code>.</p>
+<p>With <code>lo = 0</code> and <code>hi = 4</code> the sum is small, and half of it is <code>2</code>. <code>lo = 1500000000</code> and <code>hi = 2000000000</code> make a direct sum that leaves the <code>int</code> range and turns negative. A negative mid is the wrong slot. Subtract first, halve that gap, then add <code>lo</code>. A short list hides the gap, so keep the safe form as the habit for large indexes.</p>
+<figure class="code"><figcaption><span>Dsa06Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// short indexes agree; large indexes overflow the sum</span>
+        <span class="tok-k">int</span> slo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> shi = <span class="tok-n">4</span>;
+        System.out.println((slo + shi) / <span class="tok-n">2</span>);
+        System.out.println(slo + (shi - slo) / <span class="tok-n">2</span>);
+        <span class="tok-k">int</span> lo = <span class="tok-n">1500000000</span>;
+        <span class="tok-k">int</span> hi = <span class="tok-n">2000000000</span>;
+        System.out.println(lo + hi);
+        System.out.println(lo + (hi - lo) / <span class="tok-n">2</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+2
+-794967296
+1750000000</code></pre></figure>
+<p><strong>Time and space:</strong> Picking the middle is <code>O(1)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> When <code>lo == hi</code> both forms return that same index. One element makes mid <code>0</code>. Overflow shows up when the indexes are past about half of <code>int</code>.</p></div></details>
+<ol start="3"><li>On target <code>7</code>, why does the first <code>mid</code> see <code>5</code>, and why is <code>lo</code> equal to <code>3</code> after that?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first <code>mid</code> is index <code>2</code>, value <code>5</code>. <code>5 &lt; 7</code>, so <code>lo</code> becomes <code>mid + 1</code>, which is <code>3</code>.</p>
+<p>The row is <code>1, 3, 5, 7, 9</code>. <code>lo = 0</code> and <code>hi = 4</code>. <code>mid = 0 + (4 - 0) / 2 = 2</code>. Slot <code>5</code> is smaller than target <code>7</code>, so the left side is finished. <code>5</code> itself is not the answer, so do not leave it in the window. The next window is <code>lo = 3</code>, <code>hi = 4</code>, the next mid is <code>3</code>, and the value is <code>7</code>.</p>
+<figure class="code"><figcaption><span>Dsa06Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first mid is index 2, value 5, so lo jumps to 3</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>};
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = <span class="tok-n">4</span>;
+        <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+        System.out.println(a[mid]);
+        System.out.println(mid);
+        lo = mid + <span class="tok-n">1</span>;
+        System.out.println(lo);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+2
+3</code></pre></figure>
+<p><strong>Time and space:</strong> Each step is <code>O(1)</code>. The full search is <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> A target in the first slot does not move <code>lo</code>. One element makes mid <code>0</code>. A missing value pushes <code>lo</code> past <code>hi</code> and returns <code>-1</code>.</p></div></details>
+<ol start="4"><li>Why is <code>-1</code> the answer for the missing <code>4</code>? Why does returning the nearest <code>3</code> break the promise?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>-1</code>, because <code>4</code> is not in the array. The nearby <code>3</code> is not the value <code>4</code>.</p>
+<p>Walk: mid <code>5</code>, <code>5 &gt; 4</code>, so <code>hi = 1</code>. Mid <code>1</code>, <code>1 &lt; 4</code>, so <code>lo = 1</code>. Mid <code>3</code>, <code>3 &lt; 4</code>, so <code>lo = 2</code>. Now <code>lo = 2</code> and <code>hi = 1</code>, the window is empty, return <code>-1</code>. Index <code>1</code> holds <code>3</code>. Returning it would tell the caller the target was found. The promise is an exact match. A nearby value is a different question.</p>
+<figure class="code"><figcaption><span>Dsa06Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q4 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> search(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (lo &lt;= hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] == target) <span class="tok-k">return</span> mid;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid - <span class="tok-n">1</span>;
+        }
+        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 4 is absent, and the nearby 3 is a different value</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>, <span class="tok-n">9</span>};
+        System.out.println(search(a, <span class="tok-n">4</span>));
+        System.out.println(a[<span class="tok-n">1</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
+3</code></pre></figure>
+<p><strong>Time and space:</strong> The search is <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array returns <code>-1</code> at once. One element returns <code>0</code> on a hit and <code>-1</code> on a miss. Duplicates may return any matching index, and a miss is always <code>-1</code>.</p></div></details>
+<ol start="5"><li>In <code>1, 2, 2, 4</code>, why is the lower bound of target <code>2</code> not index <code>2</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The lower bound is index <code>1</code>, not index <code>2</code>. Both slots hold <code>2</code>, and the first one is index <code>1</code>.</p>
+<p>The row is <code>1, 2, 2, 4</code>. The target is <code>2</code>. Index <code>0</code> holds <code>1</code>, which is smaller. Index <code>1</code> holds <code>2</code>, which is not smaller. That is the first fit. Index <code>2</code> is also <code>2</code>, and it is a later duplicate. An exact search could stop on the middle <code>2</code>. A lower bound has one correct index: the first <code>&gt;=</code>.</p>
+<figure class="code"><figcaption><span>Dsa06Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q5 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lower(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid;
+        }
+        <span class="tok-k">return</span> lo;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// first slot that is not below 2</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
+        System.out.println(lower(a, <span class="tok-n">2</span>));
+        System.out.println(a[<span class="tok-n">1</span>]);
+        System.out.println(a[<span class="tok-n">2</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+2
+2</code></pre></figure>
+<p><strong>Time and space:</strong> Lower bound is <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> A target smaller than every value returns index <code>0</code>. A target larger than every value returns <code>length</code>. With no duplicate, the exact index and the lower bound can match.</p></div></details>
+<ol start="6"><li>Why does the lower bound's <code>hi</code> start at <code>length</code>? What can <code>lo &lt;= hi</code> break in this version?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>hi</code> starts at <code>length</code> because the answer can be <code>4</code>, the index after the array. <code>lo &lt;= hi</code> reads that index and crashes.</p>
+<p><code>a.length</code> is <code>4</code>. Slot <code>4</code> does not exist, and the read crashes. Target <code>5</code> is larger than every value, so the first fit is &quot;after the end&quot; and the return is <code>4</code>. <code>hi</code> starts at <code>4</code> so that answer stays inside the window. The condition is <code>lo &lt; hi</code>. If both <code>lo</code> and <code>hi</code> are <code>4</code> under <code>lo &lt;= hi</code>, <code>mid</code> becomes <code>4</code> and the code reads <code>a[4]</code>. The strict <code>&lt;</code> blocks that read.</p>
+<figure class="code"><figcaption><span>Dsa06Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa06Q6 {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> lower(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
+        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> hi = a.length;
+        <span class="tok-k">while</span> (lo &lt; hi) {
+            <span class="tok-k">int</span> mid = lo + (hi - lo) / <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (a[mid] &lt; target) lo = mid + <span class="tok-n">1</span>;
+            <span class="tok-k">else</span> hi = mid;
+        }
+        <span class="tok-k">return</span> lo;
+    }
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// hi begins at length, and that index is not a slot</span>
+        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>};
+        System.out.println(a.length);
+        <span class="tok-k">try</span> {
+            <span class="tok-k">int</span> ignored = a[a.length];
+            System.out.println(ignored);
+        } <span class="tok-k">catch</span> (ArrayIndexOutOfBoundsException ex) {
+            System.out.println(<span class="tok-s">&quot;crash&quot;</span>);
+        }
+        System.out.println(lower(a, <span class="tok-n">5</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+crash
+4</code></pre></figure>
+<p><strong>Time and space:</strong> Lower bound is <code>O(log n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty array has lower bound <code>0</code>, which is also its length. One element smaller than the target returns <code>1</code>. Duplicates still keep the first fit.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>BoundPractice.java</code>. On the sorted array <code>{2, 4, 6, 8, 10}</code>, write an exact search, with <code>lo</code> and <code>hi</code>, and with the safer <code>mid</code>. Print <code>search(a, 6)</code>. The index should be <code>2</code>. Print <code>search(a, 5)</code>. <code>5</code> is not there, so the line should be <code>-1</code>.</p>
 <p>Then write a lower bound. Start <code>hi</code> at <code>a.length</code>. The loop is <code>lo &lt; hi</code>. If the value at <code>mid</code> is smaller than the target, <code>lo = mid + 1</code>, otherwise <code>hi = mid</code>. Print <code>lower(a, 5)</code>. The first value that is not smaller than <code>5</code> is <code>6</code>, at index <code>2</code>. Print <code>lower(a, 11)</code>. Every value is smaller, so the fit is after the end. The line should be <code>5</code>, which is the length.</p>
@@ -326,6 +995,7 @@
 <p>This is not <code>-1</code>. The place exists: the start of the line. The case after the end is the opposite, when the target is the largest. Then the return is the length. Run both edges on paper once. The middle trace of <code>2</code> and <code>3</code> does not cover these edges.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sorting/"><span>Previous</span><strong>Sorting</strong></a><a class="pager__next" href="../two-pointers/"><span>Next</span><strong>Two Pointers</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -333,7 +1003,7 @@
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

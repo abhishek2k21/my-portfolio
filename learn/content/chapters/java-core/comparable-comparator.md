@@ -19,22 +19,36 @@ Backend job mein sort har list pe aata hai. Products price se, users naam se, ti
 ## 1. Comparable
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+name: IRCTC
+hi: Ek system jaise IRCTC pehle price se sort kare, phir wahi items naam se.
+en: A system like IRCTC's could sort items by price, then by name.
 :::
 
 :::steps
 title: Cheapest first
-subtitle: Jaise Myntra saste se mehenge ki taraf rakhe
+subtitle: Jaise IRCTC saste se mehenge ki taraf rakhe
 nodes: Book | Pen | Apple
 captions: 10 | 20 | 30
 pill: ok | compareTo
-step: 1. Natural order price hai | Chhoti price pehle aati hai
-step: 2. Book index zero pe | 10 sabse chhoti price hai
+step: 1. Natural order price hai | Chhoti price pehle aati hai | focus: 0
+step: 2. Book index zero pe | 10 sabse chhoti price hai | focus: 0
+step: 3. Pen | Yeh node Pen hai. Picture mein iska kaam 20 hai. | focus: 1
+step: 4. Apple | Yeh node Apple hai. Picture mein iska kaam 30 hai. | focus: 2
 :::
 
 ### 1.1 compareTo contract
+
+:::steps
+title: compareTo contract
+subtitle: Jaise compareTo contract ko chhote example se trace karo
+nodes: Comparable<Product> | compareTo | Product | int
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Comparable<Product> | ka matlab hai: is class ka ek natural order hai, aur woh mein likha hai. | focus: 0
+step: 2. compareTo | Method doosra leta hai aur ek deta hai. | focus: 1
+step: 3. Product | Number ka sign order batata hai. | focus: 2
+step: 4. int | - Negative number: yeh wala pehle aaye, doosra baad mein. | focus: 3
+:::
 
 `Comparable<Product>` ka matlab hai: is class ka ek natural order hai, aur woh `compareTo` mein likha hai. Method doosra `Product` leta hai aur ek `int` deta hai. Number ka sign order batata hai.
 
@@ -65,22 +79,36 @@ Class `public` nahi hai, file ka public type `SortProducts` hai. `Product` usi f
 ## 2. Comparator
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+name: Uber
+hi: Ek system jaise Uber pehle price se sort kare, phir wahi items naam se.
+en: A system like Uber's could sort items by price, then by name.
 :::
 
 :::steps
 title: Then by name
-subtitle: Jaise Myntra wahi items naam se dubara rakhe
+subtitle: Jaise Uber wahi items naam se dubara rakhe
 nodes: Apple | Book | Pen
 captions: name | a | order
 pill: ok | comparator
-step: 1. Class wahi rehti hai | compareTo price pe hi hai
-step: 2. Bahar ka rule naam hai | Apple pehle aata hai
+step: 1. Class wahi rehti hai | compareTo price pe hi hai | focus: 0
+step: 2. Bahar ka rule naam hai | Apple pehle aata hai | focus: 0
+step: 3. Book | Yeh node Book hai. Picture mein iska kaam a hai. | focus: 1
+step: 4. Pen | Yeh node Pen hai. Picture mein iska kaam order hai. | focus: 2
 :::
 
 ### 2.1 Another order without changing the class
+
+:::steps
+title: Another order without changing the class
+subtitle: Jaise Another order without changing the class ko chhote example se trace karo
+nodes: Product | Comparator | compareTo | items.sort(...)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Product | Price wala order class ke andar hai. | focus: 0
+step: 2. Comparator | Naam wala order class ke andar nahi hai. | focus: 1
+step: 3. compareTo | ko chhedne ki zaroorat nahi. | focus: 2
+step: 4. items.sort(...) | Aap use sort ke waqt dete ho. | focus: 3
+:::
 
 Price wala order class ke andar hai. Naam wala order class ke andar nahi hai. `Product` ko chhedne ki zaroorat nahi. `Comparator` bahar ka rule hai. Aap use sort ke waqt dete ho. Kal teesra screen weight se sort maange, to teesra comparator likhoge. `compareTo` ek hi rehta hai.
 
@@ -151,22 +179,35 @@ Agar aap price badal kar 5 kar do apple ki, to pehli line apple ho sakti hai. Ph
 ## 3. Sorted sets
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra pehle price se sort kare, phir wahi items naam se. Yeh Myntra ka internal code nahi hai.
-en: A system like Myntra's could sort items by price, then by name. This is an analogy, not Myntra's source.
+name: Google Maps
+hi: Ek system jaise Google Maps pehle price se sort kare, phir wahi items naam se.
+en: A system like Google Maps's could sort items by price, then by name.
 :::
 
 :::steps
 title: One copy when equal
-subtitle: Jaise Myntra same price wali doosri copy na gine
+subtitle: Jaise Google Maps same price wali doosri copy na gine
 nodes: Price | Compare | Shelf
 captions: 40 | zero | once
 pill: ok | TreeSet
-step: 1. Zero compare duplicate hai | Doosri same value set mein nahi jaati
-step: 2. First aur last | Chhoti value pehle, badi ant mein
+step: 1. Zero compare duplicate hai | Doosri same value set mein nahi jaati | focus: 0
+step: 2. First aur last | Chhoti value pehle, badi ant mein | focus: 1
+step: 3. Shelf | Yeh node Shelf hai. Picture mein iska kaam once hai. | focus: 2
 :::
 
 ### 3.1 TreeSet
+
+:::steps
+title: TreeSet
+subtitle: Jaise TreeSet ko chhote example se trace karo
+nodes: TreeSet | HashSet | compareTo | add(40)
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. TreeSet | ek set hai jo items ko sorted rakhta hai. | focus: 0
+step: 2. HashSet | unique rakhta hai, order ka wada nahi karta. | focus: 1
+step: 3. compareTo | unique bhi rakhta hai aur order bhi. | focus: 2
+step: 4. add(40) | Uniqueness uske compare se aati hai. | focus: 3
+:::
 
 `TreeSet` ek set hai jo items ko sorted rakhta hai. `HashSet` unique rakhta hai, order ka wada nahi karta. `TreeSet` unique bhi rakhta hai aur order bhi. Uniqueness uske compare se aati hai. `compareTo` ya comparator zero de, to doosra item set mein nahi jaata.
 
@@ -203,6 +244,18 @@ Scores ki list chahiye ho jisme 40 do baar dikhe, to `TreeSet` galat dabba hai. 
 
 ### 3.2 The comparator must agree with equals
 
+:::steps
+title: The comparator must agree with equals
+subtitle: Jaise The comparator must agree with equals ko chhote example se trace karo
+nodes: equals | compare | compareTo | Product
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. equals | Yeh baat lightly rakho, lekin jano. | focus: 0
+step: 2. compare | Sorted set "same" ka faisla compare se karta hai, se nahi. | focus: 1
+step: 3. compareTo | Agar ya zero deta hai aur false deta hai, to set ek aise object ko duplicate maan leta hai jise aap alag samajhte ho. | focus: 2
+step: 4. Product | Ulta bhi bura hai: true ho aur compare zero na ho, to set do copies rakh sakta hai jinhe aap ek maante ho. | focus: 3
+:::
+
 Yeh baat lightly rakho, lekin jano. Sorted set "same" ka faisla compare se karta hai, `equals` se nahi. Agar `compare` ya `compareTo` zero deta hai aur `equals` false deta hai, to set ek aise object ko duplicate maan leta hai jise aap alag samajhte ho. Ulta bhi bura hai: `equals` true ho aur compare zero na ho, to set do copies rakh sakta hai jinhe aap ek maante ho.
 
 Sample `Product` ko yaad karo. Sirf price compare hoti hai. Pen aur book dono ki price 10 ho, to `compareTo` zero hai. Naam alag hain. `equals` default hai, to woh dono objects ko equal nahi kehta. `Collections.sort` wali list dono ko rakhegi, kyunki list duplicate se nahi darti. `TreeSet<Product>` unme se ek ko chhod dega. Aap sochoge dono products save hue. Set ek ko hata chuka hoga. Output chhota dikhega aur bug shant rahega.
@@ -213,14 +266,340 @@ Comparator ke saath wahi salah hai. Jo comparator aap `TreeSet` ke constructor m
 
 > Yaad rakho: Comparable class ke andar ek natural order hai. Comparator bahar se doosra order hai. TreeSet zero compare ko duplicate maanta hai.
 
+## Summary
+
+- **1. Comparable.** `Comparable<Product>` ka matlab hai: is class ka ek natural order hai, aur woh `compareTo` mein likha hai.
+- **2. Comparator.** Kal teesra screen weight se sort maange, to teesra comparator likhoge.
+- **3. Sorted sets.** `TreeSet` ek set hai jo items ko sorted rakhta hai.
+- Comparable class ke andar ek natural order hai. Comparator bahar se doosra order hai. TreeSet zero compare ko duplicate maanta hai.
+- Trace dubara padho, khali input aur ek item ka case bhi.
 ## Practice Questions
 
 1. `compareTo` negative, zero, aur positive hone ka matlab kya hai? Book aur pen ki price pe sign kya hoga?
+
+:::answer
+**Jawab:** `compareTo` negative hota hai jab baayi value chhoti ho, zero jab dono barabar hon, aur positive jab baayi value badi ho. Book ki price `10` hai aur pen ki `20`. Book se pen ki taraf sign negative hai, kyunki `10` `20` se chhota hai.
+
+`Integer.compare` yahi sign `-1`, `0`, ya `1` mein deta hai.
+
+1. `book.compareTo(pen)` andar `Integer.compare(10, 20)` hai. `10 < 20`, result `-1`. Pehli line `-1`.
+2. `pen.compareTo(book)` ulta hai: `Integer.compare(20, 10)` result `1`. Doosri line `1`.
+3. Naam is compare mein aate hi nahi. Sirf price aati hai.
+4. Barabar price `10` aur `10` pe result `0` hai, chahe naam `book` aur `pen` alag hon. Teesri line `0`.
+5. Sort is sign se chhoti price ko pehle rakhta hai. Zero ka matlab hai: is order mein yeh do items ek jaise hain.
+
+Price compare ka zero, naam alag hone pe bhi, `TreeSet` ko duplicate samajh sakta hai. Woh aakhri sawal hai.
+
+```java CompareSignAnswer.java run
+class Priced implements Comparable<Priced> {
+    final String name;
+    final int price;
+
+    Priced(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public int compareTo(Priced other) {
+        return Integer.compare(this.price, other.price);
+    }
+}
+
+public class CompareSignAnswer {
+    public static void main(String[] args) {
+        // book at 10 versus pen at 20 is negative
+        Priced book = new Priced("book", 10);
+        Priced pen = new Priced("pen", 20);
+        System.out.println(book.compareTo(pen));
+        System.out.println(pen.compareTo(book));
+        System.out.println(book.compareTo(new Priced("pen", 10)));
+    }
+}
+```
+
+**Expected output**
+
+```output
+-1
+1
+0
+```
+
+**Edges:** Dono prices `0` hon to sign zero hai. Ek hi object khud se compare kare to bhi zero aata hai. `null` other pe `compareTo` girta hai, kyunki `other.price` padhna null pe nahi chalega... yahan price field other pe hai, `other` null ho to `other.price` se pehle hi crash. Khali naam order nahi badalta.
+:::
+
 2. `Integer.compare` ko minus se better kyun maana gaya, jab sample ki prices chhoti hain?
+
+:::answer
+**Jawab:** `Integer.compare` minus se behtar isliye maana gaya kyunki `this.price - other.price` overflow pe sign ulta kar sakta hai. Sample ki prices chhoti hain, `10 - 20` sahi negative `-10` deta hai, isliye bug chhupta hai. Badi values pe wahi minus jhoot bolta hai.
+
+1. Book `10`, pen `20`. `10 - 20` hai `-10`. Pehli line `-10`. Sign sahi hai, baayi chhota hai.
+2. `Integer.compare(10, 20)` bhi negative hai, `-1`. Doosri line `-1`. Chhoti prices pe dono raaste same faisla dete hain.
+3. `Integer.MAX_VALUE` hai `2147483647`. Usme se `-1` ghatao to asal hisaab `2147483648` hai, jo `int` mein nahi samaata.
+4. `int` wrap karke `-2147483648` ban jaata hai. Teesri line wahi negative number hai. Baayi value badi thi, par minus ne use chhota bata diya.
+5. `Integer.compare(Integer.MAX_VALUE, -1)` `1` deta hai. Chauthi line `1`. Sign sahi rehta hai, subtraction ke bina.
+
+Chhoti sample pe chal jaane ka matlab har price pe minus safe hai, aisa nahi.
+
+```java CompareOverflowAnswer.java run
+public class CompareOverflowAnswer {
+    public static void main(String[] args) {
+        // subtraction overflows; Integer.compare keeps the true sign
+        int sample = 10 - 20;
+        int overflow = Integer.MAX_VALUE - (-1);
+        System.out.println(sample);
+        System.out.println(Integer.compare(10, 20));
+        System.out.println(overflow);
+        System.out.println(Integer.compare(Integer.MAX_VALUE, -1));
+    }
+}
+```
+
+**Expected output**
+
+```output
+-10
+-1
+-2147483648
+1
+```
+
+**Edges:** Barabar prices pe minus `0` deta hai aur `Integer.compare` bhi `0`. Ek hi price `10` minus se theek hai. `Integer.MIN_VALUE` se `1` ghatao to bhi wrap hota hai. Overflow wala case duplicate nahi hai, woh ek hi subtraction ka jhoot hai. Sort mein yahi ulta sign galat item ko aage le aata hai.
+:::
+
 3. Pehli output line `book` kyun hai? Doosri line `apple` kyun hai? List nayi banti hai ya wahi reorder hoti hai?
+
+:::answer
+**Jawab:** Pehli output line `book` hai kyunki natural order price hai aur `10` sabse chhoti price hai. `book` ki price `10`, `pen` ki `20`, `apple` ki `30`. Doosri line `apple` hai kyunki doosra sort naam se hai, aur `apple` spelling mein `book` aur `pen` se pehle aata hai. Nayi list nahi banti. Wahi `items` reorder hoti hai.
+
+1. Teen `add` ke baad size `3` hai. Pehli line `3`. Objects `pen`, `apple`, `book` hain.
+2. `Collections.sort(items)` `compareTo` padhta hai. Prices `20`, `30`, `10` sort hokar `10`, `20`, `30` bante hain.
+3. Index `0` ab `book` hai. Doosri line `book`.
+4. `items.sort` naam ka comparator lagata hai. `apple`, `book`, `pen`. Index `0` `apple` hai. Teesri line `apple`.
+5. Size phir `3` hai. Chauthi line `3`. Koi naya `ArrayList` nahi bana. Doosra sort pehle wale order ko mita deta hai.
+
+Beech wala naam, price order mein `pen`, output mein nahi aata kyunki hum sirf index `0` chapte hain.
+
+```java PriceThenNameAnswer.java run
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+class ShelfItem implements Comparable<ShelfItem> {
+    final String name;
+    final int price;
+
+    ShelfItem(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public int compareTo(ShelfItem other) {
+        return Integer.compare(this.price, other.price);
+    }
+}
+
+public class PriceThenNameAnswer {
+    public static void main(String[] args) {
+        // one list, price order first, then name order
+        List<ShelfItem> items = new ArrayList<>();
+        items.add(new ShelfItem("pen", 20));
+        items.add(new ShelfItem("apple", 30));
+        items.add(new ShelfItem("book", 10));
+        System.out.println(items.size());
+        Collections.sort(items);
+        System.out.println(items.get(0).name);
+        items.sort(Comparator.comparing(item -> item.name));
+        System.out.println(items.get(0).name);
+        System.out.println(items.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+book
+apple
+3
+```
+
+**Edges:** Khali list pe `sort` kuch nahi karta, `get(0)` girta hai. Ek hi item ho to dono orders ka pehla naam wahi rehta hai, size `1`. Do items ki price barabar ho to list dono rakhti hai. Apple ki price `5` kar do to pehli line `apple` ho sakti hai, naam wali line phir bhi `apple` rehti hai.
+:::
+
 4. `Collections.sort(items)` comparator kyun nahi maangta, aur `items.sort(...)` kyun maangta hai?
+
+:::answer
+**Jawab:** `Collections.sort(items)` comparator nahi maangta kyunki us ek-argument wale overload ka natural order `Comparable.compareTo` hai. `Product` ne `compareTo` price pe likha hai, isliye yeh call price se sort karta hai. `items.sort(...)` `Comparator` maangta hai kyunki `List.sort` ka signature bahar ka rule leta hai. Class ke andar doosra `compareTo` ho hi nahi sakta.
+
+1. Items `pen` `20`, `apple` `30`, `book` `10` hain.
+2. `Collections.sort(items)` har pair pe `compareTo` chalata hai. Sabse chhoti price `10` aage aa jaati hai.
+3. Index `0` ka naam `book` hai. Pehli line `book`. Uski price `10` hai. Doosri line `10`.
+4. `items.sort(Comparator.comparing(item -> item.name))` naam nikalta hai aur `String` ke order se milata hai.
+5. `apple` pehle aata hai. Teesri line `apple`. Class `Tagged` ka `compareTo` nahi badla.
+
+Kal teesra order chahiye ho to teesra comparator likho. Natural order ek hi rehta hai.
+
+```java SortOverloadAnswer.java run
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+class Tagged implements Comparable<Tagged> {
+    final String name;
+    final int price;
+
+    Tagged(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public int compareTo(Tagged other) {
+        return Integer.compare(this.price, other.price);
+    }
+}
+
+public class SortOverloadAnswer {
+    public static void main(String[] args) {
+        // Collections.sort uses compareTo; List.sort takes a comparator
+        List<Tagged> items = new ArrayList<>();
+        items.add(new Tagged("pen", 20));
+        items.add(new Tagged("apple", 30));
+        items.add(new Tagged("book", 10));
+        Collections.sort(items);
+        System.out.println(items.get(0).name);
+        System.out.println(items.get(0).price);
+        items.sort(Comparator.comparing(item -> item.name));
+        System.out.println(items.get(0).name);
+    }
+}
+```
+
+**Expected output**
+
+```output
+book
+10
+apple
+```
+
+**Edges:** Khali list pe dono calls chal jaate hain, `get(0)` nahi chalta. Ek hi item pe comparator ho ya na ho, pehla naam wahi rehta hai. Comparator null doge to `items.sort` `NullPointerException` de sakta hai. `Collections.sort(list, comparator)` doosra overload hai jo comparator leta hai. Bina comparator wala call alag hai.
+:::
+
 5. `ScoreSet` mein `add(40)` do baar hai aur `size` 2 kyun hai? `first` 10 kyun hai jab 40 pehle add hua?
+
+:::answer
+**Jawab:** `add(40)` do baar hone pe size `2` hai kyunki `TreeSet` duplicate ko compare se pehchanta hai. Doosri `40` pe `Integer.compareTo` zero deta hai, isliye naya item nahi jaata. `first` `10` hai chahe `40` pehle add hui, kyunki `TreeSet` insertion order nahi rakhta. Woh sorted order rakhta hai. `10` `40` se chhota hai, isliye `first` chhoti value hai.
+
+1. Pehli `add(40)` set mein `40` rakhti hai. Size `1`.
+2. `add(10)` `10` rakhti hai. `10` chhota hai, sorted order mein aage aata hai. Size `2`.
+3. Doosri `add(40)` zero compare deti hai. Size `2` rehti hai. Pehli line `2`.
+4. `first()` sabse chhoti value hai, `10`. Doosri line `10`. Daalne ka order yahan nahi dikhta.
+5. `last()` sabse badi value hai, `40`. Teesri line `40`.
+6. Ek hi `40` wale set ka size `1` hai aur `first` bhi `40` hai.
+
+`Integer` pe zero compare aur `equals` dono same baat kehte hain. Isliye size sach hai: do alag scores, ek duplicate hata.
+
+```java ScoreTreeAnswer.java run
+import java.util.TreeSet;
+
+public class ScoreTreeAnswer {
+    public static void main(String[] args) {
+        // compare says the second 40 is already present, so size stays 2
+        TreeSet<Integer> scores = new TreeSet<>();
+        scores.add(40);
+        scores.add(10);
+        scores.add(40);
+        System.out.println(scores.size());
+        System.out.println(scores.first());
+        System.out.println(scores.last());
+        TreeSet<Integer> one = new TreeSet<>();
+        one.add(40);
+        System.out.println(one.size());
+        System.out.println(one.first());
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+10
+40
+1
+40
+```
+
+**Edges:** Khali `TreeSet` pe `first()` aur `last()` `NoSuchElementException` dete hain. Is program mein pehle add ho chuka hai, isliye dono safe hain. `null` add `TreeSet` pe girta hai. Do alag numbers, `10` aur `40`, size `2` rakhte hain. List chahiye ho jisme `40` do baar dikhe, to `TreeSet` galat dabba hai.
+:::
+
 6. Do products ki price same ho aur naam alag, to list sort aur `TreeSet` alag vyavhaar kyun karte hain?
+
+:::answer
+**Jawab:** Price same ho aur naam alag ho to list sort aur `TreeSet` alag vyavhaar karte hain, kyunki list duplicate se nahi darti aur `TreeSet` zero compare ko duplicate maanta hai. `compareTo` sirf price dekhta hai. `pen` aur `book` dono `10` pe `compareTo` zero hai. `equals` override nahi hua, isliye default equals unhe alag objects maanta hai. Set equals se nahi, compare se faisla karta hai.
+
+1. List mein do `add` hote hain. List compare se size nahi ghatati. Pehli line `2`.
+2. `TreeSet` pe pehli `pen` `10` store hoti hai.
+3. `book` `10` ka `compareTo` zero hai. Set use nahi leti. Doosri line `1`.
+4. Jo item reh gaya woh pehle wala `pen` hai. Teesri line `pen`.
+5. Prices `10` aur `20` hon to compare zero nahi hai. Dono set mein rehte hain. Chauthi line `2`.
+
+List dono products dikhayegi. Set ek ko chhod chuka hoga, aur bug shant rahega jab tak size na dekho.
+
+```java PriceTieAnswer.java run
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeSet;
+
+class TieProduct implements Comparable<TieProduct> {
+    final String name;
+    final int price;
+
+    TieProduct(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public int compareTo(TieProduct other) {
+        return Integer.compare(this.price, other.price);
+    }
+}
+
+public class PriceTieAnswer {
+    public static void main(String[] args) {
+        // compareTo is 0 on price, so the set keeps one and the list keeps both
+        List<TieProduct> items = new ArrayList<>();
+        items.add(new TieProduct("pen", 10));
+        items.add(new TieProduct("book", 10));
+        TreeSet<TieProduct> shelf = new TreeSet<>();
+        shelf.add(new TieProduct("pen", 10));
+        shelf.add(new TieProduct("book", 10));
+        TreeSet<TieProduct> varied = new TreeSet<>();
+        varied.add(new TieProduct("pen", 10));
+        varied.add(new TieProduct("book", 20));
+        System.out.println(items.size());
+        System.out.println(shelf.size());
+        System.out.println(shelf.first().name);
+        System.out.println(varied.size());
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+pen
+2
+```
+
+**Edges:** Khali set pe `first()` girta hai. Ek hi product size `1` rakhta hai, list mein bhi aur set mein bhi. Naam same ho aur price alag ho to set dono rakhta hai, kyunki compare price pe hai. `equals` aur `hashCode` ko usi field pe likho jispe compare hai, warna sorted set ka "same" aur aapka "same" alag reh jaate hain.
+:::
 
 ## Assignment
 

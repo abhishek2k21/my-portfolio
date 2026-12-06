@@ -19,25 +19,38 @@ Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade `n` pe dikhta hai. Bub
 ## 1. Bubble sort
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra padosi prices ko swap karke badi price ko row ke end tak pahuncha sakta hai. Yeh Myntra ka sort code nahi hai.
-en: A system like Myntra could swap neighbouring prices until the larger price sits at the end of the row. This is not Myntra's sort code.
+name: IRCTC
+hi: Ek system jaise IRCTC padosi prices ko swap karke badi price ko row ke end tak pahuncha sakta hai.
+en: A system like IRCTC could swap neighbouring prices until the larger price sits at the end of the row.
 :::
 
 :::steps
 title: Neighbour prices
-subtitle: Jaise Myntra padosi prices swap karke sorted tail banaye
+subtitle: Jaise IRCTC padosi prices swap karke sorted tail banaye
 nodes: 4 | 1 | 3 | 2
 captions: price | price | price | price
 pill: warn | n squared
-step: 1. Do padosi | Left wali price badi ho to swap
-step: 2. Ek pass | Sabse badi price end pe pahunchti hai
-step: 3. Tail chhodo | Agla pass sorted end ko nahi chhedta
+step: 1. Do padosi | Left wali price badi ho to swap | focus: 0
+step: 2. Ek pass | Sabse badi price end pe pahunchti hai | focus: 1
+step: 3. Tail chhodo | Agla pass sorted end ko nahi chhedta | focus: 2
+step: 4. 2 | Yeh node 2 hai. Picture mein iska kaam price hai. | focus: 3
 :::
 
 Bubble ka rule chhota hai. Do padosi dekho. Left wala bada ho to unhe badlo. Baaki list ki chinta is `if` ko nahi hai. Loops yeh rule baar baar chalate hain.
 
 ### 1.1 Swap neighbours
+
+:::steps
+title: Swap neighbours
+subtitle: Jaise Swap neighbours ko chhote example se trace karo
+nodes: 4, 1, 3, 2 | j | j = 0 | 4 > 1
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 4, 1, 3, 2 | Pehle pass mein un pairs pe chalta hai jahan dono slots abhi tail mein nahi gire. | focus: 0
+step: 2. j | Sabse bada number, , aakhri slot pe pahunch gaya. | focus: 1
+step: 3. j = 0 | Woh ek-ek padosi se aage badha. | focus: 2
+step: 4. 4 > 1 | Ek hi lambi kood nahi ki. | focus: 3
+:::
 
 Array `4, 1, 3, 2` hai. Pehle pass mein `j` un pairs pe chalta hai jahan dono slots abhi tail mein nahi gire. `j = 0` pe `4 > 1`. Swap. Array `1, 4, 3, 2`. `j = 1` pe `4 > 3`. Swap. Array `1, 3, 4, 2`. `j = 2` pe `4 > 2`. Swap. Array `1, 3, 2, 4`. Sabse bada number, `4`, aakhri slot pe pahunch gaya. Woh ek-ek padosi se aage badha. Ek hi lambi kood nahi ki.
 
@@ -66,7 +79,7 @@ Bina `- i` ke bhi sort ho sakta hai. Aap tail ko dobara compare karoge. Jawab sa
 ```java BubbleSort.java run
 public class BubbleSort {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {4, 1, 3, 2};
         for (int i = 0; i < a.length; i++) {
             for (int j = 0; j < a.length - 1 - i; j++) {
@@ -97,25 +110,37 @@ Shuru `4, 1, 3, 2` tha. Ant `1, 2, 3, 4` hai. Program `a[0]`, `a[1]`, aur `a[3]`
 ## 2. Merge sort
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de. Yeh Myntra ka catalogue code nahi hai.
-en: A system like Myntra could split a price list in half, sort both parts, and join them into one sorted row. This is not Myntra's catalogue code.
+name: Uber
+hi: Ek system jaise Uber price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de.
+en: A system like Uber could split a price list in half, sort both parts, and join them into one sorted row.
 :::
 
 :::steps
 title: Split then merge
-subtitle: Jaise Myntra price list ko aadha karke sorted row jode
+subtitle: Jaise Uber price list ko aadha karke sorted row jode
 nodes: 1,5 | 2,4 | 1,2,4,5
 captions: left | right | merged
 pill: ok | n log n
-step: 1. Aadha todo | Beech se do chhoti ranges
-step: 2. Chhota head | Dono sorted hisse mein se chhoti price
-step: 3. tmp wapas | Merged line asli array mein
+step: 1. Aadha todo | Beech se do chhoti ranges | focus: 0
+step: 2. Chhota head | Dono sorted hisse mein se chhoti price | focus: 1
+step: 3. tmp wapas | Merged line asli array mein | focus: 2
 :::
 
 Merge sort padosi ko baar baar nahi khinchta. Woh list ko tab tak todta hai jab tak ek element na bache. Ek element pehle se sorted hai. Phir woh do sorted hisse ko milata hai.
 
 ### 2.1 Split
+
+:::steps
+title: Split
+subtitle: Jaise Split ko chhote example se trace karo
+nodes: sort | l | r | l >= r
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. sort | method range leta hai, se tak. | focus: 0
+step: 2. l | Ek index, ya khali range, todne layak nahi. | focus: 1
+step: 3. r | Recursion chapter wala rukna yahin hai. | focus: 2
+step: 4. l >= r | Bina is line ke aadha karte raho ge aur stack gir jayegi. | focus: 3
+:::
 
 `sort` method range leta hai, `l` se `r` tak. `l >= r` ho to ruk jao. Ek index, ya khali range, todne layak nahi. Yeh base case hai. Recursion chapter wala rukna yahin hai. Bina is line ke aadha karte raho ge aur stack gir jayegi.
 
@@ -169,7 +194,7 @@ public class MergeSortDemo {
         merge(a, l, m, r, tmp);
     }
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {5, 1, 4, 2};
         sort(a, 0, a.length - 1, new int[a.length]);
         System.out.println(a[0]);
@@ -190,25 +215,38 @@ public class MergeSortDemo {
 ## 3. The library
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe. Yeh Myntra ka Java stack nahi hai.
-en: A system like Myntra could call a library sort for an everyday price row and keep bubble sort for a learning sample. This is not a claim about Myntra's Java stack.
+name: Google Maps
+hi: Ek system jaise Google Maps roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe.
+en: A system like Google Maps could call a library sort for an everyday price row and keep bubble sort for a learning sample.
 :::
 
 :::steps
 title: Library sort
-subtitle: Jaise Myntra Arrays.sort se price row seedhi kare
+subtitle: Jaise Google Maps Arrays.sort se price row seedhi kare
 nodes: 9 | 2 | 7
 captions: raw | raw | raw
 pill: ok | one call
-step: 1. Import | java.util.Arrays ke bina compile nahi
-step: 2. Ek call | Arrays.sort wahi array badalta hai
-step: 3. Order | Pehla 2, beech 7, aakhri 9
+step: 1. Import | java.util.Arrays ke bina compile nahi | focus: 0
+step: 2. Ek call | Arrays.sort wahi array badalta hai | focus: 1
+step: 3. Order | Pehla 2, beech 7, aakhri 9 | focus: 0
+step: 4. 7 | Yeh node 7 hai. Picture mein iska kaam raw hai. | focus: 2
 :::
 
 Apna sort samajhne ke liye hai. Roz ka code library ko bulata hai. Java ke paas `Arrays.sort` hai.
 
 ### 3.1 Arrays.sort
+
+:::steps
+title: Arrays.sort
+subtitle: Jaise Arrays.sort ko chhote example se trace karo
+nodes: Arrays | java.util | System | String
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. Arrays | aur se aate hain, isliye unka import nahi likhte. | focus: 0
+step: 2. java.util | Woh line file ki pehli line hai. | focus: 1
+step: 3. System | Use hataoge to class compile nahi hogi. | focus: 2
+step: 4. String | Beech mein khali line nahi hai is file mein. | focus: 3
+:::
 
 `Arrays` package `java.util` mein hai. `System` aur `String` `java.lang` se aate hain, isliye unka import nahi likhte. `Arrays` ke liye `import java.util.Arrays;` zaroori hai. Woh line file ki pehli line hai. Use hataoge to class compile nahi hogi. Beech mein khali line nahi hai is file mein. Import ke turant baad class hai. Use "saaf" karte hue khali line mat ghusa dena jab tak aap jaan ke format na kar rahe ho. Yahan program waisa hi hai jaise file mein hai.
 
@@ -220,7 +258,7 @@ Andar kaun sa algorithm hai, yeh JDK ke version ka detail hai. `int` array pe ye
 import java.util.Arrays;
 public class BuiltInSort {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {9, 2, 7};
         Arrays.sort(a);
         System.out.println(a[0]);
@@ -254,8 +292,8 @@ Chaar numbers ka trace band karo tab hi jab beech ke chhupe slots bhi sahi hon. 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant sakta hai. Yeh Zomato ka private sort code nahi hai.
-en: A system like Zomato could split a list of delivery times around one pivot into a smaller side and a larger side. This is not Zomato's private sort code.
+hi: Ek system jaise Zomato delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant sakta hai.
+en: A system like Zomato could split a list of delivery times around one pivot into a smaller side and a larger side.
 :::
 
 :::steps
@@ -264,14 +302,26 @@ subtitle: Jaise Zomato ek delivery time ke around list baante
 nodes: 5,1,4,2,8 | Pivot 8 | 1,2,4,5,8
 captions: mixed | last element | sorted
 pill: ok | average n log n
-step: 1. Mixed row | 5, 1, 4, 2, 8 abhi order mein nahi hai
-step: 2. Pivot | Aakhri element 8 apni final jagah pe jaata hai
-step: 3. Sorted | Pehla 1, beech 4, aakhri 8
+step: 1. Mixed row | 5, 1, 4, 2, 8 abhi order mein nahi hai | focus: 0
+step: 2. Pivot | Aakhri element 8 apni final jagah pe jaata hai | focus: 1
+step: 3. Sorted | Pehla 1, beech 4, aakhri 8 | focus: 2
 :::
 
 Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai. Jo pivot se chhote ya barabar hain, woh left mein jaate hain. Jo bade hain, woh right mein rehte hain. Phir wahi kaam dono hisse pe chalta hai. Bubble har padosi ko baar baar dekhta hai. Quick sort har round mein ek pivot ko settle karta hai.
 
 ### 4.1 Partition
+
+:::steps
+title: Partition
+subtitle: Jaise Partition ko chhote example se trace karo
+nodes: 5, 1, 4, 2, 8 | 8 | i | j
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 5, 1, 4, 2, 8 | Is file ka pivot range ka aakhri element hai. | focus: 0
+step: 2. 8 | bhi left se pivot se ek pehle tak chalta hai. | focus: 1
+step: 3. i | Jab pivot se chhota ya barabar ho, use wali jagah se swap karo aur aage badhao. | focus: 2
+step: 4. j | Ant mein pivot ko pe swap karo. | focus: 3
+:::
 
 Is file ka pivot range ka aakhri element hai. Sample `5, 1, 4, 2, 8` hai. Pehli call ka pivot `8` hai. `i` left se chalta hai. `j` bhi left se pivot se ek pehle tak chalta hai. Jab `a[j]` pivot se chhota ya barabar ho, use `i` wali jagah se swap karo aur `i` aage badhao. Ant mein pivot ko `i` pe swap karo. Ab pivot ki left har value chhoti ya barabar hai, aur right har value badi hai. `8` pehle se sabse bada hai, isliye woh ant pe hi settle hota hai. Phir left hissa `5, 1, 4, 2` sort hota hai.
 
@@ -280,6 +330,18 @@ Doosri useful call left pe hoti hai. Numbers chhote padte hain aur swap hote hai
 Barabar values left mein jaati hain, kyunki condition `<=` hai. Do same numbers ka order palat sakta hai. Is sort ko stable mat kehna. Stable ka matlab barabar keys apna purana order na toden. Interview mein yeh farq bolo. `Arrays.sort` objects pe alag promise rakhta hai. Yeh haath ka quick sort woh promise nahi deta.
 
 ### 4.2 Average and the worst case
+
+:::steps
+title: Average and the worst case
+subtitle: Jaise Average and the worst case ko chhote example se trace karo
+nodes: n | log n | O(n log n) | 1, 2, 3, 4
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. n | Average case tab hai jab pivot list ko lagbhag aadha kaat de. | focus: 0
+step: 2. log n | Har level pe lagbhag comparisons hote hain, kyunki har element ek baar pivot se milta hai. | focus: 1
+step: 3. O(n log n) | Levels ke kareeb hote hain, kyunki hissa aadha hota jaata hai. | focus: 2
+step: 4. 1, 2, 3, 4 | Yahi woh number hai jo sorting card quick sort se maangta hai. | focus: 3
+:::
 
 Average case tab hai jab pivot list ko lagbhag aadha kaat de. Har level pe lagbhag `n` comparisons hote hain, kyunki har element ek baar pivot se milta hai. Levels `log n` ke kareeb hote hain, kyunki hissa aadha hota jaata hai. Time `O(n log n)` hai. Yahi woh number hai jo sorting card quick sort se maangta hai. Yeh promise har input pe nahi hai. Yeh achhe pivot ka promise hai.
 
@@ -359,20 +421,552 @@ Quick sort average `O(n log n)` hai jab pivot aadha kaate. Worst `O(n^2)` hai ja
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Sort Colors](https://leetcode.com/problems/sort-colors/). Teen pointers `O(n)` time `O(1)` space. Sirf `0, 1, 2`.
+
+:::answer
+**Jawab:** `0, 0, 1, 1, 2, 2`.
+
+`lo` agla `0` rakhta hai, `hi` agla `2`, `mid` beech mein chalta hai. `2` dikhe to `hi` se swap, `mid` wahin ruko kyunki naya value abhi dekha nahi. `0` dikhe to `lo` se swap aur dono aage. `1` pe sirf `mid` aage. Ek walk, teen pointers. Sirf `0, 1, 2` ka wada hai.
+
+```java Dsa05I1.java run
+public class Dsa05I1 {
+    public static void main(String[] args) {
+        // lo holds the next 0, hi holds the next 2, mid walks
+        int[] a = {2, 0, 2, 1, 1, 0};
+        int lo = 0;
+        int mid = 0;
+        int hi = a.length - 1;
+        while (mid <= hi) {
+            if (a[mid] == 0) {
+                int t = a[lo];
+                a[lo] = a[mid];
+                a[mid] = t;
+                lo++;
+                mid++;
+            } else if (a[mid] == 1) {
+                mid++;
+            } else {
+                int t = a[hi];
+                a[hi] = a[mid];
+                a[mid] = t;
+                hi--;
+            }
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+0
+1
+1
+2
+2
+```
+
+**Time and space:** Ek walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali array pe loop nahi chalta. Ek value wahi rehti hai. `0` aur `2` ke beech `1` already sorted ho to `mid` sirf aage badhta hai.
+:::
+
 2. [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/). Peeche se merge `O(m + n)` time `O(1)` extra. Aage se likhoge to value mit ti hai.
+
+:::answer
+**Jawab:** `1, 2, 2, 3, 5, 6`.
+
+`nums1` ke peeche khaali slots hain. `i` `3` pe hai, `j` `6` pe, likhne ki jagah index `5`. Pehle `6`, phir `5`, phir `3`, phir `2` (left wala, barabar pe left), phir doosra `2`, phir `1`. Aage se likhoge to `nums1` ka zinda number zero se overwrite ho jaata. Peeche se likhna `O(1)` extra rakhta hai.
+
+```java Dsa05I2.java run
+public class Dsa05I2 {
+    public static void main(String[] args) {
+        // fill from the back so a live value is not overwritten
+        int[] a = {1, 2, 3, 0, 0, 0};
+        int[] b = {2, 5, 6};
+        int i = 2;
+        int j = 2;
+        int k = 5;
+        while (j >= 0) {
+            if (i >= 0 && a[i] > b[j]) a[k--] = a[i--];
+            else a[k--] = b[j--];
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+2
+3
+5
+6
+```
+
+**Time and space:** Merge `O(m + n)` time aur `O(1)` extra space hai.
+
+**Edges:** Ek side khali ho to doosri seedha copy hoti hai. Dono khali pe kuch nahi. Barabar values pe left wala pehle aata hai.
+:::
+
 3. [Kth Largest Element](https://leetcode.com/problems/kth-largest-element-in-an-array/). Poora sort `O(n log n)`. Quick-select average `O(n)`, worst `O(n^2)`.
+
+:::answer
+**Jawab:** doosra sabse bada `5` hai.
+
+Sort ke baad `1, 2, 3, 4, 5, 6`. `n - k = 4`, slot `5`. Poora sort `O(n log n)` hai. Quick-select average `O(n)` hai, worst `O(n^2)` jab pivot har baar kinare pe gire. Chhote sample pe sort seedha hai. Bade `n` pe select tab socho jab poora order nahi chahiye.
+
+```java Dsa05I3.java run
+public class Dsa05I3 {
+    public static void main(String[] args) {
+        // full sort, then the slot n-k
+        int[] a = {3, 2, 1, 5, 6, 4};
+        int k = 2;
+        java.util.Arrays.sort(a);
+        System.out.println(a[a.length - k]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** Yeh demo `O(n log n)` time aur `O(1)` extra space library sort ke saath hai. Quick-select average `O(n)` time hai.
+
+**Edges:** `k = 1` sabse bada element hai. `k = n` sabse chhota. Ek element wahi jawab hai. Duplicates ho to unhe alag rank mat samajhna jab tak sawal distinct na kahe.
+:::
+
 4. [Largest Number](https://leetcode.com/problems/largest-number/). Custom order se sort. `0` ki kai copies ek hi `0` print karen.
+
+:::answer
+**Jawab:** `"210"`.
+
+`10` aur `2` ko number ki tarah sort karoge to `2` phir `10`, ya ulta `10` phir `2` jo `"102"` hai. Join compare karo: `"210"` bada hai `"102"` se, isliye `2` pehle. Kai zeros ka input `"00"` nahi, ek `"0"` hona chahiye, warna leading zeros number ko badal dete hain.
+
+```java Dsa05I4.java run
+public class Dsa05I4 {
+    public static void main(String[] args) {
+        // compare the two joins, not the numbers alone
+        String[] parts = {"10", "2"};
+        java.util.Arrays.sort(parts, (p, q) -> (q + p).compareTo(p + q));
+        StringBuilder out = new StringBuilder();
+        for (String p : parts) out.append(p);
+        System.out.println(out);
+    }
+}
+```
+
+**Expected output**
+
+```output
+210
+```
+
+**Time and space:** Sort `O(n log n)` comparisons hai, har comparison strings ki lambai jitni. Space sort ke hisaab se.
+
+**Edges:** Ek number wahi string hai. Sab zero ho to ek `0` print karo. `[0, 0]` ko `00` mat chhodna.
+:::
+
 5. [Meeting Rooms](https://leetcode.com/problems/meeting-rooms/). Start time se sort `O(n log n)`, phir ek walk. Overlap pichhle end se.
+
+:::answer
+**Jawab:** `false`. Do meetings overlap karti hain.
+
+Start se sort ke baad bhi `[0, 30]` pehle hai. Agli meeting `5` pe shuru hoti hai, aur `5 < 30`, pichhla end abhi khatam nahi hua. Ek overlap kaafi hai. Sort `O(n log n)`, phir ek walk. Overlap pichhle end se compare hota hai, kisi door wali meeting se nahi.
+
+```java Dsa05I5.java run
+public class Dsa05I5 {
+    public static void main(String[] args) {
+        // after sorting by start, compare each start with the previous end
+        int[][] rooms = {{0, 30}, {5, 10}, {15, 20}};
+        java.util.Arrays.sort(rooms, (p, q) -> Integer.compare(p[0], q[0]));
+        boolean ok = true;
+        for (int i = 1; i < rooms.length; i++) {
+            if (rooms[i][0] < rooms[i - 1][1]) ok = false;
+        }
+        System.out.println(ok);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+```
+
+**Time and space:** Sort `O(n log n)` time hai, walk `O(n)` time, extra space sort ke hisaab se `O(1)` ya `O(n)`.
+
+**Edges:** Ek meeting hamesha `true`. Khali list `true`. Chhune wale ends, `end == next start`, overlap nahi maane jaate is rule mein. Unsorted input pe pehle sort zaroori hai.
+:::
+
 6. [Sort List](https://leetcode.com/problems/sort-list/). Linked list pe merge sort `O(n log n)`. Random index nahi hota.
+
+:::answer
+**Jawab:** `1, 2, 3, 4`.
+
+List `4 → 2 → 1 → 3`. Random index nahi hota, isliye slow aur fast pointer se aadha todo. Left `4 → 2`, right `1 → 3`. Dono ko sort karke merge: chhota head uthao. Ant `1 → 2 → 3 → 4`. Array wala merge yahan seedha index se nahi likh sakte.
+
+```java Dsa05I6.java run
+public class Dsa05I6 {
+    static class Node {
+        int v;
+        Node next;
+        Node(int v, Node next) {
+            this.v = v;
+            this.next = next;
+        }
+    }
+    static Node merge(Node a, Node b) {
+        Node dummy = new Node(0, null);
+        Node t = dummy;
+        while (a != null && b != null) {
+            if (a.v <= b.v) {
+                t.next = a;
+                a = a.next;
+            } else {
+                t.next = b;
+                b = b.next;
+            }
+            t = t.next;
+        }
+        t.next = a != null ? a : b;
+        return dummy.next;
+    }
+    static Node sort(Node head) {
+        if (head == null || head.next == null) return head;
+        Node slow = head;
+        Node fast = head.next;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        Node right = slow.next;
+        slow.next = null;
+        return merge(sort(head), sort(right));
+    }
+    public static void main(String[] args) {
+        // split by walking, there is no random index
+        Node head = sort(new Node(4, new Node(2, new Node(1, new Node(3, null)))));
+        while (head != null) {
+            System.out.println(head.v);
+            head = head.next;
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+3
+4
+```
+
+**Time and space:** Merge sort `O(n log n)` time aur `O(log n)` stack space hai, merge ke nodes alag se `O(1)` extra ho sakte hain jab links hilte hain.
+
+**Edges:** Khali list aur ek node base hain. Do nodes ek split mein ek-ek ho jaate hain. Duplicates `<=` pe left pehle rehte hain.
+:::
+
 7. [Relative Sort Array](https://leetcode.com/problems/relative-sort-array/). Count sort tab jab range chhoti ho. Warna library sort.
+
+:::answer
+**Jawab:** `3, 2, 2, 1`.
+
+`arr2` order `3` phir `2` maangta hai. Counts: `1` ek baar, `2` do baar, `3` ek baar. Pehle `3`, phir dono `2`. Bacha `1` order list mein nahi tha, ant mein chhota-se-bada. Range chhoti ho to count array seedha hai. Range badi ho to library sort aur custom rank.
+
+```java Dsa05I7.java run
+public class Dsa05I7 {
+    public static void main(String[] args) {
+        // count the small range, then emit in the given order
+        int[] a = {2, 1, 2, 3};
+        int[] order = {3, 2};
+        int[] count = new int[4];
+        for (int x : a) count[x]++;
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        for (int x : order) {
+            while (count[x] > 0) {
+                out.add(x);
+                count[x]--;
+            }
+        }
+        for (int v = 0; v < count.length; v++) {
+            while (count[v] > 0) {
+                out.add(v);
+                count[v]--;
+            }
+        }
+        for (int x : out) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+2
+2
+1
+```
+
+**Time and space:** Count `O(n + k)` time aur `O(k)` space hai, `k` value range.
+
+**Edges:** Khali `arr1` khali output. `arr2` mein na ho to bache numbers sorted tail mein jaate hain. Duplicates count jitni baar emit hote hain.
+:::
+## Summary
+
+- **1. Bubble sort.** Baaki list ki chinta is `if` ko nahi hai.
+- **2. Merge sort.** Merge sort padosi ko baar baar nahi khinchta.
+- **3. The library.**
+- **4. Quick sort.** Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai.
+- bubble padosi swap karta hai aur tail ko chhod deta hai. Merge do sorted hisse jodta hai, isliye `tmp` chahiye. Kaam ke `int` array pe `Arrays.sort` likho.
+- average `O(n log n)` hai jab pivot aadha kaate. Worst `O(n^2)` hai jab pivot har baar kinare pe settle ho, jaise sorted input aur last pivot. Space stack ki gehrai hai, average `O(log n)`, worst `O(n)`.
 ## Practice Questions
 
 1. `4, 1, 3, 2` ke pehle pass ke baad array kya hai? `4` aakhri slot pe kyun pahunchta hai?
+
+:::answer
+**Jawab:** pehle pass ke baad line `1, 3, 2, 4` hai. `4` aakhri slot pe padosi swaps se pahunchta hai.
+
+`j = 0`: `4 > 1`, swap, line `1, 4, 3, 2`. `j = 1`: `4 > 3`, swap, line `1, 3, 4, 2`. `j = 2`: `4 > 2`, swap, line `1, 3, 2, 4`. `4` ek lambi kood nahi karta. Har baar woh apne right padosi se badalta hai, aur teen swaps ke baad end pe tik jaata hai.
+
+```java Dsa05Q1.java run
+public class Dsa05Q1 {
+    public static void main(String[] args) {
+        // one neighbour pass pushes 4 to the end
+        int[] a = {4, 1, 3, 2};
+        for (int j = 0; j < a.length - 1; j++) {
+            if (a[j] > a[j + 1]) {
+                int t = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = t;
+            }
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+3
+2
+4
+```
+
+**Time and space:** Ek pass `O(n)` time aur `O(1)` space hai. Poora bubble `O(n^2)` time hai.
+
+**Edges:** Pehle se sorted line pe pehla pass koi swap nahi karta. Ek element pe inner pairs hain hi nahi. Duplicates `>` pe nahi badalte.
+:::
+
 2. Inner loop `a.length - 1 - i` tak kyun hai? `- i` hata do to sort galat hoga ya sirf slow?
+
+:::answer
+**Jawab:** `- i` hataane se sort galat nahi hota, sirf slow hota hai. Bound wale checks `6` hain, bina bound `12`. Dono ka ant `1 ... 4` hai.
+
+`length - 1` isliye hai kyunki `j` aur `j + 1` dono padhne hain. `j` aakhri index tak jaaye to `j + 1` bahar hai. `- i` isliye hai kyunki `i` passes ke baad utne bade numbers tail mein baith chuke hain. Unhe dobara compare karoge to `>` false rehta hai, order wahi rehta hai, checks badh jaate hain. `6` se `12` yahin dikhta hai. Shape phir bhi square hai.
+
+```java Dsa05Q2.java run
+public class Dsa05Q2 {
+    static int checks(int[] a, boolean skipTail) {
+        int seen = 0;
+        for (int i = 0; i < a.length; i++) {
+            int limit = skipTail ? a.length - 1 - i : a.length - 1;
+            for (int j = 0; j < limit; j++) {
+                seen++;
+                if (a[j] > a[j + 1]) {
+                    int t = a[j];
+                    a[j] = a[j + 1];
+                    a[j + 1] = t;
+                }
+            }
+        }
+        return seen;
+    }
+    public static void main(String[] args) {
+        // both finish sorted; the tail bound only cuts checks
+        int[] withBound = {4, 1, 3, 2};
+        int[] noBound = {4, 1, 3, 2};
+        System.out.println(checks(withBound, true));
+        System.out.println(checks(noBound, false));
+        System.out.println(withBound[0]);
+        System.out.println(withBound[3]);
+        System.out.println(noBound[0]);
+        System.out.println(noBound[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+12
+1
+4
+1
+4
+```
+
+**Time and space:** Dono versions `O(n^2)` time aur `O(1)` space hain.
+
+**Edges:** Ek element pe dono limits `0` hain, koi check nahi. Sorted input pe bhi checks utne hi rehte hain, swaps nahi hote. Duplicates swap nahi maangte.
+:::
+
 3. Merge `l >= r` pe kyun return karta hai? Ek element ko sort karne ko kya bacha hai?
+
+:::answer
+**Jawab:** `l >= r` pe return isliye hai kyunki ek index, ya khali range, todne layak nahi. Ek element mein sort karne ko kuch nahi bachta.
+
+`l = 2, r = 2` ek hi slot hai. Woh pehle se order mein hai. Aadha karoge to range chhoti nahi hoti aur stack girti hai. `l = 0, r = 3` chaar slots hain, beech `1` pe todo, left `0..1` aur right `2..3`. Base line wahi rukna hai jo recursion ko ek element pe rokta hai.
+
+```java Dsa05Q3.java run
+public class Dsa05Q3 {
+    static String decide(int l, int r) {
+        if (l >= r) return "stop";
+        return "split";
+    }
+    public static void main(String[] args) {
+        // one index has nothing left to split
+        System.out.println(decide(2, 2));
+        System.out.println(decide(0, 3));
+    }
+}
+```
+
+**Expected output**
+
+```output
+stop
+split
+```
+
+**Time and space:** Base check `O(1)` time aur `O(1)` space hai. Poora merge sort `O(n log n)` time aur `O(n)` extra space hai.
+
+**Edges:** Khali range `l > r` bhi yahin rukti hai. Ek element sorted maana jaata hai. Do elements ek split ke baad do base calls ban jaate hain.
+:::
+
 4. `1, 5` aur `2, 4` ko merge karo to poori line kya banegi? `a[1]` output mein kyun nahi hai?
+
+:::answer
+**Jawab:** poori line `1, 2, 4, 5` hai. `a[1]` `2` hai. Chapter ka print sirf pehla aur aakhri slot dikhata hai, isliye `2` un do lines mein nahi aata.
+
+Heads: `1` aur `2` mein se `1`. Phir `5` aur `2` mein se `2`. Phir `5` aur `4` mein se `4`. Left mein `5` bachta hai. Line `1, 2, 4, 5`. Index `1` ki value `2` line ke andar hai. Lesson `a[0]` aur `a[3]` print karta hai, yaani `1` aur `5`. Beech chhupa rehta hai, delete nahi hota.
+
+```java Dsa05Q4.java run
+public class Dsa05Q4 {
+    public static void main(String[] args) {
+        // smaller head each time: 1, then 2, then 4, then 5
+        int[] left = {1, 5};
+        int[] right = {2, 4};
+        int[] tmp = new int[4];
+        int i = 0;
+        int j = 0;
+        int k = 0;
+        while (i < left.length && j < right.length) {
+            if (left[i] <= right[j]) tmp[k++] = left[i++];
+            else tmp[k++] = right[j++];
+        }
+        while (i < left.length) tmp[k++] = left[i++];
+        while (j < right.length) tmp[k++] = right[j++];
+        for (int x : tmp) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+4
+5
+```
+
+**Time and space:** Do sorted hisse jodna `O(n)` time aur `O(n)` extra space hai `tmp` ki wajah se.
+
+**Edges:** Ek hissa khali ho to doosra seedha copy ho jaata hai. Barabar heads pe left wala pehle jaata hai, duplicates ka order wahin se stable rehta hai. Ek element wahi element hai.
+:::
+
 5. `tmp` hata kar seedha `a` mein likhna kyun khatarnak hai?
+
+:::answer
+**Jawab:** `2` mit jaata hai, jo left half ko abhi chahiye.
+
+Array `2, 4 | 1, 3`. Pehla chhota head right ka `1` hai. Use seedha index `0` pe likhoge to wahan pada `2` gayab ho jaata hai. Left half ko `2` baad mein likhna tha. Ab slot `1` pe `4` pada hai, `2` kahin nahi. `tmp` merged line alag tray pe likhta hai, phir poori range wapas `a` mein aati hai. Seedha `a` mein likhna us value ko mita sakta hai jo doosra half abhi padhna chahta hai.
+
+```java Dsa05Q5.java run
+public class Dsa05Q5 {
+    public static void main(String[] args) {
+        // writing the right head into index 0 erases 2
+        int[] a = {2, 4, 1, 3};
+        int stillNeeded = a[0];
+        int incoming = a[2];
+        a[0] = incoming;
+        System.out.println(stillNeeded);
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+4
+```
+
+**Time and space:** Safe merge `O(n)` time aur `O(n)` extra space hai.
+
+**Edges:** Ek element pe merge likhta hi nahi. Dono halves ek-ek hon aur right chhota ho to left ka akela number pehli likhai mein mit sakta hai.
+:::
+
 6. Roz ke backend code mein bubble kyun nahi likhte, aur `import` `Arrays` pe kyun zaroori hai?
+
+:::answer
+**Jawab:** roz ke backend mein bubble isliye nahi likhte kyunki woh `O(n^2)` hai. `import` isliye zaroori hai kyunki `Arrays` `java.util` mein hai.
+
+`{9, 2, 7}` library sort ke baad `2, 7, 9` hai. `System` aur `String` `java.lang` se aate hain, unka import nahi likhte. `Arrays.sort` likhoge to file ke upar `import java.util.Arrays;` chahiye, warna compile nahi hota. Yahan poora naam `java.util.Arrays` likha hai, isliye alag import line nahi. Hazaar numbers pe bubble padosi swaps mein atak jaata hai. Library ka int sort wahi kaam tez karta hai.
+
+```java Dsa05Q6.java run
+public class Dsa05Q6 {
+    public static void main(String[] args) {
+        // library sort, name qualified so this file has no import line
+        int[] a = {9, 2, 7};
+        java.util.Arrays.sort(a);
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+7
+9
+```
+
+**Time and space:** Library int sort `O(n log n)` time hai. Extra space library ke andar hai, caller ke bubble jaisa `O(1)` swap nahi dikhta.
+
+**Edges:** Khali array pe sort kuch nahi karta. Ek element wahi rehta hai. Duplicates order mein reh jaate hain. Pehle se sorted input bhi safe hai.
+:::
 
 ## Assignment
 

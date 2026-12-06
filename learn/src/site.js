@@ -19,6 +19,12 @@
 
   function paintLang() {
     var english = root.getAttribute("data-lang") === "en";
+    root.lang = english ? "en" : "hi";
+    var title = root.getAttribute(english ? "data-title-en" : "data-title-hi");
+    if (title) document.title = title;
+    var desc = document.querySelector('meta[name="description"]');
+    var descText = root.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+    if (desc && descText) desc.setAttribute("content", descText);
     document.querySelectorAll("[data-lang-set]").forEach(function (button) {
       var on = button.getAttribute("data-lang-set") === (english ? "en" : "hi");
       button.setAttribute("aria-pressed", on ? "true" : "false");
@@ -37,6 +43,7 @@
         /* the toggle still applies for this page */
       }
       paintLang();
+      if (typeof window.__learnRerender === "function") window.__learnRerender();
     });
   });
 
@@ -102,8 +109,10 @@
 
     function show(next) {
       index = (next + steps.length) % steps.length;
+      var focus = steps[index].focus;
+      var on = typeof focus === "number" ? focus : index;
       nodes.forEach(function (node) {
-        node.classList.toggle("is-on", Number(node.getAttribute("data-node")) === index % nodes.length);
+        node.classList.toggle("is-on", Number(node.getAttribute("data-node")) === on);
       });
       if (title) title.textContent = steps[index].title || "";
       if (line) line.textContent = steps[index].line || "";
@@ -172,6 +181,47 @@
     });
   }
 
+  var STOP = { vs: 1, and: 1, the: 1, a: 1, an: 1, of: 1, or: 1, to: 1, in: 1, for: 1 };
+
+  function tokensOf(query) {
+    return query.toLowerCase().split(/[^a-z0-9+]+/).filter(function (word) {
+      return word && !STOP[word];
+    });
+  }
+
+  function wordsOf(text) {
+    return String(text || "").toLowerCase().split(/[^a-z0-9+]+/).filter(Boolean);
+  }
+
+  function hits(token, text) {
+    return wordsOf(text).some(function (word) {
+      return word.indexOf(token) !== -1;
+    });
+  }
+
+  function scoreItem(item, tokens) {
+    var english = document.documentElement.getAttribute("data-lang") === "en";
+    var title = english ? item.titleEn || item.title : item.title;
+    var headings = english ? item.headingsEn || item.headings : item.headings;
+    var body = (english ? item.summaryEn || item.summary : item.summary || "") + "\n" + (english ? item.textEn || item.text : item.text || "");
+    var matched = 0;
+    var points = 0;
+    tokens.forEach(function (token) {
+      if (hits(token, title)) {
+        matched += 1;
+        points += 100;
+      } else if (hits(token, headings)) {
+        matched += 1;
+        points += 40;
+      } else if (hits(token, body)) {
+        matched += 1;
+        points += 10;
+      }
+    });
+    if (!matched) return -1;
+    return matched * 1000 + points;
+  }
+
   function render(query) {
     var raw = query.trim().toLowerCase();
     var tag = "";
@@ -186,10 +236,10 @@
       });
       if (tag && tags.indexOf(tag) === -1) return false;
       if (!words) return Boolean(tag);
-      var hay = (item.title + " " + item.text + " " + tags.join(" ") + " " + (item.section || "")).toLowerCase();
-      return words.split(/\s+/).every(function (word) {
-        return word && hay.indexOf(word) !== -1;
-      });
+      return scoreItem(item, tokensOf(words)) >= 0;
+    });
+    matched.sort(function (a, b) {
+      return scoreItem(b, tokensOf(words)) - scoreItem(a, tokensOf(words));
     });
 
     if (!raw) {
@@ -203,6 +253,9 @@
     results.innerHTML = matched
       .slice(0, 40)
       .map(function (item) {
+        var english = document.documentElement.getAttribute("data-lang") === "en";
+        var title = english ? item.titleEn || item.title : item.title;
+        var summary = english ? item.summaryEn || item.summary : item.summary;
         var kicker = item.kind + (item.section ? " · " + item.section : "");
         return (
           '<li><a href="' +
@@ -210,9 +263,9 @@
           '"><span class="kicker">' +
           esc(kicker) +
           "</span><strong>" +
-          esc(item.title) +
+          esc(title) +
           "</strong><span>" +
-          esc(item.summary || "") +
+          esc(summary || "") +
           "</span></a></li>"
         );
       })
@@ -236,6 +289,9 @@
       status.textContent = "Search index could not be loaded.";
     });
 
+  window.__learnRerender = function () {
+    render(input ? input.value : "");
+  };
   if (input) {
     input.addEventListener("input", function () {
       render(input.value);

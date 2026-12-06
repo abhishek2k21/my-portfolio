@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Exceptions — Java Core" data-title-en="Exceptions — Java Core" data-desc-hi="try, catch, throw, checked exceptions, aur unchecked exceptions." data-desc-en="try, catch, throw, checked exceptions, and unchecked exceptions.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Exceptions — Java Core</title>
   <meta name="description" content="try, catch, throw, checked exceptions, aur unchecked exceptions.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,24 +66,25 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 11 of 27</p>
-      <h1>Exceptions</h1>
       <p class="lede">try, catch, throw, checked exceptions, aur unchecked exceptions.</p>
       <ul class="meta">
-        <li>16 min read</li>
+        <li>28 min read</li>
         <li><a class="tag" href="../../../search/?tag=exceptions">exceptions</a> <a class="tag" href="../../../search/?tag=try">try</a> <a class="tag" href="../../../search/?tag=catch">catch</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-what-an-exception-is">1. What an exception is</a><ol><li><a href="#hi-11-not-a-normal-return">1.1 Not a normal return</a></li><li><a href="#hi-12-exception-versus-error">1.2 Exception versus Error</a></li></ol></li><li><a href="#hi-2-try-catch-finally">2. try catch finally</a><ol><li><a href="#hi-21-catch-the-type-you-expect">2.1 catch the type you expect</a></li><li><a href="#hi-22-finally">2.2 finally</a></li></ol></li><li><a href="#hi-3-throw-and-throws">3. throw and throws</a><ol><li><a href="#hi-31-unchecked">3.1 Unchecked</a></li><li><a href="#hi-32-checked-and-a-custom-exception">3.2 Checked and a custom exception</a></li></ol></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-what-an-exception-is">1. What an exception is</a><ol><li><a href="#hi-11-not-a-normal-return">1.1 Not a normal return</a></li><li><a href="#hi-12-exception-versus-error">1.2 Exception versus Error</a></li></ol></li><li><a href="#hi-2-try-catch-finally">2. try catch finally</a><ol><li><a href="#hi-21-catch-the-type-you-expect">2.1 catch the type you expect</a></li><li><a href="#hi-22-finally">2.2 finally</a></li></ol></li><li><a href="#hi-3-throw-and-throws">3. throw and throws</a><ol><li><a href="#hi-31-unchecked">3.1 Unchecked</a></li><li><a href="#hi-32-checked-and-a-custom-exception">3.2 Checked and a custom exception</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>Exception ek aisi khabar hai jo method ke normal return ko beech mein kaat deti hai. Abhishek, <code>take</code> jab balance se zyada amount dekhta hai, to woh minus balance return nahi karta. Woh exception phenkta hai. Caller ya to use pakadta hai, ya program stack trace ke saath ruk jaata hai. Yeh ordinary <code>return</code> se alag rasta hai.</p>
 <p>Is chapter mein teen hisse hain. Pehle exception kya hai, aur <code>Exception</code> aur <code>Error</code> alag kyun hain. Phir <code>try</code>, <code>catch</code>, aur <code>finally</code>. Ant mein <code>throw</code> aur <code>throws</code>, unchecked exception, checked exception, aur ek chhoti custom class. Beech mein ek rule baar baar aayega: khali <code>catch</code> se exception ko mat nigal jaana.</p>
 <p>Backend mein yeh khabar hi payment ko safe rakhti hai. UPI se 140 nikalna jab balance 100 hai, to &quot;ok&quot; print hona jhoot hai. Card charge tab tak aage nahi badhna chahiye jab tak rule pass na ho. Exception us jhoot ko chup rehne nahi deta, bas tab, jab aap use pakad ke dikhao. Pakad ke khaali chhod doge to jhoot wapas aa jaata hai, bina line ke.</p>
 <p>Programs ko pehle aankh se chalao. Kaun si line print hogi, kaun si skip hogi, yeh soch ke neeche ka output dekho. Jo line <code>throw</code> ke baad usi try mein hai, woh nahi chalegi.</p>
 <h2 id="hi-1-what-an-exception-is"><a href="#hi-1-what-an-exception-is">1. What an exception is</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm ka failed payment normal return ki jagah exception throw kar sakta hai. Yeh Paytm ka secret design nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm's could throw an exception when a payment fails instead of returning a normal number. This is a plausible analogy, not Paytm's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">A failed payment throws</p><p class="diagram__sub">Jaise Paytm kam balance pe payment throw kare</p><p class="diagram__pill diagram__pill--warn">blocked</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>balance</strong><span>100 left</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throw</strong><span>not enough</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>catch</strong><span>app handles</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Amount balance se bada","line":"take exception phenkta hai"},{"title":"2. App catch karti hai","line":"ok skip hota hai aur blocked dikhta hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka failed payment normal return ki jagah exception throw kar sakta hai.</p><p class="company__line lang-en">A system like Google Maps's could throw an exception when a payment fails instead of returning a normal number.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">A failed payment throws</p><p class="diagram__sub">Jaise Google Maps kam balance pe payment throw kare</p><p class="diagram__pill diagram__pill--warn">blocked</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>balance</strong><span>100 left</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throw</strong><span>not enough</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>catch</strong><span>app handles</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Amount balance se bada","line":"take exception phenkta hai","focus":0},{"title":"2. App catch karti hai","line":"ok skip hota hai aur blocked dikhta hai","focus":2},{"title":"3. throw","line":"Yeh node throw hai. Picture mein iska kaam not enough hai.","focus":1}]</script></figure>
 <h3 id="hi-11-not-a-normal-return"><a href="#hi-11-not-a-normal-return">1.1 Not a normal return</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Not a normal return</p><p class="diagram__sub">Jaise Not a normal return ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>take(100, 40)</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>take(100, 140)</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>-1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>throw</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. take(100, 40)","line":"Normal return method ka planned jawab hai.","focus":0},{"title":"2. take(100, 140)","line":"60 return karta hai, kyunki 100 mein se 40 nikal sakte hain.","focus":1},{"title":"3. -1","line":"ke paas koi theek number nahi hai.","focus":2},{"title":"4. throw","line":"Minus 40 return karna yeh jhoot hoga ki nikaal liya.","focus":3}]</script></figure>
 <p>Normal return method ka planned jawab hai. <code>take(100, 40)</code> 60 return karta hai, kyunki 100 mein se 40 nikal sakte hain. <code>take(100, 140)</code> ke paas koi theek number nahi hai. Minus 40 return karna yeh jhoot hoga ki nikaal liya. Koi magic <code>-1</code> bhi caller bhool sakta hai. <code>throw</code> us raste ko band karke ek object upar bhejta hai.</p>
 <p>Woh object ek exception hai. Is program mein type <code>IllegalArgumentException</code> hai, aur message <code>&quot;not enough&quot;</code> hai. <code>throw</code> ke baad us method ki baaki lines nahi chalti. Caller ke <code>try</code> ki baaki lines bhi nahi chalti. Control seedha matching <code>catch</code> pe jaata hai. Isliye <code>Withdraw</code> mein <code>&quot;ok&quot;</code> kabhi print nahi hota.</p>
 <figure class="code"><figcaption><span>Withdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Withdraw {
@@ -105,9 +118,10 @@ blocked</code></pre></figure>
 <p><code>catch (Exception ex)</code> har exception pakad leta hai, <code>Error</code> nahi, kyunki <code>Error</code> seedha <code>Throwable</code> pe jaata hai. Itna bada catch aksar galat hota hai. Usme <code>NullPointerException</code> bhi chhip jaati hai, jo asal mein aapki bug hai, user ki galat amount nahi. Jo type aap expect karte ho, wahi pakdo. <code>Withdraw</code> ne <code>IllegalArgumentException</code> pakda, poora <code>Exception</code> nahi.</p>
 <p><code>Throwable</code> ko catch karna aur bhi bada jaal hai, kyunki <code>Error</code> bhi usme aa jaati hai. Use chhod do. Aapko business ka rasta <code>Exception</code> se milta hai. JVM ki aakhri haalat <code>Error</code> se milti hai. Dono ko ek <code>catch</code> mein mat milaao.</p>
 <h2 id="hi-2-try-catch-finally"><a href="#hi-2-try-catch-finally">2. try catch finally</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm ka app failed payment ko catch karke user ko blocked dikha sakta hai. Yeh Paytm ka secret design nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm's could catch a failed payment and show the user that the payment was blocked. This is a plausible analogy, not Paytm's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Catch what you expect</p><p class="diagram__sub">Jaise Paytm sirf payment wali exception catch kare</p><p class="diagram__pill diagram__pill--warn">handled</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>try</strong><span>risky lines</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>catch</strong><span>expected type</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>finally</strong><span>cleanup</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. try throw ko ghere","line":"Matching type wala catch hi chalta hai"},{"title":"2. finally dono raaste pe","line":"Resource band karo, khaali catch mat likho"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato ka app failed payment ko catch karke user ko blocked dikha sakta hai.</p><p class="company__line lang-en">A system like Zomato's could catch a failed payment and show the user that the payment was blocked.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Catch what you expect</p><p class="diagram__sub">Jaise Zomato sirf payment wali exception catch kare</p><p class="diagram__pill diagram__pill--warn">handled</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>try</strong><span>risky lines</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>catch</strong><span>expected type</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>finally</strong><span>cleanup</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. try throw ko ghere","line":"Matching type wala catch hi chalta hai","focus":0},{"title":"2. finally dono raaste pe","line":"Resource band karo, khaali catch mat likho","focus":2},{"title":"3. catch","line":"Yeh node catch hai. Picture mein iska kaam expected type hai.","focus":1}]</script></figure>
 <h3 id="hi-21-catch-the-type-you-expect"><a href="#hi-21-catch-the-type-you-expect">2.1 catch the type you expect</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">catch the type you expect</p><p class="diagram__sub">Jaise catch the type you expect ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>try</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>catch</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ex</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>getMessage()</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. try","line":"un lines ko gher leta hai jahan se exception aa sakti hai.","focus":0},{"title":"2. catch","line":"us type ko naam deta hai.","focus":1},{"title":"3. ex","line":"Naam, jaise , us object ka variable hai.","focus":2},{"title":"4. getMessage()","line":"Uspe aur type ka naam milta hai.","focus":3}]</script></figure>
 <p><code>try</code> un lines ko gher leta hai jahan se exception aa sakti hai. <code>catch</code> us type ko naam deta hai. Naam, jaise <code>ex</code>, us object ka variable hai. Uspe <code>getMessage()</code> aur type ka naam milta hai. Catch tabhi chalta hai jab try ke andar us type ki, ya uske child type ki, exception aaye. Koi exception na aaye to catch skip hota hai.</p>
 <p><code>ReadAge</code> doosra style dikhata hai. Yahan exception ko <code>blocked</code> jaisa word nahi milta. Method ek sentinel <code>-1</code> return karta hai. <code>&quot;21&quot;</code> number ban jaata hai. <code>&quot;ab&quot;</code> number nahi hai, isliye <code>parseInt</code> <code>NumberFormatException</code> phenkta hai, aur catch <code>-1</code> de deta hai.</p>
 <figure class="code"><figcaption><span>ReadAge.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ReadAge {
@@ -151,15 +165,17 @@ blocked</code></pre></figure>
 <p><code>finally</code> ke andar naya <code>return</code> mat rakho. Woh try ka return ya asli exception ko dhak sakta hai. Saaf karo, aur jawab try ya catch ko dene do. <code>System.exit</code> ya JVM ka crash <code>finally</code> ko mauka nahi deta. Ordinary exception aur ordinary return dono <code>finally</code> tak pahunchte hain.</p>
 <p>Java mein <code>try-with-resources</code> nayi likhai hai jab resource <code>Closeable</code> ho. Parentheses mein resource khulte hain, aur band apne aap hota hai. File wale chapter mein woh form kaam aayega. Abhi <code>finally</code> ko naam se pehchaan lo: woh shared tail hai, jo success aur failure dono pe chalti hai. Use business ka doosra hisaab rakhne ke liye mat use karna. Band karo, hisaab try mein rakho.</p>
 <h2 id="hi-3-throw-and-throws"><a href="#hi-3-throw-and-throws">3. throw and throws</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai. Yeh Paytm ka secret design nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm's could put throws on a method so the caller knows the payment may fail. This is a plausible analogy, not Paytm's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">throw versus throws</p><p class="diagram__sub">Jaise Paytm low balance ko checked exception banaye</p><p class="diagram__pill diagram__pill--warn">low</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>throw</strong><span>send now</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throws</strong><span>method promise</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LowBalance</strong><span>custom type</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. throw abhi object bheje","line":"Method ki baaki return line nahi chalti"},{"title":"2. throws signature pe hai","line":"main catch kare warna compile rukta hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai.</p><p class="company__line lang-en">A system like Swiggy's could put throws on a method so the caller knows the payment may fail.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">throw versus throws</p><p class="diagram__sub">Jaise Swiggy low balance ko checked exception banaye</p><p class="diagram__pill diagram__pill--warn">low</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>throw</strong><span>send now</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throws</strong><span>method promise</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LowBalance</strong><span>custom type</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. throw abhi object bheje","line":"Method ki baaki return line nahi chalti","focus":0},{"title":"2. throws signature pe hai","line":"main catch kare warna compile rukta hai","focus":1},{"title":"3. LowBalance","line":"Yeh node LowBalance hai. Picture mein iska kaam custom type hai.","focus":2}]</script></figure>
 <h3 id="hi-31-unchecked"><a href="#hi-31-unchecked">3.1 Unchecked</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Unchecked</p><p class="diagram__sub">Jaise Unchecked ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>throw</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throws</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>RuntimeException</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>IllegalArgumentException</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. throw","line":"abhi exception banata aur bhejta hai.","focus":0},{"title":"2. throws","line":"method ke signature pe likha hota hai aur caller ko batata hai ki yeh method woh exception nikaal sakta hai.","focus":1},{"title":"3. RuntimeException","line":"Dono spelling paas mein hain.","focus":2},{"title":"4. IllegalArgumentException","line":"poore method ka wada hai.","focus":3}]</script></figure>
 <p><code>throw</code> abhi exception banata aur bhejta hai. <code>throws</code> method ke signature pe likha hota hai aur caller ko batata hai ki yeh method woh exception nikaal sakta hai. Dono spelling paas mein hain. Kaam alag hai. <code>throw</code> ek line ka action hai. <code>throws</code> poore method ka wada hai.</p>
 <p>Unchecked exception <code>RuntimeException</code> ki family hai. <code>IllegalArgumentException</code> unchecked hai. <code>Withdraw.take</code> pe <code>throws</code> nahi likha, aur <code>main</code> pehle call ko try mein bhi nahi daalta. Compiler naraz nahi hota. Doosri call ko humne khud try mein daala, kyunki hamein <code>blocked</code> print karna tha, compiler ne zabardasti nahi ki.</p>
 <p>Unchecked ko programmer ki galti ya toote hue precondition pe use karte hain. Negative index, null jahan object zaroori ho, amount jo balance se bada ho agar aap use caller ki galti maante ho. Caller try likhe ya na likhe, code compile hota hai. Yeh chhota signature deta hai. Keemat yeh hai ki bhool jaoge to program rukega, compiler pehle nahi rokega.</p>
 <p><code>ReadAge</code> bhi unchecked ko pakadta hai. <code>parseInt</code> <code>throws</code> ki maang <code>parse</code> pe nahi karta. Humne phir bhi catch likha, kyunki <code>&quot;ab&quot;</code> ek expected kharab input hai, crash nahi. Expected kharab input aur unexpected bug mein farak rakho. Expected ko naam wale catch se pakdo. Unexpected ko khaali catch mein mat daalo.</p>
 <p>Message ko kaam ka rakho. <code>&quot;not enough&quot;</code> padhne wale ko bataata hai rule kya toota. <code>&quot;error&quot;</code> ya <code>&quot;exception&quot;</code> bekaar message hai, kyunki type pehle se yeh keh raha hai ki yeh exception hai. User ko dikhane wala word alag ho sakta hai, jaise <code>blocked</code>. Log mein asli message rehna chahiye. Is program ne screen pe <code>blocked</code> chuna. Interview mein dono layers bol sakte ho: user ko stable line, log ko exception ka message.</p>
 <h3 id="hi-32-checked-and-a-custom-exception"><a href="#hi-32-checked-and-a-custom-exception">3.2 Checked and a custom exception</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Checked and a custom exception</p><p class="diagram__sub">Jaise Checked and a custom exception ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Exception</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>RuntimeException</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>throws</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>LowBalance</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Exception","line":"Checked exception ko extend karti hai aur ko nahi.","focus":0},{"title":"2. RuntimeException","line":"Compiler caller se kehta hai: pakdo, ya apne mein likho.","focus":1},{"title":"3. throws","line":"try ke bina compile nahi hoga, jab tak khud na likhe.","focus":2},{"title":"4. LowBalance","line":"Expected output Pehli call yani 50 print karti hai.","focus":3}]</script></figure>
 <p>Checked exception <code>Exception</code> ko extend karti hai aur <code>RuntimeException</code> ko nahi. Compiler caller se kehta hai: pakdo, ya apne <code>throws</code> mein likho. <code>LowBalance</code> aisi class hai. <code>take</code> pe <code>throws LowBalance</code> likha hai. <code>main</code> try ke bina compile nahi hoga, jab tak <code>main</code> khud <code>throws LowBalance</code> na likhe.</p>
 <figure class="code"><figcaption><span>SafeWithdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> LowBalance <span class="tok-k">extends</span> Exception {
     LowBalance(String message) {
@@ -193,8 +209,218 @@ low</code></pre></figure>
 <p>Checked aur unchecked ka practical farak compiler ki zabardasti hai. <code>LowBalance</code> hatane pe <code>main</code> ka try hataya to compile rukega. <code>IllegalArgumentException</code> pe try hataya to compile chalega aur runtime pe trace aayega. Kai naye backend APIs business rules ko unchecked rakhte hain taaki signature har method pe <code>throws</code> se bhari na ho. <code>IOException</code> aur <code>SQLException</code> checked rehte hain, kyunki bahar ki duniya fail ho sakti hai. Interview mein definition yeh hai: checked ko declare ya catch karna padta hai, unchecked ko nahi.</p>
 <p>Custom exception ko khaali catch mein mat daalna. <code>SafeWithdraw</code> message print karta hai. Print na karna ho to aage throw karo, taaki upar wala handler dekhe. Nigalne wala catch checked exception ko compiler ke liye &quot;handle&quot; dikhata hai aur insaan ke liye gayab kar deta hai. Compiler khush, payment dukhi. Aisa handle mat likho.</p>
 <blockquote><p>Yaad rakho: throw normal return nahi hai. Jo exception expect karte ho usi ko catch karo, aur khaali catch se use mat niglo.</p></blockquote>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. What an exception is.</strong> Normal return method ka planned jawab hai.</li><li><strong>2. try catch finally.</strong> <code>try</code> un lines ko gher leta hai jahan se exception aa sakti hai.</li><li><strong>3. throw and throws.</strong> <code>throw</code> abhi exception banata aur bhejta hai.</li><li>throw normal return nahi hai. Jo exception expect karte ho usi ko catch karo, aur khaali catch se use mat niglo.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>take(100, 40)</code> 60 kyun deta hai, aur <code>take(100, 140)</code> ke baad <code>&quot;ok&quot;</code> print kyun nahi hota?</li><li><code>Exception</code> aur <code>Error</code> mein farak kya hai? <code>OutOfMemoryError</code> ko business catch mein kyun nahi rakhte?</li><li><code>ReadAge</code> <code>&quot;ab&quot;</code> pe <code>-1</code> kyun deta hai? Yeh sentinel kab kharab padega?</li><li>Khali <code>catch</code> compile ho sakta hai, phir bhi use galat kyun kehte hain?</li><li><code>throw</code> aur <code>throws</code> ka kaam alag kaise hai? <code>Withdraw.take</code> pe <code>throws</code> kyun nahi hai?</li><li><code>LowBalance</code> checked kyun hai? <code>main</code> try hata de to compile kyun rukega?</li><li><code>SafeWithdraw</code> ki doosri line <code>low</code> kahan se aati hai, <code>getMessage</code> ke bina wahi text kyun nahi milta?</li></ol>
+<ol><li><code>take(100, 40)</code> 60 kyun deta hai, aur <code>take(100, 140)</code> ke baad <code>&quot;ok&quot;</code> print kyun nahi hota?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>take(100, 40)</code> 60 deta hai kyunki 100 mein se 40 nikalna valid hai. <code>take(100, 140)</code> ke baad <code>&quot;ok&quot;</code> isliye nahi chhapta kyunki amount balance se bada hai, <code>throw</code> call ko tod deta hai, aur control seedha <code>catch</code> pe jaata hai.</p>
+<p><code>throw</code> normal return nahi hai. Yeh ek exception object upar bhejta hai aur us method ki baaki lines chhod deta hai.</p>
+<ol><li>Pehli call try ke bahar hai. <code>140</code> yahan nahi hai. <code>40 &gt; 100</code> false hai, isliye <code>return 100 - 40</code> chalta hai. Print <code>60</code>.</li><li>Doosri call try ke andar hai. <code>140 &gt; 100</code> true hai.</li><li><code>throw new IllegalArgumentException(&quot;not enough&quot;)</code> object banata hai. Message <code>&quot;not enough&quot;</code> object ke andar pada hai.</li><li><code>return</code> wali line skip hoti hai. Try ki agali line <code>System.out.println(&quot;ok&quot;)</code> bhi skip hoti hai.</li><li><code>catch (IllegalArgumentException ex)</code> usi type ko pakadta hai aur <code>blocked</code> print karta hai.</li></ol>
+<p>Is catch ne message print nahi kiya. Usne caller ke liye ek stable word chuna.</p>
+<figure class="code"><figcaption><span>TakeBalanceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TakeBalanceAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;not enough&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 140 is above 100, so the ok line never runs</span>
+        System.out.println(take(<span class="tok-n">100</span>, <span class="tok-n">40</span>));
+        <span class="tok-k">try</span> {
+            take(<span class="tok-n">100</span>, <span class="tok-n">140</span>);
+            System.out.println(<span class="tok-s">&quot;ok&quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            System.out.println(<span class="tok-s">&quot;blocked&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>60
+blocked</code></pre></figure>
+<p><strong>Edges:</strong> Amount balance ke barabar ho, jaise <code>take(100, 100)</code>, to throw nahi hota aur result <code>0</code> hai. Amount <code>0</code> ho to poora balance wapas aata hai. Catch hata do to <code>&quot;blocked&quot;</code> ki jagah JVM stack trace dikhati hai. Khali balance <code>0</code> pe koi bhi positive amount isi throw pe aata hai.</p></div></details>
+<ol start="2"><li><code>Exception</code> aur <code>Error</code> mein farak kya hai? <code>OutOfMemoryError</code> ko business catch mein kyun nahi rakhte?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Exception</code> woh cheez hai jise program soch kar pakad sakta hai, jaise galat amount. <code>Error</code> JVM ki haalat batati hai, jaise <code>OutOfMemoryError</code>. Business catch mein <code>Error</code> nahi rakhte, kyunki memory khatam hone pe ek catch se payment theek nahi hoti.</p>
+<p><code>Throwable</code> dono ka parent hai. Uske do bache hain: <code>Exception</code> aur <code>Error</code>.</p>
+<ol><li><code>IllegalArgumentException</code> <code>RuntimeException</code> ki family mein hai. Pehli line <code>true</code> hai.</li><li><code>RuntimeException</code> khud <code>Exception</code> ke neeche hai. Isliye galat amount wala throw ek <code>catch (Exception ex)</code> mein aa sakta hai.</li><li><code>OutOfMemoryError</code> <code>Exception</code> ki family mein nahi hai. Doosri line <code>false</code> hai. <code>catch (Exception ex)</code> ise chhod deta hai.</li><li>Yeh type <code>Error</code> ki family mein hai. Teesri line <code>true</code> hai.</li><li>Business rule, jaise <code>blocked</code> dikhana, <code>Exception</code> pe likho. JVM ki aakhri haalat ko usi catch mein mat kheecho.</li></ol>
+<p>Program teen sawal compiler ke type tree se puchhta hai, koi payment chalaaye bina.</p>
+<figure class="code"><figcaption><span>ExceptionFamilyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExceptionFamilyAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Error and Exception are different branches under Throwable</span>
+        System.out.println(RuntimeException.<span class="tok-k">class</span>.isAssignableFrom(IllegalArgumentException.<span class="tok-k">class</span>));
+        System.out.println(Exception.<span class="tok-k">class</span>.isAssignableFrom(OutOfMemoryError.<span class="tok-k">class</span>));
+        System.out.println(Error.<span class="tok-k">class</span>.isAssignableFrom(OutOfMemoryError.<span class="tok-k">class</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true</code></pre></figure>
+<p><strong>Edges:</strong> <code>catch (Throwable ex)</code> <code>Error</code> ko bhi pakad leta hai. Woh jaal business rule ke liye bahut bada hai. Ek hi galat amount <code>IllegalArgumentException</code> hai, <code>OutOfMemoryError</code> nahi. Khali catch aur itna bada catch dono masla chhupa dete hain. <code>StackOverflowError</code> bhi <code>Error</code> hai, ise bhi payment wali line pe mat pakdo.</p></div></details>
+<ol start="3"><li><code>ReadAge</code> <code>&quot;ab&quot;</code> pe <code>-1</code> kyun deta hai? Yeh sentinel kab kharab padega?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ReadAge</code> <code>&quot;ab&quot;</code> pe <code>-1</code> deta hai kyunki <code>Integer.parseInt</code> us text ko number nahi bana pata, <code>NumberFormatException</code> phenkta hai, aur catch sentinel <code>-1</code> return karta hai. Yeh sentinel tab tootta hai jab <code>-1</code> khud ek valid value ho, kyunki caller asli number aur failure ko alag nahi pehchan sakta.</p>
+<p>Sentinel ek aam return hai jo khaas matlab ke liye reserve hai. Yahan <code>-1</code> ka matlab hai: yeh umar nahi hai.</p>
+<ol><li><code>parse(&quot;21&quot;)</code> try ke andar <code>parseInt</code> chalta hai. Text number hai, return <code>21</code>. Catch skip hota hai. Pehli line <code>21</code>.</li><li><code>parse(&quot;ab&quot;)</code> mein <code>a</code> digit nahi hai. <code>parseInt</code> <code>NumberFormatException</code> phenkta hai, jo unchecked hai.</li><li>Catch usi type ko pakadta hai aur <code>-1</code> return karta hai. Doosri line <code>-1</code>.</li><li><code>parse(&quot;-1&quot;)</code> valid integer hai. <code>parseInt</code> <code>-1</code> return karta hai, throw nahi hota. Teesri line bhi <code>-1</code>.</li><li>Ab caller ke paas do <code>-1</code> hain. Ek failure tha, ek asli parse tha. Dono ka print same hai, isliye signal toot gaya.</li></ol>
+<p>Umar pe <code>-1</code> kabhi asli age nahi hoti, isliye form pe yeh chalta hai. Paise pe <code>-1</code> asli result ho sakta hai, wahan throw behtar hai.</p>
+<figure class="code"><figcaption><span>AgeSentinelAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AgeSentinelAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> parse(String text) {
+        <span class="tok-k">try</span> {
+            <span class="tok-k">return</span> Integer.parseInt(text);
+        } <span class="tok-k">catch</span> (NumberFormatException ex) {
+            <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// -1 is both the failure flag and a real parse of the text &quot;-1&quot;</span>
+        System.out.println(parse(<span class="tok-s">&quot;21&quot;</span>));
+        System.out.println(parse(<span class="tok-s">&quot;ab&quot;</span>));
+        System.out.println(parse(<span class="tok-s">&quot;-1&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>21
+-1
+-1</code></pre></figure>
+<p><strong>Edges:</strong> Khali string <code>&quot;&quot;</code> bhi <code>parseInt</code> pe girti hai aur yahi <code>-1</code> deti hai. Aage peeche space, jaise <code>&quot; 21&quot;</code>, bhi failure hai. Ek character <code>&quot;2&quot;</code> valid hai aur <code>2</code> deta hai, sentinel nahi. Agar valid data negative ho sakta hai to <code>-1</code> reserve mat karo.</p></div></details>
+<ol start="4"><li>Khali <code>catch</code> compile ho sakta hai, phir bhi use galat kyun kehte hain?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Khali <code>catch</code> compile ho sakta hai, phir bhi galat hai kyunki exception nigal jaati hai. Program aage badhta hai jaise <code>take(100, 140)</code> hua hi na ho. Log khali rehta hai, aur baad mein yeh case &quot;kabhi hua hi nahi&quot; dikhta hai.</p>
+<ol><li>Dono calls pe amount <code>140</code> hai aur balance <code>100</code> hai. <code>140 &gt; 100</code>, isliye <code>throw</code> hota hai. <code>&quot;ok&quot;</code> wali assignment dono try mein skip hoti hai.</li><li>Pehla catch khaali braces hai. Status <code>quiet</code> <code>&quot;paid&quot;</code> pe hi pada rehta hai. Pehli line <code>paid</code> hai. Yeh jhoot hai: payment ruki thi.</li><li>Doosra catch status ko <code>&quot;blocked&quot;</code> karta hai. Doosri line wahi hai. Rukna dikhta hai.</li><li>Compiler khaali braces ko handle maanta hai. Insaan ke liye woh handle gayab hai.</li><li>Kam se kam message likho, ya exception ko aage throw karo. Khaali block se use mat kha jao.</li></ol>
+<p><code>Withdraw</code> ne <code>blocked</code> print kiya tha. Wahi farak yahan do lines mein hai.</p>
+<figure class="code"><figcaption><span>EmptyCatchAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EmptyCatchAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;not enough&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// an empty catch lets the old status survive a failed take</span>
+        String quiet = <span class="tok-s">&quot;paid&quot;</span>;
+        <span class="tok-k">try</span> {
+            take(<span class="tok-n">100</span>, <span class="tok-n">140</span>);
+            quiet = <span class="tok-s">&quot;ok&quot;</span>;
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+        }
+        System.out.println(quiet);
+        String shown = <span class="tok-s">&quot;paid&quot;</span>;
+        <span class="tok-k">try</span> {
+            take(<span class="tok-n">100</span>, <span class="tok-n">140</span>);
+            shown = <span class="tok-s">&quot;ok&quot;</span>;
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            shown = <span class="tok-s">&quot;blocked&quot;</span>;
+        }
+        System.out.println(shown);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>paid
+blocked</code></pre></figure>
+<p><strong>Edges:</strong> Amount chhota ho, jaise <code>take(100, 40)</code>, to catch chalta hi nahi aur status <code>&quot;ok&quot;</code> ban sakta hai. Ek hi failure ho aur catch khaali ho to output pe koi nishaan nahi banta. <code>null</code> message wala exception bhi khaali catch mein gayab ho jata hai. Duplicate call bhi chup rehti hai.</p></div></details>
+<ol start="5"><li><code>throw</code> aur <code>throws</code> ka kaam alag kaise hai? <code>Withdraw.take</code> pe <code>throws</code> kyun nahi hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>throw</code> abhi exception banata hai aur bhejta hai. <code>throws</code> method ke signature pe wada hai ki yeh method woh exception nikaal sakta hai. <code>Withdraw.take</code> pe <code>throws</code> isliye nahi hai kyunki <code>IllegalArgumentException</code> unchecked hai: woh <code>RuntimeException</code> ki family hai, aur compiler try ya <code>throws</code> ki maang nahi karta.</p>
+<ol><li><code>take(100, 40)</code> mein <code>40 &gt; 100</code> false hai. <code>return 100 - 40</code> chalta hai. Pehli line <code>60</code>. Is call pe <code>throw</code> hota hi nahi.</li><li><code>take(100, 140)</code> mein <code>140 &gt; 100</code> true hai. <code>throw new IllegalArgumentException(&quot;not enough&quot;)</code> usi line pe object bhejta hai.</li><li>Signature pe <code>throws IllegalArgumentException</code> likha nahi. Compile phir bhi chalta hai, kyunki yeh unchecked hai.</li><li><code>&quot;ok&quot;</code> skip hota hai. Catch <code>getMessage()</code> se <code>&quot;not enough&quot;</code> nikalta hai. Doosri line wahi text hai.</li><li><code>throw</code> ek line ka action hai. <code>throws</code> poore method ka wada hai. Dono spelling paas hain, kaam alag hai.</li></ol>
+<p>Humne doosri call try mein isliye daali kyunki <code>not enough</code> dikhana tha, compiler ne zabardasti nahi ki.</p>
+<figure class="code"><figcaption><span>ThrowVsThrowsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThrowVsThrowsAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;not enough&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// unchecked throw needs no throws clause on take</span>
+        System.out.println(take(<span class="tok-n">100</span>, <span class="tok-n">40</span>));
+        <span class="tok-k">try</span> {
+            take(<span class="tok-n">100</span>, <span class="tok-n">140</span>);
+            System.out.println(<span class="tok-s">&quot;ok&quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            System.out.println(ex.getMessage());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>60
+not enough</code></pre></figure>
+<p><strong>Edges:</strong> Amount <code>0</code> ho to throw nahi hota. Balance <code>0</code> aur amount <code>1</code> ho to message phir <code>&quot;not enough&quot;</code> hai. Catch hataoge to compile phir bhi hoga, aur runtime pe trace aayegi. Checked exception pe yahi file bina <code>throws</code> ke ruk jaati. Woh agla sawal hai.</p></div></details>
+<ol start="6"><li><code>LowBalance</code> checked kyun hai? <code>main</code> try hata de to compile kyun rukega?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>LowBalance</code> checked hai kyunki woh <code>Exception</code> ko extend karti hai aur <code>RuntimeException</code> ko nahi. Compiler caller se wada maangta hai: pakdo, ya apne <code>throws</code> mein likho. <code>main</code> se try hataoge to compile rukega, kyunki <code>take</code> pe <code>throws LowBalance</code> likha hai aur <code>main</code> use handle nahi kar raha.</p>
+<ol><li><code>take(80, 30)</code> mein <code>30 &gt; 80</code> false hai. Return <code>80 - 30</code> yani <code>50</code>. Pehli line <code>50</code>.</li><li><code>take(80, 80)</code> barabar amount hai. <code>80 &gt; 80</code> false hai. Return <code>0</code>. Doosri line <code>0</code>. Yeh throw nahi hai.</li><li><code>take(80, 90)</code> mein <code>90 &gt; 80</code> true hai. <code>throw new NotedBalance(&quot;low&quot;)</code> hota hai. Koi number print nahi hota.</li><li><code>super(message)</code> text ko parent tak pahunchata hai. Catch type ka naam print karta hai: <code>NotedBalance</code>.</li><li>Try hatao to <code>main</code> ek checked exception ko chhod raha hai. Compiler rukta hai, runtime tak baat jaati hi nahi.</li></ol>
+<p><code>IllegalArgumentException</code> pe try hatane se compile chalta hai. Farak compiler ki zabardasti ka hai.</p>
+<figure class="code"><figcaption><span>CheckedLowBalanceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> NotedBalance <span class="tok-k">extends</span> Exception {
+    NotedBalance(String message) {
+        <span class="tok-k">super</span>(message);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CheckedLowBalanceAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) <span class="tok-k">throws</span> NotedBalance {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> NotedBalance(<span class="tok-s">&quot;low&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// NotedBalance extends Exception, so main must catch it</span>
+        <span class="tok-k">try</span> {
+            System.out.println(take(<span class="tok-n">80</span>, <span class="tok-n">30</span>));
+            System.out.println(take(<span class="tok-n">80</span>, <span class="tok-n">80</span>));
+            take(<span class="tok-n">80</span>, <span class="tok-n">90</span>);
+        } <span class="tok-k">catch</span> (NotedBalance ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>50
+0
+NotedBalance</code></pre></figure>
+<p><strong>Edges:</strong> <code>main</code> khud <code>throws NotedBalance</code> likh de to try hata sakte ho, par tab launch pe trace aayegi. Amount <code>0</code> failure nahi hai. Ek hi successful call, <code>take(80, 30)</code>, sirf <code>50</code> chapta hai jab doosri call ho hi na. <code>null</code> yahan type ka naam nahi hai. Class ka naam hi document hai.</p></div></details>
+<ol start="7"><li><code>SafeWithdraw</code> ki doosri line <code>low</code> kahan se aati hai, <code>getMessage</code> ke bina wahi text kyun nahi milta?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>SafeWithdraw</code> ki doosri line <code>low</code> <code>getMessage()</code> se aati hai. <code>throw new LowBalance(&quot;low&quot;)</code> constructor ko <code>&quot;low&quot;</code> deta hai, <code>super(message)</code> use parent ke paas rakhta hai, aur <code>getMessage()</code> wahi text lautata hai. <code>getMessage</code> ke bina wahi akela text nahi milta, kyunki exception ka <code>toString()</code> class ka naam bhi jod deta hai.</p>
+<ol><li><code>take(80, 30)</code> return <code>50</code> karta hai. Pehli line <code>50</code>.</li><li><code>take(80, 90)</code> throw karta hai. Number wali line skip hoti hai.</li><li>Catch <code>ex.getMessage()</code> print karta hai. Doosri line sirf <code>low</code> hai. Yahi chapter ki doosri line hai.</li><li><code>ex.toString()</code> <code>NotedLow: low</code> deta hai. Class ka naam saath hai, isliye yeh akela word <code>low</code> nahi hai.</li><li><code>SilentLow</code> constructor <code>super(message)</code> bhool jata hai. <code>&quot;low&quot;</code> parent tak nahi pahunchta. <code>getMessage()</code> <code>null</code> deta hai. Aakhri line <code>null</code> hai.</li></ol>
+<p>Message tabhi zinda rehta hai jab constructor use <code>super</code> ko de.</p>
+<figure class="code"><figcaption><span>MessageTextAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> NotedLow <span class="tok-k">extends</span> Exception {
+    NotedLow(String message) {
+        <span class="tok-k">super</span>(message);
+    }
+}
+
+<span class="tok-k">class</span> SilentLow <span class="tok-k">extends</span> Exception {
+    SilentLow(String message) {
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MessageTextAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) <span class="tok-k">throws</span> NotedLow {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> NotedLow(<span class="tok-s">&quot;low&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// getMessage returns the text passed through super</span>
+        <span class="tok-k">try</span> {
+            System.out.println(take(<span class="tok-n">80</span>, <span class="tok-n">30</span>));
+            take(<span class="tok-n">80</span>, <span class="tok-n">90</span>);
+        } <span class="tok-k">catch</span> (NotedLow ex) {
+            System.out.println(ex.getMessage());
+            System.out.println(ex.toString());
+        }
+        System.out.println(String.valueOf(<span class="tok-k">new</span> SilentLow(<span class="tok-s">&quot;low&quot;</span>).getMessage()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>50
+low
+NotedLow: low
+null</code></pre></figure>
+<p><strong>Edges:</strong> Amount balance ke barabar ho to catch chalta hi nahi, aur <code>low</code> print nahi hota. Khali message <code>super(&quot;&quot;)</code> se <code>getMessage()</code> khali string deta hai, <code>null</code> nahi. Ek hi failure ho to lines <code>50</code> ke bina seedha <code>low</code> se shuru ho sakti hain, agar pehli call ho hi na. <code>println(ex)</code> <code>toString()</code> jaisa lamba text dikhata hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>ChargeLimit.java</code> likho. Ek checked exception class banao, naam <code>LimitExceeded</code> rakho, jo <code>Exception</code> ko extend kare. Constructor ek message le aur <code>super</code> ko de. Ek method <code>charge</code> do jo balance, amount, aur mode ka naam le. Mode <code>&quot;UPI&quot;</code> ho to amount balance se bada hote hi <code>LimitExceeded</code> throw karo, message <code>&quot;upi low&quot;</code> rakho. Mode <code>&quot;Card&quot;</code> ho to amount balance se bada hone pe bhi ek alag message <code>&quot;card low&quot;</code> throw karo. Dono mein return tabhi ho jab amount balance ke andar ho: balance minus amount.</p>
 <p><code>main</code> mein try likho. Pehle UPI se <code>100</code> mein se <code>40</code> charge karke result print karo. Phir Card se <code>100</code> mein se <code>140</code> try karo. Catch mein <code>getMessage()</code> print karo. Khaali catch mat likhna. <code>finally</code> tabhi jodna jab koi saaf karne wali line ho. Sirf print ke liye finally ki zaroorat nahi.</p>
@@ -217,22 +443,22 @@ low</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 11 of 27</p>
-      <h1>Exceptions</h1>
       <p class="lede">try, catch, throw, checked exceptions, and unchecked exceptions.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>28 min read</li>
         <li><a class="tag" href="../../../search/?tag=exceptions">exceptions</a> <a class="tag" href="../../../search/?tag=try">try</a> <a class="tag" href="../../../search/?tag=catch">catch</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-what-an-exception-is">1. What an exception is</a><ol><li><a href="#en-11-not-a-normal-return">1.1 Not a normal return</a></li><li><a href="#en-12-exception-versus-error">1.2 Exception versus Error</a></li></ol></li><li><a href="#en-2-try-catch-finally">2. try catch finally</a><ol><li><a href="#en-21-catch-the-type-you-expect">2.1 catch the type you expect</a></li><li><a href="#en-22-finally">2.2 finally</a></li></ol></li><li><a href="#en-3-throw-and-throws">3. throw and throws</a><ol><li><a href="#en-31-unchecked">3.1 Unchecked</a></li><li><a href="#en-32-checked-and-a-custom-exception">3.2 Checked and a custom exception</a></li></ol></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-what-an-exception-is">1. What an exception is</a><ol><li><a href="#en-11-not-a-normal-return">1.1 Not a normal return</a></li><li><a href="#en-12-exception-versus-error">1.2 Exception versus Error</a></li></ol></li><li><a href="#en-2-try-catch-finally">2. try catch finally</a><ol><li><a href="#en-21-catch-the-type-you-expect">2.1 catch the type you expect</a></li><li><a href="#en-22-finally">2.2 finally</a></li></ol></li><li><a href="#en-3-throw-and-throws">3. throw and throws</a><ol><li><a href="#en-31-unchecked">3.1 Unchecked</a></li><li><a href="#en-32-checked-and-a-custom-exception">3.2 Checked and a custom exception</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>An exception is a message that cuts a method's normal return in the middle. Abhishek, when <code>take</code> sees an amount larger than the balance, it does not return a negative balance. It throws an exception. The caller either catches it, or the program stops with a stack trace. This is a different path from an ordinary <code>return</code>.</p>
 <p>This chapter has three parts. First, what an exception is, and why <code>Exception</code> and <code>Error</code> are different. Then <code>try</code>, <code>catch</code>, and <code>finally</code>. At the end, <code>throw</code> and <code>throws</code>, an unchecked exception, a checked exception, and a small custom class. One rule will return again and again: do not swallow an exception with an empty <code>catch</code>.</p>
 <p>In a backend service this message is what keeps a payment safe. Taking 140 by UPI when the balance is 100, and then printing &quot;ok&quot;, would be a lie. A card charge should not move forward until the rule passes. An exception does not let that lie stay quiet, but only when you catch it and show it. If you catch it and leave the catch empty, the lie comes back, with no line.</p>
 <p>Run the programs with your eyes first. Think about which line will print and which line will be skipped, then look at the output below. A line that sits after <code>throw</code> in the same try will not run.</p>
 <h2 id="en-1-what-an-exception-is"><a href="#en-1-what-an-exception-is">1. What an exception is</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm ka failed payment normal return ki jagah exception throw kar sakta hai. Yeh Paytm ka secret design nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm's could throw an exception when a payment fails instead of returning a normal number. This is a plausible analogy, not Paytm's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">A failed payment throws</p><p class="diagram__sub">Like Paytm throwing when a payment is larger than the balance</p><p class="diagram__pill diagram__pill--warn">blocked</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>balance</strong><span>100 left</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throw</strong><span>not enough</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>catch</strong><span>app handles</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. The amount is above the balance","line":"take throws an exception"},{"title":"2. The app catches it","line":"ok is skipped and blocked is shown"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps ka failed payment normal return ki jagah exception throw kar sakta hai.</p><p class="company__line lang-en">A system like Google Maps's could throw an exception when a payment fails instead of returning a normal number.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">A failed payment throws</p><p class="diagram__sub">Like Google Maps throwing when a payment is larger than the balance</p><p class="diagram__pill diagram__pill--warn">blocked</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>balance</strong><span>100 left</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throw</strong><span>not enough</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>catch</strong><span>app handles</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. The amount is above the balance","line":"take throws an exception","focus":0},{"title":"2. The app catches it","line":"ok is skipped and blocked is shown","focus":1},{"title":"3. catch","line":"This node is catch. Its role in the picture is app handles.","focus":2}]</script></figure>
 <h3 id="en-11-not-a-normal-return"><a href="#en-11-not-a-normal-return">1.1 Not a normal return</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Not a normal return</p><p class="diagram__sub">Like a worked trace of Not a normal return</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>take(100, 40)</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>take(100, 140)</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>-1</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>throw</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. take(100, 40)","line":"A normal return is the method's planned answer.","focus":0},{"title":"2. take(100, 140)","line":"returns 60, because 40 can be taken out of 100.","focus":1},{"title":"3. -1","line":"Returning minus 40 would be the lie that the amount was taken.","focus":2},{"title":"4. throw","line":"A caller can also forget some magic .","focus":3}]</script></figure>
 <p>A normal return is the method's planned answer. <code>take(100, 40)</code> returns 60, because 40 can be taken out of 100. <code>take(100, 140)</code> has no correct number. Returning minus 40 would be the lie that the amount was taken. A caller can also forget some magic <code>-1</code>. <code>throw</code> closes that path and sends an object upward.</p>
 <p>That object is an exception. In this program the type is <code>IllegalArgumentException</code>, and the message is <code>&quot;not enough&quot;</code>. After <code>throw</code>, the rest of the lines in that method do not run. The rest of the lines in the caller's <code>try</code> do not run either. Control goes straight to the matching <code>catch</code>. That is why <code>&quot;ok&quot;</code> is never printed in <code>Withdraw</code>.</p>
 <figure class="code"><figcaption><span>Withdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Withdraw {
@@ -266,9 +492,10 @@ blocked</code></pre></figure>
 <p><code>catch (Exception ex)</code> catches every exception, not <code>Error</code>, because <code>Error</code> goes straight to <code>Throwable</code>. A catch that wide is often wrong. A <code>NullPointerException</code> hides in it too, and that is your bug, not the user's bad amount. Catch the type you expect. <code>Withdraw</code> caught <code>IllegalArgumentException</code>, not the whole of <code>Exception</code>.</p>
 <p>Catching <code>Throwable</code> is an even larger net, because <code>Error</code> falls into it too. Leave it alone. The business path comes to you through <code>Exception</code>. The JVM's last condition comes through <code>Error</code>. Do not mix the two in one <code>catch</code>.</p>
 <h2 id="en-2-try-catch-finally"><a href="#en-2-try-catch-finally">2. try catch finally</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm ka app failed payment ko catch karke user ko blocked dikha sakta hai. Yeh Paytm ka secret design nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm's could catch a failed payment and show the user that the payment was blocked. This is a plausible analogy, not Paytm's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Catch what you expect</p><p class="diagram__sub">Like Paytm catching only the payment exception it expects</p><p class="diagram__pill diagram__pill--warn">handled</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>try</strong><span>risky lines</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>catch</strong><span>expected type</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>finally</strong><span>cleanup</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. try wraps the throw","line":"Only the matching catch runs"},{"title":"2. finally runs on both paths","line":"Close the resource and do not write an empty catch"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato ka app failed payment ko catch karke user ko blocked dikha sakta hai.</p><p class="company__line lang-en">A system like Zomato's could catch a failed payment and show the user that the payment was blocked.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Catch what you expect</p><p class="diagram__sub">Like Zomato catching only the payment exception it expects</p><p class="diagram__pill diagram__pill--warn">handled</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>try</strong><span>risky lines</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>catch</strong><span>expected type</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>finally</strong><span>cleanup</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. try wraps the throw","line":"Only the matching catch runs","focus":0},{"title":"2. finally runs on both paths","line":"Close the resource and do not write an empty catch","focus":2},{"title":"3. catch","line":"This node is catch. Its role in the picture is expected type.","focus":1}]</script></figure>
 <h3 id="en-21-catch-the-type-you-expect"><a href="#en-21-catch-the-type-you-expect">2.1 catch the type you expect</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">catch the type you expect</p><p class="diagram__sub">Like a worked trace of catch the type you expect</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>try</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>catch</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>ex</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>getMessage()</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. try","line":"wraps the lines from which an exception can arrive.","focus":0},{"title":"2. catch","line":"The name, such as , is a variable for that object.","focus":1},{"title":"3. ex","line":"On it you get and the name of the type.","focus":2},{"title":"4. getMessage()","line":"The catch runs only when an exception of that type, or of a child type, arrives inside the try.","focus":3}]</script></figure>
 <p><code>try</code> wraps the lines from which an exception can arrive. <code>catch</code> names that type. The name, such as <code>ex</code>, is a variable for that object. On it you get <code>getMessage()</code> and the name of the type. The catch runs only when an exception of that type, or of a child type, arrives inside the try. If no exception arrives, the catch is skipped.</p>
 <p><code>ReadAge</code> shows a second style. Here the exception does not become a word such as <code>blocked</code>. The method returns a sentinel <code>-1</code>. <code>&quot;21&quot;</code> becomes a number. <code>&quot;ab&quot;</code> is not a number, so <code>parseInt</code> throws <code>NumberFormatException</code>, and the catch returns <code>-1</code>.</p>
 <figure class="code"><figcaption><span>ReadAge.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ReadAge {
@@ -312,15 +539,17 @@ blocked</code></pre></figure>
 <p>Do not put a new <code>return</code> inside <code>finally</code>. It can cover the try's return or the real exception. Clean up, and let the try or the catch give the answer. <code>System.exit</code> or a JVM crash does not give <code>finally</code> a chance. An ordinary exception and an ordinary return both reach <code>finally</code>.</p>
 <p>In Java, <code>try-with-resources</code> is a newer spelling when the resource is <code>Closeable</code>. The resource opens in parentheses, and closing happens by itself. That form will be useful in the file chapter. For now, recognise <code>finally</code> by name: it is the shared tail, which runs on both success and failure. Do not use it to keep a second business calculation. Close there, and keep the calculation in the try.</p>
 <h2 id="en-3-throw-and-throws"><a href="#en-3-throw-and-throws">3. throw and throws</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Paytm</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Paytm ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai. Yeh Paytm ka secret design nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Paytm's could put throws on a method so the caller knows the payment may fail. This is a plausible analogy, not Paytm's source code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">throw versus throws</p><p class="diagram__sub">Like Paytm making a low balance a checked exception</p><p class="diagram__pill diagram__pill--warn">low</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>throw</strong><span>send now</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throws</strong><span>method promise</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LowBalance</strong><span>custom type</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. throw sends the object now","line":"The rest of the method does not return"},{"title":"2. throws sits on the signature","line":"main must catch it or the compile stops"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai.</p><p class="company__line lang-en">A system like Swiggy's could put throws on a method so the caller knows the payment may fail.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">throw versus throws</p><p class="diagram__sub">Like Swiggy making a low balance a checked exception</p><p class="diagram__pill diagram__pill--warn">low</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>throw</strong><span>send now</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throws</strong><span>method promise</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>LowBalance</strong><span>custom type</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. throw sends the object now","line":"The rest of the method does not return","focus":0},{"title":"2. throws sits on the signature","line":"main must catch it or the compile stops","focus":1},{"title":"3. LowBalance","line":"This node is LowBalance. Its role in the picture is custom type.","focus":2}]</script></figure>
 <h3 id="en-31-unchecked"><a href="#en-31-unchecked">3.1 Unchecked</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Unchecked</p><p class="diagram__sub">Like a worked trace of Unchecked</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>throw</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>throws</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>RuntimeException</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>IllegalArgumentException</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. throw","line":"creates an exception and sends it now.","focus":0},{"title":"2. throws","line":"is written on the method's signature and tells the caller that this method can throw that exception.","focus":1},{"title":"3. RuntimeException","line":"The two spellings sit next to each other.","focus":2},{"title":"4. IllegalArgumentException","line":"is the action of one line.","focus":3}]</script></figure>
 <p><code>throw</code> creates an exception and sends it now. <code>throws</code> is written on the method's signature and tells the caller that this method can throw that exception. The two spellings sit next to each other. The work is different. <code>throw</code> is the action of one line. <code>throws</code> is a promise of the whole method.</p>
 <p>An unchecked exception is in the <code>RuntimeException</code> family. <code>IllegalArgumentException</code> is unchecked. <code>Withdraw.take</code> does not write <code>throws</code>, and <code>main</code> does not put the first call in a try either. The compiler is not upset. We put the second call in a try ourselves, because we wanted to print <code>blocked</code>, not because the compiler forced us.</p>
 <p>Unchecked is used for a programmer's mistake or a broken precondition. A negative index, null where an object is required, an amount larger than the balance if you treat that as the caller's mistake. Whether the caller writes try or not, the code compiles. That gives a small signature. The cost is that if you forget, the program will stop, and the compiler will not stop you first.</p>
 <p><code>ReadAge</code> also catches an unchecked exception. <code>parseInt</code> does not demand <code>throws</code> on <code>parse</code>. We still wrote a catch, because <code>&quot;ab&quot;</code> is an expected bad input, not a crash. Keep the difference between expected bad input and an unexpected bug. Catch the expected one with a named catch. Do not drop the unexpected one into an empty catch.</p>
 <p>Keep the message useful. <code>&quot;not enough&quot;</code> tells the reader which rule broke. <code>&quot;error&quot;</code> or <code>&quot;exception&quot;</code> is a useless message, because the type already says this is an exception. The word shown to the user can be different, such as <code>blocked</code>. The real message should stay in the log. This program chose <code>blocked</code> on the screen. In an interview you can say both layers: a stable line for the user, and the exception's message for the log.</p>
 <h3 id="en-32-checked-and-a-custom-exception"><a href="#en-32-checked-and-a-custom-exception">3.2 Checked and a custom exception</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Checked and a custom exception</p><p class="diagram__sub">Like a worked trace of Checked and a custom exception</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>Exception</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>RuntimeException</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>throws</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>LowBalance</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Exception","line":"A checked exception extends and does not extend .","focus":0},{"title":"2. RuntimeException","line":"The compiler tells the caller: catch it, or write it in your .","focus":1},{"title":"3. throws","line":"will not compile without a try, unless itself writes .","focus":2},{"title":"4. LowBalance","line":"Expected output The first call prints , which is 50.","focus":3}]</script></figure>
 <p>A checked exception extends <code>Exception</code> and does not extend <code>RuntimeException</code>. The compiler tells the caller: catch it, or write it in your <code>throws</code>. <code>LowBalance</code> is that kind of class. <code>take</code> has <code>throws LowBalance</code> written on it. <code>main</code> will not compile without a try, unless <code>main</code> itself writes <code>throws LowBalance</code>.</p>
 <figure class="code"><figcaption><span>SafeWithdraw.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> LowBalance <span class="tok-k">extends</span> Exception {
     LowBalance(String message) {
@@ -354,8 +583,218 @@ low</code></pre></figure>
 <p>The practical difference between checked and unchecked is the compiler's force. If you remove the try from <code>main</code> on <code>LowBalance</code>, the compile will stop. If you remove the try on <code>IllegalArgumentException</code>, the compile will succeed and a trace will appear at runtime. Many newer backend APIs keep business rules unchecked so the signature is not filled with <code>throws</code> on every method. <code>IOException</code> and <code>SQLException</code> stay checked, because the outside world can fail. The interview definition is this: a checked exception must be declared or caught, and an unchecked exception need not be.</p>
 <p>Do not drop a custom exception into an empty catch. <code>SafeWithdraw</code> prints the message. If you do not want to print, throw onward, so the handler above can see it. A swallowing catch shows the compiler that the checked exception was &quot;handled&quot; and makes it disappear for a person. The compiler is happy, and the payment is unhappy. Do not write that kind of handle.</p>
 <blockquote><p>Remember this: throw is not a normal return. Catch the exception you expect, and do not swallow it with an empty catch.</p></blockquote>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. What an exception is.</strong> A normal return is the method's planned answer.</li><li><strong>2. try catch finally.</strong> <code>try</code> wraps the lines from which an exception can arrive.</li><li><strong>3. throw and throws.</strong> <code>throw</code> creates an exception and sends it now.</li><li>Read the trace again, including the empty input and the one-item case.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why does <code>take(100, 40)</code> return 60, and why is <code>&quot;ok&quot;</code> not printed after <code>take(100, 140)</code>?</li><li>What is the difference between <code>Exception</code> and <code>Error</code>? Why do you not keep <code>OutOfMemoryError</code> in a business catch?</li><li>Why does <code>ReadAge</code> return <code>-1</code> on <code>&quot;ab&quot;</code>? When will this sentinel break?</li><li>An empty <code>catch</code> can compile, so why is it still called wrong?</li><li>How is the work of <code>throw</code> different from <code>throws</code>? Why is there no <code>throws</code> on <code>Withdraw.take</code>?</li><li>Why is <code>LowBalance</code> checked? If <code>main</code> removes the try, why does the compile stop?</li><li>Where does the second line <code>low</code> in <code>SafeWithdraw</code> come from, and why is that text missing without <code>getMessage</code>?</li></ol>
+<ol><li>Why does <code>take(100, 40)</code> return 60, and why is <code>&quot;ok&quot;</code> not printed after <code>take(100, 140)</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>take(100, 40)</code> returns 60 because taking 40 from a balance of 100 is a valid withdrawal. <code>&quot;ok&quot;</code> stays unprinted after <code>take(100, 140)</code> because the amount is above the balance, <code>throw</code> ends that call, and control goes straight to <code>catch</code>.</p>
+<p><code>throw</code> is a different exit from a normal return. It sends an exception object upward and skips the rest of that method.</p>
+<ol><li>The first call sits outside <code>try</code>. <code>40 &gt; 100</code> is false, so <code>return 100 - 40</code> runs. The print is <code>60</code>.</li><li>The second call sits inside <code>try</code>. <code>140 &gt; 100</code> is true.</li><li><code>throw new IllegalArgumentException(&quot;not enough&quot;)</code> builds the object. The text <code>&quot;not enough&quot;</code> is stored on it.</li><li>The <code>return</code> line is skipped. The next line inside <code>try</code>, <code>System.out.println(&quot;ok&quot;)</code>, is skipped too.</li><li><code>catch (IllegalArgumentException ex)</code> matches that type and prints <code>blocked</code>.</li></ol>
+<p>This catch keeps the message inside the object and shows the caller one stable word.</p>
+<figure class="code"><figcaption><span>TakeBalanceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TakeBalanceAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;not enough&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 140 is above 100, so the ok line never runs</span>
+        System.out.println(take(<span class="tok-n">100</span>, <span class="tok-n">40</span>));
+        <span class="tok-k">try</span> {
+            take(<span class="tok-n">100</span>, <span class="tok-n">140</span>);
+            System.out.println(<span class="tok-s">&quot;ok&quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            System.out.println(<span class="tok-s">&quot;blocked&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>60
+blocked</code></pre></figure>
+<p><strong>Edges:</strong> When the amount equals the balance, as in <code>take(100, 100)</code>, there is no throw and the result is <code>0</code>. An amount of <code>0</code> returns the whole balance. Remove the catch and the JVM prints a stack trace in place of <code>blocked</code>. A balance of <code>0</code> sends every positive amount down this same throw.</p></div></details>
+<ol start="2"><li>What is the difference between <code>Exception</code> and <code>Error</code>? Why do you not keep <code>OutOfMemoryError</code> in a business catch?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Exception</code> is the branch a program can catch on purpose, such as a bad amount. <code>Error</code> reports the state of the JVM, such as <code>OutOfMemoryError</code>. A business catch leaves <code>Error</code> alone, because a catch block does not repair a JVM that has run out of memory.</p>
+<p><code>Throwable</code> is the parent of both. It has two children: <code>Exception</code> and <code>Error</code>.</p>
+<ol><li><code>IllegalArgumentException</code> belongs to <code>RuntimeException</code>. The first line is <code>true</code>.</li><li><code>RuntimeException</code> itself sits under <code>Exception</code>. A throw for a bad amount can therefore land in <code>catch (Exception ex)</code>.</li><li><code>OutOfMemoryError</code> is outside the <code>Exception</code> family. The second line is <code>false</code>. <code>catch (Exception ex)</code> lets it pass.</li><li>That type belongs to <code>Error</code>. The third line is <code>true</code>.</li><li>A business rule, such as showing <code>blocked</code>, belongs on <code>Exception</code>. Keep the JVM's last-resort state out of that same catch.</li></ol>
+<p>The program asks the type tree three questions and runs no payment.</p>
+<figure class="code"><figcaption><span>ExceptionFamilyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ExceptionFamilyAnswer {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Error and Exception are different branches under Throwable</span>
+        System.out.println(RuntimeException.<span class="tok-k">class</span>.isAssignableFrom(IllegalArgumentException.<span class="tok-k">class</span>));
+        System.out.println(Exception.<span class="tok-k">class</span>.isAssignableFrom(OutOfMemoryError.<span class="tok-k">class</span>));
+        System.out.println(Error.<span class="tok-k">class</span>.isAssignableFrom(OutOfMemoryError.<span class="tok-k">class</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false
+true</code></pre></figure>
+<p><strong>Edges:</strong> <code>catch (Throwable ex)</code> also grabs <code>Error</code>. That net is too wide for a business rule. One bad amount is an <code>IllegalArgumentException</code>, and it is a separate type from <code>OutOfMemoryError</code>. An empty catch and a catch this wide both hide the real failure. <code>StackOverflowError</code> is an <code>Error</code> too, so keep it off the payment line.</p></div></details>
+<ol start="3"><li>Why does <code>ReadAge</code> return <code>-1</code> on <code>&quot;ab&quot;</code>? When will this sentinel break?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ReadAge</code> returns <code>-1</code> on <code>&quot;ab&quot;</code> because <code>Integer.parseInt</code> cannot build a number from that text, throws <code>NumberFormatException</code>, and the catch returns the sentinel <code>-1</code>. The sentinel breaks when <code>-1</code> is itself a valid value, because the caller can no longer separate a real number from a failure.</p>
+<p>A sentinel is an ordinary return reserved for a special meaning. Here <code>-1</code> means the text was not an age.</p>
+<ol><li><code>parse(&quot;21&quot;)</code> runs <code>parseInt</code> inside <code>try</code>. The text is a number, so the return is <code>21</code>. The catch is skipped. The first line is <code>21</code>.</li><li>In <code>parse(&quot;ab&quot;)</code> the character <code>a</code> is not a digit. <code>parseInt</code> throws <code>NumberFormatException</code>, which is unchecked.</li><li>The catch matches that type and returns <code>-1</code>. The second line is <code>-1</code>.</li><li><code>parse(&quot;-1&quot;)</code> is a valid integer. <code>parseInt</code> returns <code>-1</code> and does not throw. The third line is <code>-1</code> as well.</li><li>The caller now holds two <code>-1</code> results. One was a failure and one was a real parse. The prints match, so the signal has collapsed.</li></ol>
+<p>An age is never really <code>-1</code>, so the flag works on a form. Money can really be a negative result, and there a throw is the clearer exit.</p>
+<figure class="code"><figcaption><span>AgeSentinelAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AgeSentinelAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> parse(String text) {
+        <span class="tok-k">try</span> {
+            <span class="tok-k">return</span> Integer.parseInt(text);
+        } <span class="tok-k">catch</span> (NumberFormatException ex) {
+            <span class="tok-k">return</span> -<span class="tok-n">1</span>;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// -1 is both the failure flag and a real parse of the text &quot;-1&quot;</span>
+        System.out.println(parse(<span class="tok-s">&quot;21&quot;</span>));
+        System.out.println(parse(<span class="tok-s">&quot;ab&quot;</span>));
+        System.out.println(parse(<span class="tok-s">&quot;-1&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>21
+-1
+-1</code></pre></figure>
+<p><strong>Edges:</strong> An empty string <code>&quot;&quot;</code> also fails inside <code>parseInt</code> and returns this same <code>-1</code>. A surrounding space, such as <code>&quot; 21&quot;</code>, is a failure too. A one-character <code>&quot;2&quot;</code> is valid and returns <code>2</code>, which is separate from the sentinel. If valid data can be negative, do not reserve <code>-1</code>.</p></div></details>
+<ol start="4"><li>An empty <code>catch</code> can compile, so why is it still called wrong?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An empty <code>catch</code> can compile and is still wrong, because the exception is swallowed. The program continues as though <code>take(100, 140)</code> never failed. The log stays blank, and later the case looks as if it never happened.</p>
+<ol><li>On both calls the amount is <code>140</code> and the balance is <code>100</code>. <code>140 &gt; 100</code>, so <code>throw</code> runs. The <code>&quot;ok&quot;</code> assignment is skipped in both <code>try</code> blocks.</li><li>The first catch is empty braces. <code>quiet</code> stays <code>&quot;paid&quot;</code>. The first line is <code>paid</code>. That is a lie: the withdrawal was stopped.</li><li>The second catch sets the status to <code>&quot;blocked&quot;</code>. The second line is that word. The stop is visible.</li><li>The compiler treats empty braces as handling. For a person, that handling vanished.</li><li>Write at least a message, or throw the exception onward. Do not eat it with an empty block.</li></ol>
+<p><code>Withdraw</code> printed <code>blocked</code>. The two lines here are that same difference.</p>
+<figure class="code"><figcaption><span>EmptyCatchAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EmptyCatchAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;not enough&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// an empty catch lets the old status survive a failed take</span>
+        String quiet = <span class="tok-s">&quot;paid&quot;</span>;
+        <span class="tok-k">try</span> {
+            take(<span class="tok-n">100</span>, <span class="tok-n">140</span>);
+            quiet = <span class="tok-s">&quot;ok&quot;</span>;
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+        }
+        System.out.println(quiet);
+        String shown = <span class="tok-s">&quot;paid&quot;</span>;
+        <span class="tok-k">try</span> {
+            take(<span class="tok-n">100</span>, <span class="tok-n">140</span>);
+            shown = <span class="tok-s">&quot;ok&quot;</span>;
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            shown = <span class="tok-s">&quot;blocked&quot;</span>;
+        }
+        System.out.println(shown);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>paid
+blocked</code></pre></figure>
+<p><strong>Edges:</strong> A smaller amount, such as <code>take(100, 40)</code>, never enters the catch, and the status can become <code>&quot;ok&quot;</code>. One failure with an empty catch leaves no mark on the output. An exception whose message is null disappears in an empty catch too. A duplicate call stays silent as well.</p></div></details>
+<ol start="5"><li>How is the work of <code>throw</code> different from <code>throws</code>? Why is there no <code>throws</code> on <code>Withdraw.take</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>throw</code> builds an exception and sends it now. <code>throws</code> is a promise on the method signature that the method may produce that exception. <code>Withdraw.take</code> has no <code>throws</code> because <code>IllegalArgumentException</code> is unchecked: it belongs to <code>RuntimeException</code>, and the compiler does not demand a <code>try</code> or a <code>throws</code> clause.</p>
+<ol><li>In <code>take(100, 40)</code>, <code>40 &gt; 100</code> is false. <code>return 100 - 40</code> runs. The first line is <code>60</code>. This call never reaches <code>throw</code>.</li><li>In <code>take(100, 140)</code>, <code>140 &gt; 100</code> is true. <code>throw new IllegalArgumentException(&quot;not enough&quot;)</code> sends the object on that line.</li><li>The signature does not say <code>throws IllegalArgumentException</code>. The file still compiles, because this type is unchecked.</li><li><code>&quot;ok&quot;</code> is skipped. The catch reads <code>getMessage()</code> and gets <code>&quot;not enough&quot;</code>. The second line is that text.</li><li><code>throw</code> is the action of one line. <code>throws</code> is the promise of the whole method. The spellings sit next to each other and the jobs stay apart.</li></ol>
+<p>The second call is inside <code>try</code> because the program wants to show <code>not enough</code>. The compiler did not force that <code>try</code>.</p>
+<figure class="code"><figcaption><span>ThrowVsThrowsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThrowVsThrowsAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalArgumentException(<span class="tok-s">&quot;not enough&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// unchecked throw needs no throws clause on take</span>
+        System.out.println(take(<span class="tok-n">100</span>, <span class="tok-n">40</span>));
+        <span class="tok-k">try</span> {
+            take(<span class="tok-n">100</span>, <span class="tok-n">140</span>);
+            System.out.println(<span class="tok-s">&quot;ok&quot;</span>);
+        } <span class="tok-k">catch</span> (IllegalArgumentException ex) {
+            System.out.println(ex.getMessage());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>60
+not enough</code></pre></figure>
+<p><strong>Edges:</strong> An amount of <code>0</code> does not throw. A balance of <code>0</code> and an amount of <code>1</code> still produce the message <code>&quot;not enough&quot;</code>. Remove the catch and the file still compiles, then a trace appears at runtime. A checked exception stops this same file unless <code>throws</code> or <code>try</code> is present. That is the next question.</p></div></details>
+<ol start="6"><li>Why is <code>LowBalance</code> checked? If <code>main</code> removes the try, why does the compile stop?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>LowBalance</code> is checked because it extends <code>Exception</code> and does not extend <code>RuntimeException</code>. The compiler demands a promise from the caller: catch it, or list it in <code>throws</code>. Remove the try from <code>main</code> and the compile stops, because <code>take</code> declares <code>throws LowBalance</code> and <code>main</code> is not handling it.</p>
+<ol><li>In <code>take(80, 30)</code>, <code>30 &gt; 80</code> is false. The return is <code>80 - 30</code>, which is <code>50</code>. The first line is <code>50</code>.</li><li><code>take(80, 80)</code> uses an equal amount. <code>80 &gt; 80</code> is false. The return is <code>0</code>. The second line is <code>0</code>. There is no throw.</li><li>In <code>take(80, 90)</code>, <code>90 &gt; 80</code> is true. <code>throw new NotedBalance(&quot;low&quot;)</code> runs. No number is printed for that call.</li><li><code>super(message)</code> passes the text up to the parent. The catch prints the type name: <code>NotedBalance</code>.</li><li>Remove the try and <code>main</code> is letting a checked exception escape. The compiler stops, and the conversation never reaches runtime.</li></ol>
+<p>Removing the try around <code>IllegalArgumentException</code> still compiles. The difference is the compiler's demand.</p>
+<figure class="code"><figcaption><span>CheckedLowBalanceAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> NotedBalance <span class="tok-k">extends</span> Exception {
+    NotedBalance(String message) {
+        <span class="tok-k">super</span>(message);
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> CheckedLowBalanceAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) <span class="tok-k">throws</span> NotedBalance {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> NotedBalance(<span class="tok-s">&quot;low&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// NotedBalance extends Exception, so main must catch it</span>
+        <span class="tok-k">try</span> {
+            System.out.println(take(<span class="tok-n">80</span>, <span class="tok-n">30</span>));
+            System.out.println(take(<span class="tok-n">80</span>, <span class="tok-n">80</span>));
+            take(<span class="tok-n">80</span>, <span class="tok-n">90</span>);
+        } <span class="tok-k">catch</span> (NotedBalance ex) {
+            System.out.println(ex.getClass().getSimpleName());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>50
+0
+NotedBalance</code></pre></figure>
+<p><strong>Edges:</strong> If <code>main</code> itself says <code>throws NotedBalance</code>, the try can go away, and a trace appears when the program is launched. An amount of <code>0</code> is not a failure. One successful call, <code>take(80, 30)</code>, prints only <code>50</code> when the second call is absent. The class name is the document of this failure.</p></div></details>
+<ol start="7"><li>Where does the second line <code>low</code> in <code>SafeWithdraw</code> come from, and why is that text missing without <code>getMessage</code>?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The second line <code>low</code> in <code>SafeWithdraw</code> comes from <code>getMessage()</code>. <code>throw new LowBalance(&quot;low&quot;)</code> passes <code>&quot;low&quot;</code> into the constructor, <code>super(message)</code> stores it on the parent, and <code>getMessage()</code> returns that text. Without <code>getMessage</code>, that bare text is not what you get, because <code>toString()</code> also attaches the class name.</p>
+<ol><li><code>take(80, 30)</code> returns <code>50</code>. The first line is <code>50</code>.</li><li><code>take(80, 90)</code> throws. The number line for that call is skipped.</li><li>The catch prints <code>ex.getMessage()</code>. The second line is only <code>low</code>. That is the chapter's second line.</li><li><code>ex.toString()</code> returns <code>NotedLow: low</code>. The class name rides along, so this is wider than the single word <code>low</code>.</li><li>The <code>SilentLow</code> constructor forgets <code>super(message)</code>. <code>&quot;low&quot;</code> never reaches the parent. <code>getMessage()</code> returns null. The last line is <code>null</code>.</li></ol>
+<p>The message stays alive only when the constructor hands it to <code>super</code>.</p>
+<figure class="code"><figcaption><span>MessageTextAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> NotedLow <span class="tok-k">extends</span> Exception {
+    NotedLow(String message) {
+        <span class="tok-k">super</span>(message);
+    }
+}
+
+<span class="tok-k">class</span> SilentLow <span class="tok-k">extends</span> Exception {
+    SilentLow(String message) {
+    }
+}
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> MessageTextAnswer {
+    <span class="tok-k">static</span> <span class="tok-k">int</span> take(<span class="tok-k">int</span> balance, <span class="tok-k">int</span> amount) <span class="tok-k">throws</span> NotedLow {
+        <span class="tok-k">if</span> (amount &gt; balance) {
+            <span class="tok-k">throw</span> <span class="tok-k">new</span> NotedLow(<span class="tok-s">&quot;low&quot;</span>);
+        }
+        <span class="tok-k">return</span> balance - amount;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// getMessage returns the text passed through super</span>
+        <span class="tok-k">try</span> {
+            System.out.println(take(<span class="tok-n">80</span>, <span class="tok-n">30</span>));
+            take(<span class="tok-n">80</span>, <span class="tok-n">90</span>);
+        } <span class="tok-k">catch</span> (NotedLow ex) {
+            System.out.println(ex.getMessage());
+            System.out.println(ex.toString());
+        }
+        System.out.println(String.valueOf(<span class="tok-k">new</span> SilentLow(<span class="tok-s">&quot;low&quot;</span>).getMessage()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>50
+low
+NotedLow: low
+null</code></pre></figure>
+<p><strong>Edges:</strong> When the amount equals the balance, the catch never runs and <code>low</code> is not printed. An empty message passed through <code>super(&quot;&quot;)</code> makes <code>getMessage()</code> return an empty string, which is separate from null. One failure with no earlier success can start the output at <code>low</code>. <code>println(ex)</code> shows the longer text from <code>toString()</code>.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>ChargeLimit.java</code>. Make a checked exception class named <code>LimitExceeded</code>, which extends <code>Exception</code>. The constructor should take a message and pass it to <code>super</code>. Provide a method <code>charge</code> that takes a balance, an amount, and a mode name. If the mode is <code>&quot;UPI&quot;</code>, throw <code>LimitExceeded</code> as soon as the amount is larger than the balance, with the message <code>&quot;upi low&quot;</code>. If the mode is <code>&quot;Card&quot;</code>, throw a different message <code>&quot;card low&quot;</code> when the amount is larger than the balance. In both, return only when the amount fits inside the balance: balance minus amount.</p>
 <p>In <code>main</code>, write a try. First charge <code>40</code> out of <code>100</code> by UPI and print the result. Then try <code>140</code> out of <code>100</code> by card. In the catch, print <code>getMessage()</code>. Do not write an empty catch. Add <code>finally</code> only when there is a line that cleans something up. A print alone does not need finally.</p>
@@ -376,6 +815,7 @@ low</code></pre></figure>
 <p>A new return inside <code>finally</code> can cover the real return or the real exception. Clean up, and leave the answer on the try and the catch. <code>try-with-resources</code> will later shorten this cleanup when the resource closes itself. The three programs in this chapter do not need finally, because they do not open a resource.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../packages-access/"><span>Previous</span><strong>Packages and Access Modifiers</strong></a><a class="pager__next" href="../wrapper-classes/"><span>Next</span><strong>Wrapper Classes</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -383,7 +823,7 @@ low</code></pre></figure>
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

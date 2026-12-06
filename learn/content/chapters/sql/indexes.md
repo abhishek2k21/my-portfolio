@@ -17,23 +17,35 @@ Scripts SQLite pe chalti hain. `EXPLAIN QUERY PLAN` ka detail runner `plan` head
 ## 1. A sorted roadside index
 
 :::company
-name: IRCTC
-hi: Ek system jaise IRCTC station ke naam ko sorted board pe dhoondh sakta hai, poori list padhe bina. Yeh IRCTC ka private index nahi hai.
-en: A system like IRCTC could look up a station name on a sorted board without reading every line. This is not IRCTC's private index.
+name: Google Maps
+hi: Ek system jaise Google Maps station ke naam ko sorted board pe dhoondh sakta hai, poori list padhe bina.
+en: A system like Google Maps could look up a station name on a sorted board without reading every line.
 :::
 
 :::steps
 title: Jump by the first letter
-subtitle: Jaise IRCTC board pe station ka pehla letter khole
+subtitle: Jaise Google Maps board pe station ka pehla letter khole
 nodes: Board | Letter | Row
 captions: sorted | jump | seat
 pill: ok | search
-step: 1. Board | Shehar letter se lage hain, ghar ghar nahi
-step: 2. Letter | A se shuru naam ek saath hain
-step: 3. Row | Pointer seedha us row pe jaata hai
+step: 1. Board | Shehar letter se lage hain, ghar ghar nahi | focus: 0
+step: 2. Letter | A se shuru naam ek saath hain | focus: 1
+step: 3. Row | Pointer seedha us row pe jaata hai | focus: 2
 :::
 
 ### 1.1 The board, not a theorem
+
+:::steps
+title: The board, not a theorem
+subtitle: Jaise The board, not a theorem ko chhote example se trace karo
+nodes: SEARCH | SCAN | EXPLAIN | The
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SEARCH | B-tree (balanced tree) ka naam darawna lagta hai. | focus: 0
+step: 2. SCAN | Is chapter mein iska matlab ek hi hai. | focus: 1
+step: 3. EXPLAIN | Bada board sorted keys rakhta hai. | focus: 2
+step: 4. The | Har key agle chhote board ki taraf point karti hai, ya seedha table ki row ki taraf. | focus: 3
+:::
 
 B-tree (balanced tree) ka naam darawna lagta hai. Is chapter mein iska matlab ek hi hai. Bada board sorted keys rakhta hai. Har key agle chhote board ki taraf point karti hai, ya seedha table ki row ki taraf. Aap beech ke hisse pe kudte ho. Aap pehli row se aakhri row tak nahi chalte. Engine isi idea ko pages mein rakhti hai. Page ka matlab yahan disk ka ek tukda hai, theorem ka page nahi. Yeh proof nahi hai. Yeh rasta hai.
 
@@ -48,23 +60,26 @@ B-tree (balanced tree) ka naam darawna lagta hai. Is chapter mein iska matlab ek
 ## 2. Composite index and the leftmost prefix
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart city aur score dono se ek row dhoondh sakta hai, jab index left se city se shuru ho. Yeh Flipkart ka catalog plan nahi hai.
-en: A system like Flipkart could look up a row by city and score when the index starts with city on the left. This is not Flipkart's catalog plan.
+name: Zomato
+hi: Ek system jaise Zomato city aur score dono se ek row dhoondh sakta hai, jab index left se city se shuru ho.
+en: A system like Zomato could look up a row by city and score when the index starts with city on the left.
 :::
 
 :::steps
 title: Left column opens the board
-subtitle: Jaise Flipkart pehle city khole, phir score
+subtitle: Jaise Zomato pehle city khole, phir score
 nodes: city | score | row
 captions: left | inside | found
 pill: ok | prefix
-step: 1. City akeli | Delhi ki saari rows ek saath hain
-step: 2. City aur score | Delhi ke andar 90 milta hai
-step: 3. Score akela | Left column nahi, isliye scan
+step: 1. City akeli | Delhi ki saari rows ek saath hain | focus: 0
+step: 2. City aur score | Delhi ke andar 90 milta hai | focus: 1
+step: 3. Score akela | Left column nahi, isliye scan | focus: 2
 :::
 
 ### 2.1 What the left column can open
+
+![Left column index se kai round trips kam](../../../assets/linkedin/n-plus-one-indexing.png)
+
 
 Composite index ka matlab hai ek se zyada columns ek saath, ek order mein. `CREATE INDEX idx_city_score ON t(city, score)` pehle city se sort karta hai, aur ek city ke andar score se. Leftmost prefix ka matlab hai left se jitna hissa lagatar use ho sake. City akeli left hissa hai. City ke saath score bhi poora prefix hai. Score akela left hissa nahi hai, kyunki score board ka pehla column nahi hai.
 
@@ -113,16 +128,48 @@ SCAN t
 Pehla plan `SEARCH t USING INDEX idx_city_score (city=?)` hai. City akeli kaafi hai. Doosra plan `city=? AND score=?` hai. Dono columns left se lage hain, isliye dono search mein aate hain. Teesra plan `SCAN t` hai. Score akela left column nahi hai. Chautha plan naam ke index pe search hai, kyunki `LIKE 'A%'` case-sensitive mode mein ek range ban jaata hai: `name>? AND name<?`. Paanchva `LIKE '%ha'` scan hai, kyunki shuruaat pata nahi. Chhatha `UPPER(name)` scan hai, kyunki index mein naam jaisa pada hai, function ka result nahi. Agle section in teen naam wale plans ko kholta hai.
 
 ```java IndexPlans.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class IndexPlans {
-    public static void main(String[] args) {
-        // literals match the six SQLite plans above, in the same order
-        System.out.println("search");
-        System.out.println("search");
-        System.out.println("scan");
-        System.out.println("search");
-        System.out.println("scan");
-        System.out.println("scan");
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:IndexPlans;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    static String kind(Connection c, String sql) throws Exception {
+        try (PreparedStatement ps = c.prepareStatement("EXPLAIN " + sql);
+             ResultSet rs = ps.executeQuery()) {
+            StringBuilder plan = new StringBuilder();
+            while (rs.next()) plan.append(rs.getString(1)).append('\n');
+            return plan.indexOf("tableScan") >= 0 ? "scan" : "search";
+        }
+    }
+    public static void main(String[] args) throws Exception {
+        // H2 EXPLAIN: an index comment is search, tableScan is scan
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE t (id INT PRIMARY KEY, city VARCHAR(20), score INT, name VARCHAR(20))");
+            st.execute("CREATE INDEX idx_city_score ON t(city, score)");
+            st.execute("CREATE INDEX idx_name ON t(name)");
+            st.execute("INSERT INTO t VALUES (1,'Delhi',90,'Asha'),(2,'Pune',10,'Neha')");
+            String[] queries = {
+                "SELECT * FROM t WHERE city = 'Delhi'",
+                "SELECT * FROM t WHERE city = 'Delhi' AND score = 90",
+                "SELECT * FROM t WHERE score = 90",
+                "SELECT * FROM t WHERE name LIKE 'A%'",
+                "SELECT * FROM t WHERE name LIKE '%ha'",
+                "SELECT * FROM t WHERE UPPER(name) = 'ASHA'"
+            };
+            for (String sql : queries) System.out.println(kind(c, sql));
+        }
+    }
+
 }
 ```
 
@@ -140,23 +187,35 @@ scan
 ## 3. When an index is not used
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra naam ke prefix se sku dhoondh sakta hai, lekin beech ka pattern poori list maangta hai. Yeh Myntra ka search plan nahi hai.
-en: A system like Myntra could look up a sku by a name prefix, while a pattern in the middle asks for the whole list. This is not Myntra's search plan.
+name: Swiggy
+hi: Ek system jaise Swiggy naam ke prefix se sku dhoondh sakta hai, lekin beech ka pattern poori list maangta hai.
+en: A system like Swiggy could look up a sku by a name prefix, while a pattern in the middle asks for the whole list.
 :::
 
 :::steps
 title: Three ways to miss the board
-subtitle: Jaise Myntra prefix ko index de, aur beech ka pattern na de
+subtitle: Jaise Swiggy prefix ko index de, aur beech ka pattern na de
 nodes: A% | %ha | UPPER
 captions: range | no start | function
 pill: warn | scan
-step: 1. Prefix | Case-sensitive A% range hai, search hota hai
-step: 2. Leading % | Shuruaat chhupi hai, scan hota hai
-step: 3. UPPER | Stored key function nahi hai, scan hota hai
+step: 1. Prefix | Case-sensitive A% range hai, search hota hai | focus: 0
+step: 2. Leading % | Shuruaat chhupi hai, scan hota hai | focus: 1
+step: 3. UPPER | Stored key function nahi hai, scan hota hai | focus: 2
 :::
 
 ### 3.1 A function and a leading wildcard
+
+:::steps
+title: A function and a leading wildcard
+subtitle: Jaise A function and a leading wildcard ko chhote example se trace karo
+nodes: UPPER(name) = 'ASHA' | Asha | SCAN t | WHERE name = 'Asha'
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. UPPER(name) = 'ASHA' | Index sorted stored value pe chalta hai. | focus: 0
+step: 2. Asha | column ko pehle badal kar compare karta hai. | focus: 1
+step: 3. SCAN t | Planner us board se jump nahi kar sakta. | focus: 2
+step: 4. WHERE name = 'Asha' | Yahi wajah kisi bhi function ki hai jo column ko pehle badal de. | focus: 3
+:::
 
 Index sorted stored value pe chalta hai. `UPPER(name) = 'ASHA'` column ko pehle badal kar compare karta hai. Board pe `Asha` pada hai, `ASHA` nahi. Planner us board se jump nahi kar sakta. Plan `SCAN t` hai. Yahi wajah kisi bhi function ki hai jo column ko pehle badal de. `WHERE name = 'Asha'` alag baat hoti, kyunki woh stored value hai. Is script mein woh query nahi hai. `UPPER` wali hai, aur woh scan hai.
 
@@ -183,12 +242,45 @@ SCAN t
 Ek row pe bhi `SCAN t` likha hai. Chhoti table ko bahana mat banao ki "index to hona hi chahiye tha". Default like prefix ko bhi scan pe rakh sakta hai. Case-sensitive pragma ke baad wahi prefix search ban sakta hai. Dono plans is chapter mein hain. Dono sach hain. Setting alag hai.
 
 ```java LikePlans.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class LikePlans {
-    public static void main(String[] args) {
-        // literals match the SQLite plans above: case-sensitive LIKE 'A%' searches, default LIKE 'A%' scans
-        System.out.println("search");
-        System.out.println("scan");
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:LikePlans;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    static String kind(String plan) {
+        int hint = plan.indexOf("/*");
+        int end = plan.indexOf("*/");
+        String index = hint >= 0 && end > hint ? plan.substring(hint, end) : "";
+        if (plan.contains("tableScan") || !index.contains("=")) return "scan";
+        return "search";
+    }
+    public static void main(String[] args) throws Exception {
+        // LIKE 'A%' can use a range. ILIKE does not give the index a range.
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE t (name VARCHAR(20))");
+            st.execute("CREATE INDEX idx_name ON t(name)");
+            st.execute("INSERT INTO t VALUES ('Asha'),('asha')");
+            for (String sql : new String[]{"SELECT * FROM t WHERE name LIKE 'A%'", "SELECT * FROM t WHERE name ILIKE 'A%'"}) {
+                try (PreparedStatement ps = c.prepareStatement("EXPLAIN " + sql);
+                     ResultSet rs = ps.executeQuery()) {
+                    StringBuilder plan = new StringBuilder();
+                    while (rs.next()) plan.append(rs.getString(1));
+                    System.out.println(kind(plan.toString()));
+                }
+            }
+        }
+    }
+
 }
 ```
 
@@ -202,23 +294,35 @@ scan
 ## 4. Selectivity and the cost of writes
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ek status column pe index bana sakta hai, lekin jab lagbhag har row match kare to planner index chhod sakta hai. Yeh PhonePe ka metric nahi hai.
-en: A system like PhonePe could index a status column, and the planner may skip that index when almost every row matches. This is not a PhonePe metric.
+name: Netflix
+hi: Ek system jaise Netflix ek status column pe index bana sakta hai, lekin jab lagbhag har row match kare to planner index chhod sakta hai.
+en: A system like Netflix could index a status column, and the planner may skip that index when almost every row matches.
 :::
 
 :::steps
 title: A match that is almost everyone
-subtitle: Jaise PhonePe jab lagbhag har row same ho to board bekaar lage
+subtitle: Jaise Netflix jab lagbhag har row same ho to board bekaar lage
 nodes: many hits | planner | scan or search
 captions: wide | choice | plan
 pill: warn | maybe skip
-step: 1. Bahut match | Index padho, phir lagbhag saari rows padho
-step: 2. Planner | Sasti raah scan ho sakti hai
-step: 3. Chhoti table | Hamara EXPLAIN phir bhi SEARCH keh sakta hai
+step: 1. Bahut match | Index padho, phir lagbhag saari rows padho | focus: 0
+step: 2. Planner | Sasti raah scan ho sakti hai | focus: 1
+step: 3. Chhoti table | Hamara EXPLAIN phir bhi SEARCH keh sakta hai | focus: 2
 :::
 
 ### 4.1 Almost every row is a hit
+
+:::steps
+title: Almost every row is a hit
+subtitle: Jaise Almost every row is a hit ko chhote example se trace karo
+nodes: SEARCH | SCAN | EXPLAIN | Almost
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SEARCH | Selectivity ka matlab hai filter kitni rows chhodta hai. | focus: 0
+step: 2. SCAN | Agar lagbhag har row match karti hai, to index se jump ke baad bhi aapko lagbhag poori table padhni hai. | focus: 1
+step: 3. EXPLAIN | Index ki extra padhai bekaar ho sakti hai. | focus: 2
+step: 4. Almost | Planner tab index ko ignore karke seedha scan chun sakta hai. | focus: 3
+:::
 
 Selectivity ka matlab hai filter kitni rows chhodta hai. Agar lagbhag har row match karti hai, to index se jump ke baad bhi aapko lagbhag poori table padhni hai. Index ki extra padhai bekaar ho sakti hai. Planner tab index ko ignore karke seedha scan chun sakta hai. Yeh "may" hai. Yeh hamesha ka wada nahi hai. Engine, statistics, aur query teeno milkar faisla karte hain.
 
@@ -233,20 +337,20 @@ Isliye har column pe index mat banao. Jo query left prefix se search karti hai, 
 ## 5. Many queries beside one lookup
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon har order ke liye alag query bhej sakta hai. Index ek lookup mein madad karta hai, par queries ki ginti alag sawal hai. Yeh Amazon ka trace nahi hai.
-en: A system like Amazon could send a separate query for every order. An index helps one lookup, and the count of queries is a different question. This is not an Amazon trace.
+name: IRCTC
+hi: Ek system jaise IRCTC har order ke liye alag query bhej sakta hai. Index ek lookup mein madad karta hai, par queries ki ginti alag sawal hai.
+en: A system like IRCTC could send a separate query for every order. An index helps one lookup, and the count of queries is a different question.
 :::
 
 :::steps
 title: Fix the count, then the lookup
-subtitle: Jaise Amazon ek order pe ek extra query na bheje
+subtitle: Jaise IRCTC ek order pe ek extra query na bheje
 nodes: 1 query | N queries | index seek
 captions: parents | loop | one lookup
 pill: warn | N+1
-step: 1. Parents | Pehli query order ki list laati hai
-step: 2. Loop | Har order pe ek aur query jaati hai
-step: 3. Index | Ek lookup seek ho sakta hai, ginti alag hai
+step: 1. Parents | Pehli query order ki list laati hai | focus: 0
+step: 2. Loop | Har order pe ek aur query jaati hai | focus: 1
+step: 3. Index | Ek lookup seek ho sakta hai, ginti alag hai | focus: 2
 :::
 
 ### 5.1 What the drawing shows
@@ -259,18 +363,220 @@ Ek query har parent row pe, yeh N+1 pattern hai. Pehli query parents laati hai. 
 
 ### 5.2 Where the next chapters go
 
+:::steps
+title: Where the next chapters go
+subtitle: Jaise Where the next chapters go ko chhote example se trace karo
+nodes: EXPLAIN QUERY PLAN | % | LIKE 'A%' | SEARCH
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. EXPLAIN QUERY PLAN | batata hai ki ek query search hai ya scan, aur kaun sa index laga. | focus: 0
+step: 2. % | Woh yeh nahi batata ki aapne ek request mein sau queries bhej di hain. | focus: 1
+step: 3. LIKE 'A%' | Ginti aapke loop mein hai. | focus: 2
+step: 4. SEARCH | Query Optimization (../query-optimization/) plan ko aur dheere query ko padhti hai. | focus: 3
+:::
+
 `EXPLAIN QUERY PLAN` batata hai ki ek query search hai ya scan, aur kaun sa index laga. Woh yeh nahi batata ki aapne ek request mein sau queries bhej di hain. Ginti aapke loop mein hai. [Query Optimization](../query-optimization/) plan ko aur dheere query ko padhti hai. [JDBC](../jdbc/) dikhata hai ki Java se woh queries kaise jaati hain. Index chapter yahin rukta hai: sahi column, left prefix, aur kam queries. Drawing ka 50 wala caption drawing ka apna example hai. Use kisi company ka number mat samajhna.
 
 > Yaad rakho: left column search karta hai. Function aur leading `%` scan karte hain. Default `LIKE 'A%'` bhi scan hai jab tak case-sensitive like on na ho. Chhoti table ka `SEARCH` yeh proof nahi ki planner ne index chhod diya.
 
+## Summary
+
+- **1. A sorted roadside index.** B-tree (balanced tree) ka naam darawna lagta hai.
+- **2. Composite index and the leftmost prefix.** ![Left column index se kai round trips kam](../../../assets/linkedin/n-plus-one-indexing.png)
+- **3. When an index is not used.** `UPPER(name) = 'ASHA'` column ko pehle badal kar compare karta hai.
+- **4. Selectivity and the cost of writes.** Selectivity ka matlab hai filter kitni rows chhodta hai.
+- **5. Many queries beside one lookup.** Neeche wali drawing ek lesson ki drawing hai.
+- left column search karta hai. Function aur leading `%` scan karte hain. Default `LIKE 'A%'` bhi scan hai jab tak case-sensitive like on na ho. Chhoti table ka `SEARCH` yeh proof nahi ki planner ne index chhod diya.
 ## Practice Questions
 
 1. Primary key index kyun hai, jab `CREATE INDEX` alag se id pe nahi likha?
+
+:::answer
+**Jawab:** Primary key khud index hai. `CREATE INDEX` id pe alag se nahi likha, phir bhi `pragma_index_list` naam `sqlite_autoindex_t_1` aur origin `pk` dikhata hai.
+
+1. Primary key woh column hai jo har row ko alag pehchanta hai. Dohra id reject hota hai. Engine is pehchaan ko tez rakhne ke liye side structure banata hai.
+2. Index woh extra structure hai jo column ki value se row tak jump karata hai, poori table padhe bina. Primary key ka index aapke `CREATE INDEX` se nahi banta. SQLite use `sqlite_autoindex_...` naam se khud banata hai.
+3. `origin` ki value `pk` hai. Iska matlab hai yeh index primary key ki wajah se hai, kisi aur column ki wajah se nahi.
+4. `city` pe abhi koi auto index nahi. City se dhoondhna ho to alag `CREATE INDEX` chahiye.
+
+```sql
+CREATE TABLE t (
+  id INT PRIMARY KEY,
+  city TEXT
+);
+SELECT name, origin FROM pragma_index_list('t');
+```
+
+**Expected output**
+
+```output
+name|origin
+sqlite_autoindex_t_1|pk
+```
+
+**Edges:** Khali table pe bhi yeh index dikhta hai, kyunki shape se banta hai, rows se nahi. `UNIQUE` column pe bhi auto index ban sakta hai, origin `u` hota hai. Bina primary key ke table pe `pk` wali line nahi aati. Do columns ki primary key ek hi auto index banati hai, do alag nahi.
+:::
+
 2. `idx_city_score` pe city akeli search kyun hai aur score akela scan kyun hai?
+
+:::answer
+**Jawab:** `idx_city_score` pe city akeli search hai, kyunki city index ka baaya column hai. Score akela scan hai, kyunki score baayein se shuru nahi hota.
+
+1. Index `(city, score)` pe hai. Index woh structure hai jo left column se jump karta hai. Baaya, ya leftmost, column `city` hai.
+2. `city = 'Delhi'` us prefix se shuru hota hai. Plan `SEARCH t USING INDEX idx_city_score (city=?)` hai.
+3. `city = 'Delhi' AND score = 90` dono columns usi order mein deta hai. Plan search rehta hai, aur detail mein `city=? AND score=?` aata hai.
+4. `score = 90` city ko chhod kar beech ke column pe jaata hai. Left prefix nahi mila, isliye plan `SCAN t` hai. Poori table padhi jaati hai.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Pune', 'Rahul', 70);
+CREATE INDEX idx_city_score ON t(city, score);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi' AND score = 90;
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE score = 90;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_city_score (city=?)
+
+plan
+SEARCH t USING INDEX idx_city_score (city=? AND score=?)
+
+plan
+SCAN t
+```
+
+**Edges:** Khali table pe bhi yahi plans rehte hain. Plan rows ki ginnti nahi batata. `score = 90 AND city = 'Delhi'` likhne ka order ulta ho to bhi search ban sakta hai, kyunki dono values maujood hain. Sirf score pe alag index ho to woh query search ban jaati hai. NULL city index mein ho sakti hai, lekin `= 'Delhi'` use nahi chunta.
+:::
+
 3. Case-sensitive `LIKE 'A%'` ka plan range kyun dikhta hai, aur `LIKE '%ha'` scan kyun hai?
+
+:::answer
+**Jawab:** Case-sensitive `LIKE 'A%'` range search hai: `name>? AND name<?`. `LIKE '%ha'` scan hai, kyunki leading `%` kisi prefix se jump nahi karne deta.
+
+1. `PRAGMA case_sensitive_like = ON` `LIKE` ko ASCII pe case-blind nahi rehne deta. Index tab sorted text ki range bana sakta hai.
+2. `A%` ka matlab hai naam `A` se shuru ho. Leading wildcard nahi hai. Plan `SEARCH t USING INDEX idx_name (name>? AND name<?)` hai.
+3. `%ha` ke aage `%` hai. Yeh leading wildcard hai. Engine ko har naam padhna padta hai, isliye `SCAN t`.
+4. Rows mein `As%` jaisa prefix Asha ko chunta hai. `%ha` Asha aur Neha ko chunta hai, kyunki dono `ha` pe khatam hote hain. Plan alag hai, result alag sawal hai.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT);
+INSERT INTO t VALUES (1, 'Delhi', 'Asha'), (2, 'Delhi', 'Neha'), (3, 'Pune', 'Rahul');
+CREATE INDEX idx_name ON t(name);
+PRAGMA case_sensitive_like = ON;
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'A%';
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
+SELECT id, name FROM t WHERE name LIKE 'A%' ORDER BY id;
+SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_name (name>? AND name<?)
+
+plan
+SCAN t
+
+id|name
+1|Asha
+
+id|name
+1|Asha
+2|Neha
+```
+
+**Edges:** Khali table pe plans wahi rehte hain aur dono selects sirf header dete hain. `LIKE 'a%'` case-sensitive mode mein Asha ko nahi chunta, kyunki `a` aur `A` alag hain. NULL naam kisi pattern se match nahi hota. Beech ka wildcard, `A%a`, prefix se shuru ho to range ban sakta hai, shuru ka `%` use scan pe le jaata hai.
+:::
+
 4. `UPPER(name) = 'ASHA'` scan kyun hai jab `idx_name` maujood hai?
+
+:::answer
+**Jawab:** `UPPER(name) = 'ASHA'` scan hai, chahe `idx_name` maujood ho, kyunki index `Asha` store karta hai aur query `ASHA` dhoondhti hai. Function column ko dhak deta hai.
+
+1. `idx_name` naam ki asli spelling pe bana hai. Index woh structure hai jo stored value se jump karta hai.
+2. `UPPER(name)` pehle har naam ko badal kar bada karta hai, phir barabar dekhta hai. Index ke paas `ASHA` naam ki entry nahi, `Asha` hai.
+3. Engine har row pe function chalaata hai. Plan `SCAN t` hai. Index use nahi hota.
+4. Seedha `name = 'Asha'` index use kar sakta hai. Function ko column se hatao, value ko function mein daalo, jaise stored value pehle se upper ho.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(name) = 'ASHA';
+SELECT id FROM t WHERE UPPER(name) = 'ASHA';
+```
+
+**Expected output**
+
+```output
+plan
+SCAN t
+
+id
+1
+```
+
+**Edges:** Khali table pe plan phir bhi scan hai aur select sirf header deta hai. Naam pehle se `ASHA` store ho to `UPPER` phir bhi scan karta hai, result mein woh row aa jaati hai. `name = 'ASHA'` is sample mein koi row nahi deta, kyunki stored text `Asha` hai. NULL pe `UPPER` NULL hai, aur `= 'ASHA'` use nahi chunta.
+:::
+
 5. Default `LIKE 'A%'` ek row ki table pe bhi scan kyun hai?
+
+:::answer
+**Jawab:** Default `LIKE 'A%'` ek row ki table pe bhi `SCAN t` hai. Case-blind `LIKE` index ki seedhi range nahi banaata, isliye chhoti table bhi search ka bahana nahi.
+
+1. Table mein sirf Asha hai aur `idx_name` maujood hai. Index hai, plan search nahi.
+2. Default SQLite `LIKE` ASCII letters ka case nahi dekhta. `A` aur `a` dono match ho sakte hain. Sorted index ki ek range `A` se `B` tak yeh wada nahi kar paati.
+3. Plan `SCAN t` hai. Ek hi row hai, phir bhi planner scan likhta hai.
+4. `PRAGMA case_sensitive_like = ON` ke baad yahi prefix search ban sakta hai. Setting alag, plan alag. Default setting yahi scan hai.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
+INSERT INTO t VALUES (1, 'Asha');
+CREATE INDEX idx_name ON t(name);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';
+```
+
+**Expected output**
+
+```output
+plan
+SCAN t
+```
+
+**Edges:** Zero rows pe bhi default plan scan rehta hai. `name = 'Asha'` isi index pe search ho sakta hai, kyunki barabar case-blind nahi. Leading `%` case-sensitive mode mein bhi scan rehta hai. NULL naam is `LIKE` se match nahi hota, scan phir bhi poori table dekhta hai.
+:::
+
 6. Chhoti table ka `SEARCH` selectivity wale skip ko kyun prove nahi karta, aur N+1 drawing index se extra queries kyun nahi mitati?
+
+:::answer
+**Jawab:** Do rows pe `city = 'Delhi'` ka plan `SEARCH` hai. Yeh selectivity wala skip prove nahi karta, kyunki chhoti table pe planner index chhodne ka scene dikhata hi nahi. N+1 drawing ki extra queries index se nahi mit-ti.
+
+1. Selectivity ka matlab hai filter kitni rows chhodta hai. Lagbhag har row match kare to index se jump ke baad bhi lagbhag poori table padhni padti hai. Planner tab scan chun sakta hai. Yeh "ho sakta hai" hai, chhoti table ka wada nahi.
+2. Is table mein do rows hain, ek Delhi. Plan `SEARCH t USING INDEX idx_city` hai. Isko mat padho jaise planner ne wide match ke liye index chhoda ho. Scene hi nahi chala.
+3. Score akela issi table pe scan ho sakta hai, lekin wajah left prefix hai, selectivity nahi.
+4. N+1 ka matlab hai pehli query parents laaye, phir loop har parent ki alag query bheje. Index ek lookup ko seek bana sakta hai. Woh extra queries ki ginnti nahi mitaata. Drawing ke dono masle alag hain.
+
+```sql
+CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
+INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Pune', 70);
+CREATE INDEX idx_city ON t(city);
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
+```
+
+**Expected output**
+
+```output
+plan
+SEARCH t USING INDEX idx_city (city=?)
+```
+
+**Edges:** Khali table pe bhi search likha ho sakta hai. Ek hi city ki sau rows pe planner scan chun sakta hai, aur yeh do-row plan us faisle ka saboot nahi. Index har `INSERT` pe update hota hai, chahe koi query use na kare. Loop ki ginnti `EXPLAIN` mein dikhti hi nahi. `EXPLAIN` ek statement ka plan hai.
+:::
 
 ## Assignment
 

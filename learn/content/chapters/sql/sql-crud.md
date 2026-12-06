@@ -17,23 +17,35 @@ Scripts SQLite pe chalti hain. Output boxes wahi hain jo build milata hai. `Dosa
 ## 1. CREATE and INSERT
 
 :::company
-name: Swiggy
-hi: Ek system jaise Swiggy ek nayi dish ko ek INSERT se menu table mein daal sakta hai. Yeh Swiggy ka menu table nahi hai.
-en: A system like Swiggy could add a new dish with one INSERT into a menu table. This is not Swiggy's menu table.
+name: IRCTC
+hi: Ek system jaise IRCTC ek nayi dish ko ek INSERT se menu table mein daal sakta hai.
+en: A system like IRCTC could add a new dish with one INSERT into a menu table.
 :::
 
 :::steps
 title: A row is born
-subtitle: Jaise Swiggy menu mein ek dish ki row likhe
+subtitle: Jaise IRCTC menu mein ek dish ki row likhe
 nodes: CREATE | INSERT | Row
 captions: shape | values | stored
 pill: ok | 3 rows
-step: 1. Shape | id, name, price, city
-step: 2. Values | Dosa, Idli, Chai
-step: 3. Missing city | Idli ki city NULL hai
+step: 1. Shape | id, name, price, city | focus: 0
+step: 2. Values | Dosa, Idli, Chai | focus: 1
+step: 3. Missing city | Idli ki city NULL hai | focus: 2
 :::
 
 ### 1.1 Shape first
+
+:::steps
+title: Shape first
+subtitle: Jaise Shape first ko chhote example se trace karo
+nodes: CREATE TABLE | id INT PRIMARY KEY | name TEXT NOT NULL | price INT NOT NULL
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. CREATE TABLE | columns, types, aur rules likhta hai. | focus: 0
+step: 2. id INT PRIMARY KEY | har id ko alag aur zaroori banata hai. | focus: 1
+step: 3. name TEXT NOT NULL | city ko optional chhodta hai, isliye NULL ja sakta hai. | focus: 2
+step: 4. price INT NOT NULL | String literal single quote mein hota hai: . | focus: 3
+:::
 
 `CREATE TABLE` columns, types, aur rules likhta hai. `id INT PRIMARY KEY` har id ko alag aur zaroori banata hai. `name TEXT NOT NULL` khaali naam rokta hai. `price INT NOT NULL` price maangta hai. `city TEXT` city ko optional chhodta hai, isliye NULL ja sakta hai.
 
@@ -90,14 +102,46 @@ id|name
 Kai rows ek statement mein bhi ja sakti hain: `VALUES (1, 'Dosa', 80), (2, 'Idli', 40)`. Ek statement ek round trip hai. JDBC chapter batch dikhayega, jo kai statements ko ek saath bhejta hai. Yahan SQL hi kaafi hai.
 
 ```java MenuInsert.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class MenuInsert {
-    public static void main(String[] args) {
-        // Java picture of the three inserted rows, including the NULL city
-        System.out.println("id|name|price|city");
-        System.out.println("1|Dosa|80|Delhi");
-        System.out.println("2|Idli|40|NULL");
-        System.out.println("3|Chai|20|Pune");
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:MenuInsert;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // real insert on H2, including a NULL city
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40), price INT, city VARCHAR(40))");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO dish (id, name, price, city) VALUES (?, ?, ?, ?)")) {
+                Object[][] rows = {{1, "Dosa", 80, "Delhi"}, {2, "Idli", 40, null}, {3, "Chai", 20, "Pune"}};
+                for (Object[] row : rows) {
+                    ps.setInt(1, (int) row[0]);
+                    ps.setString(2, (String) row[1]);
+                    ps.setInt(3, (int) row[2]);
+                    if (row[3] == null) ps.setNull(4, java.sql.Types.VARCHAR);
+                    else ps.setString(4, (String) row[3]);
+                    ps.executeUpdate();
+                }
+            }
+            System.out.println("id|name|price|city");
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, name, price, city FROM dish ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    System.out.println(rs.getInt(1) + "|" + rs.getString(2) + "|" + rs.getInt(3) + "|" + cell(rs, 4));
+                }
+            }
+        }
+    }
+
 }
 ```
 
@@ -113,23 +157,36 @@ id|name|price|city
 ## 2. SELECT and aliases
 
 :::company
-name: Zomato
-hi: Ek system jaise Zomato price ko rupees naam se dikha sakta hai, table ka column badle bina. Yeh Zomato ka menu API nahi hai.
-en: A system like Zomato could show price under the name rupees without changing the table column. This is not Zomato's menu API.
+name: Uber
+hi: Ek system jaise Uber price ko rupees naam se dikha sakta hai, table ka column badle bina.
+en: A system like Uber could show price under the name rupees without changing the table column.
 :::
 
 :::steps
 title: Rename the heading
-subtitle: Jaise Zomato price ko rupees ke heading se dikhaye
+subtitle: Jaise Uber price ko rupees ke heading se dikhaye
 nodes: price | AS | rupees
 captions: column | alias | heading
 pill: ok | same 80
-step: 1. Column | price ki value 80 hai
-step: 2. AS | Heading rupees ban jaati hai
-step: 3. Table | Disk pe column ab bhi price hai
+step: 1. Column | price ki value 80 hai | focus: 0
+step: 2. AS | Heading rupees ban jaati hai | focus: 1
+step: 3. Table | Disk pe column ab bhi price hai | focus: 0
+step: 4. rupees | Yeh node rupees hai. Picture mein iska kaam heading hai. | focus: 2
 :::
 
 ### 2.1 A list, not a star
+
+:::steps
+title: A list, not a star
+subtitle: Jaise A list, not a star ko chhote example se trace karo
+nodes: SELECT name, price | SELECT * | WHERE id = 1 | WHERE
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. SELECT name, price | sirf woh do columns laata hai. | focus: 0
+step: 2. SELECT * | Star lesson mein dekhne ke liye theek hai. | focus: 1
+step: 3. WHERE id = 1 | Service mein naam likho, taaki naya column aapke column number ko na khiska de. | focus: 2
+step: 4. WHERE | Agle chapter mein gehra hoga. | focus: 3
+:::
 
 `SELECT name, price` sirf woh do columns laata hai. `SELECT *` sab laata hai. Star lesson mein dekhne ke liye theek hai. Service mein naam likho, taaki naya column aapke column number ko na khiska de. `WHERE id = 1` sirf ek row rakhta hai. Agle chapter mein `WHERE` gehra hoga. Yahan barabar wala test kaafi hai.
 
@@ -166,23 +223,36 @@ Dosa|80|90
 ## 3. UPDATE and the missing WHERE
 
 :::company
-name: PhonePe
-hi: Ek system jaise PhonePe ek payment ki amount sirf uski id pe badle, saari rows pe nahi. Yeh PhonePe ka ledger nahi hai.
-en: A system like PhonePe could change one payment amount by its id, not every row. This is not PhonePe's ledger.
+name: Google Maps
+hi: Ek system jaise Google Maps ek payment ki amount sirf uski id pe badle, saari rows pe nahi.
+en: A system like Google Maps could change one payment amount by its id, not every row.
 :::
 
 :::steps
 title: One row, or every row
-subtitle: Jaise PhonePe sirf ek payment id ka amount badle
+subtitle: Jaise Google Maps sirf ek payment id ka amount badle
 nodes: WHERE id=1 | price 90 | other rows
 captions: filter | new value | untouched
 pill: warn | no WHERE
-step: 1. With WHERE | Sirf id 1 ki price 90
-step: 2. No match | id 99 kuch nahi badalta
-step: 3. No WHERE | Har price 10 ho jaati hai
+step: 1. With WHERE | Sirf id 1 ki price 90 | focus: 1
+step: 2. No match | id 99 kuch nahi badalta | focus: 1
+step: 3. No WHERE | Har price 10 ho jaati hai | focus: 2
+step: 4. WHERE id=1 | Yeh node WHERE id=1 hai. Picture mein iska kaam filter hai. | focus: 0
 :::
 
 ### 3.1 A precise update
+
+:::steps
+title: A precise update
+subtitle: Jaise A precise update ko chhote example se trace karo
+nodes: UPDATE dish SET price = 90 W | SET | WHERE | AND
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. UPDATE dish SET price = 90 W | Yeh assignment hai, comparison nahi. | focus: 0
+step: 2. SET | ka matlab "90 kar do" hai, "check karo 90 hai" nahi. | focus: 1
+step: 3. WHERE | Agar kisi row se na miley, statement chup chaap 0 rows badalti hai. | focus: 2
+step: 4. AND | Id 99 pe update ke baad id 1 ki price 80 hi rehti hai. | focus: 3
+:::
 
 `UPDATE dish SET price = 90 WHERE id = 1` sirf id 1 ko chhuta hai. `SET` nayi value hai. `WHERE` kaun si rows. Dono ke beech `AND` nahi aata. Yeh assignment hai, comparison nahi. `SET price = 90` ka matlab "90 kar do" hai, "check karo 90 hai" nahi.
 
@@ -247,8 +317,8 @@ id|price
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai. Yeh Zomato ka delete button nahi hai.
-en: A system like Zomato could remove one closed dish and leave the menu table in place. This is not Zomato's delete button.
+hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai.
+en: A system like Zomato could remove one closed dish and leave the menu table in place.
 :::
 
 :::steps
@@ -257,12 +327,25 @@ subtitle: Jaise Zomato ek dish hataye aur menu table rakhe
 nodes: DELETE | empty | DROP
 captions: one row | zero rows | no table
 pill: bad | shape gone
-step: 1. DELETE WHERE | Sirf id 3 jaati hai
-step: 2. DELETE all | Rows 0, table rehti hai
-step: 3. DROP | Catalog mein table nahi bachti
+step: 1. DELETE WHERE | Sirf id 3 jaati hai | focus: 0
+step: 2. DELETE all | Rows 0, table rehti hai | focus: 0
+step: 3. DROP | Catalog mein table nahi bachti | focus: 2
+step: 4. empty | Yeh node empty hai. Picture mein iska kaam zero rows hai. | focus: 1
 :::
 
 ### 4.1 Delete is a row filter
+
+:::steps
+title: Delete is a row filter
+subtitle: Jaise Delete is a row filter ko chhote example se trace karo
+nodes: DELETE FROM dish WHERE id =  | DELETE | UPDATE ... SET city = NULL | WHERE
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. DELETE FROM dish WHERE id = | Dosa aur Idli rehte hain. | focus: 0
+step: 2. DELETE | ka koi column list nahi hota. | focus: 1
+step: 3. UPDATE ... SET city = NULL | Ek column khali karna hai, delete nahi. | focus: 2
+step: 4. WHERE | Bina ke har row hata deta hai. | focus: 3
+:::
 
 `DELETE FROM dish WHERE id = 3` sirf Chai hatati hai. Dosa aur Idli rehte hain. `DELETE` ka koi column list nahi hota. Poori row jaati hai. Ek column khali karna `UPDATE ... SET city = NULL` hai, delete nahi.
 
@@ -317,15 +400,48 @@ name
 ```
 
 ```java DeleteOne.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
 public class DeleteOne {
-    public static void main(String[] args) {
-        // after DELETE WHERE id = 3, Dosa and Idli remain
-        System.out.println("id|name");
-        System.out.println("1|Dosa");
-        System.out.println("2|Idli");
-        System.out.println("left");
-        System.out.println(2);
+    static Connection open() throws Exception {
+        return DriverManager.getConnection("jdbc:h2:mem:DeleteOne;DB_CLOSE_DELAY=-1", "sa", "");
     }
+    static String cell(ResultSet rs, int i) throws Exception {
+        String value = rs.getString(i);
+        return rs.wasNull() ? "NULL" : value;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // delete id 3 on H2, then read who remains
+        try (Connection c = open(); Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(40))");
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO dish (id, name) VALUES (?, ?)")) {
+                ps.setInt(1, 1); ps.setString(2, "Dosa"); ps.executeUpdate();
+                ps.setInt(1, 2); ps.setString(2, "Idli"); ps.executeUpdate();
+                ps.setInt(1, 3); ps.setString(2, "Chai"); ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM dish WHERE id = ?")) {
+                ps.setInt(1, 3);
+                ps.executeUpdate();
+            }
+            System.out.println("id|name");
+            int left = 0;
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, name FROM dish ORDER BY id");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    System.out.println(rs.getInt(1) + "|" + rs.getString(2));
+                    left++;
+                }
+            }
+            System.out.println("left");
+            System.out.println(left);
+        }
+    }
+
 }
 ```
 
@@ -342,29 +458,53 @@ left
 ## 5. A full CRUD story
 
 :::company
-name: Myntra
-hi: Ek system jaise Myntra ek sku banaye, price badle, aur band size ki row hataye. Yeh Myntra ka catalog nahi hai.
-en: A system like Myntra could create a sku, change its price, and remove a closed size. This is not Myntra's catalog.
+name: Swiggy
+hi: Ek system jaise Swiggy ek sku banaye, price badle, aur band size ki row hataye.
+en: A system like Swiggy could create a sku, change its price, and remove a closed size.
 :::
 
 :::steps
 title: One sku, three verbs
-subtitle: Jaise Myntra ek sku likhe, price badle, phir hataye
+subtitle: Jaise Swiggy ek sku likhe, price badle, phir hataye
 nodes: INSERT 500 | UPDATE 450 | DELETE
 captions: created | priced | gone
 pill: ok | final one row
-step: 1. Insert | Kurta 500 se shuru
-step: 2. Update | Id 1 ab 450
-step: 3. Delete | Id 2 hat gayi, id 1 bachi
+step: 1. Insert | Kurta 500 se shuru | focus: 0
+step: 2. Update | Id 1 ab 450 | focus: 1
+step: 3. Delete | Id 2 hat gayi, id 1 bachi | focus: 2
 :::
 
 ### 5.1 Before and after on paper
+
+:::steps
+title: Before and after on paper
+subtitle: Jaise Before and after on paper ko chhote example se trace karo
+nodes: id | Before | and | after
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. id | Shuru ki table khali hai. | focus: 0
+step: 2. Before | Insert ke baad do rows: Kurta 500, Shirt 700. | focus: 1
+step: 3. and | Update id 1 ko 450 karta hai. | focus: 2
+step: 4. after | Aakhri table mein sirf Kurta 450 hai. | focus: 3
+:::
 
 Shuru ki table khali hai. Insert ke baad do rows: Kurta 500, Shirt 700. Update id 1 ko 450 karta hai. Shirt 700 rehti hai. Delete id 2 hatata hai. Aakhri table mein sirf Kurta 450 hai. Har verb ke baad poori table likho. Output sirf ant dikhata hai. Beech ki state aapki zimmedari hai, taaki aap sirf last line yaad na kar lo.
 
 `id` primary key hai, isliye update aur delete usi se chunte hain. Naam se update karna tab khatarnak hai jab do rows ka naam milta ho. Dono badal jayengi. Key se chunna ek row ka wada hai, jab tak key sach mein unique ho.
 
 ### 5.2 What this chapter did not do
+
+:::steps
+title: What this chapter did not do
+subtitle: Jaise What this chapter did not do ko chhote example se trace karo
+nodes: WHERE | = | AND | LIKE
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. WHERE | , , aur agle chapter mein hain. | focus: 0
+step: 2. = | do tables ko baad mein jodta hai. | focus: 1
+step: 3. AND | Ek do tables ko SQLite mein seedha nahi jodta us tarah jaise kuch engines dete hain. | focus: 2
+step: 4. LIKE | Jab do tables badalni hon, pehle select se ids nikaalo, phir update karo, aur transaction mein rakho. | focus: 3
+:::
 
 Yahan `WHERE` sirf `=` hai. `AND`, `LIKE`, aur `IS NULL` agle chapter mein hain. `JOIN` do tables ko baad mein jodta hai. Ek `UPDATE` do tables ko SQLite mein seedha nahi jodta us tarah jaise kuch engines `UPDATE ... FROM` dete hain. Jab do tables badalni hon, pehle select se ids nikaalo, phir update karo, aur transaction mein rakho.
 
@@ -391,14 +531,204 @@ id|name|price
 
 > Yaad rakho: INSERT row banata hai, SELECT padhta hai, UPDATE badalta hai, DELETE row hatata hai, DROP table hatata hai. Bina WHERE ke update aur delete sab par lagte hain.
 
+## Summary
+
+- **1. CREATE and INSERT.** `CREATE TABLE` columns, types, aur rules likhta hai.
+- **2. SELECT and aliases.** `SELECT name, price` sirf woh do columns laata hai.
+- **3. UPDATE and the missing WHERE.** `UPDATE dish SET price = 90 WHERE id = 1` sirf id 1 ko chhuta hai.
+- **4. DELETE, DROP, and TRUNCATE.** `DELETE FROM dish WHERE id = 3` sirf Chai hatati hai.
+- **5. A full CRUD story.** Insert ke baad do rows: Kurta 500, Shirt 700.
+- `UPDATE` bina `WHERE` ke poori table hai. Pehle wahi filter `SELECT` se gino.
+- INSERT row banata hai, SELECT padhta hai, UPDATE badalta hai, DELETE row hatata hai, DROP table hatata hai. Bina WHERE ke update aur delete sab par lagte hain.
 ## Practice Questions
 
 1. `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)` city NULL kyun hai?
+
+:::answer
+**Jawab:** City NULL hai kyunki `INSERT` ne column list mein `city` likha hi nahi. Idli ki row `2|Idli|40|NULL` hai.
+
+1. Table mein `city` hai, aur uspe default nahi. Jo column insert ki list mein na ho, aur default na ho, woh NULL rehta hai. NULL ka matlab hai value nahi di gayi, khali string nahi.
+2. Statement `(id, name, price)` likhta hai aur values `(2, 'Idli', 40)`. Teen values teen columns mein jaati hain. City us mapping mein nahi.
+3. `NOT NULL` name aur price pe hai, city pe nahi. Isliye missing city allowed hai. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
+4. Result ki doosri line yahi Idli hai. Dosa ki city Delhi hai, kyunki us insert ne city di thi. Chai ki city Pune hai, kyunki `VALUES` ne chaaron columns bhare.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40);
+INSERT INTO dish VALUES (3, 'Chai', 20, 'Pune');
+SELECT id, name, price, city FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price|city
+1|Dosa|80|Delhi
+2|Idli|40|NULL
+3|Chai|20|Pune
+```
+
+**Edges:** `city` ko `''` doge to NULL nahi, khali text save hota hai. Column `NOT NULL` ho aur use chhod do, to `NOT NULL constraint failed` aata hai. Default `Delhi` ho to missing city NULL nahi, Delhi hoti hai. Doosri Idli same id pe `UNIQUE constraint failed` deti hai.
+:::
+
 2. `price AS rupees` table ke column ka naam badalta hai ya sirf result ki heading?
+
+:::answer
+**Jawab:** `price AS rupees` sirf result ki heading badalta hai. Table ka column `price` rehta hai, aur value `80` dono queries mein wahi hai.
+
+1. `AS` result ke column ko naya naam deta hai. Pehli query ki heading `rupees` hai. Yeh table ki definition nahi badalta.
+2. Doosri query bina `AS` ke `price` heading dikhati hai. Value phir `80` hai. Disk pe column ka naam `price` hai.
+3. `price + 10` naya hisaab hai, `90`, aur woh bhi sirf result mein hai. `UPDATE` nahi hua.
+4. `WHERE id = 1` Dosa chunta hai. Idli is result mein nahi. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
+
+```sql
+CREATE TABLE dish (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INT NOT NULL,
+  city TEXT
+);
+INSERT INTO dish (id, name, price, city) VALUES (1, 'Dosa', 80, 'Delhi');
+SELECT name AS dish_name, price AS rupees, price + 10 AS with_tip
+FROM dish
+WHERE id = 1;
+SELECT price FROM dish WHERE id = 1;
+```
+
+**Expected output**
+
+```output
+dish_name|rupees|with_tip
+Dosa|80|90
+
+price
+80
+```
+
+**Edges:** Khali table pe dono queries sirf header deti hain, heading `rupees` phir bhi usi query ki hoti hai. `AS` ke baad `UPDATE dish SET rupees = 1` fail hota hai, kyunki table mein `rupees` naam ka column nahi. NULL price is table mein allowed nahi. Do rows pe `AS` har result row ki heading same rakhta hai.
+:::
+
 3. `UPDATE dish SET price = 90 WHERE id = 1` ke baad Idli ki price kya rehti hai, agar woh pehle 40 thi?
+
+:::answer
+**Jawab:** Idli ki price `40` rehti hai. `UPDATE` sirf id `1` ko `90` karta hai, jo Dosa hai.
+
+1. Shuruaat mein id `1` ki price `80` hai aur id `2` ki `40`. Id `2` Idli hai.
+2. `UPDATE dish SET price = 90 WHERE id = 1` un rows ko chhedta hai jinka id `1` hai. Sirf Dosa match karti hai.
+3. Idli ka id `2` hai. `WHERE` use chunta hi nahi, isliye `40` waisi hi rehti hai.
+4. Result `1|90` aur `2|40` hai. Primary key `id` ek row tak update ko simat-ti hai. Primary key woh column hai jo row ko pehchanta hai.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT NOT NULL, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 'Dosa', 80), (2, 'Idli', 40);
+UPDATE dish SET price = 90 WHERE id = 1;
+SELECT id, name, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+id|name|price
+1|Dosa|90
+2|Idli|40
+```
+
+**Edges:** `WHERE` hata do to Idli bhi `90` ho jaati hai. Khali table pe update `0` rows chhedta hai. Id `1` do baar `90` karo to doosri baar value wahi rehti hai. `price` NULL set karoge to `NOT NULL constraint failed` aata hai aur purani `40` rehti hai.
+:::
+
 4. `WHERE id = 99` kisi row se na miley to update error deta hai ya chup rehta hai?
+
+:::answer
+**Jawab:** Update chup rehta hai. Error nahi aata. `rows_changed` `0` hai aur price `80` rehti hai.
+
+1. Table mein sirf id `1` hai, price `80`. `WHERE id = 99` kisi row se nahi milta.
+2. `UPDATE` match na hone pe exception nahi phenkta. Woh zero rows likhta hai. `changes()` us statement ki ginnti `0` batata hai.
+3. Baad ki `SELECT` wahi `1|80` dikhati hai. Koi nayi row `99` nahi bani.
+4. Chup rehna success hai, "row mil gayi" ka signal nahi. Kitni rows badlin, yeh alag se ginna padta hai.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, price INT NOT NULL);
+INSERT INTO dish VALUES (1, 80);
+UPDATE dish SET price = 1 WHERE id = 99;
+SELECT changes() AS rows_changed;
+SELECT id, price FROM dish ORDER BY id;
+```
+
+**Expected output**
+
+```output
+rows_changed
+0
+
+id|price
+1|80
+```
+
+**Edges:** Khali table pe bhi `rows_changed` `0` hai aur koi error nahi. Id `1` pe update `1` dikhata hai. `CHECK` todne wala update chup nahi rehta, woh error deta hai aur purani price rehti hai. Do rows id `99` se na milen to phir bhi `0` hai.
+:::
+
 5. Bina `WHERE` ke `DELETE FROM dish` ke baad `COUNT(*)` kya hai, aur table kahan hai?
+
+:::answer
+**Jawab:** `COUNT(*)` `0` hai. Table `sqlite_master` mein ab bhi `dish` naam se maujood hai. Rows gayi, shape raha.
+
+1. `DELETE FROM dish` bina `WHERE` ke har row hataata hai. Dosa aur Idli dono jaate hain.
+2. `COUNT(*)` bachi rows ginnta hai. Zero rows hain, isliye `0`. Khali table ka count `0` hai, NULL nahi.
+3. `sqlite_master` catalog hai. `type = 'table'` aur naam `dish` ki line ab bhi aati hai. `DROP` nahi hua.
+4. Agli `INSERT` isi table mein chal sakti hai. Nayi table banana zaroori nahi.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa'), (2, 'Idli');
+DELETE FROM dish;
+SELECT COUNT(*) AS n FROM dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+n
+0
+
+name
+dish
+```
+
+**Edges:** `WHERE id = 99` wali delete bhi chup rehti hai aur count `2` rehta hai. Doosri baar bina `WHERE` ke delete phir `0` deta hai, error nahi. Primary key ki gayi id dubara insert ho sakti hai, jab tak auto-increment ka alag rule na ho. Primary key woh column hai jo row ko pehchanta hai. `DROP` ke baad yahi catalog query sirf header deti hai.
+:::
+
 6. `DROP TABLE` ke baad `sqlite_master` mein `dish` kyun nahi dikhti? `TRUNCATE` SQLite mein kyun nahi chala?
+
+:::answer
+**Jawab:** `DROP TABLE` ke baad `sqlite_master` mein `dish` nahi dikhti. Query sirf header `name` deti hai. `TRUNCATE` SQLite mein nahi chala, kyunki message `near "TRUNCATE": syntax error` aata hai.
+
+1. `DROP TABLE` object ko catalog se hataata hai. Rows ke saath shape bhi jaati hai.
+2. `SELECT name FROM sqlite_master ...` tab chalti hai jab table ja chuki ho. Koi data line nahi. Naam match nahi hua.
+3. `DELETE` sirf rows hatata hai aur naam catalog mein chhodta hai. `DROP` naam bhi le jaata hai. Isliye dono alag hain.
+4. `TRUNCATE TABLE` MySQL aur PostgreSQL ka khali karne wala command hai. SQLite is shabd ko jaanti nahi, isliye syntax error pe rukti hai. Yeh failing statement checked script mein nahi hai. SQLite pe khali karne ka chalta hua roop `DELETE FROM dish` hai.
+
+```sql
+CREATE TABLE dish (id INT PRIMARY KEY, name TEXT);
+INSERT INTO dish VALUES (1, 'Dosa');
+DROP TABLE dish;
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'dish';
+```
+
+**Expected output**
+
+```output
+name
+```
+
+**Edges:** Doosri baar `DROP TABLE dish` `no such table` deta hai. `DROP TABLE IF EXISTS dish` doosri baar chup rehta hai. Khali table ko drop karoge to bhi catalog se naam jaata hai. View ka naam `type = 'table'` filter mein nahi aata. `DELETE` ke baad yahi query `dish` dikhati hai.
+:::
 
 ## Assignment
 

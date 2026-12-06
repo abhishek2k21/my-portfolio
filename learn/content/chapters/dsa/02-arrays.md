@@ -19,25 +19,38 @@ Backend mein yeh ideas bill ki running total aur ek queue ke last item ko front 
 ## 1. Prefix sums
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart cart ki running total pehle se rakh sakta hai, taaki ek price range ek subtraction se nikal aaye. Yeh Flipkart ka checkout code nahi hai.
-en: A system like Flipkart could store a cart's running total so one price range comes out with a subtraction. This is not Flipkart's checkout code.
+name: IRCTC
+hi: Ek system jaise IRCTC cart ki running total pehle se rakh sakta hai, taaki ek price range ek subtraction se nikal aaye.
+en: A system like IRCTC could store a cart's running total so one price range comes out with a subtraction.
 :::
 
 :::steps
 title: Cart prefix
-subtitle: Jaise Flipkart cart ke prefix total se range bill nikale
+subtitle: Jaise IRCTC cart ke prefix total se range bill nikale
 nodes: [2] | [3] | [6] | [10]
 captions: start | so far | so far | all
 pill: ok | one subtract
-step: 1. Pehla item | Prefix seedha us item ki price
-step: 2. Aage jodo | Left ka total plus apni price
-step: 3. Range bill | Ant minus shuru se pehle wala slot
+step: 1. Pehla item | Prefix seedha us item ki price | focus: 0
+step: 2. Aage jodo | Left ka total plus apni price | focus: 1
+step: 3. Range bill | Ant minus shuru se pehle wala slot | focus: 2
+step: 4. [10] | Yeh node [10] hai. Picture mein iska kaam all hai. | focus: 3
 :::
 
 Har baar range ko shuru se jodna mehnga ho jaata hai. Prefix us jod ko pehle se rakh leta hai. Ek slot yeh yaad rakhta hai ki yahan tak ka total kya hai.
 
 ### 1.1 Build the prefix
+
+:::steps
+title: Build the prefix
+subtitle: Jaise Build the prefix ko chhote example se trace karo
+nodes: pre[i] | a[0] | a[i] | 2, 1, 3, 4
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. pre[i] | ka matlab hai se tak ka sum, dono ends samet. | focus: 0
+step: 2. a[0] | Yeh wahan tak ka jama hua hisaab hai. | focus: 1
+step: 3. a[i] | Jaise cricket mein har over ke baad scoreboard total dikhati hai, over ka alag run nahi. | focus: 2
+step: 4. 2, 1, 3, 4 | Agla sawal total se nikalta hai, shuru se ginti dobara nahi. | focus: 3
+:::
 
 `pre[i]` ka matlab hai `a[0]` se `a[i]` tak ka sum, dono ends samet. Yeh sirf `a[i]` nahi hai. Yeh wahan tak ka jama hua hisaab hai. Jaise cricket mein har over ke baad scoreboard total dikhati hai, over ka alag run nahi. Agla sawal total se nikalta hai, shuru se ginti dobara nahi.
 
@@ -65,7 +78,7 @@ Kyun yeh ek step hai? Bina prefix ke `1 + 3 + 4` ke liye teen jod chahiye. Range
 ```java PrefixSum.java run
 public class PrefixSum {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {2, 1, 3, 4};
         int[] pre = new int[a.length];
         pre[0] = a[0];
@@ -89,25 +102,39 @@ Pehli line `pre[3]` hai. `2 + 1 + 3 + 4 = 10`. Doosri line `pre[3] - pre[0]` hai
 ## 2. Rotate
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart cart ki aakhri item ko front pe la sakta hai aur baaki items ko ek kadam right khiska sakta hai. Yeh Flipkart ka cart engine nahi hai.
-en: A system like Flipkart could move the last cart item to the front and shift every other item one step to the right. This is not Flipkart's cart engine.
+name: Uber
+hi: Ek system jaise Uber cart ki aakhri item ko front pe la sakta hai aur baaki items ko ek kadam right khiska sakta hai.
+en: A system like Uber could move the last cart item to the front and shift every other item one step to the right.
 :::
 
 :::steps
 title: Right by one
-subtitle: Jaise Flipkart cart ka last item front pe aaye
+subtitle: Jaise Uber cart ka last item front pe aaye
 nodes: 4 | 1 | 2 | 3
 captions: front | shifted | shifted | end
 pill: ok | in place
-step: 1. Last bachaao | 4 ek variable mein, overwrite se pehle
-step: 2. End se likho | Har slot apne left neighbour ko le
-step: 3. Front pe | Saved 4 index 0 pe
+step: 1. Last bachaao | 4 ek variable mein, overwrite se pehle | focus: 0
+step: 2. End se likho | Har slot apne left neighbour ko le | focus: 1
+step: 3. Front pe | Saved 4 index 0 pe | focus: 0
+step: 4. 2 | Yeh node 2 hai. Picture mein iska kaam shifted hai. | focus: 2
+step: 5. 3 | Yeh node 3 hai. Picture mein iska kaam end hai. | focus: 3
 :::
 
 Right rotate by one ka matlab hai har value ek index aage chali jaaye. Jo value aakhri slot pe thi, woh front pe aa jaaye. Array ki length nahi badalti. Sirf values ghoomti hain.
 
 ### 2.1 Right by one
+
+:::steps
+title: Right by one
+subtitle: Jaise Right by one ko chhote example se trace karo
+nodes: 1, 2, 3, 4 | 4, 1, 2, 3 | 4 | 3
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. 1, 2, 3, 4 | Right by one ke baad hum chahte hain. | focus: 0
+step: 2. 4, 1, 2, 3 | jo index pe tha, woh index pe hai. | focus: 1
+step: 3. 4 | jo index pe tha, woh index pe hai. | focus: 2
+step: 4. 3 | Koi number naya nahi bana. | focus: 3
+:::
 
 Array `1, 2, 3, 4` hai. Right by one ke baad hum `4, 1, 2, 3` chahte hain. `4` jo index `3` pe tha, woh index `0` pe hai. `1` jo index `0` pe tha, woh index `1` pe hai. `2` ek kadam right. `3` ek kadam right. Koi number naya nahi bana. Koi number delete nahi hua. Sab wahi chaar hain, bas unki jagah badli hai.
 
@@ -136,7 +163,7 @@ Ek se zyada kadam right ghumana isi idea ka bada bhai hai. Naya index `(purana i
 ```java RotateRight.java run
 public class RotateRight {
     public static void main(String[] args) {
-        // verified sample for this note
+        // lesson sample
         int[] a = {1, 2, 3, 4};
         int last = a[a.length - 1];
         for (int i = a.length - 1; i > 0; i--) a[i] = a[i - 1];
@@ -161,25 +188,38 @@ Shuru ki line `1, 2, 3, 4` thi. Right by one ke baad line `4, 1, 2, 3` hai. `a[0
 ## 3. Habits
 
 :::company
-name: Flipkart
-hi: Ek system jaise Flipkart fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi. Yeh Flipkart ki memory limit nahi hai.
-en: A system like Flipkart could write a fixed cart only from index 0 through length minus one, because the next slot does not exist. This is not a Flipkart memory limit.
+name: Google Maps
+hi: Ek system jaise Google Maps fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi.
+en: A system like Google Maps could write a fixed cart only from index 0 through length minus one, because the next slot does not exist.
 :::
 
 :::steps
 title: Safe slots
-subtitle: Jaise Flipkart cart ke index 0 se aakhri slot tak hi chalain
+subtitle: Jaise Google Maps cart ke index 0 se aakhri slot tak hi chalain
 nodes: [0] | [1] | [2] | [3]
 captions: ok | ok | ok | last
 pill: bad | no [4]
-step: 1. Length 4 | Valid indexes 0, 1, 2, aur 3
-step: 2. Ek aage | Slot 4 crash karta hai
-step: 3. Range | Hataane wala index start se ek pehle hai
+step: 1. Length 4 | Valid indexes 0, 1, 2, aur 3 | focus: 3
+step: 2. Ek aage | Slot 4 crash karta hai | focus: 1
+step: 3. Range | Hataane wala index start se ek pehle hai | focus: 2
+step: 4. [0] | Yeh node [0] hai. Picture mein iska kaam ok hai. | focus: 0
 :::
 
 Yeh dono programs naye syntax nahi sikhate. Woh purani do galtiyan pakadte hain. Size fixed hai. Index ek se ulajh jaata hai.
 
 ### 3.1 Fixed size
+
+:::steps
+title: Fixed size
+subtitle: Jaise Fixed size ko chhote example se trace karo
+nodes: new int[a.length] | a[4] | 4 | 0, 1, 2, 3
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. new int[a.length] | utne hi slots banata hai jitne abhi hain. | focus: 0
+step: 2. a[4] | Chaar numbers pe chaar slots. | focus: 1
+step: 3. 4 | Aap nahi likh sakte jab length hai. | focus: 2
+step: 4. 0, 1, 2, 3 | Rotate paanchva slot nahi kholta. | focus: 3
+:::
 
 `new int[a.length]` utne hi slots banata hai jitne abhi hain. Chaar numbers pe chaar slots. Aap `a[4]` nahi likh sakte jab length `4` hai. Valid indexes `0, 1, 2, 3` hain. Rotate paanchva slot nahi kholta. Woh chaar slots ke andar values ghumata hai. Prefix bhi doosri tray mein utni hi length maangta hai. Lambi tray khud nahi badhti.
 
@@ -202,26 +242,40 @@ In galtiyon ko ek baar paper pe likh ke chalao. `2, 1, 3, 4` ka prefix khud bana
 ## 4. Kadane's algorithm
 
 :::company
-name: Uber
-hi: Ek system jaise Uber roz ke trip profit ki line se sabse bada lagatar hissa nikal sakta hai. Kadane wahi running sum rakhta hai. Yeh Uber ka private profit number nahi hai.
-en: A system like Uber could scan a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum. This is not a private Uber profit figure.
+name: Zomato
+hi: Ek system jaise Zomato roz ke trip profit ki line se sabse bada lagatar hissa nikal sakta hai. Kadane wahi running sum rakhta hai.
+en: A system like Zomato could scan a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum.
 :::
 
 :::steps
 title: Best consecutive profit
-subtitle: Jaise Uber roz ke profit ka sabse bada hissa chune
+subtitle: Jaise Zomato roz ke profit ka sabse bada hissa chune
 nodes: -2 | 1 | 6 | -1
 captions: start | restart | best window | all negative
 pill: ok | O(n)
-step: 1. Shuru | Pehla din -2 hai, abhi yahi best hai
-step: 2. Restart | 1, purane -2 mein judne se behtar hai
-step: 3. Best window | 4, -1, 2, 1 milkar 6 banate hain
-step: 4. All negative | -3, -1, -2 mein sabse kam bura -1 hai
+step: 1. Shuru | Pehla din -2 hai, abhi yahi best hai | focus: 0
+step: 2. Restart | 1, purane -2 mein judne se behtar hai | focus: 0
+step: 3. Best window | 4, -1, 2, 1 milkar 6 banate hain | focus: 3
+step: 4. All negative | -3, -1, -2 mein sabse kam bura -1 hai | focus: 3
+step: 5. 1 | Yeh node 1 hai. Picture mein iska kaam restart hai. | focus: 1
+step: 6. 6 | Yeh node 6 hai. Picture mein iska kaam best window hai. | focus: 2
 :::
 
 Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho. Lagatar ka matlab beech mein koi index chhoot nahi sakta. Poori array ka sum alag sawal hai. Yahan aap koi bhi shuru aur koi bhi ant chun sakte ho, bas beech ka hissa poora aana chahiye.
 
 ### 4.1 The running sum
+
+:::steps
+title: The running sum
+subtitle: Jaise The running sum ko chhote example se trace karo
+nodes: -2, 1, -3, 4, -1, 2, 1, -5,  | cur | best | -2
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. -2, 1, -3, 4, -1, 2, 1, -5, | abhi wale hisse ka sum hai. | focus: 0
+step: 2. cur | ab tak ka sabse bada sum hai. | focus: 1
+step: 3. best | Dono pehle element se shuru hote hain, yahan . | focus: 2
+step: 4. -2 | Har agle index pe ek faisla hai. | focus: 3
+:::
 
 Sample yeh hai: `-2, 1, -3, 4, -1, 2, 1, -5, 4`. Do numbers yaad rakho. `cur` abhi wale hisse ka sum hai. `best` ab tak ka sabse bada sum hai. Dono pehle element se shuru hote hain, yahan `-2`.
 
@@ -250,6 +304,18 @@ Har index ek baar dikhta hai. Nested loop har shuru aur har ant ki jodi dekhta, 
 Khali array is method ke liye allowed nahi hai. `a[0]` padhte hi program gir jaayega. Caller ko pehle length check karni chahiye. Ek element pe loop chalti hi nahi. Woh element hi best hai, chahe woh negative ho.
 
 ### 4.2 All negative, and a zero
+
+:::steps
+title: All negative, and a zero
+subtitle: Jaise All negative, and a zero ko chhote example se trace karo
+nodes: -3, -1, -2 | cur | best | -3
+captions: shuru | check | result | edge
+pill: ok | trace
+step: 1. -3, -1, -2 | hai , jo akela se chhota hai. | focus: 0
+step: 2. cur | bhi , kyunki bada hai se. | focus: 1
+step: 3. best | Akela usse chhota hai, ho jaata hai. | focus: 2
+step: 4. -3 | Yahan "sum zero se neeche gira to hissa chhod do" wala rule adhoora hai. | focus: 3
+:::
 
 Doosra sample `-3, -1, -2` hai. Pehla `cur` aur `best` `-3` hain. `-1` aata hai. `-3 + -1` hai `-4`, jo akela `-1` se chhota hai. `cur` ban ke `-1`. `best` bhi `-1`, kyunki `-1` bada hai `-3` se. `-2` aata hai. `-1 + -2` hai `-3`. Akela `-2` usse chhota hai, `cur` `-2` ho jaata hai. `best` `-1` pe rukta hai.
 
@@ -311,21 +377,542 @@ Kadane `-2, 1, -3, 4, -1, 2, 1, -5, 4` pe ek walk mein `6` deta hai. Time `O(n)`
 Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.
 
 1. [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/). Kadane `O(n)`. All-negative aur ek element alag se trace karo.
+
+:::answer
+**Jawab:** mixed row pe `6`, sab negative pe `-1`.
+
+`{4, -1, 2, 1}` pe piece `4` se shuru. `-1` judne se `3` banta hai, akela `-1` chhota hai, piece `3` rehta hai, best abhi `4`. `2` judta hai, piece `5`. `1` judta hai, piece `6`. Best `6`.
+
+`{-5, -1, -3}` pe khaali piece allowed nahi. `-1` akela `-5` se kam nuksaan hai. `-3` usse chhota hai. Best `-1` pe tikta hai. Har shuru aur ant ki jodi square hoti. Yahan har index ek choice hai: purane piece mein jodo, ya yahin se naya piece.
+
+```java Dsa02I1.java run
+public class Dsa02I1 {
+    static int maxSum(int[] a) {
+        int best = a[0];
+        int cur = a[0];
+        for (int i = 1; i < a.length; i++) {
+            int joined = cur + a[i];
+            cur = a[i] > joined ? a[i] : joined;
+            if (cur > best) best = cur;
+        }
+        return best;
+    }
+    public static void main(String[] args) {
+        // mixed stretch, then a row where every value is negative
+        System.out.println(maxSum(new int[]{4, -1, 2, 1}));
+        System.out.println(maxSum(new int[]{-5, -1, -3}));
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+-1
+```
+
+**Time and space:** Ek walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Khali array pe `a[0]` mat padho. Ek element khud jawab hai, negative ho to bhi. Sab negative pe zero mat lautana.
+:::
+
 2. [Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/). Build `O(n)`, har query `O(1)`. Bina prefix ke har query `O(n)` hai.
+
+:::answer
+**Jawab:** indexes `1` se `3` ka sum `8` hai.
+
+Leading zero wala prefix `0, 2, 3, 6, 10` hai. Range `left = 1`, `right = 3` ke liye `pre[4] - pre[1] = 10 - 2 = 8`, yaani `1 + 3 + 4`. Build ek baar hoti hai. Har agli query ek subtraction hai. Bina prefix ke har query apna loop chalaati hai.
+
+```java Dsa02I2.java run
+public class Dsa02I2 {
+    public static void main(String[] args) {
+        // prefix with a leading zero, then one subtraction
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length + 1];
+        for (int i = 0; i < a.length; i++) pre[i + 1] = pre[i] + a[i];
+        int left = 1;
+        int right = 3;
+        System.out.println(pre[right + 1] - pre[left]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+```
+
+**Time and space:** Build `O(n)` time aur `O(n)` space hai, har query `O(1)` time hai.
+
+**Edges:** Left `0` pe ghataane wala prefix `0` hai, leading zero isi liye rakha. Right last index ho to `pre[n]` poora total hai. Khali array pe query invalid hai.
+:::
+
 3. [Rotate Array](https://leetcode.com/problems/rotate-array/). `k` bada ho to `k % n` lo. Extra array `O(n)` space hai. Reverse teen baar `O(1)` space hai.
+
+:::answer
+**Jawab:** `k = 2` pe line `4, 5, 1, 2, 3` hai.
+
+`{1, 2, 3, 4, 5}` ko pehle poora ulta karo: `5, 4, 3, 2, 1`. Phir pehle `k` slots ulta: `4, 5, 3, 2, 1`. Phir bacha hua hissa ulta: `4, 5, 1, 2, 3`. Teen reverses extra row nahi maangte. `k` length se bada ho to pehle `k % n` lo, warna extra poore chakkar bekaar hain. Nayi array mein `(i + k) % n` likhna seedha hai, space `n` lagti hai.
+
+```java Dsa02I3.java run
+public class Dsa02I3 {
+    static void reverse(int[] a, int lo, int hi) {
+        while (lo < hi) {
+            int t = a[lo];
+            a[lo] = a[hi];
+            a[hi] = t;
+            lo++;
+            hi--;
+        }
+    }
+    public static void main(String[] args) {
+        // three reverses move every value k steps to the right
+        int[] a = {1, 2, 3, 4, 5};
+        int k = 2 % a.length;
+        reverse(a, 0, a.length - 1);
+        reverse(a, 0, k - 1);
+        reverse(a, k, a.length - 1);
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+5
+1
+2
+3
+```
+
+**Time and space:** Teen reverses `O(n)` time aur `O(1)` extra space hain.
+
+**Edges:** `k` ka multiple of `n` line ko wapas wahi order de deta hai. Ek element pe rotate kuch nahi badalta. Khali array pe reverse mat chalao.
+:::
+
 4. [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/). Ek min aur ek best `O(n)` time `O(1)` space. Har jodi `O(n^2)` hai.
+
+:::answer
+**Jawab:** profit `5` hai.
+
+Prices `7, 1, 5, 3, 6, 4`. Sabse chhoti ab-tak price `7` se `1` ho jaati hai. Uske baad `5 - 1 = 4`, phir `6 - 1 = 5`. `4` bechne se sirf `3` milta. Har din ko har pichhle din se compare karna `O(n^2)` hai. Ek minimum aur ek best ek walk hai.
+
+```java Dsa02I4.java run
+public class Dsa02I4 {
+    public static void main(String[] args) {
+        // one lowest price, one best gap after it
+        int[] price = {7, 1, 5, 3, 6, 4};
+        int low = price[0];
+        int best = 0;
+        for (int i = 1; i < price.length; i++) {
+            if (price[i] < low) low = price[i];
+            else if (price[i] - low > best) best = price[i] - low;
+        }
+        System.out.println(best);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+```
+
+**Time and space:** Walk `O(n)` time aur `O(1)` space hai.
+
+**Edges:** Ek price pe jawab `0`. Girti hui line pe bhi `0`, sell buy se pehle nahi. Duplicate prices gap `0` dete hain.
+:::
+
 5. [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/). Do prefix walks `O(n)`. Zero ko division se mat kaato.
+
+:::answer
+**Jawab:** `0, 0, 9, 0, 0`.
+
+Row `-1, 1, 0, -3, 3`. Left products: `1, -1, -1, 0, 0`. Right se guna: index `2` pe `-1` guna right product `-9` se `9` banta hai, baaki indexes zero ke kaaran `0` reh jaate hain. Division yahan `0` ko kaat nahi sakti, isliye do prefix walks hain. Zero wale index ka jawab baaki numbers ka product hai.
+
+```java Dsa02I5.java run
+public class Dsa02I5 {
+    public static void main(String[] args) {
+        // left product then right product, including a zero
+        int[] a = {-1, 1, 0, -3, 3};
+        int[] out = new int[a.length];
+        int left = 1;
+        for (int i = 0; i < a.length; i++) {
+            out[i] = left;
+            left *= a[i];
+        }
+        int right = 1;
+        for (int i = a.length - 1; i >= 0; i--) {
+            out[i] *= right;
+            right *= a[i];
+        }
+        for (int x : out) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+0
+9
+0
+0
+```
+
+**Time and space:** Do walks `O(n)` time hain, output `O(n)` space hai.
+
+**Edges:** Ek element ka jawab `1`. Do zeros hon to har index `0` hai. Khali input khali output deta hai.
+:::
+
 6. [Move Zeroes](https://leetcode.com/problems/move-zeroes/). In place `O(n)` time `O(1)` space. Order of non-zero values mat todo.
+
+:::answer
+**Jawab:** `1, 3, 12, 0, 0`.
+
+`{0, 1, 0, 3, 12}` mein non-zero values ko left ki taraf pack karo, milte order mein. Pehla likha `1`, phir `3`, phir `12`. Bachi do jagah `0`. Non-zero ka order nahi toota. Extra array yahi result de sakti hai, space `O(n)` hogi. Yahan sirf ek write pointer hai.
+
+```java Dsa02I6.java run
+public class Dsa02I6 {
+    public static void main(String[] args) {
+        // stable pack of non-zeros, zeros fill the tail
+        int[] a = {0, 1, 0, 3, 12};
+        int w = 0;
+        for (int x : a) {
+            if (x != 0) a[w++] = x;
+        }
+        while (w < a.length) a[w++] = 0;
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+3
+12
+0
+0
+```
+
+**Time and space:** In-place `O(n)` time aur `O(1)` extra space hai.
+
+**Edges:** Khali input pe loop khali hai. Sab zero pe array waisa hi rehta hai. Koi zero na ho to tail fill nahi chalti.
+:::
+
 7. [Plus One](https://leetcode.com/problems/plus-one/). Aakhri se pehla walk `O(n)`. `999` nayi length maangta hai.
+
+:::answer
+**Jawab:** `1, 0, 0`.
+
+`{9, 9}` ke ant se chalo. Dono digits `9` hain, dono `0` ho jaate hain, aur index `-1` tak pahunch jaate ho. Purani length mein carry rakhne ki jagah nahi. Nayi row length `3` hai, pehla slot `1`, baaki `0`. `{1, 2, 9}` hota to sirf aakhri digit `0` hoti aur usse pehle wali `3`, length nahi badalti.
+
+```java Dsa02I7.java run
+public class Dsa02I7 {
+    public static void main(String[] args) {
+        // 99 grows into a longer row
+        int[] a = {9, 9};
+        int i = a.length - 1;
+        while (i >= 0 && a[i] == 9) {
+            a[i] = 0;
+            i--;
+        }
+        if (i < 0) {
+            int[] bigger = new int[a.length + 1];
+            bigger[0] = 1;
+            a = bigger;
+        } else {
+            a[i]++;
+        }
+        for (int x : a) System.out.println(x);
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+0
+0
+```
+
+**Time and space:** End se walk `O(n)` time hai. Nayi length wale case mein space `O(n)` hai, warna `O(1)` extra.
+
+**Edges:** Ek digit `9` bhi nayi length `1, 0` maangti hai. `0` akela `1` ban jaata hai. Leading zero digits is sawal mein number ka hissa hain, unhe hataana nahi.
+:::
+
 8. [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/). Total ek baar `O(n)`, phir left sum `O(n)`. Na mile to `-1`.
+
+:::answer
+**Jawab:** pivot index `3` hai.
+
+Total `1+7+3+6+5+6 = 28`. Index `0` pe left `0`, right `27`. Index `1` pe left `1`, right `20`. Index `2` pe left `8`, right `17`. Index `3` pe value `6`, left `11`, right `28 - 11 - 6 = 11`. Barabar. Wahi pivot. Aage dekhne ki zaroorat nahi agar pehla pivot chahiye. Na mile to `-1`.
+
+```java Dsa02I8.java run
+public class Dsa02I8 {
+    public static void main(String[] args) {
+        // left sum equals the total minus left minus this slot
+        int[] a = {1, 7, 3, 6, 5, 6};
+        int total = 0;
+        for (int x : a) total += x;
+        int left = 0;
+        int pivot = -1;
+        for (int i = 0; i < a.length; i++) {
+            int right = total - left - a[i];
+            if (left == right) {
+                pivot = i;
+                break;
+            }
+            left += a[i];
+        }
+        System.out.println(pivot);
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+```
+
+**Time and space:** Total aur left sum milke `O(n)` time aur `O(1)` extra space hain.
+
+**Edges:** Ek element pe left aur right dono `0` hain, pivot `0` hai. Khali array pe `-1`. Koi balance na ho to `-1`, zero values is hisaab ko nahi todte.
+:::
+## Summary
+
+- **1. Prefix sums.** Har baar range ko shuru se jodna mehnga ho jaata hai.
+- **2. Rotate.** Right rotate by one ka matlab hai har value ek index aage chali jaaye.
+- **3. Habits.** Yeh dono programs naye syntax nahi sikhate.
+- **4. Kadane's algorithm.** Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho.
+- index `0` se shuru hota hai. Range se pehle ka total `pre[L - 1]` hai, `pre[L]` nahi. Rotate mein last value pehle bachaao, aur shift ko end se shuru karo.
+- har index pe ya to purana sum jodo, ya yahin se naya hissa shuru karo. `best` kabhi chhote `cur` ki wajah se neeche nahi aata. Khali array pe `a[0]` mat padhna.
 ## Practice Questions
 
 1. Array `2, 1, 3, 4` pe `pre[2]` kitna hai, aur woh kaun se indexes ka sum hai?
+
+:::answer
+**Jawab:** `pre[2]` `6` hai. Woh indexes `0`, `1`, aur `2` ka sum hai: `2 + 1 + 3`.
+
+`a = {2, 1, 3, 4}`. `pre[0]` seedha `2` hai. `pre[1] = 2 + 1 = 3`. `pre[2] = 3 + 3 = 6`. Index `3` ki value `4` is slot mein nahi aati. `pre[i]` hamesha `0` se `i` tak ka total hai, `i` samet.
+
+```java Dsa02Q1.java run
+public class Dsa02Q1 {
+    public static void main(String[] args) {
+        // prefix at index 2 covers slots 0, 1, and 2
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        System.out.println(pre[2]);
+        System.out.println(a[0] + a[1] + a[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+6
+6
+```
+
+**Time and space:** Prefix banana `O(n)` time aur `O(n)` space hai.
+
+**Edges:** Khali array pe `pre[0]` mat likho. Ek element pe `pre[0]` wahi element hai. Duplicates sum mein do baar judte hain, slot ek hi rehta hai.
+:::
+
 2. Indexes `1` se `3` ka sum `pre[3] - pre[0]` kyun hai? `pre[3] - pre[1]` galat kyun hai?
+
+:::answer
+**Jawab:** `8` sahi hai. `pre[3] - pre[1]` `7` deta hai, woh galat hai.
+
+Prefix: `2, 3, 6, 10`. Range indexes `1` se `3` values `1, 3, 4` hain, seedha jod `8`. `pre[3]` poori line `10` hai. Usme se range se pehle ka hissa hatana hai, aur range se pehle sirf index `0` ki `2` hai. `10 - 2 = 8`.
+
+`pre[1]` khud `3` hai, usme index `1` ki `1` pehle se judi hai. `10 - 3 = 7` us `1` ko bhi hata deta hai. Bachte hain `3 + 4`. Ghataane wala index start nahi, start se ek pehle hai.
+
+```java Dsa02Q2.java run
+public class Dsa02Q2 {
+    public static void main(String[] args) {
+        // subtract the slot before the range, not the range start
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        System.out.println(pre[3] - pre[0]);
+        System.out.println(pre[3] - pre[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+8
+7
+```
+
+**Time and space:** Build `O(n)` time aur `O(n)` space hai, ek range uske baad `O(1)` time aur `O(1)` extra space hai.
+
+**Edges:** Agar left index `0` ho to pehle koi slot nahi, jawab seedha `pre[right]` hai. Ek element ki range `pre[i] - pre[i - 1]` usi element ke barabar hoti hai.
+:::
+
 3. Prefix ka loop `i = 0` se kyun nahi chalna chahiye?
+
+:::answer
+**Jawab:** `i = 0` se loop `pre[-1]` maangta hai, woh slot hai hi nahi.
+
+Sahi shuruaat: `pre[0] = a[0] = 2`, phir `i` `1` se. `pre[1] = 2 + 1 = 3`, `pre[2] = 3 + 3 = 6`, `pre[3] = 6 + 4 = 10`. Formula `pre[i] = pre[i - 1] + a[i]` tab hi chalega jab `i - 1` zero ya usse bada ho. `i = 0` pe `i - 1` negative hai. Pehla slot haath se bharo, loop uske baad se chalao.
+
+```java Dsa02Q3.java run
+public class Dsa02Q3 {
+    public static void main(String[] args) {
+        // seed index 0 by hand, then add from index 1
+        int[] a = {2, 1, 3, 4};
+        int[] pre = new int[a.length];
+        pre[0] = a[0];
+        for (int i = 1; i < a.length; i++) pre[i] = pre[i - 1] + a[i];
+        System.out.println(pre[0]);
+        System.out.println(pre[1]);
+        System.out.println(pre[2]);
+        System.out.println(pre[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+3
+6
+10
+```
+
+**Time and space:** Build `O(n)` time aur `O(n)` space hai.
+
+**Edges:** Khali array pe seed line bhi `a[0]` padhti hai, pehle length check karo. Ek element pe loop chalta hi nahi, `pre[0]` us element ke barabar rehta hai.
+:::
+
 4. `1, 2, 3, 4` ko right by one karo to poori line kya banegi? Output mein `2` kyun nahi dikhta?
+
+:::answer
+**Jawab:** poori line `4, 1, 2, 3` hai. `2` index `2` pe baitha hai. Chapter ka print indexes `0`, `1`, aur `3` dikhata hai, isliye `2` us output mein nahi aata.
+
+`last` pehle `4` hai. End se shift: index `3` ko `3` milta hai, line `1, 2, 3, 3`. Index `2` ko `2` milta hai, line `1, 2, 2, 3`. Index `1` ko `1` milta hai, line `1, 1, 2, 3`. Phir index `0` pe saved `4`. Ant `4, 1, 2, 3`. Beech ka `2` gayab nahi hua. Woh print ki teen lines mein choose hi nahi hua.
+
+```java Dsa02Q4.java run
+public class Dsa02Q4 {
+    public static void main(String[] args) {
+        // save the tail, then shift from the end
+        int[] a = {1, 2, 3, 4};
+        int last = a[a.length - 1];
+        for (int i = a.length - 1; i > 0; i--) a[i] = a[i - 1];
+        a[0] = last;
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+        System.out.println(a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+1
+2
+3
+```
+
+**Time and space:** Right by one `O(n)` time aur `O(1)` extra space hai, `last` ek variable hai.
+
+**Edges:** Ek element pe `last` wahi number hai aur shift loop nahi chalta. Khali array pe `last` padhna crash hai. Do same numbers hon to woh order mein ek kadam right khisak jaate hain.
+:::
+
 5. Rotate ka loop left se right chale to kaun si value pehle mit-ti hai?
+
+:::answer
+**Jawab:** pehli mitne wali value `2` hai, jo index `1` pe thi.
+
+Left se right chalne pe pehli likhai `a[1] = a[0]` hai. `a[0]` `1` hai, isliye index `1` ka original `2` usi pal overwrite ho jaata hai. Line `1, 1, 3, 4` ban jaati hai. Index `2` ko baad mein original `2` chahiye tha. Woh number ab kahin nahi pada. Aage ka shift isi galat `1` ko phenkta rahega. End se chaloge to jo slot overwrite hota hai, uski purani value pehle hi right mein copy ho chuki hoti hai.
+
+```java Dsa02Q5.java run
+public class Dsa02Q5 {
+    public static void main(String[] args) {
+        // the first left-to-right write wipes index 1
+        int[] a = {1, 2, 3, 4};
+        int erased = a[1];
+        a[1] = a[0];
+        System.out.println(erased);
+        System.out.println(a[0]);
+        System.out.println(a[1]);
+        System.out.println(a[2]);
+        System.out.println(a[3]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+1
+3
+4
+```
+
+**Time and space:** Galat disha bhi `O(n)` time aur `O(1)` space hai, lekin result kharab ho jaata hai.
+
+**Edges:** Ek element pe left-neighbour hai hi nahi, loop chalna nahi chahiye. Do elements pe pehli hi likhai right wala number mita deti hai.
+:::
+
 6. Length `4` wale array pe last valid index kya hai? `a[4]` kya karta hai?
+
+:::answer
+**Jawab:** last valid index `3` hai. `a[4]` crash karta hai.
+
+Length `4` ka matlab chaar slots: `0, 1, 2, 3`. `4` length ke barabar hai, index nahi. Java us read pe `ArrayIndexOutOfBoundsException` deti hai. Rotate paanchva slot nahi kholta. Naya number chahiye to naya array bolo, purani length ko mat badhao.
+
+```java Dsa02Q6.java run
+public class Dsa02Q6 {
+    public static void main(String[] args) {
+        // length 4 allows indexes 0 through 3 only
+        int[] a = {1, 2, 3, 4};
+        System.out.println(a.length - 1);
+        try {
+            int ignored = a[4];
+            System.out.println(ignored);
+        } catch (ArrayIndexOutOfBoundsException ex) {
+            System.out.println("crash");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+crash
+```
+
+**Time and space:** Bounds check `O(1)` time aur `O(1)` space hai. Galat index pe crash `O(1)` mein hi hota hai.
+
+**Edges:** Length `0` pe koi valid index nahi. Length `1` pe sirf index `0` valid hai, `a[1]` crash hai. Duplicates index ki validity nahi badalte.
+:::
 
 ## Assignment
 

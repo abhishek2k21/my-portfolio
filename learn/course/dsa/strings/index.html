@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-title-hi="Strings — DSA in Java" data-title-en="Strings — DSA in Java" data-desc-hi="Character frequency aur anagram check with a 26-slot count." data-desc-en="Character frequency and an anagram check with a 26-slot count.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,11 +13,23 @@
       }
       var lang = null;
       try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
-      if (lang === "en") document.documentElement.setAttribute("data-lang", "en");
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
   <title>Strings — DSA in Java</title>
   <meta name="description" content="Character frequency aur anagram check with a 26-slot count.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
   <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../../assets/site.css">
   
@@ -54,25 +66,26 @@
     </aside>
     <main id="main">
       <article class="doc">
+      <h1><span class="lang-hi">Strings</span><span class="lang-en">Strings</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 3 of 23</p>
-      <h1>Strings</h1>
       <p class="lede">Character frequency aur anagram check with a 26-slot count.</p>
       <ul class="meta">
-        <li>16 min read</li>
+        <li>29 min read</li>
         <li><a class="tag" href="../../../search/?tag=strings">strings</a> <a class="tag" href="../../../search/?tag=anagram">anagram</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-count-of-letters">1. A count of letters</a><ol><li><a href="#hi-11-26-slots">1.1 26 slots</a></li><li><a href="#hi-12-read-a-word">1.2 Read a word</a></li></ol></li><li><a href="#hi-2-anagrams">2. Anagrams</a><ol><li><a href="#hi-21-same-letters">2.1 Same letters</a></li><li><a href="#hi-22-plus-then-minus">2.2 Plus then minus</a></li></ol></li><li><a href="#hi-3-limits">3. Limits</a><ol><li><a href="#hi-31-lowercase-only-here">3.1 Lowercase only here</a></li><li><a href="#hi-32-when-a-map-is-safer">3.2 When a map is safer</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-count-of-letters">1. A count of letters</a><ol><li><a href="#hi-11-26-slots">1.1 26 slots</a></li><li><a href="#hi-12-read-a-word">1.2 Read a word</a></li></ol></li><li><a href="#hi-2-anagrams">2. Anagrams</a><ol><li><a href="#hi-21-same-letters">2.1 Same letters</a></li><li><a href="#hi-22-plus-then-minus">2.2 Plus then minus</a></li></ol></li><li><a href="#hi-3-limits">3. Limits</a><ol><li><a href="#hi-31-lowercase-only-here">3.1 Lowercase only here</a></li><li><a href="#hi-32-when-a-map-is-safer">3.2 When a map is safer</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
 <p>String ek line hai characters ki. Aap <code>length</code> aur <code>charAt</code> pehle se jaante ho. DSA mein aksar sawal yeh hota hai: har letter kitni baar aaya, aur do words mein wahi letters hain ya nahi? Sort karke compare kar sakte ho. Chhoti alphabet pe usse sasta ek array hai. Chhabbees slots. Ek slot ek letter.</p>
 <p>Is chapter mein teen sawal hain. <code>a</code> se <code>z</code> tak ko <code>0</code> se <code>25</code> tak number kyun banaya jaata hai, aur ek word us array mein kaise girta hai? Anagram ka matlab kya hai, aur ek hi array pe plus phir minus kyun kaafi hai? Yeh <code>26</code> slots kab toot te hain, aur map kab safer hai?</p>
 <p>Do programs hain. Pehla word <code>aabbc</code> hai. <code>a</code> do baar, <code>b</code> do baar, <code>c</code> ek baar. Doosra <code>listen</code> aur <code>silent</code> ko same maanta hai, <code>rat</code> aur <code>car</code> ko nahi. Dono programs sirf chhote English letters maan ke chalte hain. Bada letter abhi mat bhejna. Woh limit ant mein saaf hogi.</p>
 <p>Yeh count baad mein hashing ka chhota bhai lagega. Abhi <code>HashMap</code> ki zaroorat nahi. Fixed alphabet ho to array seedha aur tez hota hai. Pehle yahi haath mein lo.</p>
 <h2 id="hi-1-a-count-of-letters"><a href="#hi-1-a-count-of-letters">1. A count of letters</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai. Yeh Zomato ka search code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could count the letters in a dish name with 26 slots and ignore the order of those letters. This is not Zomato's search code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Letter counts</p><p class="diagram__sub">Jaise Zomato dish name ke har letter ki ginti rakhe</p><p class="diagram__pill diagram__pill--ok">26 slots</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>b</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>c</strong><span>1</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Slot","line":"letter minus a, a ka index 0"},{"title":"2. aabbc","line":"a do baar, b do baar, c ek baar"},{"title":"3. Baaki","line":"Jo letter nahi aaya, uski ginti zero"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai.</p><p class="company__line lang-en">A system like Google Maps could count the letters in a dish name with 26 slots and ignore the order of those letters.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Letter counts</p><p class="diagram__sub">Jaise Google Maps dish name ke har letter ki ginti rakhe</p><p class="diagram__pill diagram__pill--ok">26 slots</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>b</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>c</strong><span>1</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Slot","line":"letter minus a, a ka index 0","focus":0},{"title":"2. aabbc","line":"a do baar, b do baar, c ek baar","focus":2},{"title":"3. Baaki","line":"Jo letter nahi aaya, uski ginti zero","focus":2},{"title":"4. b","line":"Yeh node b hai. Picture mein iska kaam 2 hai.","focus":1}]</script></figure>
 <p>Frequency ka matlab hai ginti. Letter ka order bhool jao. Sirf yeh yaad rakho kaun kitni baar aaya. Order baad mein anagram ke liye bhi nahi chahiye.</p>
 <h3 id="hi-11-26-slots"><a href="#hi-11-26-slots">1.1 26 slots</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">26 slots</p><p class="diagram__sub">Jaise 26 slots ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>z</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>26</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>new int[26]</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. a","line":"English ke chhote letters se tak hain.","focus":0},{"title":"2. z","line":"unke liye khane banata hai.","focus":1},{"title":"3. 26","line":"Naye slots se shuru hote hain.","focus":2},{"title":"4. new int[26]","line":"Jo letter aaya hi nahi, uski ginti rehti hai.","focus":3}]</script></figure>
 <p>English ke chhote letters <code>a</code> se <code>z</code> tak <code>26</code> hain. <code>new int[26]</code> unke liye <code>26</code> khane banata hai. Index <code>0</code> ka matlab <code>a</code>. Index <code>1</code> ka matlab <code>b</code>. Index <code>25</code> ka matlab <code>z</code>. Naye <code>int</code> slots <code>0</code> se shuru hote hain. Jo letter aaya hi nahi, uski ginti <code>0</code> rehti hai. Aapko pehle se <code>0</code> bharne ki zaroorat nahi.</p>
 <p>Index letter se kaise banta hai? <code>char</code> andar se ek number hai. <code>'b'</code> ki jagah <code>'a'</code> se ek aage hai. <code>'c'</code> do aage hai. Isliye <code>letter - 'a'</code> us letter ka slot hai. <code>'a' - 'a'</code> hai <code>0</code>. <code>'b' - 'a'</code> hai <code>1</code>. <code>'c' - 'a'</code> hai <code>2</code>. Yeh maths ajeeb lag sakti hai. Yeh sirf zero point shift hai. <code>'a'</code> ko hum zero maan lete hain, taaki array ki shuru se match ho.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>count[letter - 'a']++;</code></pre></figure>
@@ -85,7 +98,7 @@
 <p>Agar word khali ho, to loop ek baar bhi nahi chalta. Teenon prints <code>0</code> rehte. Yeh crash nahi hai. Khali word mein koi letter nahi. Ginti zero hi honi chahiye. <code>charAt</code> khali string pe tab hi girta hai jab aap <code>0</code> padho. Loop condition <code>i &lt; s.length()</code> usse bachati hai. Length zero ho to body nahi chalti.</p>
 <figure class="code"><figcaption><span>CharFreq.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CharFreq {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         String s = <span class="tok-s">&quot;aabbc&quot;</span>;
         <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) count[s.charAt(i) - <span class="tok-s">'a'</span>]++;
@@ -100,10 +113,11 @@
 1</code></pre></figure>
 <p>Word <code>aabbc</code> hai. <code>count[0]</code> letter <code>a</code> hai, do baar. <code>count[1]</code> letter <code>b</code> hai, do baar. <code>count[2]</code> letter <code>c</code> hai, ek baar. Baaki <code>23</code> slots zero hain. Unhe program print nahi karta.</p>
 <h2 id="hi-2-anagrams"><a href="#hi-2-anagrams">2. Anagrams</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho. Yeh Zomato ka menu rule nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs. This is not a Zomato menu rule.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Plus then minus</p><p class="diagram__sub">Jaise Zomato do dish names ki letter ginti milaye</p><p class="diagram__pill diagram__pill--ok">all zero</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>l</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>i</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>s</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>t</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>e</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--green" data-node="5"><span class="node__orb" aria-hidden="true">6</span><strong>n</strong><span>slot</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Pehla naam","line":"Har letter ke slot mein plus ek"},{"title":"2. Doosra naam","line":"Usi slot mein minus ek"},{"title":"3. Anagram","line":"Har slot zero bache to true"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho.</p><p class="company__line lang-en">A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Plus then minus</p><p class="diagram__sub">Jaise Zomato do dish names ki letter ginti milaye</p><p class="diagram__pill diagram__pill--ok">all zero</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>l</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>i</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>s</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>t</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>e</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--green" data-node="5"><span class="node__orb" aria-hidden="true">6</span><strong>n</strong><span>slot</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Pehla naam","line":"Har letter ke slot mein plus ek","focus":0},{"title":"2. Doosra naam","line":"Usi slot mein minus ek","focus":1},{"title":"3. Anagram","line":"Har slot zero bache to true","focus":2},{"title":"4. t","line":"Yeh node t hai. Picture mein iska kaam slot hai.","focus":3},{"title":"5. e","line":"Yeh node e hai. Picture mein iska kaam slot hai.","focus":4},{"title":"6. n","line":"Yeh node n hai. Picture mein iska kaam slot hai.","focus":5}]</script></figure>
 <p>Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi. Jagah badal sakti hai. Extra letter nahi aa sakta. Letter kam nahi ho sakta.</p>
 <h3 id="hi-21-same-letters"><a href="#hi-21-same-letters">2.1 Same letters</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Same letters</p><p class="diagram__sub">Jaise Same letters ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>listen</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>silent</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>l, i, s, t, e, n</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>rat</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. listen","line":"aur ko alag order mein padho.","focus":0},{"title":"2. silent","line":"Dono mein ek-ek baar hain.","focus":1},{"title":"3. l, i, s, t, e, n","line":"Koi dohra nahi, koi gayab nahi.","focus":2},{"title":"4. rat","line":"Sirf line ulti-sidhi hai.","focus":3}]</script></figure>
 <p><code>listen</code> aur <code>silent</code> ko alag order mein padho. Dono mein <code>l, i, s, t, e, n</code> ek-ek baar hain. Koi dohra nahi, koi gayab nahi. Sirf line ulti-sidhi hai. Yeh anagram hai. <code>rat</code> aur <code>car</code> mein <code>a</code> aur <code>r</code> common lagte hain. Phir bhi <code>rat</code> ke paas <code>t</code> hai aur <code>car</code> ke paas <code>c</code> hai. Ginti match nahi karti. Yeh anagram nahi hai.</p>
 <p>Length pehli gate hai. Alag length ho to anagram ho hi nahi sakta, kyunki letters ki kul ginti alag hai. <code>isAnagram</code> shuru mein <code>a.length() != b.length()</code> pe <code>false</code> lautata hai. Yeh sirf shortcut nahi hai. Neeche wala loop sirf <code>a.length()</code> tak chalta hai aur usi <code>i</code> pe <code>b.charAt(i)</code> padhta hai. Agar <code>b</code> chhota ho, to yeh padhna crash karega. Agar <code>b</code> lamba ho, to aakhri extra letters kabhi minus nahi honge. Length check dono nuqsan rokta hai. Alag length pe seedha <code>false</code> sahi jawab bhi hai.</p>
 <p>Same length ka matlab anagram nahi hai. <code>rat</code> aur <code>car</code> same length hain, phir bhi alag hain. Length sirf pehli chhanni hai. Andar ki ginti doosri chhanni hai. Dono chahiye.</p>
@@ -128,7 +142,7 @@ count[b.charAt(i) - 'a']--;</code></pre></figure>
         <span class="tok-k">return</span> <span class="tok-l">true</span>;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         System.out.println(isAnagram(<span class="tok-s">&quot;listen&quot;</span>, <span class="tok-s">&quot;silent&quot;</span>));
         System.out.println(isAnagram(<span class="tok-s">&quot;rat&quot;</span>, <span class="tok-s">&quot;car&quot;</span>));
     }
@@ -138,15 +152,17 @@ count[b.charAt(i) - 'a']--;</code></pre></figure>
 false</code></pre></figure>
 <p>Pehli line <code>listen</code> aur <code>silent</code> hai. Same letters, same ginti. Anagram hai. Doosri line <code>rat</code> aur <code>car</code> hai. <code>t</code> aur <code>c</code> match nahi karte. Anagram nahi hai.</p>
 <h2 id="hi-3-limits"><a href="#hi-3-limits">3. Limits</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le. Yeh Zomato ka text stack nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters. This is not Zomato's text stack.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Alphabet promise</p><p class="diagram__sub">Jaise Zomato a se z pe array rakhe aur baaki pe map</p><p class="diagram__pill diagram__pill--warn">lowercase</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a–z</strong><span>26 slots</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>A</strong><span>out of range</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>map</strong><span>any key</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Chhota letter","line":"letter minus a seedha slot hai"},{"title":"2. Capital A","line":"Index 0 se 25 ke bahar, array girti hai"},{"title":"3. Map","line":"Anjaan character naya key ban jaata hai"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le.</p><p class="company__line lang-en">A system like Swiggy could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Alphabet promise</p><p class="diagram__sub">Jaise Swiggy a se z pe array rakhe aur baaki pe map</p><p class="diagram__pill diagram__pill--warn">lowercase</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a–z</strong><span>26 slots</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>A</strong><span>out of range</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>map</strong><span>any key</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. Chhota letter","line":"letter minus a seedha slot hai","focus":0},{"title":"2. Capital A","line":"Index 0 se 25 ke bahar, array girti hai","focus":1},{"title":"3. Map","line":"Anjaan character naya key ban jaata hai","focus":2}]</script></figure>
 <p>Yeh array ek wade pe khada hai. Wada toote to array galat slot pe jaata hai, ya seedha girta hai. Wada pehchaan na aana hi is tool ki seema hai.</p>
 <h3 id="hi-31-lowercase-only-here"><a href="#hi-31-lowercase-only-here">3.1 Lowercase only here</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Lowercase only here</p><p class="diagram__sub">Jaise Lowercase only here ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>'A' - 'a'</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>A</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>0</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>25</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. 'A' - 'a'","line":"Bada chhote se pehle ki encoding mein baitha hai.","focus":0},{"title":"2. A","line":"Farq negative hai, ya kam se kam se ke bahar.","focus":1},{"title":"3. 0","line":"Woh beech mein girta hai.","focus":2},{"title":"4. 25","line":"is method ke liye allowed input nahi hai.","focus":3}]</script></figure>
 <p><code>'A' - 'a'</code> zero nahi hota. Bada <code>A</code> chhote <code>a</code> se pehle ki encoding mein baitha hai. Farq negative hai, ya kam se kam <code>0</code> se <code>25</code> ke bahar. <code>count[negative]</code> crash karta hai. <code>ArrayIndexOutOfBoundsException</code> aati hai. Program <code>false</code> nahi lautaata. Woh beech mein girta hai. <code>&quot;Listen&quot;</code> is method ke liye allowed input nahi hai.</p>
 <p>Space, digit, aur comma bhi bahar hain. <code>'1' - 'a'</code> bhi <code>26</code> slots mein nahi girta. Is chapter ke words saaf hain: <code>aabbc</code>, <code>listen</code>, <code>silent</code>, <code>rat</code>, <code>car</code>. Koi space nahi, koi capital nahi. Jab aap khud try karo, pehle yahi style rakho.</p>
 <p>Agar problem bole ki case matter nahi karta, to pehle dono strings ko chhote letters mein badlo, phir yeh array chalao. Woh alag kadam hai. Is code mein woh kadam nahi hai. Use chup chap maan mat lena. <code>equals</code> bhi case sunta hai. Yahan count bhi case sunega, aur capital pe gir bhi sakta hai.</p>
 <p>Khali string do ho to length same hai, loop nahi chalta, saare slots zero hain, jawab <code>true</code> hai. Do khali strings anagram maan sakte ho. Koi letter nahi, isliye koi farak nahi. Yeh edge case method ke rule se nikalta hai. Alag se likhne ki zaroorat nahi padi.</p>
 <h3 id="hi-32-when-a-map-is-safer"><a href="#hi-32-when-a-map-is-safer">3.2 When a map is safer</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">When a map is safer</p><p class="diagram__sub">Jaise When a map is safer ko chhote example se trace karo</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>HashMap</strong><span>shuru</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>26</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>n</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>O(n)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Pichla</button><button type="button" data-step="play">Chalao</button><button type="button" data-step="next">Aage</button></div><script type="application/json" class="steps-data">[{"title":"1. HashMap","line":"Map tab lo jab aapko pata na ho kaun se characters aayenge.","focus":0},{"title":"2. 26","line":"key mein woh character rakhta hai jo sach mein dikha.","focus":1},{"title":"3. n","line":"Uske liye ka wada nahi chahiye.","focus":2},{"title":"4. O(n)","line":"Digit, space, Hindi letter, ya emoji, jo bhi aaye, ek entry ban sakti hai.","focus":3}]</script></figure>
 <p>Map tab lo jab aapko pata na ho kaun se characters aayenge. <code>HashMap</code> key mein woh character rakhta hai jo sach mein dikha. Uske liye <code>26</code> ka wada nahi chahiye. Digit, space, Hindi letter, ya emoji, jo bhi aaye, ek entry ban sakti hai. Array unpe girta hai. Map girta nahi. Woh naya key bana leta hai.</p>
 <p>Map ka bill bada hai. Har update pe hash hota hai. Memory <code>26</code> fixed nahi rehti. Jo characters aaye, unki ginti ke saath badhti hai. Worst case mein alag characters <code>n</code> ho sakte hain. Space <code>O(n)</code> ho jaati hai. Fixed English alphabet pe yeh extra bill bekaar hai. Array sasta aur saaf hai.</p>
 <p>Faisla input ke wade se karo. Problem statement &quot;lowercase English&quot; bole to <code>26</code> slots sahi hain. &quot;Koi bhi string&quot; bole to map, ya koi aur structure jo range pe depend na ho. Galat tool se tez code bhi galat hai. <code>listen</code> pe array jeetta hai. Mixed text pe wahi array interview ko yeh dikhata hai ki aapne wada padha hi nahi.</p>
@@ -158,9 +174,319 @@ false</code></pre></figure>
 <table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Count 26 letters</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Fixed alphabet. Slot seedha index se milta hai.</td></tr><tr><td>Plus then minus</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Pehla word jodta hai, doosra ghataata hai. Ant mein sab zero hona chahiye.</td></tr><tr><td>Sort and compare</td><td><code>O(n log n)</code></td><td><code>O(n)</code></td><td>Sahi jawab, bada bill. Copy banaoge to space bhi <code>O(n)</code> hai.</td></tr><tr><td>Map for an open alphabet</td><td><code>O(n)</code></td><td><code>O(k)</code></td><td><code>k</code> alag characters. Worst <code>k = n</code>. Hash average <code>O(1)</code> per update.</td></tr></tbody></table>
 <h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
 <p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/valid-anagram/" rel="noopener noreferrer" target="_blank">Valid Anagram</a>. Length alag ho to turant false, <code>O(1)</code> mein. Counts <code>O(n)</code>.</li><li><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" rel="noopener noreferrer" target="_blank">First Unique Character in a String</a>. Do scans <code>O(n)</code>. Pehle ginti, phir left se pehla count <code>1</code>.</li><li><a href="https://leetcode.com/problems/ransom-note/" rel="noopener noreferrer" target="_blank">Ransom Note</a>. Magazine ki ginti <code>O(n)</code>. Note usse zyada maange to false.</li><li><a href="https://leetcode.com/problems/longest-common-prefix/" rel="noopener noreferrer" target="_blank">Longest Common Prefix</a>. Sab strings ke pehle characters. Khali list aur ek string alag hain.</li><li><a href="https://leetcode.com/problems/is-subsequence/" rel="noopener noreferrer" target="_blank">Is Subsequence</a>. Do pointers <code>O(n)</code>. Yeh substring nahi hai. Beech ke characters chhoot sakte hain.</li><li><a href="https://leetcode.com/problems/longest-palindrome/" rel="noopener noreferrer" target="_blank">Longest Palindrome by concatenating</a>. Counts <code>O(n)</code>. Ek odd count beech mein baith sakta hai.</li><li><a href="https://leetcode.com/problems/reverse-string/" rel="noopener noreferrer" target="_blank">Reverse String</a>. Do pointers in place <code>O(n)</code> time <code>O(1)</code> space.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/valid-anagram/" rel="noopener noreferrer" target="_blank">Valid Anagram</a>. Length alag ho to turant false, <code>O(1)</code> mein. Counts <code>O(n)</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>.</p>
+<p><code>eat</code> aur <code>tea</code> ki length <code>3</code> hai, gate pass. <code>e, a, t</code> plus hote hain aur <code>t, e, a</code> minus. Har slot zero. Length alag hoti to loop se pehle <code>false</code>. Sort bhi kaam karta hai, uska bill <code>n log n</code> hai.</p>
+<figure class="code"><figcaption><span>Dsa03I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// length gate, then plus and minus</span>
+        String a = <span class="tok-s">&quot;eat&quot;</span>;
+        String b = <span class="tok-s">&quot;tea&quot;</span>;
+        <span class="tok-k">if</span> (a.length() != b.length()) {
+            System.out.println(<span class="tok-l">false</span>);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) {
+            count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+            count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+        }
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) <span class="tok-k">if</span> (c != <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> Count <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali strings <code>true</code>. Ek letter ka farq <code>false</code>. Capital is fixed array se bahar gir sakta hai.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" rel="noopener noreferrer" target="_blank">First Unique Character in a String</a>. Do scans <code>O(n)</code>. Pehle ginti, phir left se pehla count <code>1</code>.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> index <code>0</code>.</p>
+<p><code>leetcode</code> pe pehli scan: <code>e</code> teen baar, <code>l, t, c, o, d</code> ek-ek. Doosri scan left se chalti hai. Index <code>0</code> ka <code>l</code> count <code>1</code> hai, wahin ruk jao. <code>e</code> baad mein aata hai aur uska count <code>3</code> hai, use chuno mat. Do scans isliye ki pehli unique tab pata chalti hai jab poori ginti ban chuki ho.</p>
+<figure class="code"><figcaption><span>Dsa03I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count, then the first index whose tally is 1</span>
+        String s = <span class="tok-s">&quot;leetcode&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) count[s.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">int</span> ans = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count[s.charAt(i) - <span class="tok-s">'a'</span>] == <span class="tok-n">1</span>) {
+                ans = i;
+                <span class="tok-k">break</span>;
+            }
+        }
+        System.out.println(ans);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
+<p><strong>Time and space:</strong> Do scans <code>O(n)</code> time aur <code>O(1)</code> space hain fixed alphabet pe.</p>
+<p><strong>Edges:</strong> Khali string <code>-1</code>. Sab repeat hon to <code>-1</code>. Ek letter usi ka index <code>0</code> hai.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/ransom-note/" rel="noopener noreferrer" target="_blank">Ransom Note</a>. Magazine ki ginti <code>O(n)</code>. Note usse zyada maange to false.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>.</p>
+<p>Magazine <code>aab</code> se <code>a</code> do aur <code>b</code> ek milta hai. Note <code>aa</code> do <code>a</code> maangta hai, dono maujood hain, <code>b</code> bachta hai. Note <code>aaa</code> hota to teesra <code>a</code> slot <code>0</code> pe maangta aur <code>false</code> hota. Magazine ki ginti pehle banao, phir note usse kharch kare.</p>
+<figure class="code"><figcaption><span>Dsa03I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// magazine supplies letters, the note spends them</span>
+        String magazine = <span class="tok-s">&quot;aab&quot;</span>;
+        String note = <span class="tok-s">&quot;aa&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; magazine.length(); i++) count[magazine.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; note.length(); i++) {
+            <span class="tok-k">int</span> slot = note.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (count[slot] == <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+            <span class="tok-k">else</span> count[slot]--;
+        }
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> Count <code>O(n)</code> time aur <code>O(1)</code> space hai <code>26</code> letters pe.</p>
+<p><strong>Edges:</strong> Khali note <code>true</code> hai, kuch maanga hi nahi. Khali magazine aur non-empty note <code>false</code>. Extra magazine letters burai nahi karte.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/longest-common-prefix/" rel="noopener noreferrer" target="_blank">Longest Common Prefix</a>. Sab strings ke pehle characters. Khali list aur ek string alag hain.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>&quot;fl&quot;</code>.</p>
+<p>Column <code>0</code>: <code>f</code>, <code>f</code>, <code>f</code> milte hain. Column <code>1</code>: <code>l</code>, <code>l</code>, <code>l</code> milte hain. Column <code>2</code>: <code>o</code>, <code>o</code>, aur <code>i</code>. <code>i</code> alag hai, ruk jao. Prefix <code>fl</code> hai. Khali list pe koi pehla string nahi. Ek string poori khud hi prefix hai.</p>
+<figure class="code"><figcaption><span>Dsa03I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// stop at the first column that disagrees</span>
+        String[] words = {<span class="tok-s">&quot;flower&quot;</span>, <span class="tok-s">&quot;flow&quot;</span>, <span class="tok-s">&quot;flight&quot;</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (i &lt; words[<span class="tok-n">0</span>].length()) {
+            <span class="tok-k">char</span> c = words[<span class="tok-n">0</span>].charAt(i);
+            <span class="tok-k">boolean</span> same = <span class="tok-l">true</span>;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> w = <span class="tok-n">1</span>; w &lt; words.length; w++) {
+                <span class="tok-k">if</span> (i &gt;= words[w].length() || words[w].charAt(i) != c) same = <span class="tok-l">false</span>;
+            }
+            <span class="tok-k">if</span> (!same) <span class="tok-k">break</span>;
+            i++;
+        }
+        System.out.println(words[<span class="tok-n">0</span>].substring(<span class="tok-n">0</span>, i));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fl</code></pre></figure>
+<p><strong>Time and space:</strong> Columns <code>O(S)</code> time hain jahan <code>S</code> sab strings ki lambai ka jod hai, extra space <code>O(1)</code> hai prefix alag se banane se pehle.</p>
+<p><strong>Edges:</strong> Khali list alag case hai. Ek string apna poora text return karti hai. Koi common column na ho to khali string.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/is-subsequence/" rel="noopener noreferrer" target="_blank">Is Subsequence</a>. Do pointers <code>O(n)</code>. Yeh substring nahi hai. Beech ke characters chhoot sakte hain.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>.</p>
+<p>Pattern <code>abc</code>, text <code>ahbgdc</code>. <code>a</code> index <code>0</code> pe milta hai, pattern pointer <code>1</code>. <code>b</code> text ke <code>b</code> pe milta hai, pointer <code>2</code>. Beech ka <code>h</code> skip. <code>c</code> aakhri <code>c</code> pe milta hai. Pointer pattern ki length ke barabar ho gaya. Yeh substring nahi: <code>abc</code> text mein lagatar nahi hai, beech ke letters chhoot sakte hain.</p>
+<figure class="code"><figcaption><span>Dsa03I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pattern pointer only moves on a hit, text pointer always moves</span>
+        String pattern = <span class="tok-s">&quot;abc&quot;</span>;
+        String text = <span class="tok-s">&quot;ahbgdc&quot;</span>;
+        <span class="tok-k">int</span> p = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; text.length() &amp;&amp; p &lt; pattern.length(); i++) {
+            <span class="tok-k">if</span> (text.charAt(i) == pattern.charAt(p)) p++;
+        }
+        System.out.println(p == pattern.length());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> Do pointers <code>O(n)</code> time aur <code>O(1)</code> space hain.</p>
+<p><strong>Edges:</strong> Khali pattern <code>true</code>. Khali text aur non-empty pattern <code>false</code>. Order bigad jaaye to pointer ant tak nahi pahunchta.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/longest-palindrome/" rel="noopener noreferrer" target="_blank">Longest Palindrome by concatenating</a>. Counts <code>O(n)</code>. Ek odd count beech mein baith sakta hai.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> length <code>7</code>.</p>
+<p><code>abccccdd</code>: <code>a</code> ek, <code>b</code> ek, <code>c</code> chaar, <code>d</code> do. Even hissa: <code>c</code> ke <code>4</code> aur <code>d</code> ke <code>2</code>, jod <code>6</code>. Odd counts <code>a</code> aur <code>b</code> hain. Unme se ek beech mein baith sakta hai, <code>+1</code>, total <code>7</code>. Doosra odd apna even hissa <code>0</code> deta hai. Counts ek walk mein ban jaate hain.</p>
+<figure class="code"><figcaption><span>Dsa03I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pairs from every count, plus one odd center</span>
+        String s = <span class="tok-s">&quot;abccccdd&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) count[s.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">int</span> length = <span class="tok-n">0</span>;
+        <span class="tok-k">boolean</span> odd = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) {
+            length += c / <span class="tok-n">2</span> * <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (c % <span class="tok-n">2</span> == <span class="tok-n">1</span>) odd = <span class="tok-l">true</span>;
+        }
+        <span class="tok-k">if</span> (odd) length++;
+        System.out.println(length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
+<p><strong>Time and space:</strong> Count <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali string length <code>0</code>. Ek letter length <code>1</code>. Sab even hon to beech wala extra <code>+1</code> nahi lagta.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/reverse-string/" rel="noopener noreferrer" target="_blank">Reverse String</a>. Do pointers in place <code>O(n)</code> time <code>O(1)</code> space.</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>o, l, l, e, h</code>.</p>
+<p><code>h e l l o</code> ke ends <code>h</code> aur <code>o</code> badalte hain: <code>o e l l h</code>. Phir <code>e</code> aur <code>l</code>: <code>o l l e h</code>. Pointers beech mein milte hain, teesra <code>l</code> apni jagah rehta hai. Doosri array nahi banti.</p>
+<figure class="code"><figcaption><span>Dsa03I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// swap ends until they meet</span>
+        <span class="tok-k">char</span>[] s = {<span class="tok-s">'h'</span>, <span class="tok-s">'e'</span>, <span class="tok-s">'l'</span>, <span class="tok-s">'l'</span>, <span class="tok-s">'o'</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> j = s.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (i &lt; j) {
+            <span class="tok-k">char</span> t = s[i];
+            s[i] = s[j];
+            s[j] = t;
+            i++;
+            j--;
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">char</span> c : s) System.out.println(c);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>o
+l
+l
+e
+h</code></pre></figure>
+<p><strong>Time and space:</strong> In-place reverse <code>O(n)</code> time aur <code>O(1)</code> extra space hai.</p>
+<p><strong>Edges:</strong> Khali array pe loop nahi chalta. Ek character wahi rehta hai. Do characters ek swap mein palat jaate hain.</p></div></details>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>1. A count of letters.</strong> Sirf yeh yaad rakho kaun kitni baar aaya.</li><li><strong>2. Anagrams.</strong> Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi.</li><li><strong>3. Limits.</strong> Wada toote to array galat slot pe jaata hai, ya seedha girta hai.</li><li><code>letter - 'a'</code> sirf <code>a</code> se <code>z</code> ke liye hai. Anagram se pehle length check karo. Plus aur minus ke baad har slot zero hona chahiye.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>'d' - 'a'</code> kaun sa index hai? <code>count</code> us index pe kya rakhta hai, letter ya ginti?</li><li><code>aabbc</code> mein <code>count[2]</code> <code>1</code> kyun hai, aur <code>count[3]</code> print kyun nahi hota?</li><li><code>listen</code> aur <code>silent</code> anagram hain. Ek letter ki position alag hone se count kyun nahi bigadta?</li><li><code>rat</code> aur <code>car</code> same length hain, phir bhi <code>false</code> kyun hai? Kaun se slots zero nahi bachte?</li><li>Length check hata do aur <code>b</code> ko chhota kar do. Code galat <code>false</code> dega, ya gir sakta hai? Kyun?</li><li><code>&quot;Ab&quot;</code> is <code>26</code> slot wale count pe kyun unsafe hai? Map us case mein kya alag karta hai?</li></ol>
+<ol><li><code>'d' - 'a'</code> kaun sa index hai? <code>count</code> us index pe kya rakhta hai, letter ya ginti?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> index <code>3</code> hai. <code>count</code> us slot pe ginti rakhta hai, letter nahi.</p>
+<p><code>'d' - 'a'</code> char codes ka farq hai. <code>a</code> slot <code>0</code>, <code>b</code> slot <code>1</code>, <code>c</code> slot <code>2</code>, <code>d</code> slot <code>3</code>. Slot ke andar <code>++</code> ek number badhata hai. Demo ek baar <code>'d'</code> daalta hai, isliye print <code>3</code> phir <code>1</code>. Slot mein character <code>'d'</code> store nahi hota. Letter sirf index chunne ka kaam karta hai.</p>
+<figure class="code"><figcaption><span>Dsa03Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 'd' lands in slot 3, and the slot stores a tally</span>
+        <span class="tok-k">int</span> index = <span class="tok-s">'d'</span> - <span class="tok-s">'a'</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        count[index]++;
+        System.out.println(index);
+        System.out.println(count[index]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Ek letter ka update <code>O(1)</code> time aur <code>O(1)</code> space hai, <code>26</code> slots fixed hain.</p>
+<p><strong>Edges:</strong> Khali word pe koi increment nahi, har slot <code>0</code>. Ek letter ek slot ko <code>1</code> karta hai. Capital <code>'D'</code> is hisaab se <code>0</code> se <code>25</code> ke bahar chala jaata hai.</p></div></details>
+<ol start="2"><li><code>aabbc</code> mein <code>count[2]</code> <code>1</code> kyun hai, aur <code>count[3]</code> print kyun nahi hota?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>count[2]</code> <code>1</code> hai kyunki <code>c</code> ek baar aaya. <code>count[3]</code> <code>0</code> hai aur chapter ka program use print nahi karta.</p>
+<p><code>aabbc</code> ki walk: index <code>0</code> pe <code>a</code> slot <code>0</code> ko <code>1</code>, index <code>1</code> pe <code>a</code> use <code>2</code> karta hai, index <code>2</code> pe <code>b</code> slot <code>1</code> ko <code>1</code>, index <code>3</code> pe <code>b</code> use <code>2</code> karta hai, index <code>4</code> pe <code>c</code> slot <code>2</code> ko <code>1</code>. <code>d</code> kabhi nahi aaya, slot <code>3</code> zero rehta hai. Lesson sirf pehle teen slots print karta hai, isliye <code>count[3]</code> output mein nahi dikhta. Woh missing letter nahi, unprinted zero hai.</p>
+<figure class="code"><figcaption><span>Dsa03Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// c is slot 2 once, d is slot 3 and stays zero</span>
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) count[s.charAt(i) - <span class="tok-s">'a'</span>]++;
+        System.out.println(count[<span class="tok-n">2</span>]);
+        System.out.println(count[<span class="tok-n">3</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Poora count <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali string pe teeno printed slots <code>0</code> rehte hain. Ek hi <code>c</code> ho to <code>count[2]</code> <code>1</code> hai. Do <code>c</code> hon to wahi slot <code>2</code> ho jaata hai.</p></div></details>
+<ol start="3"><li><code>listen</code> aur <code>silent</code> anagram hain. Ek letter ki position alag hone se count kyun nahi bigadta?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> position count ko nahi bigaadti. Jawab <code>true</code> hai. Pehle characters <code>l</code> aur <code>s</code> alag hain, phir bhi slots zero pe laut aate hain.</p>
+<p><code>listen</code> ka <code>l</code> index <code>0</code> pe hai. <code>silent</code> ka <code>l</code> index <code>2</code> pe hai. Plus aur minus letter ka slot chunte hain, <code>i</code> ki jagah nahi. <code>l</code> ek baar <code>+1</code> aur ek baar <code>-1</code>, chahe dono events alag index pe hon. <code>s, i, t, e, n</code> ka bhi yahi hisaab hai. Ant mein koi slot non-zero nahi bachta.</p>
+<figure class="code"><figcaption><span>Dsa03Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// position never enters the slot math</span>
+        String a = <span class="tok-s">&quot;listen&quot;</span>;
+        String b = <span class="tok-s">&quot;silent&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) {
+            count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+            count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+        }
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) <span class="tok-k">if</span> (c != <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+        System.out.println(ok);
+        System.out.println(a.charAt(<span class="tok-n">0</span>));
+        System.out.println(b.charAt(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+l
+s</code></pre></figure>
+<p><strong>Time and space:</strong> Plus-minus <code>O(n)</code> time aur <code>O(1)</code> space hai fixed <code>26</code> pe.</p>
+<p><strong>Edges:</strong> Length alag ho to anagram nahi. Khali dono strings <code>true</code>. Ek extra repeat, jaise do <code>l</code>, ant mein woh slot <code>0</code> nahi rehta.</p></div></details>
+<ol start="4"><li><code>rat</code> aur <code>car</code> same length hain, phir bhi <code>false</code> kyun hai? Kaun se slots zero nahi bachte?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>false</code>. Non-zero slots <code>c</code> pe <code>-1</code> aur <code>t</code> pe <code>1</code> hain. <code>a</code> aur <code>r</code> wapas <code>0</code> hain.</p>
+<p>Length dono ki <code>3</code> hai, pehli gate pass ho jaati hai. <code>i = 0</code>: <code>r</code> plus, <code>c</code> minus. <code>i = 1</code>: <code>a</code> plus, <code>a</code> minus, <code>a</code> phir <code>0</code>. <code>i = 2</code>: <code>t</code> plus, <code>r</code> minus, <code>r</code> phir <code>0</code>, <code>t</code> <code>1</code> pe atka rehta hai, <code>c</code> <code>-1</code> pe. Ek bacha hua letter kaafi hai. Same length sirf total letters ka count milata hai, identity nahi.</p>
+<figure class="code"><figcaption><span>Dsa03Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// same length, leftover c and t</span>
+        String a = <span class="tok-s">&quot;rat&quot;</span>;
+        String b = <span class="tok-s">&quot;car&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) {
+            count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+            count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+        }
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) <span class="tok-k">if</span> (c != <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+        System.out.println(ok);
+        System.out.println(count[<span class="tok-s">'c'</span> - <span class="tok-s">'a'</span>]);
+        System.out.println(count[<span class="tok-s">'t'</span> - <span class="tok-s">'a'</span>]);
+        System.out.println(count[<span class="tok-s">'a'</span> - <span class="tok-s">'a'</span>]);
+        System.out.println(count[<span class="tok-s">'r'</span> - <span class="tok-s">'a'</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+-1
+1
+0
+0</code></pre></figure>
+<p><strong>Time and space:</strong> Check <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
+<p><strong>Edges:</strong> Khali strings <code>true</code> deti hain. Ek letter <code>a</code> aur <code>b</code> length mein barabar hain aur <code>false</code> dete hain. Do same words <code>true</code> dete hain.</p></div></details>
+<ol start="5"><li>Length check hata do aur <code>b</code> ko chhota kar do. Code galat <code>false</code> dega, ya gir sakta hai? Kyun?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> code galat <code>false</code> nahi deta, crash karta hai.</p>
+<p><code>a</code> <code>&quot;abc&quot;</code> hai, <code>b</code> <code>&quot;ab&quot;</code> hai. Length check hataoge to loop <code>i</code> ko <code>0, 1, 2</code> tak le jaata hai kyunki woh <code>a.length()</code> dekhta hai. <code>i = 2</code> pe <code>b.charAt(2)</code> padhta hai. <code>b</code> mein index <code>2</code> hai hi nahi. <code>StringIndexOutOfBoundsException</code> aati hai. Lambi <code>b</code> hoti to crash ki jagah aakhri extra letters kabhi minus nahi hote, aur jawab chup chaap galat ho sakta tha. Chhoti <code>b</code> seedha girti hai.</p>
+<figure class="code"><figcaption><span>Dsa03Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// shorter second word, index walks off its end</span>
+        String a = <span class="tok-s">&quot;abc&quot;</span>;
+        String b = <span class="tok-s">&quot;ab&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">try</span> {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) {
+                count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+                count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+            }
+            System.out.println(<span class="tok-s">&quot;ran&quot;</span>);
+        } <span class="tok-k">catch</span> (StringIndexOutOfBoundsException ex) {
+            System.out.println(<span class="tok-s">&quot;crash&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>crash</code></pre></figure>
+<p><strong>Time and space:</strong> Length check khud <code>O(1)</code> time aur <code>O(1)</code> space hai. Bina uske chhoti string pe crash <code>O(1)</code> mein hi ho sakta hai.</p>
+<p><strong>Edges:</strong> Dono khali hon to loop chalta hi nahi. Ek letter aur khali string length gate pe <code>false</code> honi chahiye, gate hataoge to <code>charAt</code> gir sakta hai.</p></div></details>
+<ol start="6"><li><code>&quot;Ab&quot;</code> is <code>26</code> slot wale count pe kyun unsafe hai? Map us case mein kya alag karta hai?</li></ol>
+<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>&quot;Ab&quot;</code> is <code>26</code> array pe crash hai. Map <code>'A'</code> aur <code>'b'</code> ko alag keys pe <code>1</code> aur <code>1</code> rakhta hai.</p>
+<p><code>'A' - 'a'</code> negative number hai, <code>0</code> se <code>25</code> ke bahar. <code>count[negative]</code> <code>ArrayIndexOutOfBoundsException</code> deta hai. Map key ke taur pe asli character rakhta hai. <code>'A'</code> aur <code>'a'</code> alag keys hain jab tak aap khud lower na karo. Fixed array tabhi safe hai jab wada ho ki har letter <code>a</code> se <code>z</code> hai.</p>
+<figure class="code"><figcaption><span>Dsa03Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// capital A is outside 0..25, a map keeps the real char</span>
+        String s = <span class="tok-s">&quot;Ab&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">try</span> {
+            count[s.charAt(<span class="tok-n">0</span>) - <span class="tok-s">'a'</span>]++;
+            System.out.println(<span class="tok-s">&quot;ok&quot;</span>);
+        } <span class="tok-k">catch</span> (ArrayIndexOutOfBoundsException ex) {
+            System.out.println(<span class="tok-s">&quot;crash&quot;</span>);
+        }
+        java.util.Map&lt;Character, Integer&gt; map = <span class="tok-k">new</span> java.util.HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> ch = s.charAt(i);
+            map.put(ch, map.getOrDefault(ch, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        System.out.println(map.get(<span class="tok-s">'A'</span>));
+        System.out.println(map.get(<span class="tok-s">'b'</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>crash
+1
+1</code></pre></figure>
+<p><strong>Time and space:</strong> Array update <code>O(1)</code> time aur <code>O(1)</code> space hai. Map average <code>O(n)</code> time aur <code>O(k)</code> space hai, <code>k</code> alag characters.</p>
+<p><strong>Edges:</strong> Khali string dono tools pe khaali count hai. Ek capital akela array ko gira deta hai. Sirf lowercase pe array aur map same jawab dete hain.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p><code>WordCheck.java</code> likho. Word <code>&quot;abba&quot;</code> ki frequency nikaalo, <code>26</code> slots mein, sirf chhote letters. <code>a</code> ki ginti aur <code>b</code> ki ginti do alag lines pe print karo. Dono <code>2</code> hone chahiye.</p>
 <p>Phir ek method <code>isAnagram</code> likho, isi chapter wale plus-minus rule se. Pehle length check. Phir ek array. Ant mein koi slot non-zero ho to <code>false</code>. <code>isAnagram(&quot;abc&quot;, &quot;bca&quot;)</code> print karo. Woh <code>true</code> hona chahiye. <code>isAnagram(&quot;abc&quot;, &quot;abd&quot;)</code> print karo. Woh <code>false</code> hona chahiye. <code>d</code> aur <code>c</code> match nahi karte.</p>
@@ -186,13 +512,12 @@ false</code></pre></figure>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 3 of 23</p>
-      <h1>Strings</h1>
       <p class="lede">Character frequency and an anagram check with a 26-slot count.</p>
       <ul class="meta">
-        <li>17 min read</li>
+        <li>31 min read</li>
         <li><a class="tag" href="../../../search/?tag=strings">strings</a> <a class="tag" href="../../../search/?tag=anagram">anagram</a> <a class="tag" href="../../../search/?tag=frequency">frequency</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-count-of-letters">1. A count of letters</a><ol><li><a href="#en-11-26-slots">1.1 26 slots</a></li><li><a href="#en-12-read-a-word">1.2 Read a word</a></li></ol></li><li><a href="#en-2-anagrams">2. Anagrams</a><ol><li><a href="#en-21-same-letters">2.1 Same letters</a></li><li><a href="#en-22-plus-then-minus">2.2 Plus then minus</a></li></ol></li><li><a href="#en-3-limits">3. Limits</a><ol><li><a href="#en-31-lowercase-only-here">3.1 Lowercase only here</a></li><li><a href="#en-32-when-a-map-is-safer">3.2 When a map is safer</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-count-of-letters">1. A count of letters</a><ol><li><a href="#en-11-26-slots">1.1 26 slots</a></li><li><a href="#en-12-read-a-word">1.2 Read a word</a></li></ol></li><li><a href="#en-2-anagrams">2. Anagrams</a><ol><li><a href="#en-21-same-letters">2.1 Same letters</a></li><li><a href="#en-22-plus-then-minus">2.2 Plus then minus</a></li></ol></li><li><a href="#en-3-limits">3. Limits</a><ol><li><a href="#en-31-lowercase-only-here">3.1 Lowercase only here</a></li><li><a href="#en-32-when-a-map-is-safer">3.2 When a map is safer</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
 <p>A string is a line of characters. You already know <code>length</code> and <code>charAt</code>. In this course the question is often: how many times did each letter appear, and do two words hold the same letters? You can sort and compare. On a small alphabet there is a cheaper array. Twenty-six slots. One slot, one letter.</p>
 <p>This chapter asks three questions. Why are <code>a</code> through <code>z</code> turned into numbers <code>0</code> through <code>25</code>, and how does one word fall into that array? What does anagram mean, and why is plus then minus on one array enough? When do these <code>26</code> slots break, and when is a map safer?</p>
@@ -200,10 +525,11 @@ false</code></pre></figure>
 <p>This count will later feel like a small sibling of hashing. You do not need a <code>HashMap</code> yet. When the alphabet is fixed, an array is direct and fast. Take that in hand first.</p>
 <p>A system like Zomato could use the same count on a dish name: how many times each letter appears, and whether two dish names are the same letters in a different order. The dishes in the programs are ordinary English words, not a live menu.</p>
 <h2 id="en-1-a-count-of-letters"><a href="#en-1-a-count-of-letters">1. A count of letters</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai. Yeh Zomato ka search code nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could count the letters in a dish name with 26 slots and ignore the order of those letters. This is not Zomato's search code.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Letter counts</p><p class="diagram__sub">Like Zomato keeping a count of every letter in a dish name</p><p class="diagram__pill diagram__pill--ok">26 slots</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>b</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>c</strong><span>1</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Slot","line":"letter minus a, and a sits at index 0"},{"title":"2. aabbc","line":"a twice, b twice, c once"},{"title":"3. The rest","line":"A letter that never arrived stays at zero"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Google Maps</p><p class="company__line lang-hi">Ek system jaise Google Maps dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai.</p><p class="company__line lang-en">A system like Google Maps could count the letters in a dish name with 26 slots and ignore the order of those letters.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Letter counts</p><p class="diagram__sub">Like Google Maps keeping a count of every letter in a dish name</p><p class="diagram__pill diagram__pill--ok">26 slots</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>b</strong><span>2</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>c</strong><span>1</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Slot","line":"letter minus a, and a sits at index 0","focus":0},{"title":"2. aabbc","line":"a twice, b twice, c once","focus":2},{"title":"3. The rest","line":"A letter that never arrived stays at zero","focus":2},{"title":"4. b","line":"This node is b. Its role in the picture is 2.","focus":1}]</script></figure>
 <p>Frequency means a count. Forget the order of the letters. Remember only who arrived how many times. Order is not needed later for the anagram either.</p>
 <h3 id="en-11-26-slots"><a href="#en-11-26-slots">1.1 26 slots</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">26 slots</p><p class="diagram__sub">Like a worked trace of 26 slots</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>26</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>a</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>z</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>new int[26]</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 26","line":"There are lowercase English letters from to .","focus":0},{"title":"2. a","line":"A letter that never arrived keeps a count of .","focus":1},{"title":"3. z","line":"You do not need to fill in advance.","focus":2},{"title":"4. new int[26]","line":"How does the index come from the letter?","focus":3}]</script></figure>
 <p>There are <code>26</code> lowercase English letters from <code>a</code> to <code>z</code>. <code>new int[26]</code> builds <code>26</code> rooms for them. Index <code>0</code> means <code>a</code>. Index <code>1</code> means <code>b</code>. Index <code>25</code> means <code>z</code>. New <code>int</code> slots start at <code>0</code>. A letter that never arrived keeps a count of <code>0</code>. You do not need to fill <code>0</code> in advance.</p>
 <p>How does the index come from the letter? A <code>char</code> is a number on the inside. <code>'b'</code> sits one past <code>'a'</code>. <code>'c'</code> sits two past. So <code>letter - 'a'</code> is that letter's slot. <code>'a' - 'a'</code> is <code>0</code>. <code>'b' - 'a'</code> is <code>1</code>. <code>'c' - 'a'</code> is <code>2</code>. This math can look odd. It is only a shift of the zero point. We treat <code>'a'</code> as zero so it matches the start of the array.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>count[letter - 'a']++;</code></pre></figure>
@@ -217,7 +543,7 @@ false</code></pre></figure>
 <p>If the word is empty, the loop does not run even once. All three prints stay <code>0</code>. That is not a crash. An empty word has no letter. The count should be zero. <code>charAt</code> falls on an empty string only if you read <code>0</code>. The loop condition <code>i &lt; s.length()</code> saves you from that. When the length is zero, the body does not run.</p>
 <figure class="code"><figcaption><span>CharFreq.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CharFreq {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         String s = <span class="tok-s">&quot;aabbc&quot;</span>;
         <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
         <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) count[s.charAt(i) - <span class="tok-s">'a'</span>]++;
@@ -232,10 +558,11 @@ false</code></pre></figure>
 1</code></pre></figure>
 <p>The word is <code>aabbc</code>. <code>count[0]</code> is the letter <code>a</code>, twice. <code>count[1]</code> is the letter <code>b</code>, twice. <code>count[2]</code> is the letter <code>c</code>, once. The other <code>23</code> slots are zero. The program does not print them.</p>
 <h2 id="en-2-anagrams"><a href="#en-2-anagrams">2. Anagrams</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho. Yeh Zomato ka menu rule nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs. This is not a Zomato menu rule.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Plus then minus</p><p class="diagram__sub">Like Zomato matching the letter counts of two dish names</p><p class="diagram__pill diagram__pill--ok">all zero</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>l</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>i</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>s</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>t</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>e</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--green" data-node="5"><span class="node__orb" aria-hidden="true">6</span><strong>n</strong><span>slot</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. First name","line":"Plus one in each letter's slot"},{"title":"2. Second name","line":"Minus one in that same slot"},{"title":"3. Anagram","line":"True when every slot is left at zero"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line lang-hi">Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho.</p><p class="company__line lang-en">A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Plus then minus</p><p class="diagram__sub">Like Zomato matching the letter counts of two dish names</p><p class="diagram__pill diagram__pill--ok">all zero</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>l</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>i</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>s</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>t</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--red" data-node="4"><span class="node__orb" aria-hidden="true">5</span><strong>e</strong><span>slot</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--green" data-node="5"><span class="node__orb" aria-hidden="true">6</span><strong>n</strong><span>slot</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. First name","line":"Plus one in each letter's slot","focus":2},{"title":"2. Second name","line":"Minus one in that same slot","focus":1},{"title":"3. Anagram","line":"True when every slot is left at zero","focus":2},{"title":"4. l","line":"This node is l. Its role in the picture is slot.","focus":0},{"title":"5. t","line":"This node is t. Its role in the picture is slot.","focus":3},{"title":"6. e","line":"This node is e. Its role in the picture is slot.","focus":4},{"title":"7. n","line":"This node is n. Its role in the picture is slot.","focus":5}]</script></figure>
 <p>An anagram means two strings hold the same letters, in the same counts, in any order. Places can change. An extra letter cannot arrive. A letter cannot go missing.</p>
 <h3 id="en-21-same-letters"><a href="#en-21-same-letters">2.1 Same letters</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Same letters</p><p class="diagram__sub">Like a worked trace of Same letters</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>listen</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>silent</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>l, i, s, t, e, n</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>rat</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. listen","line":"Read and in different orders.","focus":0},{"title":"2. silent","line":"Only the line is shuffled.","focus":1},{"title":"3. l, i, s, t, e, n","line":"In and , and look common.","focus":2},{"title":"4. rat","line":"Length is the first gate.","focus":3}]</script></figure>
 <p>Read <code>listen</code> and <code>silent</code> in different orders. Both have <code>l, i, s, t, e, n</code> once each. No double, no absence. Only the line is shuffled. That is an anagram. In <code>rat</code> and <code>car</code>, <code>a</code> and <code>r</code> look common. Even so, <code>rat</code> has <code>t</code> and <code>car</code> has <code>c</code>. The counts do not match. That is not an anagram.</p>
 <p>Length is the first gate. Different lengths cannot be an anagram, because the total count of letters differs. <code>isAnagram</code> returns <code>false</code> at the start when <code>a.length() != b.length()</code>. This is not only a shortcut. The loop below runs only up to <code>a.length()</code> and reads <code>b.charAt(i)</code> at that same <code>i</code>. If <code>b</code> is shorter, that read crashes. If <code>b</code> is longer, the final extra letters are never subtracted. The length check stops both kinds of damage. On different lengths, a direct <code>false</code> is also the right answer.</p>
 <p>The same length does not mean an anagram. <code>rat</code> and <code>car</code> have the same length, and they are still different. Length is only the first sieve. The count inside is the second sieve. You need both.</p>
@@ -262,7 +589,7 @@ count[b.charAt(i) - 'a']--;</code></pre></figure>
         <span class="tok-k">return</span> <span class="tok-l">true</span>;
     }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// verified sample for this note</span>
+        <span class="tok-c">// lesson sample</span>
         System.out.println(isAnagram(<span class="tok-s">&quot;listen&quot;</span>, <span class="tok-s">&quot;silent&quot;</span>));
         System.out.println(isAnagram(<span class="tok-s">&quot;rat&quot;</span>, <span class="tok-s">&quot;car&quot;</span>));
     }
@@ -272,15 +599,17 @@ count[b.charAt(i) - 'a']--;</code></pre></figure>
 false</code></pre></figure>
 <p>The first line is <code>listen</code> and <code>silent</code>. Same letters, same counts. It is an anagram. The second line is <code>rat</code> and <code>car</code>. <code>t</code> and <code>c</code> do not match. It is not an anagram.</p>
 <h2 id="en-3-limits"><a href="#en-3-limits">3. Limits</a></h2>
-<aside class="company"><p class="company__kicker"><span class="lang-hi">Real company example</span><span class="lang-en">Real company example</span></p><p class="company__name">Zomato</p><p class="company__line"><span class="company__tag">Hinglish</span> Ek system jaise Zomato sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le. Yeh Zomato ka text stack nahi hai.</p><p class="company__line"><span class="company__tag">English</span> A system like Zomato could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters. This is not Zomato's text stack.</p></aside>
-<figure class="diagram" data-steps><p class="diagram__title">Alphabet promise</p><p class="diagram__sub">Like Zomato keeping an array for a to z and a map for the rest</p><p class="diagram__pill diagram__pill--warn">lowercase</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a–z</strong><span>26 slots</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>A</strong><span>out of range</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>map</strong><span>any key</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Lowercase letter","line":"letter minus a is a direct slot"},{"title":"2. Capital A","line":"The index falls outside 0 to 25 and the array crashes"},{"title":"3. Map","line":"An unknown character becomes a new key"}]</script></figure>
+<aside class="company"><p class="company__kicker"><span class="lang-hi">Asli company ka example</span><span class="lang-en">Real company example</span></p><p class="company__name">Swiggy</p><p class="company__line lang-hi">Ek system jaise Swiggy sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le.</p><p class="company__line lang-en">A system like Swiggy could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters.</p></aside>
+<figure class="diagram" data-steps><p class="diagram__title">Alphabet promise</p><p class="diagram__sub">Like Swiggy keeping an array for a to z and a map for the rest</p><p class="diagram__pill diagram__pill--warn">lowercase</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>a–z</strong><span>26 slots</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>A</strong><span>out of range</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>map</strong><span>any key</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. Lowercase letter","line":"letter minus a is a direct slot","focus":0},{"title":"2. Capital A","line":"The index falls outside 0 to 25 and the array crashes","focus":1},{"title":"3. Map","line":"An unknown character becomes a new key","focus":2}]</script></figure>
 <p>This array stands on a promise. If the promise breaks, the array goes to the wrong slot, or it falls outright. Failing to recognize the promise is the limit of this tool.</p>
 <h3 id="en-31-lowercase-only-here"><a href="#en-31-lowercase-only-here">3.1 Lowercase only here</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">Lowercase only here</p><p class="diagram__sub">Like a worked trace of Lowercase only here</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>'A' - 'a'</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>A</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>0</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>25</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. 'A' - 'a'","line":"Capital sits before lowercase in the encoding.","focus":0},{"title":"2. A","line":"The difference is negative, or at least outside through .","focus":1},{"title":"3. 0","line":"The program does not return .","focus":2},{"title":"4. 25","line":"is not an allowed input for this method.","focus":3}]</script></figure>
 <p><code>'A' - 'a'</code> is not zero. Capital <code>A</code> sits before lowercase <code>a</code> in the encoding. The difference is negative, or at least outside <code>0</code> through <code>25</code>. <code>count[negative]</code> crashes. An <code>ArrayIndexOutOfBoundsException</code> arrives. The program does not return <code>false</code>. It falls in the middle. <code>&quot;Listen&quot;</code> is not an allowed input for this method.</p>
 <p>A space, a digit, and a comma are also outside. <code>'1' - 'a'</code> does not fall inside the <code>26</code> slots either. The words in this chapter are clean: <code>aabbc</code>, <code>listen</code>, <code>silent</code>, <code>rat</code>, <code>car</code>. No space, no capital. When you try it yourself, keep this style first.</p>
 <p>If the problem says case does not matter, first turn both strings into lowercase letters, then run this array. That is a separate step. This code does not have that step. Do not quietly assume it. <code>equals</code> also hears case. The count here will hear case too, and it can fall on a capital.</p>
 <p>If both strings are empty, the lengths match, the loop does not run, every slot is zero, and the answer is <code>true</code>. You can treat two empty strings as an anagram. No letters, so no difference. This edge case comes out of the method's rule. It did not need a separate write-up.</p>
 <h3 id="en-32-when-a-map-is-safer"><a href="#en-32-when-a-map-is-safer">3.2 When a map is safer</a></h3>
+<figure class="diagram" data-steps><p class="diagram__title">When a map is safer</p><p class="diagram__sub">Like a worked trace of When a map is safer</p><p class="diagram__pill diagram__pill--ok">trace</p><div class="diagram__nodes"><div class="node node--green" data-node="0"><span class="node__orb" aria-hidden="true">1</span><strong>HashMap</strong><span>start</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--blue" data-node="1"><span class="node__orb" aria-hidden="true">2</span><strong>26</strong><span>check</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--purple" data-node="2"><span class="node__orb" aria-hidden="true">3</span><strong>n</strong><span>result</span></div><span class="node__arrow" aria-hidden="true">→</span><div class="node node--amber" data-node="3"><span class="node__orb" aria-hidden="true">4</span><strong>O(n)</strong><span>edge</span></div></div><div class="diagram__card"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls"><button type="button" data-step="prev">Prev</button><button type="button" data-step="play">Play</button><button type="button" data-step="next">Next</button></div><script type="application/json" class="steps-data">[{"title":"1. HashMap","line":"Take a map when you do not know which characters will arrive.","focus":0},{"title":"2. 26","line":"A keeps, as the key, the character that actually appeared.","focus":1},{"title":"3. n","line":"It does not need the promise of .","focus":2},{"title":"4. O(n)","line":"A digit, a space, a letter outside this alphabet, or an emoji, whatever arrives, can become an entry.","focus":3}]</script></figure>
 <p>Take a map when you do not know which characters will arrive. A <code>HashMap</code> keeps, as the key, the character that actually appeared. It does not need the promise of <code>26</code>. A digit, a space, a letter outside this alphabet, or an emoji, whatever arrives, can become an entry. The array falls on those. The map does not. It builds a new key.</p>
 <p>The map's bill is larger. Every update does a hash. Memory does not stay fixed at <code>26</code>. It grows with the characters that arrived. In the worst case the distinct characters can be <code>n</code>. The space becomes <code>O(n)</code>. On a fixed English alphabet this extra bill is wasted. The array is cheaper and clearer.</p>
 <p>Decide from the promise of the input. If the problem statement says &quot;lowercase English,&quot; the <code>26</code> slots are right. If it says &quot;any string,&quot; use a map, or some other structure that does not depend on a range. Fast code with the wrong tool is still wrong. On <code>listen</code> the array wins. On mixed text that same array shows an interviewer that you never read the promise.</p>
@@ -293,9 +622,319 @@ false</code></pre></figure>
 <table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Count 26 letters</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>A fixed alphabet. The slot comes straight from the index.</td></tr><tr><td>Plus then minus</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>The first word adds and the second subtracts. Everything should be zero at the end.</td></tr><tr><td>Sort and compare</td><td><code>O(n log n)</code></td><td><code>O(n)</code></td><td>A correct answer with a larger bill. A copy makes the space <code>O(n)</code> too.</td></tr><tr><td>Map for an open alphabet</td><td><code>O(n)</code></td><td><code>O(k)</code></td><td><code>k</code> distinct characters. The worst <code>k</code> is <code>n</code>. A hash update is average <code>O(1)</code>.</td></tr></tbody></table>
 <h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
 <p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/valid-anagram/" rel="noopener noreferrer" target="_blank">Valid Anagram</a>. If the lengths differ, return false at once, in <code>O(1)</code>. Counts are <code>O(n)</code>.</li><li><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" rel="noopener noreferrer" target="_blank">First Unique Character in a String</a>. Two scans are <code>O(n)</code>. Count first, then the first count of <code>1</code> from the left.</li><li><a href="https://leetcode.com/problems/ransom-note/" rel="noopener noreferrer" target="_blank">Ransom Note</a>. The magazine count is <code>O(n)</code>. If the note asks for more, return false.</li><li><a href="https://leetcode.com/problems/longest-common-prefix/" rel="noopener noreferrer" target="_blank">Longest Common Prefix</a>. The first characters of every string. An empty list and one string are separate cases.</li><li><a href="https://leetcode.com/problems/is-subsequence/" rel="noopener noreferrer" target="_blank">Is Subsequence</a>. Two pointers are <code>O(n)</code>. This is not a substring. Characters in the middle may be skipped.</li><li><a href="https://leetcode.com/problems/longest-palindrome/" rel="noopener noreferrer" target="_blank">Longest Palindrome by concatenating</a>. Counts are <code>O(n)</code>. One odd count can sit in the middle.</li><li><a href="https://leetcode.com/problems/reverse-string/" rel="noopener noreferrer" target="_blank">Reverse String</a>. Two pointers in place are <code>O(n)</code> time and <code>O(1)</code> space.</li></ol>
+<ol><li><a href="https://leetcode.com/problems/valid-anagram/" rel="noopener noreferrer" target="_blank">Valid Anagram</a>. If the lengths differ, return false at once, in <code>O(1)</code>. Counts are <code>O(n)</code>.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>.</p>
+<p><code>eat</code> and <code>tea</code> both have length <code>3</code>, so the gate passes. <code>e</code>, <code>a</code>, and <code>t</code> go up, then <code>t</code>, <code>e</code>, and <code>a</code> go down. Every slot is zero. A different length would return <code>false</code> before the loop. A sort also works, and its bill is about <code>O(n log n)</code>.</p>
+<figure class="code"><figcaption><span>Dsa03I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// length gate, then plus and minus</span>
+        String a = <span class="tok-s">&quot;eat&quot;</span>;
+        String b = <span class="tok-s">&quot;tea&quot;</span>;
+        <span class="tok-k">if</span> (a.length() != b.length()) {
+            System.out.println(<span class="tok-l">false</span>);
+            <span class="tok-k">return</span>;
+        }
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) {
+            count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+            count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+        }
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) <span class="tok-k">if</span> (c != <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> The count is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> Two empty strings are <code>true</code>. One different letter is <code>false</code>. A capital can fall outside this fixed array.</p></div></details>
+<ol start="2"><li><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" rel="noopener noreferrer" target="_blank">First Unique Character in a String</a>. Two scans are <code>O(n)</code>. Count first, then the first count of <code>1</code> from the left.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Index <code>0</code>.</p>
+<p>On <code>leetcode</code> the first scan sees <code>e</code> three times and <code>l</code>, <code>t</code>, <code>c</code>, <code>o</code>, <code>d</code> once each. The second scan walks from the left. Index <code>0</code> holds <code>l</code> with a tally of <code>1</code>, so stop there. <code>e</code> shows up later with a tally of <code>3</code>, and it is not the pick. Two scans exist so the first unique letter is known only after the full tally exists.</p>
+<figure class="code"><figcaption><span>Dsa03I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// count, then the first index whose tally is 1</span>
+        String s = <span class="tok-s">&quot;leetcode&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) count[s.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">int</span> ans = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">if</span> (count[s.charAt(i) - <span class="tok-s">'a'</span>] == <span class="tok-n">1</span>) {
+                ans = i;
+                <span class="tok-k">break</span>;
+            }
+        }
+        System.out.println(ans);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
+<p><strong>Time and space:</strong> Two scans are <code>O(n)</code> time and <code>O(1)</code> space on a fixed alphabet.</p>
+<p><strong>Edges:</strong> An empty string returns <code>-1</code>. A string of only repeats returns <code>-1</code>. One letter returns index <code>0</code>.</p></div></details>
+<ol start="3"><li><a href="https://leetcode.com/problems/ransom-note/" rel="noopener noreferrer" target="_blank">Ransom Note</a>. The magazine count is <code>O(n)</code>. If the note asks for more, return false.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>.</p>
+<p>Magazine <code>aab</code> supplies two <code>a</code>s and one <code>b</code>. Note <code>aa</code> spends two <code>a</code>s, both available, and <code>b</code> is left over. A note <code>aaa</code> would ask for a third <code>a</code> on a slot that is already <code>0</code>, and the result would be <code>false</code>. Build the magazine tally first, then let the note spend it.</p>
+<figure class="code"><figcaption><span>Dsa03I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// magazine supplies letters, the note spends them</span>
+        String magazine = <span class="tok-s">&quot;aab&quot;</span>;
+        String note = <span class="tok-s">&quot;aa&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; magazine.length(); i++) count[magazine.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; note.length(); i++) {
+            <span class="tok-k">int</span> slot = note.charAt(i) - <span class="tok-s">'a'</span>;
+            <span class="tok-k">if</span> (count[slot] == <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+            <span class="tok-k">else</span> count[slot]--;
+        }
+        System.out.println(ok);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> The count is <code>O(n)</code> time and <code>O(1)</code> space on <code>26</code> letters.</p>
+<p><strong>Edges:</strong> An empty note is <code>true</code>, because it asks for nothing. An empty magazine and a non-empty note are <code>false</code>. Extra magazine letters do no harm.</p></div></details>
+<ol start="4"><li><a href="https://leetcode.com/problems/longest-common-prefix/" rel="noopener noreferrer" target="_blank">Longest Common Prefix</a>. The first characters of every string. An empty list and one string are separate cases.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>&quot;fl&quot;</code>.</p>
+<p>Column <code>0</code> is <code>f</code>, <code>f</code>, <code>f</code>. Column <code>1</code> is <code>l</code>, <code>l</code>, <code>l</code>. Column <code>2</code> is <code>o</code>, <code>o</code>, and <code>i</code>. <code>i</code> disagrees, so stop. The prefix is <code>fl</code>. An empty list has no first string. One string is its own full prefix.</p>
+<figure class="code"><figcaption><span>Dsa03I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// stop at the first column that disagrees</span>
+        String[] words = {<span class="tok-s">&quot;flower&quot;</span>, <span class="tok-s">&quot;flow&quot;</span>, <span class="tok-s">&quot;flight&quot;</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
+        <span class="tok-k">while</span> (i &lt; words[<span class="tok-n">0</span>].length()) {
+            <span class="tok-k">char</span> c = words[<span class="tok-n">0</span>].charAt(i);
+            <span class="tok-k">boolean</span> same = <span class="tok-l">true</span>;
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> w = <span class="tok-n">1</span>; w &lt; words.length; w++) {
+                <span class="tok-k">if</span> (i &gt;= words[w].length() || words[w].charAt(i) != c) same = <span class="tok-l">false</span>;
+            }
+            <span class="tok-k">if</span> (!same) <span class="tok-k">break</span>;
+            i++;
+        }
+        System.out.println(words[<span class="tok-n">0</span>].substring(<span class="tok-n">0</span>, i));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fl</code></pre></figure>
+<p><strong>Time and space:</strong> The columns are <code>O(S)</code> time where <code>S</code> is the sum of the lengths, and the extra space is <code>O(1)</code> before the prefix string is built.</p>
+<p><strong>Edges:</strong> An empty list is a separate case. One string returns its whole text. No shared column returns an empty string.</p></div></details>
+<ol start="5"><li><a href="https://leetcode.com/problems/is-subsequence/" rel="noopener noreferrer" target="_blank">Is Subsequence</a>. Two pointers are <code>O(n)</code>. This is not a substring. Characters in the middle may be skipped.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>.</p>
+<p>The pattern is <code>abc</code> and the text is <code>ahbgdc</code>. <code>a</code> hits at index <code>0</code>, and the pattern pointer becomes <code>1</code>. <code>b</code> hits the <code>b</code> in the text, and the pointer becomes <code>2</code>. The <code>h</code> in the middle is skipped. <code>c</code> hits the last <code>c</code>. The pointer equals the pattern length. This is not a substring: <code>abc</code> is not contiguous in the text, and middle characters may be skipped.</p>
+<figure class="code"><figcaption><span>Dsa03I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pattern pointer only moves on a hit, text pointer always moves</span>
+        String pattern = <span class="tok-s">&quot;abc&quot;</span>;
+        String text = <span class="tok-s">&quot;ahbgdc&quot;</span>;
+        <span class="tok-k">int</span> p = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; text.length() &amp;&amp; p &lt; pattern.length(); i++) {
+            <span class="tok-k">if</span> (text.charAt(i) == pattern.charAt(p)) p++;
+        }
+        System.out.println(p == pattern.length());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
+<p><strong>Time and space:</strong> Two pointers are <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty pattern is <code>true</code>. An empty text and a non-empty pattern are <code>false</code>. A broken order never moves the pattern pointer to the end.</p></div></details>
+<ol start="6"><li><a href="https://leetcode.com/problems/longest-palindrome/" rel="noopener noreferrer" target="_blank">Longest Palindrome by concatenating</a>. Counts are <code>O(n)</code>. One odd count can sit in the middle.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The length is <code>7</code>.</p>
+<p><code>abccccdd</code> has one <code>a</code>, one <code>b</code>, four <code>c</code>s, and two <code>d</code>s. The even parts are <code>4</code> from <code>c</code> and <code>2</code> from <code>d</code>, summing to <code>6</code>. The odd counts are <code>a</code> and <code>b</code>. One of them can sit in the center, which adds <code>1</code>, for a total of <code>7</code>. The other odd contributes an even part of <code>0</code>. The counts are one walk.</p>
+<figure class="code"><figcaption><span>Dsa03I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// pairs from every count, plus one odd center</span>
+        String s = <span class="tok-s">&quot;abccccdd&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) count[s.charAt(i) - <span class="tok-s">'a'</span>]++;
+        <span class="tok-k">int</span> length = <span class="tok-n">0</span>;
+        <span class="tok-k">boolean</span> odd = <span class="tok-l">false</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) {
+            length += c / <span class="tok-n">2</span> * <span class="tok-n">2</span>;
+            <span class="tok-k">if</span> (c % <span class="tok-n">2</span> == <span class="tok-n">1</span>) odd = <span class="tok-l">true</span>;
+        }
+        <span class="tok-k">if</span> (odd) length++;
+        System.out.println(length);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
+<p><strong>Time and space:</strong> The count is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty string has length <code>0</code>. One letter has length <code>1</code>. An all-even string skips the extra center <code>+1</code>.</p></div></details>
+<ol start="7"><li><a href="https://leetcode.com/problems/reverse-string/" rel="noopener noreferrer" target="_blank">Reverse String</a>. Two pointers in place are <code>O(n)</code> time and <code>O(1)</code> space.</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>o, l, l, e, h</code>.</p>
+<p>The ends of <code>h e l l o</code> trade <code>h</code> and <code>o</code>, giving <code>o e l l h</code>. Then <code>e</code> and <code>l</code> trade, giving <code>o l l e h</code>. The pointers meet in the middle, and the center <code>l</code> stays. A second array is not built.</p>
+<figure class="code"><figcaption><span>Dsa03I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03I7 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// swap ends until they meet</span>
+        <span class="tok-k">char</span>[] s = {<span class="tok-s">'h'</span>, <span class="tok-s">'e'</span>, <span class="tok-s">'l'</span>, <span class="tok-s">'l'</span>, <span class="tok-s">'o'</span>};
+        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
+        <span class="tok-k">int</span> j = s.length - <span class="tok-n">1</span>;
+        <span class="tok-k">while</span> (i &lt; j) {
+            <span class="tok-k">char</span> t = s[i];
+            s[i] = s[j];
+            s[j] = t;
+            i++;
+            j--;
+        }
+        <span class="tok-k">for</span> (<span class="tok-k">char</span> c : s) System.out.println(c);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>o
+l
+l
+e
+h</code></pre></figure>
+<p><strong>Time and space:</strong> The in-place reverse is <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
+<p><strong>Edges:</strong> An empty array never enters the loop. One character stays itself. Two characters flip in one swap.</p></div></details>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>1. A count of letters.</strong> Remember only who arrived how many times.</li><li><strong>2. Anagrams.</strong> An anagram means two strings hold the same letters, in the same counts, in any order.</li><li><strong>3. Limits.</strong> If the promise breaks, the array goes to the wrong slot, or it falls outright.</li><li><code>letter - 'a'</code> is only for <code>a</code> through <code>z</code>. Check the length before an anagram. After plus and minus, every slot must be zero.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Which index is <code>'d' - 'a'</code>? Does <code>count</code> store the letter at that index, or the count?</li><li>Why is <code>count[2]</code> equal to <code>1</code> in <code>aabbc</code>, and why is <code>count[3]</code> not printed?</li><li><code>listen</code> and <code>silent</code> are anagrams. Why does a different position for one letter not spoil the count?</li><li><code>rat</code> and <code>car</code> have the same length, so why is the result <code>false</code>? Which slots are left non-zero?</li><li>Remove the length check and make <code>b</code> shorter. Will the code return a wrong <code>false</code>, or can it crash? Why?</li><li>Why is <code>&quot;Ab&quot;</code> unsafe on this 26-slot count? What does a map do differently in that case?</li></ol>
+<ol><li>Which index is <code>'d' - 'a'</code>? Does <code>count</code> store the letter at that index, or the count?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The index is <code>3</code>. <code>count</code> stores a tally there, not the letter.</p>
+<p><code>'d' - 'a'</code> is a gap between character codes. <code>a</code> is slot <code>0</code>, <code>b</code> is slot <code>1</code>, <code>c</code> is slot <code>2</code>, and <code>d</code> is slot <code>3</code>. The <code>++</code> inside the slot increases a number. The demo inserts <code>'d'</code> once, so the lines are <code>3</code> and then <code>1</code>. The character <code>'d'</code> is not what the slot holds. The letter only chooses the index.</p>
+<figure class="code"><figcaption><span>Dsa03Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q1 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// 'd' lands in slot 3, and the slot stores a tally</span>
+        <span class="tok-k">int</span> index = <span class="tok-s">'d'</span> - <span class="tok-s">'a'</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        count[index]++;
+        System.out.println(index);
+        System.out.println(count[index]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+1</code></pre></figure>
+<p><strong>Time and space:</strong> One letter update is <code>O(1)</code> time and <code>O(1)</code> space, with <code>26</code> fixed slots.</p>
+<p><strong>Edges:</strong> An empty word increments nothing, so every slot stays <code>0</code>. One letter sets one slot to <code>1</code>. A capital <code>'D'</code> falls outside <code>0</code> through <code>25</code> under this arithmetic.</p></div></details>
+<ol start="2"><li>Why is <code>count[2]</code> equal to <code>1</code> in <code>aabbc</code>, and why is <code>count[3]</code> not printed?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>count[2]</code> is <code>1</code> because <code>c</code> appears once. <code>count[3]</code> is <code>0</code>, and the chapter program never prints it.</p>
+<p>Walk <code>aabbc</code>. Index <code>0</code> sets slot <code>0</code> (<code>a</code>) to <code>1</code>. Index <code>1</code> makes that same slot <code>2</code>. Index <code>2</code> sets slot <code>1</code> (<code>b</code>) to <code>1</code>. Index <code>3</code> makes it <code>2</code>. Index <code>4</code> sets slot <code>2</code> (<code>c</code>) to <code>1</code>. <code>d</code> never arrives, so slot <code>3</code> stays zero. The lesson prints only the first three slots, which is why <code>count[3]</code> is absent from that output. It is an unprinted zero, not a missing letter from the word.</p>
+<figure class="code"><figcaption><span>Dsa03Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q2 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// c is slot 2 once, d is slot 3 and stays zero</span>
+        String s = <span class="tok-s">&quot;aabbc&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) count[s.charAt(i) - <span class="tok-s">'a'</span>]++;
+        System.out.println(count[<span class="tok-n">2</span>]);
+        System.out.println(count[<span class="tok-n">3</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
+0</code></pre></figure>
+<p><strong>Time and space:</strong> The full count is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> An empty string leaves the printed slots at <code>0</code>. A single <code>c</code> makes <code>count[2]</code> equal <code>1</code>. Two copies of <code>c</code> make that same slot <code>2</code>.</p></div></details>
+<ol start="3"><li><code>listen</code> and <code>silent</code> are anagrams. Why does a different position for one letter not spoil the count?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Position does not spoil the count. The result is <code>true</code>. The first characters are <code>l</code> and <code>s</code>, and the slots still return to zero.</p>
+<p>In <code>listen</code>, <code>l</code> is at index <code>0</code>. In <code>silent</code>, <code>l</code> is at index <code>2</code>. Plus and minus choose a slot from the letter, not from <code>i</code>. <code>l</code> is <code>+1</code> once and <code>-1</code> once, even though those events sit at different indexes. <code>s</code>, <code>i</code>, <code>t</code>, <code>e</code>, and <code>n</code> follow the same arithmetic. No slot is left non-zero.</p>
+<figure class="code"><figcaption><span>Dsa03Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q3 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// position never enters the slot math</span>
+        String a = <span class="tok-s">&quot;listen&quot;</span>;
+        String b = <span class="tok-s">&quot;silent&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) {
+            count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+            count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+        }
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) <span class="tok-k">if</span> (c != <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+        System.out.println(ok);
+        System.out.println(a.charAt(<span class="tok-n">0</span>));
+        System.out.println(b.charAt(<span class="tok-n">0</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+l
+s</code></pre></figure>
+<p><strong>Time and space:</strong> Plus and minus are <code>O(n)</code> time and <code>O(1)</code> space on a fixed <code>26</code>.</p>
+<p><strong>Edges:</strong> Different lengths cannot be an anagram. Two empty strings are <code>true</code>. An extra repeat, such as two copies of <code>l</code>, leaves that slot away from <code>0</code>.</p></div></details>
+<ol start="4"><li><code>rat</code> and <code>car</code> have the same length, so why is the result <code>false</code>? Which slots are left non-zero?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>false</code>. The non-zero slots are <code>c</code> at <code>-1</code> and <code>t</code> at <code>1</code>. <code>a</code> and <code>r</code> return to <code>0</code>.</p>
+<p>Both lengths are <code>3</code>, so the first gate passes. At <code>i = 0</code>, <code>r</code> goes up and <code>c</code> goes down. At <code>i = 1</code>, <code>a</code> goes up and <code>a</code> goes down, so <code>a</code> is <code>0</code> again. At <code>i = 2</code>, <code>t</code> goes up and <code>r</code> goes down, so <code>r</code> is <code>0</code> again, <code>t</code> stays at <code>1</code>, and <code>c</code> stays at <code>-1</code>. One leftover letter is enough. Equal length only matches the total number of letters, not their identity.</p>
+<figure class="code"><figcaption><span>Dsa03Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q4 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// same length, leftover c and t</span>
+        String a = <span class="tok-s">&quot;rat&quot;</span>;
+        String b = <span class="tok-s">&quot;car&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) {
+            count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+            count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+        }
+        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> c : count) <span class="tok-k">if</span> (c != <span class="tok-n">0</span>) ok = <span class="tok-l">false</span>;
+        System.out.println(ok);
+        System.out.println(count[<span class="tok-s">'c'</span> - <span class="tok-s">'a'</span>]);
+        System.out.println(count[<span class="tok-s">'t'</span> - <span class="tok-s">'a'</span>]);
+        System.out.println(count[<span class="tok-s">'a'</span> - <span class="tok-s">'a'</span>]);
+        System.out.println(count[<span class="tok-s">'r'</span> - <span class="tok-s">'a'</span>]);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+-1
+1
+0
+0</code></pre></figure>
+<p><strong>Time and space:</strong> The check is <code>O(n)</code> time and <code>O(1)</code> space.</p>
+<p><strong>Edges:</strong> Two empty strings return <code>true</code>. The words <code>a</code> and <code>b</code> have equal length and return <code>false</code>. Two copies of the same word return <code>true</code>.</p></div></details>
+<ol start="5"><li>Remove the length check and make <code>b</code> shorter. Will the code return a wrong <code>false</code>, or can it crash? Why?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The code does not return a tidy <code>false</code>. It crashes.</p>
+<p><code>a</code> is <code>&quot;abc&quot;</code> and <code>b</code> is <code>&quot;ab&quot;</code>. With the length check removed, the loop takes <code>i</code> through <code>0, 1, 2</code> because it follows <code>a.length()</code>. At <code>i = 2</code> it reads <code>b.charAt(2)</code>. <code>b</code> has no index <code>2</code>. That is a <code>StringIndexOutOfBoundsException</code>. A longer <code>b</code> would skip the crash and leave the extra letters unsubtracted, so the boolean could be quietly wrong. A shorter <code>b</code> falls immediately.</p>
+<figure class="code"><figcaption><span>Dsa03Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q5 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// shorter second word, index walks off its end</span>
+        String a = <span class="tok-s">&quot;abc&quot;</span>;
+        String b = <span class="tok-s">&quot;ab&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">try</span> {
+            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length(); i++) {
+                count[a.charAt(i) - <span class="tok-s">'a'</span>]++;
+                count[b.charAt(i) - <span class="tok-s">'a'</span>]--;
+            }
+            System.out.println(<span class="tok-s">&quot;ran&quot;</span>);
+        } <span class="tok-k">catch</span> (StringIndexOutOfBoundsException ex) {
+            System.out.println(<span class="tok-s">&quot;crash&quot;</span>);
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>crash</code></pre></figure>
+<p><strong>Time and space:</strong> The length check itself is <code>O(1)</code> time and <code>O(1)</code> space. Without it, a shorter string can fail in <code>O(1)</code>.</p>
+<p><strong>Edges:</strong> Two empty strings never enter the loop. One letter against an empty string should be <code>false</code> at the gate. Remove the gate and <code>charAt</code> can throw.</p></div></details>
+<ol start="6"><li>Why is <code>&quot;Ab&quot;</code> unsafe on this 26-slot count? What does a map do differently in that case?</li></ol>
+<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>&quot;Ab&quot;</code> crashes on this <code>26</code>-slot array. A map stores <code>'A'</code> and <code>'b'</code> as separate keys, each with tally <code>1</code>.</p>
+<p><code>'A' - 'a'</code> is a negative number, outside <code>0</code> through <code>25</code>. <code>count</code> at that index throws <code>ArrayIndexOutOfBoundsException</code>. A map keeps the real character as the key. <code>'A'</code> and <code>'a'</code> are different keys until you fold case yourself. The fixed array is safe only when every letter is promised to be from <code>a</code> through <code>z</code>.</p>
+<figure class="code"><figcaption><span>Dsa03Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa03Q6 {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// capital A is outside 0..25, a map keeps the real char</span>
+        String s = <span class="tok-s">&quot;Ab&quot;</span>;
+        <span class="tok-k">int</span>[] count = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">26</span>];
+        <span class="tok-k">try</span> {
+            count[s.charAt(<span class="tok-n">0</span>) - <span class="tok-s">'a'</span>]++;
+            System.out.println(<span class="tok-s">&quot;ok&quot;</span>);
+        } <span class="tok-k">catch</span> (ArrayIndexOutOfBoundsException ex) {
+            System.out.println(<span class="tok-s">&quot;crash&quot;</span>);
+        }
+        java.util.Map&lt;Character, Integer&gt; map = <span class="tok-k">new</span> java.util.HashMap&lt;&gt;();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; s.length(); i++) {
+            <span class="tok-k">char</span> ch = s.charAt(i);
+            map.put(ch, map.getOrDefault(ch, <span class="tok-n">0</span>) + <span class="tok-n">1</span>);
+        }
+        System.out.println(map.get(<span class="tok-s">'A'</span>));
+        System.out.println(map.get(<span class="tok-s">'b'</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>crash
+1
+1</code></pre></figure>
+<p><strong>Time and space:</strong> An array update is <code>O(1)</code> time and <code>O(1)</code> space. A map is average <code>O(n)</code> time and <code>O(k)</code> space, where <code>k</code> is the number of distinct characters.</p>
+<p><strong>Edges:</strong> An empty string is an empty count for both tools. One capital is enough to crash the array. On lowercase only, the array and the map agree.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write <code>WordCheck.java</code>. Take the frequency of the word <code>&quot;abba&quot;</code>, in <code>26</code> slots, lowercase letters only. Print the count of <code>a</code> and the count of <code>b</code> on two separate lines. Both should be <code>2</code>.</p>
 <p>Then write a method <code>isAnagram</code> with the plus-minus rule from this chapter. Check the length first. Then one array. If any slot is non-zero at the end, return <code>false</code>. Print <code>isAnagram(&quot;abc&quot;, &quot;bca&quot;)</code>. That should be <code>true</code>. Print <code>isAnagram(&quot;abc&quot;, &quot;abd&quot;)</code>. That should be <code>false</code>. <code>d</code> and <code>c</code> do not match.</p>
@@ -319,6 +958,7 @@ false</code></pre></figure>
 <p>In an interview, repeat the promise first. &quot;Is it only a through z?&quot; If yes, use the array. If no, use a map. That one line shows you chose the tool from the problem, not from habit.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../arrays/"><span>Previous</span><strong>Arrays</strong></a><a class="pager__next" href="../recursion/"><span>Next</span><strong>Recursion</strong></a></nav>
     </div>
+      <p class="disclaimer"><span class="lang-hi">Company box ek aise system ki kahani hai. Yeh us company ka private number ya andar ka design nahi hai.</span><span class="lang-en">A company box is a story about a system like that company. It is not a private number or an internal design.</span></p>
     </article>
     </main>
   </div>
@@ -326,7 +966,7 @@ false</code></pre></figure>
     <div class="foot__inner">
       <div>
         <p>Abhishek Kumar · Learn</p>
-        <p>Daily blog and Java backend notes in simple Hinglish.</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
       </div>
       <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
     </div>

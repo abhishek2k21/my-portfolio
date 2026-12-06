@@ -21,22 +21,35 @@ A system like Amazon could keep a pool of packers and an atomic counter for pack
 ## 1. A pool of threads
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon packers ka pool rakhe, har order pe naya insaan hire kiye bina. Yeh Amazon ka private pool size nahi hai.
-en: A system like Amazon could keep a pool of packers and reuse them instead of hiring a new one for every order. This is not a private Amazon pool size.
+name: Google Maps
+hi: Ek system jaise Google Maps packers ka pool rakhe, har order pe naya insaan hire kiye bina.
+en: A system like Google Maps could keep a pool of packers and reuse them instead of hiring a new one for every order.
 :::
 
 :::steps
 title: Packer pool
-subtitle: Like Amazon keeping a line of packers
+subtitle: Like Google Maps keeping a line of packers
 nodes: Order | Pool | Packer
 captions: task | queue | reused worker
 pill: ok | reused
-step: 1. An order arrives | The task is submitted to the pool
-step: 2. A packer does it | The worker returns to the line when the task ends
+step: 1. An order arrives | The task is submitted to the pool | focus: 0
+step: 2. A packer does it | The worker returns to the line when the task ends | focus: 1
+step: 3. Packer | This node is Packer. Its role in the picture is reused worker. | focus: 2
 :::
 
 ### 1.1 ExecutorService
+
+:::steps
+title: ExecutorService
+subtitle: Like a worked trace of ExecutorService
+nodes: ExecutorService | new Thread | Executors.newSingleThreadExe | newFixedThreadPool
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ExecutorService | Hiring a new cook for every customer is expensive, and the customer waits during the hiring. | focus: 0
+step: 2. new Thread | It is better if two cooks are already standing there, and the orders form one line. | focus: 1
+step: 3. Executors.newSingleThreadExe | A thread inside the pool is already alive. | focus: 2
+step: 4. newFixedThreadPool | It picks up the task, does it, and waits for the next task. | focus: 3
+:::
 
 Picture a tea shop. Hiring a new cook for every customer is expensive, and the customer waits during the hiring. It is better if two cooks are already standing there, and the orders form one line. `ExecutorService` is that line. You submit a task. A thread inside the pool is already alive. It picks up the task, does it, and waits for the next task.
 
@@ -89,22 +102,35 @@ One more point. `get` blocks. If the task never returns, `main` stays on that sa
 ## 2. Atomics
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon packed orders ka shared counter AtomicInteger se badhaye. Yeh Amazon ka private order count nahi hai.
-en: A system like Amazon could raise a shared packed-order counter with AtomicInteger so two packers do not lose an update. This is not a private Amazon order count.
+name: Zomato
+hi: Ek system jaise Zomato packed orders ka shared counter AtomicInteger se badhaye.
+en: A system like Zomato could raise a shared packed-order counter with AtomicInteger so two packers do not lose an update.
 :::
 
 :::steps
 title: Atomic counter
-subtitle: Like Amazon raising a packed count safely
+subtitle: Like Zomato raising a packed count safely
 nodes: Packer | Atomic | Total
 captions: two workers | increment | exact sum
 pill: ok | no lost add
-step: 1. Both increase it | incrementAndGet writes in one step
-step: 2. After join | The print happens when both loops have finished
+step: 1. Both increase it | incrementAndGet writes in one step | focus: 0
+step: 2. After join | The print happens when both loops have finished | focus: 1
+step: 3. Total | This node is Total. Its role in the picture is exact sum. | focus: 2
 :::
 
 ### 2.1 incrementAndGet
+
+:::steps
+title: incrementAndGet
+subtitle: Like a worked trace of incrementAndGet
+nodes: count++ | 10 | 11 | AtomicInteger
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. count++ | On the machine it is three steps: read the old number, add one, write the new number back. | focus: 0
+step: 2. 10 | Two threads can read at the same time. | focus: 1
+step: 3. 11 | One increment disappears. | focus: 2
+step: 4. AtomicInteger | That lost update is called a race. | focus: 3
+:::
 
 `count++` looks like one step. On the machine it is three steps: read the old number, add one, write the new number back. Two threads can read at the same time. Both see `10`. Both write `11`. One increment disappears. That lost update is called a race. The program does not crash. It quietly gives the wrong total, which is worse.
 
@@ -146,7 +172,7 @@ public class AtomicDemo {
 1000
 ```
 
-Every run should print `1000`. `incrementAndGet` stops the race, and `join` holds the print until the end. If you replace the atomic with an ordinary `int` and `count++`, the result can sometimes be less than `1000`. That program is not on this page, because its output is not guaranteed to be the same every time. A running example on this site has to be exact. Remember the idea: if the counter is shared, the update should be atomic, and both workers should be joined before the print.
+Every run should print `1000`. `incrementAndGet` stops the race, and `join` holds the print until the end. If you replace the atomic with an ordinary `int` and `count++`, the result can sometimes be less than `1000`, because that output is not the same on every run. A running example on this site has to be exact. Remember the idea: if the counter is shared, the update should be atomic, and both workers should be joined before the print.
 
 `new AtomicInteger()` starts at zero. `get` reads the current value. A loop of `500` is small, so the program ends quickly. If an interview asks whether atomic is slow, the direct answer is this: for one counter it is the right tool. A whole list or a whole map does not become safe because of one atomic integer. Different structures come in there. One number is enough for now.
 
@@ -159,22 +185,35 @@ A system like Amazon could raise a shared packed-order counter with `AtomicInteg
 ## 3. Locks and deadlock
 
 :::company
-name: Amazon
-hi: Ek system jaise Amazon do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein. Yeh Amazon ka private lock protocol nahi hai.
-en: A system like Amazon could take two locks in one shared order so packers do not wait on each other forever. This is not Amazon's private lock protocol.
+name: Swiggy
+hi: Ek system jaise Swiggy do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein.
+en: A system like Swiggy could take two locks in one shared order so packers do not wait on each other forever.
 :::
 
 :::steps
 title: One lock order
-subtitle: Like Amazon keeping blue then red as one shared order
+subtitle: Like Swiggy keeping blue then red as one shared order
 nodes: Blue | Red | Done
 captions: first lock | second lock | no circle
 pill: warn | opposite order waits
-step: 1. Write the order | Both ask for the blue lock first
-step: 2. Then red | Take the second lock only after the first is held
+step: 1. Write the order | Both ask for the blue lock first | focus: 0
+step: 2. Then red | Take the second lock only after the first is held | focus: 1
+step: 3. Done | This node is Done. Its role in the picture is no circle. | focus: 2
 :::
 
 ### 3.1 Two locks in opposite order
+
+:::steps
+title: Two locks in opposite order
+subtitle: Like a worked trace of Two locks in opposite order
+nodes: synchronized | Two | locks | opposite
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. synchronized | A lock means: only one thread is inside that part at a time. | focus: 0
+step: 2. Two | A second thread that arrives on the same object waits until the first thread releases the lock. | focus: 1
+step: 3. locks | One lock is often enough. | focus: 2
+step: 4. opposite | The problem starts when one thread needs two locks, and another thread needs those same two locks in the opposite order. | focus: 3
+:::
 
 A lock means: only one thread is inside that part at a time. `synchronized` locks an object. A second thread that arrives on the same object waits until the first thread releases the lock. One lock is often enough. The problem starts when one thread needs two locks, and another thread needs those same two locks in the opposite order.
 
@@ -195,6 +234,18 @@ A system like Amazon could hit the same circle if two packers take two locks in 
 
 ### 3.2 One shared order
 
+:::steps
+title: One shared order
+subtitle: Like a worked trace of One shared order
+nodes: ExecutorService | Thread | Future.get | shutdown
+captions: start | check | result | edge
+pill: ok | trace
+step: 1. ExecutorService | The cure is to break the circle. | focus: 0
+step: 2. Thread | Write one shared order, and have both friends follow it. | focus: 1
+step: 3. Future.get | The rule is: blue pen first, then red pen. | focus: 2
+step: 4. shutdown | The first friend picks up blue, then red, signs, and puts both pens back. | focus: 3
+:::
+
 The cure is to break the circle. Write one shared order, and have both friends follow it. The rule is: blue pen first, then red pen. The first friend picks up blue, then red, signs, and puts both pens back. The second friend waits on blue. That friend does not touch red until blue has arrived. When the first friend releases both pens, the second takes blue, then red. The wait becomes a line. It does not become a circle.
 
 ```text
@@ -207,14 +258,229 @@ Hold a lock for a short time. Do not pick up the pen and walk off to drink tea. 
 
 > Remember: a deadlock is a circle of waits. The circle forms when two threads ask for two locks in opposite order. One written order, on both threads, breaks the circle. The programs that run on this page print and then finish.
 
+## Summary
+
+- **1. A pool of threads.** Hiring a new cook for every customer is expensive, and the customer waits during the hiring.
+- **2. Atomics.** On the machine it is three steps: read the old number, add one, write the new number back.
+- **3. Locks and deadlock.** A lock means: only one thread is inside that part at a time.
+- a deadlock is a circle of waits. The circle forms when two threads ask for two locks in opposite order. One written order, on both threads, breaks the circle. The programs that run on this page print and then finish.
+- Read the trace again, including the empty input and the one-item case.
 ## Practice Questions
 
 1. How is `ExecutorService` different from building a new `Thread` for every task?
+
+:::answer
+**Answer:** An `ExecutorService` is a set of worker threads plus a queue of tasks. Building a new `Thread` for every task creates an operating-system thread, runs one piece of work, and drops that thread. The pool keeps the worker and hands it the next task.
+
+`submit` places a task on the queue and returns a `Future`, a handle you can wait on. The pool in this run has one worker, so both tasks share that worker's name.
+
+Walk the prints. `newFixedThreadPool(1)` builds one worker. Each task stores `Thread.currentThread().getName()`, and `get` waits for that task. The names are equal, so the first line is `true`. The second line is `tasks:2`. `shutdown` lets the worker exit so the process can end.
+
+```java PoolVsThreadAnswer.java run
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class PoolVsThreadAnswer {
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(1);
+        String[] names = new String[2];
+        pool.submit(() -> names[0] = Thread.currentThread().getName()).get();
+        pool.submit(() -> names[1] = Thread.currentThread().getName()).get();
+        // One pooled worker runs both tasks, so the thread name matches
+        System.out.println(names[0].equals(names[1]));
+        System.out.println("tasks:2");
+        pool.shutdown();
+    }
+}
+```
+
+```output
+true
+tasks:2
+```
+
+**Edges:** One task still needs `shutdown` afterward. An empty batch submits nothing, and the pool thread can still keep the process alive until `shutdown`. A `null` task is rejected. The limit of `new Thread` per task is the cost of creating and destroying a thread every time, which the matching names avoid.
+:::
+
 2. What does `Future.get` wait for, and why can the process stay alive if you forget `shutdown`?
+
+:::answer
+**Answer:** `Future.get` waits until the task finishes, then returns its value, or throws if the task failed. Forgetting `shutdown` can leave the process alive because a pool worker is a non-daemon user thread, and the JVM stays up while a user thread is still running.
+
+A daemon thread would not pin the process. Pool threads are not daemons. `shutdown` refuses new tasks and lets the workers end after the work they already have.
+
+Walk the prints. `newSingleThreadExecutor` builds the pool. `submit(() -> 21)` queues a task that returns 21. `get` blocks until that return, and the first line is `21`. `shutdown` runs. `isShutdown()` prints `true`. The process can end because the worker is allowed to stop.
+
+```java FutureShutdownAnswer.java run
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+public class FutureShutdownAnswer {
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        Future<Integer> later = pool.submit(() -> 21);
+        // get blocks until the task returns. shutdown lets the pool threads exit.
+        System.out.println(later.get());
+        pool.shutdown();
+        System.out.println(pool.isShutdown());
+    }
+}
+```
+
+```output
+21
+true
+```
+
+**Edges:** One completed task can be read with `get` again and still returns 21. An empty pool with no `shutdown` is a live thread after `main` returns. A task that throws makes `get` throw `ExecutionException`. The limit is a task that never returns: `get` stays on that line, and `shutdown` does not interrupt it unless you call `shutdownNow`.
+:::
+
 3. How does `count++` become three steps on the machine?
+
+:::answer
+**Answer:** `count++` becomes three steps on the machine: read the old number, add one, write the result back. The source looks like one step. Two threads can both finish the read before either finishes the write, and both will write the same next number.
+
+An atomic update would make those three steps look like one step to other threads. A plain `int` increment does not.
+
+Walk the prints. `count` is 10. `read` copies 10, `sum` is 11, and `count` is stored as 11. Those lines are `10`, `11`, and `11`. Then `shared` is 10, and `aRead` and `bRead` both copy 10 before any store. The store uses `bRead + 1`, so `shared` becomes 11. The fourth line is `11`. Two increments, one surviving write.
+
+```java ThreeStepIncAnswer.java run
+public class ThreeStepIncAnswer {
+    public static void main(String[] args) {
+        int count = 10;
+        int read = count;
+        int sum = read + 1;
+        count = sum;
+        System.out.println(read);
+        System.out.println(sum);
+        System.out.println(count);
+        int shared = 10;
+        int aRead = shared;
+        int bRead = shared;
+        shared = bRead + 1;
+        // Two threads that both read 10 both write 11
+        System.out.println(shared);
+    }
+}
+```
+
+```output
+10
+11
+11
+11
+```
+
+**Edges:** One increment from 0 lands on 1. Zero increments leave the old number. An `int` has no `null`. The limit is the gap between the read and the write: that is where the second thread fits. Close the gap with an atomic increment or a lock. A comment that says `++` is one step does not close it.
+:::
+
 4. Why does removing `join` from `AtomicDemo` remove the guarantee of `1000`?
+
+:::answer
+**Answer:** Removing `join` from an atomic counter demo removes the guarantee of `1000` because `main` can print the counter before both loops have finished. `incrementAndGet` keeps each add intact. It does not wait for the loops. Only `join` does that.
+
+`AtomicInteger` holds an int that other threads update as one step. `incrementAndGet` adds one and returns the new value. The starting value of `new AtomicInteger()` is 0.
+
+Walk the prints. Two threads each call `incrementAndGet` 500 times. `start` schedules them. Both `join` calls return only after those loops return. `get` then prints `1000`.
+
+```java AtomicJoinAnswer.java run
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class AtomicJoinAnswer {
+    public static void main(String[] args) throws Exception {
+        AtomicInteger count = new AtomicInteger();
+        Thread first = new Thread(() -> {
+            for (int i = 0; i < 500; i++) {
+                count.incrementAndGet();
+            }
+        });
+        Thread second = new Thread(() -> {
+            for (int i = 0; i < 500; i++) {
+                count.incrementAndGet();
+            }
+        });
+        first.start();
+        second.start();
+        // join waits until both loops have stored their adds
+        first.join();
+        second.join();
+        System.out.println(count.get());
+    }
+}
+```
+
+```output
+1000
+```
+
+**Edges:** One thread and 500 increments, with `join`, prints 500. Zero increments, with `join`, prints 0. Drop either `join` and the print can be any value from 0 through 1000, including a lucky 1000 that is not a promise. The limit is printing from `main` as soon as `start` returns.
+:::
+
 5. `volatile` shows the latest value. Why is that not enough for a shared counter?
+
+:::answer
+**Answer:** `volatile` shows a reader the latest write instead of a stale cached copy. That is not enough for a shared counter. `count++` is still read, add, and write. Both threads can read the latest value, and that latest value can be the same number, before either write lands.
+
+Visibility means a reader will not keep an old published value. Atomicity means the whole update happens as one step. `volatile` is only the first of those.
+
+Walk the prints. `visible` is 10, standing in for a field both threads have just read. `readA` and `readB` are both 10, so both are looking at the latest value. Each adds 1. The lines are `10`, `11`, and `11`. Nothing in `volatile` glues the add to the write, so one of those 11s overwrites the other if both store.
+
+```java VolatileGapAnswer.java run
+public class VolatileGapAnswer {
+    public static void main(String[] args) {
+        int visible = 10;
+        int readA = visible;
+        int readB = visible;
+        // A fresh read still does not glue read, add, and write into one step
+        System.out.println(readA);
+        System.out.println(readA + 1);
+        System.out.println(readB + 1);
+    }
+}
+```
+
+```output
+10
+11
+11
+```
+
+**Edges:** One writer of a boolean flag, with other threads only reading, is the case `volatile` fits. One increment done by one thread is already safe without it. Two increments are the limit. This counter is a primitive, so a `null` reference is a different story.
+:::
+
 6. Where does the circle form in the two-pen story, and how does the blue-then-red rule break it?
+
+:::answer
+**Answer:** In the two-pen story the circle forms when one thread holds blue and waits for red, while the other holds red and waits for blue. Neither can move. The blue-then-red rule breaks the circle: both threads take blue first and only then take red, so the second thread waits in a line and does not hold the lock the first thread still needs.
+
+A deadlock is a cycle of waits. A lock is the right to be the only thread inside a block. Opposite order is what closes the cycle. One shared order opens it.
+
+Walk the prints. `blue` and `red` are two lock objects. This thread enters `synchronized (blue)`, then `synchronized (red)`, prints `blue-then-red`, and releases both. The next line is `done`. A second thread that uses the same order waits on blue and does not pick up red early. The opposite order is not executed here, because that program would sit forever and never reach a print.
+
+```java LockOrderAnswer.java run
+public class LockOrderAnswer {
+    public static void main(String[] args) {
+        Object blue = new Object();
+        Object red = new Object();
+        // Both workers take blue first, then red, so the waits form a line
+        synchronized (blue) {
+            synchronized (red) {
+                System.out.println("blue-then-red");
+            }
+        }
+        System.out.println("done");
+    }
+}
+```
+
+```output
+blue-then-red
+done
+```
+
+**Edges:** One lock cannot form a two-lock circle. An empty critical section still needs one order if a second lock shows up later. `synchronized` on a `null` reference throws. The limit is opposite order: blue-then-red in one thread and red-then-blue in the other. The same order turns the wait into a line.
+:::
 
 ## Assignment
 
