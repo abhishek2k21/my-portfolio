@@ -1,0 +1,46 @@
+{
+  "id": "product-analytics",
+  "track": "devops",
+  "order": 90,
+  "title": "Product Analytics",
+  "blurb": "Tracking plan, funnels, retention, cohorts, A/B tests, Mixpanel aur GA. Numbers assumptions hain.",
+  "blurbEn": "A tracking plan, funnels, retention, cohorts, A/B tests, Mixpanel, and GA. Numbers are assumptions.",
+  "chapters": [
+    {
+      "slug": "tracking-plan",
+      "title": "Tracking plan",
+      "summary": "Ek event, clear properties. order_placed lesson naam hai, live store nahi.",
+      "summaryEn": "One event, clear properties. order_placed is a lesson name, not a live store."
+    },
+    {
+      "slug": "funnels",
+      "title": "Funnels",
+      "summary": "Funnel goal tak ke ordered steps hain. Sample counts lesson assumptions hain, dashboard nahi.",
+      "summaryEn": "A funnel is the ordered steps toward a goal. The sample counts are lesson assumptions, not a dashboard."
+    },
+    {
+      "slug": "retention",
+      "title": "Retention",
+      "summary": "Week-0 group of 100, 40 return next week: lesson assumption, live retention nahi.",
+      "summaryEn": "A week-0 group of 100 and 40 returning next week is a lesson assumption, not live retention."
+    },
+    {
+      "slug": "cohorts",
+      "title": "Cohorts",
+      "summary": "Cohort same start, same window. Week of signups is the lesson. Netflix users nahi.",
+      "summaryEn": "A cohort shares a start and a window. A week of signups is the lesson. Not Netflix users."
+    },
+    {
+      "slug": "ab-testing",
+      "title": "A/B testing",
+      "summary": "Chhota farak bhi sample size maangta hai. Sample ne koi winner declare nahi kiya.",
+      "summaryEn": "Even a small gap needs a sample size. The sample did not declare a winner."
+    },
+    {
+      "slug": "analytics-tools",
+      "title": "Analytics tools",
+      "summary": "Mixpanel aur GA concept level pe hain. Koi dashboard number live nahi dikhaya gaya.",
+      "summaryEn": "Mixpanel and GA are at concept level. No dashboard number is shown as live."
+    }
+  ]
+}

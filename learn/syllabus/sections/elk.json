@@ -1,0 +1,58 @@
+{
+  "id": "elk",
+  "track": "devops",
+  "order": 60,
+  "title": "Logging with ELK / Kibana",
+  "blurb": "SLF4J, levels, correlation id, Elasticsearch, Logstash, aur Kibana. Cluster stats invent nahi hote.",
+  "blurbEn": "SLF4J, levels, a correlation id, Elasticsearch, Logstash, and Kibana. Cluster stats are not invented.",
+  "chapters": [
+    {
+      "slug": "slf4j-logback",
+      "title": "SLF4J and Logback",
+      "summary": "SLF4J interface hai. Is chapter ke programs correlation id print karte hain, bina Logback jar ke.",
+      "summaryEn": "SLF4J is the interface. The programs in this chapter print a correlation id, without a Logback jar."
+    },
+    {
+      "slug": "log-levels",
+      "title": "Log levels",
+      "summary": "Level filter hai. INFO se neeche ki lines production mein aksar nahi jaati.",
+      "summaryEn": "A level is a filter. Lines below INFO often do not ship in production."
+    },
+    {
+      "slug": "correlation-ids",
+      "title": "Correlation ids",
+      "summary": "Ek id gateway pe banti hai aur har log line pe chapi rehti hai. ord-1042 placeholder hai.",
+      "summaryEn": "One id is created at the gateway and stamped on every log line. ord-1042 is a placeholder."
+    },
+    {
+      "slug": "elasticsearch",
+      "title": "Elasticsearch",
+      "summary": "Elasticsearch JSON documents rakhta hai. Sample mapping hai, cluster health ka live number nahi.",
+      "summaryEn": "Elasticsearch stores JSON documents. The sample is a mapping, not a live cluster-health number."
+    },
+    {
+      "slug": "logstash-beats",
+      "title": "Logstash and Beats",
+      "summary": "Beat halka shipper hai. Logstash filter karta hai. Dono configs example hain, cluster start nahi hota.",
+      "summaryEn": "A Beat is a light shipper. Logstash filters. Both configs are examples. No cluster starts."
+    },
+    {
+      "slug": "kibana-kql",
+      "title": "Kibana KQL",
+      "summary": "KQL field aur value se filter likhta hai. Query kitne documents hain yeh nahi batati.",
+      "summaryEn": "KQL writes a filter with a field and a value. The query does not say how many documents exist."
+    },
+    {
+      "slug": "kibana-dashboards",
+      "title": "Kibana dashboards",
+      "summary": "Saved search fields dikhati hai. Koi 1.2 million logs wala number yahan nahi hai.",
+      "summaryEn": "A saved search shows fields. There is no number here such as 1.2 million logs."
+    },
+    {
+      "slug": "kibana-alerts",
+      "title": "Kibana alerts",
+      "summary": "Rule schedule aur condition rakhti hai. Is page ne koi alert fire nahi kiya.",
+      "summaryEn": "A rule has a schedule and a condition. This page did not fire an alert."
+    }
+  ]
+}

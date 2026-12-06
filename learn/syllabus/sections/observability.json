@@ -1,0 +1,46 @@
+{
+  "id": "observability",
+  "track": "devops",
+  "order": 80,
+  "title": "Observability & Incident Handling",
+  "blurb": "Traces, Jaeger, on-call, runbooks, incidents, aur postmortems. Live outage numbers nahi.",
+  "blurbEn": "Traces, Jaeger, on-call, runbooks, incidents, and postmortems. No live outage numbers.",
+  "chapters": [
+    {
+      "slug": "otel-tracing",
+      "title": "OpenTelemetry tracing",
+      "summary": "Span start aur end hai. Trace kai spans hai. Collector sample debug pe khatam hota hai.",
+      "summaryEn": "A span has a start and an end. A trace is many spans. The collector sample ends at debug."
+    },
+    {
+      "slug": "jaeger",
+      "title": "Jaeger",
+      "summary": "Jaeger span tree dikhata hai. trace-demo-1 wahan nahi milega, kyunki capture nahi hua.",
+      "summaryEn": "Jaeger shows a span tree. trace-demo-1 will not be found there, because nothing was captured."
+    },
+    {
+      "slug": "on-call",
+      "title": "On-call",
+      "summary": "Primary page leti hai. Secondary backup hai. Schedule lesson roles hai, real rota nahi.",
+      "summaryEn": "Primary takes the page. Secondary is the backup. The schedule is lesson roles, not a real rota."
+    },
+    {
+      "slug": "runbooks",
+      "title": "Runbooks",
+      "summary": "Page pe runbook kholo. First check logs, next rollback. Secret file mein nahi.",
+      "summaryEn": "Open the runbook on a page. First check logs, then roll back. No secret in the file."
+    },
+    {
+      "slug": "incident-response",
+      "title": "Incident response",
+      "summary": "Pehle mitigate, phir root cause. Template impact khali rakhta hai jab tak number na ho.",
+      "summaryEn": "Mitigate first, then root cause. The template leaves impact blank until there is a number."
+    },
+    {
+      "slug": "postmortems",
+      "title": "Postmortems",
+      "summary": "Timeline, kya kaam aaya, aur action item. Koi revenue loss yahan nahi likha.",
+      "summaryEn": "A timeline, what helped, and an action item. No revenue loss is written here."
+    }
+  ]
+}

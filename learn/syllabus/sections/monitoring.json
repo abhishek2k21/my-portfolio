@@ -1,0 +1,58 @@
+{
+  "id": "monitoring",
+  "track": "devops",
+  "order": 70,
+  "title": "Monitoring & Alerting",
+  "blurb": "Metric types, Prometheus, Grafana, Micrometer, SLI, SLO, aur alerts. Numbers lesson lines hain.",
+  "blurbEn": "Metric types, Prometheus, Grafana, Micrometer, SLIs, SLOs, and alerts. Numbers are lesson lines.",
+  "chapters": [
+    {
+      "slug": "metric-types",
+      "title": "Metric types",
+      "summary": "Teen types: counter, gauge, histogram. Sample numbers lesson lines hain, live scrape nahi.",
+      "summaryEn": "Three types: counter, gauge, and histogram. The sample numbers are lesson lines, not a live scrape."
+    },
+    {
+      "slug": "prometheus",
+      "title": "Prometheus",
+      "summary": "Scrape config job aur target batati hai. 15s lesson interval hai, live lag nahi.",
+      "summaryEn": "A scrape config names a job and a target. 15s is a lesson interval, not a live lag."
+    },
+    {
+      "slug": "grafana",
+      "title": "Grafana",
+      "summary": "Dashboard JSON hai. Empty panels ka matlab hai koi series value invent nahi hui.",
+      "summaryEn": "The dashboard is JSON. Empty panels mean no series value was invented."
+    },
+    {
+      "slug": "micrometer",
+      "title": "Micrometer",
+      "summary": "Counter badhta hai. Programs total 2 aur ek 40 ms sample print karte hain. Live metric nahi.",
+      "summaryEn": "A counter increases. The programs print a total of 2 and a 40 ms sample. Not a live metric."
+    },
+    {
+      "slug": "sli-slo-sla",
+      "title": "SLI, SLO, and SLA",
+      "summary": "SLI number hai jo aap naapte ho. SLO us number ka target hai. 99.9 yahan assumption hai.",
+      "summaryEn": "An SLI is a number you measure. An SLO is the target for that number. 99.9 here is an assumption."
+    },
+    {
+      "slug": "alert-design",
+      "title": "Alert design",
+      "summary": "Page tab jab insaan kuch kar sake. Threshold 5 aur 10m lesson choices hain.",
+      "summaryEn": "Page when a person can do something. The threshold 5 and 10m are lesson choices."
+    },
+    {
+      "slug": "golden-signals",
+      "title": "Golden signals",
+      "summary": "Char signals user ki sehat dikhate hain. Koi request rate yahan measured nahi.",
+      "summaryEn": "Four signals show user health. No request rate is measured here."
+    },
+    {
+      "slug": "starter-dashboard",
+      "title": "A starter dashboard",
+      "summary": "Starter panel query dikhata hai, number nahi. 5m window lesson choice hai.",
+      "summaryEn": "The starter panel shows a query, not a number. The 5m window is a lesson choice."
+    }
+  ]
+}
