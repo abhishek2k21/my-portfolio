@@ -252,7 +252,7 @@ lines.push("");
 lines.push("- Java Core, DSA, and SQL were already on the site. Their company boxes name a public company and follow the build rule of one diagram per numbered section. Later courses also put a diagram on every subsection and an https link on the company box.");
 lines.push("- Docker, Kubernetes, Jenkins, AWS, Kibana, browsers, and phone speech hardware are not started in CI. Their samples are syntax-checked or shown as example output.");
 lines.push("- Framework jars (Spring, Selenium, JUnit, React) are not on the classpath. Those lessons use JDK or Node programs, and simulated ones are marked concept-model.");
-lines.push("- Company examples describe what a system like that company could do. They are not interviews with the company and not internal numbers.");
+lines.push("- Company boxes name a public page and a visible action. The numbers in the lesson are practice values, not private company data.");
 lines.push("");
 
 const outDir = path.join(ROOT, "audits");

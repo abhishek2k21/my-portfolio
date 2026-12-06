@@ -1,0 +1,70 @@
+{
+  "id": "html-css",
+  "track": "frontend",
+  "order": 10,
+  "title": "HTML & CSS from Zero",
+  "blurb": "Browser ka pehla hissa: HTML documents, forms, semantic tags, aur CSS se layout.",
+  "blurbEn": "The first part of the browser path: HTML documents, forms, semantic tags, and layout with CSS.",
+  "chapters": [
+    {
+      "slug": "documents-and-tags",
+      "title": "Documents aur tags",
+      "summary": "Doctype, element, attribute, nesting, aur chhota page.",
+      "summaryEn": "Doctype, element, attribute, nesting, and a small page."
+    },
+    {
+      "slug": "text-and-links",
+      "title": "Text aur links",
+      "summary": "Heading levels, lists, href, strong, aur alt.",
+      "summaryEn": "Heading levels, lists, href, strong, and alt."
+    },
+    {
+      "slug": "forms",
+      "title": "Forms",
+      "summary": "action, method, label, name, aur required.",
+      "summaryEn": "action, method, label, name, and required."
+    },
+    {
+      "slug": "semantic-html",
+      "title": "Semantic HTML",
+      "summary": "header, nav, main, article, aur button versus link.",
+      "summaryEn": "header, nav, main, article, and button versus link."
+    },
+    {
+      "slug": "css-selectors",
+      "title": "CSS selectors",
+      "summary": "Selector, class, id, cascade, aur specificity tuple.",
+      "summaryEn": "Selector, class, id, cascade, and the specificity tuple."
+    },
+    {
+      "slug": "box-model",
+      "title": "Box model",
+      "summary": "Char layers, border-box, aur vertical margin collapse.",
+      "summaryEn": "Four layers, border-box, and vertical margin collapse."
+    },
+    {
+      "slug": "layout-flex",
+      "title": "Flex layout",
+      "summary": "display flex, main axis, flex shorthand, aur gap.",
+      "summaryEn": "display flex, the main axis, the flex shorthand, and gap."
+    },
+    {
+      "slug": "layout-grid",
+      "title": "Grid layout",
+      "summary": "Columns, fr, span, aur grid versus flex.",
+      "summaryEn": "Columns, fr, span, and grid versus flex."
+    },
+    {
+      "slug": "responsive",
+      "title": "Responsive pages",
+      "summary": "Viewport meta, min-width queries, rem, aur fluid images.",
+      "summaryEn": "The viewport meta, min-width queries, rem, and fluid images."
+    },
+    {
+      "slug": "accessibility-in-css",
+      "title": "Accessibility in CSS",
+      "summary": "Contrast, focus-visible, reduced motion, aur 24px target.",
+      "summaryEn": "Contrast, focus-visible, reduced motion, and a 24px target."
+    }
+  ]
+}

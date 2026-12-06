@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi" data-title-hi="TypeScript — Course" data-title-en="TypeScript — Course" data-desc-hi="Types ka checker: compile time aur runtime, unions, interfaces, generics, functions, modules, aur roz ke patterns." data-desc-en="Types ka checker: compile time aur runtime, unions, interfaces, generics, functions, modules, aur roz ke patterns.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>TypeScript — Course</title>
+  <meta name="description" content="Types ka checker: compile time aur runtime, unions, interfaces, generics, functions, modules, aur roz ke patterns.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">TypeScript</p><ol class="chapter-nav"><li><a href="../../course/typescript/why-types/"><span class="num">01</span>Types kyun</a></li><li><a href="../../course/typescript/basic-types/"><span class="num">02</span>Basic types</a></li><li><a href="../../course/typescript/unions-and-narrowing/"><span class="num">03</span>Unions aur narrowing</a></li><li><a href="../../course/typescript/interfaces-and-types/"><span class="num">04</span>Interfaces aur types</a></li><li><a href="../../course/typescript/generics/"><span class="num">05</span>Generics</a></li><li><a href="../../course/typescript/functions-and-this/"><span class="num">06</span>Functions aur this</a></li><li><a href="../../course/typescript/modules/"><span class="num">07</span>Modules</a></li><li><a href="../../course/typescript/everyday-patterns/"><span class="num">08</span>Roz ke patterns</a></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Frontend</p>
+      <h1>TypeScript</h1>
+      <p class="lede"><span class="lang-hi">Types ka checker: compile time aur runtime, unions, interfaces, generics, functions, modules, aur roz ke patterns.</span><span class="lang-en">The type checker: compile time and runtime, unions, interfaces, generics, functions, modules, and everyday patterns.</span></p>
+    </header>
+    <ol class="chapter-list"><li><a href="why-types/"><span class="num">01</span><span><strong><span class="lang-hi">Types kyun</span><span class="lang-en">Why Types</span></strong><span class="summary"><span class="lang-hi">Checker pehle, run baad mein, aur price ko number hi rehne do.</span><span class="lang-en">Compile time and runtime are different moments. TypeScript checks first, and the browser later runs plain JavaScript.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="basic-types/"><span class="num">02</span><span><strong><span class="lang-hi">Basic types</span><span class="lang-en">Basic types</span></strong><span class="summary"><span class="lang-hi">Roz ke types, null ka farak, aur unknown pe narrowing.</span><span class="lang-en">string, number, boolean, null, undefined, arrays, and objects. any turns the check off, and unknown asks you to narrow first.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="unions-and-narrowing/"><span class="num">03</span><span><strong><span class="lang-hi">Unions aur narrowing</span><span class="lang-en">Unions and narrowing</span></strong><span class="summary"><span class="lang-hi">Union, literal status, aur branch ke andar hi safe kaam.</span><span class="lang-en">One value can have several shapes. typeof, equality, and the in operator leave one shape. That is narrowing.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="interfaces-and-types/"><span class="num">04</span><span><strong><span class="lang-hi">Interfaces aur types</span><span class="lang-en">Interfaces and types</span></strong><span class="summary"><span class="lang-hi">Shape, optional phone, readonly copy, aur type alias for a union.</span><span class="lang-en">An interface names an object shape. A type alias can name a union. An optional field still needs a narrow.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="generics/"><span class="num">05</span><span><strong><span class="lang-hi">Generics</span><span class="lang-en">Generics</span></strong><span class="summary"><span class="lang-hi">Generic helper, khaali list, constraint on id, aur kab generic na likhein.</span><span class="lang-en">A type parameter remembers the caller's type. It is different from any. A constraint asks for a minimum shape, and the type is erased at runtime.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="functions-and-this/"><span class="num">06</span><span><strong><span class="lang-hi">Functions aur this</span><span class="lang-en">Functions and this</span></strong><span class="summary"><span class="lang-hi">Fare function, optional tip, method this, aur arrow.</span><span class="lang-en">A function type writes parameters and a return. An optional tip has a default. this comes from the call style, not from the annotation.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="modules/"><span class="num">07</span><span><strong><span class="lang-hi">Modules</span><span class="lang-en">Modules</span></strong><span class="summary"><span class="lang-hi">Cart ki list chhupao, named exports rakho, cycle todo, aur type import erase rehne do.</span><span class="lang-en">One file is one module. The export surface is what the outside sees. A type import is erased, and a value function remains at runtime.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="everyday-patterns/"><span class="num">08</span><span><strong><span class="lang-hi">Roz ke patterns</span><span class="lang-en">Everyday patterns</span></strong><span class="summary"><span class="lang-hi">ok ya error, guard, nayi list, aur exact status literals.</span><span class="lang-en">A result union, a type guard, a copy, optional chaining, and a literal list. A normal decline is not a throw.</span></span></span><span class="badge badge--ready">Ready</span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>
