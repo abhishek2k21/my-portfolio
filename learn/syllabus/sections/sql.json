@@ -1,0 +1,85 @@
+{
+  "id": "sql",
+  "title": "SQL & Databases",
+  "blurb": "Tables, SQL queries, transactions, aur thoda JDBC. Backend ke data ka hissa.",
+  "blurbEn": "Tables, SQL queries, transactions, and a little JDBC. The data side of backend work.",
+  "chapters": [
+    {
+      "slug": "dbms-basics",
+      "title": "DBMS Basics",
+      "summary": "Database, table, row, column, aur DBMS kyun chahiye."
+    },
+    {
+      "slug": "sql-crud",
+      "title": "SQL CRUD",
+      "summary": "SELECT, INSERT, UPDATE, DELETE."
+    },
+    {
+      "slug": "filtering-sorting",
+      "title": "Filtering/Sorting",
+      "summary": "WHERE, AND, OR, LIKE, ORDER BY, LIMIT."
+    },
+    {
+      "slug": "aggregation-groupby",
+      "title": "Aggregation/GroupBy",
+      "summary": "COUNT, SUM, AVG, GROUP BY, HAVING."
+    },
+    {
+      "slug": "joins",
+      "title": "Joins",
+      "summary": "INNER, LEFT, RIGHT, aur kab kaun sa join."
+    },
+    {
+      "slug": "subqueries-cte",
+      "title": "Subqueries/CTE",
+      "summary": "Nested queries aur WITH common table expressions."
+    },
+    {
+      "slug": "keys-constraints",
+      "title": "Keys/Constraints",
+      "summary": "Primary key, foreign key, unique, not null."
+    },
+    {
+      "slug": "indexes",
+      "title": "Indexes",
+      "summary": "Index kyun query ko tez karta hai, aur kab nahi."
+    },
+    {
+      "slug": "transactions-acid",
+      "title": "Transactions/ACID",
+      "summary": "BEGIN, COMMIT, ROLLBACK, aur ACID."
+    },
+    {
+      "slug": "normalization",
+      "title": "Normalization",
+      "summary": "1NF, 2NF, 3NF simple words mein."
+    },
+    {
+      "slug": "views-stored-procedures",
+      "title": "Views/Stored Procedures",
+      "summary": "Views aur stored procedures ka basic use."
+    },
+    {
+      "slug": "query-optimization",
+      "title": "Query Optimization",
+      "summary": "Slow query ko padhna: EXPLAIN, index, aur select *."
+    },
+    {
+      "slug": "jdbc",
+      "title": "JDBC",
+      "summary": "Java se database connect karna."
+    },
+    {
+      "slug": "nosql-mongodb",
+      "title": "NoSQL MongoDB",
+      "summary": "Documents, collections, aur SQL se farak."
+    },
+    {
+      "slug": "redis",
+      "title": "Redis",
+      "summary": "Key-value cache, TTL, aur simple commands."
+    }
+  ],
+  "track": "sde",
+  "order": 30
+}
