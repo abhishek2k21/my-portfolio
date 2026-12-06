@@ -1,0 +1,58 @@
+{
+  "id": "interview-prep",
+  "track": "career",
+  "order": 20,
+  "title": "Interview Preparation",
+  "blurb": "HR, STAR, salary, aur offer. Bolne layak jawab, nakli passion nahi.",
+  "blurbEn": "HR, STAR, salary, and the offer. Answers you can say, without fake passion.",
+  "chapters": [
+    {
+      "slug": "hr-round",
+      "title": "HR Round",
+      "summary": "Kabir, Pune, tester. Notice thirty days. Seedha, lambi apology nahi.",
+      "summaryEn": "Kabir, a tester in Pune, thirty days notice. Plain, with no long apology."
+    },
+    {
+      "slug": "behavioral-questions",
+      "title": "Behavioral Questions",
+      "summary": "Ship date pe asahmati. Red test dikhaya. Monday ko ship hua.",
+      "summaryEn": "A disagreement on the ship date, the red test as evidence, Monday as the result."
+    },
+    {
+      "slug": "star-method",
+      "title": "STAR Method",
+      "summary": "Suite chaalees minute. Flaky cases alag kiye. Atharah minute. Situation, action, result.",
+      "summaryEn": "Forty minutes, you split the flaky cases, eighteen minutes. Situation, action, result."
+    },
+    {
+      "slug": "salary-negotiation",
+      "title": "Salary Negotiation",
+      "summary": "Offer ke liye shukriya. Ek din chahiye padhne ke liye. Pehle minute mein haan nahi.",
+      "summaryEn": "Thank them. Take a day to read the offer. Do not say yes in the first minute."
+    },
+    {
+      "slug": "strengths-and-gaps",
+      "title": "Strengths and Gaps",
+      "summary": "Strength: failing case. Gap: system design. Ab kya kar rahe ho: hafte mein ek problem.",
+      "summaryEn": "A strength with proof, a gap with a name, and what you are doing about the gap."
+    },
+    {
+      "slug": "mock-answers",
+      "title": "Mock Answers",
+      "summary": "Apne baare mein: Kabir, Pune, tester, checkout regression meri.",
+      "summaryEn": "About you: Kabir, Pune, a tester, you own checkout regression."
+    },
+    {
+      "slug": "questions-to-ask",
+      "title": "Questions to Ask",
+      "summary": "Pehle nabbe din ache kaise dikhte hain? Aapka sawal unke kaam ka hota hai.",
+      "summaryEn": "What a good first ninety days looks like. Your question is about their work."
+    },
+    {
+      "slug": "offer-and-followup",
+      "title": "Offer and Follow-up",
+      "summary": "Baat ke liye shukriya. Interest hai. Offer padh ke kal shaam tak reply.",
+      "summaryEn": "Thanks for the conversation. You are interested. You will read the offer and reply by tomorrow evening."
+    }
+  ]
+}

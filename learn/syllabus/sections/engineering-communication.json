@@ -1,0 +1,46 @@
+{
+  "id": "engineering-communication",
+  "track": "career",
+  "order": 50,
+  "title": "Engineering Communication",
+  "blurb": "Design doc, PR, review, standup, chat, aur status. Pehli line mein kaam.",
+  "blurbEn": "A design doc, a PR, a review, a standup, chat, and status. The work is in the first line.",
+  "chapters": [
+    {
+      "slug": "design-docs",
+      "title": "Design Docs",
+      "summary": "Problem, do options, decision, aur kya nahi karenge.",
+      "summaryEn": "The problem, two options, the decision, and what you will not do."
+    },
+    {
+      "slug": "pr-descriptions",
+      "title": "PR Descriptions",
+      "summary": "Kya, kyun, kaise test. Tax bug ne do baar charge kiya. Tests PR mein hain.",
+      "summaryEn": "What, why, how to test. The tax bug charged twice. The tests are in the PR."
+    },
+    {
+      "slug": "code-review",
+      "title": "Code Review",
+      "summary": "Retry pe double charge hoga. Kya key pehle store kar sakte hain? Sawal, attack nahi.",
+      "summaryEn": "This will double charge on retry. Can we store the key first? A question, not an attack."
+    },
+    {
+      "slug": "standups",
+      "title": "Standups",
+      "summary": "Kal tax case. Aaj refunds. Blocker: log access. Teen lines.",
+      "summaryEn": "Yesterday the tax case. Today refunds. Blocker: log access. Three lines."
+    },
+    {
+      "slug": "slack-and-email",
+      "title": "Slack and Email",
+      "summary": "Refunds slow hain, down nahi. Queue dekh raha hoon. Update 5 baje.",
+      "summaryEn": "Refunds are slow, not down. You are watching the queue. Next update at 5."
+    },
+    {
+      "slug": "status-updates",
+      "title": "Status Updates",
+      "summary": "Green: refunds theek. Yellow: queue slow. Red: charges fail ho rahe hain.",
+      "summaryEn": "Green: refunds are healthy. Yellow: the queue is slow. Red: charges are failing."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "resume-job-hunt",
+  "track": "career",
+  "order": 30,
+  "title": "Resume, LinkedIn & Job Hunt",
+  "blurb": "Resume, GitHub, LinkedIn, aur apply karna. Kaam dikhao, khali objective nahi.",
+  "blurbEn": "A resume, GitHub, LinkedIn, and how to apply. Show the work, not an empty objective.",
+  "chapters": [
+    {
+      "slug": "resume-structure",
+      "title": "Resume Structure",
+      "summary": "Naam, role, city. Phir skills, experience, education. Photo aur personal detail nahi.",
+      "summaryEn": "Name, the role you want, city. Then skills, experience, education. No photo and no personal detail."
+    },
+    {
+      "slug": "bullets-that-show-work",
+      "title": "Bullets That Show Work",
+      "summary": "Nightly checkout run 40 se 18 minute, flaky cases alag karke. Verb, kaam, result.",
+      "summaryEn": "Cut a nightly run from 40 minutes to 18 by splitting flaky cases. Verb, work, result."
+    },
+    {
+      "slug": "projects-and-github",
+      "title": "Projects and GitHub",
+      "summary": "README batata hai kya karta hai, kaise chalta hai, aur kya dobara nahi karunga.",
+      "summaryEn": "The README says what it does, how to run it, and what you would not do again."
+    },
+    {
+      "slug": "linkedin-profile",
+      "title": "LinkedIn Profile",
+      "summary": "Headline: SDET, checkout aur API tests, Pune. Seeking opportunities khali hai.",
+      "summaryEn": "Headline: SDET, checkout and API tests, Pune. Seeking opportunities is empty."
+    },
+    {
+      "slug": "applying",
+      "title": "Applying",
+      "summary": "Das dhyan se bhari applications, pachaas clicks se behtar.",
+      "summaryEn": "Ten careful applications beat fifty clicks."
+    },
+    {
+      "slug": "recruiters-and-referrals",
+      "title": "Recruiters and Referrals",
+      "summary": "SDET, Pune, thirty days. Yeh role chahiye. Seedha message.",
+      "summaryEn": "An SDET in Pune, thirty days notice, and the role you want. A direct message."
+    }
+  ]
+}

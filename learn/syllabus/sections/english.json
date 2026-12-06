@@ -1,0 +1,654 @@
+{
+  "id": "english",
+  "track": "career",
+  "order": 10,
+  "title": "English: Zero to Expert",
+  "blurb": "Roz bolna, zero se expert tak. Office, ghar, aur sadak. A1 se C2 public level names hain, kisi company ka score nahi.",
+  "blurbEn": "Speak every day, from zero to expert. Office, home, and the street. A1 to C2 are public level names, not a score from a company.",
+  "chapters": [
+    {
+      "slug": "level-1-check",
+      "title": "Level 1 Check",
+      "summary": "Naam, sheher, aur kaam. Teen facts, ek saans mein nahi, teen chhoti lines mein.",
+      "summaryEn": "Name, city, and work. Three facts, in three short lines, not one breathless sentence.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "sounds-for-indian-speakers",
+      "title": "Sounds for Indian Speakers",
+      "summary": "Call pe spelling maangte waqt letter ka naam aur ek clear word bolo.",
+      "summaryEn": "On a call, ask for the spelling, then give a letter with a clear word.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "parts-of-speech",
+      "title": "Parts of Speech",
+      "summary": "I subject hai, sent verb hai, release noun hai. Kaam pe yahi teen kaafi hain shuruat ke liye.",
+      "summaryEn": "I is the pronoun, sent is the verb, and release is the noun. At work, those three jobs cover most lines you need.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "sentence-svo",
+      "title": "Sentence Order",
+      "summary": "Pehle kaun, phir kya kiya, phir kis cheez ko. English statement ka yahi order hai.",
+      "summaryEn": "Who, then what they did, then the thing. That is the usual order of an English statement.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "verb-to-be",
+      "title": "The Verb Be",
+      "summary": "Main meeting mein hoon. Yahan am zaroori hai. I in a meeting adhuri line hai.",
+      "summaryEn": "You are in a meeting. The word am has to be there. I in a meeting is an unfinished line.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "verb-to-have",
+      "title": "The Verb Have",
+      "summary": "Mere paas do saal ka experience hai. I am having two years mat bolo.",
+      "summaryEn": "You hold two years of experience. Do not say I am having two years.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-simple-present",
+      "title": "Simple Present",
+      "summary": "Main Pune mein kaam karta hoon. Yeh roz ki aadat hai, is minute ka kaam nahi.",
+      "summaryEn": "This names your job and your city as a habit, not as a task you are doing this second.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-present-continuous",
+      "title": "Present Continuous",
+      "summary": "Main abhi kaam kar raha hoon. Is minute ki line hai.",
+      "summaryEn": "You are in the middle of the work at this minute.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-present-perfect",
+      "title": "Present Perfect",
+      "summary": "Report khatam ho chuki hai, aur uska result abhi maayne rakhta hai.",
+      "summaryEn": "The report is finished, and the result still matters now.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-present-perfect-continuous",
+      "title": "Present Perfect Continuous",
+      "summary": "Main 9 baje se wait kar raha hoon, aur abhi bhi wait kar raha hoon.",
+      "summaryEn": "The waiting started at 9 and is still going.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-simple-past",
+      "title": "Simple Past",
+      "summary": "Kal ticket book ki. Din khatam ho chuka hai.",
+      "summaryEn": "The ticket was booked yesterday. That day is finished.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-past-continuous",
+      "title": "Past Continuous",
+      "summary": "Main review kar raha tha, tab call shuru hui. Lambi action beech mein kati.",
+      "summaryEn": "The review was in progress, and the call cut into it.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-past-perfect",
+      "title": "Past Perfect",
+      "summary": "Pull request se pehle test ho chuka tha. Dono past hain, pehli action had se.",
+      "summaryEn": "Both actions are in the past. Had marks the earlier one.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-past-perfect-continuous",
+      "title": "Past Perfect Continuous",
+      "summary": "Standup se pehle do ghante se debug chal raha tha.",
+      "summaryEn": "The debugging went on for two hours, and then the standup arrived.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-simple-future",
+      "title": "Simple Future",
+      "summary": "Lunch ke baad update bhejunga. Decision ab hai, kaam baad mein.",
+      "summaryEn": "The decision is now. The update goes after lunch.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-future-continuous",
+      "title": "Future Continuous",
+      "summary": "6 baje main drive kar raha hounga. Us waqt call mat karna.",
+      "summaryEn": "At 6 you will be in the middle of driving. The call should wait.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-future-perfect",
+      "title": "Future Perfect",
+      "summary": "Friday tak merge ho chuka hoga. Friday ko kaam beech mein nahi, khatam.",
+      "summaryEn": "By Friday the merge will already be done. Friday is the deadline, not the middle of the work.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "tense-future-perfect-continuous",
+      "title": "Future Perfect Continuous",
+      "summary": "June tak is service pe ek saal ho chuka hoga, aur kaam tab bhi meri pehchan hoga.",
+      "summaryEn": "By June the work will have lasted a year, and it will still be your work.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "articles",
+      "title": "Articles",
+      "summary": "Pehli baar kisi bug ki baat hai, isliye a. Dono ko pata ho to the.",
+      "summaryEn": "This is a first mention of a bug, so a is enough. When both people know which bug, use the.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "prepositions",
+      "title": "Prepositions",
+      "summary": "Sheher pe in, clock pe at, din pe on. Teen prepositions, teen jagah.",
+      "summaryEn": "In for the city, at for the clock time, on for the day. Three prepositions, three jobs.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "pronouns",
+      "title": "Pronouns",
+      "summary": "Mujhe bhejo. To I nahi, to me. Object pe me aata hai.",
+      "summaryEn": "Send it to me. To I is the wrong shape. The object form is me.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "questions-and-negatives",
+      "title": "Questions and Negatives",
+      "summary": "Where you sit nahi. Do beech mein aata hai.",
+      "summaryEn": "Where do you sit. Do sits in the middle. Where you sit is missing the helping verb.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "daily-and-office-words",
+      "title": "Daily and Office Words",
+      "summary": "Blocker ek line mein bolo. Lambi kahani nahi, rukawat ka naam.",
+      "summaryEn": "Name the blocker in one line. It is the thing stopping you, not a long story.",
+      "group": "Level 1 · Foundation (A1–A2)"
+    },
+    {
+      "slug": "level-2-check",
+      "title": "Level 2 Check",
+      "summary": "Paanch baje se pehle review maangna, polite modal se.",
+      "summaryEn": "A polite request for a review before five.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "modals",
+      "title": "Modals",
+      "summary": "Aaj review kar doge, polite. Can se naram, must se alag.",
+      "summaryEn": "A polite request for a review today. Softer than can, far from must.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "conditionals",
+      "title": "Conditionals",
+      "summary": "Chaar baje tak khatam hua to pull request uthaunga. Real future.",
+      "summaryEn": "A real future. Finish by four, then raise the pull request.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "passive-voice",
+      "title": "Passive Voice",
+      "summary": "Build noon pe deploy hui. Kaun kiya, is line mein zaroori nahi.",
+      "summaryEn": "The build went out at noon. The doer is not the point of this line.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "reported-speech",
+      "title": "Reported Speech",
+      "summary": "Priya ne kaha logs khaali the. Said that. Said me nahi.",
+      "summaryEn": "You are reporting Priya's words. Said that. Not said me.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "gerunds-and-infinitives",
+      "title": "Gerunds and Infinitives",
+      "summary": "Aaj deploy karna hai. Need ke baad to plus verb.",
+      "summaryEn": "Deploy is required today. Need takes to plus the verb.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "relative-clauses",
+      "title": "Relative Clauses",
+      "summary": "Jo engineer service own karta hai, woh leave pe hai. Who insaan ke liye.",
+      "summaryEn": "The engineer, the one who owns the service, is on leave. Who is for a person.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "phrasal-verbs",
+      "title": "Phrasal Verbs",
+      "summary": "Lunch ke baad bug dekhunga. Look into matlab investigate.",
+      "summaryEn": "After lunch you will investigate the bug. Look into means investigate.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "collocations",
+      "title": "Collocations",
+      "summary": "Size chart mein galti hui. Make a mistake, do a mistake nahi.",
+      "summaryEn": "The error is in the size chart. The verb is make, not do.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "indian-english-mistakes",
+      "title": "Indian English Mistakes",
+      "summary": "Do saal ka anubhav hai. I am having nahi.",
+      "summaryEn": "Two years of experience. Have, not am having.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "connectors",
+      "title": "Connectors",
+      "summary": "Tests fail hue, isliye release roki. So result dikhata hai.",
+      "summaryEn": "The tests failed, and that is why the release was held. So shows the result.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "paragraph-writing",
+      "title": "Paragraph Writing",
+      "summary": "Ek idea: refund test fail, release roki, chaar baje dubara. Teen lines, ek paragraph.",
+      "summaryEn": "One idea: the refund test failed, the release is held, the rerun is at four. Three lines, one paragraph.",
+      "group": "Level 2 · Intermediate (B1–B2)"
+    },
+    {
+      "slug": "level-3-check",
+      "title": "Level 3 Check",
+      "summary": "Humein rollback chahiye, naya feature nahi. Emphasis ek baar.",
+      "summaryEn": "The need is a rollback. The emphasis lands once.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "inversion-cleft-subjunctive",
+      "title": "Inversion, Cleft, and Subjunctive",
+      "summary": "Jo chahiye woh rollback hai. Cleft emphasis ke liye, har line ke liye nahi.",
+      "summaryEn": "A cleft puts the emphasis on the rollback. It is not the shape of every sentence.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "work-idioms",
+      "title": "Work Idioms",
+      "summary": "Review se pehle ek hi understanding pe aao. Ek idiom.",
+      "summaryEn": "Agree on the same facts before the review. One idiom.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "register-and-tone",
+      "title": "Register and Tone",
+      "summary": "Checkout fix hone tak release ruki hai. Client wali line, calm.",
+      "summaryEn": "The release is paused while checkout is fixed. A calm line for a client.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "vocabulary-system",
+      "title": "A Vocabulary System",
+      "summary": "Das lines rakho, pachaas alag shabd nahi. Line hi yaad rehti hai.",
+      "summaryEn": "Keep ten lines. Loose words do not stay. The line is what you can say.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "reading-comprehension",
+      "title": "Reading Comprehension",
+      "summary": "Note ka point: rollout ruka hai. Poora note mat padh ke sunao.",
+      "summaryEn": "The point of the note: the rollout is paused. Do not read the whole note aloud.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "listening-strategy",
+      "title": "Listening Strategy",
+      "summary": "Aakhri hissa dheere dobara. Poori baat nahi, last part.",
+      "summaryEn": "Ask for the last part again, slowly. Not the whole speech.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "accent-neutral",
+      "title": "A Clear Accent",
+      "summary": "Sent ka t aur results ka s clearly. Accent mitane ki zaroorat nahi.",
+      "summaryEn": "The t in sent and the s in results stay audible. You do not need to erase your accent.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "stress-and-intonation",
+      "title": "Stress and Intonation",
+      "summary": "BUILD pe zor. Matlab notes nahi, build bheji.",
+      "summaryEn": "The force is on BUILD. You sent the build, not the notes.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "fluency-drills",
+      "title": "Fluency Drills",
+      "summary": "Ek second do. Phir chhota version. Speed nahi, flow.",
+      "summaryEn": "Buy a second, then give the short version. Fluency is flow, not speed.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "tech-pronunciation",
+      "title": "Tech Pronunciation",
+      "summary": "Cache ko cash ki tarah bolo, queue ko letter Q ki tarah.",
+      "summaryEn": "Say cache like the money word cash. Say queue like the letter Q.",
+      "group": "Level 3 · Advanced (C1)"
+    },
+    {
+      "slug": "level-4-check",
+      "title": "Level 4 Check",
+      "summary": "Pune mein tester hoon. Pichhli quarter mein flaky suite chaalees minute se atharah pe laayi.",
+      "summaryEn": "A tester in Pune, with one concrete result from last quarter.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "business-emails",
+      "title": "Business Emails",
+      "summary": "Friday 4 baje ka demo confirm kar raha hoon. Pehli line kaam hai.",
+      "summaryEn": "The first line confirms Friday's demo at 4. The job is in the first line.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "slack-updates",
+      "title": "Slack Updates",
+      "summary": "Impact, ab kya kar rahe ho, agli update kab. Teen lines.",
+      "summaryEn": "Impact, what you are doing, when the next update comes. Three lines.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "meetings",
+      "title": "Meetings",
+      "summary": "Aaj ka decision: Friday ko ship karna hai ya nahi.",
+      "summaryEn": "Today's decision is whether to ship on Friday.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "presentations",
+      "title": "Presentations",
+      "summary": "Teen hisse: kyun fail hua, kya badla, aapse kya chahiye.",
+      "summaryEn": "Three parts: why checkout failed, what changed, and what you need from them.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "interviews-in-english",
+      "title": "Interviews in English",
+      "summary": "Abhi nahi pata. Kaise dhoondhunga, woh bolta hoon. Khamoshi nahi.",
+      "summaryEn": "You do not know yet. You say how you would find out. Silence is not the answer.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "negotiation",
+      "title": "Negotiation",
+      "summary": "Date Thursday kar do to scope wahi rahega. Trade, bheekh nahi.",
+      "summaryEn": "Move the date, keep the scope. A trade, not a plea.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "client-small-talk",
+      "title": "Client Small Talk",
+      "summary": "Hafte kaise chal rahe hain. Phir kaam pe aao. 90 second.",
+      "summaryEn": "Ask about their week, then move to the work. Ninety seconds.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "storytelling",
+      "title": "Storytelling",
+      "summary": "Pichhle March checkout ek ghanta fail. Maine rollback kiya. Past tense.",
+      "summaryEn": "Last March, checkout failed for an hour. You rolled it back. Past tense.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "persuasive-writing",
+      "title": "Persuasive Writing",
+      "summary": "Release roko kyunki refund test red hai. Claim, reason.",
+      "summaryEn": "Pause the release. The reason is the red refund test.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "technical-writing",
+      "title": "Technical Writing",
+      "summary": "Token reset: Settings, Security, Reset. Reader kya kare, woh likho.",
+      "summaryEn": "To reset the token: Settings, Security, Reset. Write what the reader does.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "public-speaking",
+      "title": "Public Speaking",
+      "summary": "Good morning. Barah minute, phir sawal. Time bolo, phir rakho.",
+      "summaryEn": "Good morning. Twelve minutes, then questions. Name the time, then keep it.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "thinking-in-english",
+      "title": "Thinking in English",
+      "summary": "Chhote kaam ko English mein bolo. Darwaza lock, badge chahiye. Translation nahi.",
+      "summaryEn": "Narrate the small action in English. Locking the door, needing the badge. Not a translation.",
+      "group": "Level 4 · Expert (C2)"
+    },
+    {
+      "slug": "greetings-and-small-talk",
+      "title": "Greetings and Small Talk",
+      "summary": "Hafte kaise chal rahe hain. How are you se ek step aage.",
+      "summaryEn": "Ask about the week, which gives the other person something to answer.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "talk-about-yourself",
+      "title": "Talk About Yourself",
+      "summary": "Naam, sheher, kaam. Char line se zyada nahi jab tak woh poochhe nahi.",
+      "summaryEn": "Name, city, and work. Stop at four lines unless they ask for more.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "shops-and-bargaining",
+      "title": "Shops and Bargaining",
+      "summary": "Iske liye aapki best price kya hai. Polite, firm.",
+      "summaryEn": "Ask for the best price. Polite and firm.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "auto-cab-directions",
+      "title": "Auto, Cab, and Directions",
+      "summary": "Society ke gate pe utaro, main road pe nahi.",
+      "summaryEn": "The drop is the society gate, not the main road.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "restaurant-ordering",
+      "title": "Restaurant Ordering",
+      "summary": "Veg thali, kam teekha. Please ke saath.",
+      "summaryEn": "The veg thali, less spicy. Please at the end.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "doctor-and-pharmacy",
+      "title": "Doctor and Pharmacy",
+      "summary": "Kal se bukhaar hai. Since yesterday, have had.",
+      "summaryEn": "The fever started yesterday and is still there.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "bank-and-phone-calls",
+      "title": "Bank and Phone Calls",
+      "summary": "Failed payment ke baare mein call kar raha hoon. Pehli line kaam hai.",
+      "summaryEn": "The call is about a failed payment. The first line names the job.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "making-plans",
+      "title": "Making Plans",
+      "summary": "Thursday 7 baje chalega? Ek option, phir ruko.",
+      "summaryEn": "Thursday at 7. One option, then wait.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "agree-and-disagree",
+      "title": "Agree and Disagree",
+      "summary": "Mera alag nazariya hai. Refund test abhi red hai. You are wrong nahi.",
+      "summaryEn": "You see it differently, and you give one fact. You do not say you are wrong.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "giving-opinions",
+      "title": "Giving Opinions",
+      "summary": "Release roko, kyunki refund test red hai. Opinion plus ek reason.",
+      "summaryEn": "Pause the release. One reason: the refund test is red.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "story-of-your-day",
+      "title": "The Story of Your Day",
+      "summary": "Saat baje nikla, cab late thi, phir bhi standup pakda. Past, teen facts.",
+      "summaryEn": "Left at seven, the cab was late, and you still made the standup. Past, three facts.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "complaining-politely",
+      "title": "Complaining Politely",
+      "summary": "Order late hai. Refund chahiye. Chillana nahi.",
+      "summaryEn": "The order is late. You want a refund. No shouting.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "apologising-and-thanking",
+      "title": "Apologising and Thanking",
+      "summary": "Sorry late hoon. Note teen baje tak bhej dunga. Sorry plus next step.",
+      "summaryEn": "Sorry you are late. The note goes by three. Sorry plus the next step.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "ending-a-conversation",
+      "title": "Ending a Conversation",
+      "summary": "Release pe wapas jaana hai. 4 baje baat karte hain. Band karo, door mat patko.",
+      "summaryEn": "You have to get back to a release. Talk at 4. Close it, do not slam it.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "video-calls-abroad",
+      "title": "Video Calls Abroad",
+      "summary": "Aap mute pe ho. Main rukta hoon. Sharminda mat karo.",
+      "summaryEn": "They are on mute. You will wait. Do not embarrass them.",
+      "group": "Daily conversations"
+    },
+    {
+      "slug": "why-we-freeze",
+      "title": "Why We Freeze",
+      "summary": "Sochne ki line, phir point. Freeze ka ilaaj khamoshi nahi hai.",
+      "summaryEn": "A thinking line, then the point. The cure for a freeze is not silence.",
+      "group": "Never get stuck"
+    },
+    {
+      "slug": "think-in-english",
+      "title": "Think in English",
+      "summary": "Jo shabd nahi aa raha, use describe karo. Receipt bhool jao to paper that proves I paid.",
+      "summaryEn": "If the word does not come, describe it. If receipt is gone, say the paper that proves I paid.",
+      "group": "Never get stuck"
+    },
+    {
+      "slug": "fillers-and-time-buyers",
+      "title": "Fillers and Time Buyers",
+      "summary": "Let me think. How do I put this? Do time-buyers. Umm nahi.",
+      "summaryEn": "Let me think. How do I put this? Two lines that buy time. Not umm.",
+      "group": "Never get stuck"
+    },
+    {
+      "slug": "paraphrase-a-word",
+      "title": "Paraphrase a Word",
+      "summary": "Jispe click karke pay karte ho. Button. Pehle describe, phir shabd aa jaye to use karo.",
+      "summaryEn": "The thing you click to pay. Then the word button, if it arrives.",
+      "group": "Never get stuck"
+    },
+    {
+      "slug": "ask-to-repeat",
+      "title": "Ask to Repeat",
+      "summary": "Dobara, dheere. Poori meeting nahi, woh hissa jo miss hua.",
+      "summaryEn": "Again, slowly. Not the whole meeting. The part you missed.",
+      "group": "Never get stuck"
+    },
+    {
+      "slug": "follow-up-questions",
+      "title": "Follow-up Questions",
+      "summary": "Uske baad kya hua? Ek sawal, unki baat pe.",
+      "summaryEn": "What happened next? One question, on their point.",
+      "group": "Never get stuck"
+    },
+    {
+      "slug": "recover-after-a-mistake",
+      "title": "Recover After a Mistake",
+      "summary": "Sorry, dubara bolta hoon. Build bheji. Lambi maafi nahi.",
+      "summaryEn": "Sorry, you will say it again. You sent the build. Not a long apology.",
+      "group": "Never get stuck"
+    },
+    {
+      "slug": "build-confidence",
+      "title": "Build Confidence",
+      "summary": "Aaj ek asli baat, phir ruk jao. Das record nahi.",
+      "summaryEn": "One real conversation today, then stop. Not ten recordings.",
+      "group": "Never get stuck"
+    },
+    {
+      "slug": "daily-speaking-routine",
+      "title": "Daily Speaking Routine",
+      "summary": "Das minute. Shadow, kahani, ek asli line, ruk jao.",
+      "summaryEn": "Ten minutes. Shadow, a story, one real line, then stop.",
+      "group": "Speaking practice"
+    },
+    {
+      "slug": "scripts-intro-standup-bug",
+      "title": "Scripts: Intro, Standup, Bug",
+      "summary": "Kabir, Pune, tester. Blocker refund test. Do scripts, ek intro ek standup.",
+      "summaryEn": "Kabir, a tester in Pune. The blocker is the refund test. Two scripts, an introduction and a standup.",
+      "group": "Speaking practice"
+    },
+    {
+      "slug": "scripts-project-hr-client",
+      "title": "Scripts: Project, HR, Client",
+      "summary": "Project ne nightly run chaalees se atharah kiya. Ek result.",
+      "summaryEn": "The project cut a nightly run from forty minutes to eighteen. One result.",
+      "group": "Speaking practice"
+    },
+    {
+      "slug": "role-play-studio",
+      "title": "Role-play Studio",
+      "summary": "Dono side bolunga, kal side badal dunga.",
+      "summaryEn": "Say both sides, then swap tomorrow.",
+      "group": "Speaking practice"
+    },
+    {
+      "slug": "record-yourself-checklist",
+      "title": "Record Yourself Checklist",
+      "summary": "Ek take. Pace, pause, stress, filler, ek sound.",
+      "summaryEn": "One take. Pace, pause, stress, filler, one sound.",
+      "group": "Speaking practice"
+    },
+    {
+      "slug": "thirty-day-plan",
+      "title": "Thirty-day Plan",
+      "summary": "Pehla hafta sounds aur roz ki line. Chautha hafta ek asli call.",
+      "summaryEn": "Week one is sounds and a daily line. Week four is a real call.",
+      "group": "Speaking practice"
+    },
+    {
+      "slug": "phrase-bank-people",
+      "title": "Phrase Bank: People",
+      "summary": "Hafta kaisa chal raha hai. Bank se ek line chuno, poori list mat padho.",
+      "summaryEn": "Ask about the week. Pick one line from the bank. Do not read the whole list aloud.",
+      "group": "Phrase bank"
+    },
+    {
+      "slug": "phrase-bank-city",
+      "title": "Phrase Bank: City",
+      "summary": "Gate pe utaaro, main road pe nahi. Jagah ka naam badal dena.",
+      "summaryEn": "The drop is the gate, not the main road. Change the place name for your own city.",
+      "group": "Phrase bank"
+    },
+    {
+      "slug": "phrase-bank-plans",
+      "title": "Phrase Bank: Plans",
+      "summary": "Thursday 7 baje chalega? Din aur time badal dena.",
+      "summaryEn": "Thursday at 7. Change the day and the time for your own plan.",
+      "group": "Phrase bank"
+    },
+    {
+      "slug": "phrase-bank-repair",
+      "title": "Phrase Bank: Repair",
+      "summary": "Order chaalees minute late hai. Refund chahiye. Fact, phir ask.",
+      "summaryEn": "The order is forty minutes late. You want a refund. Fact, then the ask.",
+      "group": "Phrase bank"
+    }
+  ]
+}

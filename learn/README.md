@@ -122,7 +122,9 @@ To fill one, create **one** new file:
 
 `learn/content/chapters/<section-id>/<slug>.md`
 
-Section ids: `java-core`, `dsa`, `sql`, `spring`, `system-design`, `git-devops`, `english`.
+Section files live in `learn/syllabus/sections/<id>.json`. Each section has a `track` of `sde`, `sdet`, `frontend`, `devops`, or `career`. Track blurbs live in `learn/syllabus/tracks.json`. The old single `syllabus.json` is not read when those files exist.
+
+Section ids already on the site: `java-core`, `dsa`, `sql`. New courses add a new section file. Keep `english` as the id for English: Zero to Expert so `/learn/course/english/` stays the course URL.
 
 The `slug` in the file name and in the front matter must match the syllabus row. Example for the DSA arrays chapter:
 
@@ -147,7 +149,18 @@ Then use the same shape as the Java Core chapters:
 5. `## Assignment`
 6. `## Q&A` with interview questions
 
-English chapters (`english`) are exercises, not code. Set `kind: exercises` in the front matter and skip Java files.
+Set `code: java` (the default) when the chapter has runnable Java. Set `code: js` for Node samples (` ```js File.js run ` or ` ```ts File.ts run `). Set `code: none` for English, career, and chapters whose commands cannot run in CI. Docker, Kubernetes, Jenkins, GitHub Actions, and AWS samples use `yaml`, `json`, `groovy`, or `dockerfile` fences. The build checks YAML and JSON syntax, Groovy brackets, and that a Dockerfile has `FROM`. Put the expected screen text in an `output` fence and say in the paragraph above it that it is example output.
+
+A spoken line uses a speak block. The page shows a 🔊 button and 0.75× / 1× speed. The browser Web Speech API speaks `en-US` or `en-GB`. If the browser has no voice, the button is disabled and a short note stays on the page.
+
+```markdown
+:::speak
+voice: en-US
+line: I fixed the login bug. | Say this when the standup reaches you.
+:::
+```
+
+The text before `|` is spoken. The text after `|` is the meaning. In the English file that meaning is English, not Hinglish.
 
 A brand new topic that is not on the syllabus yet also needs one object in that section's `chapters` array in `learn/syllabus.json`:
 

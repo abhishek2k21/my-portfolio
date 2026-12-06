@@ -1,0 +1,125 @@
+{
+  "id": "dsa",
+  "title": "DSA in Java",
+  "blurb": "Data structures aur algorithms Java mein. Pehle complexity, phir patterns jo interviews mein aate hain.",
+  "blurbEn": "Data structures and algorithms in Java. Complexity first, then the patterns that show up in interviews.",
+  "chapters": [
+    {
+      "slug": "time-space-complexity",
+      "title": "Time/Space Complexity",
+      "summary": "Big O, time, aur extra space ko simple examples se samajhna."
+    },
+    {
+      "slug": "arrays",
+      "title": "Arrays",
+      "summary": "Prefix sums, rotation, aur array interview patterns."
+    },
+    {
+      "slug": "strings",
+      "title": "Strings",
+      "summary": "Frequency, anagrams, aur string sliding problems."
+    },
+    {
+      "slug": "recursion",
+      "title": "Recursion",
+      "summary": "Base case, call stack, aur simple recursive problems."
+    },
+    {
+      "slug": "sorting",
+      "title": "Sorting",
+      "summary": "Bubble, merge, quick, aur Java ke built-in sort."
+    },
+    {
+      "slug": "binary-search",
+      "title": "Binary Search",
+      "summary": "Sorted arrays pe search aur boundary problems."
+    },
+    {
+      "slug": "two-pointers",
+      "title": "Two Pointers",
+      "summary": "Do index se pair aur palindrome style problems."
+    },
+    {
+      "slug": "sliding-window",
+      "title": "Sliding Window",
+      "summary": "Subarray aur substring window problems."
+    },
+    {
+      "slug": "hashing",
+      "title": "Hashing",
+      "summary": "HashMap se count, pair, aur lookup problems."
+    },
+    {
+      "slug": "linked-list",
+      "title": "Linked List",
+      "summary": "Singly linked list, reverse, aur slow-fast pointer."
+    },
+    {
+      "slug": "stack",
+      "title": "Stack",
+      "summary": "Stack, valid parentheses, aur next greater element."
+    },
+    {
+      "slug": "queue-deque",
+      "title": "Queue/Deque",
+      "summary": "Queue, deque, aur sliding window maximum idea."
+    },
+    {
+      "slug": "trees",
+      "title": "Trees",
+      "summary": "Binary tree traversals: preorder, inorder, postorder, level order."
+    },
+    {
+      "slug": "bst",
+      "title": "BST",
+      "summary": "Binary search tree insert, search, aur inorder property."
+    },
+    {
+      "slug": "heap-priority-queue",
+      "title": "Heap/Priority Queue",
+      "summary": "PriorityQueue, top K, aur heap idea."
+    },
+    {
+      "slug": "graphs-bfs-dfs",
+      "title": "Graphs BFS/DFS",
+      "summary": "Graph representation, BFS, aur DFS."
+    },
+    {
+      "slug": "shortest-path",
+      "title": "Shortest Path",
+      "summary": "Unweighted BFS distance aur weighted path idea."
+    },
+    {
+      "slug": "greedy",
+      "title": "Greedy",
+      "summary": "Local best choice, activity selection style problems."
+    },
+    {
+      "slug": "backtracking",
+      "title": "Backtracking",
+      "summary": "Choose, explore, undo. Subsets aur permutations."
+    },
+    {
+      "slug": "dynamic-programming",
+      "title": "Dynamic Programming",
+      "summary": "Overlapping subproblems, climbing stairs, knapsack idea."
+    },
+    {
+      "slug": "tries",
+      "title": "Tries",
+      "summary": "Prefix tree for word search aur autocomplete."
+    },
+    {
+      "slug": "bit-manipulation",
+      "title": "Bit Manipulation",
+      "summary": "AND, OR, XOR, shifts, aur common bit tricks."
+    },
+    {
+      "slug": "interview-patterns",
+      "title": "Interview Patterns",
+      "summary": "Pattern list: kaun si problem pe kaun sa tool."
+    }
+  ],
+  "track": "sde",
+  "order": 20
+}
