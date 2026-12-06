@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Agile, Scrum &amp; Jira — Course" data-title-en="Agile, Scrum &amp; Jira — Course" data-desc-hi="Chhota release, roles, events, stories, board, aur bugs. Meeting ke liye meeting nahi." data-desc-en="Chhota release, roles, events, stories, board, aur bugs. Meeting ke liye meeting nahi.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>Agile, Scrum &amp; Jira — Course</title>
+  <meta name="description" content="Chhota release, roles, events, stories, board, aur bugs. Meeting ke liye meeting nahi.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">Agile, Scrum &amp; Jira</p><ol class="chapter-nav"><li><a href="../../course/agile/why-agile/"><span class="num">01</span>Why Agile</a></li><li><a href="../../course/agile/scrum-roles/"><span class="num">02</span>Scrum Roles</a></li><li><a href="../../course/agile/events/"><span class="num">03</span>Scrum Events</a></li><li><a href="../../course/agile/backlog-and-stories/"><span class="num">04</span>Backlog and Stories</a></li><li><a href="../../course/agile/jira-board/"><span class="num">05</span>A Board</a></li><li><a href="../../course/agile/estimation-and-bugs/"><span class="num">06</span>Estimation and Bugs</a></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Career &amp; Non-tech</p>
+      <h1>Agile, Scrum &amp; Jira</h1>
+      <p class="lede"><span class="lang-hi">Chhota release, roles, events, stories, board, aur bugs. Meeting ke liye meeting nahi.</span><span class="lang-en">Small releases, roles, events, stories, a board, and bugs. Not a meeting for the sake of a meeting.</span></p>
+    </header>
+    <ol class="chapter-list"><li><a href="why-agile/"><span class="num">01</span><span><strong><span class="lang-hi">Why Agile</span><span class="lang-en">Why Agile</span></strong><span class="summary"><span class="lang-hi">Is hafte chhota tukda ship karo. Seekho. Phir agla tukda.</span><span class="lang-en">Ship a small slice this week. Learn. Then the next slice Ship a small slice this week. Learn. Then the next slice. One big drop once a year is a large risk. A small release every week makes the risk smaller. This is a way of working, not a private process from a company.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="scrum-roles/"><span class="num">02</span><span><strong><span class="lang-hi">Scrum Roles</span><span class="lang-en">Scrum Roles</span></strong><span class="summary"><span class="lang-hi">Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai.</span><span class="lang-en">The product owner orders the work. The team builds it. The scrum master clears blockers The product owner orders the work. The team builds it. The scrum master clears blockers. Three roles. The product owner is not the boss of people. They own the order of work. The team decides how to build. The scrum master is not the manager.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="events/"><span class="num">03</span><span><strong><span class="lang-hi">Scrum Events</span><span class="lang-en">Scrum Events</span></strong><span class="summary"><span class="lang-hi">Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai.</span><span class="lang-en">Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. A sprint is a fixed length, often two weeks. Do not change the goal in the middle unless it is an emergency.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="backlog-and-stories/"><span class="num">04</span><span><strong><span class="lang-hi">Backlog and Stories</span><span class="lang-en">Backlog and Stories</span></strong><span class="summary"><span class="lang-hi">Shopper ko refund status chahiye, taaki pata chale paise aa rahe hain.</span><span class="lang-en">As a shopper, I want refund status, so I know the money is coming A shopper wants refund status, so they know the money is coming. A backlog is an ordered list. The top is what gives the most value now. A story is in the user's language, not the tool's.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="jira-board/"><span class="num">05</span><span><strong><span class="lang-hi">A Board</span><span class="lang-en">A Board</span></strong><span class="summary"><span class="lang-hi">To do, in progress, in review, done. Ek waqt pe ek card in progress.</span><span class="lang-en">To do, in progress, in review, done. One card in progress To do, in progress, in review, done. One card in progress at a time. The board might be Jira or another tool. The columns are the same. This is not a private Flipkart board. A team could run one like this.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="estimation-and-bugs/"><span class="num">06</span><span><strong><span class="lang-hi">Estimation and Bugs</span><span class="lang-en">Estimation and Bugs</span></strong><span class="summary"><span class="lang-hi">Yeh 3 hai, kyunki status page pehle ban chuka hai. Bug high severity, medium priority.</span><span class="lang-en">This is a 3, because we have done a status page before. The bug is high severity and medium priority A 3, because you have built a status page before. The bug is high severity and medium priority. Points are size, not hours, and they belong to the team. Severity is impact. Priority is order. They are different.</span></span></span><span class="badge badge--ready">Ready</span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>
