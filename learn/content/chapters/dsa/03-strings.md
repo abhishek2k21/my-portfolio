@@ -20,8 +20,8 @@ Yeh count baad mein hashing ka chhota bhai lagega. Abhi `HashMap` ki zaroorat na
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai.
-en: A system like Google Maps could count the letters in a dish name with 26 slots and ignore the order of those letters.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: dish name ke letters ki ginti 26 slots mein rakhta hai aur order ko bhool hai.
+en: Google Maps counts the letters in a dish name with 26 slots and ignore the order of those letters. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -31,9 +31,9 @@ nodes: a | b | c
 captions: 2 | 2 | 1
 pill: ok | 26 slots
 step: 1. Slot | letter minus a, a ka index 0 | focus: 0
-step: 2. aabbc | a do baar, b do baar, c ek baar | focus: 2
+step: 3. aabbc | a do baar, b do baar, c ek baar | focus: 2
 step: 3. Baaki | Jo letter nahi aaya, uski ginti zero | focus: 2
-step: 4. b | Yeh node b hai. Picture mein iska kaam 2 hai. | focus: 1
+step: 2. b | "Letter counts" mein b a aur c ke beech hai. Neeche likha "2" batata hai ki is stop pe kya dekhna hai: b ka matlab yahan 2 hai. | focus: 1
 :::
 
 Frequency ka matlab hai ginti. Letter ka order bhool jao. Sirf yeh yaad rakho kaun kitni baar aaya. Order baad mein anagram ke liye bhi nahi chahiye.
@@ -102,8 +102,8 @@ Word `aabbc` hai. `count[0]` letter `a` hai, do baar. `count[1]` letter `b` hai,
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho.
-en: A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: do dish names ko same maanta hai jab letter counts match karein, chahe spelling ka order alag ho.
+en: Zomato treats two dish names as the same letters when the counts match, even if the order of letters differs. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -115,9 +115,9 @@ pill: ok | all zero
 step: 1. Pehla naam | Har letter ke slot mein plus ek | focus: 0
 step: 2. Doosra naam | Usi slot mein minus ek | focus: 1
 step: 3. Anagram | Har slot zero bache to true | focus: 2
-step: 4. t | Yeh node t hai. Picture mein iska kaam slot hai. | focus: 3
-step: 5. e | Yeh node e hai. Picture mein iska kaam slot hai. | focus: 4
-step: 6. n | Yeh node n hai. Picture mein iska kaam slot hai. | focus: 5
+step: 4. t | "Plus then minus" mein t s aur e ke beech hai. Neeche likha "slot" batata hai ki is stop pe kya dekhna hai: t ka matlab yahan slot hai. | focus: 3
+step: 5. e | "Plus then minus" mein e t aur n ke beech hai. Neeche likha "slot" batata hai ki is stop pe kya dekhna hai: e ka matlab yahan slot hai. | focus: 4
+step: 6. n | "Plus then minus" mein n aakhri stop hai, e ke baad. Neeche likha "slot" batata hai ki is stop pe kya dekhna hai: n ka matlab yahan slot hai. | focus: 5
 :::
 
 Anagram ka matlab hai do strings mein wahi letters, wahi ginti, order kuch bhi. Jagah badal sakti hai. Extra letter nahi aa sakta. Letter kam nahi ho sakta.
@@ -194,8 +194,8 @@ Pehli line `listen` aur `silent` hai. Same letters, same ginti. Anagram hai. Doo
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le.
-en: A system like Swiggy could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le.
+en: Swiggy uses 26 slots only for dish letters from a to z, and a map when the name mixes other characters. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps

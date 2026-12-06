@@ -20,8 +20,8 @@ Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade `n` pe dikhta hai. Bub
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC padosi prices ko swap karke badi price ko row ke end tak pahuncha sakta hai.
-en: A system like IRCTC could swap neighbouring prices until the larger price sits at the end of the row.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: padosi prices ko swap karke badi price ko row ke end tak pahuncha hai.
+en: IRCTC swaps neighbouring prices until the larger price sits at the end of the row. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -33,7 +33,7 @@ pill: warn | n squared
 step: 1. Do padosi | Left wali price badi ho to swap | focus: 0
 step: 2. Ek pass | Sabse badi price end pe pahunchti hai | focus: 1
 step: 3. Tail chhodo | Agla pass sorted end ko nahi chhedta | focus: 2
-step: 4. 2 | Yeh node 2 hai. Picture mein iska kaam price hai. | focus: 3
+step: 4. 2 | "Neighbour prices" mein 2 aakhri stop hai, 3 ke baad. Neeche likha "price" batata hai ki is stop pe kya dekhna hai: 2 ka matlab yahan price hai. | focus: 3
 :::
 
 Bubble ka rule chhota hai. Do padosi dekho. Left wala bada ho to unhe badlo. Baaki list ki chinta is `if` ko nahi hai. Loops yeh rule baar baar chalate hain.
@@ -47,7 +47,7 @@ nodes: 4, 1, 3, 2 | j | j = 0 | 4 > 1
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. 4, 1, 3, 2 | Pehle pass mein un pairs pe chalta hai jahan dono slots abhi tail mein nahi gire. | focus: 0
-step: 2. j | Sabse bada number, , aakhri slot pe pahunch gaya. | focus: 1
+step: 2. j | Sabse bada number, 4, aakhri slot pe pahunch gaya. | focus: 1
 step: 3. j = 0 | Woh ek-ek padosi se aage badha. | focus: 2
 step: 4. 4 > 1 | Ek hi lambi kood nahi ki. | focus: 3
 :::
@@ -111,8 +111,8 @@ Shuru `4, 1, 3, 2` tha. Ant `1, 2, 3, 4` hai. Program `a[0]`, `a[1]`, aur `a[3]`
 
 :::company
 name: Uber
-hi: Ek system jaise Uber price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de.
-en: A system like Uber could split a price list in half, sort both parts, and join them into one sorted row.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de.
+en: Uber splits a price list in half, sort both parts, and join them into one sorted row. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -216,8 +216,8 @@ public class MergeSortDemo {
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe.
-en: A system like Google Maps could call a library sort for an everyday price row and keep bubble sort for a learning sample.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe.
+en: Google Maps calls a library sort for an everyday price row and keep bubble sort for a learning sample. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -228,8 +228,8 @@ captions: raw | raw | raw
 pill: ok | one call
 step: 1. Import | java.util.Arrays ke bina compile nahi | focus: 0
 step: 2. Ek call | Arrays.sort wahi array badalta hai | focus: 1
-step: 3. Order | Pehla 2, beech 7, aakhri 9 | focus: 0
-step: 4. 7 | Yeh node 7 hai. Picture mein iska kaam raw hai. | focus: 2
+step: 1. Order | Pehla 2, beech 7, aakhri 9 | focus: 0
+step: 3. 7 | "Library sort" mein 7 aakhri stop hai, 2 ke baad. Neeche likha "raw" batata hai ki is stop pe kya dekhna hai: 7 ka matlab yahan raw hai. | focus: 2
 :::
 
 Apna sort samajhne ke liye hai. Roz ka code library ko bulata hai. Java ke paas `Arrays.sort` hai.
@@ -292,8 +292,8 @@ Chaar numbers ka trace band karo tab hi jab beech ke chhupe slots bhi sahi hon. 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant sakta hai.
-en: A system like Zomato could split a list of delivery times around one pivot into a smaller side and a larger side.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant hai.
+en: Zomato splits a list of delivery times around one pivot into a smaller side and a larger side. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps

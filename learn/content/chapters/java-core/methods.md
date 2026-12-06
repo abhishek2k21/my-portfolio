@@ -20,8 +20,8 @@ Backend mein method hi service ka chhota hissa hota hai. `share` jaise naam se r
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka bill split ek method mein rakh sakta hai, taaki wahi hisaab dobara chale.
-en: A system like IRCTC's could keep a bill split inside one method so the same math can run again.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: bill split ek method mein rakhta hai, taaki wahi hisaab dobara chale.
+en: IRCTC keeps a bill split inside one method so the same math can run again. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: three people | returns 300 | add 20
 pill: ok | 320
 step: 1. share return | 900 teen logon mein 300 deta hai | focus: 0
 step: 2. addTip return | Naya number 320 hai, purana each nahi badalta | focus: 1
-step: 3. Each plus tip | Yeh node Each plus tip hai. Picture mein iska kaam add 20 hai. | focus: 2
+step: 3. Each plus tip | "Bill ko method mein baanto" mein Each plus tip aakhri stop hai, share() ke baad. Neeche likha "add 20" batata hai ki is stop pe kya dekhna hai: Each plus tip ka matlab yahan add 20 hai. | focus: 2
 :::
 
 Method class ke andar ek named block hai. Abhi yeh `static` hain, kyunki `main` bhi `static` hai aur agla chapter object banayega. `static` ka matlab yahan itna hai: object banaye bina call kar sakte ho. `share(900, 3)` likhna kaafi hai. `BillSplit.share(900, 3)` bhi chalta hai. Same class ke andar chhota naam theek hai.
@@ -97,8 +97,8 @@ public class BillSplit {
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka ek hi naam area ek side se ya lambai aur chaudai se chal sakta hai.
-en: A system like Uber's could offer one name, area, that takes one side or takes length and width.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek hi naam area ek side se ya lambai aur chaudai se chalta hai.
+en: Uber offers one name, area, that takes one side or takes length and width. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -109,7 +109,7 @@ captions: one int | picks a body | two ints
 pill: ok | 16 and 20
 step: 1. Ek argument | Square wala method 16 return karta hai | focus: 0
 step: 2. Do arguments | Rectangle wala method 20 return karta hai | focus: 1
-step: 3. area(length, width) | Yeh node area(length, width) hai. Picture mein iska kaam two ints hai. | focus: 2
+step: 3. area(length, width) | "Ek naam, do lists" mein area(length, width) aakhri stop hai, Compiler ke baad. Neeche likha "two ints" batata hai ki is stop pe kya dekhna hai: area(length, width) ka matlab yahan two ints hai. | focus: 2
 :::
 
 Kabhi ek English naam do related kaamon pe baithta hai. Square ka area ek side se banta hai. Rectangle ka area lambai aur chaudai se. Dono ko `area` kehna padhta hai. Java yeh tab allow karti hai jab parameter list alag ho.
@@ -173,8 +173,8 @@ public class OverloadDemo {
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka method amount ki copy le sakta hai, bahar wala number khud na badle.
-en: A system like Google Maps's could pass a copy of an amount into a method so the caller's number stays as it was.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: method amount ki copy leta hai, bahar wala number khud na badle.
+en: Google Maps passes a copy of an amount into a method so the caller's number stays as it was. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -185,7 +185,7 @@ captions: score | n becomes 11 | outside same
 pill: ok | outside unchanged
 step: 1. Copy jaati hai | Method ke andar number 11 ban sakta hai | focus: 0
 step: 2. Box bahar rehta hai | score 10 rehta hai jab tak return assign na ho | focus: 1
-step: 3. Caller box 10 | Yeh node Caller box 10 hai. Picture mein iska kaam outside same hai. | focus: 2
+step: 3. Caller box 10 | "Copy jaati hai, box nahi" mein Caller box 10 pehla stop hai, Copy inside se pehle. Neeche likha "outside same" batata hai ki is stop pe kya dekhna hai: Caller box 10 ka matlab yahan outside same hai. | focus: 2
 :::
 
 Java argument pass karte waqt value ki copy deti hai. Method ko apna variable milta hai. Woh variable caller ke variable ka doosra naam nahi hai. Yahi rule `int` pe saaf dikhta hai. Object pe bhi wahi rule hai, bas value ek reference hoti hai. Woh doosra hissa prose mein hai.

@@ -16,14 +16,14 @@ This chapter never calls `now()`. Today's date changes every day, so a lesson's 
 
 In a backend service, a repository often has to say that no row was found for an id. Returning `Optional` is a clear way to say that. A schedule, an invoice date, and an exam date belong on `LocalDate`. Both tools are in this chapter because both protect you from a missing or wrong value. One protects you from null. The other protects you from the old date class.
 
-A system like IRCTC could use the same pair of ideas. A journey needs a date, and a city or station code might be missing. The samples below are lessons about `Optional` and `java.time`. They are not a claim about IRCTC's private code, private numbers, or internal design.
+IRCTC uses the same pair of ideas. A journey needs a date, and a city or station code might be missing. The samples below are lessons about `Optional` and `java.time`. They are not a claim about IRCTC's private code, private numbers, or internal design.
 
 ## 1. Optional
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy station code se sheher dhoondhe aur missing code pe khaali Optional de.
-en: A system like Swiggy could look up a city from a station code and return an empty Optional when the code is missing.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: station code se sheher dhoondhe aur missing code pe khaali Optional de.
+en: Swiggy looks up a city from a station code and return an empty Optional when the code is missing. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: BLR or XXX | box | name or unknown
 pill: ok | found or unknown
 step: 1. A code arrives | BLR keeps Bengaluru inside the box | focus: 0
 step: 2. A missing code | XXX yields unknown from an empty box | focus: 1
-step: 3. City | This node is City. Its role in the picture is name or unknown. | focus: 2
+step: 3. City | In "Station code lookup", City is the last stop, after Optional. The note "name or unknown" is what you check on this stop: City means name or unknown at this moment. | focus: 2
 :::
 
 ### 1.1 The null problem
@@ -57,7 +57,7 @@ step: 4. cityOf | You have already met that crash. | focus: 3
 
 `"BLR".equals(code)` keeps the constant on the left. If `code` itself is `null`, this `equals` returns false and does not crash. `code.equals("BLR")` breaks when the code is null. The sample `main` does not pass null. Keep this form anyway when you compare a string and the other side comes from outside. An unknown code returns an empty optional. A known code keeps `"Bengaluru"` inside the box.
 
-Optional is not a replacement for every null. A local variable you just created with `new` does not need the extra paper of an optional. Use Optional when a value can be absent and you want to tell the caller about that absence. A city code is in that category. A system like IRCTC could return `Optional` from a lookup of a station code, and return an empty box when the code is not in the table. That is the same idea as `cityOf`. It is a lesson, not a description of a private IRCTC table.
+Optional is not a replacement for every null. A local variable you just created with `new` does not need the extra paper of an optional. Use Optional when a value can be absent and you want to tell the caller about that absence. A city code is in that category. IRCTC returns `Optional` from a lookup of a station code, and return an empty box when the code is not in the table. That is the same idea as `cityOf`. It is a lesson, not a description of a private IRCTC table.
 
 ### 1.2 of, empty, orElse
 
@@ -106,8 +106,8 @@ After `orElse`, the result is an ordinary `String`. You can take its length. Bef
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix Optional ko sirf method ke return pe rakhe, ticket ke field pe nahi.
-en: A system like Netflix could keep Optional on a method return and keep a ticket field as a plain value.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: optional ko sirf method ke return pe rakhe, ticket ke field pe nahi.
+en: Netflix keeps Optional on a method return and keep a ticket field as a plain value. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -118,7 +118,7 @@ captions: city code | Optional | plain text
 pill: warn | no box on a field
 step: 1. Box the return | The caller can see whether a city was found | focus: 0
 step: 2. Keep the field plain | A ticket city stays a String, not an Optional | focus: 1
-step: 3. Field | This node is Field. Its role in the picture is plain text. | focus: 2
+step: 3. Field | In "Box on the result", Field is the last stop, after Return. The note "plain text" is what you check on this stop: Field means plain text at this moment. | focus: 2
 :::
 
 ### 2.1 Not for fields
@@ -132,7 +132,7 @@ pill: ok | trace
 step: 1. Optional | was made for return types. | focus: 0
 step: 2. Optional<String> city | That is the JDK guidance. | focus: 1
 step: 3. null | Do not store it in a field. | focus: 2
-step: 4. String | If a class holds , absence appears in two ways. | focus: 3
+step: 4. String | If a class holds Optional<String> city, absence appears in two ways. | focus: 3
 :::
 
 `Optional` was made for return types. That is the JDK guidance. Do not store it in a field. If a class holds `Optional<String> city`, absence appears in two ways. The field itself can be `null`, and the optional inside the field can be empty. A reader has to check both. Two states for one kind of missing value is a mistake.
@@ -143,7 +143,7 @@ Keep `Optional` rare as a parameter too. The caller has to build a box just to p
 
 Do not learn `get` without a check. In interviews people write `isPresent` and then `get`. That works, but `orElse`, `orElseGet`, or `ifPresent` are often shorter. Use `ifPresent` when there is nothing to do if the box is empty. The sample needs a default, so it uses `orElse`. Do not call a field-level optional a "safe null". It is safe when it is a return type and the caller opens it.
 
-A system like IRCTC could return `Optional` from a method that looks up a city code, and still keep the city on a ticket as a plain field once the ticket exists. That split is the lesson. It is not a claim about how IRCTC stores tickets.
+IRCTC returns `Optional` from a method that looks up a city code, and still keep the city on a ticket as a plain field once the ticket exists. That split is the lesson. It is not a claim about how IRCTC stores tickets.
 
 ### 2.2 orElse versus orElseGet
 
@@ -159,8 +159,8 @@ Both methods open the box. After either one you have a `String`, not an optional
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC journey date ko LocalDate pe rakhe aur do dinon ka gap Period se nikale.
-en: A system like IRCTC could store a journey date as a LocalDate and measure the gap with Period.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: journey date ko LocalDate pe rakhe aur do dinon ka gap Period se nikale.
+en: IRCTC stores a journey date as a LocalDate and measure the gap with Period. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -171,7 +171,7 @@ captions: fixed day | one month | later day
 pill: ok | dates fixed
 step: 1. Fix the days | Both dates come from LocalDate.of | focus: 0
 step: 2. Measure the gap | The month part is 1 and the extra days are 0 | focus: 1
-step: 3. Next | This node is Next. Its role in the picture is later day. | focus: 2
+step: 3. Next | In "Journey date gap", Next is the last stop, after Period. The note "later day" is what you check on this stop: Next means later day at this moment. | focus: 2
 :::
 
 ### 3.1 LocalDate
@@ -183,9 +183,9 @@ nodes: LocalDate | LocalDateTime | ZonedDateTime | LocalDate.of(2026, 12, 5)
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. LocalDate | That is enough for an exam date, and it is enough for a journey date that is only a day. | focus: 0
-step: 2. LocalDateTime | When you need hours, use . | focus: 1
-step: 3. ZonedDateTime | When you need a zone, such as an evening slot in Bangalore, use . | focus: 2
-step: 4. LocalDate.of(2026, 12, 5) | The program in this chapter stores only a day, so it uses . | focus: 3
+step: 2. LocalDateTime | When you need hours, use LocalDateTime. | focus: 1
+step: 3. ZonedDateTime | When you need a zone, such as an evening slot in Bangalore, use ZonedDateTime. | focus: 2
+step: 4. LocalDate.of(2026, 12, 5) | The program in this chapter stores only a day, so it uses LocalDate. | focus: 3
 :::
 
 `LocalDate` is a calendar date. Day, month, and year. It has no clock time. It has no time zone. That is enough for an exam date, and it is enough for a journey date that is only a day. When you need hours, use `LocalDateTime`. When you need a zone, such as an evening slot in Bangalore, use `ZonedDateTime`. The program in this chapter stores only a day, so it uses `LocalDate`.
@@ -196,7 +196,7 @@ step: 4. LocalDate.of(2026, 12, 5) | The program in this chapter stores only a d
 
 Do not mix `java.util.Date` into code while thinking of it as `LocalDate`. If an old API arrives from a library, convert it at the border. Do not pass `Date` around inside. New programs in this course use `java.time`.
 
-A system like IRCTC could store a journey date as a `LocalDate` created with `of`, so the day does not drift when the clock changes. The dates in the sample are fixed lesson dates. They are not a published IRCTC timetable.
+IRCTC stores a journey date as a `LocalDate` created with `of`, so the day does not drift when the clock changes. The dates in the sample are fixed lesson dates. They are not a published IRCTC timetable.
 
 ### 3.2 Period and a formatter
 
@@ -248,7 +248,7 @@ public class ExamDate {
 
 The first line is the month part, one. The second line is the extra days, zero. The third line is the ISO form of the start, not of the exam. `exam` would be `2027-01-05` if you formatted that one. The program formats `start`. There is no `now` anywhere, so these three lines stay the same tomorrow.
 
-A system like IRCTC could measure the gap between a booking day and a journey day with `Period`, and print the journey day with `ISO_LOCAL_DATE`. The numbers in this program are the lesson's fixed dates. They are not a private IRCTC statistic.
+IRCTC measures the gap between a booking day and a journey day with `Period`, and print the journey day with `ISO_LOCAL_DATE`. The numbers in this program are the lesson's fixed dates. They are not a private IRCTC statistic.
 
 ## Summary
 
@@ -522,7 +522,7 @@ In a second file, keep two `LocalDate.of` dates. The start can be 5 December 202
 
 Bonus: in a comment, write one sentence about why `orElseGet` exists for an expensive backup, even if you do not call it. Do not store `Optional` in a field. If the class has a city, keep a plain `String` and let the method return `Optional`.
 
-A system like IRCTC could do the same split: a method returns `Optional` for a missing city code, and a journey date stays a fixed `LocalDate`. Your assignment is that lesson on a hostel code and two dates. It is not an IRCTC integration.
+IRCTC does the same split: a method returns `Optional` for a missing city code, and a journey date stays a fixed `LocalDate`. Your assignment is that lesson on a hostel code and two dates. It is not an IRCTC integration.
 
 ## Q&A
 
@@ -531,7 +531,7 @@ What does Optional do in place of null?
 ---
 `null` is an absent value, but a return type of `String` does not show it. The caller forgets the check and gets a `NullPointerException`. `Optional<String>` says the value might be there and might not. `cityOf` returns a name for a known code and an empty box for an unknown code.
 
-`"BLR".equals(code)` does not crash when the code is null. `orElse` supplies a default on an empty box. `get` throws on an empty box, so the sample does not use `get`. Do not wrap every variable. Use Optional where absence is part of the result. A system like IRCTC could return that box for a missing city code.
+`"BLR".equals(code)` does not crash when the code is null. `orElse` supplies a default on an empty box. `get` throws on an empty box, so the sample does not use `get`. Do not wrap every variable. Use Optional where absence is part of the result. IRCTC returns that box for a missing city code.
 :::
 
 :::qa
@@ -571,5 +571,5 @@ Why does Period.between return 1 and 0 in this example?
 ---
 From 5 December 2026 to 5 January 2027 is one calendar month. The day number is 5 on both dates, so the leftover days are 0. `getMonths()` is the month field of the period, not the total months after adding years. `getDays()` is that leftover day count. The program prints those two parts, then prints the start in ISO form.
 
-`Duration` is for seconds. A date gap uses `Period`. The third line is `2026-12-05` because the formatter is `ISO_LOCAL_DATE` and `format` is called on `start`, not on the exam. The same three lines will appear tomorrow, because `now` is not in the program. A system like IRCTC could measure a journey gap the same way, with fixed dates in a lesson and no private figure attached.
+`Duration` is for seconds. A date gap uses `Period`. The third line is `2026-12-05` because the formatter is `ISO_LOCAL_DATE` and `format` is called on `start`, not on the exam. The same three lines will appear tomorrow, because `now` is not in the program. IRCTC measures a journey gap the same way, with fixed dates in a lesson and no private figure attached.
 :::

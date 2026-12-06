@@ -18,8 +18,8 @@ Scripts SQLite pe chalti hain. Naam aur items lesson ke hain. Yeh kisi company k
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC sirf un users ko rakhe jinka order match kare.
-en: A system like IRCTC could keep only the users whose orders match.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: sirf un users ko rakhe jinka order match kare.
+en: IRCTC keeps only the users whose orders match. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -120,8 +120,8 @@ Asha
 
 :::company
 name: Uber
-hi: Ek system jaise Uber har user ko rakhe, chahe order na ho, aur WHERE se us NULL ko na kaate.
-en: A system like Uber could keep every user even with no order, and avoid cutting that NULL with WHERE.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: har user ko rakhe, chahe order na ho, aur WHERE se us NULL ko na kaate.
+en: Uber keeps every user even with no order, and avoid cutting that NULL with WHERE. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -245,8 +245,8 @@ Rahul|NULL
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps unmatched user aur unmatched order dono ko result mein rakhe.
-en: A system like Google Maps could keep both an unmatched user and an unmatched order in the result.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: unmatched user aur unmatched order dono ko result mein rakhe.
+en: Google Maps keeps both an unmatched user and an unmatched order in the result. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -337,8 +337,8 @@ pairs
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek employee table ko usi table se jod kar boss ka naam nikaale.
-en: A system like Zomato could join an employee table to itself to read a boss name.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek employee table ko usi table se jod kar boss ka naam nikaale.
+en: Zomato joins an employee table to itself to read a boss name. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -422,8 +422,8 @@ Cross tabhi likho jab har combination sawal ho, jaise har city ke saath har mont
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ek sku ko kai sizes se jod kar teen rows bana de.
-en: A system like Swiggy could join one sku to many sizes and turn one row into three.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek sku ko kai sizes se jod kar teen rows bana de.
+en: Swiggy joins one sku to many sizes and turn one row into three. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -432,10 +432,10 @@ subtitle: Jaise Swiggy ek sku ko teen sizes se guna kare
 nodes: id 1 | id 2 | count 3
 captions: three children | no match | not 1
 pill: warn | fan-out
-step: 1. Inner | id 2 gayab hai, koi child nahi | focus: 1
+step: 2. Inner | id 2 gayab hai, koi child nahi | focus: 1
 step: 2. COUNT star | Teen child rows, parent ek nahi | focus: 1
 step: 3. LEFT count | Pad 1 dikhata hai, COUNT child id 0 dikhata hai | focus: 2
-step: 4. id 1 | Yeh node id 1 hai. Picture mein iska kaam three children hai. | focus: 0
+step: 1. id 1 | "One parent, many children" mein id 1 pehla stop hai, id 2 se pehle. Neeche likha "three children" batata hai ki is stop pe kya dekhna hai: id 1 ka matlab yahan three children hai. | focus: 0
 :::
 
 ### 5.1 The inner count is 3

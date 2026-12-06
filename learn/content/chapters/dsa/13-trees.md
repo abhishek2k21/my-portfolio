@@ -22,8 +22,8 @@ Backend mein folder ka tree, comment ka reply tree, aur office ka reporting tree
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka category tree ek root se left branch aur right branch mein ja sakta hai.
-en: A system like Swiggy's could keep a category tree with one root, a left branch, and a right branch.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: category tree ek root se left branch aur right branch mein ja hai.
+en: Swiggy keeps a category tree with one root, a left branch, and a right branch. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: top category | one branch | other branch
 pill: ok | tree
 step: 1. Root | Sabse upar wali category, iska koi parent nahi | focus: 0
 step: 2. Two children | Left aur right, ya khaali null | focus: 1
-step: 3. Right | Yeh node Right hai. Picture mein iska kaam other branch hai. | focus: 2
+step: 3. Right | "Category tree" mein Right aakhri stop hai, Left ke baad. Neeche likha "other branch" batata hai ki is stop pe kya dekhna hai: Right ka matlab yahan other branch hai. | focus: 2
 :::
 
 ### 1.1 Root and children
@@ -87,8 +87,8 @@ Is baat ko abhi chhota mat samajhna. Aage BST, heap, aur graph mein bhi "yahan k
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka category tree ek branch ko poora padh kar phir doosri branch shuru kar sakta hai.
-en: A system like Netflix's could finish one category branch before it starts the next branch. That is a depth-first walk, not a private Netflix number.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: category tree ek branch ko poora padh kar phir doosri branch shuru karta hai.
+en: Netflix finishes one category branch before it starts the next branch. That is a depth-first walk, not a private Netflix number. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -99,7 +99,7 @@ captions: current | finish this | then the other
 pill: ok | order
 step: 1. Preorder | Pehle category, phir left, phir right | focus: 0
 step: 2. Inorder | Pehle left, phir category, phir right | focus: 1
-step: 3. Right branch | Yeh node Right branch hai. Picture mein iska kaam then the other hai. | focus: 2
+step: 3. Right branch | "Depth-first categories" mein Right branch aakhri stop hai, Left branch ke baad. Neeche likha "then the other" batata hai ki is stop pe kya dekhna hai: Right branch ka matlab yahan then the other hai. | focus: 2
 :::
 
 ### 2.1 Preorder
@@ -194,8 +194,8 @@ Pehli line preorder hai. Doosri line inorder hai. Terminal pe `javac TreeWalks.j
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka category tree ek level ke saare groups pehle dikha sakta hai, phir agla level.
-en: A system like IRCTC's could show every category on one level before the next level. That uses a queue, and it is not a private IRCTC number.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: category tree ek level ke saare groups pehle dikha hai, phir agla level.
+en: IRCTC shows every category on one level before the next level. That uses a queue, and it is not a private IRCTC number. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -206,7 +206,7 @@ captions: first | children | next level
 pill: ok | queue
 step: 1. Queue | Jo pehle line mein aaya, woh pehle nikalta hai | focus: 0
 step: 2. Left then right | 2 pehle, 3 uske baad, 4 aur baad mein | focus: 1
-step: 3. Deeper | Yeh node Deeper hai. Picture mein iska kaam next level hai. | focus: 2
+step: 3. Deeper | "One level at a time" mein Deeper aakhri stop hai, Near ke baad. Neeche likha "next level" batata hai ki is stop pe kya dekhna hai: Deeper ka matlab yahan next level hai. | focus: 2
 :::
 
 ### 3.1 A queue

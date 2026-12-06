@@ -20,8 +20,8 @@ The wrappers in `java.lang` are available without an import. `Integer`, `Long`, 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka form age ko Integer object bana sakta hai jab list object maange.
-en: A system like IRCTC's could turn a form age into an Integer object when a list needs an object.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: form age ko Integer object bana hai jab list object maange.
+en: IRCTC turns a form age into an Integer object when a list needs an object. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -31,9 +31,9 @@ nodes: int | Integer | List
 captions: primitive | object | tickets
 pill: ok | boxed
 step: 1. An int cannot be null | An empty age can be a null Integer | focus: 0
-step: 2. A list does not take int | The form age sits there as an Integer | focus: 0
-step: 3. Integer | This node is Integer. Its role in the picture is object. | focus: 1
-step: 4. List | This node is List. Its role in the picture is tickets. | focus: 2
+step: 1. A list does not take int | The form age sits there as an Integer | focus: 0
+step: 2. Integer | In "Why a wrapper", Integer sits between int and List. The note "object" is what you check on this stop: Integer means object at this moment. | focus: 1
+step: 3. List | In "Why a wrapper", List is the last stop, after Integer. The note "tickets" is what you check on this stop: List means tickets at this moment. | focus: 2
 :::
 
 ### 1.1 Object form of a primitive
@@ -46,8 +46,8 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. int age = 24 | is an object of that same number. | focus: 0
 step: 2. Integer age = Integer.valueO | and are static methods of the class. | focus: 1
-step: 3. Integer.parseInt | You cannot write on an , because is not a class. | focus: 2
-step: 4. Integer.valueOf | If an age is empty on a form, can show that emptiness with . | focus: 3
+step: 3. Integer.parseInt | You cannot write parseInt on an int, because int is not a class. | focus: 2
+step: 4. Integer.valueOf | If an age is empty on a form, Integer can show that emptiness with null. | focus: 3
 :::
 
 `int age = 24` is a primitive. `Integer age = Integer.valueOf(24)` is an object of that same number. The object has methods. The primitive does not. `Integer.parseInt` and `Integer.valueOf` are static methods of the class. You cannot write `parseInt` on an `int`, because `int` is not a class.
@@ -76,8 +76,8 @@ A form on a site such as IRCTC can type an age as text. The list that stores pas
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka typed age ko box karke baad mein wapas int mein khol sakta hai.
-en: A system like Uber's could box a typed age and later unbox it back into an int.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: typed age ko box karke baad mein wapas int mein khol hai.
+en: Uber boxes a typed age and later unbox it back into an int. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -87,8 +87,8 @@ nodes: age | boxed | null
 captions: int 24 | Integer | crash
 pill: warn | unbox
 step: 1. Autobox calls valueOf | Unbox turns the object back into 24 | focus: 0
-step: 2. A null goes into an int | intValue throws NullPointerException | focus: 2
-step: 3. boxed | This node is boxed. Its role in the picture is Integer. | focus: 1
+step: 3. A null goes into an int | intValue throws NullPointerException | focus: 2
+step: 2. boxed | In "Box and unbox", boxed sits between age and null. The note "Integer" is what you check on this stop: boxed means Integer at this moment. | focus: 1
 :::
 
 ### 2.1 Autobox and unbox
@@ -101,8 +101,8 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. Integer boxed = age | Autoboxing is the conversion in which the compiler turns a primitive into a wrapper. | focus: 0
 step: 2. age | Unboxing is the reverse: from wrapper to primitive. | focus: 1
-step: 3. int | When and is an , the compiler inserts . | focus: 2
-step: 4. Integer.valueOf(age) | On , the compiler inserts . | focus: 3
+step: 3. int | When Integer boxed = age and age is an int, the compiler inserts Integer.valueOf(age). | focus: 2
+step: 4. Integer.valueOf(age) | On int again = boxed, the compiler inserts boxed.intValue(). | focus: 3
 :::
 
 Autoboxing is the conversion in which the compiler turns a primitive into a wrapper. Unboxing is the reverse: from wrapper to primitive. When `Integer boxed = age` and `age` is an `int`, the compiler inserts `Integer.valueOf(age)`. On `int again = boxed`, the compiler inserts `boxed.intValue()`. Your line looks short. In the bytecode there is a method call.
@@ -179,8 +179,8 @@ A `null` can be added to a list when the type is `Integer`. Later a loop will wr
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka form text "24" ko parseInt se int bana sakta hai.
-en: A system like Google Maps's could parse form text such as "24" into an int.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: form text "24" ko parseInt se int bana hai.
+en: Google Maps parses form text such as "24" into an int. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -189,9 +189,9 @@ subtitle: Like Google Maps parsing form text "24" into an int
 nodes: "24" | parseInt | equals
 captions: form text | int 24 | safe compare
 pill: ok | parsed
-step: 1. parseInt turns "24" into 24 | valueOf returns an object and can hit the cache | focus: 1
-step: 2. 200 sits outside the cache | == can be false while equals stays true | focus: 2
-step: 3. "24" | This node is "24". Its role in the picture is form text. | focus: 0
+step: 2. parseInt turns "24" into 24 | valueOf returns an object and can hit the cache | focus: 1
+step: 3. 200 sits outside the cache | == can be false while equals stays true | focus: 2
+step: 1. "24" | In "Parse the form text", "24" is the first stop, before parseInt. The note "form text" is what you check on this stop: "24" means form text at this moment. | focus: 0
 :::
 
 ### 3.1 parseInt and valueOf
@@ -203,7 +203,7 @@ nodes: Integer.parseInt(String) | int | NumberFormatException | "24"
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. Integer.parseInt(String) | If the text is not a number, a arrives, and it is unchecked. | focus: 0
-step: 2. int | does not, as the exception chapter showed with . | focus: 1
+step: 2. int | "ab" does not, as the exception chapter showed with -1. | focus: 1
 step: 3. NumberFormatException | does not work either, because a point is not integer format. | focus: 2
 step: 4. "24" | Spaces at the front or the back are not welcome either. | focus: 3
 :::
@@ -218,7 +218,7 @@ step: 4. "24" | Spaces at the front or the back are not welcome either. | focus:
 
 Boolean parsing is `Boolean.parseBoolean`. It treats only `"true"` as true, with a little softness on case, and on other text it returns false, not an exception. `Integer.parseInt` is not that soft. It throws on bad text. Do not read both wrappers with one habit. Around a method that gives an exception, think and keep a catch or a validation. Do not swallow `NumberFormatException` with an empty catch.
 
-On a passenger form, the age box often holds the characters `2` and `4`. That is text. `parseInt` is the step that turns `"24"` into the int 24. A system like IRCTC's could do that when a form field is submitted as text and the booking rule wants a number. The analogy stops there. It is not a claim about IRCTC's private code.
+On a passenger form, the age box often holds the characters `2` and `4`. That is text. `parseInt` is the step that turns `"24"` into the int 24. IRCTC does that when a form field is submitted as text and the booking rule wants a number. The analogy stops there. It is not a claim about IRCTC's private code.
 
 ### 3.2 Integer cache from -128 to 127
 
@@ -228,7 +228,7 @@ subtitle: Like a worked trace of Integer cache from -128 to 127
 nodes: Integer.valueOf | -128 | 127 | valueOf(127)
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. Integer.valueOf | Java can return the same cached objects from for values from to . | focus: 0
+step: 1. Integer.valueOf | Java can return the same cached objects from Integer.valueOf for values from -128 to 127. | focus: 0
 step: 2. -128 | This range is a promise of the language. | focus: 1
 step: 3. 127 | is inside it, so two calls are one object and is true. | focus: 2
 step: 4. valueOf(127) | Two calls can create two objects, so is false. | focus: 3

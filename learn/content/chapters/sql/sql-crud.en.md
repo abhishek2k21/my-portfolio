@@ -18,8 +18,8 @@ The scripts run on SQLite. The output boxes are what the build matches. `Dosa` a
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ek nayi dish ko ek INSERT se menu table mein daal sakta hai.
-en: A system like IRCTC could add a new dish with one INSERT into a menu table.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek nayi dish ko ek INSERT se menu table mein daal hai.
+en: IRCTC adds a new dish with one INSERT into a menu table. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -44,7 +44,7 @@ pill: ok | trace
 step: 1. CREATE TABLE | writes the columns, the types, and the rules. | focus: 0
 step: 2. id INT PRIMARY KEY | makes each id distinct and required. | focus: 1
 step: 3. name TEXT NOT NULL | leaves city optional, so NULL is allowed. | focus: 2
-step: 4. price INT NOT NULL | A string literal uses single quotes: . | focus: 3
+step: 4. price INT NOT NULL | A string literal uses single quotes: 'Dosa'. | focus: 3
 :::
 
 `CREATE TABLE` writes the columns, the types, and the rules. `id INT PRIMARY KEY` makes each id distinct and required. `name TEXT NOT NULL` blocks an empty name. `price INT NOT NULL` requires a price. `city TEXT` leaves city optional, so NULL is allowed.
@@ -158,8 +158,8 @@ id|name|price|city
 
 :::company
 name: Uber
-hi: Ek system jaise Uber price ko rupees naam se dikha sakta hai, table ka column badle bina.
-en: A system like Uber could show price under the name rupees without changing the table column.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: price ko rupees naam se dikha hai, table ka column badle bina.
+en: Uber shows price under the name rupees without changing the table column. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -170,8 +170,8 @@ captions: column | alias | heading
 pill: ok | same 80
 step: 1. Column | The value of price is 80 | focus: 0
 step: 2. AS | The heading becomes rupees | focus: 1
-step: 3. Table | On disk the column is still price | focus: 0
-step: 4. rupees | This node is rupees. Its role in the picture is heading. | focus: 2
+step: 1. Table | On disk the column is still price | focus: 0
+step: 3. rupees | In "Rename the heading", rupees is the last stop, after AS. The note "heading" is what you check on this stop: rupees means heading at this moment. | focus: 2
 :::
 
 ### 2.1 A list, not a star
@@ -185,7 +185,7 @@ pill: ok | trace
 step: 1. SELECT name, price | brings only those two columns. | focus: 0
 step: 2. SELECT * | A star is fine for looking around in a lesson. | focus: 1
 step: 3. WHERE id = 1 | In a service, write the names, so a new column does not shift your column numbers. | focus: 2
-step: 4. WHERE | The next chapter goes deeper on . | focus: 3
+step: 4. WHERE | The next chapter goes deeper on WHERE. | focus: 3
 :::
 
 `SELECT name, price` brings only those two columns. `SELECT *` brings every column. A star is fine for looking around in a lesson. In a service, write the names, so a new column does not shift your column numbers. `WHERE id = 1` keeps only one row. The next chapter goes deeper on `WHERE`. An equality test is enough here.
@@ -224,8 +224,8 @@ Dosa|80|90
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ek payment ki amount sirf uski id pe badle, saari rows pe nahi.
-en: A system like Google Maps could change one payment amount by its id, not every row.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek payment ki amount sirf uski id pe badle, saari rows pe nahi.
+en: Google Maps changes one payment amount by its id, not every row. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -234,10 +234,10 @@ subtitle: Like Google Maps changing the amount of only one payment id
 nodes: WHERE id=1 | price 90 | other rows
 captions: filter | new value | untouched
 pill: warn | no WHERE
-step: 1. With WHERE | Only id 1 has price 90 | focus: 1
+step: 2. With WHERE | Only id 1 has price 90 | focus: 1
 step: 2. No match | id 99 changes nothing | focus: 1
 step: 3. No WHERE | Every price becomes 10 | focus: 2
-step: 4. WHERE id=1 | This node is WHERE id=1. Its role in the picture is filter. | focus: 0
+step: 1. WHERE id=1 | In "One row, or every row", WHERE id=1 is the first stop, before price 90. The note "filter" is what you check on this stop: WHERE id=1 means filter at this moment. | focus: 0
 :::
 
 ### 3.1 A precise update
@@ -317,8 +317,8 @@ id|price
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek band dish ki row hata sakta hai aur menu table ko zinda rakh sakta hai.
-en: A system like Zomato could remove one closed dish and leave the menu table in place.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek band dish ki row hata hai aur menu table ko zinda rakhta hai.
+en: Zomato removes one closed dish and leave the menu table in place. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -328,9 +328,9 @@ nodes: DELETE | empty | DROP
 captions: one row | zero rows | no table
 pill: bad | shape gone
 step: 1. DELETE WHERE | Only id 3 goes | focus: 0
-step: 2. DELETE all | Rows 0, the table stays | focus: 0
+step: 1. DELETE all | Rows 0, the table stays | focus: 0
 step: 3. DROP | No table remains in the catalog | focus: 2
-step: 4. empty | This node is empty. Its role in the picture is zero rows. | focus: 1
+step: 2. empty | In "Row gone, shape stays", empty sits between DELETE and DROP. The note "zero rows" is what you check on this stop: empty means zero rows at this moment. | focus: 1
 :::
 
 ### 4.1 Delete is a row filter
@@ -341,7 +341,7 @@ subtitle: Like a worked trace of Delete is a row filter
 nodes: DELETE FROM dish WHERE id =  | DELETE | UPDATE ... SET city = NULL | DELETE FROM dish
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. DELETE FROM dish WHERE id = | Clearing one column is , which is a different statement from delete. | focus: 0
+step: 1. DELETE FROM dish WHERE id = | Clearing one column is UPDATE SET NULL, which is a different statement from delete. | focus: 0
 step: 2. DELETE | without removes every row. | focus: 1
 step: 3. UPDATE ... SET city = NULL | The table is still there. | focus: 2
 step: 4. DELETE FROM dish | You can insert a new row. | focus: 3
@@ -459,8 +459,8 @@ left
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ek sku banaye, price badle, aur band size ki row hataye.
-en: A system like Swiggy could create a sku, change its price, and remove a closed size.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek sku banaye, price badle, aur band size ki row hataye.
+en: Swiggy creates a sku, change its price, and remove a closed size. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -500,9 +500,9 @@ subtitle: Like a worked trace of What this chapter did not do
 nodes: WHERE | = | AND | LIKE
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. WHERE | , , and are in the next chapter. | focus: 0
+step: 1. WHERE | AND, LIKE, and IS NULL are in the next chapter. | focus: 0
 step: 2. = | connects two tables later. | focus: 1
-step: 3. AND | One does not join two tables directly in SQLite the way some engines offer . | focus: 2
+step: 3. AND | One UPDATE does not join two tables directly in SQLite the way some engines offer UPDATE FROM. | focus: 2
 step: 4. LIKE | When two tables must change, first pull the ids with a select, then update, and keep the work in a transaction. | focus: 3
 :::
 

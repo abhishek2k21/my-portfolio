@@ -20,8 +20,8 @@ Backend job ka JDK aksar ek LTS hota hai. Java 17 lambi der raha. Java 21 bhi LT
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka Java service lambda, stream, aur Optional use kare.
-en: A system like Google Maps could use lambdas, streams, and Optional in a Java service.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: java service lambda, stream, aur Optional use kare.
+en: Google Maps uses lambdas, streams, and Optional in a Java service. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: Lambda | Stream | Optional
 captions: small behaviour | pipeline | missing value
 pill: ok | since Java 8
 step: 1. Behaviour do | Lambda chhota function jaisa hai | focus: 0
-step: 2. Missing value | Optional box value ya khaali dikhata hai | focus: 2
-step: 3. Stream | Yeh node Stream hai. Picture mein iska kaam pipeline hai. | focus: 1
+step: 3. Missing value | Optional box value ya khaali dikhata hai | focus: 2
+step: 2. Stream | "Java 8 tools" mein Stream Lambda aur Optional ke beech hai. Neeche likha "pipeline" batata hai ki is stop pe kya dekhna hai: Stream ka matlab yahan pipeline hai. | focus: 1
 :::
 
 ### 1.1 Lambda, stream, and Optional
@@ -82,8 +82,8 @@ Default method se interface ko ek chhoti utility de sakte ho. Use ek poori class
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka Java service record se chhota data packet rakhe.
-en: A system like Zomato could use a record for a small data packet in a Java service.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: java service record se chhota data packet rakhe.
+en: Zomato uses a record for a small data packet in a Java service. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -92,9 +92,9 @@ subtitle: Jaise Zomato ek Java service record use kare
 nodes: Fields | Record | Switch
 captions: id and total | value object | band
 pill: ok | data held
-step: 1. Record banao | Constructor components se data rakhta hai | focus: 1
-step: 2. Switch chuno | Total ek band number pe map hota hai | focus: 2
-step: 3. Fields | Yeh node Fields hai. Picture mein iska kaam id and total hai. | focus: 0
+step: 2. Record banao | Constructor components se data rakhta hai | focus: 1
+step: 3. Switch chuno | Total ek band number pe map hota hai | focus: 2
+step: 1. Fields | "Record as data" mein Fields pehla stop hai, Record se pehle. Neeche likha "id and total" batata hai ki is stop pe kya dekhna hai: Fields ka matlab yahan id and total hai. | focus: 0
 :::
 
 ### 2.1 var, text blocks, switch
@@ -224,8 +224,8 @@ Agar `strip` hata doge, to text block ke end ki newline `println` ki newline ke 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka Java service virtual threads use kare jab kaam network ka wait kare.
-en: A system like Swiggy could use virtual threads in a Java service when work waits on the network.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: java service virtual threads use kare jab kaam network ka wait kare.
+en: Swiggy uses virtual threads in a Java service when work waits on the network. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -236,7 +236,7 @@ captions: waiting work | light thread | platform thread
 pill: ok | for waiting work
 step: 1. Halka thread | ofVirtual ek virtual thread start karta hai | focus: 0
 step: 2. Join wait | main tab aage badhta hai jab worker print kar de | focus: 1
-step: 3. Carrier | Yeh node Carrier hai. Picture mein iska kaam platform thread hai. | focus: 2
+step: 3. Carrier | "Virtual threads" mein Carrier aakhri stop hai, Virtual ke baad. Neeche likha "platform thread" batata hai ki is stop pe kya dekhna hai: Carrier ka matlab yahan platform thread hai. | focus: 2
 :::
 
 ### 3.1 Virtual threads
@@ -291,7 +291,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. Order | LTS hai, aur is site ke programs usi pe chalte hain. | focus: 0
 step: 2. Optional | Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako. | focus: 1
-step: 3. join | - Data ke chhote packets ke liye record use karo, jaise . | focus: 2
+step: 3. join | - Data ke chhote packets ke liye record use karo, jaise Order. | focus: 2
 step: 4. var city = "Bengaluru" | Badi mutable entity ke liye ordinary class rakho. | focus: 3
 :::
 

@@ -20,8 +20,8 @@ Dono files `java.util.PriorityQueue` use karti hain. Aap khud nodes ko upar neec
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps nearest driver ko sabse chhoti distance maan kar pehle nikal sakta hai. Uber bhi yahi public idea use kar sakta hai.
-en: A system like Google Maps's could treat the nearest driver as the smallest distance and take that driver out first. Uber could use the same public idea.
+hi: Google Maps nearest driver ko sabse chhoti distance maan kar pehle nikal hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Google Maps treats the nearest driver as the smallest distance and takes that driver out first. Uber uses the same public idea. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: add | root | poll
 pill: ok | nearest
 step: 1. Add | Nayi distance heap mein jaati hai | focus: 0
 step: 2. Poll | Sabse chhoti distance pehle nikalati hai | focus: 1
-step: 3. Next | Yeh node Next hai. Picture mein iska kaam poll hai. | focus: 2
+step: 3. Next | "Nearest driver" mein Next aakhri stop hai, Smallest ke baad. Neeche likha "poll" batata hai ki is stop pe kya dekhna hai: Next ka matlab yahan poll hai. | focus: 2
 :::
 
 ### 1.1 Smallest comes out first
@@ -95,8 +95,8 @@ Pehli line pehla poll hai. Doosri line doosra poll hai. 5 program ke ant tak and
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato har driver ki lambi list ki jagah kuch hi seats rakh sakta hai. Nearest driver phir bhi sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai.
-en: A system like Zomato's could keep a short list of drivers instead of sorting every driver. The nearest driver is still the smallest distance. Uber could use the same public idea.
+hi: Zomato har driver ki lambi list ki jagah kuch hi seats rakhta hai. Nearest driver phir bhi sabse chhoti distance hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
+en: Zomato keeps a short list of drivers instead of sorting every driver. The nearest driver is still the smallest distance. Uber uses the same public idea. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -107,7 +107,7 @@ captions: new number | limit K | current smallest
 pill: ok | short list
 step: 1. Add the number | Naya number heap mein jaata hai | focus: 0
 step: 2. Past K | Size K se badi ho to abhi ka sabse chhota poll hota hai | focus: 1
-step: 3. Drop | Yeh node Drop hai. Picture mein iska kaam current smallest hai. | focus: 2
+step: 3. Drop | "Only K seats" mein Drop aakhri stop hai, Size ke baad. Neeche likha "current smallest" batata hai ki is stop pe kya dekhna hai: Drop ka matlab yahan current smallest hai. | focus: 2
 :::
 
 ### 2.1 Keep only K
@@ -180,8 +180,8 @@ Pehli line top 2 mein se chhoti hai. Doosri line badi hai. `1` aur `3` is output
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy agla nearest driver poori city ko sort kiye bina nikal sakta hai, kyunki nearest sabse chhoti distance hai. Uber bhi yahi public idea use kar sakta hai.
-en: A system like Swiggy's could take the next nearest driver without sorting every driver in the city, because the nearest driver is the smallest distance. Uber could use the same public idea.
+hi: Swiggy agla nearest driver poori city ko sort kiye bina nikal hai, kyunki nearest sabse chhoti distance hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
+en: Swiggy takes the next nearest driver without sorting every driver in the city, because the nearest driver is the smallest distance. Uber uses the same public idea. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -192,7 +192,7 @@ captions: next driver | smallest distance | poll
 pill: ok | few
 step: 1. Need one driver | Sabse chhoti distance kaafi hai | focus: 0
 step: 2. Skip the full sort | Poori sorted line tab chahiye jab har number ka order chahiye | focus: 1
-step: 3. Answer | Yeh node Answer hai. Picture mein iska kaam poll hai. | focus: 2
+step: 3. Answer | "Next nearest, not a full sort" mein Answer aakhri stop hai, Heap ke baad. Neeche likha "poll" batata hai ki is stop pe kya dekhna hai: Answer ka matlab yahan poll hai. | focus: 2
 :::
 
 ### 3.1 You need a few values

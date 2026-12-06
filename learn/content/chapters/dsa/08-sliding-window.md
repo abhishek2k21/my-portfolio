@@ -20,8 +20,8 @@ Main window ko ek bus ki khidki ki tarah sochta hoon. Khidki ki chaudai kabhi fi
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.
-en: A system like IRCTC could keep the sum of the last three orders by adding the newest order and removing the oldest.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.
+en: IRCTC keeps the sum of the last three orders by adding the newest order and removing the oldest. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -45,7 +45,7 @@ subtitle: Jaise First window ko chhote example se trace karo
 nodes: 0 | 1 | 2 | 5
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. 0 | Pehli window indexes , , aur pe hai. | focus: 0
+step: 1. 0 | Pehli window indexes 0, 1, aur 2 pe hai. | focus: 0
 step: 2. 1 | Yeh sum ek baar seedha jod kar banta hai. | focus: 1
 step: 3. 2 | zero se shuru hota hai, phir loop se tak chalta hai. | focus: 2
 step: 4. 5 | Teen se zyada slots is loop mein nahi chhute, kyunki hi teen hai. | focus: 3
@@ -101,8 +101,8 @@ Ek hi line hai, kyunki sawal sabse bada sum maangta hai, windows ki list nahi. A
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.
-en: A system like Uber could grow an order-note window until a letter appears twice, then jump the start past the older copy.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.
+en: Uber grows an order-note window until a letter appears twice, then jump the start past the older copy. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -112,9 +112,9 @@ nodes: a | b | c | a
 captions: start 0 | length 2 | length 3 | start jumps
 pill: ok | length 3
 step: 1. Window badhti hai | abc tak koi letter do baar nahi, length 3, best 3 | focus: 0
-step: 2. Start kudti hai | doosra a index 0 pe pada hai, start 1 pe chali jaati hai, bca ki length 3 | focus: 3
-step: 3. b | Yeh node b hai. Picture mein iska kaam length 2 hai. | focus: 1
-step: 4. c | Yeh node c hai. Picture mein iska kaam length 3 hai. | focus: 2
+step: 4. Start kudti hai | doosra a index 0 pe pada hai, start 1 pe chali jaati hai, bca ki length 3 | focus: 3
+step: 2. b | "Window until a letter repeats" mein b a aur c ke beech hai. Neeche likha "length 2" batata hai ki is stop pe kya dekhna hai: b ka matlab yahan length 2 hai. | focus: 1
+step: 3. c | "Window until a letter repeats" mein c b aur a ke beech hai. Neeche likha "length 3" batata hai ki is stop pe kya dekhna hai: c ka matlab yahan length 3 hai. | focus: 2
 :::
 
 Agli window ki width koi `k` nahi deta. Rule yeh hai: substring mein koi letter do baar nahi aana chahiye. End har step ek aage badhta hai. Start wahin rehti hai jab tak rule poora ho, aur aage kud jaati hai jab koi letter window ke andar doosri baar dikhe.
@@ -190,8 +190,8 @@ Pehli line `abca` hai. Sabse lambi unique window ki length `3` hai. Doosri line 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps kabhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.
-en: A system like Google Maps could store a fixed sum of three orders, or a moving start when the window grows until a repeat.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: bhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.
+en: Google Maps stores a fixed sum of three orders, or a moving start when the window grows until a repeat. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -202,7 +202,7 @@ captions: width stays | jumps forward | longest kept
 pill: ok | one pass
 step: 1. Fixed slide | naya order judta hai, purana a[i - k] sum se nikalta hai | focus: 0
 step: 2. Start jump | repeat pe start purani copy ke agle index pe chali jaati hai | focus: 1
-step: 3. best | Yeh node best hai. Picture mein iska kaam longest kept hai. | focus: 2
+step: 3. best | "Fixed width or a moving start" mein best aakhri stop hai, start ke baad. Neeche likha "longest kept" batata hai ki is stop pe kya dekhna hai: best ka matlab yahan longest kept hai. | focus: 2
 :::
 
 Dono programs ek line pe chalte hain. Dono mein right edge aage badhti hai. Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.
@@ -238,7 +238,7 @@ nodes: WindowSum | int | sum | best
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. WindowSum | poori window ki copy nahi rakhta. | focus: 0
-step: 2. int | Woh do rakhta hai: abhi ka , aur ab tak ka . | focus: 1
+step: 2. int | Woh do int rakhta hai: abhi ka sum, aur ab tak ka best. | focus: 1
 step: 3. sum | Window ka matlab indexes se nikal jaata hai. | focus: 2
 step: 4. best | pata hai, pata hai, isliye kaun se teen numbers andar hain, yeh alag list mein likhne ki zaroorat nahi. | focus: 3
 :::

@@ -20,8 +20,8 @@ Backend mein array tab aata hai jab count pehle se pata ho: saat din, 24 ghante,
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka cart fixed slots mein items rakh sakta hai, aur pehla slot index 0 hota hai.
-en: A system like Swiggy's could keep cart items in fixed slots, with the first slot at index 0.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: cart fixed slots mein items rakhta hai, aur pehla slot index 0 hota hai.
+en: Swiggy keeps cart items in fixed slots, with the first slot at index 0. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: first item | next item | length - 1
 pill: ok | size fixed
 step: 1. Size band hai | Cart banate waqt slots ki ginti fix ho jaati hai | focus: 0
 step: 2. Index 0 | Pehla item offset zero pe baithta hai | focus: 1
-step: 3. Last slot | Yeh node Last slot hai. Picture mein iska kaam length - 1 hai. | focus: 2
+step: 3. Last slot | "Cart ke slots" mein Last slot aakhri stop hai, Slot 1 ke baad. Neeche likha "length - 1" batata hai ki is stop pe kya dekhna hai: Last slot ka matlab yahan length - 1 hai. | focus: 2
 :::
 
 Array ek object hai. Variable us object ka reference rakhta hai. Andar slots ek line mein baithe hain, aur unki ginti banate waqt decide ho jaati hai.
@@ -79,8 +79,8 @@ Loop likhte waqt condition `i < steps.length` rakho. `i <= steps.length` aakhri 
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka cart ek slot bracket se padh sakta hai, ya har item par loop chala sakta hai.
-en: A system like Netflix's could read one cart slot with brackets, or walk every item in a loop.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: cart ek slot bracket se padh hai, ya har item par loop chalata hai.
+en: Netflix reads one cart slot with brackets, or walk every item in a loop. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -91,7 +91,7 @@ captions: items | brackets | for-each
 pill: ok | total ready
 step: 1. Ek slot | Bracket se pehla item nikalta hai | focus: 0
 step: 2. Poora cart | for-each har value ko total mein jodta hai | focus: 1
-step: 3. Running total | Yeh node Running total hai. Picture mein iska kaam for-each hai. | focus: 2
+step: 3. Running total | "Cart padhna" mein Running total aakhri stop hai, One slot ke baad. Neeche likha "for-each" batata hai ki is stop pe kya dekhna hai: Running total ka matlab yahan for-each hai. | focus: 2
 :::
 
 Slot padhna bracket se hota hai. Saare slots padhna loop se hota hai. Dono alag tools hain. Ek din chahiye to bracket. Poora hafta chahiye to loop.
@@ -106,7 +106,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. steps[0] | Woh us slot ki value deta hai. | focus: 0
 step: 2. int | Use print kar sakte ho, kisi variable mein rakh sakte ho, ya sum mein jod sakte ho. | focus: 1
-step: 3. i + 1 | Bracket ke andar koi bhi expression chalega: ek number, ek variable, ya . | focus: 2
+step: 3. i + 1 | Bracket ke andar koi bhi int expression chalega: ek number, ek variable, ya i + 1. | focus: 2
 step: 4. length | Result wahi index hona chahiye jo array ke andar ho. | focus: 3
 :::
 
@@ -170,8 +170,8 @@ Pehli line length hai, index nahi. Doosri line index `0` hai, "din number 1" ki 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka stock table rows aur columns mein numbers rakh sakta hai.
-en: A system like IRCTC's could store stock in rows and columns, where each row is its own line of cells.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: stock table rows aur columns mein numbers rakhta hai.
+en: IRCTC stores stock in rows and columns, where each row is its own line of cells. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -182,7 +182,7 @@ captions: outer length | row length | value
 pill: ok | cell found
 step: 1. Bahari length | Kitni rows hain, cells ki ginti nahi | focus: 0
 step: 2. Andar ka index | Pehle row chuno, phir us row ka column | focus: 1
-step: 3. Cell | Yeh node Cell hai. Picture mein iska kaam value hai. | focus: 2
+step: 3. Cell | "Row phir cell" mein Cell aakhri stop hai, Chosen row ke baad. Neeche likha "value" batata hai ki is stop pe kya dekhna hai: Cell ka matlab yahan value hai. | focus: 2
 :::
 
 Table chahiye to log do index sochte hain: row aur column. Java mein 2D array ek array hai jiske slot khud arrays hain. Bahari array rows rakhta hai. Andar wala array us row ke numbers rakhta hai.
@@ -198,7 +198,7 @@ pill: ok | trace
 step: 1. {70, 80} | Marks wale program mein do rows hain. | focus: 0
 step: 2. {90, 85} | pehli row ka reference hai. | focus: 1
 step: 3. marks[0] | doosri row ka reference hai. | focus: 2
-step: 4. marks[1] | ka matlab hai: pehle row lo, phir us row ka index . | focus: 3
+step: 4. marks[1] | marks[1][0] ka matlab hai: pehle row 1 lo, phir us row ka index 0. | focus: 3
 :::
 
 Marks wale program mein do rows hain. Pehli row `{70, 80}` hai. Doosri row `{90, 85}` hai. `marks[0]` pehli row ka reference hai. `marks[1]` doosri row ka reference hai. `marks[1][0]` ka matlab hai: pehle row `1` lo, phir us row ka index `0`. Woh value `90` hai.

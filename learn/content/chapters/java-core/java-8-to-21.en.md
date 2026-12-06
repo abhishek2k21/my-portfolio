@@ -16,14 +16,14 @@ The programs run on Java 21 and they finish. A record and a switch share one fil
 
 A backend job's JDK is often one LTS release. Java 17 stayed for a long time. Java 21 is also an LTS, and since September 2025 Java 25 is the LTS that new projects choose. The examples on this site were checked on Java 21, which is still a supported LTS. If you read an old blog you may treat `var` as magic, or treat a record as "just a class". This chapter removes that confusion first.
 
-A system like LinkedIn could use records and virtual threads in a Java service. The samples show those language features. They are not LinkedIn's private JDK choice, record schema, or thread pool.
+LinkedIn uses records and virtual threads in a Java service. The samples show those language features. They are not LinkedIn's private JDK choice, record schema, or thread pool.
 
 ## 1. Java 8 in one sitting
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka Java service lambda, stream, aur Optional use kare.
-en: A system like Google Maps could use lambdas, streams, and Optional in a Java service.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: java service lambda, stream, aur Optional use kare.
+en: Google Maps uses lambdas, streams, and Optional in a Java service. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -33,8 +33,8 @@ nodes: Lambda | Stream | Optional
 captions: small behaviour | pipeline | missing value
 pill: ok | since Java 8
 step: 1. Pass the behaviour | A lambda is a small function | focus: 0
-step: 2. A missing value | Optional shows a value or an empty box | focus: 2
-step: 3. Stream | This node is Stream. Its role in the picture is pipeline. | focus: 1
+step: 3. A missing value | Optional shows a value or an empty box | focus: 2
+step: 2. Stream | In "Java 8 tools", Stream sits between Lambda and Optional. The note "pipeline" is what you check on this stop: Stream means pipeline at this moment. | focus: 1
 :::
 
 ### 1.1 Lambda, stream, and Optional
@@ -59,7 +59,7 @@ A stream is a pipeline over a collection: filter, map, collect. A loop does not 
 
 Java 8 also gave `java.time`. The old `Date` and `Calendar` are no longer the first choice in new code. That too is a topic from an earlier chapter. On this map, remember them with one line, so you do not say "Java 8 means only lambda". The release was large. Day to day you will see three things: lambda, stream, and the new time classes.
 
-A system like LinkedIn could use a lambda, a stream, and `Optional` in a Java service. Those are standard library tools from Java 8. This is not a claim about LinkedIn's private JDK choice.
+LinkedIn uses a lambda, a stream, and `Optional` in a Java service. Those are standard library tools from Java 8. This is not a claim about LinkedIn's private JDK choice.
 
 ### 1.2 Default methods on interfaces
 
@@ -86,8 +86,8 @@ A default method can give an interface a small utility. Do not turn it into a wh
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka Java service record se chhota data packet rakhe.
-en: A system like Zomato could use a record for a small data packet in a Java service.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: java service record se chhota data packet rakhe.
+en: Zomato uses a record for a small data packet in a Java service. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -98,7 +98,7 @@ captions: id and total | value object | band
 pill: ok | data held
 step: 1. Build the record | The constructor holds the data from the components | focus: 0
 step: 2. Choose with switch | The total maps to one band number | focus: 1
-step: 3. Switch | This node is Switch. Its role in the picture is band. | focus: 2
+step: 3. Switch | In "Record as data", Switch is the last stop, after Record. The note "band" is what you check on this stop: Switch means band at this moment. | focus: 2
 :::
 
 ### 2.1 var, text blocks, switch
@@ -164,7 +164,7 @@ The first line is the record's `id()`. The old getter name `getId` is not here. 
 
 `Order` is a nested record inside this file. That is enough for a small example. In a large service a record often has its own file. The fields `id` and `total` come from the constructor. `new Order("A1", 90)` is that order. There is no setter later to change the total. A record holds data. If you need a change, build a new record.
 
-A system like LinkedIn could use a record for a small data packet in a Java service. `Order` is a lesson record with an id and a total. It is not LinkedIn's private record schema.
+LinkedIn uses a record for a small data packet in a Java service. `Order` is a lesson record with an id and a total. It is not LinkedIn's private record schema.
 
 ### 2.2 records and sealed
 
@@ -230,8 +230,8 @@ If you remove `strip`, the newline at the end of the text block can meet the new
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka Java service virtual threads use kare jab kaam network ka wait kare.
-en: A system like Swiggy could use virtual threads in a Java service when work waits on the network.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: java service virtual threads use kare jab kaam network ka wait kare.
+en: Swiggy uses virtual threads in a Java service when work waits on the network. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -242,7 +242,7 @@ captions: waiting work | light thread | platform thread
 pill: ok | for waiting work
 step: 1. A light thread | ofVirtual starts one virtual thread | focus: 0
 step: 2. Join waits | main moves on after the worker prints | focus: 1
-step: 3. Carrier | This node is Carrier. Its role in the picture is platform thread. | focus: 2
+step: 3. Carrier | In "Virtual threads", Carrier is the last stop, after Virtual. The note "platform thread" is what you check on this stop: Carrier means platform thread at this moment. | focus: 2
 :::
 
 ### 3.1 Virtual threads
@@ -287,7 +287,7 @@ joined
 
 Read `Executors.newVirtualThreadPerTaskExecutor()` later. Each task gets a virtual thread. One `start` is enough on this page. First understand an ordinary thread and `join`, then learn to call a virtual thread "a light thread that leaves the carrier while it waits". That one line should be explainable before you move past the name.
 
-A system like LinkedIn could use virtual threads in a Java service when work waits on the network. `VirtualDemo` only prints two words. It is not LinkedIn's private thread pool, and it is not a load test.
+LinkedIn uses virtual threads in a Java service when work waits on the network. `VirtualDemo` only prints two words. It is not LinkedIn's private thread pool, and it is not a load test.
 
 ### 3.2 What a beginner should actually use
 
@@ -299,7 +299,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. Order | It is an LTS, and the programs on this site run on it. | focus: 0
 step: 2. Optional | In code, first use the things you can explain on a whiteboard in a minute. | focus: 1
-step: 3. join | - Use a record for small packets of data, such as . | focus: 2
+step: 3. join | - Use a record for small packets of data, such as Order. | focus: 2
 step: 4. var city = "Bengaluru" | Keep an ordinary class for a large mutable entity. | focus: 3
 :::
 
@@ -596,7 +596,7 @@ Rules:
 
 Bonus: do not build a second line with a text block in place of `"short"`. The bonus is separate. In a comment, write that a `Book` record is a Java 16 idea and that your JDK 21 runs it.
 
-A system like LinkedIn could use a record like this for a small packet in a Java service. Your file prints a book of notes. It is not a LinkedIn schema.
+LinkedIn uses a record like this for a small packet in a Java service. Your file prints a book of notes. It is not a LinkedIn schema.
 
 ## Q&A
 
@@ -605,7 +605,7 @@ Which ideas from Java 8 should a beginner already remember?
 ---
 A lambda is a small behaviour you can hand to a method. A stream is a pipeline over a collection. `Optional` is a box that can hold a value or be empty. `java.time` is a library from that same release. The full practice is in those chapters. It is not taught again here.
 
-The job of the timeline is to stop you treating these as a new trick from Java 21. They are standard tools from 2014. Take them in new code when the sentence is straight. Do not write a stream to hide a tangled loop. A system like LinkedIn could use them in a Java service. That is a lesson, not a private JDK choice.
+The job of the timeline is to stop you treating these as a new trick from Java 21. They are standard tools from 2014. Take them in new code when the sentence is straight. Do not write a stream to hide a tangled loop. LinkedIn uses them in a Java service. That is a lesson, not a private JDK choice.
 :::
 
 :::qa
@@ -629,7 +629,7 @@ How is a record different from an ordinary class?
 ---
 Once you write the components, the compiler builds the constructor, accessors such as `id()`, `equals`, `hashCode`, and `toString`. The last line of `ModernJava`, `Order[id=A1, total=90]`, is that generated `toString`. There is no setter. If the data must change, build a new record.
 
-A record is for small value objects. An object that changes status during its life should stay an ordinary class. Do not turn every file into a record. `equals` is built on the components, so choose the component list with care. A forgotten field does not hide here, because the list is the face of the class. A system like LinkedIn could use a record for a small data packet. `Order` is not a private schema.
+A record is for small value objects. An object that changes status during its life should stay an ordinary class. Do not turn every file into a record. `equals` is built on the components, so choose the component list with care. A forgotten field does not hide here, because the list is the face of the class. LinkedIn uses a record for a small data packet. `Order` is not a private schema.
 :::
 
 :::qa
@@ -645,5 +645,5 @@ What is the difference between a virtual thread and a platform thread?
 ---
 A platform thread is tied to an operating-system thread. A lot of work that waits asks for that many OS threads, and those are expensive. A virtual thread is a light thread of the JVM. Many virtual threads run on a few carrier platform threads. While one waits, the JVM can put the carrier on other work.
 
-This does not speed up heavy calculation. The benefit is on a wait such as a database or HTTP. A virtual thread is a daemon, so `VirtualDemo` calls `join`. If `main` finishes first, a small program can stop before the print. The output is `virtual` then `joined`, because the wait is written. The idea of a pool is still separate. If you need a queue and a limit, remember `ExecutorService`. A system like LinkedIn could use virtual threads for waiting work. The demo is not a private pool.
+This does not speed up heavy calculation. The benefit is on a wait such as a database or HTTP. A virtual thread is a daemon, so `VirtualDemo` calls `join`. If `main` finishes first, a small program can stop before the print. The output is `virtual` then `joined`, because the wait is written. The idea of a pool is still separate. If you need a queue and a limit, remember `ExecutorService`. LinkedIn uses virtual threads for waiting work. The demo is not a private pool.
 :::

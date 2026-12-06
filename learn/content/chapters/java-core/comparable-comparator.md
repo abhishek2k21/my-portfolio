@@ -20,8 +20,8 @@ Backend job mein sort har list pe aata hai. Products price se, users naam se, ti
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pehle price se sort kare, phir wahi items naam se.
-en: A system like IRCTC's could sort items by price, then by name.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle price se sort kare, phir wahi items naam se.
+en: IRCTC sorts items by price, then by name. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -31,9 +31,9 @@ nodes: Book | Pen | Apple
 captions: 10 | 20 | 30
 pill: ok | compareTo
 step: 1. Natural order price hai | Chhoti price pehle aati hai | focus: 0
-step: 2. Book index zero pe | 10 sabse chhoti price hai | focus: 0
-step: 3. Pen | Yeh node Pen hai. Picture mein iska kaam 20 hai. | focus: 1
-step: 4. Apple | Yeh node Apple hai. Picture mein iska kaam 30 hai. | focus: 2
+step: 1. Book index zero pe | 10 sabse chhoti price hai | focus: 0
+step: 2. Pen | "Cheapest first" mein Pen Book aur Apple ke beech hai. Neeche likha "20" batata hai ki is stop pe kya dekhna hai: Pen ka matlab yahan 20 hai. | focus: 1
+step: 3. Apple | "Cheapest first" mein Apple aakhri stop hai, Pen ke baad. Neeche likha "30" batata hai ki is stop pe kya dekhna hai: Apple ka matlab yahan 30 hai. | focus: 2
 :::
 
 ### 1.1 compareTo contract
@@ -80,8 +80,8 @@ Class `public` nahi hai, file ka public type `SortProducts` hai. `Product` usi f
 
 :::company
 name: Uber
-hi: Ek system jaise Uber pehle price se sort kare, phir wahi items naam se.
-en: A system like Uber's could sort items by price, then by name.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: hle price se sort kare, phir wahi items naam se.
+en: Uber sorts items by price, then by name. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -91,9 +91,9 @@ nodes: Apple | Book | Pen
 captions: name | a | order
 pill: ok | comparator
 step: 1. Class wahi rehti hai | compareTo price pe hi hai | focus: 0
-step: 2. Bahar ka rule naam hai | Apple pehle aata hai | focus: 0
-step: 3. Book | Yeh node Book hai. Picture mein iska kaam a hai. | focus: 1
-step: 4. Pen | Yeh node Pen hai. Picture mein iska kaam order hai. | focus: 2
+step: 1. Bahar ka rule naam hai | Apple pehle aata hai | focus: 0
+step: 2. Book | "Then by name" mein Book Apple aur Pen ke beech hai. Neeche likha "a" batata hai ki is stop pe kya dekhna hai: Book ka matlab yahan a hai. | focus: 1
+step: 3. Pen | "Then by name" mein Pen aakhri stop hai, Book ke baad. Neeche likha "order" batata hai ki is stop pe kya dekhna hai: Pen ka matlab yahan order hai. | focus: 2
 :::
 
 ### 2.1 Another order without changing the class
@@ -180,8 +180,8 @@ Agar aap price badal kar 5 kar do apple ki, to pehli line apple ho sakti hai. Ph
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps pehle price se sort kare, phir wahi items naam se.
-en: A system like Google Maps's could sort items by price, then by name.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: hle price se sort kare, phir wahi items naam se.
+en: Google Maps sorts items by price, then by name. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -192,7 +192,7 @@ captions: 40 | zero | once
 pill: ok | TreeSet
 step: 1. Zero compare duplicate hai | Doosri same value set mein nahi jaati | focus: 0
 step: 2. First aur last | Chhoti value pehle, badi ant mein | focus: 1
-step: 3. Shelf | Yeh node Shelf hai. Picture mein iska kaam once hai. | focus: 2
+step: 3. Shelf | "One copy when equal" mein Shelf aakhri stop hai, Compare ke baad. Neeche likha "once" batata hai ki is stop pe kya dekhna hai: Shelf ka matlab yahan once hai. | focus: 2
 :::
 
 ### 3.1 TreeSet

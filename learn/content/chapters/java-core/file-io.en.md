@@ -16,14 +16,14 @@ There are two programs. The first writes `note.txt`, reads that same text back t
 
 Exports, logs, and config files in a backend come from this same area. A small file works with the direct methods. A large file has to be read line by line, and an open reader has to be closed. Both habits are here: first the small file, then the rule for closing.
 
-A system like Zerodha could write a trade note to a file this way: a path for the name, then bytes for the text. The samples are lessons about `java.nio.file`. They are not Zerodha's private file layout, log format, or error policy.
+Zerodha writes a trade note to a file this way: a path for the name, then bytes for the text. The samples are lessons about `java.nio.file`. They are not Zerodha's private file layout, log format, or error policy.
 
 ## 1. Path and Files
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho.
-en: A system like Swiggy could keep a trade-note path separate from the bytes and write those bytes only when the save succeeds.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho.
+en: Swiggy keeps a trade-note path separate from the bytes and write those bytes only when the save succeeds. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: note.txt | save | text on disk
 pill: ok | path is not the file
 step: 1. Make the name | Path.of does not create the file itself | focus: 0
 step: 2. Write the bytes | The note is on disk only after a successful write | focus: 1
-step: 3. Bytes | This node is Bytes. Its role in the picture is text on disk. | focus: 2
+step: 3. Bytes | In "Path then bytes", Bytes is the last stop, after Write. The note "text on disk" is what you check on this stop: Bytes means text on disk at this moment. | focus: 2
 :::
 
 ### 1.1 Modern NIO.2
@@ -69,14 +69,14 @@ Those are two separate questions. Does the name exist on disk? Use `exists` for 
 
 The encoding for `writeString` and `readString` is UTF-8, unless you pass a different charset. `java` and `sql` are ASCII, and UTF-8 keeps them as they are. Letters outside ASCII will stay correct on this same encoding later. Right now there are two English words. Do not give the two methods different charsets, or the text can come back damaged. The sample stays on the default, UTF-8 on both sides.
 
-A system like Zerodha could keep a trade-note path as a `Path` and write the bytes only when the save succeeds. The name `note.txt` in the sample is a lesson name. It is not a Zerodha file path.
+Zerodha keeps a trade-note path as a `Path` and write the bytes only when the save succeeds. The name `note.txt` in the sample is a lesson name. It is not a Zerodha file path.
 
 ## 2. Write and read
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix chhota trade note writeString se likhe aur wahi text readString se wapas padhe.
-en: A system like Netflix could write a short trade note with writeString and read the same text back with readString.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: chhota trade note writeString se likhe aur wahi text readString se wapas padhe.
+en: Netflix writes a short trade note with writeString and read the same text back with readString. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -86,8 +86,8 @@ nodes: Note | File | Read
 captions: two lines | note.txt | same text
 pill: ok | written
 step: 1. Write the note | The two lines go to disk | focus: 0
-step: 2. Read it back | The screen shows the same text and exists is true | focus: 2
-step: 3. File | This node is File. Its role in the picture is note.txt. | focus: 1
+step: 3. Read it back | The screen shows the same text and exists is true | focus: 2
+step: 2. File | In "Save a trade note", File sits between Note and Read. The note "note.txt" is what you check on this stop: File means note.txt at this moment. | focus: 1
 :::
 
 ### 2.1 writeString and readString
@@ -143,7 +143,7 @@ java NoteFile
 
 After the experiment you can delete `note.txt`. The program does not delete it. Deleting is a separate call, and it is not part of this lesson's output.
 
-A system like Zerodha could write a short trade note with `writeString` and read it back with `readString`. The two words in the sample are a revision note. They are not a Zerodha trade record.
+Zerodha writes a short trade note with `writeString` and read it back with `readString`. The two words in the sample are a revision note. They are not a Zerodha trade record.
 
 ### 2.2 try-with-resources for a Reader
 
@@ -167,8 +167,8 @@ The parentheses of `try` can hold several resources, separated by semicolons. Cl
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi.
-en: A system like IRCTC could treat a missing trade note as exists false and still surface an IOException instead of hiding it.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi.
+en: IRCTC treats a missing trade note as exists false and still surface an IOException instead of hiding it. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -179,7 +179,7 @@ captions: never written | check | false
 pill: warn | file missing
 step: 1. Ask about the name | A path can exist without a file | focus: 0
 step: 2. The answer is false | exists does not throw for a missing file | focus: 1
-step: 3. Result | This node is Result. Its role in the picture is false. | focus: 2
+step: 3. Result | In "Missing note", Result is the last stop, after Exists. The note "false" is what you check on this stop: Result means false at this moment. | focus: 2
 :::
 
 ### 3.1 exists
@@ -191,7 +191,7 @@ nodes: Files.exists(path) | no-such-note.txt | false | main
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. Files.exists(path) | asks whether this path is an existing file right now. | focus: 0
-step: 2. no-such-note.txt | This program never wrote . | focus: 1
+step: 2. no-such-note.txt | This program never wrote no-such-note.txt. | focus: 1
 step: 3. false | This method treats missing as a normal answer, not as an error. | focus: 2
 step: 4. main | does not throw a checked exception for a missing file. | focus: 3
 :::
@@ -223,7 +223,7 @@ Calling `readString` immediately after `exists` leaves a race. If someone delete
 
 In `NoteFile`, `exists` is `true` after the write because the write already happened on that path. `MissingFile` never writes. That is the difference between the two programs.
 
-A system like Zerodha could ask `exists` about a trade note that was never written and get `false`, without treating that as a crash. The name in the sample is a lesson name. It is not a Zerodha filename.
+Zerodha asks `exists` about a trade note that was never written and get `false`, without treating that as a crash. The name in the sample is a lesson name. It is not a Zerodha filename.
 
 ### 3.2 Do not hide IOException
 
@@ -234,7 +234,7 @@ nodes: writeString | readString | IOException | catch
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. writeString | The disk can be full, a folder can refuse permission, the path can be a directory instead of a file, or the file can disappear in the middle. | focus: 0
-step: 2. readString | Do not drop it into an empty . | focus: 1
+step: 2. readString | Do not drop it into an empty catch. | focus: 1
 step: 3. IOException | An empty catch means: we saw the error and stayed quiet. | focus: 2
 step: 4. catch | The caller thinks the note was saved. | focus: 3
 :::
@@ -508,7 +508,7 @@ In a second file, pick a name you did not create. Print only `exists`. You shoul
 
 Do not write an empty `catch`. If you write a `catch`, at least print the exception's message. Bonus: in a comment, write one line about what you would show the user in a service when the disk cannot save the note. `java.util.Date` does not belong here. Keep the path and the bytes apart.
 
-A system like Zerodha could save a trade note with this same shape. Your assignment uses your own two topic names. It does not invent a Zerodha file.
+Zerodha saves a trade note with this same shape. Your assignment uses your own two topic names. It does not invent a Zerodha file.
 
 ## Q&A
 
@@ -557,5 +557,5 @@ Why should IOException not go into an empty catch?
 ---
 An empty catch sees the error and stays quiet. You might print success when the note is not on disk at all. The bug shows up later. Inside the catch, write a log, tell the user the save failed, or throw the exception onward. An empty block does none of those.
 
-A lesson `main` may keep `throws Exception`. On failure the stack is shown, not hidden. A real app should not put that wide `throws` on every method. Catch `IOException` where you answer the user, or tell the truth with `throws IOException`. Hiding is different from declaring. A system like Zerodha could surface that failure instead of pretending a trade note was saved.
+A lesson `main` may keep `throws Exception`. On failure the stack is shown, not hidden. A real app should not put that wide `throws` on every method. Catch `IOException` where you answer the user, or tell the truth with `throws IOException`. Hiding is different from declaring. Zerodha surfaces that failure instead of pretending a trade note was saved.
 :::

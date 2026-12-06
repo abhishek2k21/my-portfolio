@@ -20,8 +20,8 @@ The examples stay small so you can trace them with a finger. The array is `1, 2,
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy sorted price list ke do ends se ek chhoti aur ek badi price jod kar pair dhoondh sakta hai.
-en: A system like Swiggy could add a small price and a large price from the two ends of a sorted price list.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: sorted price list ke do ends se ek chhoti aur ek badi price jod kar pair dhoondh hai.
+en: Swiggy adds a small price and a large price from the two ends of a sorted price list. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -33,7 +33,7 @@ pill: ok | target 6
 step: 1. First pair | 1 and 7 sum to 8, so the right end moves from 7 to 4 | focus: 0
 step: 2. Left moves | 1 and 4 sum to 5, so the left end moves from 1 to 2 | focus: 1
 step: 3. Pair found | 2 and 4 sum to 6, and the walk stops there | focus: 2
-step: 4. Pair 2+4 | This node is Pair 2+4. Its role in the picture is sum 6. | focus: 3
+step: 4. Pair 2+4 | In "Sorted price pair", Pair 2+4 is the last stop, after Right 4. The note "sum 6" is what you check on this stop: Pair 2+4 means sum 6 at this moment. | focus: 3
 :::
 
 In a pair sum both pointers start at the two ends of the array. The middle indexes stay hidden until one end walks toward them.
@@ -106,8 +106,8 @@ The first line is target `6`, so `true`. The second line is target `10`, so `fal
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ek order code ke do ends ke letters milakar dekhe ki code ulta bhi wahi hai.
-en: A system like Netflix could compare letters at both ends of an order code to see if the code reads the same backward.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek order code ke do ends ke letters milakar dekhe ki code ulta bhi wahi hai.
+en: Netflix compares letters at both ends of an order code to see if the code reads the same backward. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -118,7 +118,7 @@ captions: matches l | matches e | no partner
 pill: ok | level
 step: 1. First pair | The l at index 0 matches the l at index 4, and both pointers move inward | focus: 0
 step: 2. Middle alone | e matches e, and the middle v of an odd length has no partner | focus: 1
-step: 3. v in middle | This node is v in middle. Its role in the picture is no partner. | focus: 2
+step: 3. v in middle | In "Ends of an order code", v in middle is the last stop, after e at 1. The note "no partner" is what you check on this stop: v in middle means no partner at this moment. | focus: 2
 :::
 
 A palindrome also has two ends. The difference is that no sum is built here. A pair of characters has to match, and both pointers always move together.
@@ -185,8 +185,8 @@ The first line is `level`, so `true`. The second line is `java`, so `false`. `le
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC unsorted price list pe ends ko min aur max maan le to asli pair chhoot sakta hai.
-en: A system like IRCTC could miss a real pair if unsorted prices are treated as a minimum at the left end and a maximum at the right end.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: unsorted price list pe ends ko min aur max maan le to asli pair chhoot hai.
+en: IRCTC misses a real pair if unsorted prices are treated as a minimum at the left end and a maximum at the right end. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -197,7 +197,7 @@ captions: sum 9 | dropped | real pair 6
 pill: warn | false
 step: 1. Right end drops | 7 and 2 sum to 9, and the rule removes the right end 2 | focus: 0
 step: 2. Pair missed | 4 and 2 were the target 6, because the right end was not the largest | focus: 1
-step: 3. 4+2 | This node is 4+2. Its role in the picture is real pair 6. | focus: 2
+step: 3. 4+2 | In "Unsorted ends miss the pair", 4+2 is the last stop, after 2 right. The note "real pair 6" is what you check on this stop: 4+2 means real pair 6 at this moment. | focus: 2
 :::
 
 A sum from both ends is an honest walk only when you can say this at every step: the smallest remaining value is on the left, and the largest remaining value is on the right. That sentence belongs to a sorted array. Without it, the same `if` retires the wrong index.
@@ -210,10 +210,10 @@ subtitle: Like a worked trace of Unsorted data
 nodes: 7, 1, 4, 2 | 6 | 4 + 2 | 2
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 7, 1, 4, 2 | Take the array and the target . | focus: 0
-step: 2. 6 | It contains , at indexes and . | focus: 1
-step: 3. 4 + 2 | If you run the same end-based code without sorting, holds and holds . | focus: 2
-step: 4. 2 | The sum is , larger than the target. | focus: 3
+step: 1. 7, 1, 4, 2 | Take the array 7, 1, 4, 2 and the target 6. | focus: 0
+step: 2. 6 | It contains 4 + 2, at indexes 2 and 3. | focus: 1
+step: 3. 4 + 2 | If you run the same end-based code without sorting, i holds 7 and j holds 2. | focus: 2
+step: 4. 2 | The sum is 9, larger than the target. | focus: 3
 :::
 
 Take the array `7, 1, 4, 2` and the target `6`. It contains `4 + 2`, at indexes `2` and `3`. If you run the same end-based code without sorting, `i` holds `7` and `j` holds `2`. The sum is `9`, larger than the target. The code moves the right pointer left, because it believes the right end is a large number. `2` leaves. The next step is `7 + 4 = 11`, still larger, and the right pointer moves left again. Then `7 + 1 = 8`, still larger. The pointers meet and the method says `false`. The pair was in the array. The rule threw it away.

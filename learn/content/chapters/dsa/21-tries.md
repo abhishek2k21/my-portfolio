@@ -20,8 +20,8 @@ Code lowercase letters maanta hai. Index `word.charAt(i) - 'a'` hai. `a` ka inde
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka search box prefix se product suggest kar sakta hai.
-en: A system like Google Maps's could suggest products from a prefix.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
+en: Google Maps suggests products from a prefix. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -30,10 +30,10 @@ subtitle: Jaise Google Maps search box same shuruaat share kare
 nodes: c | a | Split
 captions: shared | shared | t or r
 pill: ok | ready
-step: 1. Saath chalo | cat aur car dono c se a tak ek raasta hain | focus: 1
+step: 2. Saath chalo | cat aur car dono c se a tak ek raasta hain | focus: 1
 step: 2. Alag ho jao | t ek product hai aur r doosra product hai | focus: 1
-step: 3. c | Yeh node c hai. Picture mein iska kaam shared hai. | focus: 0
-step: 4. Split | Yeh node Split hai. Picture mein iska kaam t or r hai. | focus: 2
+step: 1. c | "Shared prefix" mein c pehla stop hai, a se pehle. Neeche likha "shared" batata hai ki is stop pe kya dekhna hai: c ka matlab yahan shared hai. | focus: 0
+step: 3. Split | "Shared prefix" mein Split aakhri stop hai, a ke baad. Neeche likha "t or r" batata hai ki is stop pe kya dekhna hai: Split ka matlab yahan t or r hai. | focus: 2
 :::
 
 ### 1.1 One child per letter
@@ -78,8 +78,8 @@ Agar baad mein koi word `ca` bhi insert ho, to wahi `a` wala node true ho jaayeg
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka search box prefix se product suggest kar sakta hai.
-en: A system like Zomato's could suggest products from a prefix.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
+en: Zomato suggests products from a prefix. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -90,7 +90,7 @@ captions: letters | mark | prefix
 pill: ok | ready
 step: 1. Poora word | cat pe end mark true hai, isliye search true hai | focus: 0
 step: 2. Sirf prefix | ca ka path hai par end false hai, starts phir bhi true hai | focus: 1
-step: 3. Suggest | Yeh node Suggest hai. Picture mein iska kaam prefix hai. | focus: 2
+step: 3. Suggest | "Word or prefix" mein Suggest aakhri stop hai, End ke baad. Neeche likha "prefix" batata hai ki is stop pe kya dekhna hai: Suggest ka matlab yahan prefix hai. | focus: 2
 :::
 
 ### 2.1 The word must end
@@ -188,8 +188,8 @@ Insert do baar chalti hai, pehle `cat`, phir `car`. Search aur starts usi root p
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka search box prefix se product suggest kar sakta hai.
-en: A system like Swiggy's could suggest products from a prefix.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
+en: Swiggy suggests products from a prefix. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -199,8 +199,8 @@ nodes: ca | d | z
 captions: two | one | none
 pill: ok | ready
 step: 1. ca ke neeche | cat aur car milte hain, ginti 2 hai | focus: 0
-step: 2. Missing letter | z ka koi product nahi, ginti 0 hai | focus: 2
-step: 3. d | Yeh node d hai. Picture mein iska kaam one hai. | focus: 1
+step: 3. Missing letter | z ka koi product nahi, ginti 0 hai | focus: 2
+step: 2. d | "Suggestions under a prefix" mein d ca aur z ke beech hai. Neeche likha "one" batata hai ki is stop pe kya dekhna hai: d ka matlab yahan one hai. | focus: 1
 :::
 
 ### 3.1 Walk to the prefix
@@ -211,9 +211,9 @@ subtitle: Jaise Walk to the prefix ko chhote example se trace karo
 nodes: cat | car | dog | c
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. cat | Doosri file teen words daalti hai: , , . | focus: 0
+step: 1. cat | Doosri file teen words daalti hai: cat, car, dog. | focus: 0
 step: 2. car | Ab tree mein do branches hain. | focus: 1
-step: 3. dog | Root ke do bachche hain, index pe aur index pe . | focus: 2
+step: 3. dog | Root ke do bachche hain, index 2 pe c aur index 3 pe d. | focus: 2
 step: 4. c | pehle prefix ke letters pe chalti hai, ginti se pehle. | focus: 3
 :::
 
@@ -236,7 +236,7 @@ nodes: countEnds | 0 | n.end | 1
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. countEnds | Warna shuruaat se hoti hai. | focus: 0
-step: 2. 0 | End true ho to , false ho to . | focus: 1
+step: 2. 0 | End true ho to 1, false ho to 0. | focus: 1
 step: 3. n.end | Phir har child pe judta hai. | focus: 2
 step: 4. 1 | Null child dekar wapas aa jaata hai. | focus: 3
 :::

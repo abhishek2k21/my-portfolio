@@ -18,8 +18,8 @@ Scripts SQLite pe chalti hain. Amounts lesson numbers hain. Yeh kisi company ka 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ek din ki payments gin sake aur NULL amount ko total se bahar rakhe.
-en: A system like Google Maps could count a day's payments and leave a NULL amount out of the total.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek din ki payments gin sake aur NULL amount ko total se bahar rakhe.
+en: Google Maps counts a day's payments and leave a NULL amount out of the total. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -171,8 +171,8 @@ total
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato har city ka alag total nikaal sake, ek hi lambi list ke bajay.
-en: A system like Zomato could total each city on its own instead of one long list.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: har city ka alag total nikaal sake, ek hi lambi list ke bajay.
+en: Zomato totals each city on its own instead of one long list. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -183,8 +183,8 @@ captions: 100 | 100 | groups
 pill: ok | two groups
 step: 1. Delhi | Do rows, paid 1, jod 100 hai | focus: 0
 step: 2. Pune | Do rows, paid 2, jod 100 hai | focus: 1
-step: 3. ORDER BY | Delhi pehle, phir Pune | focus: 0
-step: 4. two sums | Yeh node two sums hai. Picture mein iska kaam groups hai. | focus: 2
+step: 1. ORDER BY | Delhi pehle, phir Pune | focus: 0
+step: 3. two sums | "One bucket per city" mein two sums aakhri stop hai, Pune ke baad. Neeche likha "groups" batata hai ki is stop pe kya dekhna hai: two sums ka matlab yahan groups hai. | focus: 2
 :::
 
 ### 2.1 Buckets
@@ -225,8 +225,8 @@ Agle section ka pehla result set yahi do lines hai: Delhi 2, 1, 100 aur Pune 2, 
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy pehle chhoti payments hata sake, phir city total par HAVING laga sake.
-en: A system like Swiggy could drop small payments first and then keep city totals with HAVING.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hle chhoti payments hata sake, phir city total par HAVING laga sake.
+en: Swiggy drops small payments first and then keep city totals with HAVING. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -249,7 +249,7 @@ nodes: WHERE | GROUP BY | SUM | WHERE amount >= 50
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. WHERE | Jo row yahan girti hai, woh kisi bucket mein nahi jaati, aur uska amount kisi mein nahi jaata. | focus: 0
-step: 2. GROUP BY | Doosri query hai: , phir , phir . | focus: 1
+step: 2. GROUP BY | Doosri query hai: WHERE amount >= 50, phir GROUP BY city, phir COUNT(*). | focus: 1
 step: 3. SUM | Row 2, Rahul, Delhi, NULL. | focus: 2
 step: 4. WHERE amount >= 50 | Filtering & Sorting (../filtering-sorting/) wahi rule batati hai: sirf true rakhta hai. | focus: 3
 :::
@@ -362,8 +362,8 @@ delhi_paid
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi.
-en: A system like Netflix could show only the city and its totals on each city line, not a random name.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi.
+en: Netflix shows only the city and its totals on each city line, not a random name. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -413,8 +413,8 @@ Khali group emit nahi hota. `WHERE` agar Delhi ki dono rows kaat de, to Delhi re
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC pehle rows kaate, phir groups banaye, phir group filter kare.
-en: A system like IRCTC could cut rows first, build groups second, and filter groups third.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle rows kaate, phir groups banaye, phir group filter kare.
+en: IRCTC cuts rows first, build groups second, and filter groups third. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -423,11 +423,11 @@ subtitle: Jaise IRCTC WHERE ko GROUP BY se pehle chalaye
 nodes: FROM | WHERE | GROUP | HAVING | SELECT
 captions: rows | keep | buckets | groups | headings
 pill: ok | logical
-step: 1. FROM aur WHERE | Rows chunti hain, SUM abhi nahi | focus: 1
-step: 2. GROUP BY phir HAVING | Pehle bucket, phir group filter | focus: 3
-step: 3. SELECT, ORDER BY, LIMIT | Heading, phir sort, phir kaat | focus: 4
-step: 4. FROM | Yeh node FROM hai. Picture mein iska kaam rows hai. | focus: 0
-step: 5. GROUP | Yeh node GROUP hai. Picture mein iska kaam buckets hai. | focus: 2
+step: 2. FROM aur WHERE | Rows chunti hain, SUM abhi nahi | focus: 1
+step: 4. GROUP BY phir HAVING | Pehle bucket, phir group filter | focus: 3
+step: 5. SELECT, ORDER BY, LIMIT | Heading, phir sort, phir kaat | focus: 4
+step: 1. FROM | "Written order is not run order" mein FROM pehla stop hai, WHERE se pehle. Neeche likha "rows" batata hai ki is stop pe kya dekhna hai: FROM ka matlab yahan rows hai. | focus: 0
+step: 3. GROUP | "Written order is not run order" mein GROUP WHERE aur HAVING ke beech hai. Neeche likha "buckets" batata hai ki is stop pe kya dekhna hai: GROUP ka matlab yahan buckets hai. | focus: 2
 :::
 
 ### 5.1 The sequence
@@ -438,7 +438,7 @@ subtitle: Jaise The sequence ko chhote example se trace karo
 nodes: FROM | WHERE | GROUP BY | HAVING
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. FROM | Logical order yeh hai: , , , , , , , . | focus: 0
+step: 1. FROM | Logical order yeh hai: FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. | focus: 0
 step: 2. WHERE | Matlab se shuru hota hai. | focus: 1
 step: 3. GROUP BY | Teesri query ko is order mein padho. | focus: 2
 step: 4. HAVING | nahi hai, isliye chaaron rehti hain. | focus: 3

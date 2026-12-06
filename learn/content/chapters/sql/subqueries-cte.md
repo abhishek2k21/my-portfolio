@@ -16,8 +16,8 @@ Scripts SQLite pe chalti hain. Amount lesson numbers hain. Yeh kisi company ka p
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps sirf un users ko rakh sakta hai jinka order id list mein hai.
-en: A system like Google Maps could keep only the users whose id sits in the order list.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: sirf un users ko rakhta hai jinka order id list mein hai.
+en: Google Maps keeps only the users whose id sits in the order list. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -40,7 +40,7 @@ nodes: SUM | WHERE | IN | id IN (SELECT uid FROM ord)
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. SUM | Scalar subquery ka matlab hai inner query se ek value. | focus: 0
-step: 2. WHERE | Do columns pe SQLite error deta hai: . | focus: 1
+step: 2. WHERE | Do columns pe SQLite error deta hai: sub-select returns 2 columns - expected 1. | focus: 1
 step: 3. IN | Zero rows ka result NULL hota hai. | focus: 2
 step: 4. id IN (SELECT uid FROM ord) | Ek se zyada rows pe SQLite error nahi deta. | focus: 3
 :::
@@ -139,8 +139,8 @@ grand
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato har user ke liye pooch sakta hai ki koi payment 50 se badi hai.
-en: A system like Zomato could ask, for each user, whether any payment is above 50.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: har user ke liye pooch hai ki koi payment 50 se badi hai.
+en: Zomato asks, for each user, whether any payment is above 50. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -199,8 +199,8 @@ Asha
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy pehle per-user total bana kar us table ko bahar se padh sakta hai.
-en: A system like Swiggy could build a per-user total first and then read that result as a table.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hle per-user total bana kar us table ko bahar se padh hai.
+en: Swiggy builds a per-user total first and then read that result as a table. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -259,8 +259,8 @@ Agle section ki doosri query yahi CTE hai. Rows hain `(1, 100)` aur `(2, 40)`. `
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix boss se report tak ki chain depth ke saath bana sakta hai.
-en: A system like Netflix could walk a boss-to-report chain and keep a depth on each person.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: boss se report tak ki chain depth ke saath bana hai.
+en: Netflix walks a boss-to-report chain and keep a depth on each person. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -331,8 +331,8 @@ total
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC har city ke andar rank de sakta hai aur city ka total har row pe rakh sakta hai.
-en: A system like IRCTC could rank rows inside each city and keep the city total on every row.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: har city ke andar rank deta hai aur city ka total har row pe rakhta hai.
+en: IRCTC ranks rows inside each city and keep the city total on every row. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps

@@ -20,8 +20,8 @@ Backend mein yeh ideas bill ki running total aur ek queue ke last item ko front 
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC cart ki running total pehle se rakh sakta hai, taaki ek price range ek subtraction se nikal aaye.
-en: A system like IRCTC could store a cart's running total so one price range comes out with a subtraction.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: cart ki running total pehle se rakhta hai, taaki ek price range ek subtraction se nikal aaye.
+en: IRCTC stores a cart's running total so one price range comes out with a subtraction. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -33,7 +33,7 @@ pill: ok | one subtract
 step: 1. Pehla item | Prefix seedha us item ki price | focus: 0
 step: 2. Aage jodo | Left ka total plus apni price | focus: 1
 step: 3. Range bill | Ant minus shuru se pehle wala slot | focus: 2
-step: 4. [10] | Yeh node [10] hai. Picture mein iska kaam all hai. | focus: 3
+step: 4. [10] | "Cart prefix" mein [10] aakhri stop hai, [6] ke baad. Neeche likha "all" batata hai ki is stop pe kya dekhna hai: [10] ka matlab yahan all hai. | focus: 3
 :::
 
 Har baar range ko shuru se jodna mehnga ho jaata hai. Prefix us jod ko pehle se rakh leta hai. Ek slot yeh yaad rakhta hai ki yahan tak ka total kya hai.
@@ -103,8 +103,8 @@ Pehli line `pre[3]` hai. `2 + 1 + 3 + 4 = 10`. Doosri line `pre[3] - pre[0]` hai
 
 :::company
 name: Uber
-hi: Ek system jaise Uber cart ki aakhri item ko front pe la sakta hai aur baaki items ko ek kadam right khiska sakta hai.
-en: A system like Uber could move the last cart item to the front and shift every other item one step to the right.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: cart ki aakhri item ko front pe lata hai aur baaki items ko ek kadam right khiska hai.
+en: Uber moves the last cart item to the front and shift every other item one step to the right. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -115,9 +115,9 @@ captions: front | shifted | shifted | end
 pill: ok | in place
 step: 1. Last bachaao | 4 ek variable mein, overwrite se pehle | focus: 0
 step: 2. End se likho | Har slot apne left neighbour ko le | focus: 1
-step: 3. Front pe | Saved 4 index 0 pe | focus: 0
-step: 4. 2 | Yeh node 2 hai. Picture mein iska kaam shifted hai. | focus: 2
-step: 5. 3 | Yeh node 3 hai. Picture mein iska kaam end hai. | focus: 3
+step: 1. Front pe | Saved 4 index 0 pe | focus: 0
+step: 3. 2 | "Right by one" mein 2 1 aur 3 ke beech hai. Neeche likha "shifted" batata hai ki is stop pe kya dekhna hai: 2 ka matlab yahan shifted hai. | focus: 2
+step: 4. 3 | "Right by one" mein 3 aakhri stop hai, 2 ke baad. Neeche likha "end" batata hai ki is stop pe kya dekhna hai: 3 ka matlab yahan end hai. | focus: 3
 :::
 
 Right rotate by one ka matlab hai har value ek index aage chali jaaye. Jo value aakhri slot pe thi, woh front pe aa jaaye. Array ki length nahi badalti. Sirf values ghoomti hain.
@@ -189,8 +189,8 @@ Shuru ki line `1, 2, 3, 4` thi. Right by one ke baad line `4, 1, 2, 3` hai. `a[0
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi.
-en: A system like Google Maps could write a fixed cart only from index 0 through length minus one, because the next slot does not exist.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi.
+en: Google Maps writes a fixed cart only from index 0 through length minus one, because the next slot does not exist. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -199,10 +199,10 @@ subtitle: Jaise Google Maps cart ke index 0 se aakhri slot tak hi chalain
 nodes: [0] | [1] | [2] | [3]
 captions: ok | ok | ok | last
 pill: bad | no [4]
-step: 1. Length 4 | Valid indexes 0, 1, 2, aur 3 | focus: 3
+step: 4. Length 4 | Valid indexes 0, 1, 2, aur 3 | focus: 3
 step: 2. Ek aage | Slot 4 crash karta hai | focus: 1
 step: 3. Range | Hataane wala index start se ek pehle hai | focus: 2
-step: 4. [0] | Yeh node [0] hai. Picture mein iska kaam ok hai. | focus: 0
+step: 1. [0] | "Safe slots" mein [0] pehla stop hai, [1] se pehle. Neeche likha "ok" batata hai ki is stop pe kya dekhna hai: [0] ka matlab yahan ok hai. | focus: 0
 :::
 
 Yeh dono programs naye syntax nahi sikhate. Woh purani do galtiyan pakadte hain. Size fixed hai. Index ek se ulajh jaata hai.
@@ -243,8 +243,8 @@ In galtiyon ko ek baar paper pe likh ke chalao. `2, 1, 3, 4` ka prefix khud bana
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato roz ke trip profit ki line se sabse bada lagatar hissa nikal sakta hai. Kadane wahi running sum rakhta hai.
-en: A system like Zomato could scan a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum.
+hi: Zomato roz ke trip profit ki line se sabse bada lagatar hissa nikal hai. Kadane wahi running sum rakhta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
+en: Zomato scans a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -254,11 +254,11 @@ nodes: -2 | 1 | 6 | -1
 captions: start | restart | best window | all negative
 pill: ok | O(n)
 step: 1. Shuru | Pehla din -2 hai, abhi yahi best hai | focus: 0
-step: 2. Restart | 1, purane -2 mein judne se behtar hai | focus: 0
-step: 3. Best window | 4, -1, 2, 1 milkar 6 banate hain | focus: 3
+step: 1. Restart | 1, purane -2 mein judne se behtar hai | focus: 0
+step: 4. Best window | 4, -1, 2, 1 milkar 6 banate hain | focus: 3
 step: 4. All negative | -3, -1, -2 mein sabse kam bura -1 hai | focus: 3
-step: 5. 1 | Yeh node 1 hai. Picture mein iska kaam restart hai. | focus: 1
-step: 6. 6 | Yeh node 6 hai. Picture mein iska kaam best window hai. | focus: 2
+step: 2. 1 | "Best consecutive profit" mein 1 -2 aur 6 ke beech hai. Neeche likha "restart" batata hai ki is stop pe kya dekhna hai: 1 ka matlab yahan restart hai. | focus: 1
+step: 3. 6 | "Best consecutive profit" mein 6 1 aur -1 ke beech hai. Neeche likha "best window" batata hai ki is stop pe kya dekhna hai: 6 ka matlab yahan best window hai. | focus: 2
 :::
 
 Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho. Lagatar ka matlab beech mein koi index chhoot nahi sakta. Poori array ka sum alag sawal hai. Yahan aap koi bhi shuru aur koi bhi ant chun sakte ho, bas beech ka hissa poora aana chahiye.
@@ -273,7 +273,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. -2, 1, -3, 4, -1, 2, 1, -5, | abhi wale hisse ka sum hai. | focus: 0
 step: 2. cur | ab tak ka sabse bada sum hai. | focus: 1
-step: 3. best | Dono pehle element se shuru hote hain, yahan . | focus: 2
+step: 3. best | Dono pehle element se shuru hote hain, yahan -2. | focus: 2
 step: 4. -2 | Har agle index pe ek faisla hai. | focus: 3
 :::
 
@@ -311,8 +311,8 @@ subtitle: Jaise All negative, and a zero ko chhote example se trace karo
 nodes: -3, -1, -2 | cur | best | -3
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. -3, -1, -2 | hai , jo akela se chhota hai. | focus: 0
-step: 2. cur | bhi , kyunki bada hai se. | focus: 1
+step: 1. -3, -1, -2 | -3 + -1 hai -4, jo akela -1 se chhota hai. | focus: 0
+step: 2. cur | best bhi -1, kyunki -1 bada hai -3 se. | focus: 1
 step: 3. best | Akela usse chhota hai, ho jaata hai. | focus: 2
 step: 4. -3 | Yahan "sum zero se neeche gira to hissa chhod do" wala rule adhoora hai. | focus: 3
 :::

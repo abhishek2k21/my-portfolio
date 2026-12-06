@@ -16,14 +16,14 @@ There are two programs. The first word is `aabbc`. `a` twice, `b` twice, `c` onc
 
 This count will later feel like a small sibling of hashing. You do not need a `HashMap` yet. When the alphabet is fixed, an array is direct and fast. Take that in hand first.
 
-A system like Zomato could use the same count on a dish name: how many times each letter appears, and whether two dish names are the same letters in a different order. The dishes in the programs are ordinary English words, not a live menu.
+Zomato uses the same count on a dish name: how many times each letter appears, and whether two dish names are the same letters in a different order. The dishes in the programs are ordinary English words, not a live menu.
 
 ## 1. A count of letters
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps dish name ke letters ki ginti 26 slots mein rakh sakta hai aur order ko bhool sakta hai.
-en: A system like Google Maps could count the letters in a dish name with 26 slots and ignore the order of those letters.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: dish name ke letters ki ginti 26 slots mein rakhta hai aur order ko bhool hai.
+en: Google Maps counts the letters in a dish name with 26 slots and ignore the order of those letters. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -33,9 +33,9 @@ nodes: a | b | c
 captions: 2 | 2 | 1
 pill: ok | 26 slots
 step: 1. Slot | letter minus a, and a sits at index 0 | focus: 0
-step: 2. aabbc | a twice, b twice, c once | focus: 2
+step: 3. aabbc | a twice, b twice, c once | focus: 2
 step: 3. The rest | A letter that never arrived stays at zero | focus: 2
-step: 4. b | This node is b. Its role in the picture is 2. | focus: 1
+step: 2. b | In "Letter counts", b sits between a and c. The note "2" is what you check on this stop: b means 2 at this moment. | focus: 1
 :::
 
 Frequency means a count. Forget the order of the letters. Remember only who arrived how many times. Order is not needed later for the anagram either.
@@ -48,8 +48,8 @@ subtitle: Like a worked trace of 26 slots
 nodes: 26 | a | z | new int[26]
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. 26 | There are lowercase English letters from to . | focus: 0
-step: 2. a | A letter that never arrived keeps a count of . | focus: 1
+step: 1. 26 | There are 26 lowercase English letters from a to z. | focus: 0
+step: 2. a | A letter that never arrived keeps a count of 0. | focus: 1
 step: 3. z | You do not need to fill in advance. | focus: 2
 step: 4. new int[26] | How does the index come from the letter? | focus: 3
 :::
@@ -66,7 +66,7 @@ Why an array, and not a list? The number of slots is known in advance. It will n
 
 This `O(1)` breaks when the alphabet is not fixed. The last section will say that. The promise for now is: only `a` through `z`.
 
-The nodes `a`, `b`, and `c` with captions `2`, `2`, and `1` are the used rooms of that array for the word `aabbc`. A system like Zomato could keep a dish name in the same 26 rooms and ignore the order of the letters. The rest of the rooms stay zero.
+The nodes `a`, `b`, and `c` with captions `2`, `2`, and `1` are the used rooms of that array for the word `aabbc`. Zomato keeps a dish name in the same 26 rooms and ignore the order of the letters. The rest of the rooms stay zero.
 
 ### 1.2 Read a word
 
@@ -106,8 +106,8 @@ The word is `aabbc`. `count[0]` is the letter `a`, twice. `count[1]` is the lett
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato do dish names ko same maan sakta hai jab letter counts match karein, chahe spelling ka order alag ho.
-en: A system like Zomato could treat two dish names as the same letters when the counts match, even if the order of letters differs.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: do dish names ko same maanta hai jab letter counts match karein, chahe spelling ka order alag ho.
+en: Zomato treats two dish names as the same letters when the counts match, even if the order of letters differs. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -116,13 +116,13 @@ subtitle: Like Zomato matching the letter counts of two dish names
 nodes: l | i | s | t | e | n
 captions: slot | slot | slot | slot | slot | slot
 pill: ok | all zero
-step: 1. First name | Plus one in each letter's slot | focus: 2
+step: 3. First name | Plus one in each letter's slot | focus: 2
 step: 2. Second name | Minus one in that same slot | focus: 1
 step: 3. Anagram | True when every slot is left at zero | focus: 2
-step: 4. l | This node is l. Its role in the picture is slot. | focus: 0
-step: 5. t | This node is t. Its role in the picture is slot. | focus: 3
-step: 6. e | This node is e. Its role in the picture is slot. | focus: 4
-step: 7. n | This node is n. Its role in the picture is slot. | focus: 5
+step: 1. l | In "Plus then minus", l is the first stop, before i. The note "slot" is what you check on this stop: l means slot at this moment. | focus: 0
+step: 4. t | In "Plus then minus", t sits between s and e. The note "slot" is what you check on this stop: t means slot at this moment. | focus: 3
+step: 5. e | In "Plus then minus", e sits between t and n. The note "slot" is what you check on this stop: e means slot at this moment. | focus: 4
+step: 6. n | In "Plus then minus", n is the last stop, after e. The note "slot" is what you check on this stop: n means slot at this moment. | focus: 5
 :::
 
 An anagram means two strings hold the same letters, in the same counts, in any order. Places can change. An extra letter cannot arrive. A letter cannot go missing.
@@ -137,7 +137,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. listen | Read and in different orders. | focus: 0
 step: 2. silent | Only the line is shuffled. | focus: 1
-step: 3. l, i, s, t, e, n | In and , and look common. | focus: 2
+step: 3. l, i, s, t, e, n | In rat and car, a and r look common. | focus: 2
 step: 4. rat | Length is the first gate. | focus: 3
 :::
 
@@ -149,7 +149,7 @@ The same length does not mean an anagram. `rat` and `car` have the same length, 
 
 You can also compare by sorting. Put the letters of both words in order, then see whether the strings are equal. That is also correct. A sort sits near `O(n log n)`. A count finishes in one loop, on a fixed alphabet. That is why this chapter uses a count. The sort path is not wrong. This chapter is showing a smaller bill.
 
-A system like Zomato could ask whether two dish names are anagrams of each other: same letters, same counts, any order. `listen` and `silent` pass. `rat` and `car` fail. That is the lesson, not a menu rule.
+Zomato asks whether two dish names are anagrams of each other: same letters, same counts, any order. `listen` and `silent` pass. `rat` and `car` fail. That is the lesson, not a menu rule.
 
 ### 2.2 Plus then minus
 
@@ -203,8 +203,8 @@ The first line is `listen` and `silent`. Same letters, same counts. It is an ana
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le.
-en: A system like Swiggy could use 26 slots only for dish letters from a to z, and a map when the name mixes other characters.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le.
+en: Swiggy uses 26 slots only for dish letters from a to z, and a map when the name mixes other characters. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -229,8 +229,8 @@ nodes: 'A' - 'a' | A | 0 | 25
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. 'A' - 'a' | Capital sits before lowercase in the encoding. | focus: 0
-step: 2. A | The difference is negative, or at least outside through . | focus: 1
-step: 3. 0 | The program does not return . | focus: 2
+step: 2. A | The difference is negative, or at least outside 0 through 25. | focus: 1
+step: 3. 0 | The program does not return false. | focus: 2
 step: 4. 25 | is not an allowed input for this method. | focus: 3
 :::
 
@@ -252,7 +252,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. HashMap | Take a map when you do not know which characters will arrive. | focus: 0
 step: 2. 26 | A keeps, as the key, the character that actually appeared. | focus: 1
-step: 3. n | It does not need the promise of . | focus: 2
+step: 3. n | It does not need the promise of 26. | focus: 2
 step: 4. O(n) | A digit, a space, a letter outside this alphabet, or an emoji, whatever arrives, can become an entry. | focus: 3
 :::
 
@@ -266,7 +266,7 @@ Decide from the promise of the input. If the problem statement says "lowercase E
 
 The next chapter is recursion. There the pile is calls, not a count. These `26` slots will not do that work. Make them solid here. Count one word by hand. Then match two words with plus and minus.
 
-The nodes `a–z`, `A`, and `map` are that choice. A system like Zomato could keep 26 slots for a lowercase dish name and switch to a map when the name mixes other characters. Capital `A` is the crash case for the array.
+The nodes `a–z`, `A`, and `map` are that choice. Zomato keeps 26 slots for a lowercase dish name and switch to a map when the name mixes other characters. Capital `A` is the crash case for the array.
 
 ## Complexity
 

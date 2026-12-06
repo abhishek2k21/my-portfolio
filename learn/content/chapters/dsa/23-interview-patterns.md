@@ -20,8 +20,8 @@ Map teen clues ko teen tools pe le jaata hai. `sorted-pair` ka tool two pointers
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka restaurant id se menu dhoondh sakta hai. Clue se tool ka naam bhi ek lookup hai.
-en: A system like IRCTC's can look up a restaurant by id. A clue-to-tool name is the same kind of lookup.
+hi: IRCTC ka restaurant id se menu dhoondh hai. Clue se tool ka naam bhi ek lookup hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
+en: IRCTC as system like IRCTC's can look up a restaurant by id. A clue-to-tool name is the same kind of lookup. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: key | lookup | name
 pill: ok | ready
 step: 1. Clue aati hai | Sorted pair ka clue two pointers hai | focus: 0
 step: 2. Naam milta hai | Prefix ka clue trie hai, hops ka clue bfs hai | focus: 1
-step: 3. Tool | Yeh node Tool hai. Picture mein iska kaam name hai. | focus: 2
+step: 3. Tool | "Clue lookup" mein Tool aakhri stop hai, Map ke baad. Neeche likha "name" batata hai ki is stop pe kya dekhna hai: Tool ka matlab yahan name hai. | focus: 2
 :::
 
 ### 1.1 Clue then tool
@@ -71,8 +71,8 @@ Isliye section 2 mein pehle numbers haath se chalte hain, phir poori file aati h
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ka order line purana order hata kar naya order jod sakta hai. Yeh queue jaisa slide hai.
-en: A system like Uber's could drop the order that leaves a short line and add the order that arrives.
+hi: Uber ka order line purana order hata kar naya order jod hai. Yeh queue jaisa slide hai. Yeh khule mein dikhta hai: rider trip maangta hai aur paas ka driver accept karta hai.
+en: Uber drops the order that leaves a short line and add the order that arrives. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -83,7 +83,7 @@ captions: old | window | new
 pill: ok | ready
 step: 1. Pehli line | Teen orders ka sum 8 hai, window 2, 1, 5 | focus: 0
 step: 2. Slide | 2 nikalta hai aur 3 aata hai, best sum 9 hota hai | focus: 1
-step: 3. Arrive | Yeh node Arrive hai. Picture mein iska kaam new hai. | focus: 2
+step: 3. Arrive | "Order line" mein Arrive aakhri stop hai, Line ke baad. Neeche likha "new" batata hai ki is stop pe kya dekhna hai: Arrive ka matlab yahan new hai. | focus: 2
 :::
 
 ### 2.1 Sorted pair
@@ -168,14 +168,14 @@ File ke upar wala hissa sorted pair hai. Neeche wala hissa window hai. Dono `mai
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka search box prefix se product suggest kar sakta hai.
-en: A system like Google Maps's could suggest products from a prefix.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
+en: Google Maps suggests products from a prefix. In public, a person searches a place and the map draws a route.
 :::
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka route har sadak ko ek hop maan kar kam se kam hops nikal sakta hai.
-en: A system like Zomato's could count each road as one hop and look for the fewest hops.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: route har sadak ko ek hop maan kar kam se kam hops nikal hai.
+en: Zomato counts each road as one hop and look for the fewest hops. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -186,7 +186,7 @@ captions: ca | words | roads
 pill: ok | ready
 step: 1. Prefix word | cat aur car trie mein ca share karte hain | focus: 0
 step: 2. Shortest hops | Ola jaisi ek-hop sadak pe bfs kam se kam edges deta hai | focus: 1
-step: 3. Hops | Yeh node Hops hai. Picture mein iska kaam roads hai. | focus: 2
+step: 3. Hops | "Prefix and hops" mein Hops aakhri stop hai, Trie ke baad. Neeche likha "roads" batata hai ki is stop pe kya dekhna hai: Hops ka matlab yahan roads hai. | focus: 2
 :::
 
 ### 3.1 Four clues

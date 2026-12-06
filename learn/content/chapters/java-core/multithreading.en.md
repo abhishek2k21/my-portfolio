@@ -16,14 +16,14 @@ There are two programs. The first makes a worker print `worker`, calls `join`, t
 
 In a backend, two requests can change a counter at the same time. The next chapter has the larger form: a pool and locks. Here, first see how a new thread starts, how `main` waits for it, and how a shared number stays exact.
 
-Big Billion Days is a public sale name used by Flipkart. The threading picture in this chapter is an analogy. A system like Flipkart could give work to many workers during a busy sale. The samples do not describe Flipkart's private thread code, scheduler, or counters. The numbers 1000 and 2000 belong to the lesson program, not to a sale.
+Big Billion Days is a public sale name used by Flipkart. The threading picture in this chapter is an analogy. Flipkart gives work to many workers during a busy sale. The samples do not describe Flipkart's private thread code, scheduler, or counters. The numbers 1000 and 2000 belong to the lesson program, not to a sale.
 
 ## 1. Thread and Runnable
 
 :::company
 name: Google Maps
-hi: Big Billion Days Google Maps ka public sale naam hai. Thread wali tasveer sirf analogy hai. Ek system jaise Google Maps kai workers se kaam baant sakta hai.
-en: Big Billion Days is a public sale name. The threading picture is an analogy. A system like Google Maps could give work to many workers during that sale.
+hi: Big Billion Days Google Maps ka public sale naam hai. Thread wali tasveer sirf analogy hai. Google Maps kai workers se kaam baant hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Big Billion Days is a public sale name. The threading picture is an analogy. Google Maps gives work to many workers during that sale. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -34,7 +34,7 @@ captions: public name | thread | Runnable
 pill: ok | analogy
 step: 1. The sale name | Big Billion Days is a public name | focus: 0
 step: 2. A separate worker | start asks for a new thread, run does not | focus: 1
-step: 3. Task | This node is Task. Its role in the picture is Runnable. | focus: 2
+step: 3. Task | In "Many workers", Task is the last stop, after Worker. The note "Runnable" is what you check on this stop: Task means Runnable at this moment. | focus: 2
 :::
 
 ### 1.1 A thread is not a process
@@ -69,7 +69,7 @@ Remember the names of a Java thread's states. `new`: the object exists, and `sta
 
 `Runnable` is an interface, with one method, `run`. The lambda `() -> System.out.println("worker")` is the body of that method, because you have already studied lambdas. The `Thread` constructor takes this `Runnable`. The thread itself is what gets scheduled. `Runnable` only describes the work. Do not call them the same thing. The work is the `Runnable`. The hand that runs it is the `Thread`.
 
-Big Billion Days is a public sale name. Picturing many workers during that sale is an analogy for threads. A system like Flipkart could split work across workers. This section does not claim a private thread model.
+Big Billion Days is a public sale name. Picturing many workers during that sale is an analogy for threads. Flipkart splits work across workers. This section does not claim a private thread model.
 
 ### 1.2 start not run
 
@@ -85,8 +85,8 @@ Do not call `Thread.stop`. It is an old method, it is deprecated, and it is unsa
 
 :::company
 name: Zomato
-hi: Big Billion Days Zomato ka public sale naam hai. Join wali tasveer analogy hai. Ek system jaise Zomato main ko tab tak rok sake jab tak worker khatam na ho.
-en: Big Billion Days is a public sale name. The join picture is an analogy. A system like Zomato could wait until a worker finishes before the main flow continues.
+hi: Big Billion Days Zomato ka public sale naam hai. Join wali tasveer analogy hai. Zomato main ko tab tak rok sake jab tak worker khatam na ho. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
+en: Big Billion Days is a public sale name. The join picture is an analogy. Zomato waits until a worker finishes before the main flow continues. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -97,7 +97,7 @@ captions: worker | wait | then print
 pill: ok | order held
 step: 1. The worker starts | After start the worker writes its word | focus: 0
 step: 2. Join waits | main prints only after the worker has finished | focus: 1
-step: 3. Main | This node is Main. Its role in the picture is then print. | focus: 2
+step: 3. Main | In "Wait for the worker", Main is the last stop, after Join. The note "then print" is what you check on this stop: Main means then print at this moment. | focus: 2
 :::
 
 ### 2.1 Wait until work finishes
@@ -109,9 +109,9 @@ nodes: worker.join() | worker | join | main
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. worker.join() | says: stay on this line until the worker is terminated. | focus: 0
-step: 2. worker | The worker's lambda prints , then the method ends, then the thread is terminated. | focus: 1
-step: 3. join | So the first line of output is and the second is . | focus: 2
-step: 4. main | That order is the promise of , not luck. | focus: 3
+step: 2. worker | The worker's lambda prints worker, then the method ends, then the thread is terminated. | focus: 1
+step: 3. join | So the first line of output is worker and the second is main. | focus: 2
+step: 4. main | That order is the promise of join, not luck. | focus: 3
 :::
 
 `worker.join()` says: stay on this line until the worker is terminated. The worker's lambda prints `worker`, then the method ends, then the thread is terminated. Then `join` returns. After that, `main` prints `main`. So the first line of output is `worker` and the second is `main`. That order is the promise of `join`, not luck.
@@ -150,7 +150,7 @@ java JoinDemo
 
 The lambda's `println` happens once. A second thread does not write `worker` a second time. If `main` appears first in the output, `join` has been removed or something other than `start` happened. In the sample the order is `start`, then `join`, then print.
 
-The picture of waiting for a worker during Big Billion Days is an analogy. Big Billion Days is a public sale name. A system like Flipkart could wait until a worker finishes before the main flow continues. `JoinDemo` is that lesson. It is not Flipkart's scheduler.
+The picture of waiting for a worker during Big Billion Days is an analogy. Big Billion Days is a public sale name. Flipkart waits until a worker finishes before the main flow continues. `JoinDemo` is that lesson. It is not Flipkart's scheduler.
 
 ### 2.2 sleep only mentioned
 
@@ -166,8 +166,8 @@ The picture of waiting for a worker during Big Billion Days is an analogy. Big B
 
 :::company
 name: Swiggy
-hi: Big Billion Days Swiggy ka public sale naam hai. Shared count ki tasveer analogy hai. Ek system jaise Swiggy ek counter ko synchronized se exact rakhe.
-en: Big Billion Days is a public sale name. The shared-count picture is an analogy. A system like Swiggy could keep one counter exact with synchronized.
+hi: Big Billion Days Swiggy ka public sale naam hai. Shared count ki tasveer analogy hai. Swiggy ek counter ko synchronized se exact rakhe. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
+en: Big Billion Days is a public sale name. The shared-count picture is an analogy. Swiggy keeps one counter exact with synchronized. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -178,7 +178,7 @@ captions: two threads | synchronized | exact total
 pill: ok | no lost update
 step: 1. Both add | Each add runs inside one lock | focus: 0
 step: 2. After join | The print happens when both loops have finished | focus: 1
-step: 3. Count | This node is Count. Its role in the picture is exact total. | focus: 2
+step: 3. Count | In "One exact count", Count is the last stop, after Lock. The note "exact total" is what you check on this stop: Count means exact total at this moment. | focus: 2
 :::
 
 ### 3.1 A race in words
@@ -203,7 +203,7 @@ A race exists when both threads write the same variable. Only reading, into sepa
 
 `volatile` does not save this lost update. It helps the latest value become visible to threads. Read, add, and write are still three steps. Two threads can still read the same 10. The cure in this program is not `volatile`. The cure is that only one thread runs `add` at a time.
 
-The shared-count picture is an analogy. Big Billion Days is a public sale name. A system like Flipkart could keep one counter exact when many workers update it. The sample's 2000 is the lesson's arithmetic, 1000 plus 1000. It is not a Flipkart figure.
+The shared-count picture is an analogy. Big Billion Days is a public sale name. Flipkart keeps one counter exact when many workers update it. The sample's 2000 is the lesson's arithmetic, 1000 plus 1000. It is not a Flipkart figure.
 
 ### 3.2 synchronized
 
@@ -214,7 +214,7 @@ nodes: static synchronized void add | SafeCount | this | add
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. static synchronized void add | means: the body of this method is inside a lock, and the lock is the class object. | focus: 0
-step: 2. SafeCount | On a static method the lock is not , because there is no instance. | focus: 1
+step: 2. SafeCount | On a static method the lock is not this, because there is no instance. | focus: 1
 step: 3. this | The lock is the class object. | focus: 2
 step: 4. add | The thread that is inside makes the other one wait at the door. | focus: 3
 :::
@@ -527,7 +527,7 @@ In a second file, keep a static `count` and a `static synchronized` method that 
 
 Bonus: in a comment, write the five state names and one line about which state main is in during `join`. If you want to run a version without the lock and look at the number, do not make that the final file, because that number will not be a stable expected output. Both final files should give the same lines on every run.
 
-The many-workers picture is an analogy. Big Billion Days is a public sale name. A system like Flipkart could keep a shared counter exact with `synchronized` and wait with `join`. Your assignment is that lesson. It is not a Flipkart workload.
+The many-workers picture is an analogy. Big Billion Days is a public sale name. Flipkart keeps a shared counter exact with `synchronized` and wait with `join`. Your assignment is that lesson. It is not a Flipkart workload.
 
 ## Q&A
 
@@ -576,5 +576,5 @@ Why do synchronized and join together produce 2000?
 ---
 The lock of a `static synchronized` method is the class object. One thread is inside `add` at a time. The other can be blocked. Every increment completes. 1000 and 1000 make 2000 calls, and no call writes in the middle of another.
 
-`join` holds the print until both loops have finished. If there is only a lock and no `join`, the print can show a middle number. That number can be correct for that moment, and still not be 2000. You need both. A wrong lock, such as a new object every time, stops nothing. `Thread.stop` in the middle breaks the promise. Do not call it. A system like Flipkart could keep one counter exact this way. The sample's 2000 is lesson arithmetic, not a private counter.
+`join` holds the print until both loops have finished. If there is only a lock and no `join`, the print can show a middle number. That number can be correct for that moment, and still not be 2000. You need both. A wrong lock, such as a new object every time, stops nothing. `Thread.stop` in the middle breaks the promise. Do not call it. Flipkart keeps one counter exact this way. The sample's 2000 is lesson arithmetic, not a private counter.
 :::

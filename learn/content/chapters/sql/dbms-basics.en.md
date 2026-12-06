@@ -18,8 +18,8 @@ The SQL scripts below run on SQLite. `node learn/build.mjs` matches their output
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy train code se ek row dhoondh sakta hai, kyunki data ek DBMS ke table mein pada hai.
-en: A system like Swiggy could look up a train code because the data sits in a DBMS table.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: train code se ek row dhoondh hai, kyunki data ek DBMS ke table mein pada hai.
+en: Swiggy looks up a train code because the data sits in a DBMS table. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -31,7 +31,7 @@ pill: ok | one row
 step: 1. The question | You want code 12301 | focus: 0
 step: 2. SQL | SELECT writes that question | focus: 1
 step: 3. The DBMS | The engine returns the row | focus: 2
-step: 4. Row | This node is Row. Its role in the picture is answer. | focus: 3
+step: 4. Row | In "Ask, do not loop", Row is the last stop, after DBMS. The note "answer" is what you check on this stop: Row means answer at this moment. | focus: 3
 :::
 
 ### 1.1 Three words people mix up
@@ -132,8 +132,8 @@ The Java program reads those two rows from H2. The later JDBC chapter opens the 
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ek order ko ek row maan sakta hai aur restaurant id ko ek column.
-en: A system like Netflix could treat one order as one row and the restaurant id as one column.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek order ko ek row maanta hai aur restaurant id ko ek column.
+en: Netflix treats one order as one row and the restaurant id as one column. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -145,7 +145,7 @@ pill: ok | degree 3
 step: 1. Row | The whole record of one train | focus: 0
 step: 2. Column | Each fact has its own slot | focus: 1
 step: 3. Cell | The cross of one row and one column | focus: 2
-step: 4. seats | This node is seats. Its role in the picture is number. | focus: 3
+step: 4. seats | In "One order, one row", seats is the last stop, after name. The note "number" is what you check on this stop: seats means number at this moment. | focus: 3
 :::
 
 ### 2.1 Words for the same idea
@@ -180,8 +180,8 @@ The header row is not data. `code|name|seats` are names. The lines under them ar
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ek balance ko do logon se ek saath likhwane se rok sakta hai.
-en: A system like IRCTC could stop two writers from changing one balance at the same time.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek balance ko do logon se ek saath likhwane se rok hai.
+en: IRCTC stops two writers from changing one balance at the same time. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -204,8 +204,8 @@ nodes: 100 | 30 | 70 | 10
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. 100 | Two clerks open one file. | focus: 0
-step: 2. 30 | The first subtracts and writes . | focus: 1
-step: 3. 70 | The second subtracts from the old and writes . | focus: 2
+step: 2. 30 | The first subtracts 30 and writes 70. | focus: 1
+step: 3. 70 | The second subtracts 10 from the old 100 and writes 90. | focus: 2
 step: 4. 10 | The first subtraction vanished. | focus: 3
 :::
 
@@ -227,8 +227,8 @@ Concurrency means many people at once. Isolation means one person does not see a
 
 :::company
 name: Uber
-hi: Ek system jaise Uber ek amount ko number rakhe aur ek pending payment ko NULL rakhe, zero nahi.
-en: A system like Uber could store an amount as a number and a pending payment as NULL, not as zero.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek amount ko number rakhe aur ek pending payment ko NULL rakhe, zero nahi.
+en: Uber stores an amount as a number and a pending payment as NULL, not as zero. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -378,8 +378,8 @@ In Java, `null == null` is true. In SQL, the same comparison is unknown. That ga
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps pehle table ka shape banaye, phir orders likhe, aur permission alag rakhe.
-en: A system like Google Maps could create the table shape first, write orders second, and keep permissions separate.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: hle table ka shape banaye, phir orders likhe, aur permission alag rakhe.
+en: Google Maps creates the table shape first, write orders second, and keep permissions separate. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -390,8 +390,8 @@ captions: shape | rows | rights | commit
 pill: ok | four jobs
 step: 1. DDL | CREATE and DROP change the shape | focus: 0
 step: 2. DML | INSERT, UPDATE, DELETE, SELECT touch rows | focus: 1
-step: 3. DCL and TCL | Rights, and COMMIT or ROLLBACK | focus: 3
-step: 4. DCL | This node is DCL. Its role in the picture is rights. | focus: 2
+step: 4. DCL and TCL | Rights, and COMMIT or ROLLBACK | focus: 3
+step: 3. DCL | In "Four families of SQL", DCL sits between DML and TCL. The note "rights" is what you check on this stop: DCL means rights at this moment. | focus: 2
 :::
 
 ### 5.1 What each family touches
@@ -402,8 +402,8 @@ subtitle: Like a worked trace of What each family touches
 nodes: CREATE TABLE | ALTER TABLE | DROP TABLE | INSERT
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. CREATE TABLE | DDL (data definition language) changes shape: , , . | focus: 0
-step: 2. ALTER TABLE | DML (data manipulation language) changes or reads rows: , , , . | focus: 1
+step: 1. CREATE TABLE | DDL (data definition language) changes shape: CREATE TABLE, ALTER TABLE, DROP TABLE. | focus: 0
+step: 2. ALTER TABLE | DML (data manipulation language) changes or reads rows: INSERT, UPDATE, DELETE, SELECT. | focus: 1
 step: 3. DROP TABLE | Some people call its own query language. | focus: 2
 step: 4. INSERT | Day to day it is read next to DML. | focus: 3
 :::
@@ -423,7 +423,7 @@ nodes: DROP | SELECT | INSERT | = NULL
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. DROP | An application user should not receive for daily work. | focus: 0
-step: 2. SELECT | That user can have and a limited . | focus: 1
+step: 2. SELECT | That user can have SELECT and a limited INSERT. | focus: 1
 step: 3. INSERT | That split saves production later. | focus: 2
 step: 4. = NULL | The lesson scripts run everything on one connection so the example stays small. | focus: 3
 :::
@@ -438,8 +438,8 @@ The client sends SQL. The engine builds a plan, reads data, and returns a result
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato wahi sawal MySQL pe aur Postgres pe thode alag likh sakta hai. Table ka matlab same rehta hai.
-en: A system like Zomato could ask the same question on MySQL and on Postgres with a slightly different spelling. The table means the same thing.
+hi: Zomato wahi sawal MySQL pe aur Postgres pe thode alag likhta hai. Table ka matlab same rehta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
+en: Zomato asks the same question on MySQL and on Postgres with a slightly different spelling. The table means the same thing. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps

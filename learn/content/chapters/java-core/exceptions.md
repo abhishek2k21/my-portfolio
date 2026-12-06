@@ -20,8 +20,8 @@ Programs ko pehle aankh se chalao. Kaun si line print hogi, kaun si skip hogi, y
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ka failed payment normal return ki jagah exception throw kar sakta hai.
-en: A system like Google Maps's could throw an exception when a payment fails instead of returning a normal number.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: failed payment normal return ki jagah exception throw karta hai.
+en: Google Maps throws an exception when a payment fails instead of returning a normal number. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: balance | throw | catch
 captions: 100 left | not enough | app handles
 pill: warn | blocked
 step: 1. Amount balance se bada | take exception phenkta hai | focus: 0
-step: 2. App catch karti hai | ok skip hota hai aur blocked dikhta hai | focus: 2
-step: 3. throw | Yeh node throw hai. Picture mein iska kaam not enough hai. | focus: 1
+step: 3. App catch karti hai | ok skip hota hai aur blocked dikhta hai | focus: 2
+step: 2. throw | "A failed payment throws" mein throw balance aur catch ke beech hai. Neeche likha "not enough" batata hai ki is stop pe kya dekhna hai: throw ka matlab yahan not enough hai. | focus: 1
 :::
 
 ### 1.1 Not a normal return
@@ -102,8 +102,8 @@ Dono ka parent `Throwable` hai. `Exception` woh cheez hai jise aapka program soc
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ka app failed payment ko catch karke user ko blocked dikha sakta hai.
-en: A system like Zomato's could catch a failed payment and show the user that the payment was blocked.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: app failed payment ko catch karke user ko blocked dikha hai.
+en: Zomato catches a failed payment and show the user that the payment was blocked. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -113,8 +113,8 @@ nodes: try | catch | finally
 captions: risky lines | expected type | cleanup
 pill: warn | handled
 step: 1. try throw ko ghere | Matching type wala catch hi chalta hai | focus: 0
-step: 2. finally dono raaste pe | Resource band karo, khaali catch mat likho | focus: 2
-step: 3. catch | Yeh node catch hai. Picture mein iska kaam expected type hai. | focus: 1
+step: 3. finally dono raaste pe | Resource band karo, khaali catch mat likho | focus: 2
+step: 2. catch | "Catch what you expect" mein catch try aur finally ke beech hai. Neeche likha "expected type" batata hai ki is stop pe kya dekhna hai: catch ka matlab yahan expected type hai. | focus: 1
 :::
 
 ### 2.1 catch the type you expect
@@ -127,7 +127,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. try | un lines ko gher leta hai jahan se exception aa sakti hai. | focus: 0
 step: 2. catch | us type ko naam deta hai. | focus: 1
-step: 3. ex | Naam, jaise , us object ka variable hai. | focus: 2
+step: 3. ex | Naam, jaise ex, us object ka variable hai. | focus: 2
 step: 4. getMessage() | Uspe aur type ka naam milta hai. | focus: 3
 :::
 
@@ -203,8 +203,8 @@ Java mein `try-with-resources` nayi likhai hai jab resource `Closeable` ho. Pare
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka method throws se caller ko bata sakta hai ki payment fail ho sakti hai.
-en: A system like Swiggy's could put throws on a method so the caller knows the payment may fail.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: method throws se caller ko bata hai ki payment fail ho hai.
+en: Swiggy puts throws on a method so the caller knows the payment may fail. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -215,7 +215,7 @@ captions: send now | method promise | custom type
 pill: warn | low
 step: 1. throw abhi object bheje | Method ki baaki return line nahi chalti | focus: 0
 step: 2. throws signature pe hai | main catch kare warna compile rukta hai | focus: 1
-step: 3. LowBalance | Yeh node LowBalance hai. Picture mein iska kaam custom type hai. | focus: 2
+step: 3. LowBalance | "throw versus throws" mein LowBalance aakhri stop hai, throws ke baad. Neeche likha "custom type" batata hai ki is stop pe kya dekhna hai: LowBalance ka matlab yahan custom type hai. | focus: 2
 :::
 
 ### 3.1 Unchecked

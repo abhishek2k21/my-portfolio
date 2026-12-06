@@ -20,8 +20,8 @@ The same pipeline builds a report in a backend. Paid orders, their amount, their
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps orders ko ek rupee amount se upar filter kare aur unka total nikale.
-en: A system like Google Maps's could filter orders over a rupee amount and total what remains.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: orders ko ek rupee amount se upar filter kare aur unka total nikale.
+en: Google Maps filters orders over a rupee amount and total what remains. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: source | pipeline | terminal
 pill: ok | not a copy
 step: 1. The source list stays | stream() is not a new store | focus: 0
 step: 2. The ending step runs the line | A middle step returns no result | focus: 1
-step: 3. Result | This node is Result. Its role in the picture is terminal. | focus: 2
+step: 3. Result | In "A line of work", Result is the last stop, after Stream. The note "terminal" is what you check on this stop: Result means terminal at this moment. | focus: 2
 :::
 
 ### 1.1 Source
@@ -44,7 +44,7 @@ nodes: List | amounts.stream() | add | List.of(50, 120, 80, 200)
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. List | The source is the place the items come from. | focus: 0
-step: 2. amounts.stream() | In this chapter the source is a . | focus: 1
+step: 2. amounts.stream() | In this chapter the source is a List. | focus: 1
 step: 3. add | builds a stream from that list. | focus: 2
 step: 4. List.of(50, 120, 80, 200) | The list stays where it is. | focus: 3
 :::
@@ -71,8 +71,8 @@ One stream is finished after one terminal. If you need `count` a second time, bu
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato orders ko ek rupee amount se upar filter kare aur unka total nikale.
-en: A system like Zomato's could filter orders over a rupee amount and total what remains.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: orders ko ek rupee amount se upar filter kare aur unka total nikale.
+en: Zomato filters orders over a rupee amount and total what remains. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -83,7 +83,7 @@ captions: 120 | >= 100 | 320
 pill: ok | kept
 step: 1. 50 and 80 stay out | The filter does not remove an item from the list | focus: 0
 step: 2. 120 and 200 are added | The count is 2 and the total is 320 | focus: 1
-step: 3. Total | This node is Total. Its role in the picture is 320. | focus: 2
+step: 3. Total | In "Orders over the line", Total is the last stop, after Filter. The note "320" is what you check on this stop: Total means 320 at this moment. | focus: 2
 :::
 
 ### 2.1 filter
@@ -152,8 +152,8 @@ Print the list later and the four numbers will still be there. The filter did no
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy orders ko ek rupee amount se upar filter kare aur unka total nikale.
-en: A system like Swiggy's could filter orders over a rupee amount and total what remains.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: orders ko ek rupee amount se upar filter kare aur unka total nikale.
+en: Swiggy filters orders over a rupee amount and total what remains. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -164,7 +164,7 @@ captions: A B, C | flatMap | A-B-C
 pill: ok | one pass
 step: 1. The inner list opens | A, then B, then C | focus: 0
 step: 2. A spent stream is closed | A second count asks for a new stream | focus: 1
-step: 3. Joined | This node is Joined. Its role in the picture is A-B-C. | focus: 2
+step: 3. Joined | In "Open each group", Joined is the last stop, after Flat. The note "A-B-C" is what you check on this stop: Joined means A-B-C at this moment. | focus: 2
 :::
 
 ### 3.1 flatMap
@@ -178,7 +178,7 @@ pill: ok | trace
 step: 1. map | turns one item into one item. | focus: 0
 step: 2. map(List::stream) | When an item is itself a list, will build a stream of streams. | focus: 1
 step: 3. A | More streams inside the outer stream. | focus: 2
-step: 4. B | You want them as one long stream: first , then , then . | focus: 3
+step: 4. B | You want them as one long stream: first A, then B, then C. | focus: 3
 :::
 
 `map` turns one item into one item. When an item is itself a list, `map(List::stream)` will build a stream of streams. More streams inside the outer stream. You want them as one long stream: first `A`, then `B`, then `C`. That is what `flatMap` does. It opens the inner stream and lays it into the outer stream.
@@ -221,7 +221,7 @@ nodes: IllegalStateException | count | sum | OrderStream
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. IllegalStateException | After a terminal operation the stream is spent. | focus: 0
-step: 2. count | A second terminal call on that object throws . | focus: 1
+step: 2. count | A second terminal call on that object throws IllegalStateException. | focus: 1
 step: 3. sum | The message says that the stream has already been operated on, or that it is closed. | focus: 2
 step: 4. OrderStream | This arrives when you try to and also the same stream. | focus: 3
 :::

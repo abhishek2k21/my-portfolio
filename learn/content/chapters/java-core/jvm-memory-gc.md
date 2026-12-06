@@ -20,8 +20,8 @@ Backend mein yeh farak tab samajh aata hai jab server dheere dheere memory khaat
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC order object heap pe rakhe aur method calls stack pe.
-en: A system like IRCTC could keep order objects on the heap and method calls on the stack.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: order object heap pe rakhe aur method calls stack pe.
+en: IRCTC keeps order objects on the heap and method calls on the stack. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: method | frame | order object
 pill: ok | two places
 step: 1. Call aati hai | Frame stack pe push hota hai | focus: 0
 step: 2. Order banta hai | Object heap pe rehta hai | focus: 1
-step: 3. Heap | Yeh node Heap hai. Picture mein iska kaam order object hai. | focus: 2
+step: 3. Heap | "Stack and heap" mein Heap aakhri stop hai, Stack ke baad. Neeche likha "order object" batata hai ki is stop pe kya dekhna hai: Heap ka matlab yahan order object hai. | focus: 2
 :::
 
 ### 1.1 Local variables
@@ -100,8 +100,8 @@ Do threads ek hi object ko heap pe dekh sakti hain. Concurrency chapter ka count
 
 :::company
 name: Uber
-hi: Ek system jaise Uber un order objects ko chhod de jo kisi reference se nahi milte, aur collector baad mein unhe hata sake.
-en: A system like Uber could drop order objects that no reference can reach, and a collector could reclaim them later.
+hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: un order objects ko chhod de jo kisi reference se nahi milte, aur collector baad mein unhe hata sake.
+en: Uber drops order objects that no reference can reach, and a collector reclaims them later. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -112,7 +112,7 @@ captions: live ref | reachable | or gone
 pill: ok | unreachable can go
 step: 1. Reference todo | Order kisi root se nahi milta | focus: 0
 step: 2. Collector aata hai | Memory baad mein reuse ho sakti hai | focus: 1
-step: 3. Object | Yeh node Object hai. Picture mein iska kaam or gone hai. | focus: 2
+step: 3. Object | "Unreachable order" mein Object aakhri stop hai, Chain ke baad. Neeche likha "or gone" batata hai ki is stop pe kya dekhna hai: Object ka matlab yahan or gone hai. | focus: 2
 :::
 
 ### 2.1 Unreachable objects
@@ -149,8 +149,8 @@ Yeh picture seekhne ke liye kaafi hai. Asli collector, jaise aaj kal ka default 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps static list mein har order hamesha add kare to woh leak ban sakti hai.
-en: A system like Google Maps could leak memory if a static list only adds order objects and never drops them.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: static list mein har order hamesha add kare to woh leak banata hai.
+en: Google Maps leaks memory if a static list only adds order objects and never drops them. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -161,7 +161,7 @@ captions: always live | no remove | stays full
 pill: bad | leak if only add
 step: 1. Har order add | Static list request ke baad bhi pakdi rehti hai | focus: 0
 step: 2. Clear todo | Local list clear se references chhodti hai | focus: 1
-step: 3. Heap | Yeh node Heap hai. Picture mein iska kaam stays full hai. | focus: 2
+step: 3. Heap | "Growing order list" mein Heap aakhri stop hai, Add ke baad. Neeche likha "stays full" batata hai ki is stop pe kya dekhna hai: Heap ka matlab yahan stays full hai. | focus: 2
 :::
 
 ### 3.1 A static list that only grows

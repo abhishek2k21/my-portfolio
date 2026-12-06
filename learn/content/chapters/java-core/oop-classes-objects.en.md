@@ -20,8 +20,8 @@ In backend work, every request lands on some object. A user, an order, a payment
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ka wallet class ek blueprint ho sakta hai, aur har user ka new alag wallet object.
-en: A system like Swiggy's could treat a wallet class as a blueprint and build a separate wallet object for each user.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: wallet class ek blueprint ho hai, aur har user ka new alag wallet object.
+en: Swiggy treats a wallet class as a blueprint and build a separate wallet object for each user. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -30,9 +30,9 @@ subtitle: Like Swiggy building a new wallet for each user
 nodes: Wallet class | First new | Second new
 captions: blueprint | balance 100 | balance 50
 pill: ok | balances apart
-step: 1. First new | Abhishek's wallet starts at 100 | focus: 1
-step: 2. Second new | Riya's wallet stays apart at 50 | focus: 2
-step: 3. Wallet class | This node is Wallet class. Its role in the picture is blueprint. | focus: 0
+step: 2. First new | Abhishek's wallet starts at 100 | focus: 1
+step: 3. Second new | Riya's wallet stays apart at 50 | focus: 2
+step: 1. Wallet class | In "Blueprint and two wallets", Wallet class is the first stop, before First new. The note "blueprint" is what you check on this stop: Wallet class means blueprint at this moment. | focus: 0
 :::
 
 A class is the design of a form. It says which fields will exist and which methods will exist. An object is a filled-in form. You write the design once. You build as many forms as there are people.
@@ -45,7 +45,7 @@ subtitle: Like a worked trace of Blueprint
 nodes: BankAccount | String owner | int balance | deposit
 captions: start | check | result | edge
 pill: ok | trace
-step: 1. BankAccount | The class says that every account will have a and an . | focus: 0
+step: 1. BankAccount | The BankAccount class says that every account will have a String owner and an int balance. | focus: 0
 step: 2. String owner | It also says that will add an amount to the balance. | focus: 1
 step: 3. int balance | The class itself is nobody's money. | focus: 2
 step: 4. deposit | Until happens, no owner and no balance exist. | focus: 3
@@ -73,14 +73,14 @@ The second accident is a `static` field. `static int balance` is one box on the 
 
 `main` is `static`, so it has no `this` account of its own. It builds accounts and calls methods on them. Read `first.deposit(40)` as: object `first`, method `deposit`, argument `40`. The dot says which object the work belongs to.
 
-A system like Paytm's could treat a wallet class as the blueprint and call `new` once per user. Two wallets then hold two balances. A second variable that only copies the first reference would be a second name for one wallet. The picture is two `new` calls, two boxes of money.
+Paytm treats a wallet class as the blueprint and call `new` once per user. Two wallets then hold two balances. A second variable that only copies the first reference would be a second name for one wallet. The picture is two `new` calls, two boxes of money.
 
 ## 2. Fields and methods
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ka wallet owner aur balance state rakhe, aur deposit usi object ka balance badle.
-en: A system like Netflix's could keep owner and balance as state, and let deposit change only that wallet.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: wallet owner aur balance state rakhe, aur deposit usi object ka balance badle.
+en: Netflix keeps owner and balance as state, and let deposit change only that wallet. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -91,7 +91,7 @@ captions: owner, balance | behaviour | one wallet
 pill: ok | state changed
 step: 1. State | The name and the balance live inside that wallet | focus: 0
 step: 2. Behaviour | deposit changes the balance of that same wallet | focus: 1
-step: 3. Updated balance | This node is Updated balance. Its role in the picture is one wallet. | focus: 2
+step: 3. Updated balance | In "State and behaviour", Updated balance is the last stop, after deposit. The note "one wallet" is what you check on this stop: Updated balance means one wallet at this moment. | focus: 2
 :::
 
 An object carries two kinds of things. What it remembers is state. What it can do is behaviour. Both are written in the class. The values live in the object.
@@ -106,7 +106,7 @@ captions: start | check | result | edge
 pill: ok | trace
 step: 1. owner | They are the object's state. | focus: 0
 step: 2. balance | In Abhishek's object the owner is and the balance is at first, then after the deposit. | focus: 1
-step: 3. "Abhishek" | In Riya's object the owner is and the balance is . | focus: 2
+step: 3. "Abhishek" | In Riya's object the owner is "Riya" and the balance is 50. | focus: 2
 step: 4. 100 | The field names are the same. | focus: 3
 :::
 
@@ -126,14 +126,14 @@ The state of two objects gets mixed when a field is `static`, or when both varia
 
 Inside behaviour you can write a field's name directly. In `balance = balance + amount`, that `balance` is the current object's field. The compiler reads it as `this.balance` when no parameter is hiding that name. The parameter of `deposit` is `amount`, and it is a different name from `balance`, so writing `this` is optional here. It is required in the constructor, because the names collide there. The next section is that collision.
 
-A system like Paytm's could keep owner and balance as the wallet's state and let `deposit` change only the wallet the call names. A label-style method could read that state and return text, leaving the balance as it was. State is what the wallet remembers. Behaviour is what the wallet does.
+Paytm keeps owner and balance as the wallet's state and let `deposit` change only the wallet the call names. A label-style method could read that state and return text, leaving the balance as it was. State is what the wallet remembers. Behaviour is what the wallet does.
 
 ## 3. Constructors and this
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC ka constructor naya wallet owner aur opening balance se bhare, this se field pakad kar.
-en: A system like IRCTC's could fill a new wallet from an owner and an opening balance, using this to mean the wallet being built.
+hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: constructor naya wallet owner aur opening balance se bhare, this se field pakad kar.
+en: IRCTC fills a new wallet from an owner and an opening balance, using this to mean the wallet being built. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -142,10 +142,10 @@ subtitle: Like IRCTC using this to fill a wallet field
 nodes: new wallet | this.owner | this.balance
 captions: constructor | field | field
 pill: ok | wallet ready
-step: 1. this.owner | The field is separate from the parameter, and the owner is set | focus: 1
+step: 2. this.owner | The field is separate from the parameter, and the owner is set | focus: 1
 step: 2. this on deposit | The wallet to the left of the dot is the current this | focus: 1
-step: 3. new wallet | This node is new wallet. Its role in the picture is constructor. | focus: 0
-step: 4. this.balance | This node is this.balance. Its role in the picture is field. | focus: 2
+step: 1. new wallet | In "Fill the new wallet", new wallet is the first stop, before this.owner. The note "constructor" is what you check on this stop: new wallet means constructor at this moment. | focus: 0
+step: 3. this.balance | In "Fill the new wallet", this.balance is the last stop, after this.owner. The note "field" is what you check on this stop: this.balance means field at this moment. | focus: 2
 :::
 
 Leave the object unfinished and the later calls have nothing solid to stand on. A constructor is a block, shaped a bit like a method, that runs at `new` and gives the fields their starting values. `this` means the object that is being built now, or the object the method is running on.
@@ -161,7 +161,7 @@ pill: ok | trace
 step: 1. BankAccount(String owner, in | A constructor's name matches the class name. | focus: 0
 step: 2. void BankAccount(...) | It has no return type in front of it. | focus: 1
 step: 3. void | is an ordinary method, and the is what makes it ordinary. | focus: 2
-step: 4. new | The fields stay at their defaults: owner , balance . | focus: 3
+step: 4. new | The fields stay at their defaults: owner null, balance 0. | focus: 3
 :::
 
 A constructor's name matches the class name. It has no return type in front of it. `BankAccount(String owner, int balance)` is a constructor. `void BankAccount(...)` is an ordinary method, and the `void` is what makes it ordinary. `new` will not call it. The fields stay at their defaults: owner `null`, balance `0`. The program can still run, and the first line will print `null`. That is a quiet bug. Remember to leave the return-type slot empty.
@@ -179,7 +179,7 @@ nodes: owner | owner = owner | null | this.owner
 captions: start | check | result | edge
 pill: ok | trace
 step: 1. owner | Inside the constructor, could have been two things. | focus: 0
-step: 2. owner = owner | There is a parameter named . | focus: 1
+step: 2. owner = owner | There is a parameter named owner. | focus: 1
 step: 3. null | Write only and you get the parameter, while the field stays out of that bare name. | focus: 2
 step: 4. this.owner | gives the parameter its own value again. | focus: 3
 :::
@@ -258,7 +258,7 @@ Clean Code (400)
 
 `label` left the title and the pages as they were. It gave a new `String`. The print is that string. The parentheses are in the output because they are part of the return value. They are the characters in the text, and they are separate from the parentheses of the method call.
 
-A system like Paytm's could fill a new wallet in the constructor, with `this.owner` and `this.balance` storing the arguments on the wallet being built. Later, `deposit` would see that same wallet as `this` when the call is written on the left of the dot. One class, many wallets, and `this` always means the wallet of this call.
+Paytm fills a new wallet in the constructor, with `this.owner` and `this.balance` storing the arguments on the wallet being built. Later, `deposit` would see that same wallet as `this` when the call is written on the left of the dot. One class, many wallets, and `this` always means the wallet of this call.
 
 ## Summary
 

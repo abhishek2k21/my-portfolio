@@ -20,8 +20,8 @@ Dono programs `ArrayDeque` use karte hain. Pichhle chapter ne `push` aur `pop` s
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps order queue mein pehle aaye order ko pehle nikaale aur naya order peeche jode.
-en: A system like Google Maps could run an order queue where the first order in is the first order served, and a new order joins at the back.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: order queue mein pehle aaye order ko pehle nikaale aur naya order peeche jode.
+en: Google Maps runs an order queue where the first order in is the first order served, and a new order joins at the back. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -31,8 +31,8 @@ nodes: 10 | 20 | 30
 captions: removeFirst | still waiting | addLast
 pill: ok | 10 then 20 then 30
 step: 1. Pehla nikalta | 10 aur 20 judte hain, removeFirst 10 deta hai | focus: 0
-step: 2. 30 peeche | 30 addLast se judta hai, phir 20 nikalta hai aur ant mein 30 | focus: 2
-step: 3. 20 | Yeh node 20 hai. Picture mein iska kaam still waiting hai. | focus: 1
+step: 3. 30 peeche | 30 addLast se judta hai, phir 20 nikalta hai aur ant mein 30 | focus: 2
+step: 2. 20 | "First order out" mein 20 10 aur 30 ke beech hai. Neeche likha "still waiting" batata hai ki is stop pe kya dekhna hai: 20 ka matlab yahan still waiting hai. | focus: 1
 :::
 
 Queue ka front woh hai jo sabse pehle aaya aur abhi tak nahi nikla. Back woh hai jahan naya number judta hai.
@@ -100,8 +100,8 @@ Pehli line `10` hai, jo sabse pehle aaya tha. Doosri line `20` hai. Teesri line 
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato hot dishes ki window mein indexes rakhe, bahar wala index front se hataaye aur chhoti value peeche se.
-en: A system like Zomato could keep indexes for a window of hot dishes, drop an index that left the window, and drop a smaller value at the back.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: hot dishes ki window mein indexes rakhe, bahar wala index front se hataaye aur chhoti value peeche se.
+en: Zomato keeps indexes for a window of hot dishes, drop an index that left the window, and drop a smaller value at the back. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -112,7 +112,7 @@ captions: value 1 dropped | value 3 front | value 5
 pill: ok | values fall to the back
 step: 1. Peeche se chhoti | i = 1 pe value 3, index 0 ki value 1 hatt jaati hai | focus: 0
 step: 2. Naya bada | i = 3 pe value 5, peeche ke 2 aur 3 dono hat jaate hain | focus: 1
-step: 3. idx 3 | Yeh node idx 3 hai. Picture mein iska kaam value 5 hai. | focus: 2
+step: 3. idx 3 | "Indexes of hot dishes" mein idx 3 aakhri stop hai, idx 1 ke baad. Neeche likha "value 5" batata hai ki is stop pe kya dekhna hai: idx 3 ka matlab yahan value 5 hai. | focus: 2
 :::
 
 Window maximum mein har size `k` ki lagataar window ka sabse bada number chahiye. Deque values nahi, indexes rakhti hai. Front pe us window ke sabse bade number ka index rehta hai.
@@ -125,9 +125,9 @@ subtitle: Jaise Drop what left the window ko chhote example se trace karo
 nodes: 1, 3, 2, 5, 4 | k | 3 | 0
 captions: shuru | check | result | edge
 pill: ok | trace
-step: 1. 1, 3, 2, 5, 4 | Pehli window indexes , , hai, values , , . | focus: 0
-step: 2. k | Doosri window indexes , , hai, values , , . | focus: 1
-step: 3. 3 | Teesri window indexes , , hai, values , , . | focus: 2
+step: 1. 1, 3, 2, 5, 4 | Pehli window indexes 0, 1, 2 hai, values 1, 3, 2. | focus: 0
+step: 2. k | Doosri window indexes 1, 2, 3 hai, values 3, 2, 5. | focus: 1
+step: 3. 3 | Teesri window indexes 2, 3, 4 hai, values 2, 5, 4. | focus: 2
 step: 4. 0 | Index doosri window mein nahi hai. | focus: 3
 :::
 
@@ -153,8 +153,8 @@ Doosra `while` peeche se hatata hai. `a[dq.peekLast()] <= a[i]` ho to woh purana
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy har hot-dish window ka max front se padhe aur ek line mein 3 5 5 likhe.
-en: A system like Swiggy could read each hot-dish window maximum from the front of the deque and print those maximums on one line.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: har hot-dish window ka max front se padhe aur ek line mein 3 5 5 likhe.
+en: Swiggy reads each hot-dish window maximum from the front of the deque and print those maximums on one line. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -164,8 +164,8 @@ nodes: 3 | 5 | 5
 captions: window 1,3,2 | window 3,2,5 | window 2,5,4
 pill: ok | 3 5 5
 step: 1. Pehli poori window | i = 2 pe front value 3 print hoti hai, space ke bina | focus: 0
-step: 2. Do windows | index 3 ki value 5 front pe rehti hai, line 3 5 5 banti hai | focus: 2
-step: 3. 5 | Yeh node 5 hai. Picture mein iska kaam window 3,2,5 hai. | focus: 1
+step: 3. Do windows | index 3 ki value 5 front pe rehti hai, line 3 5 5 banti hai | focus: 2
+step: 2. 5 | "Hottest dish in each window" mein 5 3 aur 5 ke beech hai. Neeche likha "window 3,2,5" batata hai ki is stop pe kya dekhna hai: 5 ka matlab yahan window 3,2,5 hai. | focus: 1
 :::
 
 Jab window poori ho, tab front ki value us window ka maximum hai. Use print karo. Front se hatao mat, jab tak woh window chhod na de.

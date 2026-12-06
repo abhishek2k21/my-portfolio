@@ -20,8 +20,8 @@ Backend code mein yeh roz dikhega. Filter ka rule, map ka badlav, sort ki key. P
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: A system like Google Maps's could write a discount rule as a lambda, without a whole new class.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: Google Maps writes a discount rule as a lambda, without a whole new class. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: 150 | rule | true
 pill: ok | one method
 step: 1. Rule chhota hai | Poori nayi class ke bina expression | focus: 0
 step: 2. Ek abstract method | Lambda usi method ki body hai | focus: 1
-step: 3. Answer | Yeh node Answer hai. Picture mein iska kaam true hai. | focus: 2
+step: 3. Answer | "A small discount rule" mein Answer aakhri stop hai, Lambda ke baad. Neeche likha "true" batata hai ki is stop pe kya dekhna hai: Answer ka matlab yahan true hai. | focus: 2
 :::
 
 ### 1.1 A tiny behaviour
@@ -44,7 +44,7 @@ nodes: true | false | price -> price > 100 | price -> price - 10
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. true | Ek behaviour ek sawal ya ek badlav hai. | focus: 0
-step: 2. false | "Kya yeh price badi hai?" Ek sawal hai, jawab ya . | focus: 1
+step: 2. false | "Kya yeh price badi hai?" Ek sawal hai, jawab true ya false. | focus: 1
 step: 3. price -> price > 100 | "Is price mein se 10 hatao." Ek badlav hai, jawab naya number. | focus: 2
 step: 4. price -> price - 10 | "Is naam ko hello bolo." Ek badlav hai, jawab naya text. | focus: 3
 :::
@@ -71,8 +71,8 @@ Purani anonymous class wahi ek method likhti thi, `new Predicate<Integer>() { ..
 
 :::company
 name: Zomato
-hi: Ek system jaise Zomato ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: A system like Zomato's could write a discount rule as a lambda, without a whole new class.
+hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: Zomato writes a discount rule as a lambda, without a whole new class. In public, a diner orders from a restaurant and a delivery partner brings that order.
 :::
 
 :::steps
@@ -83,7 +83,7 @@ captions: test | -> | apply
 pill: ok | typed
 step: 1. 150 costly hai | test true deta hai | focus: 0
 step: 2. 50 se das hatao | apply 40 deta hai | focus: 1
-step: 3. Ten off | Yeh node Ten off hai. Picture mein iska kaam apply hai. | focus: 2
+step: 3. Ten off | "Test, then take ten off" mein Ten off aakhri stop hai, Arrow ke baad. Neeche likha "apply" batata hai ki is stop pe kya dekhna hai: Ten off ka matlab yahan apply hai. | focus: 2
 :::
 
 ### 2.1 Parameters and arrow
@@ -95,9 +95,9 @@ nodes: -> | price -> price > 100 | () -> "Hello" | (name) -> "Hello " + name
 captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. -> | Uske left pe parameter hain. | focus: 0
-step: 2. price -> price > 100 | Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: . | focus: 1
+step: 2. price -> price > 100 | Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: price -> price > 100. | focus: 1
 step: 3. () -> "Hello" | Do parameter hon to bracket chahiye. | focus: 2
-step: 4. (name) -> "Hello " + name | Zero parameter ho to khaali bracket: . | focus: 3
+step: 4. (name) -> "Hello " + name | Zero parameter ho to khaali bracket: () -> "Hello". | focus: 3
 :::
 
 Arrow `->` hai. Uske left pe parameter hain. Uske right pe kaam hai. Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: `price -> price > 100`. Do parameter hon to bracket chahiye. Zero parameter ho to khaali bracket: `() -> "Hello"`. Sample mein greeting wale lambda pe bracket hain, `(name) -> "Hello " + name`, ek parameter ke saath bhi bracket sahi hain. Dono forms ek parameter pe chalte hain.
@@ -153,8 +153,8 @@ java DiscountRules
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: A system like Swiggy's could write a discount rule as a lambda, without a whole new class.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
+en: Swiggy writes a discount rule as a lambda, without a whole new class. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -163,9 +163,9 @@ subtitle: Jaise Swiggy greeting ko method ke naam se jode
 nodes: Name | Reference | Hello
 captions: Riya | ::hello | text
 pill: ok | same shape
-step: 1. Lambda greeting likhe | Hello aur naam judte hain | focus: 2
+step: 3. Lambda greeting likhe | Hello aur naam judte hain | focus: 2
 step: 2. Reference wahi method hai | Shape mile to :: baithta hai | focus: 1
-step: 3. Name | Yeh node Name hai. Picture mein iska kaam Riya hai. | focus: 0
+step: 1. Name | "Greeting by method name" mein Name pehla stop hai, Reference se pehle. Neeche likha "Riya" batata hai ki is stop pe kya dekhna hai: Name ka matlab yahan Riya hai. | focus: 0
 :::
 
 ### 3.1 Class::method

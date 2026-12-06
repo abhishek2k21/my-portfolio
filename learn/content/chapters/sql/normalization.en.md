@@ -18,8 +18,8 @@ The scripts run on SQLite. `8888` and `9999` are lesson digits, not real phones.
 
 :::company
 name: Swiggy
-hi: Ek system jaise Swiggy student, course, instructor, aur phone ek hi row mein rakh sakta hai, aur phone do baar likh sakta hai.
-en: A system like Swiggy could store student, course, instructor, and phone on one row, and store the phone twice.
+hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: student, course, instructor, aur phone ek hi row mein rakhta hai, aur phone do baar likhta hai.
+en: Swiggy stores student, course, instructor, and phone on one row, and store the phone twice. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
 :::
 
 :::steps
@@ -28,7 +28,7 @@ subtitle: Like Swiggy writing Meera's phone on two signup rows
 nodes: two phones | update | delete
 captions: copy | drift | gone
 pill: bad | copied
-step: 1. Update | Change one copy and the other stays old | focus: 0
+step: 1. two phones | two phones: Change one copy and the other stays old | focus: 0
 step: 2. Insert | Kabir has no row without a student | focus: 1
 step: 3. Delete | The phone leaves with Asha's Java row | focus: 2
 :::
@@ -132,8 +132,8 @@ phone
 
 :::company
 name: Netflix
-hi: Ek system jaise Netflix ek cell mein do naam Rahul, Neha rakh sakta hai, jo 1NF todta hai kyunki cell atomic nahi rehta.
-en: A system like Netflix could store two names in one cell as Rahul, Neha, which breaks 1NF because the cell is not atomic.
+hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek cell mein do naam Rahul, Neha rakhta hai, jo 1NF todta hai kyunki cell atomic nahi rehta.
+en: Netflix stores two names in one cell as Rahul, Neha, which breaks 1NF because the cell is not atomic. In public, a viewer presses play and that title starts streaming.
 :::
 
 :::steps
@@ -158,7 +158,7 @@ pill: ok | trace
 step: 1. phone1 | 1NF means every cell is atomic, and there is no repeating group. | focus: 0
 step: 2. phone2 | Atomic here means the cell is one value, not a list. | focus: 1
 step: 3. Rahul, Neha | The question "where is Rahul's row" should match by equality. | focus: 2
-step: 4. 9999 | A repeating group means several values of the same kind in one cell, or columns such as and . | focus: 3
+step: 4. 9999 | A repeating group means several values of the same kind in one cell, or columns such as phone1 and phone2. | focus: 3
 :::
 
 1NF means every cell is atomic, and there is no repeating group. Atomic here means the cell is one value, not a list. The question "where is Rahul's row" should match by equality. A repeating group means several values of the same kind in one cell, or columns such as `phone1` and `phone2`. Both break 1NF.
@@ -175,8 +175,8 @@ The `reg` table above is in 1NF. Each cell is one student, one course, one instr
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC signup ko viewer aur title se key kare, jabki host sirf title pe depend kare. Yeh partial dependency hai.
-en: A system like IRCTC could key a signup by viewer and title while the host depends only on the title. That is a partial dependency.
+hi: IRCTC signup ko viewer aur title se key kare, jabki host sirf title pe depend kare. Yeh partial dependency hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
+en: IRCTC keys a signup by viewer and title while the host depends only on the title. That is a partial dependency. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -185,10 +185,10 @@ subtitle: Like IRCTC knowing the host from the title, not from the viewer
 nodes: student | course | instructor
 captions: part | part | only course
 pill: warn | 2NF
-step: 1. Whole key | Student and course together identify the row | focus: 1
-step: 2. Part | Course alone tells the instructor | focus: 2
-step: 3. Split | A course table, and an enroll table | focus: 1
-step: 4. student | This node is student. Its role in the picture is part. | focus: 0
+step: 2. Whole key | Student and course together identify the row | focus: 1
+step: 3. Part | Course alone tells the instructor | focus: 2
+step: 2. Split | A course table, and an enroll table | focus: 1
+step: 1. student | In "The key is two columns", student is the first stop, before course. The note "part" is what you check on this stop: student means part at this moment. | focus: 0
 :::
 
 ### 3.1 Partial dependency
@@ -218,8 +218,8 @@ The phone is still in the wrong place if it stays stuck to the course, because t
 
 :::company
 name: Uber
-hi: Ek system jaise Uber phone ko instructor pe latka sakta hai, course pe seedha nahi. Yeh transitive dependency hai.
-en: A system like Uber could hang the phone off the instructor rather than off the course. That is a transitive dependency.
+hi: Uber phone ko instructor pe latka hai, course pe seedha nahi. Yeh transitive dependency hai. Yeh khule mein dikhta hai: rider trip maangta hai aur paas ka driver accept karta hai.
+en: Uber hangs the phone off the instructor rather than off the course. That is a transitive dependency. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -228,10 +228,10 @@ subtitle: Like Uber keeping the phone on one instructor row
 nodes: key | instructor | phone
 captions: enroll | course | once
 pill: ok | one phone
-step: 1. Transitive | The key tells the instructor, and the instructor tells the phone | focus: 1
+step: 2. Transitive | The key tells the instructor, and the instructor tells the phone | focus: 1
 step: 2. Split | The instructor table keeps the phone once | focus: 1
 step: 3. JOIN | The same three facts show up again | focus: 2
-step: 4. key | This node is key. Its role in the picture is enroll. | focus: 0
+step: 1. key | In "Phone follows the instructor", key is the first stop, before instructor. The note "enroll" is what you check on this stop: key means enroll at this moment. | focus: 0
 :::
 
 ### 4.1 Transitive dependency, then the same three facts
@@ -298,8 +298,8 @@ Teacher fixes subject. Teacher is not a candidate key, because two students can 
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps report ke liye ek stored total rakh sakta hai jab join dheema ho, aur us copy ko refresh karna pade.
-en: A system like Google Maps could keep a stored total for a report when the join is too slow, and that copy must be refreshed.
+hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: report ke liye ek stored total rakhta hai jab join dheema ho, aur us copy ko refresh karna pade.
+en: Google Maps keeps a stored total for a report when the join is too slow, and that copy must be refreshed. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps

@@ -20,8 +20,8 @@ Do poori files hain. `BfsDistance` do numbers print karta hai: `dist[3]` phir `d
 
 :::company
 name: IRCTC
-hi: Ek system jaise IRCTC Maps har road segment ko ek hop maan kar doori likh sakta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use kar sakti hai.
-en: A system like IRCTC Maps could count each road segment as one hop when every segment has the same cost. Ola routing could use the same public idea.
+hi: IRCTC Maps har road segment ko ek hop maan kar doori likhta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
+en: IRCTC counts each road segment as one hop when every segment has the same cost. Ola routing uses the same public idea. In public, a passenger books a train and the site shows that booking's PNR.
 :::
 
 :::steps
@@ -32,7 +32,7 @@ captions: distance 0 | a neighbour | node 3
 pill: ok | hops
 step: 1. First visit | Pehli baar dikhe to distance likh do | focus: 0
 step: 2. Plus one | Parent ke hops mein ek segment jodo | focus: 1
-step: 3. Two hops | Yeh node Two hops hai. Picture mein iska kaam node 3 hai. | focus: 2
+step: 3. Two hops | "Count the road segments" mein Two hops aakhri stop hai, One hop ke baad. Neeche likha "node 3" batata hai ki is stop pe kya dekhna hai: Two hops ka matlab yahan node 3 hai. | focus: 2
 :::
 
 ### 1.1 BFS distance
@@ -45,8 +45,8 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. 1 | Jab har edge ka cost ho, doori hop count hai. | focus: 0
 step: 2. 0 | Kitni edges paar karni padi. | focus: 1
-step: 3. dist[0] = 0 | se tak zero edges hain, isliye . | focus: 2
-step: 4. dist[1] = 1 | Dono do edges ke hain, isliye . | focus: 3
+step: 3. dist[0] = 0 | 0 se 0 tak zero edges hain, isliye dist[0] = 0. | focus: 2
+step: 4. dist[1] = 1 | Dono do edges ke hain, isliye dist[3] = 2. | focus: 3
 :::
 
 Jab har edge ka cost `1` ho, doori hop count hai. Kitni edges paar karni padi. `0` se `0` tak zero edges hain, isliye `dist[0] = 0`. `0` se `1` ek edge hai, `dist[1] = 1`. `0` se `2` bhi ek edge hai, `dist[2] = 1`. `0` se `3` seedha edge nahi. Do raaste hain: `0-1-3` aur `0-2-3`. Dono do edges ke hain, isliye `dist[3] = 2`.
@@ -114,8 +114,8 @@ Pehli line `0` se `3` tak ke hops hain. Doosri line `0` se `1` tak ke hops hain.
 
 :::company
 name: Uber
-hi: Ek system jaise Uber Maps alag road costs ka sabse sasta raasta nikal sakta hai. Ola routing bhi yahi public idea use kar sakti hai.
-en: A system like Uber Maps could find the cheapest path when road costs differ. Ola routing could use the same public idea.
+hi: Uber Maps alag road costs ka sabse sasta raasta nikal hai. Ola routing bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: rider trip maangta hai aur paas ka driver accept karta hai.
+en: Uber finds the cheapest path when road costs differ. Ola routing uses the same public idea. In public, a rider requests a trip and a nearby driver accepts it.
 :::
 
 :::steps
@@ -125,8 +125,8 @@ nodes: Cost | Next | Relax
 captions: smallest first | priority queue | better total
 pill: ok | weights
 step: 1. Smallest cost first | Queue se sabse chhota distance nikalta hai | focus: 0
-step: 2. Relax | Naya total chhota ho to hi distance badlo | focus: 2
-step: 3. Next | Yeh node Next hai. Picture mein iska kaam priority queue hai. | focus: 1
+step: 3. Relax | Naya total chhota ho to hi distance badlo | focus: 2
+step: 2. Next | "Cheapest path" mein Next Cost aur Relax ke beech hai. Neeche likha "priority queue" batata hai ki is stop pe kya dekhna hai: Next ka matlab yahan priority queue hai. | focus: 1
 :::
 
 ### 2.1 Dijkstra
@@ -139,7 +139,7 @@ captions: shuru | check | result | edge
 pill: ok | trace
 step: 1. 1 | Ab edge ka cost nahi hai. | focus: 0
 step: 2. 0 | se ka ek hi hop hai, lekin weight hai. | focus: 1
-step: 3. 2 | se do hop hai, weights aur , total . | focus: 2
+step: 3. 2 | 0 se 3 do hop hai, weights 1 aur 1, total 2. | focus: 2
 step: 4. 4 | Hop count yahan sach nahi bolta. | focus: 3
 :::
 
@@ -223,8 +223,8 @@ Pehli line node `3` ka best cost hai. Doosri line node `2` ka best cost hai. Hop
 
 :::company
 name: Google Maps
-hi: Ek system jaise Google Maps Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai.
-en: A system like Google Maps Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit.
+hi: Google Maps Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
+en: Google Maps as system like Google Maps Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit. In public, a person searches a place and the map draws a route.
 :::
 
 :::steps
@@ -235,7 +235,7 @@ captions: BFS hops | Dijkstra | not this code
 pill: warn | limit
 step: 1. Same cost | BFS ki pehli visit shortest rehti hai | focus: 0
 step: 2. Different cost | Weights jodo, sirf hops mat gino | focus: 1
-step: 3. Negative | Yeh node Negative hai. Picture mein iska kaam not this code hai. | focus: 2
+step: 3. Negative | "When the shortcut fails" mein Negative aakhri stop hai, Different cost ke baad. Neeche likha "not this code" batata hai ki is stop pe kya dekhna hai: Negative ka matlab yahan not this code hai. | focus: 2
 :::
 
 ### 3.1 No negative weights here
