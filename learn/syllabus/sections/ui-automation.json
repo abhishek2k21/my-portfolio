@@ -1,0 +1,70 @@
+{
+  "id": "ui-automation",
+  "track": "sdet",
+  "order": 20,
+  "title": "UI Automation with Selenium & Playwright",
+  "blurb": "Locator, wait, page object, flaky tests, aur data-driven UI. Browser yahan start nahi hota.",
+  "blurbEn": "Locators, waits, page objects, flaky tests, and data-driven UI. No browser starts here.",
+  "chapters": [
+    {
+      "slug": "locators",
+      "title": "Locators",
+      "summary": "Id, css, xpath, aur ek concept-model jo locator string print karta hai.",
+      "summaryEn": "Id, css, xpath, and a concept model that prints a locator string."
+    },
+    {
+      "slug": "waits",
+      "title": "Waits",
+      "summary": "Visible, hidden, aur timeout ka concept-model, bina sleep ke.",
+      "summaryEn": "A concept model of visible, hidden, and timeout, with no sleep."
+    },
+    {
+      "slug": "page-object",
+      "title": "Page Object",
+      "summary": "Locator fields, action methods, aur do pages ka split.",
+      "summaryEn": "Locator fields, action methods, and a split across two pages."
+    },
+    {
+      "slug": "selenium-flow",
+      "title": "A Selenium Flow",
+      "summary": "Selenium ke char steps ka concept-model aur page object ke saath jod.",
+      "summaryEn": "A concept model of Selenium's four steps, joined to the page object."
+    },
+    {
+      "slug": "playwright-flow",
+      "title": "A Playwright Flow",
+      "summary": "Auto-wait aur expect visible ka concept-model, Selenium flow se compare.",
+      "summaryEn": "A concept model of auto-wait and expect visible, compared with the Selenium flow."
+    },
+    {
+      "slug": "framework-shape",
+      "title": "Framework Shape",
+      "summary": "Char folders aur yeh faisla ki kaun si cheez kis file mein rahe.",
+      "summaryEn": "Four folders and the choice of which thing lives in which file."
+    },
+    {
+      "slug": "flaky-tests",
+      "title": "Flaky Tests",
+      "summary": "Timing, animation, shared data, aur unke fixes ka concept-model.",
+      "summaryEn": "A concept model of timing, animation, shared data, and their fixes."
+    },
+    {
+      "slug": "cross-browser",
+      "title": "Cross-Browser Checks",
+      "summary": "Teen browser names ka fixed matrix aur ek layout gap ka model.",
+      "summaryEn": "A fixed matrix of three browser names and a model of one layout gap."
+    },
+    {
+      "slug": "reporting",
+      "title": "Test Reporting",
+      "summary": "Pass fail ki ek line aur screenshot ka naam, bina file ke.",
+      "summaryEn": "One line for pass or fail and a screenshot name, with no file written."
+    },
+    {
+      "slug": "data-driven-ui",
+      "title": "Data-Driven UI",
+      "summary": "Teen cases ka loop aur ek khali row ka fail, fixed order mein.",
+      "summaryEn": "A loop of three cases and a fail on an empty row, in a fixed order."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi" data-title-hi="CI/CD with Jenkins &amp; GitHub Actions — Course" data-title-en="CI/CD with Jenkins &amp; GitHub Actions — Course" data-desc-hi="Pipeline, Jenkinsfile, agents, artifacts, test gates, deploy, aur GitHub Actions. Jenkins yahan start nahi hota." data-desc-en="Pipeline, Jenkinsfile, agents, artifacts, test gates, deploy, aur GitHub Actions. Jenkins yahan start nahi hota.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>CI/CD with Jenkins &amp; GitHub Actions — Course</title>
+  <meta name="description" content="Pipeline, Jenkinsfile, agents, artifacts, test gates, deploy, aur GitHub Actions. Jenkins yahan start nahi hota.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">CI/CD with Jenkins &amp; GitHub Actions</p><ol class="chapter-nav"><li><a href="../../course/cicd/pipeline-basics/"><span class="num">01</span>Pipeline basics</a></li><li><a href="../../course/cicd/jenkinsfile/"><span class="num">02</span>The Jenkinsfile</a></li><li><a href="../../course/cicd/jenkins-agents/"><span class="num">03</span>Jenkins agents</a></li><li><a href="../../course/cicd/stages/"><span class="num">04</span>Stages and when</a></li><li><a href="../../course/cicd/artifacts/"><span class="num">05</span>Build artifacts</a></li><li><a href="../../course/cicd/test-gates/"><span class="num">06</span>Test gates</a></li><li><a href="../../course/cicd/deployments/"><span class="num">07</span>Deployments</a></li><li><a href="../../course/cicd/github-actions/"><span class="num">08</span>GitHub Actions</a></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Production &amp; DevOps</p>
+      <h1>CI/CD with Jenkins &amp; GitHub Actions</h1>
+      <p class="lede"><span class="lang-hi">Pipeline, Jenkinsfile, agents, artifacts, test gates, deploy, aur GitHub Actions. Jenkins yahan start nahi hota.</span><span class="lang-en">Pipelines, a Jenkinsfile, agents, artifacts, test gates, deploys, and GitHub Actions. Jenkins does not start here.</span></p>
+    </header>
+    <ol class="chapter-list"><li><a href="pipeline-basics/"><span class="num">01</span><span><strong><span class="lang-hi">Pipeline basics</span><span class="lang-en">Pipeline basics</span></strong><span class="summary"><span class="lang-hi">Pipeline ek fixed order hai: build, test, phir package. Fail par aage nahi badhte.</span><span class="lang-en">What a pipeline is, how CI differs from CD, and why a failed step stops the next one.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="jenkinsfile/"><span class="num">02</span><span><strong><span class="lang-hi">The Jenkinsfile</span><span class="lang-en">The Jenkinsfile</span></strong><span class="summary"><span class="lang-hi">Jenkinsfile repo mein pipeline ko code ki tarah rakhti hai.</span><span class="lang-en">The pipeline block, stages, steps, and post in a declarative Jenkinsfile.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="jenkins-agents/"><span class="num">03</span><span><strong><span class="lang-hi">Jenkins agents</span><span class="lang-en">Jenkins agents</span></strong><span class="summary"><span class="lang-hi">Agent woh machine hai jo steps chalati hai. Controller pe heavy build mat chalao.</span><span class="lang-en">The controller schedules work, the agent runs steps, and a label picks the machine.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="stages/"><span class="num">04</span><span><strong><span class="lang-hi">Stages and when</span><span class="lang-en">Stages and when</span></strong><span class="summary"><span class="lang-hi">Test har branch pe chalta hai. Deploy stage sirf main pe, when branch main ki wajah se.</span><span class="lang-en">A stage is a named phase, and when decides which branch runs that phase.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="artifacts/"><span class="num">05</span><span><strong><span class="lang-hi">Build artifacts</span><span class="lang-en">Build artifacts</span></strong><span class="summary"><span class="lang-hi">Artifact pipeline ki saved file hai. Build ek baar karo, wahi file deploy karo.</span><span class="lang-en">An artifact is the saved file a later step or a person uses without building again.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="test-gates/"><span class="num">06</span><span><strong><span class="lang-hi">Test gates</span><span class="lang-en">Test gates</span></strong><span class="summary"><span class="lang-hi">Khali report success nahi hai. Test command fail pe exit code de, junit XML publish kare.</span><span class="lang-en">The test command is the red gate, and the junit step publishes the report and can mark the build unstable.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="deployments/"><span class="num">07</span><span><strong><span class="lang-hi">Deployments</span><span class="lang-en">Deployments</span></strong><span class="summary"><span class="lang-hi">Deploy stage tested artifact ko main pe, input ke baad, bhejti hai. Token ki value file mein nahi.</span><span class="lang-en">Deploy sends the artifact that already passed tests, only from main, and the secret stays out of the file.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="github-actions/"><span class="num">08</span><span><strong><span class="lang-hi">GitHub Actions</span><span class="lang-en">GitHub Actions</span></strong><span class="summary"><span class="lang-hi">GitHub Actions workflow trigger, job, aur steps hai. Runner Jenkins agent jaisa hai.</span><span class="lang-en">In workflow YAML a job runs on a runner, and the steps are checkout, a JDK, and a test.</span></span></span><span class="badge badge--ready">Ready</span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

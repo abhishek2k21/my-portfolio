@@ -1,0 +1,46 @@
+{
+  "id": "agile",
+  "track": "career",
+  "order": 40,
+  "title": "Agile, Scrum & Jira",
+  "blurb": "Chhota release, roles, events, stories, board, aur bugs. Meeting ke liye meeting nahi.",
+  "blurbEn": "Small releases, roles, events, stories, a board, and bugs. Not a meeting for the sake of a meeting.",
+  "chapters": [
+    {
+      "slug": "why-agile",
+      "title": "Why Agile",
+      "summary": "Is hafte chhota tukda ship karo. Seekho. Phir agla tukda.",
+      "summaryEn": "Ship a small slice this week. Learn. Then the next slice."
+    },
+    {
+      "slug": "scrum-roles",
+      "title": "Scrum Roles",
+      "summary": "Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai.",
+      "summaryEn": "The product owner orders the work. The team builds it. The scrum master clears blockers."
+    },
+    {
+      "slug": "events",
+      "title": "Scrum Events",
+      "summary": "Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai.",
+      "summaryEn": "Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit."
+    },
+    {
+      "slug": "backlog-and-stories",
+      "title": "Backlog and Stories",
+      "summary": "Shopper ko refund status chahiye, taaki pata chale paise aa rahe hain.",
+      "summaryEn": "A shopper wants refund status, so they know the money is coming."
+    },
+    {
+      "slug": "jira-board",
+      "title": "A Board",
+      "summary": "To do, in progress, in review, done. Ek waqt pe ek card in progress.",
+      "summaryEn": "To do, in progress, in review, done. One card in progress at a time."
+    },
+    {
+      "slug": "estimation-and-bugs",
+      "title": "Estimation and Bugs",
+      "summary": "Yeh 3 hai, kyunki status page pehle ban chuka hai. Bug high severity, medium priority.",
+      "summaryEn": "A 3, because you have built a status page before. The bug is high severity and medium priority."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi" data-title-hi="HTML &amp; CSS from Zero — Course" data-title-en="HTML &amp; CSS from Zero — Course" data-desc-hi="Browser ka pehla hissa: HTML documents, forms, semantic tags, aur CSS se layout." data-desc-en="Browser ka pehla hissa: HTML documents, forms, semantic tags, aur CSS se layout.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>HTML &amp; CSS from Zero — Course</title>
+  <meta name="description" content="Browser ka pehla hissa: HTML documents, forms, semantic tags, aur CSS se layout.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">HTML &amp; CSS from Zero</p><ol class="chapter-nav"><li><a href="../../course/html-css/documents-and-tags/"><span class="num">01</span>Documents aur tags</a></li><li><a href="../../course/html-css/text-and-links/"><span class="num">02</span>Text aur links</a></li><li><a href="../../course/html-css/forms/"><span class="num">03</span>Forms</a></li><li><a href="../../course/html-css/semantic-html/"><span class="num">04</span>Semantic HTML</a></li><li><a href="../../course/html-css/css-selectors/"><span class="num">05</span>CSS selectors</a></li><li><a href="../../course/html-css/box-model/"><span class="num">06</span>Box model</a></li><li><a href="../../course/html-css/layout-flex/"><span class="num">07</span>Flex layout</a></li><li><a href="../../course/html-css/layout-grid/"><span class="num">08</span>Grid layout</a></li><li><a href="../../course/html-css/responsive/"><span class="num">09</span>Responsive pages</a></li><li><a href="../../course/html-css/accessibility-in-css/"><span class="num">10</span>Accessibility in CSS</a></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">Frontend</p>
+      <h1>HTML &amp; CSS from Zero</h1>
+      <p class="lede"><span class="lang-hi">Browser ka pehla hissa: HTML documents, forms, semantic tags, aur CSS se layout.</span><span class="lang-en">The first part of the browser path: HTML documents, forms, semantic tags, and layout with CSS.</span></p>
+    </header>
+    <ol class="chapter-list"><li><a href="documents-and-tags/"><span class="num">01</span><span><strong><span class="lang-hi">Documents aur tags</span><span class="lang-en">Documents and tags</span></strong><span class="summary"><span class="lang-hi">Doctype, element, attribute, nesting, aur chhota page.</span><span class="lang-en">What an HTML document is, what an element and an attribute mean, and how tags nest.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="text-and-links/"><span class="num">02</span><span><strong><span class="lang-hi">Text aur links</span><span class="lang-en">Text and links</span></strong><span class="summary"><span class="lang-hi">Heading levels, lists, href, strong, aur alt.</span><span class="lang-en">Sound HTML for headings, paragraphs, lists, links, emphasis, and images.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="forms/"><span class="num">03</span><span><strong><span class="lang-hi">Forms</span><span class="lang-en">Forms</span></strong><span class="summary"><span class="lang-hi">action, method, label, name, aur required.</span><span class="lang-en">From zero: the form, the label, inputs, choices, and browser checks.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="semantic-html/"><span class="num">04</span><span><strong><span class="lang-hi">Semantic HTML</span><span class="lang-en">Semantic HTML</span></strong><span class="summary"><span class="lang-hi">header, nav, main, article, aur button versus link.</span><span class="lang-en">The right name instead of div: landmarks, article, and button versus link.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="css-selectors/"><span class="num">05</span><span><strong><span class="lang-hi">CSS selectors</span><span class="lang-en">CSS selectors</span></strong><span class="summary"><span class="lang-hi">Selector, class, id, cascade, aur specificity tuple.</span><span class="lang-en">Selector, declaration, cascade, and specificity from zero.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="box-model/"><span class="num">06</span><span><strong><span class="lang-hi">Box model</span><span class="lang-en">Box model</span></strong><span class="summary"><span class="lang-hi">Char layers, border-box, aur vertical margin collapse.</span><span class="lang-en">Content, padding, border, margin, box-sizing, and margin collapse.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="layout-flex/"><span class="num">07</span><span><strong><span class="lang-hi">Flex layout</span><span class="lang-en">Flex layout</span></strong><span class="summary"><span class="lang-hi">display flex, main axis, flex shorthand, aur gap.</span><span class="lang-en">Flex container, axes, grow shrink basis, and alignment from zero.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="layout-grid/"><span class="num">08</span><span><strong><span class="lang-hi">Grid layout</span><span class="lang-en">Grid layout</span></strong><span class="summary"><span class="lang-hi">Columns, fr, span, aur grid versus flex.</span><span class="lang-en">Grid tracks, lines, fr, minmax, and how it differs from flex.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="responsive/"><span class="num">09</span><span><strong><span class="lang-hi">Responsive pages</span><span class="lang-en">Responsive pages</span></strong><span class="summary"><span class="lang-hi">Viewport meta, min-width queries, rem, aur fluid images.</span><span class="lang-en">Viewport, media queries, relative units, and mobile-first layout.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="accessibility-in-css/"><span class="num">10</span><span><strong><span class="lang-hi">Accessibility in CSS</span><span class="lang-en">Accessibility in CSS</span></strong><span class="summary"><span class="lang-hi">Contrast, focus-visible, reduced motion, aur 24px target.</span><span class="lang-en">Contrast, focus, reduced motion, target size, and visually hidden.</span></span></span><span class="badge badge--ready">Ready</span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

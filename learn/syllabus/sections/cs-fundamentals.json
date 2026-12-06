@@ -1,0 +1,80 @@
+{
+  "id": "cs-fundamentals",
+  "track": "sde",
+  "order": 100,
+  "title": "CS Fundamentals for Interviews",
+  "blurb": "Process, scheduling, memory, deadlock, aur network. URL ka order browser se response tak hai. Servers yahan nahi chalte.",
+  "blurbEn": "Processes, scheduling, memory, deadlock, and the network. The URL order runs from the browser to the response. Servers do not run here.",
+  "chapters": [
+    {
+      "slug": "process-and-thread",
+      "title": "Process aur thread",
+      "summary": "Ek pid, ek menu, do stacks. State new se terminated tak.",
+      "summaryEn": "One pid, one menu, two stacks. States from new to terminated.",
+      "group": "Operating systems"
+    },
+    {
+      "slug": "cpu-scheduling",
+      "title": "CPU scheduling",
+      "summary": "FCFS total 6. Round robin quantum 2, jobs 4 aur 3.",
+      "summaryEn": "FCFS totals 6. Round robin uses quantum 2 on bursts 4 and 3.",
+      "group": "Operating systems"
+    },
+    {
+      "slug": "virtual-memory",
+      "title": "Virtual memory",
+      "summary": "Page aur frame alag hain. Offset page ke andar ki doori hai.",
+      "summaryEn": "A page and a frame are different. The offset is the distance inside the page.",
+      "group": "Operating systems"
+    },
+    {
+      "slug": "os-deadlock",
+      "title": "Deadlock",
+      "summary": "A lock 1, B lock 2, phir dono wait. Trace return karta hai.",
+      "summaryEn": "A holds lock 1, B holds lock 2, then both wait. The trace returns.",
+      "group": "Operating systems"
+    },
+    {
+      "slug": "osi-and-tcpip",
+      "title": "OSI aur TCP/IP",
+      "summary": "OSI saat naam. TCP/IP unhe application, transport, internet, link mein samet-ta hai.",
+      "summaryEn": "OSI has seven names. TCP/IP folds them into application, transport, internet, and link.",
+      "group": "Networks"
+    },
+    {
+      "slug": "http-and-https",
+      "title": "HTTP aur HTTPS",
+      "summary": "Request line, status 200, aur TLS ke baad ciphertext.",
+      "summaryEn": "A request line, status 200, and ciphertext after TLS.",
+      "group": "Networks"
+    },
+    {
+      "slug": "dns",
+      "title": "DNS: naam se address",
+      "summary": "Naam pucho, documentation address mile, ya NXDOMAIN. Map zone ka stand-in hai.",
+      "summaryEn": "Ask a name, get a documentation address, or NXDOMAIN. The map stands in for a zone.",
+      "group": "Networks"
+    },
+    {
+      "slug": "tcp-vs-udp",
+      "title": "TCP aur UDP",
+      "summary": "Handshake ke baad connection. UDP mein retry nahi. Numbers lesson ke hain.",
+      "summaryEn": "A connection after the handshake. No retry in UDP. The numbers belong to the lesson.",
+      "group": "Networks"
+    },
+    {
+      "slug": "typing-a-url",
+      "title": "URL type karna",
+      "summary": "Saat line ka walk, documentation address, aur NXDOMAIN par stop.",
+      "summaryEn": "A seven-line walk, a documentation address, and a stop on NXDOMAIN.",
+      "group": "Networks"
+    },
+    {
+      "slug": "ports-and-sockets",
+      "title": "Port aur socket",
+      "summary": "Naam wale ports, do documentation addresses, listen phir accept. Koi real port nahi khula.",
+      "summaryEn": "Named ports, two documentation addresses, listen then accept. No real port opened.",
+      "group": "Networks"
+    }
+  ]
+}

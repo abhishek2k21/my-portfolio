@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Test Frameworks: JUnit 5 &amp; TestNG — Course" data-title-en="Test Frameworks: JUnit 5 &amp; TestNG — Course" data-desc-hi="JUnit structure, assertions, teen data rows, fixed-order parallel join, TestNG, aur Mockito ka counter. Jars nahi hain." data-desc-en="JUnit structure, assertions, teen data rows, fixed-order parallel join, TestNG, aur Mockito ka counter. Jars nahi hain.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>Test Frameworks: JUnit 5 &amp; TestNG — Course</title>
+  <meta name="description" content="JUnit structure, assertions, teen data rows, fixed-order parallel join, TestNG, aur Mockito ka counter. Jars nahi hain.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">Test Frameworks: JUnit 5 &amp; TestNG</p><ol class="chapter-nav"><li><a href="../../course/test-frameworks/junit5-structure/"><span class="num">01</span>JUnit 5 Structure</a></li><li><a href="../../course/test-frameworks/assertions/"><span class="num">02</span>Assertions</a></li><li><a href="../../course/test-frameworks/data-driven/"><span class="num">03</span>Data-Driven Tests</a></li><li><a href="../../course/test-frameworks/parallel-runs/"><span class="num">04</span>Parallel Runs</a></li><li><a href="../../course/test-frameworks/testng/"><span class="num">05</span>TestNG Groups and Priority</a></li><li><a href="../../course/test-frameworks/mockito/"><span class="num">06</span>Mockito as a Counter</a></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">SDET</p>
+      <h1>Test Frameworks: JUnit 5 &amp; TestNG</h1>
+      <p class="lede"><span class="lang-hi">JUnit structure, assertions, teen data rows, fixed-order parallel join, TestNG, aur Mockito ka counter. Jars nahi hain.</span><span class="lang-en">JUnit structure, assertions, three data rows, a fixed-order parallel join, TestNG, and a Mockito counter. The jars are not here.</span></p>
+    </header>
+    <ol class="chapter-list"><li><a href="junit5-structure/"><span class="num">01</span><span><strong><span class="lang-hi">JUnit 5 Structure</span><span class="lang-en">JUnit 5 Structure</span></strong><span class="summary"><span class="lang-hi">Test method, class, aur fixed order bina JUnit jar ke.</span><span class="lang-en">The @Test model is two methods that main calls. They print pass adds to 4 and pass adds zero. There is no jar.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="assertions/"><span class="num">02</span><span><strong><span class="lang-hi">Assertions</span><span class="lang-en">Assertions</span></strong><span class="summary"><span class="lang-hi">Equal check aur throw check, JUnit jar ke bina.</span><span class="lang-en">The assertEquals model prints expected and actual. assertThrows is a catch that says pass threw qty.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="data-driven/"><span class="num">03</span><span><strong><span class="lang-hi">Data-Driven Tests</span><span class="lang-en">Data-Driven Tests</span></strong><span class="summary"><span class="lang-hi">Parameterized test ka model, teen rows, ek method.</span><span class="lang-en">One loop prints three cases: 100, 0, and 10. A fail in the middle does not stop the loop.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="parallel-runs/"><span class="num">04</span><span><strong><span class="lang-hi">Parallel Runs</span><span class="lang-en">Parallel Runs</span></strong><span class="summary"><span class="lang-hi">Parallel ka idea aur ek join jo hamesha same order deta hai.</span><span class="lang-en">Two results are stored and printed in a fixed order. There is no thread and no race.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="testng/"><span class="num">05</span><span><strong><span class="lang-hi">TestNG Groups and Priority</span><span class="lang-en">TestNG Groups and Priority</span></strong><span class="summary"><span class="lang-hi">Groups aur priority ka concept-model, threads ke bina.</span><span class="lang-en">Priority 0 is login, 1 is search, and 2 is logout. smoke runs login. nightly runs search. There is no TestNG jar.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="mockito/"><span class="num">06</span><span><strong><span class="lang-hi">Mockito as a Counter</span><span class="lang-en">Mockito as a Counter</span></strong><span class="summary"><span class="lang-hi">Fake notifier, call count, aur miss ka fail.</span><span class="lang-en">The verify model is a counter. One send passes. save without send is fail send called 0. No mail is sent.</span></span></span><span class="badge badge--ready">Ready</span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

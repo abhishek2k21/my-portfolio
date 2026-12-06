@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Low Level Design &amp; Design Patterns — Course" data-title-en="Low Level Design &amp; Design Patterns — Course" data-desc-hi="OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai." data-desc-en="OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+    })();
+  </script>
+  <title>Low Level Design &amp; Design Patterns — Course</title>
+  <meta name="description" content="OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">Low Level Design &amp; Design Patterns</p><ol class="chapter-nav"><li><a href="../../course/lld/oop-recap/"><span class="num">01</span>Class, object, aur teen ideas</a></li><li><a href="../../course/lld/solid/"><span class="num">02</span>SOLID ke paanch letters</a></li><li><a href="../../course/lld/uml-basics/"><span class="num">03</span>Class box, association, multiplicity</a></li><li><a href="../../course/lld/creational-patterns/"><span class="num">04</span>Factory aur builder</a></li><li><a href="../../course/lld/structural-patterns/"><span class="num">05</span>Adapter aur decorator</a></li><li><a href="../../course/lld/behavioral-patterns/"><span class="num">06</span>Strategy aur observer</a></li><li><a href="../../course/lld/requirements-to-classes/"><span class="num">07</span>Requirement se classes</a></li><li><a href="../../course/lld/parking-lot/"><span class="num">08</span>Parking lot</a></li><li><a href="../../course/lld/bookmyshow/"><span class="num">09</span>Ek seat book karna</a></li><li><a href="../../course/lld/elevator/"><span class="num">10</span>Ek lift, ek shaft</a></li><li><a href="../../course/lld/splitwise/"><span class="num">11</span>300 ko teen logon mein</a></li><li><a href="../../course/lld/lru-cache/"><span class="num">12</span>LRU cache</a></li><li><a href="../../course/lld/snake-ladder/"><span class="num">13</span>Saanp token ko wapas bhejta hai</a></li><li><a href="../../course/lld/vending-machine/"><span class="num">14</span>Vending machine refund</a></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">SDE</p>
+      <h1>Low Level Design &amp; Design Patterns</h1>
+      <p class="lede"><span class="lang-hi">OOP, SOLID, UML, design patterns, aur chhote systems: parking, booking, lift, split, cache, board, aur vending. Har chapter mein Java ka chhota dry run hai.</span><span class="lang-en">OOP, SOLID, UML, design patterns, and small systems: parking, booking, a lift, a split, a cache, a board, and a vending machine. Each chapter includes a small Java dry run.</span></p>
+    </header>
+    <ol class="chapter-list"><li><a href="oop-recap/"><span class="num">01</span><span><strong><span class="lang-hi">Class, object, aur teen ideas</span><span class="lang-en">Class, object, and three ideas</span></strong><span class="summary"><span class="lang-hi">Wallet ka private balance 100 se 60 hota hai, aur bike aur cab ka kiraya alag hota hai.</span><span class="lang-en">A class is the plan, an object is one real thing, and a private field, inheritance, and polymorphism are walked with small lesson numbers.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="solid/"><span class="num">02</span><span><strong><span class="lang-hi">SOLID ke paanch letters</span><span class="lang-en">The five SOLID letters</span></strong><span class="summary"><span class="lang-hi">Check alag hai, receipt alag hai, aur checkout interface pe depend karta hai.</span><span class="lang-en">S is single responsibility, O is open closed, L is Liskov substitution, I is interface segregation, and D is dependency inversion.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="uml-basics/"><span class="num">03</span><span><strong><span class="lang-hi">Class box, association, multiplicity</span><span class="lang-en">Class box, association, multiplicity</span></strong><span class="summary"><span class="lang-hi">Cart ka box aur Asha ke do tickets, multiplicity 1 se 1..*.</span><span class="lang-en">The class box is in words, an association is a lasting link, and multiplicity is 1, 0..1, or 1..*. The steps diagram is the picture.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="creational-patterns/"><span class="num">04</span><span><strong><span class="lang-hi">Factory aur builder</span><span class="lang-en">Factory and builder</span></strong><span class="summary"><span class="lang-hi">Veg thali, egg thali, aur sesame bean mint. Soup refuse, sauce ke bina none.</span><span class="lang-en">A factory builds a plate from a kind, a builder adds parts in separate calls, and an unknown soup is refused.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="structural-patterns/"><span class="num">05</span><span><strong><span class="lang-hi">Adapter aur decorator</span><span class="lang-en">Adapter and decorator</span></strong><span class="summary"><span class="lang-hi">250 paise se 2 rupees, 99 se 0, aur shirt 800 se shirt+wrap 840.</span><span class="lang-en">An adapter turns paise into rupees, and a decorator adds a wrap fee of 40 on a shirt without editing the shirt class.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="behavioral-patterns/"><span class="num">06</span><span><strong><span class="lang-hi">Strategy aur observer</span><span class="lang-en">Strategy and observer</span></strong><span class="summary"><span class="lang-hi">Ek trip, do plans. Ek drop, do subscribers.</span><span class="lang-en">Strategy returns bike 30 or auto 52 for 4 kilometres, and an observer tells both an inbox and a banner about one drop.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="requirements-to-classes/"><span class="num">07</span><span><strong><span class="lang-hi">Requirement se classes</span><span class="lang-en">From a requirement to classes</span></strong><span class="summary"><span class="lang-hi">Customer, order, dish class hain. Place method hai. Pehla order idli 40 hai.</span><span class="lang-en">A noun becomes a class, a verb becomes a method, and a word such as quickly is skipped. The first ticket is order 12 idli 40.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="parking-lot/"><span class="num">08</span><span><strong><span class="lang-hi">Parking lot</span><span class="lang-en">Parking lot</span></strong><span class="summary"><span class="lang-hi">Park A1, full on the second car, leave with the right plate, then park the next one.</span><span class="lang-en">Car KA01AB1234 parks in spot A1, a second car gets full, and after leave the next plate can park.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="bookmyshow/"><span class="num">09</span><span><strong><span class="lang-hi">Ek seat book karna</span><span class="lang-en">Booking one seat</span></strong><span class="summary"><span class="lang-hi">A1 booked for Neha, A1 taken on the second try, A2 stays free, B9 does not exist.</span><span class="lang-en">Seat A1 is booked for Neha, a second booking is taken, and the neighbour seat A2 stays free.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="elevator/"><span class="num">10</span><span><strong><span class="lang-hi">Ek lift, ek shaft</span><span class="lang-en">One lift, one shaft</span></strong><span class="summary"><span class="lang-hi">Press 3 goes from 0 to 3. Press 9 is rejected. Direction is up, down, or stay.</span><span class="lang-en">The lift moves from floor 0 to 3, floor 9 is rejected, and up, down, and stay are separate lines.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="splitwise/"><span class="num">11</span><span><strong><span class="lang-hi">300 ko teen logon mein</span><span class="lang-en">300 among three people</span></strong><span class="summary"><span class="lang-hi">Equal split of 300 is 100 each. A remainder means the bill does not divide cleanly.</span><span class="lang-en">A paid 300, the share is 100, B and C each owe A 100, and 100 among three leaves a remainder of 1.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="lru-cache/"><span class="num">12</span><span><strong><span class="lang-hi">LRU cache</span><span class="lang-en">LRU cache</span></strong><span class="summary"><span class="lang-hi">put 1, put 2, get 1, put 3 evicts 2. A miss on 9 does not create a key.</span><span class="lang-en">At capacity 2, get 1 makes that key recent, so put 3 evicts key 2. A miss does not insert.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="snake-ladder/"><span class="num">13</span><span><strong><span class="lang-hi">Saanp token ko wapas bhejta hai</span><span class="lang-en">A snake sends the token back</span></strong><span class="summary"><span class="lang-hi">Snake 14 to 7. Ladder 3 to 11. A roll past 20 does not move.</span><span class="lang-en">A token on square 14 returns to 7, square 8 has no jump, and a roll past 20 leaves the token where it was.</span></span></span><span class="badge badge--ready">Ready</span></a></li><li><a href="vending-machine/"><span class="num">14</span><span><strong><span class="lang-hi">Vending machine refund</span><span class="lang-en">Vending machine refund</span></strong><span class="summary"><span class="lang-hi">Price 20, insert 50, refund 30. Cancel returns the coins, then 0.</span><span class="lang-en">Insert 50 for an item priced at 20 and the refund is 30. If the item is unavailable, 15 comes back in full, and the next cancel returns 0.</span></span></span><span class="badge badge--ready">Ready</span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

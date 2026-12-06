@@ -1,0 +1,130 @@
+{
+  "id": "spring",
+  "track": "sde",
+  "order": 40,
+  "title": "Spring Boot",
+  "blurb": "Spring Boot ka interview path hai: IoC, REST, JPA, security, tests, aur production ideas, order 12 aur amount 100 ke saath.",
+  "blurbEn": "The Spring Boot interview path: IoC, REST, JPA, security, tests, and production ideas, walked with order 12 and amount 100.",
+  "chapters": [
+    {
+      "slug": "spring-core-di",
+      "title": "IoC aur Dependency Injection",
+      "summary": "Container object banata hai aur helper bahar se aata hai.",
+      "summaryEn": "The container builds objects and the helper arrives from outside."
+    },
+    {
+      "slug": "beans",
+      "title": "Bean scope aur lifecycle",
+      "summary": "Singleton ek object share karta hai, prototype naya banata hai, aur lifecycle construct se close tak jaati hai.",
+      "summaryEn": "Singleton shares one object, prototype builds a new one, and the lifecycle runs from construct to close."
+    },
+    {
+      "slug": "spring-boot-basics",
+      "title": "Spring Boot starter aur embedded server",
+      "summary": "Starter jars ka bundle hai, aur embedded server usi process ke andar request sunta hai.",
+      "summaryEn": "A starter is a bundle of jars, and the embedded server listens inside the same process."
+    },
+    {
+      "slug": "config-profiles",
+      "title": "Config aur profiles",
+      "summary": "Properties bind hoti hain, profile file chunti hai, aur env secret override karta hai.",
+      "summaryEn": "Properties bind into fields, a profile picks the file, and an environment value overrides a secret."
+    },
+    {
+      "slug": "rest-apis",
+      "title": "REST controllers",
+      "summary": "Controller path se method chunta hai aur status code se result batata hai.",
+      "summaryEn": "A controller picks a method from the path and reports the result with a status code."
+    },
+    {
+      "slug": "validation",
+      "title": "Validation",
+      "summary": "Annotations input ko method se pehle check karti hain, aur field error client ko saaf message deti hai.",
+      "summaryEn": "Annotations check input before the method runs, and a field error gives the client a clear message."
+    },
+    {
+      "slug": "exception-handling",
+      "title": "Exception handling",
+      "summary": "Advice exception ko status code aur chhoti error body mein badalti hai, stack trace client ko nahi milti.",
+      "summaryEn": "Advice turns an exception into a status code and a small error body, and the client never sees a stack trace."
+    },
+    {
+      "slug": "spring-data-jpa",
+      "title": "Spring Data JPA",
+      "summary": "Entity row ka map hai, repository method naam se query banati hai, aur save id de sakti hai.",
+      "summaryEn": "An entity maps a row, a repository method name builds a query, and save can assign an id."
+    },
+    {
+      "slug": "transactions",
+      "title": "Transactions",
+      "summary": "Ek transaction do writes ko ek saath commit karta hai, aur short payment pe dono rollback ho jate hain.",
+      "summaryEn": "One transaction commits two writes together, and a short payment rolls both of them back."
+    },
+    {
+      "slug": "n-plus-one",
+      "title": "N+1 queries",
+      "summary": "Ek query parents laati hai aur phir har child ke liye ek aur query chalti hai. Join fetch unhe ek query mein laata hai.",
+      "summaryEn": "One query loads parents and then one more query runs per child. A join fetch loads them in one query."
+    },
+    {
+      "slug": "spring-security-jwt",
+      "title": "Spring Security aur JWT",
+      "summary": "Authentication batati hai aap kaun ho, authorization batati hai aap kya kar sakte ho, aur JWT ek signed token hai.",
+      "summaryEn": "Authentication says who you are, authorization says what you may do, and a JWT is a signed token."
+    },
+    {
+      "slug": "testing",
+      "title": "Testing: JUnit, Mockito, MockMvc, Testcontainers",
+      "summary": "JUnit assert karta hai, Mockito stub karta hai, MockMvc HTTP status check karta hai, aur Testcontainers asli database uthata hai.",
+      "summaryEn": "JUnit asserts, Mockito stubs, MockMvc checks an HTTP status, and Testcontainers starts a real database."
+    },
+    {
+      "slug": "actuator",
+      "title": "Actuator",
+      "summary": "Health UP ya DOWN batata hai, aur metrics counter request ginata hai. Har endpoint public nahi hota.",
+      "summaryEn": "Health says UP or DOWN, and a metrics counter counts requests. Not every endpoint should be public."
+    },
+    {
+      "slug": "caching",
+      "title": "Caching",
+      "summary": "Pehli read load karti hai, doosri cache se aati hai, aur update ke baad key hataani padti hai.",
+      "summaryEn": "The first read loads, the second read comes from cache, and an update must remove the key."
+    },
+    {
+      "slug": "async",
+      "title": "Async kaam",
+      "summary": "Async method caller ko rokta nahi, lekin pool bounded hona chahiye aur payment jise user dekh raha hai use async mat banao.",
+      "summaryEn": "An async method does not block the caller, but the pool should be bounded, and a payment the user is watching should not be async."
+    },
+    {
+      "slug": "microservices",
+      "title": "Microservices, Feign, WebClient, discovery",
+      "summary": "Service business ke hisaab se banti hai, HTTP client timeout ke saath call karta hai, aur discovery healthy host chunta hai.",
+      "summaryEn": "A service is split by business, an HTTP client calls with a timeout, and discovery picks a healthy host."
+    },
+    {
+      "slug": "resilience",
+      "title": "Resilience: timeout, retry, circuit breaker",
+      "summary": "Timeout wait ko limit karta hai, retry sirf safe call pe hota hai, aur circuit breaker fail ke baad call skip karta hai.",
+      "summaryEn": "A timeout limits the wait, a retry is only for a safe call, and a circuit breaker skips the call after failures."
+    },
+    {
+      "slug": "deployment",
+      "title": "Deployment: jar aur env",
+      "summary": "Ek runnable jar process start karta hai, env config deta hai, aur health batata hai process up hai ya traffic ke liye ready hai.",
+      "summaryEn": "One runnable jar starts the process, the environment supplies config, and health says whether the process is up or ready for traffic."
+    },
+    {
+      "slug": "api-docs",
+      "title": "OpenAPI docs",
+      "summary": "OpenAPI ek contract hai jo path aur example dikhata hai. Code badle aur doc na badle to client toot jata hai.",
+      "summaryEn": "OpenAPI is a contract that shows a path and an example. If the code changes and the doc does not, the client breaks."
+    },
+    {
+      "slug": "service-calls",
+      "title": "Services ke beech sync aur async",
+      "summary": "Sync tab hai jab user jawab dekh raha ho. Async event tab hai jab baad ka kaam response ke baad ho sake.",
+      "summaryEn": "Sync is for the answer the user is watching. An async event is for work that can happen after the response."
+    }
+  ]
+}
