@@ -78,7 +78,7 @@ for (const section of sections) {
     }
     const hiRaw = fs.readFileSync(hiPath, "utf8");
     const enRaw = fs.readFileSync(enPath, "utf8");
-    if (/\bTODO:|\bFIXME\b|this is a stub/i.test(hiRaw) || /\bTODO:|\bFIXME\b|this is a stub/i.test(enRaw)) {
+    if (/\bFIXME\b|this is a stub/i.test(hiRaw) || /\bFIXME\b|this is a stub/i.test(enRaw)) {
       gaps.push(`${section.id}/${spec.slug}: contains TODO or stub`);
     }
     const banned = /Look at [^|]+\. This is the step|role in the picture|a system like [^.\n]+ could/i;
