@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Product Analytics</p><ol class="chapter-nav"><li><a href="../../../course/product-analytics/tracking-plan/"><span class="num">01</span><span class="lang-hi">Tracking plan</span><span class="lang-en">Tracking plan</span></a></li><li><a href="../../../course/product-analytics/funnels/"><span class="num">02</span><span class="lang-hi">Funnels</span><span class="lang-en">Funnels</span></a></li><li><a href="../../../course/product-analytics/retention/"><span class="num">03</span><span class="lang-hi">Retention</span><span class="lang-en">Retention</span></a></li><li><a href="../../../course/product-analytics/cohorts/"><span class="num">04</span><span class="lang-hi">Cohorts</span><span class="lang-en">Cohorts</span></a></li><li><a href="../../../course/product-analytics/ab-testing/" aria-current="page"><span class="num">05</span><span class="lang-hi">A/B testing</span><span class="lang-en">A/B testing</span></a></li><li><a href="../../../course/product-analytics/analytics-tools/"><span class="num">06</span><span class="lang-hi">Analytics tools</span><span class="lang-en">Analytics tools</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a><ol class="chapter-nav"><li><a href="../../../course/product-analytics/tracking-plan/"><span class="num">01</span><span class="lang-hi">Tracking plan</span><span class="lang-en">Tracking plan</span></a></li><li><a href="../../../course/product-analytics/funnels/"><span class="num">02</span><span class="lang-hi">Funnels</span><span class="lang-en">Funnels</span></a></li><li><a href="../../../course/product-analytics/retention/"><span class="num">03</span><span class="lang-hi">Retention</span><span class="lang-en">Retention</span></a></li><li><a href="../../../course/product-analytics/cohorts/"><span class="num">04</span><span class="lang-hi">Cohorts</span><span class="lang-en">Cohorts</span></a></li><li><a href="../../../course/product-analytics/ab-testing/" aria-current="page"><span class="num">05</span><span class="lang-hi">A/B testing</span><span class="lang-en">A/B testing</span></a></li><li><a href="../../../course/product-analytics/analytics-tools/"><span class="num">06</span><span class="lang-hi">Analytics tools</span><span class="lang-en">Analytics tools</span></a></li></ol></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -123,7 +123,7 @@ not a Flipkart experiment</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -137,43 +137,43 @@ not a Flipkart experiment</code></pre></figure>
 <ul><li><strong>1. Control and variant.</strong> Random split isliye hai taaki dono groups similar hon. Agar sirf naye users ko variant do to comparison bias ho jaati hai. Sticky assignment ka matlab same user har visit pe same arm dekhe. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. 10 and 11 are not a win.</strong> 10 percent aur 11 percent sirf yeh dikhane ke liye hain ki chhota farak bhi badi sample maangta hai. Inhe measured rates mat kaho. Koi test chala hi nahi. Koi confidence interval nahi diya gaya. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe.</li><li><strong>3. Ship or not.</strong> Jab sample poori ho aur primary metric better ho aur guardrail na toote, tab ship socho. Is page pe woh condition true nahi hui, kyunki test hua hi nahi. Winner line nahi hai. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho.</li><li><strong>4. Read the note.</strong> Text file control, variant, aur label rakhegi: illustration, not a measured result, no winner. Example output wahi kehta hai. Koi p-value nahi. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe.</li><li><strong>5. Edge.</strong> 100 logon pe noise ho sakta hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Control aur variant?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Control purana, variant naya, random split.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Control purana, variant naya, random split.</p>
 <ol><li>Sticky same user.</li><li>50-50 rule nahi.</li><li>Flipkart split nahi.</li></ol>
 <p><strong>Edges:</strong> Bias se bacho.</p></div></details>
 <ol start="2"><li>10 aur 11 kya hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Illustration, measured rates nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Illustration, measured rates nahi.</p>
 <ol><li>Chhota gap badi sample.</li><li>Winner nahi.</li><li>p-value nahi.</li></ol>
 <p><strong>Edges:</strong> 100 logon pe noise ho sakta hai.</p></div></details>
 <ol start="3"><li>Metric kab chunte ho?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test se pehle.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test se pehle.</p>
 <ol><li>Pay ek example hai.</li><li>Baad mein badalna cheating jaisa hai.</li><li>Funnel ka 80 yahan nahi.</li></ol>
 <p><strong>Edges:</strong> Ek primary metric.</p></div></details>
 <ol start="4"><li>Peeking kyun galat?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Luck ko winner bana deta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Luck ko winner bana deta hai.</p>
 <ol><li>Stop rule pehle.</li><li>Sample size number yahan nahi.</li><li>Kai metrics se best mat chuno.</li></ol>
 <p><strong>Edges:</strong> Primary ek hi.</p></div></details>
 <ol start="5"><li>Ship kab?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Sample poori, metric better, guardrail safe. Yahan yeh true nahi hua.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Sample poori, metric better, guardrail safe. Yahan yeh true nahi hua.</p>
 <ol><li>Test hua hi nahi.</li><li>Lift percent nahi.</li><li>Ship ke baad watch.</li></ol>
 <p><strong>Edges:</strong> Winner line nahi hai.</p></div></details>
 <ol start="6"><li>Errors badhen to?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test rok do.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test rok do.</p>
 <ol><li>User ko nuksan mat do.</li><li>Legal advice nahi.</li><li>Error count sample mein nahi.</li></ol>
 <p><strong>Edges:</strong> Flipkart result nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe A/B note likho: control 8 percent, variant 9 percent, label illustration not a result, winner none. Metric pay conversion pehle se likho. Stop rule ki jagah likho sample size not calculated here. Flipkart ka number mat use karna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>A/B test kya hai?</summary><div class="qa__a prose"><p>Random split: control purana, variant naya, ek metric pehle se. Flipkart ka live test nahi hai.</p>
+<details class="note qa" id="hi-q1"><summary>A/B test kya hai?</summary><div class="qa__a prose"><p>Random split: control purana, variant naya, ek metric pehle se. Flipkart ka live test nahi hai.</p>
 <p>10 aur 11 illustration hain, result nahi.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Chhote farak ka matlab?</summary><div class="qa__a prose"><p>10 se 11 chhota farak hai jo badi sample maangta hai. 100 logon pe yeh noise ho sakta hai. Formula ka output yahan nahi diya.</p>
+<details class="note qa" id="hi-q2"><summary>Chhote farak ka matlab?</summary><div class="qa__a prose"><p>10 se 11 chhota farak hai jo badi sample maangta hai. 100 logon pe yeh noise ho sakta hai. Formula ka output yahan nahi diya.</p>
 <p>Measured rates nahi hain. p-value nahi hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Metric baad mein kyun nahi badalte?</summary><div class="qa__a prose"><p>Woh cheating jaisa hai. Primary ek hai. Guardrail dekh sakte ho, winner usse nahi chunte. Funnel ka 80 is test ka number nahi hai.</p>
+<details class="note qa" id="hi-q3"><summary>Metric baad mein kyun nahi badalte?</summary><div class="qa__a prose"><p>Woh cheating jaisa hai. Primary ek hai. Guardrail dekh sakte ho, winner usse nahi chunte. Funnel ka 80 is test ka number nahi hai.</p>
 <p>Pay conversion example hai.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Peeking kya bigadta hai?</summary><div class="qa__a prose"><p>Luck ko winner bana deta hai. Stop rule pehle likho. Kai metrics mein se best chunna bhi wahi galti hai.</p>
+<details class="note qa" id="hi-q4"><summary>Peeking kya bigadta hai?</summary><div class="qa__a prose"><p>Luck ko winner bana deta hai. Stop rule pehle likho. Kai metrics mein se best chunna bhi wahi galti hai.</p>
 <p>Yahan stop ka number nahi diya.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Winner line kyun nahi?</summary><div class="qa__a prose"><p>Test chala hi nahi. Condition true nahi hui. Lift percent measure nahi hua. Ship ke baad bhi watch karna hota hai.</p>
+<details class="note qa" id="hi-q5"><summary>Winner line kyun nahi?</summary><div class="qa__a prose"><p>Test chala hi nahi. Condition true nahi hui. Lift percent measure nahi hua. Ship ke baad bhi watch karna hota hai.</p>
 <p>Calculator output aapka hai, lesson ka nahi.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Harm ho to kya?</summary><div class="qa__a prose"><p>Variant band karo. User ko nuksan mat do. Yeh ethics hai, legal advice nahi. Error count sample mein nahi hai.</p>
+<details class="note qa" id="hi-q6"><summary>Harm ho to kya?</summary><div class="qa__a prose"><p>Variant band karo. User ko nuksan mat do. Yeh ethics hai, legal advice nahi. Error count sample mein nahi hai.</p>
 <p>10 aur 11 generic hain, Flipkart checkout nahi.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../cohorts/"><span>Pichla</span><strong>Cohorts</strong></a><a class="pager__next" href="../analytics-tools/"><span>Agla</span><strong>Analytics tools</strong></a></nav>
     </div>
@@ -233,7 +233,7 @@ not a Flipkart experiment</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -247,43 +247,43 @@ not a Flipkart experiment</code></pre></figure>
 <ul><li><strong>1. Control and variant.</strong> The random split exists so the two groups are similar. If you give the variant only to new users, the comparison is biased. Sticky assignment means the same user sees the same arm on every visit. Even a small difference in an A/B test needs a sample size. Do not write a winner.</li><li><strong>2. 10 and 11 are not a win.</strong> 10 percent and 11 percent are only there to show that a small gap still needs a large sample. Do not call them measured rates. No test ran. No confidence interval is given. Do not put a personal detail in the event. A city or a count is enough when the plan says so.</li><li><strong>3. Ship or not.</strong> When the sample is complete, the primary metric is better, and the guardrail did not break, then think about shipping. That condition did not become true on this page, because no test ran. There is no winner line. Do not write a winner.</li><li><strong>4. Read the note.</strong> The text file will keep control, variant, and a label: illustration, not a measured result, no winner. The example output says the same. There is no p-value. Do not put a personal detail in the event. A city or a count is enough when the plan says so. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>5. Edge.</strong> On 100 people it can be noise.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What are control and variant?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Control is old, variant is new, random split.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Control is old, variant is new, random split.</p>
 <ol><li>Sticky means the same user.</li><li>50-50 is not a rule.</li><li>Not a Flipkart split.</li></ol>
 <p><strong>Edges:</strong> Avoid bias.</p></div></details>
 <ol start="2"><li>What are 10 and 11?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An illustration, not measured rates.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An illustration, not measured rates.</p>
 <ol><li>A small gap needs a large sample.</li><li>No winner.</li><li>No p-value.</li></ol>
 <p><strong>Edges:</strong> On 100 people it can be noise.</p></div></details>
 <ol start="3"><li>When do you choose the metric?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Before the test.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Before the test.</p>
 <ol><li>Pay is one example.</li><li>Changing it later is like cheating.</li><li>The funnel's 80 is not here.</li></ol>
 <p><strong>Edges:</strong> One primary metric.</p></div></details>
 <ol start="4"><li>Why is peeking wrong?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It turns luck into a winner.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It turns luck into a winner.</p>
 <ol><li>Write the stop rule first.</li><li>There is no sample size number here.</li><li>Do not pick the best of many metrics.</li></ol>
 <p><strong>Edges:</strong> Only one primary.</p></div></details>
 <ol start="5"><li>When do you ship?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When the sample is complete, the metric is better, and the guardrail is safe. That did not become true here.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When the sample is complete, the metric is better, and the guardrail is safe. That did not become true here.</p>
 <ol><li>No test ran.</li><li>No lift percent.</li><li>Watch after you ship.</li></ol>
 <p><strong>Edges:</strong> There is no winner line.</p></div></details>
 <ol start="6"><li>What if errors rise?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Stop the test.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Stop the test.</p>
 <ol><li>Do not harm the user.</li><li>This is not legal advice.</li><li>There is no error count in the sample.</li></ol>
 <p><strong>Edges:</strong> Not a Flipkart result.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write an A/B note: control 8 percent, variant 9 percent, label illustration not a result, winner none. Write the metric pay conversion ahead of time. In place of a stop rule, write sample size not calculated here. Do not use a Flipkart number.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is an A/B test?</summary><div class="qa__a prose"><p>A random split: control is old, variant is new, and one metric is chosen ahead of time. This is not Flipkart's live test.</p>
+<details class="note qa" id="en-q1"><summary>What is an A/B test?</summary><div class="qa__a prose"><p>A random split: control is old, variant is new, and one metric is chosen ahead of time. This is not Flipkart's live test.</p>
 <p>10 and 11 are an illustration, not a result.</p></div></details>
-<details class="qa" id="en-q2"><summary>What does a small gap mean?</summary><div class="qa__a prose"><p>10 to 11 is a small gap that needs a large sample. On 100 people it can be noise. No formula output is given here.</p>
+<details class="note qa" id="en-q2"><summary>What does a small gap mean?</summary><div class="qa__a prose"><p>10 to 11 is a small gap that needs a large sample. On 100 people it can be noise. No formula output is given here.</p>
 <p>They are not measured rates. There is no p-value.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why not change the metric afterward?</summary><div class="qa__a prose"><p>That is like cheating. There is one primary. You can watch a guardrail. You do not pick the winner from it. The funnel's 80 is not this test's number.</p>
+<details class="note qa" id="en-q3"><summary>Why not change the metric afterward?</summary><div class="qa__a prose"><p>That is like cheating. There is one primary. You can watch a guardrail. You do not pick the winner from it. The funnel's 80 is not this test's number.</p>
 <p>Pay conversion is the example.</p></div></details>
-<details class="qa" id="en-q4"><summary>What does peeking break?</summary><div class="qa__a prose"><p>It turns luck into a winner. Write the stop rule first. Picking the best of many metrics is the same mistake.</p>
+<details class="note qa" id="en-q4"><summary>What does peeking break?</summary><div class="qa__a prose"><p>It turns luck into a winner. Write the stop rule first. Picking the best of many metrics is the same mistake.</p>
 <p>The stop number is not given here.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is there no winner line?</summary><div class="qa__a prose"><p>No test ran. The condition did not become true. No lift percent was measured. You still watch after a ship.</p>
+<details class="note qa" id="en-q5"><summary>Why is there no winner line?</summary><div class="qa__a prose"><p>No test ran. The condition did not become true. No lift percent was measured. You still watch after a ship.</p>
 <p>A calculator output is yours, not the lesson's.</p></div></details>
-<details class="qa" id="en-q6"><summary>What if there is harm?</summary><div class="qa__a prose"><p>Turn the variant off. Do not harm the user. This is ethics, not legal advice. There is no error count in the sample.</p>
+<details class="note qa" id="en-q6"><summary>What if there is harm?</summary><div class="qa__a prose"><p>Turn the variant off. Do not harm the user. This is ethics, not legal advice. There is no error count in the sample.</p>
 <p>10 and 11 are generic, not a Flipkart checkout.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../cohorts/"><span>Previous</span><strong>Cohorts</strong></a><a class="pager__next" href="../analytics-tools/"><span>Next</span><strong>Analytics tools</strong></a></nav>
     </div>

@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Performance Testing with JMeter &amp; k6</p><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/" aria-current="page"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/" aria-current="page"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -132,7 +132,7 @@ tool not started</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -146,43 +146,43 @@ tool not started</code></pre></figure>
 <ul><li><strong>1. Paanch naam.</strong> Smoke ka kaam speed naapna nahi hai. Smoke yeh poochta hai ki path jawab deta hai ya nahi, chhote count pe. 5 users lesson choice hain. IRCTC ka login page aap claim nahi karte. Average 50 pichhle load chapter wala number hai, yahan bhi assumption. Use peak mat kehna. Ordinary ka matlab roz ka lesson plan hai, roz ki asli line nahi. Agar smoke pe hi error aaye, peak mat chalao. Yahan chalta kuch hai nahi, lekin rule yaad rakho. Pehle chhota, phir bada.</li><li><strong>2. Ek path.</strong> Ek path pe kai scenarios isliye hain taaki aap sawal badlo, system ka naam na badlo. IRCTC story ek hi rehti hai. Count badalta hai. Agar aap har count pe naya company naam likhoge, reader sochega paanch alag sites measure hui hain. Nahi hui. Ek file, paanch numbers, ek flag. Example output mein paanchon numbers aur flag dikhne chahiye. Duration not set bhi likhna, kyunki woh field gayab hai.</li><li><strong>3. Report line.</strong> Ek report line aisi hoti hai: peak, 200, lesson-scenarios.yml, lesson assumption, not live bookings. IRCTC ka naam optional story hai, number ka source nahi. Agar line mein sirf IRCTC 200 ho, use kaato. Reader ko source chahiye. Duration not set alag line hai. Use khali mat chhodo, warna koi 60 minutes bhar dega. Khali field jhoot ko invite karti hai. Aap use bolte ho.</li><li><strong>4. Bolna.</strong> Ek minute: smoke 5, average 50, peak 200, soak 30, spike 5 se 200. Sab lesson assumption hain. IRCTC ticket line nahi. Duration YAML mein nahi, isliye not set. Tool start nahi hota. Source file ka naam hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</li><li><strong>5. Edge.</strong> Same number, different question.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Paanch scenarios ke counts kya hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Smoke 5, average 50, peak 200, soak 30, spike 5 se 200. Sab assumption.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Smoke 5, average 50, peak 200, soak 30, spike 5 se 200. Sab assumption.</p>
 <ol><li>IRCTC ticket line nahi.</li><li>Duration set nahi hai.</li><li>Tool off hai.</li><li>Flag not live bookings true hai.</li></ol>
 <p><strong>Edges:</strong> PNR nahi likhte.</p></div></details>
 <ol start="2"><li>Smoke aur peak ka order kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pehle smoke. Agar smoke pe error ho to peak nahi. Yahan koi run nahi hua.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pehle smoke. Agar smoke pe error ho to peak nahi. Yahan koi run nahi hua.</p>
 <ol><li>5 path check hai, speed nahi.</li><li>200 morning crowd nahi.</li><li>Order measurement nahi hai.</li><li>Incident nahi likhte.</li></ol>
 <p><strong>Edges:</strong> Waitlist 200 se nahi banti.</p></div></details>
 <ol start="3"><li>200 do baar kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Peak steady bada count hai. Spike jump ka end hai. Lesson ne unhe barabar rakha, measure nahi kiya.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Peak steady bada count hai. Spike jump ka end hai. Lesson ne unhe barabar rakha, measure nahi kiya.</p>
 <ol><li>Sawal alag hai.</li><li>Schedule nahi likhte.</li><li>Average spike ko chhupata hai.</li><li>Flag true rehta hai.</li></ol>
 <p><strong>Edges:</strong> Same number, different question.</p></div></details>
 <ol start="4"><li>Duration blank kyun nahi chhodte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Khali field mein koi 60 minutes bhar deta hai. Likho duration not set.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Khali field mein koi 60 minutes bhar deta hai. Likho duration not set.</p>
 <ol><li>YAML mein minutes nahi hain.</li><li>Source file ka naam likho.</li><li>IRCTC 200 akela kaafi nahi.</li><li>Gossip bina source ke hai.</li></ol>
 <p><strong>Edges:</strong> Minutes invent mat karna.</p></div></details>
 <ol start="5"><li>10 aur 20 is file mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh k6 aur JMeter ke cards hain. Alag sawal. Mix jhoot hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh k6 aur JMeter ke cards hain. Alag sawal. Mix jhoot hai.</p>
 <ol><li>Ek graph pe mat lao.</li><li>Station naam mat jodo.</li><li>Paanch numbers kaafi hain.</li><li>Company number nahi hai.</li></ol>
 <p><strong>Edges:</strong> Source har row pe likho.</p></div></details>
 <ol start="6"><li>450 ms is page pe kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh agle results chapter ka assumption hoga. Is YAML ka output nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh agle results chapter ka assumption hoga. Is YAML ka output nahi.</p>
 <ol><li>Scenario count hai.</li><li>Result samples hain.</li><li>Run dono nahi de raha.</li><li>Pages alag rakho.</li></ol>
 <p><strong>Edges:</strong> IRCTC speed claim nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi yaml: search_smoke 3, label lesson assumption, not_live_bookings true, duration not set. Purani smoke 5 mat badalna. IRCTC booking id mat likhna. Tool mat chalao. Example output: search smoke 3, not a booking line.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Scenario kya hota hai?</summary><div class="qa__a prose"><p>Ek plan ka naam: kaun sa count, kis sawal ke liye. Smoke 5, average 50, peak 200, soak 30, spike 5 se 200.</p>
+<details class="note qa" id="hi-q1"><summary>Scenario kya hota hai?</summary><div class="qa__a prose"><p>Ek plan ka naam: kaun sa count, kis sawal ke liye. Smoke 5, average 50, peak 200, soak 30, spike 5 se 200.</p>
 <p>Sab lesson assumption hain. IRCTC ki ticket line nahi. Tool start nahi hota.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Smoke peak se pehle kyun hai?</summary><div class="qa__a prose"><p>Smoke path jawab deta hai ya nahi, chhote count pe. Error pe bada count mat chalao.</p>
+<details class="note qa" id="hi-q2"><summary>Smoke peak se pehle kyun hai?</summary><div class="qa__a prose"><p>Smoke path jawab deta hai ya nahi, chhote count pe. Error pe bada count mat chalao.</p>
 <p>Yahan koi run nahi hua. Order rule hai, measurement nahi. Incident nahi likhte.</p></div></details>
-<details class="qa" id="hi-q3"><summary>200 do jagah kyun likha hai?</summary><div class="qa__a prose"><p>Peak steady bada count hai. Spike jump hai. Lesson ne number barabar rakha.</p>
+<details class="note qa" id="hi-q3"><summary>200 do jagah kyun likha hai?</summary><div class="qa__a prose"><p>Peak steady bada count hai. Spike jump hai. Lesson ne number barabar rakha.</p>
 <p>Measure nahi hua. Same number, different question. Schedule claim nahi.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Duration blank kyun nahi chhodte?</summary><div class="qa__a prose"><p>Koi 60 minutes bhar dega. Likho duration not set. YAML mein minutes nahi hain.</p>
+<details class="note qa" id="hi-q4"><summary>Duration blank kyun nahi chhodte?</summary><div class="qa__a prose"><p>Koi 60 minutes bhar dega. Likho duration not set. YAML mein minutes nahi hain.</p>
 <p>Source file ka naam hona chahiye. IRCTC 200 akela gossip hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Doosri files ke users yahan kyun nahi?</summary><div class="qa__a prose"><p>10 k6 ka hai. 20 JMeter ka hai. Mix ek jhoot graph hai.</p>
+<details class="note qa" id="hi-q5"><summary>Doosri files ke users yahan kyun nahi?</summary><div class="qa__a prose"><p>10 k6 ka hai. 20 JMeter ka hai. Mix ek jhoot graph hai.</p>
 <p>Sirf 5, 50, 200, 30, aur spike 5 to 200. Station naam nahi.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Results ko is file se alag kyun rakhte ho?</summary><div class="qa__a prose"><p>Scenario count hai. Result samples hain. 450 ms is YAML ka output nahi.</p>
+<details class="note qa" id="hi-q6"><summary>Results ko is file se alag kyun rakhte ho?</summary><div class="qa__a prose"><p>Scenario count hai. Result samples hain. 450 ms is YAML ka output nahi.</p>
 <p>Jab ek run dono de, tab jodo. Woh run nahi hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../k6/"><span>Pichla</span><strong>k6 Script Shape</strong></a><a class="pager__next" href="../reading-results/"><span>Agla</span><strong>Reading a Result Table</strong></a></nav>
     </div>
@@ -251,7 +251,7 @@ tool not started</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -265,43 +265,43 @@ tool not started</code></pre></figure>
 <ul><li><strong>1. Five names.</strong> The job of smoke is not to measure speed. Smoke asks whether the path answers, at a small count. 5 users is a lesson choice. You claim no IRCTC login page. Average 50 is the number from the earlier load chapter, and it is still an assumption. Do not call it peak. Ordinary means the everyday lesson plan, not a real everyday line. If smoke already shows an error, do not run peak. Nothing runs here, but remember the rule. Small first, then large.</li><li><strong>2. One path.</strong> Several scenarios on one path exist so you can change the question without changing the system name. The IRCTC story stays one story. The count changes. If you write a new company name on every count, the reader will think five different sites were measured. They were not. One file, five numbers, one flag. The example output should show all five numbers and the flag. Also write duration not set, because that field is absent.</li><li><strong>3. The report line.</strong> A report line looks like this: peak, 200, lesson-scenarios.yml, lesson assumption, not live bookings. The name IRCTC is an optional story, not the source of the number. If a line says only IRCTC 200, cut it. The reader needs the source. Duration not set is a separate line. Do not leave it blank, or someone will fill in 60 minutes. An empty field invites a lie. You say the field out loud.</li><li><strong>4. What you say.</strong> One minute: smoke 5, average 50, peak 200, soak 30, spike from 5 to 200. All are lesson assumptions. Not an IRCTC ticket line. Duration is not in the YAML, so it is not set. The tool does not start. The source is the file name. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.</li><li><strong>5. Edge.</strong> You do not write a booking id.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What are the five scenario counts?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Smoke 5, average 50, peak 200, soak 30, spike from 5 to 200. All assumptions.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Smoke 5, average 50, peak 200, soak 30, spike from 5 to 200. All assumptions.</p>
 <ol><li>Not an IRCTC ticket line.</li><li>Duration is not set.</li><li>The tool is off.</li><li>The flag not live bookings is true.</li></ol>
 <p><strong>Edges:</strong> You do not write a booking id.</p></div></details>
 <ol start="2"><li>What is the order of smoke and peak?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Smoke first. If smoke has an error, no peak. No run happened here.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Smoke first. If smoke has an error, no peak. No run happened here.</p>
 <ol><li>5 checks the path, not speed.</li><li>200 is not the morning crowd.</li><li>The order is not a measurement.</li><li>You do not write an incident.</li></ol>
 <p><strong>Edges:</strong> A waitlist does not come from 200.</p></div></details>
 <ol start="3"><li>Why does 200 appear twice?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Peak is the steady large count. The spike's end is a jump. The lesson set them equal. Nobody measured them.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Peak is the steady large count. The spike's end is a jump. The lesson set them equal. Nobody measured them.</p>
 <ol><li>The question differs.</li><li>You do not write a schedule.</li><li>An average hides a spike.</li><li>The flag stays true.</li></ol>
 <p><strong>Edges:</strong> Same number, different question.</p></div></details>
 <ol start="4"><li>Why not leave duration blank?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Someone will fill an empty field with 60 minutes. Write duration not set.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Someone will fill an empty field with 60 minutes. Write duration not set.</p>
 <ol><li>The YAML has no minutes.</li><li>Write the file name as the source.</li><li>IRCTC 200 alone is not enough.</li><li>A number without a source is gossip.</li></ol>
 <p><strong>Edges:</strong> Do not invent minutes.</p></div></details>
 <ol start="5"><li>Why are 10 and 20 not in this file?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Those belong to the k6 and JMeter cards. Different questions. The mix is a lie.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Those belong to the k6 and JMeter cards. Different questions. The mix is a lie.</p>
 <ol><li>Do not put them on one graph.</li><li>Do not add a station name.</li><li>Five numbers are enough.</li><li>The company is not the number.</li></ol>
 <p><strong>Edges:</strong> Write a source on every row.</p></div></details>
 <ol start="6"><li>Why is 450 ms not on this page?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> That will be an assumption in the next results chapter. It is not the output of this YAML.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> That will be an assumption in the next results chapter. It is not the output of this YAML.</p>
 <ol><li>A scenario is a count.</li><li>A result is samples.</li><li>No run produced both.</li><li>Keep the pages apart.</li></ol>
 <p><strong>Edges:</strong> There is no IRCTC speed claim.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New yaml: search_smoke 3, label lesson assumption, not_live_bookings true, duration not set. Do not change the old smoke 5. Do not write an IRCTC booking id. Do not start a tool. Example output: search smoke 3, not a booking line.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is a scenario?</summary><div class="qa__a prose"><p>The name of a plan: which count, and for which question. Smoke 5, average 50, peak 200, soak 30, spike from 5 to 200.</p>
+<details class="note qa" id="en-q1"><summary>What is a scenario?</summary><div class="qa__a prose"><p>The name of a plan: which count, and for which question. Smoke 5, average 50, peak 200, soak 30, spike from 5 to 200.</p>
 <p>All are lesson assumptions. Not an IRCTC ticket line. The tool does not start.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why does smoke come before peak?</summary><div class="qa__a prose"><p>Smoke asks whether the path answers, at a small count. Do not run a large count on an error.</p>
+<details class="note qa" id="en-q2"><summary>Why does smoke come before peak?</summary><div class="qa__a prose"><p>Smoke asks whether the path answers, at a small count. Do not run a large count on an error.</p>
 <p>No run happened here. The order is a rule, not a measurement. You do not write an incident.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is 200 written in two places?</summary><div class="qa__a prose"><p>Peak is a steady large count. A spike is a jump. The lesson set the number equal.</p>
+<details class="note qa" id="en-q3"><summary>Why is 200 written in two places?</summary><div class="qa__a prose"><p>Peak is a steady large count. A spike is a jump. The lesson set the number equal.</p>
 <p>Nothing was measured. Same number, different question. There is no schedule claim.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why not leave duration blank?</summary><div class="qa__a prose"><p>Someone will fill in 60 minutes. Write duration not set. The YAML has no minutes.</p>
+<details class="note qa" id="en-q4"><summary>Why not leave duration blank?</summary><div class="qa__a prose"><p>Someone will fill in 60 minutes. Write duration not set. The YAML has no minutes.</p>
 <p>The file name must be the source. IRCTC 200 alone is gossip.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why not put the other files' users here?</summary><div class="qa__a prose"><p>10 belongs to k6. 20 belongs to JMeter. The mix is a false graph.</p>
+<details class="note qa" id="en-q5"><summary>Why not put the other files' users here?</summary><div class="qa__a prose"><p>10 belongs to k6. 20 belongs to JMeter. The mix is a false graph.</p>
 <p>Only 5, 50, 200, 30, and a spike from 5 to 200. No station name.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why keep results apart from this file?</summary><div class="qa__a prose"><p>A scenario is a count. A result is samples. 450 ms is not the output of this YAML.</p>
+<details class="note qa" id="en-q6"><summary>Why keep results apart from this file?</summary><div class="qa__a prose"><p>A scenario is a count. A result is samples. 450 ms is not the output of this YAML.</p>
 <p>Join them when one run produced both. That run does not exist.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../k6/"><span>Previous</span><strong>k6 Script Shape</strong></a><a class="pager__next" href="../reading-results/"><span>Next</span><strong>Reading a Result Table</strong></a></nav>
     </div>

@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Monitoring &amp; Alerting</p><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/" aria-current="page"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/" aria-current="page"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -126,7 +126,7 @@ process not started</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -140,43 +140,43 @@ process not started</code></pre></figure>
 <ul><li><strong>1. Pull, not push.</strong> App ek URL pe text rakhta hai, jaise /metrics. Prometheus us URL ko interval pe kholta hai. App khud Prometheus ko push nahi karta is basic model mein. Pushgateway alag tool hai, shuruat mein mat use karo jab tak job short-lived na ho. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho.</li><li><strong>2. Interval.</strong> scrape_interval 15s ka matlab har 15 second pe pull. Yeh lesson choice hai. Zyada tez scrape zyada load. Zyada dheema matlab chhota spike miss ho sakta hai. Koi measured lag yahan nahi hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>3. What you query later.</strong> PromQL Prometheus ki query language hai. rate(http_requests_total[5m]) counter se per-second rate nikalta hai 5 minute window pe. Sample config mein yeh query nahi hai. 5m lesson window ho sakta hai, measured traffic nahi. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho.</li><li><strong>4. Read the YAML.</strong> YAML do spaces ka hai. global scrape_interval, phir scrape_configs list, ek job, static_configs, ek target. Example output yahi teen cheez kehta hai aur process not started. SLI measurement hai. SLO target hai. Dono ko ek mat bolo.</li><li><strong>5. Edge.</strong> Target down ka graph nahi dikhaya.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Scrape kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Prometheus ka pull of text exposition.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Prometheus ka pull of text exposition.</p>
 <ol><li>App push nahi karta basic model mein.</li><li>Pushgateway baad mein.</li><li>Yahan process nahi chala.</li></ol>
 <p><strong>Edges:</strong> Target down ka graph nahi dikhaya.</p></div></details>
 <ol start="2"><li>9464 kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson port, Google ka server nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson port, Google ka server nahi.</p>
 <ol><li>Aapka port alag ho sakta hai.</li><li>Job demo-app hai.</li><li>Ek target kaafi hai abhi.</li></ol>
 <p><strong>Edges:</strong> Fake host mat likho.</p></div></details>
 <ol start="3"><li>15s measurement hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. Lesson interval hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. Lesson interval hai.</p>
 <ol><li>Tez scrape zyada load.</li><li>Lag number nahi.</li><li>Global sab jobs pe lagta hai.</li></ol>
 <p><strong>Edges:</strong> Timeout interval se chhota rakho.</p></div></details>
 <ol start="4"><li>rate gauge pe kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gauge current value hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gauge current value hai.</p>
 <ol><li>Counter pe rate chalta hai.</li><li>5m window choice hai.</li><li>Query config mein nahi hai.</li></ol>
 <p><strong>Edges:</strong> Type chapter wahi farak tha.</p></div></details>
 <ol start="5"><li>instance label kaun lagata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Prometheus, target string se.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Prometheus, target string se.</p>
 <ol><li>User id mat jodo.</li><li>Relabel shuru mein nahi.</li><li>Cardinality wahi problem hai.</li></ol>
 <p><strong>Edges:</strong> Sample mein extra labels nahi.</p></div></details>
 <ol start="6"><li>YAML mein tab kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Parser tabs reject karta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Parser tabs reject karta hai.</p>
 <ol><li>Do spaces.</li><li>Anchor nahi.</li><li>Live Prometheus zyada keys maan sakta hai.</li></ol>
 <p><strong>Edges:</strong> Shape valid hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe scrape config likho: interval 30s, job demo-web, target localhost:8080. Likho ki 30s lesson choice hai aur 8080 aapka port ho sakta hai. PromQL rate mat likhna. Password mat likhna. Do spaces sochna. Yeh file process start nahi karegi, sirf shape hai.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Prometheus scrape kya karta hai?</summary><div class="qa__a prose"><p>Woh target ke text exposition ko interval pe pull karta hai aur store karta hai. Basic model mein app push nahi karta.</p>
+<details class="note qa" id="hi-q1"><summary>Prometheus scrape kya karta hai?</summary><div class="qa__a prose"><p>Woh target ke text exposition ko interval pe pull karta hai aur store karta hai. Basic model mein app push nahi karta.</p>
 <p>Sample localhost:9464 aur 15s lesson hain. Process start nahi hua.</p></div></details>
-<details class="qa" id="hi-q2"><summary>15s ko lag kyun nahi maante?</summary><div class="qa__a prose"><p>Woh interval choice hai, measured delay nahi. Tez scrape load badhati hai. Dheema spike miss kar sakta hai.</p>
+<details class="note qa" id="hi-q2"><summary>15s ko lag kyun nahi maante?</summary><div class="qa__a prose"><p>Woh interval choice hai, measured delay nahi. Tez scrape load badhati hai. Dheema spike miss kar sakta hai.</p>
 <p>Timeout alag hai aur sample mein likha nahi. Default docs mein hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Job aur target?</summary><div class="qa__a prose"><p>Job naam hai jo label banta hai. Target host:port hai jahan text milta hai. Ek job mein kai targets ho sakte hain. Sample mein ek hai.</p>
+<details class="note qa" id="hi-q3"><summary>Job aur target?</summary><div class="qa__a prose"><p>Job naam hai jo label banta hai. Target host:port hai jahan text milta hai. Ek job mein kai targets ho sakte hain. Sample mein ek hai.</p>
 <p>Doosra target tab jodna jab process sach mein ho.</p></div></details>
-<details class="qa" id="hi-q4"><summary>rate() is config mein kyun nahi?</summary><div class="qa__a prose"><p>Config scrape ke liye hai. Query baad mein chalti hai. rate counter pe window leta hai. Gauge pe seedha naam kaafi hai.</p>
+<details class="note qa" id="hi-q4"><summary>rate() is config mein kyun nahi?</summary><div class="qa__a prose"><p>Config scrape ke liye hai. Query baad mein chalti hai. rate counter pe window leta hai. Gauge pe seedha naam kaafi hai.</p>
 <p>5m window measured traffic nahi hai, sirf lesson choice hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Relabel shuru mein kyun nahi?</summary><div class="qa__a prose"><p>Woh target ko chhupa sakta hai. Pehle static target seedha chalao. Extra labels mein user id mat dena.</p>
+<details class="note qa" id="hi-q5"><summary>Relabel shuru mein kyun nahi?</summary><div class="qa__a prose"><p>Woh target ko chhupa sakta hai. Pehle static target seedha chalao. Extra labels mein user id mat dena.</p>
 <p>job aur instance Prometheus khud lagata hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Google ka interval hai kya?</summary><div class="qa__a prose"><p>Nahi. Homepage company example hai. 15s lesson choice hai. Unka internal config yahan nahi hai.</p>
+<details class="note qa" id="hi-q6"><summary>Google ka interval hai kya?</summary><div class="qa__a prose"><p>Nahi. Homepage company example hai. 15s lesson choice hai. Unka internal config yahan nahi hai.</p>
 <p>Password file mein nahi. Port aapka ho sakta hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../metric-types/"><span>Pichla</span><strong>Metric types</strong></a><a class="pager__next" href="../grafana/"><span>Agla</span><strong>Grafana</strong></a></nav>
     </div>
@@ -239,7 +239,7 @@ process not started</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -253,43 +253,43 @@ process not started</code></pre></figure>
 <ul><li><strong>1. Pull, not push.</strong> The app serves text on a URL, such as /metrics. Prometheus opens that URL on an interval. In this basic model the app does not push to Prometheus. Pushgateway is a different tool. Do not use it at the start unless the job is short-lived. First say the type: counter, gauge, or histogram. Then look at the number.</li><li><strong>2. Interval.</strong> scrape_interval 15s means a pull every 15 seconds. That is a lesson choice. A faster scrape is more load. A slower one can miss a short spike. There is no measured lag here. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>3. What you query later.</strong> PromQL is Prometheus's query language. rate(http_requests_total[5m]) computes a per-second rate from a counter on a 5 minute window. That query is not in the sample config. 5m can be a lesson window, not measured traffic. First say the type: counter, gauge, or histogram. Then look at the number.</li><li><strong>4. Read the YAML.</strong> The YAML uses two spaces. global scrape_interval, then a scrape_configs list, one job, static_configs, one target. The example output names those three things and says the process did not start. An SLI is a measurement. An SLO is a target. Do not call them the same thing.</li><li><strong>5. Edge.</strong> A down-target graph is not shown.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is a scrape?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Prometheus pulling text exposition.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Prometheus pulling text exposition.</p>
 <ol><li>The app does not push in the basic model.</li><li>Pushgateway is later.</li><li>No process ran here.</li></ol>
 <p><strong>Edges:</strong> A down-target graph is not shown.</p></div></details>
 <ol start="2"><li>What is 9464?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson port, not a Google server.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson port, not a Google server.</p>
 <ol><li>Your port can differ.</li><li>The job is demo-app.</li><li>One target is enough for now.</li></ol>
 <p><strong>Edges:</strong> Do not write a fake host.</p></div></details>
 <ol start="3"><li>Is 15s a measurement?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. It is a lesson interval.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. It is a lesson interval.</p>
 <ol><li>A faster scrape is more load.</li><li>There is no lag number.</li><li>Global applies to every job.</li></ol>
 <p><strong>Edges:</strong> Keep the timeout shorter than the interval.</p></div></details>
 <ol start="4"><li>Why not put rate on a gauge?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A gauge is the current value.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A gauge is the current value.</p>
 <ol><li>Rate runs on a counter.</li><li>5m is a window choice.</li><li>The query is not in the config.</li></ol>
 <p><strong>Edges:</strong> That was the difference in the types chapter.</p></div></details>
 <ol start="5"><li>Who adds the instance label?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Prometheus, from the target string.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Prometheus, from the target string.</p>
 <ol><li>Do not add a user id.</li><li>No relabel at the start.</li><li>Cardinality is the same problem.</li></ol>
 <p><strong>Edges:</strong> The sample has no extra labels.</p></div></details>
 <ol start="6"><li>Why no tabs in the YAML?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The parser rejects tabs.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The parser rejects tabs.</p>
 <ol><li>Two spaces.</li><li>No anchor.</li><li>A live Prometheus may accept more keys.</li></ol>
 <p><strong>Edges:</strong> The shape is valid.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write a scrape config: interval 30s, job demo-web, target localhost:8080. Write that 30s is a lesson choice and that 8080 can be your port. Do not write a PromQL rate. Do not write a password. Think in two spaces. This file will not start a process. It is only the shape.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What does a Prometheus scrape do?</summary><div class="qa__a prose"><p>It pulls a target's text exposition on an interval and stores it. In the basic model the app does not push.</p>
+<details class="note qa" id="en-q1"><summary>What does a Prometheus scrape do?</summary><div class="qa__a prose"><p>It pulls a target's text exposition on an interval and stores it. In the basic model the app does not push.</p>
 <p>The sample localhost:9464 and 15s are the lesson. No process started.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why do you not treat 15s as lag?</summary><div class="qa__a prose"><p>It is an interval choice, not a measured delay. A faster scrape adds load. A slower one can miss a spike.</p>
+<details class="note qa" id="en-q2"><summary>Why do you not treat 15s as lag?</summary><div class="qa__a prose"><p>It is an interval choice, not a measured delay. A faster scrape adds load. A slower one can miss a spike.</p>
 <p>The timeout is separate and not written in the sample. The default is in the docs.</p></div></details>
-<details class="qa" id="en-q3"><summary>What is the difference between a job and a target?</summary><div class="qa__a prose"><p>A job is a name that becomes a label. A target is the host and port where the text lives. One job can have many targets. The sample has one.</p>
+<details class="note qa" id="en-q3"><summary>What is the difference between a job and a target?</summary><div class="qa__a prose"><p>A job is a name that becomes a label. A target is the host and port where the text lives. One job can have many targets. The sample has one.</p>
 <p>Add a second target only when the process really exists.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is rate() not in this config?</summary><div class="qa__a prose"><p>The config is for the scrape. A query runs later. rate takes a window on a counter. For a gauge the plain name is enough.</p>
+<details class="note qa" id="en-q4"><summary>Why is rate() not in this config?</summary><div class="qa__a prose"><p>The config is for the scrape. A query runs later. rate takes a window on a counter. For a gauge the plain name is enough.</p>
 <p>Five minutes is a lesson window, not measured traffic.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why no relabel at the start?</summary><div class="qa__a prose"><p>It can hide a target. First run a straight static target. Do not put a user id in extra labels.</p>
+<details class="note qa" id="en-q5"><summary>Why no relabel at the start?</summary><div class="qa__a prose"><p>It can hide a target. First run a straight static target. Do not put a user id in extra labels.</p>
 <p>Prometheus adds job and instance itself.</p></div></details>
-<details class="qa" id="en-q6"><summary>Is this Google's interval?</summary><div class="qa__a prose"><p>No. The homepage is the company example. 15s is a lesson choice. Their internal config is not here.</p>
+<details class="note qa" id="en-q6"><summary>Is this Google's interval?</summary><div class="qa__a prose"><p>No. The homepage is the company example. 15s is a lesson choice. Their internal config is not here.</p>
 <p>There is no password in the file. The port can be yours.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../metric-types/"><span>Previous</span><strong>Metric types</strong></a><a class="pager__next" href="../grafana/"><span>Next</span><strong>Grafana</strong></a></nav>
     </div>

@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Cloud Basics with AWS</p><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/" aria-current="page"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/" aria-current="page"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -130,7 +130,7 @@ no account id</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -144,43 +144,43 @@ no account id</code></pre></figure>
 <ul><li><strong>1. Who, what, which.</strong> Policy statement in teen ko jodti hai. Allow ka matlab yeh call ho sakti hai. Deny ka matlab nahi. Sample mein Effect Allow hai aur Action ek hi hai. Agar aap Action ko star kar doge to bahut saari calls khul jayengi. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.</li><li><strong>2. This allow is narrow.</strong> s3:ListAllMyBuckets Resource star maangta hai kyunki woh kisi ek bucket ka nahi, account ke buckets ki list hai. Star yahan poora S3 admin nahi hai. Action limited hai. Docs policies: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html" rel="noopener noreferrer" target="_blank">access policies</a>. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.</li><li><strong>3. Users, roles, groups.</strong> Insaan ke liye IAM user, aur EC2 ya Lambda ke liye role better default hai. Role temporary credentials deta hai. Lambi access key machine pe chipkana buri aadat hai. Sample policy role pe bhi lag sakti hai.</li><li><strong>4. Read the policy.</strong> Version phir se 2012-10-17 hai. Sid ListBucketsOnly hai. Effect Allow hai. Action array mein ek hi action hai. Resource star hai. In panch baaton ke baad policy khatam hai. Koi Condition nahi hai.</li><li><strong>5. Edge.</strong> Yeh password manager nahi hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>IAM ki definition kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Identity and Access Management: kaun si principal kaun si action kis resource pe kar sakti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Identity and Access Management: kaun si principal kaun si action kis resource pe kar sakti hai.</p>
 <ol><li>Principal kaun hai.</li><li>Action kya hai.</li><li>Resource kaun si cheez hai.</li></ol>
 <p><strong>Edges:</strong> Yeh password manager nahi hai.</p></div></details>
 <ol start="2"><li>ListAllMyBuckets GetObject kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> List sirf bucket names dikhati hai. Get object padhti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> List sirf bucket names dikhati hai. Get object padhti hai.</p>
 <ol><li>Action array mein ek string hai.</li><li>Star resource is list ke liye hai.</li><li>Admin star yahan nahi.</li></ol>
 <p><strong>Edges:</strong> Sid naam jhoot nahi bolna chahiye.</p></div></details>
 <ol start="3"><li>Identity policy aur bucket policy alag kyun hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Identity policy user ya role pe lagti hai. Bucket policy principal andar likhti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Identity policy user ya role pe lagti hai. Bucket policy principal andar likhti hai.</p>
 <ol><li>Is file mein Principal key nahi.</li><li>S3 chapter wali file resource policy thi.</li><li>Dono ko copy karke mix mat karo.</li></ol>
 <p><strong>Edges:</strong> Allow aur Deny ka matlab same rehta hai.</p></div></details>
 <ol start="4"><li>Account id is policy mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> User ARN account id maangta hai, aur main use invent nahi karta.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> User ARN account id maangta hai, aur main use invent nahi karta.</p>
 <ol><li>Attach aap baad mein karoge.</li><li>Access key file mein nahi.</li><li>Id yahan paste mat karna.</li></ol>
 <p><strong>Edges:</strong> Root password bhi yahan nahi hai.</p></div></details>
 <ol start="5"><li>Role user se better kab hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Machine ya Lambda ke liye, kyunki credentials temporary hote hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Machine ya Lambda ke liye, kyunki credentials temporary hote hain.</p>
 <ol><li>Lambi key machine pe mat chipkao.</li><li>Group se policy share hoti hai.</li><li>Yeh private chart nahi hai.</li></ol>
 <p><strong>Edges:</strong> Sample policy role pe lag sakti hai.</p></div></details>
 <ol start="6"><li>Action star Resource star kyun mana hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh admin jaisa hota hai aur delete tak khol deta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh admin jaisa hota hai aur delete tak khol deta hai.</p>
 <ol><li>Chhoti policy se shuru karo.</li><li>Root roz mat use karo.</li><li>MFA console ka step hai.</li></ol>
 <p><strong>Edges:</strong> Sample MFA enable nahi karta.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe ek identity policy likho jo sirf s3:ListAllMyBuckets allow kare, Resource star ke saath. GetObject mat likho. User ARN mat likho. Neeche teen lines: IAM ki definition, least privilege ka matlab, aur access key file mein kyun nahi. Koi 12 digit account id mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>IAM ko ek sentence mein kaise bolenge?</summary><div class="qa__a prose"><p>IAM decide karta hai kaun sa principal kaun si action kis resource pe call kar sakta hai. Principal kaun hai, action kya hai, resource kaun si cheez hai.</p>
+<details class="note qa" id="hi-q1"><summary>IAM ko ek sentence mein kaise bolenge?</summary><div class="qa__a prose"><p>IAM decide karta hai kaun sa principal kaun si action kis resource pe call kar sakta hai. Principal kaun hai, action kya hai, resource kaun si cheez hai.</p>
 <p>Sample is definition ko chhoti allow se dikhata hai: sirf list buckets. Account id invent nahi hoti.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Resource star is policy mein safe kaise hai?</summary><div class="qa__a prose"><p>Kyunki action sirf ListAllMyBuckets hai, jo account-wide list hai aur star maangti hai. GetObject us array mein nahi hai. Star yahan admin nahi hai.</p>
+<details class="note qa" id="hi-q2"><summary>Resource star is policy mein safe kaise hai?</summary><div class="qa__a prose"><p>Kyunki action sirf ListAllMyBuckets hai, jo account-wide list hai aur star maangti hai. GetObject us array mein nahi hai. Star yahan admin nahi hai.</p>
 <p>Agar Action bhi star ho jaye to baat badal jaati hai. Us combination se shuru mat karo. Sid ko ListBucketsOnly hi rehne do jab tak action wahi hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Identity policy mein Principal key kyun nahi?</summary><div class="qa__a prose"><p>Kyunki policy user ya role pe attach hoti hai, principal bahar se aata hai. S3 bucket policy principal andar likhti hai. Dono shapes alag hain.</p>
+<details class="note qa" id="hi-q3"><summary>Identity policy mein Principal key kyun nahi?</summary><div class="qa__a prose"><p>Kyunki policy user ya role pe attach hoti hai, principal bahar se aata hai. S3 bucket policy principal andar likhti hai. Dono shapes alag hain.</p>
 <p>Sample ko bucket policy mein copy karke Principal expect mat karo. Pehle file ka type pehchano.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Access key ko git se door kyun rakhte hain?</summary><div class="qa__a prose"><p>Key secret hai aur ek baar dikhti hai. Repo mein chali gayi to history mein reh jaati hai. Password manager use karo. Sample mein AccessKey field nahi hai.</p>
+<details class="note qa" id="hi-q4"><summary>Access key ko git se door kyun rakhte hain?</summary><div class="qa__a prose"><p>Key secret hai aur ek baar dikhti hai. Repo mein chali gayi to history mein reh jaati hai. Password manager use karo. Sample mein AccessKey field nahi hai.</p>
 <p>Machine pe lambi key chipkane se role better hai. Role temporary credentials deta hai. Yeh private company chart nahi hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Root user ko roz kyun nahi use karte?</summary><div class="qa__a prose"><p>Root poore account ka malik hai. Roz ka deploy chhote user ya role se hona chahiye. MFA root pe lagao aur use alag rakho. Password is page pe nahi hai.</p>
+<details class="note qa" id="hi-q5"><summary>Root user ko roz kyun nahi use karte?</summary><div class="qa__a prose"><p>Root poore account ka malik hai. Roz ka deploy chhote user ya role se hona chahiye. MFA root pe lagao aur use alag rakho. Password is page pe nahi hai.</p>
 <p>Sample JSON MFA enable nahi karta. Woh console ka step hai. Yahan se koi user create nahi hota.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Example output simulator result kyun nahi hai?</summary><div class="qa__a prose"><p>Kyunki yahan koi user nahi hai aur API call nahi hui. Output sirf allowed action aur missing GetObject dikhata hai. Apna test apne user se karna.</p>
+<details class="note qa" id="hi-q6"><summary>Example output simulator result kyun nahi hai?</summary><div class="qa__a prose"><p>Kyunki yahan koi user nahi hai aur API call nahi hui. Output sirf allowed action aur missing GetObject dikhata hai. Apna test apne user se karna.</p>
 <p>Policy ko padh kar Action array gin lo. Ek string honi chahiye. Star resource ko admin mat samajhna jab tak action limited hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../rds/"><span>Pichla</span><strong>RDS</strong></a><a class="pager__next" href="../vpc/"><span>Agla</span><strong>VPC</strong></a></nav>
     </div>
@@ -247,7 +247,7 @@ no account id</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -261,43 +261,43 @@ no account id</code></pre></figure>
 <ul><li><strong>1. Who, what, which.</strong> A policy statement joins those three. Allow means this call may happen. Deny means it may not. In the sample, Effect is Allow and there is one Action. If you turn Action into star, a lot of calls open. The docs link is there so you can check the field names yourself instead of inventing them.</li><li><strong>2. This allow is narrow.</strong> s3:ListAllMyBuckets asks for Resource star because it is not about one bucket. It lists the buckets in the account. Star here is not full S3 admin. The action is limited. Policy docs: <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html" rel="noopener noreferrer" target="_blank">access policies</a>. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.</li><li><strong>3. Users, roles, groups.</strong> An IAM user fits a person, and a role is the better default for EC2 or Lambda. A role gives temporary credentials. Sticking a long access key on a machine is a bad habit. The sample policy can also sit on a role.</li><li><strong>4. Read the policy.</strong> Version is 2012-10-17 again. Sid is ListBucketsOnly. Effect is Allow. The Action array has one action. Resource is star. After those five points the policy ends. There is no Condition. This remains only a learning example, not a number from a live account, so do not treat the copy as production.</li><li><strong>5. Edge.</strong> This is not a password manager.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the definition of IAM?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Identity and Access Management: which principal may call which action on which resource.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Identity and Access Management: which principal may call which action on which resource.</p>
 <ol><li>Principal is who.</li><li>Action is what.</li><li>Resource is which thing.</li></ol>
 <p><strong>Edges:</strong> This is not a password manager.</p></div></details>
 <ol start="2"><li>Why is ListAllMyBuckets not GetObject?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> List shows bucket names. Get reads an object.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> List shows bucket names. Get reads an object.</p>
 <ol><li>The Action array has one string.</li><li>Resource star is for this list.</li><li>Admin star is not here.</li></ol>
 <p><strong>Edges:</strong> The Sid name should not lie.</p></div></details>
 <ol start="3"><li>Why are an identity policy and a bucket policy different?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An identity policy attaches to a user or role. A bucket policy writes the principal inside.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An identity policy attaches to a user or role. A bucket policy writes the principal inside.</p>
 <ol><li>This file has no Principal key.</li><li>The S3 chapter file was a resource policy.</li><li>Do not copy them together and mix them.</li></ol>
 <p><strong>Edges:</strong> The meaning of Allow and Deny stays the same.</p></div></details>
 <ol start="4"><li>Why is there no account id in this policy?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A user ARN needs an account id, and I do not invent one.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A user ARN needs an account id, and I do not invent one.</p>
 <ol><li>You attach it later.</li><li>The access key is not in the file.</li><li>Do not paste the id here.</li></ol>
 <p><strong>Edges:</strong> The root password is not here either.</p></div></details>
 <ol start="5"><li>When is a role better than a user?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> For a machine or Lambda, because the credentials are temporary.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> For a machine or Lambda, because the credentials are temporary.</p>
 <ol><li>Do not stick a long key on a machine.</li><li>A group shares a policy.</li><li>This is not a private chart.</li></ol>
 <p><strong>Edges:</strong> The sample policy can sit on a role.</p></div></details>
 <ol start="6"><li>Why is Action star with Resource star discouraged?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It behaves like admin and even opens delete.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It behaves like admin and even opens delete.</p>
 <ol><li>Start from a small policy.</li><li>Do not use root daily.</li><li>MFA is a console step.</li></ol>
 <p><strong>Edges:</strong> The sample does not enable MFA.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write an identity policy that allows only s3:ListAllMyBuckets, with Resource star. Do not write GetObject. Do not write a user ARN. Under it, three lines: the definition of IAM, the meaning of least privilege, and why an access key stays out of the file. Do not write a 12 digit account id.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How do you say IAM in one sentence?</summary><div class="qa__a prose"><p>IAM decides which principal may call which action on which resource. The principal is who, the action is what, and the resource is which thing.</p>
+<details class="note qa" id="en-q1"><summary>How do you say IAM in one sentence?</summary><div class="qa__a prose"><p>IAM decides which principal may call which action on which resource. The principal is who, the action is what, and the resource is which thing.</p>
 <p>The sample shows that definition with a small allow: list buckets only. An account id is not invented.</p></div></details>
-<details class="qa" id="en-q2"><summary>How is Resource star safe in this policy?</summary><div class="qa__a prose"><p>Because the action is only ListAllMyBuckets, which is an account-wide list and asks for star. GetObject is not in that array. Star here is not admin.</p>
+<details class="note qa" id="en-q2"><summary>How is Resource star safe in this policy?</summary><div class="qa__a prose"><p>Because the action is only ListAllMyBuckets, which is an account-wide list and asks for star. GetObject is not in that array. Star here is not admin.</p>
 <p>If Action becomes star too, the meaning changes. Do not start from that combination. Leave the Sid as ListBucketsOnly while the action stays the same.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is there no Principal key in the identity policy?</summary><div class="qa__a prose"><p>Because the policy attaches to a user or a role, so the principal comes from outside. An S3 bucket policy writes the principal inside. The two shapes differ.</p>
+<details class="note qa" id="en-q3"><summary>Why is there no Principal key in the identity policy?</summary><div class="qa__a prose"><p>Because the policy attaches to a user or a role, so the principal comes from outside. An S3 bucket policy writes the principal inside. The two shapes differ.</p>
 <p>Do not copy the sample into a bucket policy and expect a Principal key. Identify the file type first.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why do you keep an access key out of git?</summary><div class="qa__a prose"><p>A key is a secret and it is shown once. If it enters a repo, it stays in history. Use a password manager. The sample has no AccessKey field.</p>
+<details class="note qa" id="en-q4"><summary>Why do you keep an access key out of git?</summary><div class="qa__a prose"><p>A key is a secret and it is shown once. If it enters a repo, it stays in history. Use a password manager. The sample has no AccessKey field.</p>
 <p>A role is better than sticking a long key on a machine. A role gives temporary credentials. This is not a private company chart.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why do you not use the root user daily?</summary><div class="qa__a prose"><p>Root owns the whole account. A daily deploy should use a small user or a role. Put MFA on root and keep it separate. The password is not on this page.</p>
+<details class="note qa" id="en-q5"><summary>Why do you not use the root user daily?</summary><div class="qa__a prose"><p>Root owns the whole account. A daily deploy should use a small user or a role. Put MFA on root and keep it separate. The password is not on this page.</p>
 <p>The sample JSON does not enable MFA. That is a console step. No user is created from here.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is the example output not a simulator result?</summary><div class="qa__a prose"><p>Because there is no user here and no API call happened. The output only shows the allowed action and the missing GetObject. Test with your own user.</p>
+<details class="note qa" id="en-q6"><summary>Why is the example output not a simulator result?</summary><div class="qa__a prose"><p>Because there is no user here and no API call happened. The output only shows the allowed action and the missing GetObject. Test with your own user.</p>
 <p>Read the policy and count the Action array. There should be one string. Do not treat resource star as admin while the action stays limited.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../rds/"><span>Previous</span><strong>RDS</strong></a><a class="pager__next" href="../vpc/"><span>Next</span><strong>VPC</strong></a></nav>
     </div>

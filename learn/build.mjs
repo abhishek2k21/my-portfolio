@@ -651,7 +651,7 @@ function renderSpeak(block) {
       return `<li><button type="button" class="speak__btn" data-speak data-voice="${esc(voice)}" data-text="${esc(row.say)}" aria-label="Play: ${esc(row.say)}">🔊</button><span class="speak__say">${esc(row.say)}</span>${gloss}</li>`;
     })
     .join("");
-  return `<div class="speak" data-speak-box>
+  return `<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -808,7 +808,7 @@ function renderBlocks(blocks, options = {}) {
       if (block.type === "p") return `<p>${renderInline(block.text)}</p>`;
       if (block.type === "quote") {
         const paras = block.text.split(/\n\s*\n/).map((part) => `<p>${renderInline(part.replace(/\n/g, " "))}</p>`).join("");
-        return `<blockquote>${paras}</blockquote>`;
+        return `<blockquote class="note">${paras}</blockquote>`;
       }
       if (block.type === "ul") {
         return `<ul>${block.items.map((item) => `<li>${renderInline(item)}</li>`).join("")}</ul>`;
@@ -831,7 +831,7 @@ function renderBlocks(blocks, options = {}) {
         const answerBlocks = parseBlocks(block.text);
         assignIds(answerBlocks);
         const answer = renderBlocks(answerBlocks, { lang });
-        return `<details class="answer"><summary>${label}</summary><div class="answer__body prose">${answer}</div></details>`;
+        return `<details class="note answer"><summary>${label}</summary><div class="answer__body prose">${answer}</div></details>`;
       }
       if (block.type === "qa") {
         const id = `q${qa}`;
@@ -842,7 +842,7 @@ function renderBlocks(blocks, options = {}) {
           if (child.id) child.id = `${id}-${child.id}`;
         }
         const answer = renderBlocks(answerBlocks, { lang });
-        return `<details class="qa" id="${lang}-${id}"><summary>${renderInline(block.question)}</summary><div class="qa__a prose">${answer}</div></details>`;
+        return `<details class="note qa" id="${lang}-${id}"><summary>${renderInline(block.question)}</summary><div class="qa__a prose">${answer}</div></details>`;
       }
       if (block.type === "company") return renderCompany(block);
       if (block.type === "speak") return renderSpeak(block);
@@ -1792,6 +1792,16 @@ function generatedVisualErrors() {
         if (cards && cards.length > 2) errors.push(`${rel}: ${cards.length} company cards, maximum is one per language`);
         const figs = html.match(/class="fig"/g);
         if (figs && figs.length > 6) errors.push(`${rel}: ${figs.length} diagrams, maximum is 3 per language`);
+        if (rel.startsWith("course/") && rel.split("/").length === 4) {
+          const kinds = new Set();
+          if (/class="code/.test(html)) kinds.add("code");
+          if (/class="fig"/.test(html)) kinds.add("diagram");
+          if (/class="note /.test(html) || /class="note"/.test(html)) kinds.add("note");
+          if (/<table\b/.test(html)) kinds.add("table");
+          if (/class="company"/.test(html)) kinds.add("company");
+          if (/data-steps|class="diagram"/.test(html)) kinds.add("step-player");
+          if (kinds.size > 4) errors.push(`${rel}: ${kinds.size} block kinds (${[...kinds].join(", ")}), maximum is 4`);
+        }
         if (rel.endsWith("course/sql/transactions-acid/index.html") && !/dirty read blocked/.test(html)) {
           errors.push(`${rel}: isolation diagram must say READ COMMITTED blocks a dirty read`);
         }
@@ -1849,6 +1859,8 @@ function loadPosts() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
       throw new Error(`${name}: date must be YYYY-MM-DD`);
     }
+    const today = new Date().toISOString().slice(0, 10);
+    if (date > today) throw new Error(`${name}: dated ${date}, which is after today (${today})`);
     if (!parsed.data.title) throw new Error(`${name}: title is required`);
     if (!parsed.data.description) throw new Error(`${name}: description is required`);
     const blocks = parseBlocks(parsed.body);
@@ -1865,6 +1877,10 @@ function loadPosts() {
       enTitle = String(enParsed.data.title || "");
       enDescription = String(enParsed.data.description || "");
       enWords = wordCount(plainText(enBlocks.filter((block) => block.type !== "code"), { skipCompanyHi: true }));
+      const claim = /\bI ran\b|Maine [^\n.]{0,40}chala/i;
+      if (claim.test(parsed.body) || claim.test(enParsed.body || "")) {
+        throw new Error(`${name}: blog post claims the author ran something; describe the result without that claim`);
+      }
     }
     posts.push({
       slug,
@@ -2020,19 +2036,47 @@ function writePage(relPath, html) {
   fs.writeFileSync(full, html.endsWith("\n") ? html : `${html}\n`);
 }
 
-function sectionLinks(sections, depth, currentId) {
-  return groupByTrack(sections)
-    .map((track) => {
-      const items = track.sections
-        .map((section) => {
-          const ready = section.chapters.filter((chapter) => chapter.runnable).length;
-          const current = section.id === currentId ? ' aria-current="page"' : "";
-          return `<li><a href="${esc(rel(depth, `course/${section.id}/`))}"${current}>${esc(section.title)} <span class="num">${ready}/${section.chapters.length}</span></a></li>`;
-        })
-        .join("");
-      return `<p class="side-label">${esc(track.title)}</p><ul class="chapter-nav">${items}</ul>`;
+const TRACK_SHORT = {
+  sde: "SDE",
+  sdet: "SDET",
+  frontend: "Frontend",
+  devops: "DevOps",
+  career: "Career",
+};
+
+function trackLabel(track) {
+  return TRACK_SHORT[track.id] || track.title;
+}
+
+function trackNav(sections, depth) {
+  const items = groupByTrack(sections)
+    .map((track) => `<li><a href="${esc(`${rel(depth, "")}#track-${track.id}`)}">${esc(trackLabel(track))}</a></li>`)
+    .join("");
+  return `<p class="side-label">${bi("Path", "Tracks")}</p><ul class="chapter-nav">${items}</ul>`;
+}
+
+function oneTrackSidebar(sections, depth, trackId, currentSectionId, currentSlug) {
+  const track = groupByTrack(sections).find((item) => item.id === trackId);
+  if (!track) return trackNav(sections, depth);
+  const courses = track.sections
+    .map((section) => {
+      const open = section.id === currentSectionId;
+      const courseCurrent = open && !currentSlug ? ' aria-current="page"' : "";
+      const chapters = open
+        ? `<ol class="chapter-nav">${section.chapters
+            .map((chapter, index) => {
+              const num = String(index + 1).padStart(2, "0");
+              const label = bi(chapter.title, chapter.enTitle || chapter.title);
+              if (!chapter.written) return `<li><span class="soon"><span class="num">${num}</span>${label}</span></li>`;
+              const here = currentSlug === chapter.slug ? ' aria-current="page"' : "";
+              return `<li><a href="${esc(rel(depth, chapter.url))}"${here}><span class="num">${num}</span>${label}</a></li>`;
+            })
+            .join("")}</ol>`
+        : "";
+      return `<li><a href="${esc(rel(depth, `course/${section.id}/`))}"${courseCurrent}>${esc(section.title)}</a>${chapters}</li>`;
     })
     .join("");
+  return `<p class="side-label">${esc(trackLabel(track))}</p><ol class="chapter-nav">${courses}</ol>`;
 }
 
 function bi(hi, en) {
@@ -2061,65 +2105,41 @@ function chapterSidebar(sections, depth, current) {
 }
 
 function renderHome(sections, posts) {
-  const cards = `
-    <div class="card-grid">
-      <a class="card" href="blog/">
-        <p class="kicker"><span class="lang-hi">Roz</span><span class="lang-en">Daily</span></p>
-        <h2>Daily Blog</h2>
-        <p><span class="lang-hi">Ek din, ek post. Jo aaj seekha, usko simple words mein likho.</span><span class="lang-en">One day, one post. Write what you learned today in plain words.</span></p>
-      </a>
-      <a class="card" href="course/">
-        <p class="kicker">Course</p>
-        <h2><span class="lang-hi">Java backend notes</span><span class="lang-en">Java backend notes</span></h2>
-        <p><span class="lang-hi">Java Core se shuru. Har chapter mein code, practice, assignment, aur interview Q&amp;A.</span><span class="lang-en">Start with Java Core. Every chapter has code, practice, an assignment, and interview Q&amp;A.</span></p>
-      </a>
-    </div>`;
+  const tracks = groupByTrack(sections);
+  const firstCourse = tracks[0] && tracks[0].sections[0];
+  const firstChapter = firstCourse && (firstCourse.chapters.find((chapter) => chapter.written) || firstCourse.chapters[0]);
+  const startHref = firstCourse && firstChapter ? `course/${firstCourse.id}/${firstChapter.slug}/` : "course/";
+  const trackCards = tracks
+    .map((track) => {
+      const courses = track.sections
+        .map((section, index) => `<li><a href="course/${esc(section.id)}/"><span class="num">${index + 1}</span>${esc(section.title)}</a></li>`)
+        .join("");
+      return `<article class="track-card" id="track-${esc(track.id)}">
+        <h2>${esc(trackLabel(track))}</h2>
+        <p><span class="lang-hi">${esc(track.blurb)}</span><span class="lang-en">${esc(track.blurbEn || track.blurb)}</span></p>
+        <ol class="track-courses">${courses}</ol>
+      </article>`;
+    })
+    .join("");
   const latest = posts[0]
-    ? `<article class="block"><h2>Latest from the blog</h2>
+    ? `<article class="block"><h2><span class="lang-hi">Blog ka naya post</span><span class="lang-en">Latest from the blog</span></h2>
         <ul class="post-list"><li><a href="blog/${esc(posts[0].slug)}/">
           <time datetime="${esc(posts[0].date)}">${esc(formatDate(posts[0].date))}</time>
           <span><strong><span class="lang-hi">${esc(posts[0].title)}</span><span class="lang-en">${esc(posts[0].enTitle || posts[0].title)}</span></strong><span><span class="lang-hi">${esc(posts[0].description)}</span><span class="lang-en">${esc(posts[0].enDescription || posts[0].description)}</span></span></span>
         </a></li></ul></article>`
     : "";
-  const grid = groupByTrack(sections)
-    .map((track) => {
-      const cards = track.sections
-        .map((section) => {
-          const ready = section.chapters.filter((chapter) => chapter.runnable).length;
-          const total = section.chapters.length;
-          const pct = total ? Math.round((ready / total) * 100) : 0;
-          return `<a class="section-card" href="course/${esc(section.id)}/">
-        <p class="kicker">${ready} / ${total}</p>
-        <h2>${esc(section.title)}</h2>
-        <p><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
-        <div class="meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
-      </a>`;
-        })
-        .join("");
-      return `<section class="track-block">
-        <h3>${esc(track.title)}</h3>
-        <p class="muted"><span class="lang-hi">${esc(track.blurb)}</span><span class="lang-en">${esc(track.blurbEn || track.blurb)}</span></p>
-        <div class="section-grid">${cards}</div>
-      </section>`;
-    })
-    .join("");
   const main = `<section class="hero">
-      <p class="kicker">Daily blog + course notes</p>
-      <h1><span class="lang-hi">Seekho, likho, roz ek post.</span><span class="lang-en">Learn it, write it, one post a day.</span></h1>
-      <p class="lede"><span class="lang-hi">Yeh Abhishek Kumar ki learning site hai. Java backend seekh rahe ho, English abhi simple rakhni hai, isliye notes Hinglish mein hain. Technical words English mein hi rahenge: class, method, JVM, API.</span><span class="lang-en">This is Abhishek Kumar's learning site. The notes explain a Java backend in plain words. Technical words stay in English: class, method, JVM, API.</span></p>
+      <p class="kicker">Learn</p>
+      <h1><span class="lang-hi">Paanch path. Ek jagah se shuru.</span><span class="lang-en">Five paths. One place to start.</span></h1>
+      <p class="lede"><span class="lang-hi">SDE, SDET, Frontend, DevOps, aur Career. Har path ke andar courses order mein hain. Technical words English mein hi rahenge: class, method, JVM, API.</span><span class="lang-en">SDE, SDET, Frontend, DevOps, and Career. Each path lists its courses in order. Technical words stay in English: class, method, JVM, API.</span></p>
       <div class="actions">
-        <a class="btn" href="blog/">Open the blog</a>
-        <a class="btn btn--ghost" href="course/">Open the course</a>
+        <a class="btn" href="${esc(startHref)}"><span class="lang-hi">Yahin se shuru</span><span class="lang-en">Start here</span></a>
+        <a class="btn btn--ghost" href="blog/"><span class="lang-hi">Blog kholo</span><span class="lang-en">Open the blog</span></a>
       </div>
     </section>
-    ${cards}
-    ${latest}
-    <section class="block">
-      <h2><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h2>
-      <p class="muted"><span class="lang-hi">SDE, SDET, Frontend, Production aur DevOps, aur Career. Count sirf un chapters ka hai jinme build chalne wala code hai. Concept-model is count mein nahi aata.</span><span class="lang-en">SDE, SDET, Frontend, Production and DevOps, and Career. The count includes only chapters whose code this build runs. Concept-model chapters stay out of the count.</span></p>
-      ${grid}
-    </section>`;
-  const sidebar = sectionLinks(sections, 0, "");
+    <div class="track-cards">${trackCards}</div>
+    ${latest}`;
+  const sidebar = trackNav(sections, 0);
   return withSidebar(
     layout({
       title: "Learn — Abhishek Kumar",
@@ -2284,11 +2304,16 @@ function renderSection(section, depth = 2) {
       return `${heading}<ol class="chapter-list">${items}</ol>`;
     })
     .join("");
-  const track = section.trackTitle ? `<p class="kicker">${esc(section.trackTitle)}</p>` : `<p class="kicker">Course</p>`;
+  const runnable = section.chapters.filter((chapter) => chapter.runnable).length;
+  const total = section.chapters.length;
+  const pct = total ? Math.round((runnable / total) * 100) : 0;
+  const track = section.trackTitle ? `<p class="kicker">${esc(trackLabel({ id: section.trackId, title: section.trackTitle }))}</p>` : `<p class="kicker">Course</p>`;
   const main = `<header class="page-head">
       ${track}
       <h1>${esc(section.title)}</h1>
       <p class="lede"><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
+      <p class="progress-label">${bi(`${runnable} / ${total} chapters jinka code yeh build chalata hai`, `${runnable} / ${total} chapters whose code this build runs`)}</p>
+      <div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${pct}%"><span style="width:${pct}%"></span></div>
     </header>
     ${lists}`;
   return layout({
@@ -2612,22 +2637,22 @@ async function main() {
   fs.cpSync(SRC, path.join(ROOT, "assets"), { recursive: true });
 
   writePage("index.html", renderHome(sections, posts));
-  writePage("blog/index.html", withSidebar(renderBlogIndex(posts), sectionLinks(sections, 1, "")));
+  writePage("blog/index.html", withSidebar(renderBlogIndex(posts), trackNav(sections, 1)));
   posts.forEach((post, index) => {
-    writePage(`blog/${post.slug}/index.html`, withSidebar(renderPost(post, posts, index), sectionLinks(sections, 2, "")));
+    writePage(`blog/${post.slug}/index.html`, withSidebar(renderPost(post, posts, index), trackNav(sections, 2)));
   });
   writePage("blog/feed.xml", renderFeed(posts));
-  writePage("course/index.html", withSidebar(renderCourseIndex(sections), sectionLinks(sections, 1, "")));
-  writePage("search/index.html", withSidebar(renderSearch(), sectionLinks(sections, 1, "")));
+  writePage("course/index.html", withSidebar(renderCourseIndex(sections), trackNav(sections, 1)));
+  writePage("search/index.html", withSidebar(renderSearch(), trackNav(sections, 1)));
 
   for (const section of sections) {
-    const page = withSidebar(renderSection(section), chapterSidebar([section], 2, { section: section.id, slug: "" }));
+    const page = withSidebar(renderSection(section), oneTrackSidebar(sections, 2, section.trackId, section.id, ""));
     writePage(`course/${section.id}/index.html`, page);
     section.chapters.forEach((chapter, index) => {
       if (!chapter.written) return;
       const html = withSidebar(
         renderChapter(section, chapter, index),
-        chapterSidebar([section], 3, { section: section.id, slug: chapter.slug }),
+        oneTrackSidebar(sections, 3, section.trackId, section.id, chapter.slug),
       );
       writePage(`course/${section.id}/${chapter.slug}/index.html`, html);
     });

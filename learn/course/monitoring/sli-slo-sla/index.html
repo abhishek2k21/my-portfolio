@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Monitoring &amp; Alerting</p><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/" aria-current="page"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/" aria-current="page"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -124,7 +124,7 @@ not a measured ratio</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -138,43 +138,43 @@ not a measured ratio</code></pre></figure>
 <ul><li><strong>1. Three words.</strong> Ek simple SLI success ratio hai: successful requests divided by all requests. All mein 5xx aur timeout shaamil karo. 2xx ko good maano, jab tak aapka product alag na kahe. Sample formula likhta hai, number nahi, kyunki data nahi hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi.</li><li><strong>2. Error budget.</strong> Error budget woh failure hai jo SLO allow karta hai. 99.9 pe budget chhota hai. Jab budget khatam ho jaye to feature se pehle reliability pe kaam karo. Yeh policy ka idea hai. Yahan spent budget ka percent nahi hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti.</li><li><strong>3. What not to promise.</strong> Is YAML ko customer ko mat bhej dena jaise yeh aapka SLA ho. SLA lawyer aur product ke saath likha jaata hai. SLO engineering target hai. Dono documents alag hain. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>4. Read the YAML.</strong> YAML service, indicator success_ratio, objective, window, aur ek note rakhti hai ki yeh assumption hai. Example output wahi kehta hai. Koi measured ratio nahi. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti.</li><li><strong>5. Edge.</strong> Formula likho, number baad mein.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>SLI kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh number jo service ki sehat naapta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh number jo service ki sehat naapta hai.</p>
 <ol><li>Success ratio ek example hai.</li><li>Signup count SLI nahi.</li><li>Data yahan nahi.</li></ol>
 <p><strong>Edges:</strong> Formula likho, number baad mein.</p></div></details>
 <ol start="2"><li>SLO aur SLA ka farak?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> SLO internal target hai. SLA customer promise hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> SLO internal target hai. SLA customer promise hai.</p>
 <ol><li>SLO tight rakhte hain.</li><li>Credit amount nahi likha.</li><li>99.9 assumption hai.</li></ol>
 <p><strong>Edges:</strong> YAML ko customer mat bhejo.</p></div></details>
 <ol start="3"><li>100 percent kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Budget zero ho jaata hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Budget zero ho jaata hai.</p>
 <ol><li>Har deploy rukta hai.</li><li>99.9 lesson tight hai.</li><li>Aapka number data ke baad.</li></ol>
 <p><strong>Edges:</strong> Copy karke production mat banao.</p></div></details>
 <ol start="4"><li>Health check SLI mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh ratio ko jhoot bolate hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh ratio ko jhoot bolate hain.</p>
 <ol><li>User facing API jodo.</li><li>Rule ek line mein likho.</li><li>Hop tracing ka kaam hai.</li></ol>
 <p><strong>Edges:</strong> User wala step rakho.</p></div></details>
 <ol start="5"><li>30d kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson rolling window, measurement nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson rolling window, measurement nahi.</p>
 <ol><li>7d bhi choice hai.</li><li>Noise percent nahi diya.</li><li>Window aage khisakti hai.</li></ol>
 <p><strong>Edges:</strong> Books ka common example hai.</p></div></details>
 <ol start="6"><li>Error budget blame hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. Planning tool hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. Planning tool hai.</p>
 <ol><li>Spent percent yahan nahi.</li><li>Team naam nahi.</li><li>Razorpay ka budget nahi.</li></ol>
 <p><strong>Edges:</strong> Budget khatam ho to reliability pehle.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe SLO note likho: service demo-pay, indicator success_ratio, objective 99.0, window 28d. Likho ki 99.0 lesson assumption hai, SLA nahi, aur health checks ratio mein kyun nahi aate. Koi measured percent mat likhna. Credit amount mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>SLI, SLO, SLA ko alag kaise karoge?</summary><div class="qa__a prose"><p>SLI measurement hai, jaise success ratio. SLO uska internal target hai. SLA customer promise hai, aksar credit ke saath. Teeno ek shabd nahi hain.</p>
+<details class="note qa" id="hi-q1"><summary>SLI, SLO, SLA ko alag kaise karoge?</summary><div class="qa__a prose"><p>SLI measurement hai, jaise success ratio. SLO uska internal target hai. SLA customer promise hai, aksar credit ke saath. Teeno ek shabd nahi hain.</p>
 <p>99.9 yahan assumption hai. Razorpay ka contract nahi. Data measure nahi hua.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Success ratio mein kya aata hai?</summary><div class="qa__a prose"><p>User facing requests. Good 2xx, all mein 5xx aur timeout. Health checks bahar. Formula likho taaki kal same ho.</p>
+<details class="note qa" id="hi-q2"><summary>Success ratio mein kya aata hai?</summary><div class="qa__a prose"><p>User facing requests. Good 2xx, all mein 5xx aur timeout. Health checks bahar. Formula likho taaki kal same ho.</p>
 <p>Sample number nahi deta kyunki events nahi hain.</p></div></details>
-<details class="qa" id="hi-q3"><summary>99.9 ko copy kyun nahi karte?</summary><div class="qa__a prose"><p>Woh lesson assumption hai, aapka data nahi. 100 percent budget zero kar deta hai. Apna target tab likho jab SLI chale.</p>
+<details class="note qa" id="hi-q3"><summary>99.9 ko copy kyun nahi karte?</summary><div class="qa__a prose"><p>Woh lesson assumption hai, aapka data nahi. 100 percent budget zero kar deta hai. Apna target tab likho jab SLI chale.</p>
 <p>Intuition: har 1000 mein 1. Yeh measurement nahi.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Error budget kya hai?</summary><div class="qa__a prose"><p>Woh failure jo SLO allow karta hai. Khatam ho to reliability pehle. Blame tool nahi, planning tool hai.</p>
+<details class="note qa" id="hi-q4"><summary>Error budget kya hai?</summary><div class="qa__a prose"><p>Woh failure jo SLO allow karta hai. Khatam ho to reliability pehle. Blame tool nahi, planning tool hai.</p>
 <p>Spent percent yahan nahi. Team ka naam nahi.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Window 30d kyun example hai?</summary><div class="qa__a prose"><p>Books mein common hai. Rolling hai, aage khisakti hai. 7 din ya 28 din aap choose kar sakte ho. Noise percent nahi diya.</p>
+<details class="note qa" id="hi-q5"><summary>Window 30d kyun example hai?</summary><div class="qa__a prose"><p>Books mein common hai. Rolling hai, aage khisakti hai. 7 din ya 28 din aap choose kar sakte ho. Noise percent nahi diya.</p>
 <p>Chhoti window noisy, lambi dheemi. Tradeoff hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>CPU page SLO kyun nahi?</summary><div class="qa__a prose"><p>CPU saturation signal ho sakta hai. User success ratio SLO ke kareeb hai. Pehle SLI, phir alert. Burn rate baad ka idea hai aur sample mein number nahi.</p>
+<details class="note qa" id="hi-q6"><summary>CPU page SLO kyun nahi?</summary><div class="qa__a prose"><p>CPU saturation signal ho sakta hai. User success ratio SLO ke kareeb hai. Pehle SLI, phir alert. Burn rate baad ka idea hai aur sample mein number nahi.</p>
 <p>YAML objective assumption hai, alert rule nahi.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../micrometer/"><span>Pichla</span><strong>Micrometer</strong></a><a class="pager__next" href="../alert-design/"><span>Agla</span><strong>Alert design</strong></a></nav>
     </div>
@@ -235,7 +235,7 @@ not a measured ratio</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -249,43 +249,43 @@ not a measured ratio</code></pre></figure>
 <ul><li><strong>1. Three words.</strong> A simple SLI is the success ratio: successful requests divided by all requests. Include 5xx and timeouts in all. Treat 2xx as good, unless your product says otherwise. The sample writes the formula, not a number, because there is no data. An alert should ring when a person can do something, not on every wiggle.</li><li><strong>2. Error budget.</strong> The error budget is the failure the SLO allows. At 99.9 the budget is small. When the budget is gone, work on reliability before features. That is the idea of the policy. There is no spent-budget percent here. Do not put a secret or an account id in a metric label. This page does not start Prometheus.</li><li><strong>3. What not to promise.</strong> Do not send this YAML to a customer as if it were your SLA. An SLA is written with a lawyer and the product side. An SLO is an engineering target. They are different documents. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>4. Read the YAML.</strong> The YAML has service, indicator success_ratio, objective, window, and a note that this is an assumption. The example output says the same. There is no measured ratio. This page does not start Prometheus.</li><li><strong>5. Edge.</strong> Write the formula. The number comes later.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is an SLI?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The number that measures how the service is doing.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The number that measures how the service is doing.</p>
 <ol><li>Success ratio is one example.</li><li>A signup count is not the SLI.</li><li>There is no data here.</li></ol>
 <p><strong>Edges:</strong> Write the formula. The number comes later.</p></div></details>
 <ol start="2"><li>What is the difference between an SLO and an SLA?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An SLO is an internal target. An SLA is a customer promise.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An SLO is an internal target. An SLA is a customer promise.</p>
 <ol><li>The SLO stays tighter.</li><li>No credit amount is written.</li><li>99.9 is an assumption.</li></ol>
 <p><strong>Edges:</strong> Do not send the YAML to a customer.</p></div></details>
 <ol start="3"><li>Why not 100 percent?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The budget becomes zero.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The budget becomes zero.</p>
 <ol><li>Every deploy stops.</li><li>99.9 is a tight lesson.</li><li>Your number comes after data.</li></ol>
 <p><strong>Edges:</strong> Do not copy it and call it production.</p></div></details>
 <ol start="4"><li>Why not put health checks in the SLI?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> They make the ratio lie.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> They make the ratio lie.</p>
 <ol><li>Include the user facing API.</li><li>Write the rule in one line.</li><li>A hop is a tracing job.</li></ol>
 <p><strong>Edges:</strong> Keep the step the user feels.</p></div></details>
 <ol start="5"><li>What is 30d?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson rolling window, not a measurement.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson rolling window, not a measurement.</p>
 <ol><li>7d is a choice too.</li><li>No noise percent is given.</li><li>The window slides forward.</li></ol>
 <p><strong>Edges:</strong> It is a common example in books.</p></div></details>
 <ol start="6"><li>Is the error budget blame?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. It is a planning tool.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. It is a planning tool.</p>
 <ol><li>There is no spent percent here.</li><li>There is no team name.</li><li>It is not a Razorpay budget.</li></ol>
 <p><strong>Edges:</strong> When the budget is gone, reliability comes first.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write an SLO note: service demo-pay, indicator success_ratio, objective 99.0, window 28d. Write that 99.0 is a lesson assumption, not an SLA, and why health checks do not enter the ratio. Do not write a measured percent. Do not write a credit amount.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How do you separate SLI, SLO, and SLA?</summary><div class="qa__a prose"><p>An SLI is a measurement, such as a success ratio. An SLO is its internal target. An SLA is a customer promise, often with a credit. They are not one word.</p>
+<details class="note qa" id="en-q1"><summary>How do you separate SLI, SLO, and SLA?</summary><div class="qa__a prose"><p>An SLI is a measurement, such as a success ratio. An SLO is its internal target. An SLA is a customer promise, often with a credit. They are not one word.</p>
 <p>99.9 here is an assumption. It is not a Razorpay contract. No data was measured.</p></div></details>
-<details class="qa" id="en-q2"><summary>What goes into the success ratio?</summary><div class="qa__a prose"><p>User facing requests. Good is 2xx. All includes 5xx and timeouts. Health checks stay out. Write the formula so tomorrow is the same.</p>
+<details class="note qa" id="en-q2"><summary>What goes into the success ratio?</summary><div class="qa__a prose"><p>User facing requests. Good is 2xx. All includes 5xx and timeouts. Health checks stay out. Write the formula so tomorrow is the same.</p>
 <p>The sample gives no number because there are no events.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why not copy 99.9?</summary><div class="qa__a prose"><p>It is a lesson assumption, not your data. 100 percent sets the budget to zero. Write your target when the SLI is running.</p>
+<details class="note qa" id="en-q3"><summary>Why not copy 99.9?</summary><div class="qa__a prose"><p>It is a lesson assumption, not your data. 100 percent sets the budget to zero. Write your target when the SLI is running.</p>
 <p>The intuition is about 1 in 1000. That is not a measurement.</p></div></details>
-<details class="qa" id="en-q4"><summary>What is an error budget?</summary><div class="qa__a prose"><p>The failure the SLO allows. When it is gone, reliability comes first. It is not a blame tool. It is a planning tool.</p>
+<details class="note qa" id="en-q4"><summary>What is an error budget?</summary><div class="qa__a prose"><p>The failure the SLO allows. When it is gone, reliability comes first. It is not a blame tool. It is a planning tool.</p>
 <p>There is no spent percent here. There is no team name.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is a 30 day window an example?</summary><div class="qa__a prose"><p>It is common in books. It rolls and slides forward. You can choose 7 days or 28 days. No noise percent is given.</p>
+<details class="note qa" id="en-q5"><summary>Why is a 30 day window an example?</summary><div class="qa__a prose"><p>It is common in books. It rolls and slides forward. You can choose 7 days or 28 days. No noise percent is given.</p>
 <p>A short window is noisy. A long one is slow. That is the tradeoff.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is a CPU page not the SLO?</summary><div class="qa__a prose"><p>CPU can be a saturation signal. The user success ratio is closer to the SLO. SLI first, then the alert. Burn rate is a later idea and the sample has no number.</p>
+<details class="note qa" id="en-q6"><summary>Why is a CPU page not the SLO?</summary><div class="qa__a prose"><p>CPU can be a saturation signal. The user success ratio is closer to the SLO. SLI first, then the alert. Burn rate is a later idea and the sample has no number.</p>
 <p>The YAML objective is an assumption, not an alert rule.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../micrometer/"><span>Previous</span><strong>Micrometer</strong></a><a class="pager__next" href="../alert-design/"><span>Next</span><strong>Alert design</strong></a></nav>
     </div>

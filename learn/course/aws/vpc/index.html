@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Cloud Basics with AWS</p><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/" aria-current="page"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/" aria-current="page"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -130,7 +130,7 @@ no subnet id and no account id</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -144,43 +144,43 @@ no subnet id and no account id</code></pre></figure>
 <ul><li><strong>1. Network in words.</strong> CIDR ek address range likhne ka tarika hai. 10.0.0.0/16 ka matlab private block hai jo docs aur courses mein example ki tarah chalta hai. Aap apne VPC ka range alag rakh sakte ho. Yahan se koi network create nahi hota. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.</li><li><strong>2. Firewalls.</strong> Security group ek virtual firewall hai jo instance ya database pe lagta hai. Aap kehte ho kaun sa port, kis source se. Source ko 0.0.0.0/0 mat do jab tak poori internet chahiye na ho. SSH ko duniya ke liye kholna common galti hai. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.</li><li><strong>3. What stays out.</strong> Create hone ke baad VPC id vpc- se shuru hoti hai. Sample use predict nahi karta. Example output mein sirf CIDR accepted hai. Jab aapki id aaye, use is lesson mein mat likhna. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.</li><li><strong>4. Read the JSON.</strong> JSON mein CidrBlock aur Name tag demo-vpc hai. Koi subnet, koi route, koi security group nahi. Itna chhota isliye hai taaki aap VPC ko ek range samjho, poora data center nahi. Yeh page AWS call nahi karti.</li><li><strong>5. Edge.</strong> Yeh kisi company ka actual network nahi hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>VPC ki definition kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Virtual Private Cloud, AWS ke andar aapka private network.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Virtual Private Cloud, AWS ke andar aapka private network.</p>
 <ol><li>Subnet uske andar ka tukda hai.</li><li>CIDR range hai.</li><li>Yahan se create nahi hota.</li></ol>
 <p><strong>Edges:</strong> Yeh kisi company ka actual network nahi hai.</p></div></details>
 <ol start="2"><li>10.0.0.0/16 ko real network kyun nahi kehte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh private range ka example hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh private range ka example hai.</p>
 <ol><li>Do projects mein overlap se bacho.</li><li>Swiggy ka range nahi hai.</li><li>Apna CIDR badal sakte ho.</li></ol>
 <p><strong>Edges:</strong> Sample sirf VPC create karta hai shape mein.</p></div></details>
 <ol start="3"><li>Public aur private subnet ka farak?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Public ke paas internet gateway ki route hoti hai. Private ke paas nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Public ke paas internet gateway ki route hoti hai. Private ke paas nahi.</p>
 <ol><li>Database private mein rakho.</li><li>Route table faisla karti hai.</li><li>Sample subnet create nahi karta.</li></ol>
 <p><strong>Edges:</strong> Gateway bina route ke akela kaam nahi karta.</p></div></details>
 <ol start="4"><li>Security group kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Resource pe lagne wala virtual firewall.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Resource pe lagne wala virtual firewall.</p>
 <ol><li>Source 0.0.0.0/0 SSH pe mat do.</li><li>Id invent mat karo.</li><li>NACL baad ka topic hai.</li></ol>
 <p><strong>Edges:</strong> Sample mein sg id nahi hai.</p></div></details>
 <ol start="5"><li>NAT ka bill is page pe kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki NAT start nahi hota aur price invent nahi karni.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki NAT start nahi hota aur price invent nahi karni.</p>
 <ol><li>Cost docs se padho.</li><li>Private subnet bahar nikalne ke liye NAT hai.</li><li>Yeh live tariff nahi hai.</li></ol>
 <p><strong>Edges:</strong> Sample gateway bhi create nahi karta.</p></div></details>
 <ol start="6"><li>Example output mein vpc id kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Id create ke baad banti hai. Invent nahi karni.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Id create ke baad banti hai. Invent nahi karni.</p>
 <ol><li>CIDR accepted kaafi hai.</li><li>Apni id yahan mat likho.</li><li>Name demo-vpc hai.</li></ol>
 <p><strong>Edges:</strong> subnet- id bhi nahi hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe VPC JSON likho: CidrBlock 10.1.0.0/16 aur Name demo-vpc-2. Neeche public aur private subnet ka farak do lines mein likho, bina subnet id banaye. Security group ke liye likho ki SSH duniya ke liye nahi khulega. Account id mat likhna. 10.1 wala range bhi example hi hai.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>VPC ko interview mein kaise define karoge?</summary><div class="qa__a prose"><p>Virtual Private Cloud, yaani AWS ke andar woh private network jo main define karta hoon. Subnets uske tukde hain. CIDR range likhta hai.</p>
+<details class="note qa" id="hi-q1"><summary>VPC ko interview mein kaise define karoge?</summary><div class="qa__a prose"><p>Virtual Private Cloud, yaani AWS ke andar woh private network jo main define karta hoon. Subnets uske tukde hain. CIDR range likhta hai.</p>
 <p>10.0.0.0/16 example hai, kisi company ka network nahi. Account id aur subnet id sample mein nahi hain.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Public subnet private se kaise alag hai?</summary><div class="qa__a prose"><p>Public subnet ki route table internet gateway ki taraf jaati hai. Private mein woh route nahi hoti. Database private mein rehta hai.</p>
+<details class="note qa" id="hi-q2"><summary>Public subnet private se kaise alag hai?</summary><div class="qa__a prose"><p>Public subnet ki route table internet gateway ki taraf jaati hai. Private mein woh route nahi hoti. Database private mein rehta hai.</p>
 <p>Gateway bina route ke kaam nahi karta. Sample JSON subnet create nahi karta, sirf VPC CIDR dikhata hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Security group aur NACL ko ek saath kyun nahi seekhte pehle din?</summary><div class="qa__a prose"><p>Security group resource pe lagta hai aur roz use hota hai. NACL subnet pe hai aur stateless hai, isliye return traffic alag sochna padta hai. Pehle ek firewall kaafi hai.</p>
+<details class="note qa" id="hi-q3"><summary>Security group aur NACL ko ek saath kyun nahi seekhte pehle din?</summary><div class="qa__a prose"><p>Security group resource pe lagta hai aur roz use hota hai. NACL subnet pe hai aur stateless hai, isliye return traffic alag sochna padta hai. Pehle ek firewall kaafi hai.</p>
 <p>Sample mein dono ki id nahi hai. SSH ko 0.0.0.0/0 mat do. Id invent mat karo.</p></div></details>
-<details class="qa" id="hi-q4"><summary>CIDR overlap baad mein kyun dukhta hai?</summary><div class="qa__a prose"><p>Do networks ko jodte waqt same range confuse karti hai. Example ko do projects mein andha copy mat karo. Ek VPC pehle stable karo.</p>
+<details class="note qa" id="hi-q4"><summary>CIDR overlap baad mein kyun dukhta hai?</summary><div class="qa__a prose"><p>Do networks ko jodte waqt same range confuse karti hai. Example ko do projects mein andha copy mat karo. Ek VPC pehle stable karo.</p>
 <p>10.1.0.0/16 bhi sirf example ho sakta hai assignment mein. Woh bhi kisi company ka measured network nahi hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Internet gateway aur NAT ek kyun nahi?</summary><div class="qa__a prose"><p>Internet gateway bahar se andar aur andar se bahar dono ke liye darwaza hai, route ke saath. NAT private subnet ko bahar nikalne deta hai bina duniya ko andar aane diye, aur uske paise lagte hain.</p>
+<details class="note qa" id="hi-q5"><summary>Internet gateway aur NAT ek kyun nahi?</summary><div class="qa__a prose"><p>Internet gateway bahar se andar aur andar se bahar dono ke liye darwaza hai, route ke saath. NAT private subnet ko bahar nikalne deta hai bina duniya ko andar aane diye, aur uske paise lagte hain.</p>
 <p>Sample dono create nahi karta. Price yahan live tariff nahi hai. Docs se cost padho.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Example output kitna live hai?</summary><div class="qa__a prose"><p>Sirf itna ki CIDR shape accepted hai. vpc- id nahi di gayi. Is page ne VPC create nahi kiya.</p>
+<details class="note qa" id="hi-q6"><summary>Example output kitna live hai?</summary><div class="qa__a prose"><p>Sirf itna ki CIDR shape accepted hai. vpc- id nahi di gayi. Is page ne VPC create nahi kiya.</p>
 <p>Apni id baad mein aaye to use lesson mein paste mat karna. Name demo-vpc placeholder hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../iam/"><span>Pichla</span><strong>IAM</strong></a><a class="pager__next" href="../load-balancer/"><span>Agla</span><strong>Load balancer</strong></a></nav>
     </div>
@@ -247,7 +247,7 @@ no subnet id and no account id</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -261,43 +261,43 @@ no subnet id and no account id</code></pre></figure>
 <ul><li><strong>1. Network in words.</strong> CIDR is a way to write an address range. 10.0.0.0/16 means a private block that shows up as an example in docs and courses. You can keep a different range for your own VPC. No network is created from here. Least privilege means the policy allows only the action you named on purpose.</li><li><strong>2. Firewalls.</strong> A security group is a virtual firewall on an instance or a database. You say which port, from which source. Do not use 0.0.0.0/0 as the source unless you truly want the whole internet. Opening SSH to the world is a common mistake. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.</li><li><strong>3. What stays out.</strong> After creation, a VPC id starts with vpc-. The sample does not predict it. The example output only says the CIDR was accepted. When your id appears, do not write it into this lesson. This remains only a learning example, not a number from a live account, so do not treat the copy as production.</li><li><strong>4. Read the JSON.</strong> The JSON has CidrBlock and a Name tag demo-vpc. There is no subnet, no route, and no security group. It is small on purpose so you see a VPC as a range, not as a whole data center. This page does not call AWS.</li><li><strong>5. Edge.</strong> This is not a company's actual network.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the definition of a VPC?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A Virtual Private Cloud, your private network inside AWS.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A Virtual Private Cloud, your private network inside AWS.</p>
 <ol><li>A subnet is a slice inside it.</li><li>A CIDR is the range.</li><li>Nothing is created from here.</li></ol>
 <p><strong>Edges:</strong> This is not a company's actual network.</p></div></details>
 <ol start="2"><li>Why do you not call 10.0.0.0/16 a real network?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is an example of a private range.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is an example of a private range.</p>
 <ol><li>Avoid overlap across two projects.</li><li>It is not a Swiggy range.</li><li>You can change your own CIDR.</li></ol>
 <p><strong>Edges:</strong> The sample is only a VPC create shape.</p></div></details>
 <ol start="3"><li>What is the difference between a public and a private subnet?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Public has a route to an internet gateway. Private does not.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Public has a route to an internet gateway. Private does not.</p>
 <ol><li>Keep a database in private.</li><li>The route table makes the decision.</li><li>The sample does not create a subnet.</li></ol>
 <p><strong>Edges:</strong> A gateway alone does nothing without a route.</p></div></details>
 <ol start="4"><li>What is a security group?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A virtual firewall on the resource.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A virtual firewall on the resource.</p>
 <ol><li>Do not give SSH the source 0.0.0.0/0.</li><li>Do not invent an id.</li><li>A NACL is a later topic.</li></ol>
 <p><strong>Edges:</strong> The sample has no sg id.</p></div></details>
 <ol start="5"><li>Why is there no NAT bill on this page?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because NAT does not start and a price should not be invented.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because NAT does not start and a price should not be invented.</p>
 <ol><li>Read cost from the docs.</li><li>NAT lets a private subnet go out.</li><li>This is not a live tariff.</li></ol>
 <p><strong>Edges:</strong> The sample does not create a gateway either.</p></div></details>
 <ol start="6"><li>Why is there no vpc id in the example output?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The id appears after creation. It should not be invented.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The id appears after creation. It should not be invented.</p>
 <ol><li>CIDR accepted is enough.</li><li>Do not write your id here.</li><li>The name is demo-vpc.</li></ol>
 <p><strong>Edges:</strong> There is no subnet- id either.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write a VPC JSON: CidrBlock 10.1.0.0/16 and Name demo-vpc-2. Under it, write the difference between a public and a private subnet in two lines, without inventing a subnet id. For the security group, write that SSH will not open to the world. Do not write an account id. The 10.1 range is still only an example.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How would you define a VPC in an interview?</summary><div class="qa__a prose"><p>A Virtual Private Cloud, the private network I define inside AWS. Subnets are its slices. A CIDR writes the range.</p>
+<details class="note qa" id="en-q1"><summary>How would you define a VPC in an interview?</summary><div class="qa__a prose"><p>A Virtual Private Cloud, the private network I define inside AWS. Subnets are its slices. A CIDR writes the range.</p>
 <p>10.0.0.0/16 is an example, not a company's network. An account id and a subnet id are not in the sample.</p></div></details>
-<details class="qa" id="en-q2"><summary>How is a public subnet different from a private subnet?</summary><div class="qa__a prose"><p>A public subnet's route table goes toward an internet gateway. A private subnet does not have that route. A database stays private.</p>
+<details class="note qa" id="en-q2"><summary>How is a public subnet different from a private subnet?</summary><div class="qa__a prose"><p>A public subnet's route table goes toward an internet gateway. A private subnet does not have that route. A database stays private.</p>
 <p>A gateway does nothing without a route. The sample JSON does not create a subnet. It only shows the VPC CIDR.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why not learn a security group and a NACL on the first day together?</summary><div class="qa__a prose"><p>A security group sits on the resource and is used daily. A NACL sits on the subnet and is stateless, so return traffic needs a separate thought. One firewall is enough first.</p>
+<details class="note qa" id="en-q3"><summary>Why not learn a security group and a NACL on the first day together?</summary><div class="qa__a prose"><p>A security group sits on the resource and is used daily. A NACL sits on the subnet and is stateless, so return traffic needs a separate thought. One firewall is enough first.</p>
 <p>The sample has neither id. Do not give SSH the source 0.0.0.0/0. Do not invent an id.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why does a CIDR overlap hurt later?</summary><div class="qa__a prose"><p>When you join two networks, the same range causes confusion. Do not copy the example blindly into two projects. Make one VPC stable first.</p>
+<details class="note qa" id="en-q4"><summary>Why does a CIDR overlap hurt later?</summary><div class="qa__a prose"><p>When you join two networks, the same range causes confusion. Do not copy the example blindly into two projects. Make one VPC stable first.</p>
 <p>10.1.0.0/16 can also be only an example in the assignment. It is not a measured network from a company either.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why are an internet gateway and a NAT not the same?</summary><div class="qa__a prose"><p>An internet gateway is the door both ways, together with a route. A NAT lets a private subnet go out without letting the world in, and it costs money.</p>
+<details class="note qa" id="en-q5"><summary>Why are an internet gateway and a NAT not the same?</summary><div class="qa__a prose"><p>An internet gateway is the door both ways, together with a route. A NAT lets a private subnet go out without letting the world in, and it costs money.</p>
 <p>The sample creates neither. A price here is not a live tariff. Read cost from the docs.</p></div></details>
-<details class="qa" id="en-q6"><summary>How live is the example output?</summary><div class="qa__a prose"><p>Only that the CIDR shape was accepted. No vpc- id is given. This page did not create a VPC.</p>
+<details class="note qa" id="en-q6"><summary>How live is the example output?</summary><div class="qa__a prose"><p>Only that the CIDR shape was accepted. No vpc- id is given. This page did not create a VPC.</p>
 <p>If your own id appears later, do not paste it into the lesson. The name demo-vpc is a placeholder.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../iam/"><span>Previous</span><strong>IAM</strong></a><a class="pager__next" href="../load-balancer/"><span>Next</span><strong>Load balancer</strong></a></nav>
     </div>

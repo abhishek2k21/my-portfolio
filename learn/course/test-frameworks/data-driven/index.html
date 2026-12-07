@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Test Frameworks: JUnit 5 &amp; TestNG</p><ol class="chapter-nav"><li><a href="../../../course/test-frameworks/junit5-structure/"><span class="num">01</span><span class="lang-hi">JUnit 5 Structure</span><span class="lang-en">JUnit 5 Structure</span></a></li><li><a href="../../../course/test-frameworks/assertions/"><span class="num">02</span><span class="lang-hi">Assertions</span><span class="lang-en">Assertions</span></a></li><li><a href="../../../course/test-frameworks/data-driven/" aria-current="page"><span class="num">03</span><span class="lang-hi">Data-Driven Tests</span><span class="lang-en">Data-Driven Tests</span></a></li><li><a href="../../../course/test-frameworks/parallel-runs/"><span class="num">04</span><span class="lang-hi">Parallel Runs</span><span class="lang-en">Parallel Runs</span></a></li><li><a href="../../../course/test-frameworks/testng/"><span class="num">05</span><span class="lang-hi">TestNG Groups and Priority</span><span class="lang-en">TestNG Groups and Priority</span></a></li><li><a href="../../../course/test-frameworks/mockito/"><span class="num">06</span><span class="lang-hi">Mockito as a Counter</span><span class="lang-en">Mockito as a Counter</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a><ol class="chapter-nav"><li><a href="../../../course/test-frameworks/junit5-structure/"><span class="num">01</span><span class="lang-hi">JUnit 5 Structure</span><span class="lang-en">JUnit 5 Structure</span></a></li><li><a href="../../../course/test-frameworks/assertions/"><span class="num">02</span><span class="lang-hi">Assertions</span><span class="lang-en">Assertions</span></a></li><li><a href="../../../course/test-frameworks/data-driven/" aria-current="page"><span class="num">03</span><span class="lang-hi">Data-Driven Tests</span><span class="lang-en">Data-Driven Tests</span></a></li><li><a href="../../../course/test-frameworks/parallel-runs/"><span class="num">04</span><span class="lang-hi">Parallel Runs</span><span class="lang-en">Parallel Runs</span></a></li><li><a href="../../../course/test-frameworks/testng/"><span class="num">05</span><span class="lang-hi">TestNG Groups and Priority</span><span class="lang-en">TestNG Groups and Priority</span></a></li><li><a href="../../../course/test-frameworks/mockito/"><span class="num">06</span><span class="lang-hi">Mockito as a Counter</span><span class="lang-en">Mockito as a Counter</span></a></li></ol></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -148,7 +148,7 @@ case 3 pass</code></pre></figure>
 <p>Teen cases yaad rehni chahiye bina file khole. 100, 0, aur 10. Aur beech ka 9, expected 0 actual 9. Yahi is chapter ka dil hai. Zomato ke sau rows baad mein aayenge. Aaj teen representatives kaafi hain. Parallel agla hai, race ke bina, fixed order ke saath. Aap taiyar ho kyunki loop aur fail line dono aapke muh mein hain.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -162,43 +162,43 @@ case 3 pass</code></pre></figure>
 <ul><li><strong>1. Teen passes.</strong> DataLoop teen arrays rakhta hai: price, qty, expected. Index same hai. actual price guna qty hai. Match pe pass aur number. Zomato total 100 pehli row hai, 25 aur 4. Zero qty dusri row hai, total 0, jo valid hai jab rule zero allow kare. Teesri 5 guna 2 = 10. Teen cases ek for loop mein hain. Aap array sort mat karo. Order output ka hissa hai. Parameterized test yahi karta, rows table se. Yahan table array hai. Concept-model comment hai kyunki annotation nahi hai.</li><li><strong>2. Ek method.</strong> Teen methods likhoge to multiply ka bug teen jagah fix hoga. Loop mein ek jagah. Zomato ke sau items hon to copy impossible hai. Teen rows se aap yeh mehsoos karte ho. Data alag array mein hai, logic loop mein. Framework ke data folder yahi idea tha. Yahan array us folder ka model hai. Annotation @CsvSource hota. Aap use likhte nahi kyunki import tootega. Comment concept-model kaafi hai. Interview mein bolo: one method, three rows, I did not import JUnit.</li><li><strong>3. Kitni rows.</strong> Teen rows teen sawal hain: normal multiply, zero qty, chhota multiply. Zomato ke har dish ka row nahi chahiye. Equivalence: ek representative. 25 aur 4 normal class hai. 0 alag class hai kyunki total 0 hota hai. 5 aur 2 wahi normal class ka doosra sample hai, loop dikhane ke liye, naya rule nahi. Aap chaarva normal row se kuch naya nahi seekhte. Isliye teen. Homework mein naya rule ho to nayi row, nayi class. Purani teen mat badhana.</li><li><strong>4. Parallel se pehle.</strong> Agle chapter mein do results join honge fixed order mein. Data rows yahan teen hain aur sequential hain. Parallel unhe ek saath chala sakta hai. Shared array kharab ho jayega. Zomato ke do orders ek list mein likhte waqt lock chahiye. Aap abhi lock nahi seekh rahe. Aap seekh rahe ho ki model race nahi karega. Pehle teen lines stable. Phir do results ko array mein rakh kar print. Thread nahi. Yahi agla page hai.</li><li><strong>5. Edge.</strong> Model continued likho jab farq ho.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>DataLoop ki teen lines kya hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> case 1 pass 100, case 2 pass 0, case 3 pass 10.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> case 1 pass 100, case 2 pass 0, case 3 pass 10.</p>
 <ol><li>25<em>4, 10</em>0, 5*2.</li><li>Ek loop hai.</li><li>Case number 1 se hai.</li><li>Annotation nahi hai.</li></ol>
 <p><strong>Edges:</strong> Zomato ka menu nahi hai.</p></div></details>
 <ol start="2"><li>DataFail beech mein kya karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> case 2 fail expected 0 actual 9. case 3 phir bhi pass.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> case 2 fail expected 0 actual 9. case 3 phir bhi pass.</p>
 <ol><li>Loop return nahi karta.</li><li>Count 2 pass 1 fail.</li><li>Sirf pehla fail jhooth hai.</li><li>Real runner ruk sakta hai.</li></ol>
 <p><strong>Edges:</strong> Model continued likho jab farq ho.</p></div></details>
 <ol start="3"><li>Teen methods ki jagah loop kyun?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bug ek jagah fix hota hai. Sau rows copy nahi hoti.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bug ek jagah fix hota hai. Sau rows copy nahi hoti.</p>
 <ol><li>Data array mein hai.</li><li>Logic loop mein hai.</li><li>CsvSource import nahi karte.</li><li>Shape same rakho.</li></ol>
 <p><strong>Edges:</strong> Ek row string aur ek int mat milao.</p></div></details>
 <ol start="4"><li>Rows independent kaise hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Har actual sirf us row ke price aur qty se banta hai. Running total nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Har actual sirf us row ke price aur qty se banta hai. Running total nahi.</p>
 <ol><li>Row 2 ko 100 nahi chahiye.</li><li>Share parallel mein tez tootega.</li><li>Order output ke liye fixed hai.</li><li>Sort tab jab test sort ka ho.</li></ol>
 <p><strong>Edges:</strong> Do orders ek cart share na karen.</p></div></details>
 <ol start="5"><li>Negative qty is loop mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh throw case hai. Expected type alag hai. Do tests.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh throw case hai. Expected type alag hai. Do tests.</p>
 <ol><li>Sample teeno numbers hain.</li><li>0 valid total hai.</li><li>-1 alag method.</li><li>Mix throw ko chhupa dega.</li></ol>
 <p><strong>Edges:</strong> Data-driven tab jab type same ho.</p></div></details>
 <ol start="6"><li>Kitni rows kaafi hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Teen: normal, zero, aur loop dikhane wala doosra normal. Naya rule ho to nayi class.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Teen: normal, zero, aur loop dikhane wala doosra normal. Naya rule ho to nayi class.</p>
 <ol><li>Har dish ka row nahi.</li><li>Equivalence representative hai.</li><li>Purani teen mat badhana.</li><li>Percent bina count ke nahi.</li></ol>
 <p><strong>Edges:</strong> 2 pass 1 fail seedha hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi class mein chaar cases: purane teen aur 8*2=16 pass, plus ek galat actual ki fail line jisme expected aur actual hon. concept-model. DataLoop.java mat badalna. Zomato dish tabhi jodna jab charon rows pe ho. Case number 1 se. Char ya paanch lines.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Data-driven test kya hai?</summary><div class="qa__a prose"><p>Ek method, kai rows. Teen cases 100, 0, aur 10 ek loop mein hain. Beech ka fail loop nahi rokta is model mein.</p>
+<details class="note qa" id="hi-q1"><summary>Data-driven test kya hai?</summary><div class="qa__a prose"><p>Ek method, kai rows. Teen cases 100, 0, aur 10 ek loop mein hain. Beech ka fail loop nahi rokta is model mein.</p>
 <p>ParameterizedTest import nahi hai. Zomato menu nahi hai. Annotation ki jagah array hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Loop pehli fail pe kyun nahi rukta?</summary><div class="qa__a prose"><p>Taaki teeno lines dikhein. Count 2 pass 1 fail ho sake. Sirf ek fail scope chhupata hai.</p>
+<details class="note qa" id="hi-q2"><summary>Loop pehli fail pe kyun nahi rukta?</summary><div class="qa__a prose"><p>Taaki teeno lines dikhein. Count 2 pass 1 fail ho sake. Sirf ek fail scope chhupata hai.</p>
 <p>Real JUnit ruk sakta hai. Note likho model continued. Skip ko pass mat samjho.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Teen methods se loop better kyun hai?</summary><div class="qa__a prose"><p>Bug ek jagah fix hota hai. Sau rows copy nahi hoti. Data array mein, logic loop mein.</p>
+<details class="note qa" id="hi-q3"><summary>Teen methods se loop better kyun hai?</summary><div class="qa__a prose"><p>Bug ek jagah fix hota hai. Sau rows copy nahi hoti. Data array mein, logic loop mein.</p>
 <p>Shape same rakho. CsvSource yahan import nahi hota.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Rows independent kaise rehti hain?</summary><div class="qa__a prose"><p>Har actual sirf us row ke numbers se banta hai. Running total nahi. Do orders ek cart share nahi karte.</p>
+<details class="note qa" id="hi-q4"><summary>Rows independent kaise rehti hain?</summary><div class="qa__a prose"><p>Har actual sirf us row ke numbers se banta hai. Running total nahi. Do orders ek cart share nahi karte.</p>
 <p>Order output ke liye fixed hai, dependency ke liye nahi. Sort chupake mat karo.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Negative qty loop mein kyun nahi hai?</summary><div class="qa__a prose"><p>Expected type alag hai, throw. Numbers wale loop mein exception mix mat karo.</p>
+<details class="note qa" id="hi-q5"><summary>Negative qty loop mein kyun nahi hai?</summary><div class="qa__a prose"><p>Expected type alag hai, throw. Numbers wale loop mein exception mix mat karo.</p>
 <p>0 valid total hai. -1 alag method hai. Sample teeno ints hain.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Kitni rows kaafi hain?</summary><div class="qa__a prose"><p>Teen: normal, zero, aur loop dikhane wala doosra normal. Har dish nahi. Naya rule nayi class.</p>
+<details class="note qa" id="hi-q6"><summary>Kitni rows kaafi hain?</summary><div class="qa__a prose"><p>Teen: normal, zero, aur loop dikhane wala doosra normal. Har dish nahi. Naya rule nayi class.</p>
 <p>Equivalence yahan hai. Percent bina 2 aur 1 ke nahi.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../assertions/"><span>Pichla</span><strong>Assertions</strong></a><a class="pager__next" href="../parallel-runs/"><span>Agla</span><strong>Parallel Runs</strong></a></nav>
     </div>
@@ -283,7 +283,7 @@ case 3 pass</code></pre></figure>
 <p>The three cases should stay in your head without opening the file. 100, 0, and 10. And the 9 in the middle, expected 0 actual 9. That is the heart of this chapter. A hundred Zomato rows come later. Today three representatives are enough. Parallel is next, without a race, with a fixed order. You are ready because the loop and the fail line are both in your mouth.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -297,43 +297,43 @@ case 3 pass</code></pre></figure>
 <ul><li><strong>1. Three passes.</strong> DataLoop keeps three arrays: price, qty, and expected. The index is the same. actual is price times qty. On a match, pass and the number. The first Zomato-like total is 100, from 25 and 4. Zero qty is the second row, total 0, which is valid when the rule allows zero. The third is 5 times 2, which is 10. Three cases sit in one for loop. Do not sort the arrays. The order is part of the output. A parameterized test would do this from a table. Here the table is an array. The concept-model comment is there because there is no annotation.</li><li><strong>2. One method.</strong> If you write three methods, a multiply bug is fixed in three places. In the loop it is one place. A hundred Zomato items make the copy impossible. Three rows let you feel that. The data is in a separate array. The logic is in the loop. The data folder of the framework was this idea. Here the array is the model of that folder. The annotation would be CsvSource. You do not write it because the import would break. The concept-model comment is enough. In an interview say: one method, three rows, I did not import JUnit.</li><li><strong>3. How many rows.</strong> The three rows are three questions: a normal multiply, a zero qty, and a small multiply. You do not need a row for every Zomato dish. Equivalence: one representative. 25 and 4 are the normal class. 0 is a different class because the total is 0. 5 and 2 are a second sample of the same normal class, there to show the loop, not a new rule. A fourth normal row teaches nothing new. That is why three. If homework has a new rule, add a new row in a new class. Do not grow the old three.</li><li><strong>4. Before parallel.</strong> The next chapter will join two results in a fixed order. The data rows here are three and sequential. Parallel can run them together. A shared array will break. Two Zomato orders need a lock when they write one list. You are not learning the lock now. You are learning that the model will not race. First the three lines are stable. Then two results sit in an array and print. No thread. That is the next page.</li><li><strong>5. Edge.</strong> Write that the model continued when the difference matters.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What are the three DataLoop lines?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> case 1 pass 100, case 2 pass 0, case 3 pass 10.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> case 1 pass 100, case 2 pass 0, case 3 pass 10.</p>
 <ol><li>25 times 4, 10 times 0, 5 times 2.</li><li>There is one loop.</li><li>The case number starts at 1.</li><li>There is no annotation.</li></ol>
 <p><strong>Edges:</strong> This is not a Zomato menu.</p></div></details>
 <ol start="2"><li>What does DataFail do in the middle?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> case 2 fail expected 0 actual 9. case 3 still passes.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> case 2 fail expected 0 actual 9. case 3 still passes.</p>
 <ol><li>The loop does not return.</li><li>The count is 2 pass and 1 fail.</li><li>Only the first fail is a lie.</li><li>A real runner may stop.</li></ol>
 <p><strong>Edges:</strong> Write that the model continued when the difference matters.</p></div></details>
 <ol start="3"><li>Why a loop instead of three methods?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The bug is fixed in one place. A hundred rows are not copied.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The bug is fixed in one place. A hundred rows are not copied.</p>
 <ol><li>The data is in the array.</li><li>The logic is in the loop.</li><li>You do not import CsvSource.</li><li>Keep the shape the same.</li></ol>
 <p><strong>Edges:</strong> Do not mix a string row and an int row.</p></div></details>
 <ol start="4"><li>How are the rows independent?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Each actual value comes only from that row's price and qty. There is no running total.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Each actual value comes only from that row's price and qty. There is no running total.</p>
 <ol><li>Row 2 does not need 100.</li><li>Share will break faster in parallel.</li><li>The order is fixed for the output.</li><li>Sort only when the test is about sort.</li></ol>
 <p><strong>Edges:</strong> Two orders should not share one cart.</p></div></details>
 <ol start="5"><li>Why is a negative qty not in this loop?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> That is the throw case. The expected type differs. Two tests.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> That is the throw case. The expected type differs. Two tests.</p>
 <ol><li>The sample is three numbers.</li><li>0 is a valid total.</li><li>-1 is a separate method.</li><li>A mix will hide the throw.</li></ol>
 <p><strong>Edges:</strong> Data-driven is for when the type is the same.</p></div></details>
 <ol start="6"><li>How many rows are enough?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Three: normal, zero, and a second normal to show the loop. A new rule goes in a new class.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Three: normal, zero, and a second normal to show the loop. A new rule goes in a new class.</p>
 <ol><li>Not a row per dish.</li><li>Equivalence is the representative.</li><li>Do not grow the old three.</li><li>No percent without the count.</li></ol>
 <p><strong>Edges:</strong> 2 pass and 1 fail is direct.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>In a new class, four cases: the old three and 8 times 2 equals 16 as pass, plus a fail line from a wrong actual that includes expected and actual. concept-model. Do not edit DataLoop.java. Add a Zomato dish only when all four rows have it. Case numbers from 1. Four or five lines.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is a data-driven test?</summary><div class="qa__a prose"><p>One method, many rows. Three cases, 100, 0, and 10, sit in one loop. A middle fail does not stop the loop in this model.</p>
+<details class="note qa" id="en-q1"><summary>What is a data-driven test?</summary><div class="qa__a prose"><p>One method, many rows. Three cases, 100, 0, and 10, sit in one loop. A middle fail does not stop the loop in this model.</p>
 <p>There is no ParameterizedTest import. There is no Zomato menu. An array stands in for the annotation.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why does the loop not stop on the first fail?</summary><div class="qa__a prose"><p>So all three lines show. The count can be 2 pass and 1 fail. A single fail hides the scope.</p>
+<details class="note qa" id="en-q2"><summary>Why does the loop not stop on the first fail?</summary><div class="qa__a prose"><p>So all three lines show. The count can be 2 pass and 1 fail. A single fail hides the scope.</p>
 <p>Real JUnit may stop. Write that the model continued. Do not treat a skip as a pass.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is a loop better than three methods?</summary><div class="qa__a prose"><p>The bug is fixed in one place. A hundred rows are not copied. Data in the array, logic in the loop.</p>
+<details class="note qa" id="en-q3"><summary>Why is a loop better than three methods?</summary><div class="qa__a prose"><p>The bug is fixed in one place. A hundred rows are not copied. Data in the array, logic in the loop.</p>
 <p>Keep the shape the same. CsvSource is not imported here.</p></div></details>
-<details class="qa" id="en-q4"><summary>How do the rows stay independent?</summary><div class="qa__a prose"><p>Each actual value comes only from that row's numbers. There is no running total. Two orders do not share a cart.</p>
+<details class="note qa" id="en-q4"><summary>How do the rows stay independent?</summary><div class="qa__a prose"><p>Each actual value comes only from that row's numbers. There is no running total. Two orders do not share a cart.</p>
 <p>The order is fixed for the output, not as a dependency. Do not sort quietly.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is a negative qty not in the loop?</summary><div class="qa__a prose"><p>The expected type is different, a throw. Do not mix an exception into the number loop.</p>
+<details class="note qa" id="en-q5"><summary>Why is a negative qty not in the loop?</summary><div class="qa__a prose"><p>The expected type is different, a throw. Do not mix an exception into the number loop.</p>
 <p>0 is a valid total. -1 is a separate method. The sample is three ints.</p></div></details>
-<details class="qa" id="en-q6"><summary>How many rows are enough?</summary><div class="qa__a prose"><p>Three: normal, zero, and a second normal to show the loop. Not every dish. A new rule is a new class.</p>
+<details class="note qa" id="en-q6"><summary>How many rows are enough?</summary><div class="qa__a prose"><p>Three: normal, zero, and a second normal to show the loop. Not every dish. A new rule is a new class.</p>
 <p>Equivalence applies. No percent without the 2 and the 1.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../assertions/"><span>Previous</span><strong>Assertions</strong></a><a class="pager__next" href="../parallel-runs/"><span>Next</span><strong>Parallel Runs</strong></a></nav>
     </div>

@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Logging with ELK / Kibana</p><ol class="chapter-nav"><li><a href="../../../course/elk/slf4j-logback/"><span class="num">01</span><span class="lang-hi">SLF4J and Logback</span><span class="lang-en">SLF4J and Logback</span></a></li><li><a href="../../../course/elk/log-levels/"><span class="num">02</span><span class="lang-hi">Log levels</span><span class="lang-en">Log levels</span></a></li><li><a href="../../../course/elk/correlation-ids/"><span class="num">03</span><span class="lang-hi">Correlation ids</span><span class="lang-en">Correlation ids</span></a></li><li><a href="../../../course/elk/elasticsearch/"><span class="num">04</span><span class="lang-hi">Elasticsearch</span><span class="lang-en">Elasticsearch</span></a></li><li><a href="../../../course/elk/logstash-beats/" aria-current="page"><span class="num">05</span><span class="lang-hi">Logstash and Beats</span><span class="lang-en">Logstash and Beats</span></a></li><li><a href="../../../course/elk/kibana-kql/"><span class="num">06</span><span class="lang-hi">Kibana KQL</span><span class="lang-en">Kibana KQL</span></a></li><li><a href="../../../course/elk/kibana-dashboards/"><span class="num">07</span><span class="lang-hi">Kibana dashboards</span><span class="lang-en">Kibana dashboards</span></a></li><li><a href="../../../course/elk/kibana-alerts/"><span class="num">08</span><span class="lang-hi">Kibana alerts</span><span class="lang-en">Kibana alerts</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a><ol class="chapter-nav"><li><a href="../../../course/elk/slf4j-logback/"><span class="num">01</span><span class="lang-hi">SLF4J and Logback</span><span class="lang-en">SLF4J and Logback</span></a></li><li><a href="../../../course/elk/log-levels/"><span class="num">02</span><span class="lang-hi">Log levels</span><span class="lang-en">Log levels</span></a></li><li><a href="../../../course/elk/correlation-ids/"><span class="num">03</span><span class="lang-hi">Correlation ids</span><span class="lang-en">Correlation ids</span></a></li><li><a href="../../../course/elk/elasticsearch/"><span class="num">04</span><span class="lang-hi">Elasticsearch</span><span class="lang-en">Elasticsearch</span></a></li><li><a href="../../../course/elk/logstash-beats/" aria-current="page"><span class="num">05</span><span class="lang-hi">Logstash and Beats</span><span class="lang-en">Logstash and Beats</span></a></li><li><a href="../../../course/elk/kibana-kql/"><span class="num">06</span><span class="lang-hi">Kibana KQL</span><span class="lang-en">Kibana KQL</span></a></li><li><a href="../../../course/elk/kibana-dashboards/"><span class="num">07</span><span class="lang-hi">Kibana dashboards</span><span class="lang-en">Kibana dashboards</span></a></li><li><a href="../../../course/elk/kibana-alerts/"><span class="num">08</span><span class="lang-hi">Kibana alerts</span><span class="lang-en">Kibana alerts</span></a></li></ol></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -153,7 +153,7 @@ no process started</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -167,43 +167,43 @@ no process started</code></pre></figure>
 <ul><li><strong>1. Ship then filter.</strong> Filebeat poori file har baar nahi padhta. Woh yaad rakhta hai kahan tak padh chuka hai, taaki restart pe duplicate kam ho. Yeh idea registry ka hai. Sample mein registry path nahi hai. Aap default pe reh sakte ho jab tak disk na bhar jaaye. Correlation id har line pe hona chahiye, sirf error pe nahi.</li><li><strong>2. The two files.</strong> filebeat.inputs mein type filestream, id app-log, enabled true, aur path hai. id placeholder hai taaki ek machine pe do inputs mix na hon. Path glob hai. Output elasticsearch hosts ek list hai. YAML do spaces ka hai, tab nahi. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.</li><li><strong>3. What not to ship.</strong> Path ko app log tak rakho. /etc ya home directory mat daalna, warna keys bhi ship ho sakti hain. Glob *.log kaafi hai jab aap jaante ho file ka naam. Sample path example hai, aapke server ka asli path nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>4. Read both samples.</strong> Pehle Filebeat YAML padho: input, path, output. Phir Logstash text: input, filter, output. Dono mein localhost ya app-logs hai. Example output dono ke liye chhota hai: shape accepted, no process started. Yeh page Elasticsearch start nahi karti.</li><li><strong>5. Edge.</strong> Keys ship ho sakti hain galat path se.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Beat aur Logstash ka farak?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Beat padh kar bhejta hai. Logstash filter karta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Beat padh kar bhejta hai. Logstash filter karta hai.</p>
 <ol><li>Logic Beat pe kam rakho.</li><li>Teen blocks Logstash ke hain.</li><li>Yeh Jenkins pipeline nahi.</li></ol>
 <p><strong>Edges:</strong> Dono start nahi hote yahan.</p></div></details>
 <ol start="2"><li>localhost:9200 kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Local example address, production host nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Local example address, production host nahi.</p>
 <ol><li>Path bhi example hai.</li><li>Flipkart ka host nahi.</li><li>Password URL mein nahi.</li></ol>
 <p><strong>Edges:</strong> Copy ke baad host badlo.</p></div></details>
 <ol start="3"><li>cid filter condition kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bina if ke har line missing ban jaati.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bina if ke har line missing ban jaati.</p>
 <ol><li>Empty pe hi add karo.</li><li>Missing search ka signal hai.</li><li>Count nahi diya.</li></ol>
 <p><strong>Edges:</strong> Condition mat hataana.</p></div></details>
 <ol start="4"><li>5044 kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Common Beats port, lesson number.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Common Beats port, lesson number.</p>
 <ol><li>Aapka port alag ho sakta hai.</li><li>Events per second nahi.</li><li>Input block mein hai.</li></ol>
 <p><strong>Edges:</strong> Output index app-logs hai.</p></div></details>
 <ol start="5"><li>Kaun si path ship nahi karni?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Secret files, /etc, ya home directory.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Secret files, /etc, ya home directory.</p>
 <ol><li>App log tak rakho.</li><li>Glob tab jab naam pata ho.</li><li>Multiline baad ka topic hai.</li></ol>
 <p><strong>Edges:</strong> Keys ship ho sakti hain galat path se.</p></div></details>
 <ol start="6"><li>Queue full ho to kya?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Disk bharti hai aur agent ruk sakta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Disk bharti hai aur agent ruk sakta hai.</p>
 <ol><li>Size number yahan nahi.</li><li>Default docs mein hai.</li><li>Magic se data nahi pahunchta.</li></ol>
 <p><strong>Edges:</strong> Retry hota hai, unlimited nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe chhota Filebeat likho: ek filestream input, path /var/log/demo/*.log, output localhost. Phir Logstash ka filter likho jo khali cid pe missing add kare, bina if ke nahi. Neeche likho ki localhost production host nahi hai aur koi events-per-second number mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Filebeat Logstash se alag kaise hai?</summary><div class="qa__a prose"><p>Filebeat file ki nayi lines padh kar bhejta hai aur halka rehta hai. Logstash input, filter, output mein beech ka logic rakhta hai, jaise khali cid.</p>
+<details class="note qa" id="hi-q1"><summary>Filebeat Logstash se alag kaise hai?</summary><div class="qa__a prose"><p>Filebeat file ki nayi lines padh kar bhejta hai aur halka rehta hai. Logstash input, filter, output mein beech ka logic rakhta hai, jaise khali cid.</p>
 <p>Dono ko ek process mat samjho. Sample mein ek YAML aur ek conf text hai. Koi process start nahi hoti.</p></div></details>
-<details class="qa" id="hi-q2"><summary>localhost ko production kyun nahi chhodte?</summary><div class="qa__a prose"><p>Woh laptop ka example address hai. Production host alag hoga. URL mein password mat likho. Secret store use karo.</p>
+<details class="note qa" id="hi-q2"><summary>localhost ko production kyun nahi chhodte?</summary><div class="qa__a prose"><p>Woh laptop ka example address hai. Production host alag hoga. URL mein password mat likho. Secret store use karo.</p>
 <p>Path /var/log/app bhi example hai. Flipkart ka real path nahi.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Filter mein if kyun hai?</summary><div class="qa__a prose"><p>add_field bina condition ke har line ka cid missing kar deta hai. if sirf empty pe chalata hai. Isse aap toot-i hui propagation dhoondh sakte ho.</p>
+<details class="note qa" id="hi-q3"><summary>Filter mein if kyun hai?</summary><div class="qa__a prose"><p>add_field bina condition ke har line ka cid missing kar deta hai. if sirf empty pe chalata hai. Isse aap toot-i hui propagation dhoondh sakte ho.</p>
 <p>Missing lines ka live count nahi diya gaya. Yeh config shape hai.</p></div></details>
-<details class="qa" id="hi-q4"><summary>5044 aur app-logs kya hain?</summary><div class="qa__a prose"><p>5044 common port hai aur app-logs lesson index hai. Dono aap badal sakte ho. Events per second ka measurement nahi hai.</p>
+<details class="note qa" id="hi-q4"><summary>5044 aur app-logs kya hain?</summary><div class="qa__a prose"><p>5044 common port hai aur app-logs lesson index hai. Dono aap badal sakte ho. Events per second ka measurement nahi hai.</p>
 <p>Logstash ki teen blocks input filter output hain. Yeh Jenkins pipeline nahi hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Galat path ka nuksan?</summary><div class="qa__a prose"><p>Secret files ya home directory ship ho sakti hai. Path ko app log tak rakho. Glob tab use karo jab file ka naam pata ho.</p>
+<details class="note qa" id="hi-q5"><summary>Galat path ka nuksan?</summary><div class="qa__a prose"><p>Secret files ya home directory ship ho sakti hai. Path ko app log tak rakho. Glob tab use karo jab file ka naam pata ho.</p>
 <p>Multiline stack abhi ek line nahi banta. Woh setting yahan nahi hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Queue ka size kyun nahi?</summary><div class="qa__a prose"><p>Default docs mein hai aur aapki disk alag hai. Number invent karna jhoot hota. Idea yeh hai ki slow cluster pe queue bharti hai aur disk full agent rok sakta hai.</p>
+<details class="note qa" id="hi-q6"><summary>Queue ka size kyun nahi?</summary><div class="qa__a prose"><p>Default docs mein hai aur aapki disk alag hai. Number invent karna jhoot hota. Idea yeh hai ki slow cluster pe queue bharti hai aur disk full agent rok sakta hai.</p>
 <p>Data magic se nahi pahunchta. Retry hota hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../elasticsearch/"><span>Pichla</span><strong>Elasticsearch</strong></a><a class="pager__next" href="../kibana-kql/"><span>Agla</span><strong>Kibana KQL</strong></a></nav>
     </div>
@@ -293,7 +293,7 @@ no process started</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -307,43 +307,43 @@ no process started</code></pre></figure>
 <ul><li><strong>1. Ship then filter.</strong> Filebeat does not read the whole file every time. It remembers how far it read, so a restart adds fewer duplicates. That idea is the registry. The sample has no registry path. You can stay on the default until disk fills. A correlation id belongs on every line, not only on an error.</li><li><strong>2. The two files.</strong> filebeat.inputs has type filestream, id app-log, enabled true, and a path. The id is a placeholder so two inputs on one machine do not mix. The path is a glob. The output elasticsearch hosts value is a list. The YAML uses two spaces, not tabs. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.</li><li><strong>3. What not to ship.</strong> Keep the path to the app log. Do not add /etc or a home directory, or keys can ship too. A glob of *.log is enough when you know the file name. The sample path is an example, not the real path on your server.</li><li><strong>4. Read both samples.</strong> Read the Filebeat YAML first: input, path, output. Then the Logstash text: input, filter, output. Both mention localhost or app-logs. The example output for both is short: shape accepted, no process started. This page does not start Elasticsearch.</li><li><strong>5. Edge.</strong> Change the host after you copy.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between a Beat and Logstash?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A Beat reads and ships. Logstash filters.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A Beat reads and ships. Logstash filters.</p>
 <ol><li>Keep logic light on the Beat.</li><li>Logstash has three blocks.</li><li>This is not a Jenkins pipeline.</li></ol>
 <p><strong>Edges:</strong> Neither starts here.</p></div></details>
 <ol start="2"><li>What is localhost:9200?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A local example address, not a production host.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A local example address, not a production host.</p>
 <ol><li>The path is an example too.</li><li>It is not a Flipkart host.</li><li>There is no password in the URL.</li></ol>
 <p><strong>Edges:</strong> Change the host after you copy.</p></div></details>
 <ol start="3"><li>Why does the cid filter have a condition?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Without the if, every line becomes missing.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Without the if, every line becomes missing.</p>
 <ol><li>Add only when empty.</li><li>Missing is a search signal.</li><li>No count is given.</li></ol>
 <p><strong>Edges:</strong> Do not remove the condition.</p></div></details>
 <ol start="4"><li>What is 5044?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A common Beats port, a lesson number.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A common Beats port, a lesson number.</p>
 <ol><li>Your port can differ.</li><li>There are no events per second.</li><li>It sits in the input block.</li></ol>
 <p><strong>Edges:</strong> The output index is app-logs.</p></div></details>
 <ol start="5"><li>Which path should you not ship?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Secret files, /etc, or a home directory.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Secret files, /etc, or a home directory.</p>
 <ol><li>Keep it to the app log.</li><li>Use a glob when you know the name.</li><li>Multiline is a later topic.</li></ol>
 <p><strong>Edges:</strong> Keys can ship from a wrong path.</p></div></details>
 <ol start="6"><li>What if the queue is full?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The disk fills and the agent can stall.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The disk fills and the agent can stall.</p>
 <ol><li>There is no size number here.</li><li>The default is in the docs.</li><li>Data does not arrive by magic.</li></ol>
 <p><strong>Edges:</strong> There is a retry. It is not unlimited.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write a small Filebeat: one filestream input, path /var/log/demo/*.log, output localhost. Then write a Logstash filter that adds missing when cid is empty, and not without the if. Under it, write that localhost is not a production host, and do not write an events-per-second number.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How is Filebeat different from Logstash?</summary><div class="qa__a prose"><p>Filebeat reads new lines from a file and stays light. Logstash keeps the middle logic in input, filter, and output, such as an empty cid.</p>
+<details class="note qa" id="en-q1"><summary>How is Filebeat different from Logstash?</summary><div class="qa__a prose"><p>Filebeat reads new lines from a file and stays light. Logstash keeps the middle logic in input, filter, and output, such as an empty cid.</p>
 <p>Do not treat them as one process. The sample has one YAML file and one conf text. No process starts.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why not leave localhost as production?</summary><div class="qa__a prose"><p>It is an example address for a laptop. A production host will differ. Do not write a password in the URL. Use a secret store.</p>
+<details class="note qa" id="en-q2"><summary>Why not leave localhost as production?</summary><div class="qa__a prose"><p>It is an example address for a laptop. A production host will differ. Do not write a password in the URL. Use a secret store.</p>
 <p>The path /var/log/app is an example too. It is not a real Flipkart path.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is there an if in the filter?</summary><div class="qa__a prose"><p>Without a condition, add_field would set every line's cid to missing. The if runs only when it is empty. Then you can find broken propagation.</p>
+<details class="note qa" id="en-q3"><summary>Why is there an if in the filter?</summary><div class="qa__a prose"><p>Without a condition, add_field would set every line's cid to missing. The if runs only when it is empty. Then you can find broken propagation.</p>
 <p>A live count of missing lines is not given. This is the shape of config.</p></div></details>
-<details class="qa" id="en-q4"><summary>What are 5044 and app-logs?</summary><div class="qa__a prose"><p>5044 is a common port and app-logs is a lesson index. You can change both. There is no events-per-second measurement.</p>
+<details class="note qa" id="en-q4"><summary>What are 5044 and app-logs?</summary><div class="qa__a prose"><p>5044 is a common port and app-logs is a lesson index. You can change both. There is no events-per-second measurement.</p>
 <p>Logstash's three blocks are input, filter, and output. This is not a Jenkins pipeline.</p></div></details>
-<details class="qa" id="en-q5"><summary>What is the harm of a wrong path?</summary><div class="qa__a prose"><p>Secret files or a home directory can ship. Keep the path to the app log. Use a glob when you know the file name.</p>
+<details class="note qa" id="en-q5"><summary>What is the harm of a wrong path?</summary><div class="qa__a prose"><p>Secret files or a home directory can ship. Keep the path to the app log. Use a glob when you know the file name.</p>
 <p>A multiline stack does not become one line yet. That setting is not here.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is there no queue size?</summary><div class="qa__a prose"><p>The default is in the docs and your disk differs. Inventing a number would be a lie. The idea is that a slow cluster fills the queue and a full disk can stall the agent.</p>
+<details class="note qa" id="en-q6"><summary>Why is there no queue size?</summary><div class="qa__a prose"><p>The default is in the docs and your disk differs. Inventing a number would be a lie. The idea is that a slow cluster fills the queue and a full disk can stall the agent.</p>
 <p>Data does not arrive by magic. There is a retry.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../elasticsearch/"><span>Previous</span><strong>Elasticsearch</strong></a><a class="pager__next" href="../kibana-kql/"><span>Next</span><strong>Kibana KQL</strong></a></nav>
     </div>

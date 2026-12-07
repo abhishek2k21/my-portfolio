@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Performance Testing with JMeter &amp; k6</p><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/" aria-current="page"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/" aria-current="page"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -130,7 +130,7 @@ tool not started</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -144,43 +144,43 @@ tool not started</code></pre></figure>
 <ul><li><strong>1. Chaar jagah.</strong> Agar errors badh rahe hon to aur users mat jodo. Yeh pehle chapter ka rule hai, yahan bhi. Razorpay checkout ko classroom mein bhi aur load nahi dete jab errors chal rahe hon. Slow database ka matlab query ya index, jo aapne file mein nahi maapa. Aap slow_db ko list mein rakhte ho taaki yaad rahe kahan dekhna hai. Aap yeh nahi likhte ki unki query kharab hai. Likhte ho: look at the database next, if the error rate is calm and time is high. Time ka number is file mein nahi hai. Use 450 mat bharna.</li><li><strong>2. Kya nahi kehna.</strong> Andaza useful hai jab aap use andaza kaho. Root cause tab hai jab aapne signal maapa ho. Is page pe measurement nahi hai. Razorpay ka root cause likhna jhoot hai. Safe line: the lesson list says look at error rate, database, pool, and lock, and incident is false. Network is list mein nahi, isliye use pehle mat rakho. Agar baad mein team network joode, tab list badlegi. Abhi nahi.</li><li><strong>3. Track band.</strong> Performance track yahan band hota hai. Aapne chaar prakar dekhe, do tools ka shape dekha bina start kiye, paanch scenario counts dekhe, ek result table padhi, aur ab bottleneck ka tareeka. Har number pe lesson assumption tha. Flipkart, Amazon, Swiggy, IRCTC, PhonePe, aur Razorpay stories the, traffic nahi. JMeter aur k6 start nahi hue. Agla track CI hai. Wahan Jenkins aur GitHub Actions ka text hoga, process nahi.</li><li><strong>4. Bolna.</strong> Ek minute: bottleneck woh dheema hissa hai jo poore checkout path ko limit karta hai. Main error rate, database, pool, aur lock dekhta hoon. Yeh Razorpay incident nahi hai. Pool size file mein nahi hai. Main root cause nahi likhta. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</li><li><strong>5. Edge.</strong> Pehle network dosh dena fresher wali galti hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Bottleneck kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Sabse dheema hissa jo poore path ko limit karta hai. Checkout dheema dikhega agar database dheema ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Sabse dheema hissa jo poore path ko limit karta hai. Checkout dheema dikhega agar database dheema ho.</p>
 <ol><li>Yeh Razorpay incident nahi hai.</li><li>Date nahi hai.</li><li>Loss number nahi hai.</li><li>450 ms is file mein nahi.</li></ol>
 <p><strong>Edges:</strong> Andaza root cause nahi hai.</p></div></details>
 <ol start="2"><li>look_first mein kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> error_rate, slow_db, pool, lock. Network pehle nahi. incident false.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> error_rate, slow_db, pool, lock. Network pehle nahi. incident false.</p>
 <ol><li>Errors pe aur load nahi.</li><li>Order rule hai, measurement nahi.</li><li>Down mat likho.</li><li>Label assumption hai.</li></ol>
 <p><strong>Edges:</strong> Unka order claim nahi.</p></div></details>
 <ol start="3"><li>Pool aur lock file mein kitne hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Size nahi, naam nahi. not in file likho. Jagah list mein hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Size nahi, naam nahi. not in file likho. Jagah list mein hai.</p>
 <ol><li>Pool connections ki limit hai.</li><li>Lock wait badha sakta hai.</li><li>Razorpay size guess nahi.</li><li>Soak result yahan nahi.</li></ol>
 <p><strong>Edges:</strong> Tool off hai.</p></div></details>
 <ol start="4"><li>Developer ko kya dete ho?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek paragraph: path, chaar jagah, gayab keys, incident false, source file.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek paragraph: path, chaar jagah, gayab keys, incident false, source file.</p>
 <ol><li>Graph nahi.</li><li>CPU percent nahi.</li><li>Screenshot nahi.</li><li>Razorpay source nahi hai.</li></ol>
 <p><strong>Edges:</strong> Status page mat bhejo.</p></div></details>
 <ol start="5"><li>Quality gate is list se alag kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gate release rokta hai. List dheeme hisse ki jagah hai. Gate agle track mein define hoga.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gate release rokta hai. List dheeme hisse ki jagah hai. Gate agle track mein define hoga.</p>
 <ol><li>Razorpay release is file se nahi rukti.</li><li>incident false yaad dilata hai.</li><li>Load command alag hai.</li><li>mvn -B test load nahi hai.</li></ol>
 <p><strong>Edges:</strong> Dono shabd alag rakho.</p></div></details>
 <ol start="6"><li>Network ko pehle kyun nahi rakhte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh look_first mein nahi hai. Pehle file ki chaar jagah. List baad mein badal sakti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh look_first mein nahi hai. Pehle file ki chaar jagah. List baad mein badal sakti hai.</p>
 <ol><li>Andaza ko andaza kaho.</li><li>Root cause measurement hai.</li><li>Abhi measurement nahi.</li><li>Safe line list aur flag hai.</li></ol>
 <p><strong>Edges:</strong> Pehle network dosh dena fresher wali galti hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi yaml: path search, look_first mein sirf error_rate aur slow_db, incident false, label lesson assumption. Pool aur lock mat jodo. Razorpay payment id mat likho. 450 ms mat jodo. Example output: search, two places, incident false, not a root cause.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Bottleneck kya hota hai?</summary><div class="qa__a prose"><p>Sabse dheema hissa jo poore path ko limit karta hai. Database dheema ho to checkout dheema dikhta hai.</p>
+<details class="note qa" id="hi-q1"><summary>Bottleneck kya hota hai?</summary><div class="qa__a prose"><p>Sabse dheema hissa jo poore path ko limit karta hai. Database dheema ho to checkout dheema dikhta hai.</p>
 <p>Yeh Razorpay incident nahi hai. Date aur loss number nahi hain. Tool start nahi hota.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Pehle kahan dekhte ho?</summary><div class="qa__a prose"><p>error rate, phir database, phir pool, phir lock. Network is list mein nahi.</p>
+<details class="note qa" id="hi-q2"><summary>Pehle kahan dekhte ho?</summary><div class="qa__a prose"><p>error rate, phir database, phir pool, phir lock. Network is list mein nahi.</p>
 <p>incident false hai. Order rule hai, unka internal order nahi. 450 ms mat bharna.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Pool size kyun nahi likhte?</summary><div class="qa__a prose"><p>File mein size nahi hai. Razorpay ka size guess nahi karte. not in file likhte ho.</p>
+<details class="note qa" id="hi-q3"><summary>Pool size kyun nahi likhte?</summary><div class="qa__a prose"><p>File mein size nahi hai. Razorpay ka size guess nahi karte. not in file likhte ho.</p>
 <p>Jagah list mein rehti hai. Soak ko result mat banao.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Root cause kab likhte ho?</summary><div class="qa__a prose"><p>Jab signal maapa ho. Is page pe measurement nahi hai. Andaza ko andaza kaho.</p>
+<details class="note qa" id="hi-q4"><summary>Root cause kab likhte ho?</summary><div class="qa__a prose"><p>Jab signal maapa ho. Is page pe measurement nahi hai. Andaza ko andaza kaho.</p>
 <p>Safe line list aur incident false hai. Down mat likho.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Developer ko kya bhejte ho?</summary><div class="qa__a prose"><p>Path, chaar jagah, gayab keys, label, aur source file. Graph nahi.</p>
+<details class="note qa" id="hi-q5"><summary>Developer ko kya bhejte ho?</summary><div class="qa__a prose"><p>Path, chaar jagah, gayab keys, label, aur source file. Graph nahi.</p>
 <p>CPU percent nahi. Status page nahi. Razorpay source nahi hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Quality gate yahan kyun nahi hai?</summary><div class="qa__a prose"><p>Gate release rokta hai. Yeh list dheeme hisse ki jagah hai. Define agle track mein hoga.</p>
+<details class="note qa" id="hi-q6"><summary>Quality gate yahan kyun nahi hai?</summary><div class="qa__a prose"><p>Gate release rokta hai. Yeh list dheeme hisse ki jagah hai. Define agle track mein hoga.</p>
 <p>Razorpay release is yaml se nahi rukti. Load command aur mvn -B test alag hain.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../reading-results/"><span>Pichla</span><strong>Reading a Result Table</strong></a><span></span></nav>
     </div>
@@ -247,7 +247,7 @@ tool not started</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -261,43 +261,43 @@ tool not started</code></pre></figure>
 <ul><li><strong>1. Four places.</strong> If errors are rising, do not add users. That rule is from the first chapter, and it still holds. Even in a classroom you do not give a Razorpay checkout more load while errors are running. A slow database means a query or an index, which you did not measure in this file. You keep slow_db on the list so you remember where to look. You do not write that their query is bad. You write: look at the database next, if the error rate is calm and time is high. This file has no time number. Do not fill in 450.</li><li><strong>2. What you do not say.</strong> A guess is useful when you call it a guess. A root cause exists when you measured a signal. There is no measurement on this page. Writing a Razorpay root cause is a lie. A safe line: the lesson list says look at error rate, database, pool, and lock, and incident is false. The network is not on the list, so do not put it first. If a team adds the network later, the list will change. Not now.</li><li><strong>3. Track close.</strong> The performance track closes here. You saw four kinds, the shape of two tools without starting them, five scenario counts, one result table, and now a method for a bottleneck. Every number carried a lesson assumption. Flipkart, Amazon, Swiggy, IRCTC, PhonePe, and Razorpay were stories, not traffic. JMeter and k6 did not start. The next track is CI. There you will see Jenkins and GitHub Actions as text, not as a process.</li><li><strong>4. What you say.</strong> One minute: a bottleneck is the slow part that limits the whole checkout path. You look at error rate, the database, the pool, and the lock. This is not a Razorpay incident. The pool size is not in the file. You do not write a root cause. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.</li><li><strong>5. Edge.</strong> Blaming the network first is a fresher mistake.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is a bottleneck?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The slowest part that limits the whole path. Checkout looks slow if the database is slow.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The slowest part that limits the whole path. Checkout looks slow if the database is slow.</p>
 <ol><li>This is not a Razorpay incident.</li><li>There is no date.</li><li>There is no loss number.</li><li>450 ms is not in this file.</li></ol>
 <p><strong>Edges:</strong> A guess is not a root cause.</p></div></details>
 <ol start="2"><li>What is in look_first?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> error_rate, slow_db, pool, and lock. Not the network first. incident is false.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> error_rate, slow_db, pool, and lock. Not the network first. incident is false.</p>
 <ol><li>No more load on errors.</li><li>The order is a rule, not a measurement.</li><li>Do not write down.</li><li>The label is an assumption.</li></ol>
 <p><strong>Edges:</strong> You do not claim their order.</p></div></details>
 <ol start="3"><li>What sizes do pool and lock have in the file?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No size and no name. Write not in file. The place is on the list.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No size and no name. Write not in file. The place is on the list.</p>
 <ol><li>A pool is a limit on connections.</li><li>A lock can add wait.</li><li>Do not guess a Razorpay size.</li><li>A soak result is not here.</li></ol>
 <p><strong>Edges:</strong> The tool is off.</p></div></details>
 <ol start="4"><li>What do you hand a developer?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One paragraph: path, four places, missing keys, incident false, and the source file.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One paragraph: path, four places, missing keys, incident false, and the source file.</p>
 <ol><li>Not a graph.</li><li>No CPU percent.</li><li>No screenshot.</li><li>Razorpay is not the source.</li></ol>
 <p><strong>Edges:</strong> Do not send a status page.</p></div></details>
 <ol start="5"><li>Why is a quality gate apart from this list?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A gate stops a release. The list is where to look for the slow part. A gate will be defined on the next track.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A gate stops a release. The list is where to look for the slow part. A gate will be defined on the next track.</p>
 <ol><li>A Razorpay release does not stop from this file.</li><li>incident false is the reminder.</li><li>A load command is separate.</li><li>mvn -B test is not a load command.</li></ol>
 <p><strong>Edges:</strong> Keep the two words apart.</p></div></details>
 <ol start="6"><li>Why not put the network first?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is not in look_first. The four places in the file come first. The list can change later.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is not in look_first. The four places in the file come first. The list can change later.</p>
 <ol><li>Call a guess a guess.</li><li>A root cause is a measurement.</li><li>There is no measurement now.</li><li>The safe line is the list and the flag.</li></ol>
 <p><strong>Edges:</strong> Blaming the network first is a fresher mistake.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New yaml: path search, look_first with only error_rate and slow_db, incident false, label lesson assumption. Do not add pool and lock. Do not write a Razorpay payment id. Do not add 450 ms. Example output: search, two places, incident false, not a root cause.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is a bottleneck?</summary><div class="qa__a prose"><p>The slowest part that limits the whole path. If the database is slow, checkout looks slow.</p>
+<details class="note qa" id="en-q1"><summary>What is a bottleneck?</summary><div class="qa__a prose"><p>The slowest part that limits the whole path. If the database is slow, checkout looks slow.</p>
 <p>This is not a Razorpay incident. There is no date and no loss number. The tool does not start.</p></div></details>
-<details class="qa" id="en-q2"><summary>Where do you look first?</summary><div class="qa__a prose"><p>Error rate, then the database, then the pool, then the lock. The network is not on the list.</p>
+<details class="note qa" id="en-q2"><summary>Where do you look first?</summary><div class="qa__a prose"><p>Error rate, then the database, then the pool, then the lock. The network is not on the list.</p>
 <p>incident is false. The order is a rule, not their internal order. Do not fill in 450 ms.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why not write a pool size?</summary><div class="qa__a prose"><p>The size is not in the file. You do not guess a Razorpay size. You write not in file.</p>
+<details class="note qa" id="en-q3"><summary>Why not write a pool size?</summary><div class="qa__a prose"><p>The size is not in the file. You do not guess a Razorpay size. You write not in file.</p>
 <p>The place stays on the list. Do not turn a soak into a result.</p></div></details>
-<details class="qa" id="en-q4"><summary>When do you write a root cause?</summary><div class="qa__a prose"><p>When a signal was measured. There is no measurement on this page. Call a guess a guess.</p>
+<details class="note qa" id="en-q4"><summary>When do you write a root cause?</summary><div class="qa__a prose"><p>When a signal was measured. There is no measurement on this page. Call a guess a guess.</p>
 <p>The safe line is the list and incident false. Do not write down.</p></div></details>
-<details class="qa" id="en-q5"><summary>What do you send a developer?</summary><div class="qa__a prose"><p>The path, four places, missing keys, the label, and the source file. Not a graph.</p>
+<details class="note qa" id="en-q5"><summary>What do you send a developer?</summary><div class="qa__a prose"><p>The path, four places, missing keys, the label, and the source file. Not a graph.</p>
 <p>No CPU percent. No status page. Razorpay is not the source.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is there no quality gate here?</summary><div class="qa__a prose"><p>A gate stops a release. This list is where to look for the slow part. The definition comes on the next track.</p>
+<details class="note qa" id="en-q6"><summary>Why is there no quality gate here?</summary><div class="qa__a prose"><p>A gate stops a release. This list is where to look for the slow part. The definition comes on the next track.</p>
 <p>A Razorpay release does not stop from this yaml. A load command and mvn -B test stay apart.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../reading-results/"><span>Previous</span><strong>Reading a Result Table</strong></a><span></span></nav>
     </div>

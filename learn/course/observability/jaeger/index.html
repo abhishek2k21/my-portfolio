@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Observability &amp; Incident Handling</p><ol class="chapter-nav"><li><a href="../../../course/observability/otel-tracing/"><span class="num">01</span><span class="lang-hi">OpenTelemetry tracing</span><span class="lang-en">OpenTelemetry tracing</span></a></li><li><a href="../../../course/observability/jaeger/" aria-current="page"><span class="num">02</span><span class="lang-hi">Jaeger</span><span class="lang-en">Jaeger</span></a></li><li><a href="../../../course/observability/on-call/"><span class="num">03</span><span class="lang-hi">On-call</span><span class="lang-en">On-call</span></a></li><li><a href="../../../course/observability/runbooks/"><span class="num">04</span><span class="lang-hi">Runbooks</span><span class="lang-en">Runbooks</span></a></li><li><a href="../../../course/observability/incident-response/"><span class="num">05</span><span class="lang-hi">Incident response</span><span class="lang-en">Incident response</span></a></li><li><a href="../../../course/observability/postmortems/"><span class="num">06</span><span class="lang-hi">Postmortems</span><span class="lang-en">Postmortems</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a><ol class="chapter-nav"><li><a href="../../../course/observability/otel-tracing/"><span class="num">01</span><span class="lang-hi">OpenTelemetry tracing</span><span class="lang-en">OpenTelemetry tracing</span></a></li><li><a href="../../../course/observability/jaeger/" aria-current="page"><span class="num">02</span><span class="lang-hi">Jaeger</span><span class="lang-en">Jaeger</span></a></li><li><a href="../../../course/observability/on-call/"><span class="num">03</span><span class="lang-hi">On-call</span><span class="lang-en">On-call</span></a></li><li><a href="../../../course/observability/runbooks/"><span class="num">04</span><span class="lang-hi">Runbooks</span><span class="lang-en">Runbooks</span></a></li><li><a href="../../../course/observability/incident-response/"><span class="num">05</span><span class="lang-hi">Incident response</span><span class="lang-en">Incident response</span></a></li><li><a href="../../../course/observability/postmortems/"><span class="num">06</span><span class="lang-hi">Postmortems</span><span class="lang-en">Postmortems</span></a></li></ol></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -121,7 +121,7 @@ no trace count</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -135,43 +135,43 @@ no trace count</code></pre></figure>
 <ul><li><strong>1. What you look at.</strong> UI mein root span request hai aur children database ya next service hain. Lamba bar slow span hai. Sample mein koi bar length nahi hai, kyunki koi trace render nahi hua. Idea tree ka hai. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. How data gets there.</strong> App OTLP se collector ko bhejti hai. Collector Jaeger exporter se Jaeger ko bhej sakta hai. Sample collector sirf debug tha, Jaeger exporter nahi. Isliye UI khali rahegi jab tak export na badlo. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna.</li><li><strong>3. Reading a tree without numbers.</strong> Sawal yeh hai: time kis span mein gaya. Root lamba aur child chhota ho to app khud slow hai. Child lamba ho to woh dependency slow hai. Yeh sawal tab poochhna jab tree dikhe. Yahan tree nahi hai.</li><li><strong>4. What this page shows.</strong> Hum screenshot nahi laga rahe kyunki usme count ya duration ho sakta hai jo humne measure nahi kiya. Text se tree samjho. Jab aap Jaeger chalao tab screenshot apna rakho. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna.</li><li><strong>5. Edge.</strong> Jaeger exporter sample mein nahi tha.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Jaeger kya dikhata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Span tree, trace id se.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Span tree, trace id se.</p>
 <ol><li>Lamba bar slow span hai.</li><li>Yahan bar length nahi.</li><li>UI start nahi hui.</li></ol>
 <p><strong>Edges:</strong> Screenshot nahi lagaya.</p></div></details>
 <ol start="2"><li>trace-demo-1 milega?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. Capture nahi hua.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. Capture nahi hua.</p>
 <ol><li>Apni run ka id alag hoga.</li><li>Use yahan paste mat karna.</li><li>Debug exporter store nahi karta.</li></ol>
 <p><strong>Edges:</strong> Jaeger exporter sample mein nahi tha.</p></div></details>
 <ol start="3"><li>Khali UI zero traffic hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi, jab UI start hi na ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi, jab UI start hi na ho.</p>
 <ol><li>Count 0 bhi nahi likha.</li><li>Export pehle chahiye.</li><li>All-in-one local hai.</li></ol>
 <p><strong>Edges:</strong> Port docs se padho.</p></div></details>
 <ol start="4"><li>Log aur trace dono kyun?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Log kya hua. Trace time kahan gaya.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Log kya hua. Trace time kahan gaya.</p>
 <ol><li>Error text log mein.</li><li>Same id se join.</li><li>Metrics rate dikhate hain.</li></ol>
 <p><strong>Edges:</strong> p99 yahan nahi tha.</p></div></details>
 <ol start="5"><li>240 ms kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh aapki run ka hoga, lesson fact nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh aapki run ka hoga, lesson fact nahi.</p>
 <ol><li>Tree yahan nahi.</li><li>Sawal: kaun sa span.</li><li>Number invent mat karo.</li></ol>
 <p><strong>Edges:</strong> Root lamba ho to app slow hai.</p></div></details>
 <ol start="6"><li>Jaeger page decide karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. Woh ek step hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. Woh ek step hai.</p>
 <ol><li>On-call aage hai.</li><li>Runbook aage hai.</li><li>Count report mat likho.</li></ol>
 <p><strong>Edges:</strong> Google traces ka screenshot nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe Jaeger tree ka sawal likho: root lamba hai ya child. Trace id ko trace-demo-2 kaho aur likho ki woh placeholder hai. Koi millisecond ya trace count mat likhna. Ek line likho ki log aur trace dono kyun chahiye.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Jaeger kya hai?</summary><div class="qa__a prose"><p>Traces ka UI jo span tree dikhata hai. Aap id se search karte ho. Yeh page UI start nahi karti aur count nahi deti.</p>
+<details class="note qa" id="hi-q1"><summary>Jaeger kya hai?</summary><div class="qa__a prose"><p>Traces ka UI jo span tree dikhata hai. Aap id se search karte ho. Yeh page UI start nahi karti aur count nahi deti.</p>
 <p>Google ka backend nahi hai. Homepage example hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Debug exporter Jaeger kyun nahi?</summary><div class="qa__a prose"><p>Debug log karta hai, store nahi. Jaeger ko alag export chahiye. Sample mein woh exporter nahi tha, isliye UI khali rahegi.</p>
+<details class="note qa" id="hi-q2"><summary>Debug exporter Jaeger kyun nahi?</summary><div class="qa__a prose"><p>Debug log karta hai, store nahi. Jaeger ko alag export chahiye. Sample mein woh exporter nahi tha, isliye UI khali rahegi.</p>
 <p>All-in-one local seekhne ke liye hai. Hum start nahi kar rahe.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Blank screen ka matlab?</summary><div class="qa__a prose"><p>Ho sakta hai UI start hi na ho, ya export na ho. Use zero traffic mat kaho. Hum count 0 bhi nahi likhte.</p>
+<details class="note qa" id="hi-q3"><summary>Blank screen ka matlab?</summary><div class="qa__a prose"><p>Ho sakta hai UI start hi na ho, ya export na ho. Use zero traffic mat kaho. Hum count 0 bhi nahi likhte.</p>
 <p>trace-demo-1 maujood nahi hai.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Tree se kya poochte ho?</summary><div class="qa__a prose"><p>Time kis span mein gaya. Root lamba ho to app slow. Child lamba ho to dependency slow. Yahan tree nahi hai.</p>
+<details class="note qa" id="hi-q4"><summary>Tree se kya poochte ho?</summary><div class="qa__a prose"><p>Time kis span mein gaya. Root lamba ho to app slow. Child lamba ho to dependency slow. Yahan tree nahi hai.</p>
 <p>Millisecond aapki run ka hoga. 240 jaisa number invent nahi karna.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Log ke bina Jaeger kyun adhura?</summary><div class="qa__a prose"><p>Error ka poora text log mein hota hai. Trace time dikhata hai. Same id se dono milte hain.</p>
+<details class="note qa" id="hi-q5"><summary>Log ke bina Jaeger kyun adhura?</summary><div class="qa__a prose"><p>Error ka poora text log mein hota hai. Trace time dikhata hai. Same id se dono milte hain.</p>
 <p>Metrics rate dikhate hain, ek request nahi.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Is page ka output kya claim nahi karta?</summary><div class="qa__a prose"><p>Koi trace count nahi, koi stored trace-demo-1 nahi, koi screenshot nahi. UI not started honest line hai.</p>
+<details class="note qa" id="hi-q6"><summary>Is page ka output kya claim nahi karta?</summary><div class="qa__a prose"><p>Koi trace count nahi, koi stored trace-demo-1 nahi, koi screenshot nahi. UI not started honest line hai.</p>
 <p>Aapka id yahan paste mat karna.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../otel-tracing/"><span>Pichla</span><strong>OpenTelemetry tracing</strong></a><a class="pager__next" href="../on-call/"><span>Agla</span><strong>On-call</strong></a></nav>
     </div>
@@ -229,7 +229,7 @@ no trace count</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -243,43 +243,43 @@ no trace count</code></pre></figure>
 <ul><li><strong>1. What you look at.</strong> In the UI the root span is the request and the children are a database or the next service. A long bar is a slow span. The sample has no bar length, because no trace was rendered. The idea is the tree. First say the difference between a span and a trace, then read the file.</li><li><strong>2. How data gets there.</strong> The app sends OTLP to the collector. The collector can send to Jaeger with a Jaeger exporter. The sample collector was debug only, not a Jaeger exporter. The UI stays empty until you change the export. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>3. Reading a tree without numbers.</strong> The question is: which span holds the time. If the root is long and the child is short, the app itself is slow. If the child is long, that dependency is slow. Ask this when a tree is visible. There is no tree here.</li><li><strong>4. What this page shows.</strong> We are not attaching a screenshot, because it could contain a count or a duration we did not measure. Understand the tree from text. When you run Jaeger, keep the screenshot as yours. A postmortem is for learning, not blame. Do not invent an impact number.</li><li><strong>5. Edge.</strong> The Jaeger exporter was not in the sample.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What does Jaeger show?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A span tree, by trace id.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A span tree, by trace id.</p>
 <ol><li>A long bar is a slow span.</li><li>There is no bar length here.</li><li>The UI did not start.</li></ol>
 <p><strong>Edges:</strong> No screenshot was attached.</p></div></details>
 <ol start="2"><li>Will trace-demo-1 be found?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. It was not captured.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. It was not captured.</p>
 <ol><li>Your run's id will differ.</li><li>Do not paste it here.</li><li>The debug exporter does not store.</li></ol>
 <p><strong>Edges:</strong> The Jaeger exporter was not in the sample.</p></div></details>
 <ol start="3"><li>Is a blank UI zero traffic?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No, when the UI never started.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No, when the UI never started.</p>
 <ol><li>A count of 0 is not written either.</li><li>Export is required first.</li><li>All-in-one is local.</li></ol>
 <p><strong>Edges:</strong> Read ports from the docs.</p></div></details>
 <ol start="4"><li>Why both a log and a trace?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The log says what happened. The trace says where time went.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The log says what happened. The trace says where time went.</p>
 <ol><li>Error text stays in the log.</li><li>Join on the same id.</li><li>Metrics show a rate.</li></ol>
 <p><strong>Edges:</strong> There was no p99 here.</p></div></details>
 <ol start="5"><li>Why is there no 240 ms?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It will belong to your run, not a lesson fact.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It will belong to your run, not a lesson fact.</p>
 <ol><li>There is no tree here.</li><li>The question is which span.</li><li>Do not invent the number.</li></ol>
 <p><strong>Edges:</strong> If the root is long, the app is slow.</p></div></details>
 <ol start="6"><li>Does Jaeger decide the page?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. It is one step.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. It is one step.</p>
 <ol><li>On-call comes next.</li><li>The runbook comes next.</li><li>Do not write a count report.</li></ol>
 <p><strong>Edges:</strong> There is no screenshot of Google traces.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write the Jaeger tree question: is the root long or the child. Call the trace id trace-demo-2 and write that it is a placeholder. Do not write a millisecond or a trace count. Write one line about why you want both a log and a trace.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is Jaeger?</summary><div class="qa__a prose"><p>A UI for traces that shows a span tree. You search by id. This page does not start the UI and does not give a count.</p>
+<details class="note qa" id="en-q1"><summary>What is Jaeger?</summary><div class="qa__a prose"><p>A UI for traces that shows a span tree. You search by id. This page does not start the UI and does not give a count.</p>
 <p>It is not Google's backend. The homepage is the example.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why is the debug exporter not Jaeger?</summary><div class="qa__a prose"><p>Debug logs and does not store. Jaeger needs a separate export. That exporter was not in the sample, so the UI stays empty.</p>
+<details class="note qa" id="en-q2"><summary>Why is the debug exporter not Jaeger?</summary><div class="qa__a prose"><p>Debug logs and does not store. Jaeger needs a separate export. That exporter was not in the sample, so the UI stays empty.</p>
 <p>All-in-one is for local learning. We are not starting it.</p></div></details>
-<details class="qa" id="en-q3"><summary>What does a blank screen mean?</summary><div class="qa__a prose"><p>The UI might never have started, or the export might be missing. Do not call it zero traffic. We do not even write a count of 0.</p>
+<details class="note qa" id="en-q3"><summary>What does a blank screen mean?</summary><div class="qa__a prose"><p>The UI might never have started, or the export might be missing. Do not call it zero traffic. We do not even write a count of 0.</p>
 <p>trace-demo-1 is not present.</p></div></details>
-<details class="qa" id="en-q4"><summary>What do you ask a tree?</summary><div class="qa__a prose"><p>Which span holds the time. A long root means the app is slow. A long child means the dependency is slow. There is no tree here.</p>
+<details class="note qa" id="en-q4"><summary>What do you ask a tree?</summary><div class="qa__a prose"><p>Which span holds the time. A long root means the app is slow. A long child means the dependency is slow. There is no tree here.</p>
 <p>The milliseconds will belong to your run. Do not invent a number such as 240.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is Jaeger incomplete without logs?</summary><div class="qa__a prose"><p>The full error text lives in the log. The trace shows time. The same id joins them.</p>
+<details class="note qa" id="en-q5"><summary>Why is Jaeger incomplete without logs?</summary><div class="qa__a prose"><p>The full error text lives in the log. The trace shows time. The same id joins them.</p>
 <p>Metrics show a rate, not one request.</p></div></details>
-<details class="qa" id="en-q6"><summary>What does this page's output not claim?</summary><div class="qa__a prose"><p>No trace count, no stored trace-demo-1, and no screenshot. UI not started is the honest line.</p>
+<details class="note qa" id="en-q6"><summary>What does this page's output not claim?</summary><div class="qa__a prose"><p>No trace count, no stored trace-demo-1, and no screenshot. UI not started is the honest line.</p>
 <p>Do not paste your id here.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../otel-tracing/"><span>Previous</span><strong>OpenTelemetry tracing</strong></a><a class="pager__next" href="../on-call/"><span>Next</span><strong>On-call</strong></a></nav>
     </div>

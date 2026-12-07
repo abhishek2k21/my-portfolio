@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Testing in CI/CD</p><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/"><span class="num">01</span><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/" aria-current="page"><span class="num">02</span><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></a></li><li><a href="../../../course/testing-cicd/reports/"><span class="num">03</span><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/"><span class="num">04</span><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></a></li><li><a href="../../../course/testing-cicd/quality-gates/"><span class="num">05</span><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/"><span class="num">01</span><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/" aria-current="page"><span class="num">02</span><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></a></li><li><a href="../../../course/testing-cicd/reports/"><span class="num">03</span><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/"><span class="num">04</span><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></a></li><li><a href="../../../course/testing-cicd/quality-gates/"><span class="num">05</span><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></a></li></ol></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -134,7 +134,7 @@ not a Google workflow</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -148,43 +148,43 @@ not a Google workflow</code></pre></figure>
 <ul><li><strong>1. YAML ka shape.</strong> on push ka matlab har push pe chalega, jab server ho. Yahan server nahi hai, isliye koi push is file ko trigger nahi karta. Branch sirf main hai. Doosri branch jodna assignment ka kaam ho sakta hai, purani file mein nahi. Google ke andar ke branch names aap nahi jaante. ubuntu-latest ek label hai jo runner image choose karta hai jab runner ho. Aap image download nahi karte. Aap label padhte ho.</li><li><strong>2. Kya nahi.</strong> Workflow mein token nahi hai. env block nahi hai. Yeh jaan boojh kar hai. Google ka key is lesson mein nahi aata. Agar koi env SECRET jode, aap hataate ho. sh ya run ke andar curl bhi nahi. Network band hai. Example output mein no secret likho. Jenkins wali file bhi secret-free thi. Dono ko waise hi rakho.</li><li><strong>3. Padhna.</strong> Upar se neeche. name, on, jobs, verify, runs-on, steps, checkout, unit. Google ka extra matrix yahan nahi hai. Matrix jodoge to kai OS ka claim ban jaayega. Ek runner label kaafi hai, aur woh bhi text hai. Aap har key ka kaam ek line mein bol sakte ho. Yahi padhna hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>4. Yaad.</strong> Char checks. Indent do spaces. Command mvn -B test. Koi secret nahi. State not run. Google story hai. Source yaml hai. Runner nahi hai. Itna Actions chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>5. Edge.</strong> checkout action code layega jab runner ho.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Job aur command kya hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Job verify hai. Step unit pe mvn -B test hai. Runner start nahi hota.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Job verify hai. Step unit pe mvn -B test hai. Runner start nahi hota.</p>
 <ol><li>Google workflow nahi hai.</li><li>SUCCESS mat likho.</li><li>Branch main hai.</li><li>State not run hai.</li></ol>
 <p><strong>Edges:</strong> Deploy job nahi hai.</p></div></details>
 <ol start="2"><li>Indent ka rule kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do spaces. Tabs nahi. Anchors nahi. List - name se shuru.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do spaces. Tabs nahi. Anchors nahi. List - name se shuru.</p>
 <ol><li>@v99 invent nahi karte.</li><li>Odd indent mat chhodo.</li><li>Parser pass runner pass nahi hai.</li><li>Linter claim nahi.</li></ol>
 <p><strong>Edges:</strong> Path mat jodo.</p></div></details>
 <ol start="3"><li>Secret kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Token aur env is lesson mein nahi aate. curl bhi nahi. Network band hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Token aur env is lesson mein nahi aate. curl bhi nahi. Network band hai.</p>
 <ol><li>Jenkins file bhi secret-free hai.</li><li>SECRET jode to hatao.</li><li>Example output no secret.</li><li>Package name mat likho.</li></ol>
 <p><strong>Edges:</strong> Key Google se nahi aati.</p></div></details>
 <ol start="4"><li>12 tests is file mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh agle report ka assumption hai. Is yaml ka run nahi. Log nahi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh agle report ka assumption hai. Is yaml ka run nahi. Log nahi hai.</p>
 <ol><li>Command share hua, result nahi.</li><li>Jenkins output nahi hai.</li><li>Source file ka naam hai.</li><li>Tick nahi dikhate.</li></ol>
 <p><strong>Edges:</strong> Google test count claim nahi.</p></div></details>
 <ol start="5"><li>Jenkins se kya farq hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Wahan Groovy stage Test. Yahan YAML job verify. Command same. Dono not started.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Wahan Groovy stage Test. Yahan YAML job verify. Command same. Dono not started.</p>
 <ol><li>Cousin hai, copy nahi.</li><li>Tool assume nahi karte.</li><li>Matrix nahi hai.</li><li>Ek runner label text hai.</li></ol>
 <p><strong>Edges:</strong> Result shared nahi.</p></div></details>
 <ol start="6"><li>Parser pass aur runner pass?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Parser text theek kehta hai. Runner tests chalata hai. Runner hua nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Parser text theek kehta hai. Runner tests chalata hai. Runner hua nahi.</p>
 <ol><li>Google green check parser nahi hai.</li><li>not run bolo.</li><li>Tick mat bhejo.</li><li>-B prompt rokta hai.</li></ol>
 <p><strong>Edges:</strong> Prompt CI ko atka sakta hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi yaml: job search, step unit, run mvn -B test, branch main. Do spaces. Secret nahi. Google package name nahi. Purani file mat badalna. Example output: job search, mvn -B test, Actions not started.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Yeh workflow kya karti hai?</summary><div class="qa__a prose"><p>Yeh text hai. Job verify, step unit, run mvn -B test. Runner start nahi hota.</p>
+<details class="note qa" id="hi-q1"><summary>Yeh workflow kya karti hai?</summary><div class="qa__a prose"><p>Yeh text hai. Job verify, step unit, run mvn -B test. Runner start nahi hota.</p>
 <p>Google ka live workflow nahi hai. State not run hai. Tick mat dikhao.</p></div></details>
-<details class="qa" id="hi-q2"><summary>YAML indent kya hai?</summary><div class="qa__a prose"><p>Do spaces. Tabs nahi. Anchors nahi. Odd indent parser ko rokta hai.</p>
+<details class="note qa" id="hi-q2"><summary>YAML indent kya hai?</summary><div class="qa__a prose"><p>Do spaces. Tabs nahi. Anchors nahi. Odd indent parser ko rokta hai.</p>
 <p>Parser pass ka matlab text theek hai. Runner pass alag hai aur yahan hua nahi.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Secret kyun nahi daalte?</summary><div class="qa__a prose"><p>Token aur env is lesson ke nahi hain. curl bhi nahi. Network band rehta hai.</p>
+<details class="note qa" id="hi-q3"><summary>Secret kyun nahi daalte?</summary><div class="qa__a prose"><p>Token aur env is lesson ke nahi hain. curl bhi nahi. Network band rehta hai.</p>
 <p>Jenkins file bhi secret-free hai. Dono ko waise hi rakho.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Jenkins se farq kya hai?</summary><div class="qa__a prose"><p>Groovy stage Test wahan hai. YAML job verify yahan hai. Command same hai.</p>
+<details class="note qa" id="hi-q4"><summary>Jenkins se farq kya hai?</summary><div class="qa__a prose"><p>Groovy stage Test wahan hai. YAML job verify yahan hai. Command same hai.</p>
 <p>Result shared nahi. Dono not started. Tool assume nahi karte.</p></div></details>
-<details class="qa" id="hi-q5"><summary>12 tests yahan kyun nahi?</summary><div class="qa__a prose"><p>Woh report chapter ka assumption hai. Is yaml ka log nahi hai.</p>
+<details class="note qa" id="hi-q5"><summary>12 tests yahan kyun nahi?</summary><div class="qa__a prose"><p>Woh report chapter ka assumption hai. Is yaml ka log nahi hai.</p>
 <p>Google count claim nahi. Source file ka naam hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Quality gate is file se kyun nahi rukta?</summary><div class="qa__a prose"><p>Gate release rokta hai jab check fail ho. Yeh workflow chala hi nahi.</p>
+<details class="note qa" id="hi-q6"><summary>Quality gate is file se kyun nahi rukta?</summary><div class="qa__a prose"><p>Gate release rokta hai jab check fail ho. Yeh workflow chala hi nahi.</p>
 <p>Pyramid bhi alag page hai: bahut unit, kam service, bahut kam UI.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../suites-in-jenkins/"><span>Pichla</span><strong>A Test Stage in Jenkins</strong></a><a class="pager__next" href="../reports/"><span>Agla</span><strong>Reading a Test Report</strong></a></nav>
     </div>
@@ -255,7 +255,7 @@ not a Google workflow</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -269,43 +269,43 @@ not a Google workflow</code></pre></figure>
 <ul><li><strong>1. Shape of the YAML.</strong> on push means it would run on every push, when a server exists. There is no server here, so no push triggers this file. The only branch is main. Adding another branch can be the assignment, not an edit of the old file. You do not know internal branch names at Google. ubuntu-latest is a label that would pick a runner image when a runner exists. You do not download an image. You read the label.</li><li><strong>2. What you skip.</strong> The workflow has no token. There is no env block. That is on purpose. A Google key does not belong in this lesson. If someone adds env SECRET, you remove it. There is no curl inside run either. The network stays closed. Write no secret in the example output. The Jenkins file was secret-free too. Keep both that way.</li><li><strong>3. How you read it.</strong> Top to bottom. name, on, jobs, verify, runs-on, steps, checkout, unit. There is no extra matrix from Google here. If you add a matrix, it becomes a claim about many operating systems. One runner label is enough, and even that is text. You can say the job of each key in one line. That is the reading.</li><li><strong>4. Remember.</strong> Four checks. Indent is two spaces. The command is mvn -B test. There is no secret. The state is not run. Google is the story. The source is the yaml. There is no runner. That is the Actions chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</li><li><strong>5. Edge.</strong> A key does not come from Google here.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What are the job and the command?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The job is verify. The unit step has mvn -B test. The runner does not start.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The job is verify. The unit step has mvn -B test. The runner does not start.</p>
 <ol><li>It is not a Google workflow.</li><li>Do not write SUCCESS.</li><li>The branch is main.</li><li>The state is not run.</li></ol>
 <p><strong>Edges:</strong> There is no deploy job.</p></div></details>
 <ol start="2"><li>What is the indent rule?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Two spaces. No tabs. No anchors. A list starts with - name.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Two spaces. No tabs. No anchors. A list starts with - name.</p>
 <ol><li>You do not invent @v99.</li><li>Do not leave an odd indent.</li><li>A parser pass is not a runner pass.</li><li>There is no linter claim.</li></ol>
 <p><strong>Edges:</strong> Do not add a path.</p></div></details>
 <ol start="3"><li>Why is there no secret?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A token and an env do not belong in this lesson. No curl either. The network stays closed.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A token and an env do not belong in this lesson. No curl either. The network stays closed.</p>
 <ol><li>The Jenkins file is secret-free too.</li><li>If someone adds SECRET, remove it.</li><li>The example output says no secret.</li><li>Do not write a package name.</li></ol>
 <p><strong>Edges:</strong> A key does not come from Google here.</p></div></details>
 <ol start="4"><li>Why are 12 tests not in this file?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> That is an assumption in the next report. Not a run of this yaml. There is no log.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> That is an assumption in the next report. Not a run of this yaml. There is no log.</p>
 <ol><li>The command was shared, not the result.</li><li>It is not Jenkins output.</li><li>The source is the file name.</li><li>You do not show a tick.</li></ol>
 <p><strong>Edges:</strong> There is no Google test count claim.</p></div></details>
 <ol start="5"><li>What is the difference from Jenkins?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> There, a Groovy stage Test. Here, a YAML job verify. The command is the same. Both are not started.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> There, a Groovy stage Test. Here, a YAML job verify. The command is the same. Both are not started.</p>
 <ol><li>It is a cousin, not a copy.</li><li>You do not assume the tool.</li><li>There is no matrix.</li><li>One runner label is text.</li></ol>
 <p><strong>Edges:</strong> The result is not shared.</p></div></details>
 <ol start="6"><li>Parser pass versus runner pass?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A parser says the text is fine. A runner runs the tests. The runner did not happen.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A parser says the text is fine. A runner runs the tests. The runner did not happen.</p>
 <ol><li>A Google green check is not the parser.</li><li>Say not run.</li><li>Do not send a tick.</li><li>-B avoids a prompt.</li></ol>
 <p><strong>Edges:</strong> A prompt can stall CI.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New yaml: job search, step unit, run mvn -B test, branch main. Two spaces. No secret. No Google package name. Do not edit the old file. Example output: job search, mvn -B test, Actions not started.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What does this workflow do?</summary><div class="qa__a prose"><p>It is text. Job verify, step unit, run mvn -B test. The runner does not start.</p>
+<details class="note qa" id="en-q1"><summary>What does this workflow do?</summary><div class="qa__a prose"><p>It is text. Job verify, step unit, run mvn -B test. The runner does not start.</p>
 <p>It is not a live Google workflow. The state is not run. Do not show a tick.</p></div></details>
-<details class="qa" id="en-q2"><summary>What is the YAML indent?</summary><div class="qa__a prose"><p>Two spaces. No tabs. No anchors. An odd indent stops the parser.</p>
+<details class="note qa" id="en-q2"><summary>What is the YAML indent?</summary><div class="qa__a prose"><p>Two spaces. No tabs. No anchors. An odd indent stops the parser.</p>
 <p>A parser pass means the text is fine. A runner pass is different and did not happen here.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why not add a secret?</summary><div class="qa__a prose"><p>A token and an env do not belong in this lesson. No curl either. The network stays closed.</p>
+<details class="note qa" id="en-q3"><summary>Why not add a secret?</summary><div class="qa__a prose"><p>A token and an env do not belong in this lesson. No curl either. The network stays closed.</p>
 <p>The Jenkins file is secret-free too. Keep both that way.</p></div></details>
-<details class="qa" id="en-q4"><summary>What is the difference from Jenkins?</summary><div class="qa__a prose"><p>A Groovy stage Test is there. A YAML job verify is here. The command is the same.</p>
+<details class="note qa" id="en-q4"><summary>What is the difference from Jenkins?</summary><div class="qa__a prose"><p>A Groovy stage Test is there. A YAML job verify is here. The command is the same.</p>
 <p>The result is not shared. Both are not started. You do not assume the tool.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why not put 12 tests here?</summary><div class="qa__a prose"><p>That is an assumption in the report chapter. This yaml has no log.</p>
+<details class="note qa" id="en-q5"><summary>Why not put 12 tests here?</summary><div class="qa__a prose"><p>That is an assumption in the report chapter. This yaml has no log.</p>
 <p>There is no Google count claim. The source is the file name.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why does a quality gate not stop from this file?</summary><div class="qa__a prose"><p>A gate stops a release when a check fails. This workflow never ran.</p>
+<details class="note qa" id="en-q6"><summary>Why does a quality gate not stop from this file?</summary><div class="qa__a prose"><p>A gate stops a release when a check fails. This workflow never ran.</p>
 <p>The pyramid is a separate page too: many unit checks, fewer service checks, very few UI checks.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../suites-in-jenkins/"><span>Previous</span><strong>A Test Stage in Jenkins</strong></a><a class="pager__next" href="../reports/"><span>Next</span><strong>Reading a Test Report</strong></a></nav>
     </div>

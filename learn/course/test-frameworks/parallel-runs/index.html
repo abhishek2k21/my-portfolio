@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Test Frameworks: JUnit 5 &amp; TestNG</p><ol class="chapter-nav"><li><a href="../../../course/test-frameworks/junit5-structure/"><span class="num">01</span><span class="lang-hi">JUnit 5 Structure</span><span class="lang-en">JUnit 5 Structure</span></a></li><li><a href="../../../course/test-frameworks/assertions/"><span class="num">02</span><span class="lang-hi">Assertions</span><span class="lang-en">Assertions</span></a></li><li><a href="../../../course/test-frameworks/data-driven/"><span class="num">03</span><span class="lang-hi">Data-Driven Tests</span><span class="lang-en">Data-Driven Tests</span></a></li><li><a href="../../../course/test-frameworks/parallel-runs/" aria-current="page"><span class="num">04</span><span class="lang-hi">Parallel Runs</span><span class="lang-en">Parallel Runs</span></a></li><li><a href="../../../course/test-frameworks/testng/"><span class="num">05</span><span class="lang-hi">TestNG Groups and Priority</span><span class="lang-en">TestNG Groups and Priority</span></a></li><li><a href="../../../course/test-frameworks/mockito/"><span class="num">06</span><span class="lang-hi">Mockito as a Counter</span><span class="lang-en">Mockito as a Counter</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a><ol class="chapter-nav"><li><a href="../../../course/test-frameworks/junit5-structure/"><span class="num">01</span><span class="lang-hi">JUnit 5 Structure</span><span class="lang-en">JUnit 5 Structure</span></a></li><li><a href="../../../course/test-frameworks/assertions/"><span class="num">02</span><span class="lang-hi">Assertions</span><span class="lang-en">Assertions</span></a></li><li><a href="../../../course/test-frameworks/data-driven/"><span class="num">03</span><span class="lang-hi">Data-Driven Tests</span><span class="lang-en">Data-Driven Tests</span></a></li><li><a href="../../../course/test-frameworks/parallel-runs/" aria-current="page"><span class="num">04</span><span class="lang-hi">Parallel Runs</span><span class="lang-en">Parallel Runs</span></a></li><li><a href="../../../course/test-frameworks/testng/"><span class="num">05</span><span class="lang-hi">TestNG Groups and Priority</span><span class="lang-en">TestNG Groups and Priority</span></a></li><li><a href="../../../course/test-frameworks/mockito/"><span class="num">06</span><span class="lang-hi">Mockito as a Counter</span><span class="lang-en">Mockito as a Counter</span></a></li></ol></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -137,7 +137,7 @@ order fixed</code></pre></figure>
 <p>Yaad: store then print. No thread. No shared cart. Fixed order with a reason. Uber story hai, live ride nahi. Do programs hain, do orders hain, dono stable hain. Aap race ko explain kar sakte ho bina race chalaye. Yahi is chapter ka maksad hai. Output har run match kare. Samajh bhi aaye ki speed tab hai jab share na ho.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -151,43 +151,43 @@ order fixed</code></pre></figure>
 <ul><li><strong>1. Store phir print.</strong> ParallelJoin pehle dono strings banata hai, phir print. Print ke dauran koi doosra thread nahi likhta. Isliye 1 hamesha checkout hai aur 2 hamesha search. Joined line unhe then se jodti hai, pipe se nahi, taaki padhna seedha ho. Uber ki do checks, checkout aur search, classroom hain. Aap unhe ek saath soch sakte ho. Print ek saath nahi hota. Store ek saath jaisa hai, phir ek thread print karta hai. Yahi model hai. Asli parallel mein print mix ho sakta hai. Aap use yahan nahi karte.</li><li><strong>2. Kya share nahi.</strong> Parallel mein shared cart yeh karega ki kabhi checkout pehle item hataye kabhi search. Result badlega. Uber ride ka driver object share mat karo. Har test apna ride id laye. Static int sends Mockito chapter mein hai, aur woh bhi ek test ke andar hai, do tests ke beech nahi. Agar do tests ek static badlen to parallel flaky hai. Coupon SAVE10 pehle chapter ka hai. Parallel mein woh aur tez fail hoga. Fresh code har test. Yahi teen rules hain.</li><li><strong>3. Report order.</strong> Agar har run ka order badle to aap sochoge test flaky hai jabki sirf print mila. Uber ke logs mein yeh hota hai. Aap classroom mein use nahi karte. Fixed order se diff sirf sachche fail pe laal hota hai. ParallelJoin ki joined line bhi fixed hai. then ka order checkout phir search hai, array wale se alag. Dono programs alag order dikhate hain taaki aap samjho order aap choose karte ho, race nahi. Choose karke lock karo. Expected likho.</li><li><strong>4. Bolna.</strong> Ek minute: parallel runs tests together for speed. Shared cart, static fields, and one coupon make it flaky. This lesson stores two results and prints them in a fixed order. checkout then search on one sample, search then checkout on the other. I did not start a thread. Uber is the story. Phir ParallelJoin ki joined line dikhao. Itna kaafi hai. Thread.sleep se order mat sikhao.</li><li><strong>5. Edge.</strong> Asli threads course ke bahar, sort ke saath.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>ParallelJoin kya print karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 1 checkout passed, 2 search passed, joined checkout passed then search passed.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 1 checkout passed, 2 search passed, joined checkout passed then search passed.</p>
 <ol><li>Pehle store, phir print.</li><li>Thread start nahi hota.</li><li>Har run yahi order.</li><li>Uber ride live nahi hai.</li></ol>
 <p><strong>Edges:</strong> Pipe ki jagah then hai.</p></div></details>
 <ol start="2"><li>Race yahan kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do threads stdout ka order har run badal dete. Course exact output maangta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do threads stdout ka order har run badal dete. Course exact output maangta hai.</p>
 <ol><li>Sleep bhi race hai.</li><li>Random mana hai.</li><li>Time print mana hai.</li><li>Fixed index allowed hai.</li></ol>
 <p><strong>Edges:</strong> Asli threads course ke bahar, sort ke saath.</p></div></details>
 <ol start="3"><li>Parallel flaky kab banता hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Shared cart, static field, ya ek coupon. Fresh data fix hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Shared cart, static field, ya ek coupon. Fresh data fix hai.</p>
 <ol><li>Har test apna ride id.</li><li>Pehle independent, phir parallel.</li><li>Speed aakhri hai.</li><li>Static sends do tests ke beech nahi.</li></ol>
 <p><strong>Edges:</strong> Method level zyada khatra hai.</p></div></details>
 <ol start="4"><li>Do programs ka order alag kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Taaki dikhe order aap choose karte ho. Join checkout phir search. Array search phir checkout.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Taaki dikhe order aap choose karte ho. Join checkout phir search. Array search phir checkout.</p>
 <ol><li>Reason likho.</li><li>Bina reason ke sort expected tod dega.</li><li>Dono stable hain.</li><li>Index mat badlo sample mein.</li></ol>
 <p><strong>Edges:</strong> Choose karke lock karo.</p></div></details>
 <ol start="5"><li>Class level aur method level mein farq?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Class ek thread per class. Method ek thread per test. Method tez hai aur share zyada todta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Class ek thread per class. Method ek thread per test. Method tez hai aur share zyada todta hai.</p>
 <ol><li>Config claim nahi hai.</li><li>Notebook: off until independent.</li><li>Group alag sawal hai.</li><li>Is page pe threads zero hain.</li></ol>
 <p><strong>Edges:</strong> Static field method level pe tutega.</p></div></details>
 <ol start="6"><li>Joined line ka order kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> checkout passed then search passed.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> checkout passed then search passed.</p>
 <ol><li>Array ka order search phir checkout hai.</li><li>Dono fixed hain.</li><li>then padhna aasan hai.</li><li>Race mix karega.</li></ol>
 <p><strong>Edges:</strong> Expected file isi order pe hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi class: teen results login, search, checkout hamesha isi order mein, phir joined login then search then checkout. concept-model. Koi thread, sleep, ya random nahi. ParallelJoin.java mat badalna. Uber ride id nahi. Comment mein why this order. Char lines.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Parallel aur race mein farq kya hai?</summary><div class="qa__a prose"><p>Parallel kai tests ek saath, speed ke liye. Race do writers ka order har run badalna. Is page pe race nahi hai.</p>
+<details class="note qa" id="hi-q1"><summary>Parallel aur race mein farq kya hai?</summary><div class="qa__a prose"><p>Parallel kai tests ek saath, speed ke liye. Race do writers ka order har run badalna. Is page pe race nahi hai.</p>
 <p>Store phir print. Thread.start nahi. Uber story hai. Output fixed hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Stdout ko do threads se kyun nahi likhte?</summary><div class="qa__a prose"><p>Order match nahi karega. Course exact lines maangta hai. Sleep se order banana bhi race hai.</p>
+<details class="note qa" id="hi-q2"><summary>Stdout ko do threads se kyun nahi likhte?</summary><div class="qa__a prose"><p>Order match nahi karega. Course exact lines maangta hai. Sleep se order banana bhi race hai.</p>
 <p>Asli demo course ke bahar ho, sort ke baad assert. Yahan raw stdout hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Parallel flaky kaise hota hai?</summary><div class="qa__a prose"><p>Shared cart, static field, ek coupon. Fresh ride id aur fresh code fix hain.</p>
+<details class="note qa" id="hi-q3"><summary>Parallel flaky kaise hota hai?</summary><div class="qa__a prose"><p>Shared cart, static field, ek coupon. Fresh ride id aur fresh code fix hain.</p>
 <p>Pehle independent banao, phir parallel, phir speed. Ulta flaky hai.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Do samples ka order alag kyun hai?</summary><div class="qa__a prose"><p>Order aap choose karte ho, race nahi. Join checkout then search. Array search then checkout. Dono locked hain.</p>
+<details class="note qa" id="hi-q4"><summary>Do samples ka order alag kyun hai?</summary><div class="qa__a prose"><p>Order aap choose karte ho, race nahi. Join checkout then search. Array search then checkout. Dono locked hain.</p>
 <p>Reason likho. Bina reason ke koi sort laga dega.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Method level parallel kyun zyada khatarnak hai?</summary><div class="qa__a prose"><p>Har method alag thread. Static field turant tutega. Class level ek class ek thread, thoda kam khatra.</p>
+<details class="note qa" id="hi-q5"><summary>Method level parallel kyun zyada khatarnak hai?</summary><div class="qa__a prose"><p>Har method alag thread. Static field turant tutega. Class level ek class ek thread, thoda kam khatra.</p>
 <p>Config claim nahi. Rule: off until independent.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Group aur parallel alag kyun hain?</summary><div class="qa__a prose"><p>Group kaun se tests. Parallel kitne threads. Dono ek saath tab jab share na ho.</p>
+<details class="note qa" id="hi-q6"><summary>Group aur parallel alag kyun hain?</summary><div class="qa__a prose"><p>Group kaun se tests. Parallel kitne threads. Dono ek saath tab jab share na ho.</p>
 <p>Is page pe threads zero hain. Agle chapter mein groups hain, threads nahi.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../data-driven/"><span>Pichla</span><strong>Data-Driven Tests</strong></a><a class="pager__next" href="../testng/"><span>Agla</span><strong>TestNG Groups and Priority</strong></a></nav>
     </div>
@@ -261,7 +261,7 @@ order fixed</code></pre></figure>
 <p>Remember: store then print. No thread. No shared cart. A fixed order with a reason. Uber is the story, not a live ride. There are two programs and two orders, and both are stable. You can explain a race without running a race. That is the point of this chapter. The output matches every run. The idea is also clear: speed comes only when nothing is shared.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -275,43 +275,43 @@ order fixed</code></pre></figure>
 <ul><li><strong>1. Store then print.</strong> ParallelJoin builds both strings first, then prints. No second thread writes during the print. So 1 is always checkout and 2 is always search. The joined line connects them with then, not with a pipe, so reading stays direct. Two checks like Uber, checkout and search, are a classroom. You can think of them together. The print is not together. The store is together, then one thread prints. That is the model. In real parallel the print can mix. You do not do that here.</li><li><strong>2. What you do not share.</strong> In parallel a shared cart means sometimes checkout removes the item first and sometimes search does. The result changes. Do not share a driver object for an Uber ride. Each test brings its own ride id. The static int sends in the Mockito chapter lives inside one test, not between two tests. If two tests change one static, parallel is flaky. Coupon SAVE10 was an earlier chapter. In parallel it fails faster. A fresh code per test. Those are the three rules.</li><li><strong>3. Report order.</strong> If the order changes every run, you will think the test is flaky when only the print mixed. That happens in logs like Uber. You do not do it in the classroom. A fixed order makes the diff red only on a real fail. The joined line in ParallelJoin is fixed too. The then order is checkout then search, different from the array. The two programs show different orders so you see that you choose the order, not a race. Choose it and lock it. Write the expected result.</li><li><strong>4. What you say.</strong> One minute: parallel runs tests together for speed. A shared cart, static fields, and one coupon make it flaky. This lesson stores two results and prints them in a fixed order. checkout then search on one sample, search then checkout on the other. You did not start a thread. Uber is the story. Then show the joined line from ParallelJoin. That is enough. Do not teach order with Thread.sleep.</li><li><strong>5. Edge.</strong> then is used instead of a pipe.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What does ParallelJoin print?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 1 checkout passed, 2 search passed, and joined checkout passed then search passed.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 1 checkout passed, 2 search passed, and joined checkout passed then search passed.</p>
 <ol><li>Store first, then print.</li><li>No thread starts.</li><li>Every run has this order.</li><li>This is not a live Uber ride.</li></ol>
 <p><strong>Edges:</strong> then is used instead of a pipe.</p></div></details>
 <ol start="2"><li>Why is there no race here?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Two threads would change stdout order every run. The course wants an exact output.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Two threads would change stdout order every run. The course wants an exact output.</p>
 <ol><li>Sleep is still a race.</li><li>Random is out.</li><li>Printing the time is out.</li><li>A fixed index is allowed.</li></ol>
 <p><strong>Edges:</strong> Real threads belong outside this course, with a sort.</p></div></details>
 <ol start="3"><li>When does parallel become flaky?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A shared cart, a static field, or one coupon. Fresh data is the fix.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A shared cart, a static field, or one coupon. Fresh data is the fix.</p>
 <ol><li>Each test has its own ride id.</li><li>Independence first, then parallel.</li><li>Speed is last.</li><li>The static sends counter is not between two tests.</li></ol>
 <p><strong>Edges:</strong> Method level is more risk.</p></div></details>
 <ol start="4"><li>Why do the two programs use different orders?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> So you see that you choose the order. The join is checkout then search. The array is search then checkout.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> So you see that you choose the order. The join is checkout then search. The array is search then checkout.</p>
 <ol><li>Write the reason.</li><li>A sort without a reason breaks the expected result.</li><li>Both are stable.</li><li>Do not change the index in the sample.</li></ol>
 <p><strong>Edges:</strong> Choose it and lock it.</p></div></details>
 <ol start="5"><li>What is the difference between class level and method level?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Class is one thread per class. Method is one thread per test. Method is faster and breaks more sharing.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Class is one thread per class. Method is one thread per test. Method is faster and breaks more sharing.</p>
 <ol><li>There is no claim about a config.</li><li>Notebook: off until independent.</li><li>Group is a different question.</li><li>The thread count on this page is zero.</li></ol>
 <p><strong>Edges:</strong> A static field will break at method level.</p></div></details>
 <ol start="6"><li>What is the order of the joined line?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> checkout passed then search passed.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> checkout passed then search passed.</p>
 <ol><li>The array order is search then checkout.</li><li>Both are fixed.</li><li>then is easy to read.</li><li>A race would mix them.</li></ol>
 <p><strong>Edges:</strong> The expected file uses this order.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New class: three results, login, search, and checkout, always in that order, then joined login then search then checkout. concept-model. No thread, sleep, or random. Do not edit ParallelJoin.java. No Uber ride id. In a comment, why this order. Four lines.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is the difference between parallel and a race?</summary><div class="qa__a prose"><p>Parallel is many tests at once, for speed. A race is two writers changing order every run. There is no race on this page.</p>
+<details class="note qa" id="en-q1"><summary>What is the difference between parallel and a race?</summary><div class="qa__a prose"><p>Parallel is many tests at once, for speed. A race is two writers changing order every run. There is no race on this page.</p>
 <p>Store then print. No Thread.start. Uber is the story. The output is fixed.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why not write stdout from two threads?</summary><div class="qa__a prose"><p>The order will not match. The course wants exact lines. Building order with sleep is still a race.</p>
+<details class="note qa" id="en-q2"><summary>Why not write stdout from two threads?</summary><div class="qa__a prose"><p>The order will not match. The course wants exact lines. Building order with sleep is still a race.</p>
 <p>A real demo belongs outside this course, with an assert after a sort. Here the stdout is raw.</p></div></details>
-<details class="qa" id="en-q3"><summary>How does parallel become flaky?</summary><div class="qa__a prose"><p>A shared cart, a static field, one coupon. A fresh ride id and a fresh code are the fixes.</p>
+<details class="note qa" id="en-q3"><summary>How does parallel become flaky?</summary><div class="qa__a prose"><p>A shared cart, a static field, one coupon. A fresh ride id and a fresh code are the fixes.</p>
 <p>Make them independent first, then parallel, then speed. The reverse is flaky.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why do the two samples use different orders?</summary><div class="qa__a prose"><p>You choose the order. A race does not. The join is checkout then search. The array is search then checkout. Both are locked.</p>
+<details class="note qa" id="en-q4"><summary>Why do the two samples use different orders?</summary><div class="qa__a prose"><p>You choose the order. A race does not. The join is checkout then search. The array is search then checkout. Both are locked.</p>
 <p>Write the reason. Without a reason someone will add a sort.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is method-level parallel more dangerous?</summary><div class="qa__a prose"><p>Each method is its own thread. A static field breaks immediately. Class level is one class one thread, a bit less risk.</p>
+<details class="note qa" id="en-q5"><summary>Why is method-level parallel more dangerous?</summary><div class="qa__a prose"><p>Each method is its own thread. A static field breaks immediately. Class level is one class one thread, a bit less risk.</p>
 <p>No config claim. The rule is off until independent.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why are group and parallel different?</summary><div class="qa__a prose"><p>Group is which tests. Parallel is how many threads. Turn both on only when there is no share.</p>
+<details class="note qa" id="en-q6"><summary>Why are group and parallel different?</summary><div class="qa__a prose"><p>Group is which tests. Parallel is how many threads. Turn both on only when there is no share.</p>
 <p>On this page the thread count is zero. The next chapter has groups, not threads.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../data-driven/"><span>Previous</span><strong>Data-Driven Tests</strong></a><a class="pager__next" href="../testng/"><span>Next</span><strong>TestNG Groups and Priority</strong></a></nav>
     </div>

@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Product Analytics</p><ol class="chapter-nav"><li><a href="../../../course/product-analytics/tracking-plan/"><span class="num">01</span><span class="lang-hi">Tracking plan</span><span class="lang-en">Tracking plan</span></a></li><li><a href="../../../course/product-analytics/funnels/" aria-current="page"><span class="num">02</span><span class="lang-hi">Funnels</span><span class="lang-en">Funnels</span></a></li><li><a href="../../../course/product-analytics/retention/"><span class="num">03</span><span class="lang-hi">Retention</span><span class="lang-en">Retention</span></a></li><li><a href="../../../course/product-analytics/cohorts/"><span class="num">04</span><span class="lang-hi">Cohorts</span><span class="lang-en">Cohorts</span></a></li><li><a href="../../../course/product-analytics/ab-testing/"><span class="num">05</span><span class="lang-hi">A/B testing</span><span class="lang-en">A/B testing</span></a></li><li><a href="../../../course/product-analytics/analytics-tools/"><span class="num">06</span><span class="lang-hi">Analytics tools</span><span class="lang-en">Analytics tools</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a><ol class="chapter-nav"><li><a href="../../../course/product-analytics/tracking-plan/"><span class="num">01</span><span class="lang-hi">Tracking plan</span><span class="lang-en">Tracking plan</span></a></li><li><a href="../../../course/product-analytics/funnels/" aria-current="page"><span class="num">02</span><span class="lang-hi">Funnels</span><span class="lang-en">Funnels</span></a></li><li><a href="../../../course/product-analytics/retention/"><span class="num">03</span><span class="lang-hi">Retention</span><span class="lang-en">Retention</span></a></li><li><a href="../../../course/product-analytics/cohorts/"><span class="num">04</span><span class="lang-hi">Cohorts</span><span class="lang-en">Cohorts</span></a></li><li><a href="../../../course/product-analytics/ab-testing/"><span class="num">05</span><span class="lang-hi">A/B testing</span><span class="lang-en">A/B testing</span></a></li><li><a href="../../../course/product-analytics/analytics-tools/"><span class="num">06</span><span class="lang-hi">Analytics tools</span><span class="lang-en">Analytics tools</span></a></li></ol></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -129,7 +129,7 @@ not a live dashboard</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -143,43 +143,43 @@ not a live dashboard</code></pre></figure>
 <ul><li><strong>1. Order of steps.</strong> Order matter karta hai. Pay ko search se pehle rakhoge to funnel ulta sawal poochhega. Goal clearly likho: pay. Beech ke steps wahi rakho jo decision batayein. Extra steps noise hain. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. Assumptions stay labeled.</strong> Har jagah likho lesson assumption. Agar slide pe sirf 80 dikhe to log sochenge yeh live hai. Label hataoge to jhoot ho jaayega. Swiggy ke orders se compare mat karo. Assumption ko chart pe real company result ki tarah mat chipkana.</li><li><strong>3. Do not fake a conversion rate.</strong> 80 divided by 1000 is 0.08, ya 8 percent, sirf is assumption par. Ise Swiggy conversion mat kehna. Ise class exercise kehna. Real rate aapke events se aayega. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo.</li><li><strong>4. Read the file.</strong> File steps aur assumptions dikhati hai aur label line kehti hai lesson assumption, not a live dashboard. Example output wahi dohraata hai. YAML do spaces.</li><li><strong>5. Edge.</strong> Payment method required nahi tha.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Funnel ki definition?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ordered steps toward a goal, aur har step pe kitne log bache.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ordered steps toward a goal, aur har step pe kitne log bache.</p>
 <ol><li>1000 se 80 assumption hai.</li><li>Swiggy orders nahi.</li><li>Naam plan se aayein.</li></ol>
 <p><strong>Edges:</strong> Order ulta mat rakho.</p></div></details>
 <ol start="2"><li>Sabse bada drop assumption mein?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Search 600 se add 200.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Search 600 se add 200.</p>
 <ol><li>Yeh fact nahi.</li><li>Pehle tracking check karo.</li><li>Broken event fake drop hai.</li></ol>
 <p><strong>Edges:</strong> Blame mat karo bina check ke.</p></div></details>
 <ol start="3"><li>8 percent real hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. 80/1000 sirf is assumption par.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. 80/1000 sirf is assumption par.</p>
 <ol><li>Class exercise kaho.</li><li>Beech ka step mat chhupao.</li><li>Real rate events se aayega.</li></ol>
 <p><strong>Edges:</strong> Label mat hatana.</p></div></details>
 <ol start="4"><li>Window kyun likhein?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bina window 1000 ka matlab mud hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bina window 1000 ka matlab mud hai.</p>
 <ol><li>Sample window nahi chunta.</li><li>Same day ek choice hai.</li><li>Best window measured nahi.</li></ol>
 <p><strong>Edges:</strong> Aap likhoge.</p></div></details>
 <ol start="5"><li>City segment pehle kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Chhote counts noisy hote hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Chhote counts noisy hote hain.</p>
 <ol><li>Overall pehle.</li><li>2 aur 1 assumption bhi noisy.</li><li>Optional property missing rows.</li></ol>
 <p><strong>Edges:</strong> Payment method required nahi tha.</p></div></details>
 <ol start="6"><li>1000 ko 100 karoge to kya?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Phir bhi assumption, live nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Phir bhi assumption, live nahi.</p>
 <ol><li>Label rakho.</li><li>Swiggy se compare mat karo.</li><li>Round number calculation ke liye hai.</li></ol>
 <p><strong>Edges:</strong> Dashboard nahi hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe char step funnel likho aur apne assumption numbers, jaise 200, 100, 40, 10. Har number ke paas lesson assumption likho. Ek line mein window same day likho. 8 percent ko real conversion mat kehna. Swiggy ka number mat use karna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Funnel ko define kaise karoge?</summary><div class="qa__a prose"><p>Ordered steps jo goal tak le jaate hain, aur har step pe kitne log bache. Open search add pay lesson hai. Counts assumptions hain.</p>
+<details class="note qa" id="hi-q1"><summary>Funnel ko define kaise karoge?</summary><div class="qa__a prose"><p>Ordered steps jo goal tak le jaate hain, aur har step pe kitne log bache. Open search add pay lesson hai. Counts assumptions hain.</p>
 <p>Swiggy ke real orders nahi. Dashboard ne measure nahi kiya.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Drop ko product bug kyun nahi maante turant?</summary><div class="qa__a prose"><p>Event fire na ho to fake drop banta hai. Pehle tracking plan, phir product. Assumption wala drop fact hai hi nahi.</p>
+<details class="note qa" id="hi-q2"><summary>Drop ko product bug kyun nahi maante turant?</summary><div class="qa__a prose"><p>Event fire na ho to fake drop banta hai. Pehle tracking plan, phir product. Assumption wala drop fact hai hi nahi.</p>
 <p>600 se 200 sawal hai, measurement nahi.</p></div></details>
-<details class="qa" id="hi-q3"><summary>8 percent ko slide pe kaise likhein?</summary><div class="qa__a prose"><p>Class exercise, lesson assumption, 80 divided by 1000 on this made-up funnel. Real ya Swiggy conversion mat likho.</p>
+<details class="note qa" id="hi-q3"><summary>8 percent ko slide pe kaise likhein?</summary><div class="qa__a prose"><p>Class exercise, lesson assumption, 80 divided by 1000 on this made-up funnel. Real ya Swiggy conversion mat likho.</p>
 <p>Label hataoge to jhoot hai.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Window kyun zaroori hai?</summary><div class="qa__a prose"><p>Same day aur same month alag funnels hain. Sample window nahi chunta taaki aap galat hafta assume na karo. Aap likhoge.</p>
+<details class="note qa" id="hi-q4"><summary>Window kyun zaroori hai?</summary><div class="qa__a prose"><p>Same day aur same month alag funnels hain. Sample window nahi chunta taaki aap galat hafta assume na karo. Aap likhoge.</p>
 <p>Best window measured nahi hua.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Beech ka step hide kyun nahi?</summary><div class="qa__a prose"><p>1000 se 80 seedha dikhane se search drop chhup jaata hai. Ordered steps isliye hain taaki drop dikhe.</p>
+<details class="note qa" id="hi-q5"><summary>Beech ka step hide kyun nahi?</summary><div class="qa__a prose"><p>1000 se 80 seedha dikhane se search drop chhup jaata hai. Ordered steps isliye hain taaki drop dikhe.</p>
 <p>Conversion accha dikhana galat hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Cohort shabd yahan kyun nahi?</summary><div class="qa__a prose"><p>Uski definition agle chapter mein pehli baar saaf hogi. Yahan funnel ek trip hai. Wapas aana alag sawal hai.</p>
+<details class="note qa" id="hi-q6"><summary>Cohort shabd yahan kyun nahi?</summary><div class="qa__a prose"><p>Uski definition agle chapter mein pehli baar saaf hogi. Yahan funnel ek trip hai. Wapas aana alag sawal hai.</p>
 <p>Dono ko ek mat bolo.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../tracking-plan/"><span>Pichla</span><strong>Tracking plan</strong></a><a class="pager__next" href="../retention/"><span>Agla</span><strong>Retention</strong></a></nav>
     </div>
@@ -245,7 +245,7 @@ not a live dashboard</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -259,43 +259,43 @@ not a live dashboard</code></pre></figure>
 <ul><li><strong>1. Order of steps.</strong> Order matters. If you put pay before search, the funnel asks the question backwards. Write the goal clearly: pay. Keep middle steps that show a decision. Extra steps are noise. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>2. Assumptions stay labeled.</strong> Write lesson assumption everywhere. If a slide shows only 80, people will think it is live. Remove the label and it becomes a lie. Do not compare it with Swiggy's orders. Do not paste an assumption on a chart as if it were a real company result.</li><li><strong>3. Do not fake a conversion rate.</strong> 80 divided by 1000 is 0.08, or 8 percent, only on this assumption. Do not call it Swiggy conversion. Call it a class exercise. A real rate will come from your events. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing.</li><li><strong>4. Read the file.</strong> The file shows steps and assumptions, and the label line says lesson assumption, not a live dashboard. The example output repeats that. YAML uses two spaces.</li><li><strong>5. Edge.</strong> Do not blame it without a check.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the definition of a funnel?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Ordered steps toward a goal, and how many people remain at each step.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Ordered steps toward a goal, and how many people remain at each step.</p>
 <ol><li>1000 to 80 is an assumption.</li><li>Not Swiggy orders.</li><li>Names come from the plan.</li></ol>
 <p><strong>Edges:</strong> Do not reverse the order.</p></div></details>
 <ol start="2"><li>Where is the biggest drop in the assumption?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> From search 600 to add 200.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> From search 600 to add 200.</p>
 <ol><li>This is not a fact.</li><li>Check tracking first.</li><li>A broken event is a fake drop.</li></ol>
 <p><strong>Edges:</strong> Do not blame it without a check.</p></div></details>
 <ol start="3"><li>Is 8 percent real?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. 80/1000 is only on this assumption.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. 80/1000 is only on this assumption.</p>
 <ol><li>Call it a class exercise.</li><li>Do not hide the middle step.</li><li>A real rate will come from events.</li></ol>
 <p><strong>Edges:</strong> Do not remove the label.</p></div></details>
 <ol start="4"><li>Why write a window?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Without a window, 1000 is muddy.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Without a window, 1000 is muddy.</p>
 <ol><li>The sample does not pick a window.</li><li>Same day is one choice.</li><li>No best window was measured.</li></ol>
 <p><strong>Edges:</strong> You will write it.</p></div></details>
 <ol start="5"><li>Why not a city segment first?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Small counts get noisy.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Small counts get noisy.</p>
 <ol><li>Overall first.</li><li>Even 2 and 1 are noisy as assumptions.</li><li>An optional property leaves missing rows.</li></ol>
 <p><strong>Edges:</strong> Payment method was not required.</p></div></details>
 <ol start="6"><li>What if you change 1000 to 100?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is still an assumption, not live.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is still an assumption, not live.</p>
 <ol><li>Keep the label.</li><li>Do not compare with Swiggy.</li><li>The round number is for the calculation.</li></ol>
 <p><strong>Edges:</strong> There is no dashboard.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write a four-step funnel and your own assumption numbers, such as 200, 100, 40, and 10. Write lesson assumption next to each number. Write the window same day on one line. Do not call 8 percent a real conversion. Do not use a Swiggy number.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How do you define a funnel?</summary><div class="qa__a prose"><p>Ordered steps that lead to a goal, and how many people remain at each step. Open, search, add, and pay is the lesson. The counts are assumptions.</p>
+<details class="note qa" id="en-q1"><summary>How do you define a funnel?</summary><div class="qa__a prose"><p>Ordered steps that lead to a goal, and how many people remain at each step. Open, search, add, and pay is the lesson. The counts are assumptions.</p>
 <p>They are not Swiggy's real orders. A dashboard did not measure them.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why not treat a drop as a product bug immediately?</summary><div class="qa__a prose"><p>If the event does not fire, you get a fake drop. Tracking plan first, then the product. The drop in the assumption is not a fact at all.</p>
+<details class="note qa" id="en-q2"><summary>Why not treat a drop as a product bug immediately?</summary><div class="qa__a prose"><p>If the event does not fire, you get a fake drop. Tracking plan first, then the product. The drop in the assumption is not a fact at all.</p>
 <p>600 to 200 is a question, not a measurement.</p></div></details>
-<details class="qa" id="en-q3"><summary>How should you write 8 percent on a slide?</summary><div class="qa__a prose"><p>As a class exercise, a lesson assumption, 80 divided by 1000 on this made-up funnel. Do not write real or Swiggy conversion.</p>
+<details class="note qa" id="en-q3"><summary>How should you write 8 percent on a slide?</summary><div class="qa__a prose"><p>As a class exercise, a lesson assumption, 80 divided by 1000 on this made-up funnel. Do not write real or Swiggy conversion.</p>
 <p>Remove the label and it is a lie.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is the window necessary?</summary><div class="qa__a prose"><p>Same day and same month are different funnels. The sample does not pick a window so you do not assume the wrong week. You will write it.</p>
+<details class="note qa" id="en-q4"><summary>Why is the window necessary?</summary><div class="qa__a prose"><p>Same day and same month are different funnels. The sample does not pick a window so you do not assume the wrong week. You will write it.</p>
 <p>No best window was measured.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why not hide the middle step?</summary><div class="qa__a prose"><p>Showing 1000 to 80 directly hides the search drop. The steps are ordered so the drop shows.</p>
+<details class="note qa" id="en-q5"><summary>Why not hide the middle step?</summary><div class="qa__a prose"><p>Showing 1000 to 80 directly hides the search drop. The steps are ordered so the drop shows.</p>
 <p>Making conversion look good that way is wrong.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is the word cohort not used here?</summary><div class="qa__a prose"><p>Its definition will be clean the first time in a later chapter. Here a funnel is one trip. Coming back is a different question.</p>
+<details class="note qa" id="en-q6"><summary>Why is the word cohort not used here?</summary><div class="qa__a prose"><p>Its definition will be clean the first time in a later chapter. Here a funnel is one trip. Coming back is a different question.</p>
 <p>Do not call them the same thing.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../tracking-plan/"><span>Previous</span><strong>Tracking plan</strong></a><a class="pager__next" href="../retention/"><span>Next</span><strong>Retention</strong></a></nav>
     </div>

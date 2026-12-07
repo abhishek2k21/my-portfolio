@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">API Testing with Postman &amp; REST Assured</p><ol class="chapter-nav"><li><a href="../../../course/api-testing/http-for-testers/"><span class="num">01</span><span class="lang-hi">HTTP for Testers</span><span class="lang-en">HTTP for Testers</span></a></li><li><a href="../../../course/api-testing/postman-collections/"><span class="num">02</span><span class="lang-hi">Postman Collections</span><span class="lang-en">Postman Collections</span></a></li><li><a href="../../../course/api-testing/postman-tests/"><span class="num">03</span><span class="lang-hi">Postman Tests</span><span class="lang-en">Postman Tests</span></a></li><li><a href="../../../course/api-testing/rest-assured/" aria-current="page"><span class="num">04</span><span class="lang-hi">REST Assured as a Model</span><span class="lang-en">REST Assured as a Model</span></a></li><li><a href="../../../course/api-testing/status-and-body/"><span class="num">05</span><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></a></li><li><a href="../../../course/api-testing/auth-headers/"><span class="num">06</span><span class="lang-hi">Auth Headers</span><span class="lang-en">Auth Headers</span></a></li><li><a href="../../../course/api-testing/negative-cases/"><span class="num">07</span><span class="lang-hi">Negative API Cases</span><span class="lang-en">Negative API Cases</span></a></li><li><a href="../../../course/api-testing/contracts/"><span class="num">08</span><span class="lang-hi">API Contracts</span><span class="lang-en">API Contracts</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a><ol class="chapter-nav"><li><a href="../../../course/api-testing/http-for-testers/"><span class="num">01</span><span class="lang-hi">HTTP for Testers</span><span class="lang-en">HTTP for Testers</span></a></li><li><a href="../../../course/api-testing/postman-collections/"><span class="num">02</span><span class="lang-hi">Postman Collections</span><span class="lang-en">Postman Collections</span></a></li><li><a href="../../../course/api-testing/postman-tests/"><span class="num">03</span><span class="lang-hi">Postman Tests</span><span class="lang-en">Postman Tests</span></a></li><li><a href="../../../course/api-testing/rest-assured/" aria-current="page"><span class="num">04</span><span class="lang-hi">REST Assured as a Model</span><span class="lang-en">REST Assured as a Model</span></a></li><li><a href="../../../course/api-testing/status-and-body/"><span class="num">05</span><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></a></li><li><a href="../../../course/api-testing/auth-headers/"><span class="num">06</span><span class="lang-hi">Auth Headers</span><span class="lang-en">Auth Headers</span></a></li><li><a href="../../../course/api-testing/negative-cases/"><span class="num">07</span><span class="lang-hi">Negative API Cases</span><span class="lang-en">Negative API Cases</span></a></li><li><a href="../../../course/api-testing/contracts/"><span class="num">08</span><span class="lang-hi">API Contracts</span><span class="lang-en">API Contracts</span></a></li></ol></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -146,7 +146,7 @@ fail missing id</code></pre></figure>
 <p>Is chapter ke baad aap library ka naam jaante ho aur uske bina check chala sakte ho. Agle chapter mein parser real Java hai, comment concept-model nahi, kyunki woh library ka natak nahi karta. Amazon ka JSON nahi, lesson string. Farq yaad rakho. Natak tab jab aap tool ka naam lo. Seedha code tab jab aap sirf string ya number compare karo. Dono is track mein hain. Dono ke output exact hain.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -160,43 +160,43 @@ fail missing id</code></pre></figure>
 <ul><li><strong>1. Teen shabd.</strong> RestAssuredModel ek hi happy path print karta hai. Status 200 hai aur body mein state=PLACED hai, isliye pass. Agar koi ek shart toote to else fail print hota, is sample mein nahi hota. Aap dono shart ek if mein dekh sakte ho. Yeh atomic nahi hai. Yeh jaan boojh kar mila hua hai taaki aap dekho library ek chain mein kai checks likhti hai. Amazon jaisa order response state rakhta hoga. Aap PLACED ko classroom state rakhte ho. Fail wala split RestField mein hai, taaki aap alag checks bhi dekh sako. Dono programs ek chapter mein hain.</li><li><strong>2. Library kyun nahi.</strong> Course ka CI Selenium, Postman, aur REST Assured ko start nahi karta. Isliye import mat likho. Amazon ke internal test jar ka naam bhi mat likho. Aap if likhte ho jo same decision print kare. Jab aap apna Maven project banao, tab official dependency version docs se lo. Yahan version invent karna jhooth hai. Concept-model comment reader ko batata hai ki yeh natak hai. Natak ka output phir bhi exact hai. Aap use match karte ho. Match hi aapka test hai, library nahi.</li><li><strong>3. Body parser alag hai.</strong> Agla chapter body ko key se padhega, library ka natak kiye bina. BodyCheck concept-model nahi hai kyunki woh sirf string todta hai. REST Assured then us string ko chhupa leta. Aap pehle string khud todna seekho. Amazon ki JSON lambi ho sakti hai. Aap semicolon lesson se shuru karte ho. Jab aap JSON library lao, tab bhi key ka naam same rahega: id, state, amount. Parser badlega. Keys nahi. Isliye abhi keys yaad karo.</li><li><strong>4. Sach bolna.</strong> Interview line: given is the body, when is the name of the call I did not make, then is the assert. I printed pass when status was 200 and state was PLACED. I also split fails for 201 versus the wrong status and the wrong field. I did not import REST Assured. Amazon is the story. Phir RestField ki teen lines dikhao. Itna kaafi hai. Tutorial ka code mat likho jo compile na ho. Woh aapko pakad lega.</li><li><strong>5. Edge.</strong> Chain ka fail sirf fail keh sakta hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>given, when, then ka matlab kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Given setup, when call ka naam, then assert. Yahan call nahi hoti.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Given setup, when call ka naam, then assert. Yahan call nahi hoti.</p>
 <ol><li>Body classroom string hai.</li><li>Import compile tod dega.</li><li>Amazon API claim nahi hai.</li><li>concept-model comment hai.</li></ol>
 <p><strong>Edges:</strong> Version invent mat karo.</p></div></details>
 <ol start="2"><li>RestAssuredModel kya print karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pass status 200 and state PLACED. Ek happy path.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pass status 200 and state PLACED. Ek happy path.</p>
 <ol><li>Dono shartein ek if mein hain.</li><li>Fail branch is sample mein nahi chalti.</li><li>Debug ke liye split better hai.</li><li>Output locked hai.</li></ol>
 <p><strong>Edges:</strong> Chain ka fail sirf fail keh sakta hai.</p></div></details>
 <ol start="3"><li>RestField 200 ko kyun fail kehta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Expected create 201 hai. Family success hai, exact code nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Expected create 201 hai. Family success hai, exact code nahi.</p>
 <ol><li>field name pe fail missing id.</li><li>field id aur 201 pe pass.</li><li>Value is program mein nahi hai.</li><li>Teen lines teen reasons hain.</li></ol>
 <p><strong>Edges:</strong> HTTP chapter yahi kehta tha.</p></div></details>
 <ol start="4"><li>Library import kyun nahi karte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jar path pe nahi hai. Compile tootega. if kaafi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jar path pe nahi hai. Compile tootega. if kaafi hai.</p>
 <ol><li>Amazon ka internal jar naam mat likho.</li><li>Docs se version tab lo jab project ho.</li><li>Comment honest hai.</li><li>Tutorial ko runnable mat samjho.</li></ol>
 <p><strong>Edges:</strong> Sach: I modeled it with an if.</p></div></details>
 <ol start="5"><li>BodyCheck concept-model kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh library ka naam nahi leta. Woh string todta hai. Seedha Java hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh library ka naam nahi leta. Woh string todta hai. Seedha Java hai.</p>
 <ol><li>Keys id state amount rahengi.</li><li>Parser badlega, keys nahi.</li><li>StatusMatch bhi seedha comparison hai.</li><li>Chain aapko andha na kare.</li></ol>
 <p><strong>Edges:</strong> Red ka reason aapke paas hona chahiye.</p></div></details>
 <ol start="6"><li>UNKNOWN state ko pass kyun nahi karte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Allow list chhoti honi chahiye. Jo allow na ho fail hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Allow list chhoti honi chahiye. Jo allow na ho fail hai.</p>
 <ol><li>PLACED lesson allow hai.</li><li>CANCELLED assignment mein fail ho sakta hai.</li><li>Nayi class mein likho.</li><li>Purana happy path mat todna.</li></ol>
 <p><strong>Edges:</strong> Chup chap pass mat karo.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi class: 200 aur PLACED pe pass, 200 aur CANCELLED pe fail state, 500 pe fail status 500. Concept-model comment. Koi import nahi, koi URL nahi. RestAssuredModel.java mat badalna. Amazon order id mat likhna. Teen lines ka output khud likho.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>REST Assured ke teen shabd kya karte hain?</summary><div class="qa__a prose"><p>Given setup hai, when call ka naam hai, then assert hai. Is page pe call nahi hoti. if assert karta hai.</p>
+<details class="note qa" id="hi-q1"><summary>REST Assured ke teen shabd kya karte hain?</summary><div class="qa__a prose"><p>Given setup hai, when call ka naam hai, then assert hai. Is page pe call nahi hoti. if assert karta hai.</p>
 <p>Jar nahi hai. Import mat likho. Amazon ka API nahi hai. concept-model comment hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Ek line wala pass debug mein kyun kamzor hai?</summary><div class="qa__a prose"><p>fail sirf fail kehta hai. Kaun si shart tooti, pata nahi. RestField alag lines deta hai.</p>
+<details class="note qa" id="hi-q2"><summary>Ek line wala pass debug mein kyun kamzor hai?</summary><div class="qa__a prose"><p>fail sirf fail kehta hai. Kaun si shart tooti, pata nahi. RestField alag lines deta hai.</p>
 <p>Happy path ke liye ek line theek hai. Roz ke test mein split better hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>201 aur 200 dono success hain, phir fail kyun?</summary><div class="qa__a prose"><p>Expected exact code 201 hai. Family pehla filter hai. Exact code doosra. RestField 200 ko fail status 200 kehta hai.</p>
+<details class="note qa" id="hi-q3"><summary>201 aur 200 dono success hain, phir fail kyun?</summary><div class="qa__a prose"><p>Expected exact code 201 hai. Family pehla filter hai. Exact code doosra. RestField 200 ko fail status 200 kehta hai.</p>
 <p>Yeh HTTP chapter ka hi rule hai. Amazon ka code lock nahi karte.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Aapne library chalayi?</summary><div class="qa__a prose"><p>Nahi. Maine if se model kiya. Jab project mein test green ho tab bolunga ki library chali.</p>
+<details class="note qa" id="hi-q4"><summary>Aapne library chalayi?</summary><div class="qa__a prose"><p>Nahi. Maine if se model kiya. Jab project mein test green ho tab bolunga ki library chali.</p>
 <p>Tutorial jo compile na ho use whiteboard pe nahi likhta. Version docs se lunga.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Field ki value is program mein kyun nahi?</summary><div class="qa__a prose"><p>Woh key ka naam check karta hai. Value BodyCheck ka kaam hai, jo library ka natak nahi. Alag concept, alag program.</p>
+<details class="note qa" id="hi-q5"><summary>Field ki value is program mein kyun nahi?</summary><div class="qa__a prose"><p>Woh key ka naam check karta hai. Value BodyCheck ka kaam hai, jo library ka natak nahi. Alag concept, alag program.</p>
 <p>Ek method mein teen sawal mat ghusaao. Fail ka reason seedha rehna chahiye.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Negative case is chain mein kyun nahi?</summary><div class="qa__a prose"><p>Happy path aur negative alag chapters hain. Empty amount then 400 alag case hai.</p>
+<details class="note qa" id="hi-q6"><summary>Negative case is chain mein kyun nahi?</summary><div class="qa__a prose"><p>Happy path aur negative alag chapters hain. Empty amount then 400 alag case hai.</p>
 <p>Amazon form kai galat inputs rakh sakta hai. Teen classroom negatives baad mein aayenge. Ek chapter ek skill.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../postman-tests/"><span>Pichla</span><strong>Postman Tests</strong></a><a class="pager__next" href="../status-and-body/"><span>Agla</span><strong>Status and Body</strong></a></nav>
     </div>
@@ -279,7 +279,7 @@ fail missing id</code></pre></figure>
 <p>After this chapter you know the library's name and you can run the check without it. In the next chapter the parser is real Java, without a concept-model comment, because it does not act as the library. Not Amazon JSON. A lesson string. Remember the difference. A model is when you use the tool's name. Direct code is when you only compare a string or a number. Both live in this track. Both have exact output.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -293,43 +293,43 @@ fail missing id</code></pre></figure>
 <ul><li><strong>1. Three words.</strong> RestAssuredModel prints one happy path. The status is 200 and the body contains state=PLACED, so the line is pass. If either condition broke, else would print fail, and this sample does not take that branch. You can see both conditions in one if. That is not atomic. It is joined on purpose so you see that a library writes several checks in one chain. An order response like Amazon would carry a state. You keep PLACED as a classroom state. The split of fails lives in RestField, so you also see separate checks. Both programs sit in one chapter.</li><li><strong>2. Why not the library.</strong> The course CI does not start Selenium, Postman, or REST Assured. So do not write the import. Do not write the name of an internal Amazon test jar either. You write an if that prints the same decision. When you build your own Maven project, take the official dependency version from the docs. Inventing a version here is a lie. The concept-model comment tells the reader this is a model. The model output is still exact. You match it. The match is your test, not the library.</li><li><strong>3. The body parser is separate.</strong> The next chapter will read the body by key, without acting as a library. BodyCheck is not a concept model because it only splits a string. REST Assured then hides that string. First learn to split the string yourself. Amazon JSON can be long. You start with a semicolon lesson. When you bring a JSON library, the key names stay: id, state, amount. The parser will change. The keys will not. So remember the keys now.</li><li><strong>4. Saying the truth.</strong> The interview line: given is the body, when is the name of the call you did not make, and then is the assert. You printed pass when the status was 200 and the state was PLACED. You also split fails for 201 versus the wrong status and the wrong field. You did not import REST Assured. Amazon is the story. Then show the three RestField lines. That is enough. Do not write tutorial code that does not compile. It will catch you.</li><li><strong>5. Edge.</strong> A chain's fail can say only fail.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What do given, when, and then mean?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Given is the setup, when is the name of the call, and then is the assert. No call happens here.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Given is the setup, when is the name of the call, and then is the assert. No call happens here.</p>
 <ol><li>The body is a classroom string.</li><li>The import will break the compile.</li><li>There is no claim of an Amazon API.</li><li>There is a concept-model comment.</li></ol>
 <p><strong>Edges:</strong> Do not invent a version.</p></div></details>
 <ol start="2"><li>What does RestAssuredModel print?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> pass status 200 and state PLACED. One happy path.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> pass status 200 and state PLACED. One happy path.</p>
 <ol><li>Both conditions are in one if.</li><li>The fail branch does not run in this sample.</li><li>The split is better for debug.</li><li>The output is locked.</li></ol>
 <p><strong>Edges:</strong> A chain's fail can say only fail.</p></div></details>
 <ol start="3"><li>Why does RestField call 200 a fail?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The expected create is 201. The family is success. The exact code is not.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The expected create is 201. The family is success. The exact code is not.</p>
 <ol><li>field name is fail missing id.</li><li>field id and 201 is pass.</li><li>The value is not in this program.</li><li>Three lines are three reasons.</li></ol>
 <p><strong>Edges:</strong> The HTTP chapter said the same thing.</p></div></details>
 <ol start="4"><li>Why do you not import the library?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The jar is not on the path. The compile will break. An if is enough.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The jar is not on the path. The compile will break. An if is enough.</p>
 <ol><li>Do not write an internal Amazon jar name.</li><li>Take the version from the docs when you have a project.</li><li>The comment is honest.</li><li>Do not treat a tutorial as runnable.</li></ol>
 <p><strong>Edges:</strong> The truth: I modeled it with an if.</p></div></details>
 <ol start="5"><li>Why is BodyCheck not a concept model?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It does not take the library's name. It splits a string. It is direct Java.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It does not take the library's name. It splits a string. It is direct Java.</p>
 <ol><li>The keys will stay id, state, and amount.</li><li>The parser will change. The keys will not.</li><li>StatusMatch is also a direct comparison.</li><li>The chain should not make you blind.</li></ol>
 <p><strong>Edges:</strong> You should own the reason for the red.</p></div></details>
 <ol start="6"><li>Why do you not pass an UNKNOWN state?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The allow list should stay short. What is not allowed is a fail.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The allow list should stay short. What is not allowed is a fail.</p>
 <ol><li>PLACED is allowed in the lesson.</li><li>CANCELLED can fail in the assignment.</li><li>Write it in a new class.</li><li>Do not break the old happy path.</li></ol>
 <p><strong>Edges:</strong> Do not quietly pass it.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New class: pass on 200 and PLACED, fail state on 200 and CANCELLED, fail status 500 on 500. A concept-model comment. No import and no URL. Do not edit RestAssuredModel.java. Do not write an Amazon order id. Write the three output lines yourself.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What do the three REST Assured words do?</summary><div class="qa__a prose"><p>Given is the setup, when is the name of the call, and then is the assert. No call happens on this page. An if does the assert.</p>
+<details class="note qa" id="en-q1"><summary>What do the three REST Assured words do?</summary><div class="qa__a prose"><p>Given is the setup, when is the name of the call, and then is the assert. No call happens on this page. An if does the assert.</p>
 <p>The jar is absent. Do not write the import. This is not an Amazon API. The comment says concept-model.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why is the one-line pass weak during debug?</summary><div class="qa__a prose"><p>fail only says fail. You do not know which condition broke. RestField gives separate lines.</p>
+<details class="note qa" id="en-q2"><summary>Why is the one-line pass weak during debug?</summary><div class="qa__a prose"><p>fail only says fail. You do not know which condition broke. RestField gives separate lines.</p>
 <p>One line is fine for a happy path. The split is better for an everyday test.</p></div></details>
-<details class="qa" id="en-q3"><summary>201 and 200 are both success. Why can it still fail?</summary><div class="qa__a prose"><p>The expected exact code is 201. Family is the first filter. The exact code is the second. RestField calls 200 fail status 200.</p>
+<details class="note qa" id="en-q3"><summary>201 and 200 are both success. Why can it still fail?</summary><div class="qa__a prose"><p>The expected exact code is 201. Family is the first filter. The exact code is the second. RestField calls 200 fail status 200.</p>
 <p>That is the same rule as the HTTP chapter. You do not lock an Amazon code.</p></div></details>
-<details class="qa" id="en-q4"><summary>Did you run the library?</summary><div class="qa__a prose"><p>No. I modeled it with an if. I will say the library ran when a project test is green.</p>
+<details class="note qa" id="en-q4"><summary>Did you run the library?</summary><div class="qa__a prose"><p>No. I modeled it with an if. I will say the library ran when a project test is green.</p>
 <p>I do not put a tutorial that does not compile on the whiteboard. I will take the version from the docs.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is the field value not in RestField?</summary><div class="qa__a prose"><p>It checks the key name. The value is BodyCheck's job, and that one does not act as the library. Separate concept, separate program.</p>
+<details class="note qa" id="en-q5"><summary>Why is the field value not in RestField?</summary><div class="qa__a prose"><p>It checks the key name. The value is BodyCheck's job, and that one does not act as the library. Separate concept, separate program.</p>
 <p>Do not put three questions in one method. The fail reason should stay direct.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is a negative case not in this chain?</summary><div class="qa__a prose"><p>The happy path and the negatives are different chapters. An empty amount then 400 is a separate case.</p>
+<details class="note qa" id="en-q6"><summary>Why is a negative case not in this chain?</summary><div class="qa__a prose"><p>The happy path and the negatives are different chapters. An empty amount then 400 is a separate case.</p>
 <p>An Amazon form can hold many bad inputs. Three classroom negatives come later. One chapter, one skill.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../postman-tests/"><span>Previous</span><strong>Postman Tests</strong></a><a class="pager__next" href="../status-and-body/"><span>Next</span><strong>Status and Body</strong></a></nav>
     </div>

@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Cloud Basics with AWS</p><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/" aria-current="page"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/" aria-current="page"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -137,7 +137,7 @@ no account id</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -151,43 +151,43 @@ no account id</code></pre></figure>
 <ul><li><strong>1. Bucket and key.</strong> Bucket ka naam DNS jaisa hota hai, chhote letters mein. Key object ka naam hai, jaise orders/2026/demo.txt. Dono milkar object ka address bante hain. Sample mein koi asli file nahi rakhi gayi. Sirf policy ka resource ARN hai. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.</li><li><strong>2. Public access stays off.</strong> Naye bucket pe Block Public Access on rakhna. Galat ACL se poori duniya read kar sakti hai. Beginner ko public website bucket ki zaroorat nahi. Demo orders private rehne chahiye. Yeh Flipkart ke real bucket ka claim nahi hai. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho.</li><li><strong>3. Names and money.</strong> Placeholder ko console mein create mat karna yeh soch kar ki course ne use reserve kiya hai. Nahin kiya. Apna unique naam lo, jaise apna project aur demo shabd. Policy ke dono Resource lines mein wahi naam hona chahiye, bucket aur bucket star.</li><li><strong>4. Read the policy.</strong> Version 2012-10-17 policy language ki date hai, aaj ki date nahi. Sid DenyInsecureTransport naam hai. Effect Deny hai. Condition Bool aws:SecureTransport false hai. In char cheezon ko ek saans mein bolo to policy ka matlab aa jaata hai.</li><li><strong>5. Edge.</strong> Globally unique naam kisi aur ka ho sakta hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Bucket aur object mein farak?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bucket container hai. Object uske andar ki file hai, key se.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bucket container hai. Object uske andar ki file hai, key se.</p>
 <ol><li>Key path jaisa naam hai.</li><li>Sample mein file nahi hai.</li><li>Naam placeholder hai.</li></ol>
 <p><strong>Edges:</strong> Mount karke shuru mat karo.</p></div></details>
 <ol start="2"><li>Placeholder bucket ko create kyun nahi karte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Course ne use reserve nahi kiya, aur naam aapka nahi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Course ne use reserve nahi kiya, aur naam aapka nahi hai.</p>
 <ol><li>Apna unique naam lo.</li><li>Policy ki dono lines update karo.</li><li>Account id mat likho.</li></ol>
 <p><strong>Edges:</strong> Globally unique naam kisi aur ka ho sakta hai.</p></div></details>
 <ol start="3"><li>Sample policy public read kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh sirf non-HTTPS ko deny karti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh sirf non-HTTPS ko deny karti hai.</p>
 <ol><li>Condition SecureTransport false hai.</li><li>Block Public Access on rakho.</li><li>Allow statement yahan nahi hai.</li></ol>
 <p><strong>Edges:</strong> Bina condition ke star deny owner ko lock kar sakta hai.</p></div></details>
 <ol start="4"><li>Explicit deny ko allow se upar kyun rakhte hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Deny allow ko hara deta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Deny allow ko hara deta hai.</p>
 <ol><li>Condition ke bina star mat likho.</li><li>Pehle condition padho.</li><li>Real bucket pe jaldi mat lagao.</li></ol>
 <p><strong>Edges:</strong> HTTPS calls is statement se block nahi hoti.</p></div></details>
 <ol start="5"><li>Version 2012-10-17 kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Policy language ki date, aaj ki date nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Policy language ki date, aaj ki date nahi.</p>
 <ol><li>Sid naam hai.</li><li>Effect Deny hai.</li><li>Resource mein do ARN hain.</li></ol>
 <p><strong>Edges:</strong> Example output attach ka proof nahi hai.</p></div></details>
 <ol start="6"><li>Is page se bill kyun nahi banta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki yahan se koi object upload nahi hota.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki yahan se koi object upload nahi hota.</p>
 <ol><li>Demo file baad mein delete karna.</li><li>Customer data se practice mat karna.</li><li>Size yahan measure nahi hui.</li></ol>
 <p><strong>Edges:</strong> Requests ka bill alag ho sakta hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe bucket policy ka woh statement likho jo non-HTTPS ko deny kare, lekin bucket naam ki jagah my-demo-bucket-placeholder likho. Dono Resource lines same naam se hon. Neeche likho ki Block Public Access on kyun rehna chahiye, aur explicit deny bina condition ke kyun khatarnaak hai. Account id mat likhna. Koi asli bucket naam mat use karna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>S3 ko disk se kaise alag karoge?</summary><div class="qa__a prose"><p>S3 objects ko key se store karta hai, ek attached disk ki tarah nahi. Bucket container hai, object file hai. API calls se padhte aur likhte ho.</p>
+<details class="note qa" id="hi-q1"><summary>S3 ko disk se kaise alag karoge?</summary><div class="qa__a prose"><p>S3 objects ko key se store karta hai, ek attached disk ki tarah nahi. Bucket container hai, object file hai. API calls se padhte aur likhte ho.</p>
 <p>Shuruat mein mount mat socho. IAM har call allow kare tabhi kaam hota hai. Is chapter ki policy allow nahi, sirf ek conditional deny hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Bucket name placeholder kyun hai?</summary><div class="qa__a prose"><p>Kyunki course ne koi bucket create nahi kiya aur naam often globally unique hota hai. example-orders-bucket-placeholder aapka nahi hai. Use console mein bana kar official mat samajhna.</p>
+<details class="note qa" id="hi-q2"><summary>Bucket name placeholder kyun hai?</summary><div class="qa__a prose"><p>Kyunki course ne koi bucket create nahi kiya aur naam often globally unique hota hai. example-orders-bucket-placeholder aapka nahi hai. Use console mein bana kar official mat samajhna.</p>
 <p>Apna naam choose karo aur policy ke dono ARNs update karo. Account id file mein mat likho. Galat spelling se attach fail hota hai, account number se nahi.</p></div></details>
-<details class="qa" id="hi-q3"><summary>DenyInsecureTransport kya block nahi karta?</summary><div class="qa__a prose"><p>HTTPS calls ko nahi, kyunki condition sirf SecureTransport false pe lagti hai. Yeh public read allow bhi nahi karta. Block Public Access alag setting hai jo beginner ke bucket pe on rehni chahiye.</p>
+<details class="note qa" id="hi-q3"><summary>DenyInsecureTransport kya block nahi karta?</summary><div class="qa__a prose"><p>HTTPS calls ko nahi, kyunki condition sirf SecureTransport false pe lagti hai. Yeh public read allow bhi nahi karta. Block Public Access alag setting hai jo beginner ke bucket pe on rehni chahiye.</p>
 <p>Bina condition ke Principal star deny owner ko bhi lock kar sakta hai. Is sample mein condition hai. Real bucket pe tab tak mat lagao jab tak condition clear na ho.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Resource array mein do ARN kyun hain?</summary><div class="qa__a prose"><p>Ek bucket ka ARN hai, doosra objects ka, slash star ke saath. Sirf ek likhoge to doosra action chhoot sakta hai. Dono mein same placeholder naam hona chahiye.</p>
+<details class="note qa" id="hi-q4"><summary>Resource array mein do ARN kyun hain?</summary><div class="qa__a prose"><p>Ek bucket ka ARN hai, doosra objects ka, slash star ke saath. Sirf ek likhoge to doosra action chhoot sakta hai. Dono mein same placeholder naam hona chahiye.</p>
 <p>Version field language date hai. Sid sirf naam hai. Example output yeh prove nahi karta ki policy kisi account mein attach ho gayi.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Public bucket beginner ko kyun nahi chahiye?</summary><div class="qa__a prose"><p>Galat ACL se data duniya padh sakti hai. Demo orders private rehne chahiye. Public banana jaan boojh kar, ek key ke liye, baad ka decision hai.</p>
+<details class="note qa" id="hi-q5"><summary>Public bucket beginner ko kyun nahi chahiye?</summary><div class="qa__a prose"><p>Galat ACL se data duniya padh sakti hai. Demo orders private rehne chahiye. Public banana jaan boojh kar, ek key ke liye, baad ka decision hai.</p>
 <p>Yeh kisi company ke real bucket ka description nahi hai. Sample policy public GetObject allow nahi karti. Pehle private seekho.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Is page se object upload hota hai?</summary><div class="qa__a prose"><p>Nahi. Policy ka text hai aur example output shape dikhata hai. Koi bill yahan se start nahi hota. Koi customer file yahan nahi hai.</p>
+<details class="note qa" id="hi-q6"><summary>Is page se object upload hota hai?</summary><div class="qa__a prose"><p>Nahi. Policy ka text hai aur example output shape dikhata hai. Koi bill yahan se start nahi hota. Koi customer file yahan nahi hai.</p>
 <p>Jab aap khud upload karo, demo file ko baad mein delete karna. Storage size ka koi measured number is chapter mein nahi hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../ec2/"><span>Pichla</span><strong>EC2</strong></a><a class="pager__next" href="../rds/"><span>Agla</span><strong>RDS</strong></a></nav>
     </div>
@@ -261,7 +261,7 @@ no account id</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -275,43 +275,43 @@ no account id</code></pre></figure>
 <ul><li><strong>1. Bucket and key.</strong> A bucket name looks like DNS, in lowercase letters. A key is the object name, such as orders/2026/demo.txt. Together they form the address of the object. The sample stores no real file. It only has the resource ARN in a policy. Read the JSON from top to bottom and name the one field a beginner should change first.</li><li><strong>2. Public access stays off.</strong> Leave Block Public Access on for a new bucket. A wrong ACL can let the world read. A beginner does not need a public website bucket. Demo orders should stay private. This is not a claim about a real Flipkart bucket. Move on when you can tell a placeholder from a real value without looking back at the file.</li><li><strong>3. Names and money.</strong> Do not create the placeholder in the console thinking the course reserved it. It did not. Take your own unique name, such as your project plus the word demo. Both Resource lines in the policy should use that same name, the bucket and the bucket star.</li><li><strong>4. Read the policy.</strong> Version 2012-10-17 is the policy language date, not today's date. Sid is the name DenyInsecureTransport. Effect is Deny. The Condition Bool is aws:SecureTransport false. If you say those four things in one breath, you have the meaning of the policy.</li><li><strong>5. Edge.</strong> Do not start by mounting a disk.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between a bucket and an object?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A bucket is the container. An object is the file inside it, addressed by a key.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A bucket is the container. An object is the file inside it, addressed by a key.</p>
 <ol><li>A key is a name like a path.</li><li>The sample has no file.</li><li>The name is a placeholder.</li></ol>
 <p><strong>Edges:</strong> Do not start by mounting a disk.</p></div></details>
 <ol start="2"><li>Why do you not create the placeholder bucket?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The course did not reserve it, and the name is not yours.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The course did not reserve it, and the name is not yours.</p>
 <ol><li>Take your own unique name.</li><li>Update both lines in the policy.</li><li>Do not write an account id.</li></ol>
 <p><strong>Edges:</strong> A globally unique name might belong to someone else.</p></div></details>
 <ol start="3"><li>Why is the sample policy not a public read?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It only denies non-HTTPS calls.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It only denies non-HTTPS calls.</p>
 <ol><li>The condition is SecureTransport false.</li><li>Leave Block Public Access on.</li><li>There is no Allow statement here.</li></ol>
 <p><strong>Edges:</strong> A star deny without a condition can lock the owner out.</p></div></details>
 <ol start="4"><li>Why does an explicit deny sit above an allow?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A deny beats an allow.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A deny beats an allow.</p>
 <ol><li>Do not write star without a condition.</li><li>Read the condition first.</li><li>Do not attach it to a real bucket in a hurry.</li></ol>
 <p><strong>Edges:</strong> HTTPS calls are not blocked by this statement.</p></div></details>
 <ol start="5"><li>What is Version 2012-10-17?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The policy language date, not today's date.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The policy language date, not today's date.</p>
 <ol><li>Sid is the name.</li><li>Effect is Deny.</li><li>The Resource has two ARNs.</li></ol>
 <p><strong>Edges:</strong> The example output is not proof of an attach.</p></div></details>
 <ol start="6"><li>Why does this page not create a bill?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because no object is uploaded from here.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because no object is uploaded from here.</p>
 <ol><li>Delete a demo file later.</li><li>Do not practice with customer data.</li><li>No size was measured here.</li></ol>
 <p><strong>Edges:</strong> Requests can bill separately.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write the bucket policy statement that denies non-HTTPS, but use the bucket name my-demo-bucket-placeholder. Both Resource lines should use that same name. Under it, write why Block Public Access should stay on, and why an explicit deny without a condition is dangerous. Do not write an account id. Do not use a real bucket name.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How do you tell S3 apart from a disk?</summary><div class="qa__a prose"><p>S3 stores objects by key, not like an attached disk. A bucket is the container and an object is the file. You read and write through API calls.</p>
+<details class="note qa" id="en-q1"><summary>How do you tell S3 apart from a disk?</summary><div class="qa__a prose"><p>S3 stores objects by key, not like an attached disk. A bucket is the container and an object is the file. You read and write through API calls.</p>
 <p>Do not think about a mount at the start. The work happens only when IAM allows each call. The policy in this chapter is not an allow. It is one conditional deny.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why is the bucket name a placeholder?</summary><div class="qa__a prose"><p>Because the course did not create a bucket, and names are often globally unique. example-orders-bucket-placeholder is not yours. Do not create it in the console and treat it as official.</p>
+<details class="note qa" id="en-q2"><summary>Why is the bucket name a placeholder?</summary><div class="qa__a prose"><p>Because the course did not create a bucket, and names are often globally unique. example-orders-bucket-placeholder is not yours. Do not create it in the console and treat it as official.</p>
 <p>Choose your own name and update both ARNs in the policy. Do not write an account id in the file. A wrong spelling fails the attach, not an account number.</p></div></details>
-<details class="qa" id="en-q3"><summary>What does DenyInsecureTransport not block?</summary><div class="qa__a prose"><p>It does not block HTTPS calls, because the condition applies only when SecureTransport is false. It also does not allow public read. Block Public Access is a separate setting that should stay on for a beginner bucket.</p>
+<details class="note qa" id="en-q3"><summary>What does DenyInsecureTransport not block?</summary><div class="qa__a prose"><p>It does not block HTTPS calls, because the condition applies only when SecureTransport is false. It also does not allow public read. Block Public Access is a separate setting that should stay on for a beginner bucket.</p>
 <p>A Principal star deny without a condition can lock the owner out too. This sample has a condition. Do not attach it to a real bucket until the condition is clear.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why does the Resource array have two ARNs?</summary><div class="qa__a prose"><p>One ARN is the bucket, and the other is the objects, with slash star. If you write only one, the other action can slip through. Both should use the same placeholder name.</p>
+<details class="note qa" id="en-q4"><summary>Why does the Resource array have two ARNs?</summary><div class="qa__a prose"><p>One ARN is the bucket, and the other is the objects, with slash star. If you write only one, the other action can slip through. Both should use the same placeholder name.</p>
 <p>The Version field is the language date. Sid is only a name. The example output does not prove that the policy was attached in an account.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why does a beginner not need a public bucket?</summary><div class="qa__a prose"><p>A wrong ACL can let the world read the data. Demo orders should stay private. Making something public, for one key, is a later decision you make on purpose.</p>
+<details class="note qa" id="en-q5"><summary>Why does a beginner not need a public bucket?</summary><div class="qa__a prose"><p>A wrong ACL can let the world read the data. Demo orders should stay private. Making something public, for one key, is a later decision you make on purpose.</p>
 <p>This is not a description of a company's real bucket. The sample policy does not allow public GetObject. Learn private first.</p></div></details>
-<details class="qa" id="en-q6"><summary>Does this page upload an object?</summary><div class="qa__a prose"><p>No. There is policy text, and the example output shows the shape. No bill starts from here. There is no customer file here.</p>
+<details class="note qa" id="en-q6"><summary>Does this page upload an object?</summary><div class="qa__a prose"><p>No. There is policy text, and the example output shows the shape. No bill starts from here. There is no customer file here.</p>
 <p>When you upload something yourself, delete the demo file later. There is no measured storage number in this chapter.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../ec2/"><span>Previous</span><strong>EC2</strong></a><a class="pager__next" href="../rds/"><span>Next</span><strong>RDS</strong></a></nav>
     </div>

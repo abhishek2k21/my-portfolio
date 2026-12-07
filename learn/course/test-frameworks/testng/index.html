@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Test Frameworks: JUnit 5 &amp; TestNG</p><ol class="chapter-nav"><li><a href="../../../course/test-frameworks/junit5-structure/"><span class="num">01</span><span class="lang-hi">JUnit 5 Structure</span><span class="lang-en">JUnit 5 Structure</span></a></li><li><a href="../../../course/test-frameworks/assertions/"><span class="num">02</span><span class="lang-hi">Assertions</span><span class="lang-en">Assertions</span></a></li><li><a href="../../../course/test-frameworks/data-driven/"><span class="num">03</span><span class="lang-hi">Data-Driven Tests</span><span class="lang-en">Data-Driven Tests</span></a></li><li><a href="../../../course/test-frameworks/parallel-runs/"><span class="num">04</span><span class="lang-hi">Parallel Runs</span><span class="lang-en">Parallel Runs</span></a></li><li><a href="../../../course/test-frameworks/testng/" aria-current="page"><span class="num">05</span><span class="lang-hi">TestNG Groups and Priority</span><span class="lang-en">TestNG Groups and Priority</span></a></li><li><a href="../../../course/test-frameworks/mockito/"><span class="num">06</span><span class="lang-hi">Mockito as a Counter</span><span class="lang-en">Mockito as a Counter</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a><ol class="chapter-nav"><li><a href="../../../course/test-frameworks/junit5-structure/"><span class="num">01</span><span class="lang-hi">JUnit 5 Structure</span><span class="lang-en">JUnit 5 Structure</span></a></li><li><a href="../../../course/test-frameworks/assertions/"><span class="num">02</span><span class="lang-hi">Assertions</span><span class="lang-en">Assertions</span></a></li><li><a href="../../../course/test-frameworks/data-driven/"><span class="num">03</span><span class="lang-hi">Data-Driven Tests</span><span class="lang-en">Data-Driven Tests</span></a></li><li><a href="../../../course/test-frameworks/parallel-runs/"><span class="num">04</span><span class="lang-hi">Parallel Runs</span><span class="lang-en">Parallel Runs</span></a></li><li><a href="../../../course/test-frameworks/testng/" aria-current="page"><span class="num">05</span><span class="lang-hi">TestNG Groups and Priority</span><span class="lang-en">TestNG Groups and Priority</span></a></li><li><a href="../../../course/test-frameworks/mockito/"><span class="num">06</span><span class="lang-hi">Mockito as a Counter</span><span class="lang-en">Mockito as a Counter</span></a></li></ol></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -143,7 +143,7 @@ nightly search pass</code></pre></figure>
 <p>Agla chapter mock hai, ek counter jo send ko ginta hai. Group yahin khatam hota hai. Aap smoke aur priority bol sakte ho bina TestNG jar chalaye. Yeh fresher ke liye kaafi hai. Myntra ka suite xml is sawal ke liye nahi chahiye. Naam kaafi hain: smoke, nightly, priority 0, 1, aur 2. Thread count zero hi rahega jab tak aap share na chhodo.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -157,43 +157,43 @@ nightly search pass</code></pre></figure>
 <ul><li><strong>1. Priority.</strong> TestNgOrder array login, search, logout hai. Loop index hi priority hai. 0 pehle. Myntra checkout se pehle login hona chahiye is classroom story mein. Aap depend kar rahe ho order pe. Yeh smell hai jab tests data share karen. Yahan woh ek story ke steps hain, isliye order theek hai. Alag features pe priority mat lagao sirf isliye ki aapko list sundar chahiye. Independent tests ko number mat do. Dependent story ko number do. Sample story hai. Comment concept-model hai.</li><li><strong>2. JUnit se farq.</strong> JUnit 5 aur TestNG dono test method chalate hain. Farq names ka hai: tags versus groups, order versus priority. Myntra koi ek use karti hogi. Aap claim nahi karte. Aap dono ko model kar sakte ho. Ladai mat karo. Interview mein bolo: I can name a group and a priority, and I know a JUnit method is the same idea. Jar dono ke missing hain. if aur array dono jagah hain. Tool badlega. Test ek method rahega.</li><li><strong>3. Kaun chalta hai.</strong> Smoke chhota rakho. Login. Myntra ka poora search smoke mein daaloge to woh smoke nahi rahega. Nightly mein search theek hai. Deep suite aur bhi bada ho sakta hai, is model mein nahi. Aap do groups se shuru karte ho. Teesra tab jab sawal ho. Khali group mat banao. Program unknown pe skip deta hai. Aap us skip ko report mein likho agar koi galat naam chala de. Galat naam chala hi nahi. Pass nahi.</li><li><strong>4. Mockito aage.</strong> Agle chapter mein Mockito verify ka counter hai. send ek baar, pass send called 1. save bina send, fail send called 0. Myntra order save ke baad mail jaana chahiye classroom mein. Aap real mail nahi bhejte. Aap counter badhate ho. TestNG group us test ko nightly mein rakh sakta hai. Abhi group alag hai, mock alag. Dono concept-model hain. Jar dono ke nahi. Aap if se verify karte ho.</li><li><strong>5. Edge.</strong> Default priority pe bharosa mat karo.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>TestNgOrder ki teen lines kya hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> priority 0 login pass, priority 1 search pass, priority 2 logout pass.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> priority 0 login pass, priority 1 search pass, priority 2 logout pass.</p>
 <ol><li>Chhoti number pehle.</li><li>Yeh story hai, independent features nahi.</li><li>Thread nahi hai.</li><li>Myntra flow claim nahi.</li></ol>
 <p><strong>Edges:</strong> Default priority pe bharosa mat karo.</p></div></details>
 <ol start="2"><li>smoke aur nightly kya chalate hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> smoke login pass. nightly search pass. Unknown skip.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> smoke login pass. nightly search pass. Unknown skip.</p>
 <ol><li>Skip pass nahi hai.</li><li>Smoke chhota rakho.</li><li>Search nightly mein hai.</li><li>Ek waqt pe ek group.</li></ol>
 <p><strong>Edges:</strong> Logout is sample ke group mein nahi.</p></div></details>
 <ol start="3"><li>Priority aur parallel alag kyun hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Priority order hai. Parallel threads hain. Is page pe threads zero hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Priority order hai. Parallel threads hain. Is page pe threads zero hain.</p>
 <ol><li>Group kaun hai.</li><li>Dono knobs hain.</li><li>Share na ho tab parallel.</li><li>Sample group dikhata hai.</li></ol>
 <p><strong>Edges:</strong> smoke ko priority 0 mat kaho.</p></div></details>
 <ol start="4"><li>Import kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> testng.jar nahi hai. Compile tootega. Array aur if kaafi hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> testng.jar nahi hai. Compile tootega. Array aur if kaafi hain.</p>
 <ol><li>suite.xml is page pe nahi.</li><li>Version invent nahi.</li><li>Comment concept-model hai.</li><li>Naam smoke nightly priority rahenge.</li></ol>
 <p><strong>Edges:</strong> Myntra pom claim nahi.</p></div></details>
 <ol start="5"><li>Skip aur not in group mein farq?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Skip tab jab group chala aur test skip hua. not in group tab jab aapne use group diya hi nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Skip tab jab group chala aur test skip hua. not in group tab jab aapne use group diya hi nahi.</p>
 <ol><li>Logout sample mein not in group hai.</li><li>Unknown group skip return karta hai.</li><li>Pass mat likho.</li><li>Count alag rakho.</li></ol>
 <p><strong>Edges:</strong> Galat naam chala hi nahi.</p></div></details>
 <ol start="6"><li>JUnit aur TestNG ka common kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test ek method hai. Jar dono ke missing hain. Ladai nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Test ek method hai. Jar dono ke missing hain. Ladai nahi.</p>
 <ol><li>tags versus groups.</li><li>order versus priority.</li><li>Team ek choose karti hai.</li><li>Aap dono model kar sakte ho.</li></ol>
 <p><strong>Edges:</strong> Tool badlega, method rahega.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi class: priority 3 cart pass, teen purane names ke baad. Group checkout pe cart pass. Unknown group pe skip. concept-model. Koi thread nahi, koi Myntra SKU nahi. TestNgOrder.java mat badalna. Expected khud likho. Skip ko pass mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>TestNG priority kya hai?</summary><div class="qa__a prose"><p>Ek number jo story ka order deta hai. 0 login, 1 search, 2 logout. Chhoti number pehle.</p>
+<details class="note qa" id="hi-q1"><summary>TestNG priority kya hai?</summary><div class="qa__a prose"><p>Ek number jo story ka order deta hai. 0 login, 1 search, 2 logout. Chhoti number pehle.</p>
 <p>Yeh threads nahi hain. Independent features pe number mat do. Myntra flow claim nahi. concept-model hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Group kya choose karta hai?</summary><div class="qa__a prose"><p>Kaun se tests chalenge. smoke login. nightly search. Unknown skip hai, pass nahi.</p>
+<details class="note qa" id="hi-q2"><summary>Group kya choose karta hai?</summary><div class="qa__a prose"><p>Kaun se tests chalenge. smoke login. nightly search. Unknown skip hai, pass nahi.</p>
 <p>Smoke chhota rakho. Parallel alag knob hai. Is page pe threads zero hain.</p></div></details>
-<details class="qa" id="hi-q3"><summary>JUnit se farq kya hai?</summary><div class="qa__a prose"><p>Dono method chalate hain. Naam alag hain: groups aur priority. Jar dono ke nahi hain.</p>
+<details class="note qa" id="hi-q3"><summary>JUnit se farq kya hai?</summary><div class="qa__a prose"><p>Dono method chalate hain. Naam alag hain: groups aur priority. Jar dono ke nahi hain.</p>
 <p>Ladai mat karo. Team ek choose karti hai. Aap dono model kar sakte ho.</p></div></details>
-<details class="qa" id="hi-q4"><summary>suite.xml yahan kyun nahi?</summary><div class="qa__a prose"><p>Woh chalega nahi. Array aur if chalenge hain. Version invent nahi karte.</p>
+<details class="note qa" id="hi-q4"><summary>suite.xml yahan kyun nahi?</summary><div class="qa__a prose"><p>Woh chalega nahi. Array aur if chalenge hain. Version invent nahi karte.</p>
 <p>Jab project ho, docs se likho. Comment concept-model sach hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Skip aur pass alag kyun hain?</summary><div class="qa__a prose"><p>Skip chala nahi. Pass chala aur theek tha. Galat group naam skip hai.</p>
+<details class="note qa" id="hi-q5"><summary>Skip aur pass alag kyun hain?</summary><div class="qa__a prose"><p>Skip chala nahi. Pass chala aur theek tha. Galat group naam skip hai.</p>
 <p>Logout jo group mein hai hi nahi, use not in group kaho. Count alag rakho.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Parallel attribute is chapter mein on kyun nahi?</summary><div class="qa__a prose"><p>Threads zero hain. Pehle group choose karo. Parallel tab jab share na ho.</p>
+<details class="note qa" id="hi-q6"><summary>Parallel attribute is chapter mein on kyun nahi?</summary><div class="qa__a prose"><p>Threads zero hain. Pehle group choose karo. Parallel tab jab share na ho.</p>
 <p>Do knobs hain. Unhe ek sentence mein mat mila dena. smoke priority nahi hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../parallel-runs/"><span>Pichla</span><strong>Parallel Runs</strong></a><a class="pager__next" href="../mockito/"><span>Agla</span><strong>Mockito as a Counter</strong></a></nav>
     </div>
@@ -273,7 +273,7 @@ nightly search pass</code></pre></figure>
 <p>The next chapter is the mock, a counter that counts send. The group ends here. You can say smoke and priority without running a TestNG jar. That is enough for a fresher. You do not need a Myntra suite xml for this question. The names are enough: smoke, nightly, and priority 0, 1, and 2. The thread count stays at zero until you stop sharing state.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -287,43 +287,43 @@ nightly search pass</code></pre></figure>
 <ul><li><strong>1. Priority.</strong> The TestNgOrder array is login, search, logout. The loop index is the priority. 0 comes first. In this classroom story, login should happen before a Myntra checkout. You are depending on order. That is a smell when tests share data. Here they are steps of one story, so order is fine. Do not put priority on separate features only because you want a pretty list. Do not number independent tests. Number a dependent story. The sample is a story. The comment is concept-model.</li><li><strong>2. Beside JUnit.</strong> JUnit 5 and TestNG both run a test method. The difference is the names: tags versus groups, order versus priority. Myntra would use one of them. You claim nothing. You can model both. Do not fight. In an interview say: I can name a group and a priority, and I know a JUnit method is the same idea. Both jars are missing. An if and an array are in both places. The tool will change. A test will stay a method.</li><li><strong>3. What runs.</strong> Keep smoke small. Login. If you put all of Myntra search into smoke, it stops being smoke. Search is fine in nightly. A deep suite can be even bigger, and it is not in this model. You start with two groups. A third waits for a question. Do not make an empty group. The program returns skip for an unknown name. Write that skip in the report if someone runs a wrong name. A wrong name did not run. It is not a pass.</li><li><strong>4. Mockito next.</strong> The next chapter has a counter for Mockito verify. One send is pass send called 1. save without send is fail send called 0. In a classroom, a Myntra order save should send mail after. You do not send real mail. You increment a counter. A TestNG group could keep that test in nightly. For now the group is separate and the mock is separate. Both are concept models. Neither jar is here. You verify with an if.</li><li><strong>5. Edge.</strong> Do not trust a default priority.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What are the three TestNgOrder lines?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> priority 0 login pass, priority 1 search pass, priority 2 logout pass.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> priority 0 login pass, priority 1 search pass, priority 2 logout pass.</p>
 <ol><li>The smaller number comes first.</li><li>This is a story, not independent features.</li><li>There is no thread.</li><li>There is no claim of a Myntra flow.</li></ol>
 <p><strong>Edges:</strong> Do not trust a default priority.</p></div></details>
 <ol start="2"><li>What do smoke and nightly run?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> smoke is login pass. nightly is search pass. Unknown is skip.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> smoke is login pass. nightly is search pass. Unknown is skip.</p>
 <ol><li>Skip is not pass.</li><li>Keep smoke small.</li><li>Search is in nightly.</li><li>One group at a time.</li></ol>
 <p><strong>Edges:</strong> Logout is not in a group in this sample.</p></div></details>
 <ol start="3"><li>Why are priority and parallel different?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Priority is order. Parallel is threads. The thread count on this page is zero.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Priority is order. Parallel is threads. The thread count on this page is zero.</p>
 <ol><li>Group is which.</li><li>They are two knobs.</li><li>Parallel only when nothing is shared.</li><li>The sample shows the group.</li></ol>
 <p><strong>Edges:</strong> Do not call smoke priority 0.</p></div></details>
 <ol start="4"><li>Why no import?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> testng.jar is absent. The compile will break. An array and an if are enough.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> testng.jar is absent. The compile will break. An array and an if are enough.</p>
 <ol><li>There is no suite.xml on this page.</li><li>Do not invent a version.</li><li>The comment is concept-model.</li><li>The names smoke, nightly, and priority will stay.</li></ol>
 <p><strong>Edges:</strong> There is no claim of a Myntra pom.</p></div></details>
 <ol start="5"><li>What is the difference between skip and not in group?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Skip is when the group ran and the test was skipped. not in group is when you never put it in a group.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Skip is when the group ran and the test was skipped. not in group is when you never put it in a group.</p>
 <ol><li>Logout is not in group in the sample.</li><li>An unknown group returns skip.</li><li>Do not write pass.</li><li>Keep the count separate.</li></ol>
 <p><strong>Edges:</strong> A wrong name did not run.</p></div></details>
 <ol start="6"><li>What do JUnit and TestNG share?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A test is a method. Both jars are missing. There is no fight.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A test is a method. Both jars are missing. There is no fight.</p>
 <ol><li>tags versus groups.</li><li>order versus priority.</li><li>The team picks one.</li><li>You can model both.</li></ol>
 <p><strong>Edges:</strong> The tool will change. The method will stay.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New class: priority 3 cart pass after the three old names. cart pass for the group checkout. skip for an unknown group. concept-model. No thread and no Myntra SKU. Do not edit TestNgOrder.java. Write the expected result yourself. Do not write skip as pass.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is TestNG priority?</summary><div class="qa__a prose"><p>A number that gives a story its order. 0 login, 1 search, 2 logout. The smaller number comes first.</p>
+<details class="note qa" id="en-q1"><summary>What is TestNG priority?</summary><div class="qa__a prose"><p>A number that gives a story its order. 0 login, 1 search, 2 logout. The smaller number comes first.</p>
 <p>These are not threads. Do not number independent features. There is no claim of a Myntra flow. It is a concept model.</p></div></details>
-<details class="qa" id="en-q2"><summary>What does a group choose?</summary><div class="qa__a prose"><p>Which tests will run. smoke is login. nightly is search. Unknown is skip, not pass.</p>
+<details class="note qa" id="en-q2"><summary>What does a group choose?</summary><div class="qa__a prose"><p>Which tests will run. smoke is login. nightly is search. Unknown is skip, not pass.</p>
 <p>Keep smoke small. Parallel is a different knob. The thread count on this page is zero.</p></div></details>
-<details class="qa" id="en-q3"><summary>What is the difference from JUnit?</summary><div class="qa__a prose"><p>Both run a method. The names differ: groups and priority. Both jars are absent.</p>
+<details class="note qa" id="en-q3"><summary>What is the difference from JUnit?</summary><div class="qa__a prose"><p>Both run a method. The names differ: groups and priority. Both jars are absent.</p>
 <p>Do not fight. The team picks one. You can model both.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is there no suite.xml here?</summary><div class="qa__a prose"><p>It will not run. The array and the if do run. You do not invent a version.</p>
+<details class="note qa" id="en-q4"><summary>Why is there no suite.xml here?</summary><div class="qa__a prose"><p>It will not run. The array and the if do run. You do not invent a version.</p>
 <p>When you have a project, write it from the docs. The concept-model comment is the truth.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why are skip and pass different?</summary><div class="qa__a prose"><p>Skip did not run. Pass ran and was fine. A wrong group name is skip.</p>
+<details class="note qa" id="en-q5"><summary>Why are skip and pass different?</summary><div class="qa__a prose"><p>Skip did not run. Pass ran and was fine. A wrong group name is skip.</p>
 <p>Call logout, which is not in a group at all, not in group. Keep the count separate.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is the parallel attribute not on in this chapter?</summary><div class="qa__a prose"><p>The thread count is zero. Choose the group first. Parallel waits until nothing is shared.</p>
+<details class="note qa" id="en-q6"><summary>Why is the parallel attribute not on in this chapter?</summary><div class="qa__a prose"><p>The thread count is zero. Choose the group first. Parallel waits until nothing is shared.</p>
 <p>There are two knobs. Do not merge them into one sentence. smoke is not a priority.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../parallel-runs/"><span>Previous</span><strong>Parallel Runs</strong></a><a class="pager__next" href="../mockito/"><span>Next</span><strong>Mockito as a Counter</strong></a></nav>
     </div>

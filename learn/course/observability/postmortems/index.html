@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Observability &amp; Incident Handling</p><ol class="chapter-nav"><li><a href="../../../course/observability/otel-tracing/"><span class="num">01</span><span class="lang-hi">OpenTelemetry tracing</span><span class="lang-en">OpenTelemetry tracing</span></a></li><li><a href="../../../course/observability/jaeger/"><span class="num">02</span><span class="lang-hi">Jaeger</span><span class="lang-en">Jaeger</span></a></li><li><a href="../../../course/observability/on-call/"><span class="num">03</span><span class="lang-hi">On-call</span><span class="lang-en">On-call</span></a></li><li><a href="../../../course/observability/runbooks/"><span class="num">04</span><span class="lang-hi">Runbooks</span><span class="lang-en">Runbooks</span></a></li><li><a href="../../../course/observability/incident-response/"><span class="num">05</span><span class="lang-hi">Incident response</span><span class="lang-en">Incident response</span></a></li><li><a href="../../../course/observability/postmortems/" aria-current="page"><span class="num">06</span><span class="lang-hi">Postmortems</span><span class="lang-en">Postmortems</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a><ol class="chapter-nav"><li><a href="../../../course/observability/otel-tracing/"><span class="num">01</span><span class="lang-hi">OpenTelemetry tracing</span><span class="lang-en">OpenTelemetry tracing</span></a></li><li><a href="../../../course/observability/jaeger/"><span class="num">02</span><span class="lang-hi">Jaeger</span><span class="lang-en">Jaeger</span></a></li><li><a href="../../../course/observability/on-call/"><span class="num">03</span><span class="lang-hi">On-call</span><span class="lang-en">On-call</span></a></li><li><a href="../../../course/observability/runbooks/"><span class="num">04</span><span class="lang-hi">Runbooks</span><span class="lang-en">Runbooks</span></a></li><li><a href="../../../course/observability/incident-response/"><span class="num">05</span><span class="lang-hi">Incident response</span><span class="lang-en">Incident response</span></a></li><li><a href="../../../course/observability/postmortems/" aria-current="page"><span class="num">06</span><span class="lang-hi">Postmortems</span><span class="lang-en">Postmortems</span></a></li></ol></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -126,7 +126,7 @@ no real date</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -140,43 +140,43 @@ no real date</code></pre></figure>
 <ul><li><strong>1. Blameless.</strong> Agar likho 'X ne galat button dabaya' to log chhupayenge. Likho kaun sa guard missing tha, jaise review ya flag. Template blameless true rakhta hai. Naam nahi hai. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. Timeline and impact.</strong> Template teen shabd deta hai, timestamps nahi. Timestamps aapki incident notes se aayenge. Yahan koi 14:02 UTC nahi hai kyunki koi incident nahi hua. Pehle span aur trace ka farak bolo, phir file padho. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.</li><li><strong>3. Action items.</strong> Action item mein teen cheezein: kaun (role), kab (date aapki), aur check kya hai. Bina check ke item kabhi khatam nahi hota. Sample mein placeholder words hain, asli calendar date nahi. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna.</li><li><strong>4. Read the template.</strong> JSON title demo checkout template, blameless true, impact instruction, timeline teen words, action_items teen words. Example output no revenue number, no real date.</li><li><strong>5. Edge.</strong> Button wala sentence mat likho.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Blameless ka matlab?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> System samjho, insaan ko dosh mat do.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> System samjho, insaan ko dosh mat do.</p>
 <ol><li>Guard missing likho.</li><li>Accountability action item se.</li><li>Naam template mein nahi.</li></ol>
 <p><strong>Edges:</strong> Button wala sentence mat likho.</p></div></details>
 <ol start="2"><li>Impact blank kyun?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab tak measurement na ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab tak measurement na ho.</p>
 <ol><li>Zero bhi reading hai.</li><li>Unknown likho.</li><li>Netflix revenue nahi.</li></ol>
 <p><strong>Edges:</strong> Dashboard se aaye tab likho.</p></div></details>
 <ol start="3"><li>Action item ke teen parts?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Owner role, date, check.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Owner role, date, check.</p>
 <ol><li>Asli date aap doge.</li><li>Teen se zyada shuru mein nahi.</li><li>Bina check ke khatam nahi.</li></ol>
 <p><strong>Edges:</strong> Cancel ho to kyun likho.</p></div></details>
 <ol start="4"><li>Timeline timestamps yahan kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Koi incident hua nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Koi incident hua nahi.</p>
 <ol><li>Teen words hain.</li><li>14:02 invent hota.</li><li>Aapki notes se aayenge.</li></ol>
 <p><strong>Edges:</strong> Guess ko unknown rakho.</p></div></details>
 <ol start="5"><li>What went well kyun?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Taaki achhi aadat rahe.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Taaki achhi aadat rahe.</p>
 <ol><li>Minutes sample mein nahi.</li><li>Slow hissa fact ho.</li><li>Dono likho.</li></ol>
 <p><strong>Edges:</strong> Sirf 'we fixed it' kaafi nahi.</p></div></details>
 <ol start="6"><li>Bahar share karte waqt kya?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> PII hatao.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> PII hatao.</p>
 <ol><li>Template mein PII nahi.</li><li>Aapki likhai mein ho sakti hai.</li><li>Meeting chhoti rakho.</li></ol>
 <p><strong>Edges:</strong> Minute count nahi diya.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe postmortem template likho: title demo login template, blameless true, impact unknown, timeline detect mitigate resolve. Ek action item likho: owner demo-primary, date your-date, check a drill of the runbook. Koi rupee ya real timestamp mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Postmortem kyun likhte hain?</summary><div class="qa__a prose"><p>Taaki agli baar system better ho. Blameless insaan ko nahi, missing guard ko dekhta hai. Netflix ka report nahi hai, template hai.</p>
+<details class="note qa" id="hi-q1"><summary>Postmortem kyun likhte hain?</summary><div class="qa__a prose"><p>Taaki agli baar system better ho. Blameless insaan ko nahi, missing guard ko dekhta hai. Netflix ka report nahi hai, template hai.</p>
 <p>Docs postmortem culture pe hain.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Naam kyun nahi likhte?</summary><div class="qa__a prose"><p>Log chhupate hain. Guard likho, jaise review ya flag. Accountability action item ke owner role se aati hai.</p>
+<details class="note qa" id="hi-q2"><summary>Naam kyun nahi likhte?</summary><div class="qa__a prose"><p>Log chhupate hain. Guard likho, jaise review ya flag. Accountability action item ke owner role se aati hai.</p>
 <p>Template mein naam hai hi nahi.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Impact unknown kab?</summary><div class="qa__a prose"><p>Jab number measure na ho. Zero mat likho jab tak zero na napaa ho. Revenue invent mat karo.</p>
+<details class="note qa" id="hi-q3"><summary>Impact unknown kab?</summary><div class="qa__a prose"><p>Jab number measure na ho. Zero mat likho jab tak zero na napaa ho. Revenue invent mat karo.</p>
 <p>Users minutes money dashboard se aayein.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Action item complete kaise hota hai?</summary><div class="qa__a prose"><p>Check pass ho. Owner role kare. Date aapki ho. Bina check ke list jhoot ho jaati hai.</p>
+<details class="note qa" id="hi-q4"><summary>Action item complete kaise hota hai?</summary><div class="qa__a prose"><p>Check pass ho. Owner role kare. Date aapki ho. Bina check ke list jhoot ho jaati hai.</p>
 <p>Teen se zyada shuru mein mat daalo. Cancel pe reason likho.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Timestamps template mein kyun nahi?</summary><div class="qa__a prose"><p>Incident hua nahi, 14:02 invent hota. Teen beats hain. Aapki notes se time aayega.</p>
+<details class="note qa" id="hi-q5"><summary>Timestamps template mein kyun nahi?</summary><div class="qa__a prose"><p>Incident hua nahi, 14:02 invent hota. Teen beats hain. Aapki notes se time aayega.</p>
 <p>Guess ko fact mat banao.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Meeting mein kya nahi karte?</summary><div class="qa__a prose"><p>Dosh nahi dete. Timeline padhte ho. Minute count yahan nahi. PII bahar share se pehle hataate ho.</p>
+<details class="note qa" id="hi-q6"><summary>Meeting mein kya nahi karte?</summary><div class="qa__a prose"><p>Dosh nahi dete. Timeline padhte ho. Minute count yahan nahi. PII bahar share se pehle hataate ho.</p>
 <p>Template khaka hai, aap measure karke bharoge.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../incident-response/"><span>Pichla</span><strong>Incident response</strong></a><span></span></nav>
     </div>
@@ -239,7 +239,7 @@ no real date</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -253,43 +253,43 @@ no real date</code></pre></figure>
 <ul><li><strong>1. Blameless.</strong> If you write 'X pressed the wrong button', people will hide. Write which guard was missing, such as a review or a flag. The template sets blameless true. There is no name. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>2. Timeline and impact.</strong> The template gives three words, not timestamps. Timestamps will come from your incident notes. There is no 14:02 UTC here because no incident happened. First say the difference between a span and a trace, then read the file.</li><li><strong>3. Action items.</strong> An action item has three things: who (a role), when (your date), and what the check is. Without a check the item never finishes. The sample has placeholder words, not a real calendar date. A postmortem is for learning, not blame. Do not invent an impact number.</li><li><strong>4. Read the template.</strong> The JSON has title demo checkout template, blameless true, an impact instruction, a timeline of three words, and action items of three words. The example output says no revenue number and no real date.</li><li><strong>5. Edge.</strong> Do not write the button sentence.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What does blameless mean?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Understand the system. Do not blame a person.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Understand the system. Do not blame a person.</p>
 <ol><li>Write the missing guard.</li><li>Accountability is the action item.</li><li>There is no name in the template.</li></ol>
 <p><strong>Edges:</strong> Do not write the button sentence.</p></div></details>
 <ol start="2"><li>Why is impact blank?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Until there is a measurement.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Until there is a measurement.</p>
 <ol><li>Zero is also a reading.</li><li>Write unknown.</li><li>No Netflix revenue.</li></ol>
 <p><strong>Edges:</strong> Write it when it comes from a dashboard.</p></div></details>
 <ol start="3"><li>What are the three parts of an action item?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Owner role, date, and a check.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Owner role, date, and a check.</p>
 <ol><li>You will set the real date.</li><li>Not more than three at the start.</li><li>Without a check it does not finish.</li></ol>
 <p><strong>Edges:</strong> If cancelled, write why.</p></div></details>
 <ol start="4"><li>Why are there no timeline timestamps here?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No incident happened.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No incident happened.</p>
 <ol><li>There are three words.</li><li>14:02 would be invented.</li><li>They will come from your notes.</li></ol>
 <p><strong>Edges:</strong> Keep a guess as unknown.</p></div></details>
 <ol start="5"><li>Why write what went well?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> So the good habit stays.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> So the good habit stays.</p>
 <ol><li>There are no minutes in the sample.</li><li>The slow part should be a fact.</li><li>Write both.</li></ol>
 <p><strong>Edges:</strong> Only 'we fixed it' is not enough.</p></div></details>
 <ol start="6"><li>What when you share outside?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Remove PII.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Remove PII.</p>
 <ol><li>The template has no PII.</li><li>Your write-up might have it.</li><li>Keep the meeting short.</li></ol>
 <p><strong>Edges:</strong> No minute count is given.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write a postmortem template: title demo login template, blameless true, impact unknown, timeline detect mitigate resolve. Write one action item: owner demo-primary, date your-date, check a drill of the runbook. Do not write a rupee amount or a real timestamp.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>Why write a postmortem?</summary><div class="qa__a prose"><p>So the system is better next time. Blameless looks at the missing guard, not the person. This is not a Netflix report. It is a template.</p>
+<details class="note qa" id="en-q1"><summary>Why write a postmortem?</summary><div class="qa__a prose"><p>So the system is better next time. Blameless looks at the missing guard, not the person. This is not a Netflix report. It is a template.</p>
 <p>The docs are on postmortem culture.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why not write a name?</summary><div class="qa__a prose"><p>People hide. Write the guard, such as a review or a flag. Accountability comes from the action item's owner role.</p>
+<details class="note qa" id="en-q2"><summary>Why not write a name?</summary><div class="qa__a prose"><p>People hide. Write the guard, such as a review or a flag. Accountability comes from the action item's owner role.</p>
 <p>The template has no name at all.</p></div></details>
-<details class="qa" id="en-q3"><summary>When is impact unknown?</summary><div class="qa__a prose"><p>When the number was not measured. Do not write zero until zero was measured. Do not invent revenue.</p>
+<details class="note qa" id="en-q3"><summary>When is impact unknown?</summary><div class="qa__a prose"><p>When the number was not measured. Do not write zero until zero was measured. Do not invent revenue.</p>
 <p>Users, minutes, and money should come from a dashboard.</p></div></details>
-<details class="qa" id="en-q4"><summary>How does an action item get completed?</summary><div class="qa__a prose"><p>The check passes. A role owns it. The date is yours. Without a check the list becomes a lie.</p>
+<details class="note qa" id="en-q4"><summary>How does an action item get completed?</summary><div class="qa__a prose"><p>The check passes. A role owns it. The date is yours. Without a check the list becomes a lie.</p>
 <p>Do not put more than three at the start. Write a reason if you cancel.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why are timestamps not in the template?</summary><div class="qa__a prose"><p>No incident happened, so 14:02 would be invented. There are three beats. Time will come from your notes.</p>
+<details class="note qa" id="en-q5"><summary>Why are timestamps not in the template?</summary><div class="qa__a prose"><p>No incident happened, so 14:02 would be invented. There are three beats. Time will come from your notes.</p>
 <p>Do not turn a guess into a fact.</p></div></details>
-<details class="qa" id="en-q6"><summary>What do you not do in the meeting?</summary><div class="qa__a prose"><p>You do not assign blame. You read the timeline. There is no minute count here. You remove PII before sharing outside.</p>
+<details class="note qa" id="en-q6"><summary>What do you not do in the meeting?</summary><div class="qa__a prose"><p>You do not assign blame. You read the timeline. There is no minute count here. You remove PII before sharing outside.</p>
 <p>The template is an outline. You fill it after you measure.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../incident-response/"><span>Previous</span><strong>Incident response</strong></a><span></span></nav>
     </div>
