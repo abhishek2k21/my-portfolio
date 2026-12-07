@@ -129,7 +129,9 @@ tags: [arrays, dsa]
 ---
 ```
 
-Then use the same shape as the Java Core chapters:
+DSA chapters use a fixed shape, in this order: `## Why it matters`, `## Definition`, `## Example`, `## Dry run`, `## Common mistakes`, `## Summary`, `## Practice`, `## Interview Q&A`, `## Problems`. The example names the brute version, the better version, and the optimal version. Practice has 3 to 5 numbered questions, each with an `:::answer`. Interview Q&A has 5 to 8 `:::qa` blocks, and `interview-patterns` has 15 to 20. Problems ends the chapter with 5 to 8 working LeetCode or GeeksforGeeks links, each tagged Easy, Medium, or Hard. Count the words outside code fences and keep the chapter between 1200 and 1800.
+
+Every other course still uses the Java Core shape:
 
 1. `## Introduction`
 2. Numbered sections: `## 1. Title`, each with at least two `###` subsections
@@ -214,7 +216,7 @@ The line with only `---` splits the question and the answer. The answer is colla
 
 ## Checks
 
-`node learn/build.mjs` fails when a Java Core chapter is missing, when a written chapter skips Introduction / Practice Questions / Assignment / Q&A, when a Java example does not compile or does not match its output, or when a checked SQL script does not match its output.
+`node learn/build.mjs` fails when a Java Core chapter is missing, when a non-DSA chapter skips Introduction / Practice Questions / Assignment / Q&A, when a DSA chapter skips its nine headings or falls outside 1200 to 1800 words, when a Java example does not compile or does not match its output, or when a checked SQL script does not match its output.
 
 A `sql` fence followed by an output fence runs on SQLite through `learn/tools/run_sql.py`. Mark a fence `sql illustrative` when it is MySQL, MongoDB shell, or Redis CLI and must not run. JDBC programs that contain `jdbc:h2` compile and run with `learn/tools/h2-2.3.232.jar` on the classpath. The build downloads that jar when it is missing. It is not committed. A Java file with a `// concept-model` comment still runs, and the page labels the sample Concept model. It is not counted as verified, and the chapter does not get the Ready badge.
 

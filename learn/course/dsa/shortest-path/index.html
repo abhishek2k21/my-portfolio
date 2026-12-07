@@ -71,26 +71,20 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 17 of 23</p>
       <p class="lede">BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph.</p>
       <ul class="meta">
-        <li>36 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=shortest-path">shortest-path</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a> <a class="tag" href="../../../search/?tag=dijkstra">dijkstra</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-unweighted-hops">1. Unweighted hops</a><ol><li><a href="#hi-11-bfs-distance">1.1 BFS distance</a></li><li><a href="#hi-12-first-visit-is-the-shortest">1.2 First visit is the shortest</a></li></ol></li><li><a href="#hi-2-weights">2. Weights</a><ol><li><a href="#hi-21-dijkstra">2.1 Dijkstra</a></li><li><a href="#hi-22-relax-an-edge">2.2 Relax an edge</a></li></ol></li><li><a href="#hi-3-limits">3. Limits</a><ol><li><a href="#hi-31-no-negative-weights-here">3.1 No negative weights here</a></li><li><a href="#hi-32-bfs-is-wrong-when-weights-differ">3.2 BFS is wrong when weights differ</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Pichhle chapter ne wahi chaar nodes ghum kar order likha tha. Is chapter ka sawal order nahi hai. Sawal yeh hai: <code>0</code> se kisi node tak kitna door hai? Pehli file mein har edge ek hop hai. Weight nahi hai. Graph undirected hai, edges wahi hain: <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, <code>2-3</code>. <code>0</code> se <code>3</code> do hop door hai. <code>0</code> se <code>1</code> ek hop door hai.</p>
 <p>Doosri file mein edges directed hain aur unka weight alag hai. <code>0</code> se <code>1</code> ka weight <code>1</code> hai. <code>1</code> se <code>3</code> ka weight <code>1</code> hai. <code>0</code> se <code>2</code> ka weight <code>4</code> hai. <code>2</code> se <code>3</code> ka weight <code>1</code> hai. Wapas aane wala edge nahi hai. Dijkstra in weights ka sabse sasta raasta nikalta hai. <code>3</code> tak ka cost <code>2</code> hai, raasta <code>0-1-3</code>. <code>2</code> tak ka cost <code>4</code> hai, seedha edge.</p>
 <p>Is chapter mein teen sawal hain. Unweighted graph pe BFS distance kyun likhta hai, aur pehli visit shortest kyun hoti hai? Weight aane pe Dijkstra edge ko relax kaise karta hai? Negative weight is code mein kyun nahi chalana, aur hop count alag weights pe kyun jhoot bolta hai?</p>
-<p>Do poori files hain. <code>BfsDistance</code> do numbers print karta hai: <code>dist[3]</code> phir <code>dist[1]</code>. <code>DijkstraDemo</code> do numbers print karta hai: <code>dist[3]</code> phir <code>dist[2]</code>. Pehle raaste kagaz pe likho, phir output milao. Heap wala chapter yahan kaam aata hai, kyunki Dijkstra ki priority queue sabse chhota distance pehle nikalati hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Unweighted graph pe shortest path sabse kam edges hai. Breadth-first search yahi nikalta hai, kyunki pehli baar kisi vertex tak pahunchna sabse kam hops se hota hai. Positive weights wale graph pe shortest path weights ka sabse chhota sum hai. Dijkstra agle sabse saste vertex ki frontier badhata hai, priority queue se. Negative weight yeh rule tod deta hai.</p>
 <figure class="fig"><figcaption><strong>Hops aur weight alag hain</strong><span>A-B-D do hops hai aur weight 1+2=3. A-C-D bhi do hops hai aur weight 4+1=5. Unweighted graph pe BFS hops ginata hai, edge ke numbers nahi.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 196 238" role="img" aria-label="Hops aur weight alag hain"><title>Hops aur weight alag hain</title><line class="fig__edge" x1="90.0" y1="44.0" x2="41.4" y2="83.6" /><polygon class="fig__head" points="36.0,88.0 38.9,80.5 44.0,86.7" /><text class="fig__note" x="63.0" y="62.0" text-anchor="middle">1</text><line class="fig__edge" x1="36.0" y1="134.0" x2="84.6" y2="173.6" /><polygon class="fig__head" points="90.0,178.0 82.0,176.7 87.1,170.5" /><text class="fig__note" x="63.0" y="152.0" text-anchor="middle">2</text><line class="fig__edge" x1="90.0" y1="44.0" x2="138.6" y2="83.6" /><polygon class="fig__head" points="144.0,88.0 136.0,86.7 141.1,80.5" /><text class="fig__note" x="117.0" y="62.0" text-anchor="middle">4</text><line class="fig__edge" x1="144.0" y1="134.0" x2="95.4" y2="173.6" /><polygon class="fig__head" points="90.0,178.0 92.9,170.5 98.0,176.7" /><text class="fig__note" x="117.0" y="152.0" text-anchor="middle">1</text><rect class="fig__box" x="54.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="21.0">A</tspan></text><rect class="fig__box" x="0.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="111.0">B</tspan></text><rect class="fig__box" x="108.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="111.0">C</tspan></text><rect class="fig__box" x="54.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="201.0">D</tspan></text></svg></figure>
-<h2 id="hi-1-unweighted-hops"><a href="#hi-1-unweighted-hops">1. Unweighted hops</a></h2>
-<h3 id="hi-11-bfs-distance"><a href="#hi-11-bfs-distance">1.1 BFS distance</a></h3>
-<p>Jab har edge ka cost <code>1</code> ho, doori hop count hai. Kitni edges paar karni padi. <code>0</code> se <code>0</code> tak zero edges hain, isliye <code>dist[0] = 0</code>. <code>0</code> se <code>1</code> ek edge hai, <code>dist[1] = 1</code>. <code>0</code> se <code>2</code> bhi ek edge hai, <code>dist[2] = 1</code>. <code>0</code> se <code>3</code> seedha edge nahi. Do raaste hain: <code>0-1-3</code> aur <code>0-2-3</code>. Dono do edges ke hain, isliye <code>dist[3] = 2</code>.</p>
-<p><code>BfsDistance</code> wahi adjacency list banata hai, dono taraf, jaise pichhli file. Is file mein <code>sort</code> ki line nahi hai. Edge array ke order se lists yahi banti hain: <code>0</code> ke paas <code>1</code> phir <code>2</code>, <code>1</code> ke paas <code>0</code> phir <code>3</code>, <code>2</code> ke paas <code>0</code> phir <code>3</code>, <code>3</code> ke paas <code>1</code> phir <code>2</code>. Distance is order se nahi badalta, kyunki dono raaste <code>3</code> tak same hop ke hain. Visit order hil sakta hai. Hop count nahi hilta.</p>
-<p><code>dist</code> shuru mein <code>-1</code> hai, <code>Arrays.fill</code> se. <code>-1</code> ka matlab abhi koi raasta nahi. <code>0</code> ko <code>0</code> karke queue mein daalte hain. Loop BFS hai. Node <code>u</code> niklo. Har neighbour <code>v</code> ko dekho. Agar <code>dist[v]</code> abhi <code>-1</code> hai, to <code>dist[v] = dist[u] + 1</code>, aur <code>v</code> ko peeche lagao. Yeh <code>+ 1</code> hi hop hai. Parent se ek edge aage.</p>
-<p>Trace chhota hai. Queue mein pehle <code>0</code> hai, distance <code>0</code>. <code>0</code> se <code>1</code> aur <code>2</code> dono <code>-1</code> hain, dono ka distance <code>1</code> ho jaata hai. Phir <code>1</code> nikalta hai. <code>0</code> ka distance pehle se <code>0</code> hai, chhodo. <code>3</code> abhi <code>-1</code> hai, uska distance <code>1 + 1 = 2</code> ho jaata hai. Phir <code>2</code> nikalta hai. <code>3</code> ka distance <code>-1</code> nahi raha, isliye doosra raasta <code>0-2-3</code> use dobara nahi likhta. Phir <code>3</code> nikalta hai, uske neighbours pehle se likhe hain. Print <code>dist[3]</code> hai <code>2</code>, phir <code>dist[1]</code> hai <code>1</code>.</p>
-<h3 id="hi-12-first-visit-is-the-shortest"><a href="#hi-12-first-visit-is-the-shortest">1.2 First visit is the shortest</a></h3>
-<p>BFS nodes ko doori ke order mein nikalati hai. Pehle distance <code>0</code>, phir jo distance <code>1</code> pe discover hue, phir jo distance <code>2</code> pe discover hue. Jab <code>v</code> pehli baar dikhta hai, woh kisi <code>u</code> se aaya hota hai jiska distance us waqt tak ka sabse chhota pending level hai. Naya distance <code>dist[u] + 1</code> hota hai. Baad mein koi aur <code>u</code> use tab dekhega jab woh khud itna hi door ya usse door hoga. Nayi hop count chhoti nahi ban sakti, kyunki har edge sirf ek hop hai.</p>
-<p>Isi wajah se code pehli visit ko likh kar band kar deta hai. Check <code>dist[v] == -1</code> hai. Barabar <code>-1</code> ho to likho. Warna purani value rehne do. <code>3</code> pehli baar <code>1</code> se milta hai, value <code>2</code>. <code>2</code> se dobara milta hai, value phir <code>2</code> hoti, lekin code doosri baar likhta hi nahi. Agar doosra raasta teen edges ka hota, tab bhi pehli value <code>2</code> sahi rehti. Pehli visit ko badalna unweighted graph pe faayda nahi deta.</p>
-<p><code>-1</code> yahan unseen ka signal hai, null ki tarah. Hop count negative hoti nahi, isliye <code>-1</code> khaali signal ke liye free hai. Jo node loop ke baad bhi <code>-1</code> rahe, woh <code>0</code> se pahunchta hi nahi. Is graph mein aisa koi node nahi. Charon ka distance likh jaata hai. Print sirf do jagah ka hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force har path try karta hai aur sabse chhota sum rakhta hai. Path count phat padta hai. Better unweighted jawab BFS hai, O(n + e). Optimal weighted jawab, jab har weight positive ho, Dijkstra hai. Simple implementation binary heap ke saath O((n + e) log n) hai. Bellman-Ford tab ka tool hai jab weight negative ho sakta hai, aur woh mehnga hai. Dijkstra chala ke ummeed mat rakho.</p>
+<h4 id="hi-12-first-visit-is-the-shortest"><a href="#hi-12-first-visit-is-the-shortest">1.2 First visit is the shortest</a></h4>
 <figure class="code"><figcaption><span>BfsDistance.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Arrays;
@@ -127,18 +121,12 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 1</code></pre></figure>
-<p>Pehli line <code>0</code> se <code>3</code> tak ke hops hain. Doosri line <code>0</code> se <code>1</code> tak ke hops hain. <code>dist[2]</code> bhi <code>1</code> hota, file use print nahi karti. <code>dist[0]</code> <code>0</code> hai, woh bhi print nahi hota. Output ko &quot;node ka naam&quot; mat padhna. Dono numbers doori hain.</p>
-<h2 id="hi-2-weights"><a href="#hi-2-weights">2. Weights</a></h2>
-<h3 id="hi-21-dijkstra"><a href="#hi-21-dijkstra">2.1 Dijkstra</a></h3>
-<p>Ab edge ka cost <code>1</code> nahi hai. <code>0</code> se <code>2</code> ka ek hi hop hai, lekin weight <code>4</code> hai. <code>0</code> se <code>3</code> do hop hai, weights <code>1</code> aur <code>1</code>, total <code>2</code>. Hop count yahan sach nahi bolta. <code>2</code> ek hop door hokar bhi mehnga hai. Dijkstra weights ka hisaab rakhta hai.</p>
+<h4 id="hi-21-dijkstra"><a href="#hi-21-dijkstra">2.1 Dijkstra</a></h4>
 <p>Graph directed hai. Loop sirf <code>g.get(e[0])</code> mein <code>{e[1], e[2]}</code> daalta hai. <code>e[2]</code> weight hai. Wapas ka edge nahi banta. <code>3</code> se <code>0</code> nahi ja sakte. <code>2</code> se <code>0</code> nahi ja sakte.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 --1--&gt; 1 --1--&gt; 3
 0 --4--&gt; 2 --1--&gt; 3</code></pre></figure>
-<p><code>dist</code> shuru mein <code>Integer.MAX_VALUE</code> hai. Yeh &quot;abhi koi raasta nahi&quot; ka signal hai. <code>-1</code> yahan kaam nahi karega. Baad mein comparison <code>d + w &lt; dist[v]</code> hai. <code>-1</code> har asli cost se chhota dikhega, aur naya raasta use improve nahi karega, kyunki naya cost <code>-1</code> se chhota nahi hota. Bahut badi value is comparison mein haar jaati hai, isliye pehla asli raasta use replace kar deta hai. <code>dist[0] = 0</code> shuru ka asli raasta hai.</p>
 <p>Priority queue pairs rakhti hai: <code>{distance, node}</code>. Comparator <code>a[0]</code> ko <code>b[0]</code> se compare karta hai, chhota distance pehle. Yeh pichhle chapter ki min-heap hai, <code>Integer</code> ki jagah <code>int[]</code> pe. Shuru mein queue mein <code>{0, 0}</code> hai: distance <code>0</code>, node <code>0</code>.</p>
-<h3 id="hi-22-relax-an-edge"><a href="#hi-22-relax-an-edge">2.2 Relax an edge</a></h3>
-<p>Relax ka matlab hai: is edge se purana distance improve karo, agar naya hisaab chhota hai. Node <code>u</code> ke paas distance <code>d</code> hai. Edge <code>u</code> se <code>v</code> ka weight <code>w</code> hai. Agar <code>d + w</code> ab tak ke <code>dist[v]</code> se chhota hai, to <code>dist[v]</code> ko <code>d + w</code> likh do aur queue mein <code>{dist[v], v}</code> daal do. Purani badi entry queue mein padi reh sakti hai. Use alag se delete nahi karte.</p>
-<p><code>if (d != dist[u]) continue;</code> purani entry ko chhodta hai. Jab queue se pair nikle aur uska <code>d</code> ab <code>dist[u]</code> ke barabar na ho, matlab us node ka behtar distance baad mein mil chuka hai. Us purane pair se edges mat kholo. Is chhote graph mein aisa doosra pair banta nahi. Har pop pe <code>d</code> match karta hai. Line phir bhi wahi guard hai, taaki bade graph mein purana lamba raasta dobara kaam na kare.</p>
+<h4 id="hi-22-relax-an-edge"><a href="#hi-22-relax-an-edge">2.2 Relax an edge</a></h4>
 <p>Is sample ka pop order yeh hai.</p>
 <p>Pehle <code>{0, 0}</code> nikalta hai. <code>0</code> se <code>1</code> ka naya cost <code>1</code> hai. <code>dist[1] = 1</code>. <code>0</code> se <code>2</code> ka naya cost <code>4</code> hai. <code>dist[2] = 4</code>.</p>
 <p>Phir <code>{1, 1}</code> nikalta hai, kyunki <code>1</code>, <code>4</code> se chhota hai. <code>1</code> se <code>3</code> ka cost <code>1 + 1 = 2</code> hai. <code>dist[3] = 2</code>.</p>
@@ -181,302 +169,15 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 4</code></pre></figure>
-<p>Pehli line node <code>3</code> ka best cost hai. Doosri line node <code>2</code> ka best cost hai. Hop count se padhoge to <code>2</code> ko <code>1</code> samajh loge, kyunki ek edge hai. File <code>4</code> print karti hai, kyunki us edge ka weight <code>4</code> hai. Yeh doosra number is chapter ka sabse zaroori check hai.</p>
-<h2 id="hi-3-limits"><a href="#hi-3-limits">3. Limits</a></h2>
-<h3 id="hi-31-no-negative-weights-here"><a href="#hi-31-no-negative-weights-here">3.1 No negative weights here</a></h3>
-<p>Is graph ke weights <code>1</code> aur <code>4</code> hain. Dono zero se bade hain. Dijkstra wali yeh pehli-pop wali soch unhi pe tikti hai: jab aap queue se sabse chhota <code>d</code> nikalte ho aur woh <code>dist[u]</code> se match karta hai, us node ka distance final maante ho. Negative edge baad mein kisi door ke raaste ko sasta kar sakta hai, us node ke &quot;final&quot; hone ke baad bhi. Tab yeh guard kaafi nahi rehta.</p>
-<p>Negative cycle aur bura hai. Ek ghumta hua raasta jiska total weight negative ho, distance ko giraata reh sakta hai. Queue mein naye pairs padte rahenge. Loop ka ant nahi aayega. Is file mein aisa cycle hai hi nahi, aur weights negative hain hi nahi. Code ko negative weight pe mat chalana. Alag algorithm us case ke liye hoti hai. Yahan uska code nahi hai.</p>
-<p><code>Integer.MAX_VALUE</code> ko weight se jodna bhi is sample mein nahi hota. Relax tabhi chalti hai jab <code>d</code> ek asli distance ho, node <code>0</code> se pahunch kar. Sentinel sirf &quot;abhi haar jao comparison mein&quot; ke kaam aata hai. Use <code>+ w</code> karke overflow mat banana. Is chhoti file mein woh addition hoti hi nahi.</p>
-<h3 id="hi-32-bfs-is-wrong-when-weights-differ"><a href="#hi-32-bfs-is-wrong-when-weights-differ">3.2 BFS is wrong when weights differ</a></h3>
-<p><code>BfsDistance</code> har edge ko <code>+ 1</code> maanti hai. Woh tab sahi hai jab har edge ka cost same ho. Weighted drawing pe hop count yeh bolega: <code>2</code> ek hop door hai, <code>3</code> do hop door hai, isliye <code>2</code> paas hai. Weights ulta kehte hain. <code>2</code> ka cost <code>4</code> hai. <code>3</code> ka cost <code>2</code> hai. Do saste hop milkar ek mehnge hop se saste hain. BFS yeh hisaab dekh hi nahi paati, kyunki uske paas weight ka column hai hi nahi.</p>
-<p><code>3</code> pe dono raaste do hop ke hain, <code>0-1-3</code> aur <code>0-2-3</code>, lekin weights <code>2</code> aur <code>5</code> hain. Hop-count BFS dono ko same doori ka maanegi aur pehli visit pe ruk jayegi. Ittefaq se pehli visit <code>1</code> se <code>2</code> likh bhi de, to number mil jayega. <code>2</code> wale node pe ittefaq nahi hai. Wahan hop <code>1</code> hai aur weight <code>4</code> hai. Isliye section ka rule yeh hai: edges same cost ke hon to BFS distance. Costs alag hon aur negative na hon to Dijkstra.</p>
-<p>Directed aur undirected ko bhi mix mat karo. Pehli file har edge dono taraf likhti hai. Doosri file sirf diye hue direction mein likhti hai. <code>2</code> se <code>0</code> wapas jaane ka weight is drawing mein hai hi nahi. Dijkstra use invent nahi karta.</p>
-<blockquote class="note"><p>Yaad rakho: har edge ka cost same ho to BFS hop likhti hai, aur pehli visit shortest hoti hai. Costs alag hon to Dijkstra chhota distance pehle nikalta hai aur edge ko tabhi relax karta hai jab naya total chhota ho. Negative weight is code ka case nahi hai.</p></blockquote>
-<p>Dono output ko saath rakh ke dekho. Unweighted <code>3</code> ki doori <code>2</code> hai, weighted <code>3</code> ka cost bhi <code>2</code> hai. Numbers milte hain, wajah alag hai. Unweighted mein <code>2</code> do edges ki ginti hai. Weighted mein <code>1 + 1</code> do weights ka jod hai. Node <code>2</code> pe milaan nahi hota. Hop <code>1</code> hota. Weight <code>4</code> hai. Wahi node aapko batata hai ki kaun si file kaun se sawal ka jawab hai.</p>
-<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
-<p>Unweighted graph pe <code>0</code> se <code>3</code> do hop hai, <code>0</code> se <code>1</code> ek hop. BFS pehli baar jis node ko chhuta hai, wahi sabse kam hops hain, kyunki queue level by level chalti hai. Time <code>O(V + E)</code>, space <code>O(V)</code>. Doosri baar us node ko kam doori se nahi pahunch sakte jab har edge ek hop ho. Weight alag ho to yeh jhoot ho jaata hai. <code>0-2</code> weight <code>4</code> aur <code>0-1-3</code> cost <code>2</code> isi liye BFS ke hop count se nahi nikalta.</p>
-<p>Dijkstra har edge ko relax karta hai. Binary heap pe next smallest <code>O(log V)</code> hai. Har vertex ek baar nikalti hai aur har edge ek baar relax hoti hai, time <code>O((V + E) log V)</code>. Space <code>O(V)</code>. Sample mein <code>dist[3]</code> hai <code>2</code>, <code>dist[2]</code> hai <code>4</code>. Negative weight pe Dijkstra galat ho sakta hai, kyunki jo node nikal chuki use dobara kam nahi kiya jaata. Negative edges pe Bellman-Ford <code>O(V * E)</code> hai. Negative cycle pe koi shortest path nahi. Is file mein negative weight nahi hai.</p>
-<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>BFS distance, unweighted</td><td><code>O(V + E)</code></td><td><code>O(V)</code></td><td>Pehli visit shortest hop hai. Weights alag hon to galat.</td></tr><tr><td>Dijkstra, binary heap</td><td><code>O((V + E) log V)</code></td><td><code>O(V)</code></td><td>Relax. Non-negative weights. Sample <code>dist[3] = 2</code>.</td></tr><tr><td>Bellman-Ford</td><td><code>O(V * E)</code></td><td><code>O(V)</code></td><td>Negative edges. `</td><td>V</td><td>- 1` rounds. Ek aur round cycle pakadti hai.</td></tr><tr><td>Naive rescan of all pairs</td><td><code>O(V^3) or worse</code></td><td><code>O(V)</code></td><td>Floyd <code>O(V^3)</code> dense pe. Is chhote graph pe zaroori nahi.</td></tr></tbody></table>
-<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
-<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" rel="noopener noreferrer" target="_blank">Shortest Path in Binary Matrix</a>. 8 directions, BFS <code>O(n^2)</code>. Start ya end blocked ho to <code>-1</code>.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> khuli 2 by 2 grid ki lambai <code>2</code> hai. Start blocked ho to <code>-1</code>.</p>
-<p><code>{{0,0},{0,0}}</code> pe start cell ki lambai <code>1</code> hai. Aath direction mein seedha diagonal <code>(1,1)</code> ek aur cell hai, isliye lambai <code>2</code>. <code>{{1,0},{0,0}}</code> pe <code>g[0][0]</code> already <code>1</code> hai, queue banti hi nahi, jawab <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa17I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I1 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> path(<span class="tok-k">int</span>[][] g) {
-        <span class="tok-k">int</span> n = g.length;
-        <span class="tok-k">if</span> (g[<span class="tok-n">0</span>][<span class="tok-n">0</span>] == <span class="tok-n">1</span> || g[n - <span class="tok-n">1</span>][n - <span class="tok-n">1</span>] == <span class="tok-n">1</span>) <span class="tok-k">return</span> -<span class="tok-n">1</span>;
-        <span class="tok-k">int</span>[][] dir = {{-<span class="tok-n">1</span>,-<span class="tok-n">1</span>},{-<span class="tok-n">1</span>,<span class="tok-n">0</span>},{-<span class="tok-n">1</span>,<span class="tok-n">1</span>},{<span class="tok-n">0</span>,-<span class="tok-n">1</span>},{<span class="tok-n">0</span>,<span class="tok-n">1</span>},{<span class="tok-n">1</span>,-<span class="tok-n">1</span>},{<span class="tok-n">1</span>,<span class="tok-n">0</span>},{<span class="tok-n">1</span>,<span class="tok-n">1</span>}};
-        <span class="tok-k">boolean</span>[][] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[n][n];
-        java.util.ArrayDeque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> java.util.ArrayDeque&lt;&gt;();
-        q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>});
-        seen[<span class="tok-n">0</span>][<span class="tok-n">0</span>] = <span class="tok-l">true</span>;
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = q.removeFirst();
-            <span class="tok-k">if</span> (cur[<span class="tok-n">0</span>] == n - <span class="tok-n">1</span> &amp;&amp; cur[<span class="tok-n">1</span>] == n - <span class="tok-n">1</span>) <span class="tok-k">return</span> cur[<span class="tok-n">2</span>];
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] d : dir) {
-                <span class="tok-k">int</span> r = cur[<span class="tok-n">0</span>] + d[<span class="tok-n">0</span>], c = cur[<span class="tok-n">1</span>] + d[<span class="tok-n">1</span>];
-                <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= n || c &gt;= n || seen[r][c] || g[r][c] == <span class="tok-n">1</span>) <span class="tok-k">continue</span>;
-                seen[r][c] = <span class="tok-l">true</span>;
-                q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c, cur[<span class="tok-n">2</span>] + <span class="tok-n">1</span>});
-            }
-        }
-        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 8-direction BFS, length counts the start cell</span>
-        System.out.println(path(<span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">0</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>}}));
-        System.out.println(path(<span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>}}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
--1</code></pre></figure>
-<p><strong>Time and space:</strong> Har cell ek baar queue mein jaata hai. Time <code>O(n^2)</code> hai aur queue <code>O(n^2)</code> space leti hai.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> aur cell <code>0</code> ho to lambai <code>1</code>. End cell <code>1</code> ho to <code>-1</code>. Negative weight is grid mein hota hi nahi. Blocked start crash nahi karta.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/network-delay-time/" rel="noopener noreferrer" target="_blank">Network Delay Time</a>. Dijkstra <code>O((V + E) log V)</code>. Koi node unreachable ho to <code>-1</code>.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> signal <code>2</code> time pe sab nodes tak pahunchta hai. Ek node bacha ho to <code>-1</code>.</p>
-<p><code>n = 4</code>, source <code>2</code>. Edge <code>2→1</code> cost <code>1</code>, <code>2→3</code> cost <code>1</code>, <code>3→4</code> cost <code>1</code>. Distances <code>1</code>, <code>0</code>, <code>1</code>, <code>2</code> hain. Sabse bada finite distance <code>2</code> hai. Doosra call source <code>2</code> hai aur sirf <code>1→2</code> hai, node <code>1</code> tak koi raasta nahi, isliye <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa17I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I2 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> delay(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[][] times, <span class="tok-k">int</span> k) {
-        List&lt;List&lt;<span class="tok-k">int</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt;= n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : times) g.get(e[<span class="tok-n">0</span>]).add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e[<span class="tok-n">1</span>], e[<span class="tok-n">2</span>]});
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n + <span class="tok-n">1</span>];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[k] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, k});
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> d = cur[<span class="tok-n">0</span>], u = cur[<span class="tok-n">1</span>];
-            <span class="tok-k">if</span> (d != dist[u]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : g.get(u)) {
-                <span class="tok-k">if</span> (d + e[<span class="tok-n">1</span>] &lt; dist[e[<span class="tok-n">0</span>]]) {
-                    dist[e[<span class="tok-n">0</span>]] = d + e[<span class="tok-n">1</span>];
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{dist[e[<span class="tok-n">0</span>]], e[<span class="tok-n">0</span>]});
-                }
-            }
-        }
-        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= n; i++) {
-            <span class="tok-k">if</span> (dist[i] == Integer.MAX_VALUE) <span class="tok-k">return</span> -<span class="tok-n">1</span>;
-            <span class="tok-k">if</span> (dist[i] &gt; best) best = dist[i];
-        }
-        <span class="tok-k">return</span> best;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// max finite distance, or -1 when a node stays unseen</span>
-        System.out.println(delay(<span class="tok-n">4</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">2</span>,<span class="tok-n">1</span>,<span class="tok-n">1</span>},{<span class="tok-n">2</span>,<span class="tok-n">3</span>,<span class="tok-n">1</span>},{<span class="tok-n">3</span>,<span class="tok-n">4</span>,<span class="tok-n">1</span>}}, <span class="tok-n">2</span>));
-        System.out.println(delay(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>,<span class="tok-n">2</span>,<span class="tok-n">1</span>}}, <span class="tok-n">2</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
--1</code></pre></figure>
-<p><strong>Time and space:</strong> Binary heap Dijkstra <code>O((V + E) log V)</code> time aur <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek hi node ho to delay <code>0</code>. Koi edge na ho aur <code>n &gt; 1</code> ho to <code>-1</code>. Negative weight is heap wale rule ko tod sakta hai. Duplicate edges mein chhoti cost rakho.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" rel="noopener noreferrer" target="_blank">Cheapest Flights Within K Stops</a>. Stops ki limit Dijkstra ko badal deti hai. Bellman style <code>O(K * E)</code> seedha hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> ek stop ke andar sasti flight <code>200</code> hai.</p>
-<p>Cities <code>0, 1, 2</code>. Direct <code>0→2</code> cost <code>500</code>. <code>0→1</code> cost <code>100</code> aur <code>1→2</code> cost <code>100</code>. <code>k = 1</code> ka matlab do edges tak. Pehle round mein <code>dist[1] = 100</code> aur <code>dist[2] = 500</code>. Doosre round mein <code>100 + 100 = 200</code>, jo <code>500</code> se chhota hai. <code>dist[2]</code> <code>200</code> ho jaata hai.</p>
-<figure class="code"><figcaption><span>Dsa17I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I3 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> cheap(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[][] flights, <span class="tok-k">int</span> src, <span class="tok-k">int</span> dst, <span class="tok-k">int</span> k) {
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[src] = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> hop = <span class="tok-n">0</span>; hop &lt;= k; hop++) {
-            <span class="tok-k">int</span>[] next = dist.clone();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : flights) {
-                <span class="tok-k">if</span> (dist[e[<span class="tok-n">0</span>]] == Integer.MAX_VALUE) <span class="tok-k">continue</span>;
-                <span class="tok-k">int</span> cand = dist[e[<span class="tok-n">0</span>]] + e[<span class="tok-n">2</span>];
-                <span class="tok-k">if</span> (cand &lt; next[e[<span class="tok-n">1</span>]]) next[e[<span class="tok-n">1</span>]] = cand;
-            }
-            dist = next;
-        }
-        <span class="tok-k">return</span> dist[dst] == Integer.MAX_VALUE ? -<span class="tok-n">1</span> : dist[dst];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// at most one stop: 100 + 100 beats the direct 500</span>
-        <span class="tok-k">int</span>[][] flights = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">100</span>}, {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">100</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">500</span>}};
-        System.out.println(cheap(<span class="tok-n">3</span>, flights, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200</code></pre></figure>
-<p><strong>Time and space:</strong> <code>k + 1</code> rounds, har round saari edges. Time <code>O(K * E)</code> hai aur distance array <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>k = 0</code> pe sirf direct <code>500</code> bachta hai. Koi route na ho to <code>-1</code>. Negative price is relax ko loop kar sakti hai. Same city pair do baar ho to chhoti price rakho.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/path-with-minimum-effort/" rel="noopener noreferrer" target="_blank">Path With Minimum Effort</a>. Effort pe Dijkstra ya binary search plus BFS.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> minimum effort <code>2</code> hai.</p>
-<p>Heights <code>1 2 2 / 3 8 2 / 5 3 5</code>. Left column <code>1→3→5→3→5</code> ke steps <code>|3-1|</code>, <code>|5-3|</code>, <code>|3-5|</code>, <code>|5-3|</code> sab <code>2</code> hain. Path ka cost unka max hai, sum nahi. Beech ka <code>8</code> step <code>6</code> tak pahunchta hai, jo <code>2</code> se bura hai. Dijkstra chhota effort pehle nikalta hai, end pe <code>2</code> rehta hai.</p>
-<figure class="code"><figcaption><span>Dsa17I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// path cost is the max absolute step, not the sum</span>
-        <span class="tok-k">int</span>[][] h = {{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>}, {<span class="tok-n">3</span>, <span class="tok-n">8</span>, <span class="tok-n">2</span>}, {<span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}};
-        <span class="tok-k">int</span> rows = <span class="tok-n">3</span>, cols = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span>[][] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[rows][cols];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>][<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> e = cur[<span class="tok-n">0</span>], r = cur[<span class="tok-n">1</span>], c = cur[<span class="tok-n">2</span>];
-            <span class="tok-k">if</span> (e != dist[r][c]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> k = <span class="tok-n">0</span>; k &lt; <span class="tok-n">4</span>; k++) {
-                <span class="tok-k">int</span> nr = r + dr[k], nc = c + dc[k];
-                <span class="tok-k">if</span> (nr &lt; <span class="tok-n">0</span> || nc &lt; <span class="tok-n">0</span> || nr &gt;= rows || nc &gt;= cols) <span class="tok-k">continue</span>;
-                <span class="tok-k">int</span> ne = Math.max(e, Math.abs(h[nr][nc] - h[r][c]));
-                <span class="tok-k">if</span> (ne &lt; dist[nr][nc]) {
-                    dist[nr][nc] = ne;
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{ne, nr, nc});
-                }
-            }
-        }
-        System.out.println(dist[<span class="tok-n">2</span>][<span class="tok-n">2</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
-<p><strong>Time and space:</strong> Grid Dijkstra <code>O(n^2 log n)</code> time hai 4-direction edges ke saath, aur distance table <code>O(n^2)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>1 by 1</code> grid pe effort <code>0</code>. Ek hi row pe bhi yahi max-step rule chalta hai. Negative height farq <code>abs</code> se positive ho jaata hai. Duplicate cell pop pe purana bada effort skip hota hai.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/swim-in-rising-water/" rel="noopener noreferrer" target="_blank">Swim in Rising Water</a>. Time pe Dijkstra <code>O(n^2 log n)</code> grid pe.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pani <code>t = 3</code> pe end tak chadh jaata hai.</p>
-<p>Grid <code>0 2 / 1 3</code>. Start pe time <code>0</code> hai. Left se <code>1</code> tak time <code>max(0, 1) = 1</code>. Wahan se end <code>3</code> pe time <code>max(1, 3) = 3</code>. Upar se <code>2</code> tak time <code>2</code>, phir end phir <code>3</code>. Dono raaston ka max <code>3</code> hai. Chhota time pehle nikalne pe end <code>3</code> hi rehta hai.</p>
-<figure class="code"><figcaption><span>Dsa17I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// time to enter a cell is the max height seen on the path</span>
-        <span class="tok-k">int</span>[][] h = {{<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">int</span> n = <span class="tok-n">2</span>;
-        <span class="tok-k">int</span>[][] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n][n];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>][<span class="tok-n">0</span>] = h[<span class="tok-n">0</span>][<span class="tok-n">0</span>];
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{h[<span class="tok-n">0</span>][<span class="tok-n">0</span>], <span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> t = cur[<span class="tok-n">0</span>], r = cur[<span class="tok-n">1</span>], c = cur[<span class="tok-n">2</span>];
-            <span class="tok-k">if</span> (t != dist[r][c]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> k = <span class="tok-n">0</span>; k &lt; <span class="tok-n">4</span>; k++) {
-                <span class="tok-k">int</span> nr = r + dr[k], nc = c + dc[k];
-                <span class="tok-k">if</span> (nr &lt; <span class="tok-n">0</span> || nc &lt; <span class="tok-n">0</span> || nr &gt;= n || nc &gt;= n) <span class="tok-k">continue</span>;
-                <span class="tok-k">int</span> nt = Math.max(t, h[nr][nc]);
-                <span class="tok-k">if</span> (nt &lt; dist[nr][nc]) {
-                    dist[nr][nc] = nt;
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{nt, nr, nc});
-                }
-            }
-        }
-        System.out.println(dist[<span class="tok-n">1</span>][<span class="tok-n">1</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> Grid Dijkstra <code>O(n^2 log n)</code> time hai aur distance table <code>O(n^2)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>1 by 1</code> grid pe time usi cell ki height hai. Ek cell <code>0</code> ho to time <code>0</code>. Negative height is problem ka input nahi. Ek hi raasta ho to us path ka max hi jawab hai.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/01-matrix/" rel="noopener noreferrer" target="_blank">01 Matrix</a>. Multi-source BFS <code>O(rows * cols)</code>. Har 0 ek source hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> dooriyan <code>0 0 0</code>, <code>0 1 0</code>, aur <code>1 2 1</code> hain.</p>
-<p>Saare <code>0</code> ek saath queue mein hain, distance <code>0</code>. Beech wala <code>1</code> apne upar wale <code>0</code> se <code>1</code> banta hai. Neeche left <code>1</code> apne upar wale <code>0</code> se <code>1</code> banta hai. Neeche beech wala <code>1</code> pehle step pe nahi milta, doosre step pe <code>2</code> banta hai. Neeche right <code>1</code> apne upar wale <code>0</code> se <code>1</code> hai.</p>
-<figure class="code"><figcaption><span>Dsa17I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// every 0 is a source, then one step at a time</span>
-        <span class="tok-k">int</span>[][] m = {{<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">int</span> rows = <span class="tok-n">3</span>, cols = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span>[][] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[rows][cols];
-        ArrayDeque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) {
-                <span class="tok-k">if</span> (m[r][c] == <span class="tok-n">0</span>) q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-                <span class="tok-k">else</span> dist[r][c] = -<span class="tok-n">1</span>;
-            }
-        }
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = q.removeFirst();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> k = <span class="tok-n">0</span>; k &lt; <span class="tok-n">4</span>; k++) {
-                <span class="tok-k">int</span> r = cur[<span class="tok-n">0</span>] + dr[k], c = cur[<span class="tok-n">1</span>] + dc[k];
-                <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= rows || c &gt;= cols || dist[r][c] != -<span class="tok-n">1</span>) <span class="tok-k">continue</span>;
-                dist[r][c] = dist[cur[<span class="tok-n">0</span>]][cur[<span class="tok-n">1</span>]] + <span class="tok-n">1</span>;
-                q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-            }
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            System.out.println(dist[r][<span class="tok-n">0</span>] + <span class="tok-s">&quot; &quot;</span> + dist[r][<span class="tok-n">1</span>] + <span class="tok-s">&quot; &quot;</span> + dist[r][<span class="tok-n">2</span>]);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 0 0
-0 1 0
-1 2 1</code></pre></figure>
-<p><strong>Time and space:</strong> Multi-source BFS <code>O(rows * cols)</code> time hai aur queue <code>O(rows * cols)</code> space leti hai.</p>
-<p><strong>Edges:</strong> Saare <code>0</code> hon to poori matrix <code>0</code> rehti hai. Ek hi <code>1</code> aur koi <code>0</code> na ho to woh cell <code>-1</code> reh jaata hai. Duplicate <code>0</code> doosri baar distance nahi badalta. Negative cell is matrix ka case nahi.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/path-with-maximum-probability/" rel="noopener noreferrer" target="_blank">Path with Maximum Probability</a>. Max heap pe Dijkstra. Probabilities multiply hoti hain, add nahi.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> sabse badi probability <code>0.25</code> hai.</p>
-<p><code>0→1</code> aur <code>1→2</code> dono <code>0.5</code> hain. Product <code>0.5 * 0.5 = 0.25</code>. Direct <code>0→2</code> sirf <code>0.2</code> hai. Max heap pehle <code>0.5</code> wala node <code>1</code> nikalta hai, phir <code>0.25</code> ko <code>0.2</code> se upar likh deta hai. Probabilities judti nahi, gunan hoti hain.</p>
-<figure class="code"><figcaption><span>Dsa17I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I7 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">double</span> p; <span class="tok-k">int</span> u;
-        Node(<span class="tok-k">double</span> p, <span class="tok-k">int</span> u) { <span class="tok-k">this</span>.p = p; <span class="tok-k">this</span>.u = u; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// multiply along the edge, take the larger product first</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">3</span>;
-        List&lt;List&lt;<span class="tok-k">double</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">2</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}};
-        <span class="tok-k">double</span>[] succ = {<span class="tok-n">0.5</span>, <span class="tok-n">0.5</span>, <span class="tok-n">0.2</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; edges.length; i++) {
-            <span class="tok-k">int</span> a = edges[i][<span class="tok-n">0</span>], b = edges[i][<span class="tok-n">1</span>];
-            g.get(a).add(<span class="tok-k">new</span> <span class="tok-k">double</span>[]{b, succ[i]});
-            g.get(b).add(<span class="tok-k">new</span> <span class="tok-k">double</span>[]{a, succ[i]});
-        }
-        <span class="tok-k">double</span>[] best = <span class="tok-k">new</span> <span class="tok-k">double</span>[n];
-        best[<span class="tok-n">0</span>] = <span class="tok-n">1</span>;
-        PriorityQueue&lt;Node&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; Double.compare(y.p, x.p));
-        pq.add(<span class="tok-k">new</span> Node(<span class="tok-n">1</span>, <span class="tok-n">0</span>));
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            Node cur = pq.poll();
-            <span class="tok-k">if</span> (cur.p &lt; best[cur.u]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">double</span>[] e : g.get(cur.u)) {
-                <span class="tok-k">int</span> v = (<span class="tok-k">int</span>) e[<span class="tok-n">0</span>];
-                <span class="tok-k">double</span> np = cur.p * e[<span class="tok-n">1</span>];
-                <span class="tok-k">if</span> (np &gt; best[v]) {
-                    best[v] = np;
-                    pq.add(<span class="tok-k">new</span> Node(np, v));
-                }
-            }
-        }
-        System.out.println(best[<span class="tok-n">2</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0.25</code></pre></figure>
-<p><strong>Time and space:</strong> Max-heap Dijkstra <code>O((V + E) log V)</code> time hai aur best array <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> Start hi end ho to probability <code>1</code>. Koi path na ho to <code>0</code>. Ek edge <code>0</code> ho to product <code>0</code> ho jaata hai. Do same edges mein badi probability rakho.</p></div></details>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>Wahi chaar vertices aur edges jo graph chapter mein the, har edge ek hop. 0 se 3 tak BFS distance 2 hai, 1 se ya 2 se, aur 1 tak distance 1 hai. Yahi do printed lines hain. Weighted demo ke edges hain 0 se 1 cost 1, 1 se 3 cost 1, 0 se 2 cost 4, aur 2 se 3 cost 1. 3 tak sasta path 0-1-3 hai, total 2, na ki 0-2-3 jo 5 ka hai. Program vertex 3 ke liye 2 print karta hai. Doosri printed line vertex 2 ki distance hai jo woh record karta hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Fewest hops ke liye DFS. DFS ek path dhoondhta hai, shortest hop count nahi.</li><li>Negative weight ke saath Dijkstra. Pehli baar vertex settle karna ab final nahi rehta.</li><li>Distance update karke nayi distance ko priority queue mein push karna bhoolna.</li><li>Unreachable vertex ko distance 0 maan lena. Use sentinel rehne do aur wahi sentinel print karo jo program ne chuna.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Unweighted hops.</strong> Jab har edge ka cost <code>1</code> ho, doori hop count hai.</li><li><strong>2. Weights.</strong> <code>0</code> se <code>2</code> ka ek hi hop hai, lekin weight <code>4</code> hai.</li><li><strong>3. Limits.</strong> Dijkstra wali yeh pehli-pop wali soch unhi pe tikti hai: jab aap queue se sabse chhota <code>d</code> nikalte ho aur woh <code>dist[u]</code> se match karta hai, us node ka distance final maante ho.</li><li>har edge ka cost same ho to BFS hop likhti hai, aur pehli visit shortest hoti hai. Costs alag hon to Dijkstra chhota distance pehle nikalta hai aur edge ko tabhi relax karta hai jab naya total chhota ho. Negative weight is code ka case nahi hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Unweighted graph mein <code>0</code> se <code>3</code> ke do raaste kaun se hain, aur dono ke hop kitne hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> raaste <code>0-1-3</code> aur <code>0-2-3</code> hain, dono ke <code>2</code> hop.</p>
-<p>Undirected edges <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, <code>2-3</code> hain. <code>0</code> se <code>3</code> tak seedha edge nahi. Pehle path mein do edges hain, isliye hop <code>3 - 1 = 2</code>. Doosre path mein bhi do edges hain, hop phir <code>2</code>.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> raaste <code>0-1-3</code> aur <code>0-2-3</code> hain, dono ke <code>2</code> hop. Undirected edges <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, <code>2-3</code> hain. <code>0</code> se <code>3</code> tak seedha edge nahi. Pehle path mein do edges hain, isliye hop <code>3 - 1 = 2</code>. Doosre path mein bhi do edges hain, hop phir <code>2</code>.</p>
 <figure class="code"><figcaption><span>Dsa17Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q1 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> hops(<span class="tok-k">int</span>[] nodes) { <span class="tok-k">return</span> nodes.length - <span class="tok-n">1</span>; }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -489,12 +190,9 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0-1-3 2
-0-2-3 2</code></pre></figure>
-<p><strong>Time and space:</strong> Do path ginnna <code>O(1)</code> hai is chaar-node graph pe. BFS se shortest hop <code>O(V + E)</code> time aur <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> Node <code>3</code> gayab ho to dono path toot jaate hain aur distance <code>-1</code> rehta hai. Sirf <code>{0}</code> ho to hop <code>0</code> hai. Negative weight hop count ka hissa nahi. Duplicate edge hop ko <code>1</code> se upar nahi badalti jab tak path mein extra node na ho.</p></div></details>
+0-2-3 2</code></pre></figure></div></details>
 <ol start="2"><li><code>dist</code> mein <code>-1</code> ka matlab kya hai, aur <code>3</code> pehli baar kis node se <code>2</code> banta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>-1</code> ka matlab abhi koi raasta nahi. <code>3</code> pehli baar node <code>1</code> se <code>2</code> banta hai.</p>
-<p>Shuru mein <code>dist</code> ka har slot <code>-1</code> hai, sirf <code>dist[0] = 0</code>. Queue se <code>0</code> nikalta hai aur <code>1</code> aur <code>2</code> ko <code>1</code> likhta hai. Phir <code>1</code> nikalta hai. <code>3</code> abhi <code>-1</code> hai, isliye <code>dist[3] = 1 + 1 = 2</code> aur parent <code>1</code> likh diya jaata hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>-1</code> ka matlab abhi koi raasta nahi. <code>3</code> pehli baar node <code>1</code> se <code>2</code> banta hai. Shuru mein <code>dist</code> ka har slot <code>-1</code> hai, sirf <code>dist[0] = 0</code>. Queue se <code>0</code> nikalta hai aur <code>1</code> aur <code>2</code> ko <code>1</code> likhta hai. Phir <code>1</code> nikalta hai.</p>
 <figure class="code"><figcaption><span>Dsa17Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Arrays;
@@ -533,12 +231,9 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
 1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Yeh BFS <code>O(V + E)</code> time aur <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>3</code> tak edge hi na ho to parent <code>-1</code> rehta hai aur <code>dist[3]</code> <code>-1</code> rehta hai. Ek node <code>{0}</code> pe distance <code>0</code> hai, <code>-1</code> nahi. Negative weight yahan nahi hai. <code>1</code> do baar neighbour ho to pehli visit hi parent rehti hai.</p></div></details>
+2</code></pre></figure></div></details>
 <ol start="3"><li>Doosri baar <code>2</code> se <code>3</code> dikhe to code distance kyun nahi badalta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> doosri baar bhi distance <code>2</code> rehta hai. Code use badalta nahi.</p>
-<p><code>1</code> se pehli visit <code>dist[3] = 2</code> likh chuki hoti hai. Jab <code>2</code> nikalta hai, uska neighbour <code>3</code> hai, lekin <code>dist[3]</code> ab <code>-1</code> nahi hai. Check fail hota hai, <code>+ 1</code> dobara nahi chalta. <code>2</code> se bhi hop <code>1 + 1 = 2</code> hota, purani value ke barabar, isliye likhne ka koi faayda bhi nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> doosri baar bhi distance <code>2</code> rehta hai. Code use badalta nahi. <code>1</code> se pehli visit <code>dist[3] = 2</code> likh chuki hoti hai. Jab <code>2</code> nikalta hai, uska neighbour <code>3</code> hai, lekin <code>dist[3]</code> ab <code>-1</code> nahi hai. Check fail hota hai, <code>+ 1</code> dobara nahi chalta.</p>
 <figure class="code"><figcaption><span>Dsa17Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Arrays;
@@ -577,220 +272,36 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Check <code>O(1)</code> hai. Poori BFS <code>O(V + E)</code> time aur <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>3</code> pehli baar hi na dikhe to distance <code>-1</code> rehta hai. Ek hi path ho to doosri visit aati hi nahi. Negative weight pe yeh band karna galat ho sakta hai. Duplicate edge pe bhi pehli <code>2</code> rehti hai.</p></div></details>
-<ol start="4"><li>Weighted graph mein <code>3</code> ka cost <code>2</code> kis path se aata hai? <code>0-2-3</code> ka total kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> cost <code>2</code> path <code>0-1-3</code> se aata hai. <code>0-2-3</code> ka total <code>5</code> hai.</p>
-<p>Directed weights: <code>0→1</code> hai <code>1</code>, <code>1→3</code> hai <code>1</code>, <code>0→2</code> hai <code>4</code>, <code>2→3</code> hai <code>1</code>. <code>1 + 1 = 2</code>. <code>4 + 1 = 5</code>. <code>5</code> bada hai, isliye <code>dist[3]</code> <code>2</code> pe rukta hai.</p>
-<figure class="code"><figcaption><span>Dsa17Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 0-1-3 is 1+1, and 0-2-3 is 4+1</span>
-        <span class="tok-k">int</span> viaLeft = <span class="tok-n">1</span> + <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> viaRight = <span class="tok-n">4</span> + <span class="tok-n">1</span>;
-        System.out.println(viaLeft);
-        System.out.println(viaRight);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-5</code></pre></figure>
-<p><strong>Time and space:</strong> Do path ka jod <code>O(1)</code> hai. Dijkstra <code>O((V + E) log V)</code> time aur <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>2→3</code> gayab ho to <code>5</code> wala path hi nahi banta, <code>2</code> phir bhi rehta hai. Ek edge <code>0→3</code> weight <code>10</code> ho to <code>2</code> behtar rehta hai. Negative weight <code>5</code> ko <code>2</code> se neeche gira sakta hai. Duplicate <code>1→3</code> ho to chhoti weight jeetti hai.</p></div></details>
-<ol start="5"><li>Dijkstra node <code>3</code> ko node <code>2</code> se pehle queue se kyun nikalta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> node <code>3</code> pehle nikalta hai kyunki uska distance <code>2</code> hai aur node <code>2</code> ka <code>4</code> abhi bada hai.</p>
-<p><code>0</code> se <code>dist[1] = 1</code> aur <code>dist[2] = 4</code>. Phir <code>1</code> nikalta hai aur <code>dist[3] = 1 + 1 = 2</code> likhta hai. Queue mein <code>{2, 3}</code> aur <code>{4, 2}</code> hain. <code>2 &lt; 4</code>, isliye agla pop node <code>3</code> hai, node <code>2</code> nahi.</p>
-<figure class="code"><figcaption><span>Dsa17Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after node 1, the queue holds 2 for node 3 and 4 for node 2</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
-        List&lt;List&lt;<span class="tok-k">int</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) g.get(e[<span class="tok-n">0</span>]).add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e[<span class="tok-n">1</span>], e[<span class="tok-n">2</span>]});
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> d = cur[<span class="tok-n">0</span>], u = cur[<span class="tok-n">1</span>];
-            <span class="tok-k">if</span> (d != dist[u]) <span class="tok-k">continue</span>;
-            <span class="tok-k">if</span> (u == <span class="tok-n">3</span>) {
-                <span class="tok-c">// 2 is still waiting at dist 4, so 3 wins the next pop</span>
-                System.out.println(u);
-                System.out.println(d);
-                System.out.println(dist[<span class="tok-n">2</span>]);
-                <span class="tok-k">return</span>;
-            }
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : g.get(u)) {
-                <span class="tok-k">if</span> (d + e[<span class="tok-n">1</span>] &lt; dist[e[<span class="tok-n">0</span>]]) {
-                    dist[e[<span class="tok-n">0</span>]] = d + e[<span class="tok-n">1</span>];
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{dist[e[<span class="tok-n">0</span>]], e[<span class="tok-n">0</span>]});
-                }
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-2
-4</code></pre></figure>
-<p><strong>Time and space:</strong> Ek pop <code>O(log V)</code> hai. Poora Dijkstra <code>O((V + E) log V)</code> time aur <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>1→3</code> na ho to <code>3</code> queue mein aata hi nahi aur <code>2</code> pehle nikalta. Ek hi node ho to sirf <code>{0, 0}</code> nikalta hai. Negative weight is &quot;chhota pehle final hai&quot; wale rule ko tod sakta hai. <code>2</code> aur <code>4</code> barabar hon to dono pop valid hain, order comparator pe depend karta hai.</p></div></details>
-<ol start="6"><li><code>d != dist[u]</code> wali line kis purani entry ko chhodti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> is sample mein woh line koi purani entry skip nahi karti. Skip count <code>0</code> hai.</p>
-<p>Chaar pop hain: <code>{0,0}</code>, <code>{1,1}</code>, <code>{2,3}</code>, <code>{4,2}</code>. Har baar <code>d</code> us waqt ke <code>dist[u]</code> ke barabar hai. Line tab skip karti jab queue mein purana bada pair pada ho aur baad ki relax ne <code>dist[u]</code> chhota kar diya ho. Yahan har node ka pehla distance hi aakhri hai, doosra pair banta hi nahi.</p>
-<figure class="code"><figcaption><span>Dsa17Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// count pops whose d is no longer dist[u]</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
-        List&lt;List&lt;<span class="tok-k">int</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) g.get(e[<span class="tok-n">0</span>]).add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e[<span class="tok-n">1</span>], e[<span class="tok-n">2</span>]});
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">int</span> skipped = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> d = cur[<span class="tok-n">0</span>], u = cur[<span class="tok-n">1</span>];
-            System.out.println(d + <span class="tok-s">&quot;,&quot;</span> + u);
-            <span class="tok-k">if</span> (d != dist[u]) { skipped++; <span class="tok-k">continue</span>; }
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : g.get(u)) {
-                <span class="tok-k">if</span> (d + e[<span class="tok-n">1</span>] &lt; dist[e[<span class="tok-n">0</span>]]) {
-                    dist[e[<span class="tok-n">0</span>]] = d + e[<span class="tok-n">1</span>];
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{dist[e[<span class="tok-n">0</span>]], e[<span class="tok-n">0</span>]});
-                }
-            }
-        }
-        System.out.println(skipped);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0,0
-1,1
-2,3
-4,2
-0</code></pre></figure>
-<p><strong>Time and space:</strong> Guard <code>O(1)</code> hai. Dijkstra <code>O((V + E) log V)</code> time aur <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek node pe skip <code>0</code> rehta hai. Koi edge na ho to sirf <code>{0,0}</code> nikalta hai. Negative weight baad mein chhota <code>d</code> laa sakti hai, aur purana bada pair tab skip hota hai. Duplicate relax se do pairs banenge to bada wala skip hoga.</p></div></details>
-<ol start="7"><li>Node <code>2</code> pe hop count <code>1</code> aur Dijkstra <code>4</code> kyun kehte hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> node <code>2</code> ka hop <code>1</code> hai aur Dijkstra cost <code>4</code> hai.</p>
-<p>Unweighted graph mein <code>0-2</code> ek edge hai, isliye BFS <code>hop[2] = 0 + 1 = 1</code> likhti hai. Weighted graph mein wahi direction <code>0→2</code> ka weight <code>4</code> hai. <code>2</code> tak doosra raasta hai hi nahi, isliye <code>dist[2] = 4</code>. Hop <code>1</code> edges ginta hai. <code>4</code> weight jodta hai.</p>
-<figure class="code"><figcaption><span>Dsa17Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one undirected edge is hop 1; the directed weight is 4</span>
-        List&lt;List&lt;Integer&gt;&gt; ug = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) ug.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] undirected = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : undirected) {
-            ug.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            ug.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">int</span>[] hop = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
-        Arrays.fill(hop, -<span class="tok-n">1</span>);
-        ArrayDeque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        q.add(<span class="tok-n">0</span>);
-        hop[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span> u = q.removeFirst();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : ug.get(u)) {
-                <span class="tok-k">if</span> (hop[v] == -<span class="tok-n">1</span>) {
-                    hop[v] = hop[u] + <span class="tok-n">1</span>;
-                    q.addLast(v);
-                }
-            }
-        }
-        List&lt;List&lt;<span class="tok-k">int</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] directed = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : directed) g.get(e[<span class="tok-n">0</span>]).add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e[<span class="tok-n">1</span>], e[<span class="tok-n">2</span>]});
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">if</span> (cur[<span class="tok-n">0</span>] != dist[cur[<span class="tok-n">1</span>]]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : g.get(cur[<span class="tok-n">1</span>])) {
-                <span class="tok-k">if</span> (cur[<span class="tok-n">0</span>] + e[<span class="tok-n">1</span>] &lt; dist[e[<span class="tok-n">0</span>]]) {
-                    dist[e[<span class="tok-n">0</span>]] = cur[<span class="tok-n">0</span>] + e[<span class="tok-n">1</span>];
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{dist[e[<span class="tok-n">0</span>]], e[<span class="tok-n">0</span>]});
-                }
-            }
-        }
-        System.out.println(hop[<span class="tok-n">2</span>]);
-        System.out.println(dist[<span class="tok-n">2</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-4</code></pre></figure>
-<p><strong>Time and space:</strong> BFS <code>O(V + E)</code> hai. Dijkstra <code>O((V + E) log V)</code> time aur <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>0-2</code> edge na ho to hop <code>-1</code> rehta hai aur weight bhi missing rehta hai. Sirf node <code>2</code> akela ho to woh start nahi hai. Negative weight <code>4</code> ko neeche le jaa sakti hai, yeh code us case ka nahi. Duplicate <code>0→2</code> ho to chhoti weight rehti hai, hop phir bhi <code>1</code> hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Kagaz pe dono graphs ke chaaron nodes ka distance likho, start <code>0</code> se. Unweighted mein <code>0</code> ka <code>0</code>, <code>1</code> ka <code>1</code>, <code>2</code> ka <code>1</code>, aur <code>3</code> ka <code>2</code> hona chahiye. Weighted mein <code>0</code> ka <code>0</code>, <code>1</code> ka <code>1</code>, <code>2</code> ka <code>4</code>, aur <code>3</code> ka <code>2</code> hona chahiye. Phir ek sawal aur: directed edge <code>0</code> se <code>3</code> weight <code>10</code> add ho jaye to <code>dist[3]</code> kya rahega? Weight <code>1</code> ho to kya rahega? Dijkstra ke rule se likho, hop se nahi.</p>
-<p>Weight <code>10</code> <code>3</code> ko improve nahi karta, kyunki <code>2</code> pehle se chhota hai. <code>dist[3]</code> <code>2</code> rehta hai. Weight <code>1</code> improve karta hai, kyunki <code>0 + 1</code> ab tak ke <code>2</code> se chhota hai. <code>dist[3]</code> <code>1</code> ho jayega. Node <code>2</code> ka <code>4</code> dono soch mein wahi rehta hai, kyunki naya edge <code>2</code> ko chhedta nahi. Kagaz ke baad files ko bina badle chalao aur unke do-do prints apni table se milao. <code>BfsDistance</code> ki pehli line unweighted <code>3</code> hai. <code>DijkstraDemo</code> ki doosri line weighted <code>2</code> hai. Yahi do numbers aksar ulajhte hain.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Unweighted distance hop kyun hai?</summary><div class="qa__a prose"><p>Is graph mein edge ka alag price nahi hai. Ek edge paar karna ek hop hai. <code>0</code> se <code>1</code> ek edge hai, isliye distance <code>1</code> hai. <code>0</code> se <code>3</code> ke dono raaste do edges ke hain, isliye distance <code>2</code> hai. Code woh <code>+ 1</code> <code>dist[u]</code> pe jod kar likhta hai.</p>
-<p><code>dist[0] = 0</code> isliye hai kyunki start pe koi edge abhi paar nahi hui. Baaki sab <code>-1</code> se shuru hote hain, matlab abhi raasta nahi. Pehli baar jab neighbour dikhta hai, <code>-1</code> ki jagah hop count aa jaata hai. Output ki pehli line <code>3</code> ka hop hai aur doosri <code>1</code> ka hop hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Pehli visit shortest kyun hoti hai?</summary><div class="qa__a prose"><p>BFS pehle un nodes ko nikalati hai jo kam hop pe discover hue. Unse jo naya neighbour milta hai, uska hop <code>dist[u] + 1</code> hota hai. Baad ka koi raasta kam se kam itne hi hops ka hoga, kyunki har edge ek hop jodta hai. Isliye pehli likhi hui value hi chhoti hoti hai.</p>
-<p>Code <code>dist[v] == -1</code> se yahi band karta hai. <code>3</code> pehli baar <code>1</code> se <code>2</code> banta hai. <code>2</code> se dobara dikhe to check fail hota hai aur purana <code>2</code> rehta hai. Dono raaste is graph mein barabar ke hain. Agar doosra lamba hota, tab bhi pehli value sahi rehti. Weights alag hon to yeh band karna galat ho sakta hai. Woh agla section hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Dijkstra node 3 tak 2 kyun likhta hai?</summary><div class="qa__a prose"><p><code>0</code> se <code>1</code> ka weight <code>1</code> hai, <code>1</code> se <code>3</code> ka weight <code>1</code> hai. Dono ka jod <code>2</code> hai. Jab node <code>1</code> queue se nikalta hai, uske paas distance <code>1</code> hota hai, aur relax <code>dist[3]</code> ko <code>2</code> likh deta hai. <code>0</code> se <code>2</code> se <code>3</code> ka jod <code>4 + 1 = 5</code> hai. <code>5</code> is <code>2</code> se chhota nahi, isliye baad mein node <code>2</code> se koi update nahi hota.</p>
-<p>Queue node <code>3</code> ko distance <code>2</code> ke saath node <code>2</code> se pehle nikalati hai, kyunki <code>2</code> us waqt <code>4</code> se chhota hai. Node <code>3</code> ki koi outgoing edge nahi, isliye us pop pe naya number nahi banta. Print ki pehli line wahi <code>2</code> hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Node 2 ka distance 4 kyun hai?</summary><div class="qa__a prose"><p><code>2</code> tak is drawing mein ek hi edge hai, <code>0</code> se <code>2</code>, weight <code>4</code>. Koi doosra raasta <code>2</code> tak hai hi nahi, kyunki graph directed hai aur <code>3</code> se wapas koi edge nahi. Pehli relax <code>dist[2] = 4</code> likh deti hai. Baad mein koi use chhota nahi karta.</p>
-<p>Hop se dekho to yeh ek hop hai. Weight se dekho to <code>4</code> hai. File weight print karti hai. Isliye <code>DijkstraDemo</code> ki doosri line <code>4</code> hai. Use <code>1</code> ummeed karoge to aap BFS wala <code>+ 1</code> is graph pe laga rahe ho. Yahan <code>+ 1</code> nahi, <code>+ w</code> hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Negative weight is code mein kyun nahi chalana chahiye?</summary><div class="qa__a prose"><p>Yeh Dijkstra tab seedha hai jab weights negative na hon. Chhota distance pehle nikalne ka matlab hai: jo node aap ab best <code>d</code> ke saath nikal rahe ho, uska cost baad mein aur sasta nahi hoga. Negative edge us wade ko tod sakti hai. Aap node ko final maan chuke hoge, aur baad ka raasta use sasta kar dega.</p>
-<p>Negative cycle to loop ko rokta hi nahi. Distance girta rahe, queue mein naye pairs aate rahen. Is file ke weights <code>1</code> aur <code>4</code> hain. Dono positive hain. Unhe negative karke yahi <code>main</code> mat chala dena. Sample ka output us badlaav ke baad is chapter ka output nahi rahega.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>BFS hop count alag weights pe kyun galat padta hai?</summary><div class="qa__a prose"><p>Hop count har edge ko ek maanta hai. Weighted graph mein <code>0</code> se <code>2</code> ek edge hai aur <code>0</code> se <code>3</code> do edges hain. BFS <code>2</code> ko paas kahegi. Weights kehte hain <code>2</code> ka cost <code>4</code> hai aur <code>3</code> ka cost <code>2</code> hai. Do saste edges ek mehnge edge se saste hain. <code>+ 1</code> wala code weight ka column padhta hi nahi.</p>
-<p><code>BfsDistance</code> unweighted file pe sahi hai, kyunki wahan har edge ka cost same hai aur pehli visit shortest hai. <code>DijkstraDemo</code> alag costs pe chhoti total dhundhta hai. Sawal same &quot;doori&quot; shabd se shuru hota hai. Unit alag hai. Ek hops ginta hai. Doosra weights jodta hai.</p></div></details></div>
+2</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Unweighted distance hop kyun hai?</summary><div class="qa__a prose"><p>Is graph mein edge ka alag price nahi hai. Ek edge paar karna ek hop hai. <code>0</code> se <code>1</code> ek edge hai, isliye distance <code>1</code> hai. <code>0</code> se <code>3</code> ke dono raaste do edges ke hain, isliye distance <code>2</code> hai. Code woh <code>+ 1</code> <code>dist[u]</code> pe jod kar likhta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Pehli visit shortest kyun hoti hai?</summary><div class="qa__a prose"><p>BFS pehle un nodes ko nikalati hai jo kam hop pe discover hue. Unse jo naya neighbour milta hai, uska hop <code>dist[u] + 1</code> hota hai. Baad ka koi raasta kam se kam itne hi hops ka hoga, kyunki har edge ek hop jodta hai. Isliye pehli likhi hui value hi chhoti hoti hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Dijkstra node 3 tak 2 kyun likhta hai?</summary><div class="qa__a prose"><p><code>0</code> se <code>1</code> ka weight <code>1</code> hai, <code>1</code> se <code>3</code> ka weight <code>1</code> hai. Dono ka jod <code>2</code> hai. Jab node <code>1</code> queue se nikalta hai, uske paas distance <code>1</code> hota hai, aur relax <code>dist[3]</code> ko <code>2</code> likh deta hai. <code>0</code> se <code>2</code> se <code>3</code> ka jod <code>4 + 1 = 5</code> hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Node 2 ka distance 4 kyun hai?</summary><div class="qa__a prose"><p><code>2</code> tak is drawing mein ek hi edge hai, <code>0</code> se <code>2</code>, weight <code>4</code>. Koi doosra raasta <code>2</code> tak hai hi nahi, kyunki graph directed hai aur <code>3</code> se wapas koi edge nahi. Pehli relax <code>dist[2] = 4</code> likh deti hai. Baad mein koi use chhota nahi karta. Hop se dekho to yeh ek hop hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Negative weight is code mein kyun nahi chalana chahiye?</summary><div class="qa__a prose"><p>Yeh Dijkstra tab seedha hai jab weights negative na hon. Chhota distance pehle nikalne ka matlab hai: jo node aap ab best <code>d</code> ke saath nikal rahe ho, uska cost baad mein aur sasta nahi hoga. Negative edge us wade ko tod sakti hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
+<ol><li><a href="https://leetcode.com/problems/network-delay-time/" rel="noopener noreferrer" target="_blank">Network Delay Time</a> — Medium</li><li><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" rel="noopener noreferrer" target="_blank">Cheapest Flights Within K Stops</a> — Medium</li><li><a href="https://leetcode.com/problems/path-with-minimum-effort/" rel="noopener noreferrer" target="_blank">Path With Minimum Effort</a> — Medium</li><li><a href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" rel="noopener noreferrer" target="_blank">Shortest Path in Binary Matrix</a> — Medium</li><li><a href="https://leetcode.com/problems/swim-in-rising-water/" rel="noopener noreferrer" target="_blank">Swim in Rising Water</a> — Hard</li><li><a href="https://leetcode.com/problems/path-with-maximum-probability/" rel="noopener noreferrer" target="_blank">Path with Maximum Probability</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../graphs-bfs-dfs/"><span>Pichla</span><strong>Graphs BFS/DFS</strong></a><a class="pager__next" href="../greedy/"><span>Agla</span><strong>Greedy</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 17 of 23</p>
       <p class="lede">BFS distance on an unweighted graph, and Dijkstra on a tiny weighted graph.</p>
       <ul class="meta">
-        <li>38 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=shortest-path">shortest-path</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a> <a class="tag" href="../../../search/?tag=dijkstra">dijkstra</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-unweighted-hops">1. Unweighted hops</a><ol><li><a href="#en-11-bfs-distance">1.1 BFS distance</a></li><li><a href="#en-12-first-visit-is-the-shortest">1.2 First visit is the shortest</a></li></ol></li><li><a href="#en-2-weights">2. Weights</a><ol><li><a href="#en-21-dijkstra">2.1 Dijkstra</a></li><li><a href="#en-22-relax-an-edge">2.2 Relax an edge</a></li></ol></li><li><a href="#en-3-limits">3. Limits</a><ol><li><a href="#en-31-no-negative-weights-here">3.1 No negative weights here</a></li><li><a href="#en-32-bfs-is-wrong-when-weights-differ">3.2 BFS is wrong when weights differ</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>The previous chapter walked the same four nodes and wrote an order. The question in this chapter is not the order. The question is: how far is some node from <code>0</code>? In the first file every edge is one hop. There is no weight. The graph is undirected, and the edges are the same: <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, <code>2-3</code>. From <code>0</code> to <code>3</code> is two hops. From <code>0</code> to <code>1</code> is one hop.</p>
 <p>In the second file the edges are directed and their weights differ. The weight from <code>0</code> to <code>1</code> is <code>1</code>. The weight from <code>1</code> to <code>3</code> is <code>1</code>. The weight from <code>0</code> to <code>2</code> is <code>4</code>. The weight from <code>2</code> to <code>3</code> is <code>1</code>. There is no edge back. Dijkstra finds the cheapest path in these weights. The cost to <code>3</code> is <code>2</code>, along the path <code>0-1-3</code>. The cost to <code>2</code> is <code>4</code>, the direct edge.</p>
 <p>This chapter asks three questions. Why does BFS write distance on an unweighted graph, and why is the first visit the shortest? When a weight arrives, how does Dijkstra relax an edge? Why should this code not be run on a negative weight, and why does a hop count lie when the weights differ?</p>
-<p>There are two complete files. <code>BfsDistance</code> prints two numbers: <code>dist[3]</code> then <code>dist[1]</code>. <code>DijkstraDemo</code> prints two numbers: <code>dist[3]</code> then <code>dist[2]</code>. Write the paths on paper first, then match the output. The heap chapter is useful here, because Dijkstra's priority queue takes out the smallest distance first.</p>
-<p>Google Maps counts each road segment as one hop when every segment has the same cost, and it could add the costs when the roads differ. Ola routing could use the same public idea. The weights in this chapter are the sample in the file. They are not a private Google number and not a private Ola number.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>On an unweighted graph, the shortest path is the fewest edges. Breadth-first search computes that, because the first time you reach a vertex is by the fewest hops. On a graph with positive weights, the shortest path is the smallest sum of weights. Dijkstra grows a frontier of the next cheapest vertex, using a priority queue. A negative weight breaks that rule.</p>
 <figure class="fig"><figcaption><strong>Hops and weight are different</strong><span>A-B-D is 2 hops and weight 1+2=3. A-C-D is also 2 hops and weight 4+1=5. On an unweighted graph, BFS counts hops, not the numbers on the edges.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 196 238" role="img" aria-label="Hops and weight are different"><title>Hops and weight are different</title><line class="fig__edge" x1="90.0" y1="44.0" x2="41.4" y2="83.6" /><polygon class="fig__head" points="36.0,88.0 38.9,80.5 44.0,86.7" /><text class="fig__note" x="63.0" y="62.0" text-anchor="middle">1</text><line class="fig__edge" x1="36.0" y1="134.0" x2="84.6" y2="173.6" /><polygon class="fig__head" points="90.0,178.0 82.0,176.7 87.1,170.5" /><text class="fig__note" x="63.0" y="152.0" text-anchor="middle">2</text><line class="fig__edge" x1="90.0" y1="44.0" x2="138.6" y2="83.6" /><polygon class="fig__head" points="144.0,88.0 136.0,86.7 141.1,80.5" /><text class="fig__note" x="117.0" y="62.0" text-anchor="middle">4</text><line class="fig__edge" x1="144.0" y1="134.0" x2="95.4" y2="173.6" /><polygon class="fig__head" points="90.0,178.0 92.9,170.5 98.0,176.7" /><text class="fig__note" x="117.0" y="152.0" text-anchor="middle">1</text><rect class="fig__box" x="54.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="21.0">A</tspan></text><rect class="fig__box" x="0.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="111.0">B</tspan></text><rect class="fig__box" x="108.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="111.0">C</tspan></text><rect class="fig__box" x="54.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="201.0">D</tspan></text></svg></figure>
-<h2 id="en-1-unweighted-hops"><a href="#en-1-unweighted-hops">1. Unweighted hops</a></h2>
-<h3 id="en-11-bfs-distance"><a href="#en-11-bfs-distance">1.1 BFS distance</a></h3>
-<p>When every edge has cost <code>1</code>, distance is a hop count. How many edges did you have to cross? From <code>0</code> to <code>0</code> there are zero edges, so <code>dist[0] = 0</code>. From <code>0</code> to <code>1</code> there is one edge, so <code>dist[1] = 1</code>. From <code>0</code> to <code>2</code> there is also one edge, so <code>dist[2] = 1</code>. There is no direct edge from <code>0</code> to <code>3</code>. There are two paths: <code>0-1-3</code> and <code>0-2-3</code>. Both have two edges, so <code>dist[3] = 2</code>.</p>
-<p><code>BfsDistance</code> builds the same adjacency list, in both directions, like the previous file. This file has no <code>sort</code> line. From the order of the edge array the lists are built like this: <code>0</code> has <code>1</code> then <code>2</code>, <code>1</code> has <code>0</code> then <code>3</code>, <code>2</code> has <code>0</code> then <code>3</code>, and <code>3</code> has <code>1</code> then <code>2</code>. Distance does not change because of this order, because both paths to <code>3</code> have the same number of hops. The visit order can move. The hop count does not move.</p>
-<p><code>dist</code> starts at <code>-1</code>, from <code>Arrays.fill</code>. <code>-1</code> means there is no path yet. We set <code>0</code> to <code>0</code> and put it into the queue. The loop is BFS. Take out node <code>u</code>. Look at every neighbour <code>v</code>. If <code>dist[v]</code> is still <code>-1</code>, then <code>dist[v] = dist[u] + 1</code>, and attach <code>v</code> at the back. That <code>+ 1</code> is the hop. One edge forward from the parent.</p>
-<p>The trace is short. The queue starts with <code>0</code>, distance <code>0</code>. From <code>0</code>, both <code>1</code> and <code>2</code> are <code>-1</code>, and both get distance <code>1</code>. Then <code>1</code> is taken out. The distance of <code>0</code> is already <code>0</code>, so leave it. <code>3</code> is still <code>-1</code>, and its distance becomes <code>1 + 1 = 2</code>. Then <code>2</code> is taken out. The distance of <code>3</code> is no longer <code>-1</code>, so the second path <code>0-2-3</code> does not write it again. Then <code>3</code> is taken out, and its neighbours are already written. The print of <code>dist[3]</code> is <code>2</code>, then <code>dist[1]</code> is <code>1</code>.</p>
-<p>Google Maps counts road segments this way when every segment has the same cost. One segment is one hop. Two segments are two hops. Ola routing could use the same public idea on roads that all cost the same. The hop numbers in this file are the chapter's sample, not a private travel time.</p>
-<h3 id="en-12-first-visit-is-the-shortest"><a href="#en-12-first-visit-is-the-shortest">1.2 First visit is the shortest</a></h3>
-<p>BFS takes nodes out in order of distance. First distance <code>0</code>, then the nodes discovered at distance <code>1</code>, then the nodes discovered at distance <code>2</code>. When <code>v</code> is seen for the first time, it came from some <code>u</code> whose distance is the smallest pending level so far. The new distance is <code>dist[u] + 1</code>. Later, some other <code>u</code> will see it only when that <code>u</code> is at least this far, or farther. A new hop count cannot become smaller, because every edge is only one hop.</p>
-<p>That is why the code writes the first visit and then closes the door. The check is <code>dist[v] == -1</code>. If it equals <code>-1</code>, write it. Otherwise leave the old value. <code>3</code> is met first from <code>1</code>, with value <code>2</code>. It is met again from <code>2</code>, and the value would be <code>2</code> again, but the code does not write the second time. If the second path had three edges, the first value <code>2</code> would still be correct. Replacing the first visit does not help on an unweighted graph.</p>
-<p><code>-1</code> here is the signal for unseen, like null. A hop count is not negative, so <code>-1</code> is free for an empty signal. A node that is still <code>-1</code> after the loop is never reached from <code>0</code>. This graph has no such node. The distance of all four is written. The print is only two of those places.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force tries every path and keeps the smallest sum. The path count explodes. The better unweighted answer is BFS, O(n + e). The optimal weighted answer, when every weight is positive, is Dijkstra. A simple implementation is O((n + e) log n) with a binary heap. Bellman-Ford is the tool when a weight can be negative, and it costs more. Do not run Dijkstra and hope.</p>
+<h4 id="en-12-first-visit-is-the-shortest"><a href="#en-12-first-visit-is-the-shortest">1.2 First visit is the shortest</a></h4>
 <figure class="code"><figcaption><span>BfsDistance.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Arrays;
@@ -827,25 +338,17 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 1</code></pre></figure>
-<p>The first line is the hops from <code>0</code> to <code>3</code>. The second line is the hops from <code>0</code> to <code>1</code>. <code>dist[2]</code> would also be <code>1</code>, and the file does not print it. <code>dist[0]</code> is <code>0</code>, and that is not printed either. Do not read the output as &quot;the name of a node.&quot; Both numbers are distances.</p>
-<h2 id="en-2-weights"><a href="#en-2-weights">2. Weights</a></h2>
-<h3 id="en-21-dijkstra"><a href="#en-21-dijkstra">2.1 Dijkstra</a></h3>
-<p>Now the cost of an edge is not <code>1</code>. From <code>0</code> to <code>2</code> there is a single hop, but the weight is <code>4</code>. From <code>0</code> to <code>3</code> there are two hops, weights <code>1</code> and <code>1</code>, total <code>2</code>. A hop count does not tell the truth here. <code>2</code> is one hop away and it is still expensive. Dijkstra keeps the account of the weights.</p>
+<h4 id="en-21-dijkstra"><a href="#en-21-dijkstra">2.1 Dijkstra</a></h4>
 <p>The graph is directed. The loop puts <code>{e[1], e[2]}</code> only into <code>g.get(e[0])</code>. <code>e[2]</code> is the weight. No edge back is built. You cannot go from <code>3</code> to <code>0</code>. You cannot go from <code>2</code> to <code>0</code>.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 --1--&gt; 1 --1--&gt; 3
 0 --4--&gt; 2 --1--&gt; 3</code></pre></figure>
-<p><code>dist</code> starts at <code>Integer.MAX_VALUE</code>. That is the signal for &quot;there is no path yet.&quot; <code>-1</code> will not work here. Later the comparison is <code>d + w &lt; dist[v]</code>. <code>-1</code> would look smaller than every real cost, and a new path would not improve it, because a new cost is not smaller than <code>-1</code>. A very large value loses this comparison, so the first real path replaces it. <code>dist[0] = 0</code> is the real path at the start.</p>
 <p>The priority queue holds pairs: <code>{distance, node}</code>. The comparator compares <code>a[0]</code> with <code>b[0]</code>, smaller distance first. This is the min-heap from the previous chapter, on <code>int[]</code> instead of <code>Integer</code>. At the start the queue holds <code>{0, 0}</code>: distance <code>0</code>, node <code>0</code>.</p>
-<p>Google Maps adds a cost to each road and look for the cheapest total, not the fewest segments. Ola routing could use the same public idea. The weights <code>1</code> and <code>4</code> are the sample drawn in this chapter. They are not a private road toll.</p>
-<h3 id="en-22-relax-an-edge"><a href="#en-22-relax-an-edge">2.2 Relax an edge</a></h3>
-<p>Relax means: improve the old distance by this edge, if the new total is smaller. Node <code>u</code> has distance <code>d</code>. The edge from <code>u</code> to <code>v</code> has weight <code>w</code>. If <code>d + w</code> is smaller than <code>dist[v]</code> so far, write <code>dist[v]</code> as <code>d + w</code> and put <code>{dist[v], v}</code> into the queue. An old, larger entry can keep sitting in the queue. We do not delete it separately.</p>
-<p><code>if (d != dist[u]) continue;</code> skips the old entry. When a pair is taken out of the queue and its <code>d</code> is no longer equal to <code>dist[u]</code>, a better distance for that node has already been found later. Do not open edges from that old pair. In this small graph no second pair like that is built. On every pop, <code>d</code> matches. The line is still that guard, so that in a larger graph an old long path does not do the work again.</p>
+<h4 id="en-22-relax-an-edge"><a href="#en-22-relax-an-edge">2.2 Relax an edge</a></h4>
 <p>The pop order of this sample is this.</p>
 <p>First <code>{0, 0}</code> comes out. The new cost from <code>0</code> to <code>1</code> is <code>1</code>. <code>dist[1] = 1</code>. The new cost from <code>0</code> to <code>2</code> is <code>4</code>. <code>dist[2] = 4</code>.</p>
 <p>Then <code>{1, 1}</code> comes out, because <code>1</code> is smaller than <code>4</code>. The cost from <code>1</code> to <code>3</code> is <code>1 + 1 = 2</code>. <code>dist[3] = 2</code>.</p>
 <p>Then <code>{2, 3}</code> comes out, because the distance of node <code>3</code> is <code>2</code> and the distance of node <code>2</code> is still the larger <code>4</code>. Node <code>3</code> has no outgoing edge. Nothing is improved.</p>
 <p>Then <code>{4, 2}</code> comes out. The candidate from <code>2</code> to <code>3</code> is <code>4 + 1 = 5</code>. <code>5</code> is not smaller than the current <code>dist[3]</code>, because <code>2</code> is already better. There is no update.</p>
-<p>The print of <code>dist[3]</code> is <code>2</code>. The print of <code>dist[2]</code> is <code>4</code>. The cheap path to <code>3</code> is <code>0-1-3</code>. The only path to <code>2</code> is the direct edge, cost <code>4</code>. The total of <code>0-2-3</code> is <code>5</code>, and it does not improve <code>3</code>.</p>
 <figure class="code"><figcaption><span>DijkstraDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Arrays;
 <span class="tok-k">import</span> java.util.List;
@@ -882,303 +385,15 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 4</code></pre></figure>
-<p>The first line is the best cost of node <code>3</code>. The second line is the best cost of node <code>2</code>. If you read it as a hop count, you will take <code>2</code> to mean <code>1</code>, because there is one edge. The file prints <code>4</code>, because the weight of that edge is <code>4</code>. This second number is the most important check in the chapter.</p>
-<h2 id="en-3-limits"><a href="#en-3-limits">3. Limits</a></h2>
-<h3 id="en-31-no-negative-weights-here"><a href="#en-31-no-negative-weights-here">3.1 No negative weights here</a></h3>
-<p>The weights in this graph are <code>1</code> and <code>4</code>. Both are greater than zero. The first-pop thinking of this Dijkstra stands on exactly that: when you take the smallest <code>d</code> out of the queue and it matches <code>dist[u]</code>, you treat that node's distance as final. A negative edge can later make some far path cheaper, even after that node was &quot;final.&quot; Then this guard is not enough.</p>
-<p>A negative cycle is worse. A looping path whose total weight is negative can keep driving the distance down. New pairs will keep landing in the queue. The loop will not end. This file has no such cycle, and the weights are not negative. Do not run the code on a negative weight. A different algorithm is for that case. Its code is not here.</p>
-<p>Adding a weight to <code>Integer.MAX_VALUE</code> also does not happen in this sample. Relax runs only when <code>d</code> is a real distance, reached from node <code>0</code>. The sentinel is only there to lose the comparison for now. Do not build an overflow by adding <code>w</code> to it. In this small file that addition never happens.</p>
-<h3 id="en-32-bfs-is-wrong-when-weights-differ"><a href="#en-32-bfs-is-wrong-when-weights-differ">3.2 BFS is wrong when weights differ</a></h3>
-<p><code>BfsDistance</code> treats every edge as <code>+ 1</code>. That is correct when every edge has the same cost. On the weighted drawing a hop count would say: <code>2</code> is one hop away, <code>3</code> is two hops away, so <code>2</code> is near. The weights say the opposite. The cost of <code>2</code> is <code>4</code>. The cost of <code>3</code> is <code>2</code>. Two cheap hops together are cheaper than one expensive hop. BFS cannot see this account, because it has no weight column.</p>
-<p>Both paths to <code>3</code> are two hops, <code>0-1-3</code> and <code>0-2-3</code>, but the weights are <code>2</code> and <code>5</code>. A hop-count BFS will treat both as the same distance and stop at the first visit. By accident the first visit might write <code>2</code> from <code>1</code>, and the number would match. There is no such accident at node <code>2</code>. There the hop is <code>1</code> and the weight is <code>4</code>. So the rule of this section is: if the edges have the same cost, use BFS distance. If the costs differ and they are not negative, use Dijkstra.</p>
-<p>Do not mix directed and undirected either. The first file writes every edge in both directions. The second file writes only in the given direction. A weight for going back from <code>2</code> to <code>0</code> is not in this drawing. Dijkstra does not invent it.</p>
-<blockquote class="note"><p>Remember: if every edge has the same cost, BFS writes the hops, and the first visit is the shortest. If the costs differ, Dijkstra takes out the smaller distance first and relaxes an edge only when the new total is smaller. A negative weight is not a case for this code.</p></blockquote>
-<p>Look at both outputs together. The unweighted distance of <code>3</code> is <code>2</code>, and the weighted cost of <code>3</code> is also <code>2</code>. The numbers match, and the reason is different. In the unweighted file, <code>2</code> is a count of two edges. In the weighted file, <code>1 + 1</code> is the sum of two weights. They do not match at node <code>2</code>. The hop would be <code>1</code>. The weight is <code>4</code>. That same node tells you which file answers which question.</p>
-<p>A system like Google Maps would not report a hop count as the answer when one road is much more costly than another. Ola routing meets the same public limit. Use hops when every segment costs the same. Add the costs when they differ. Do not feed a negative weight to this program.</p>
-<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
-<p>On the unweighted graph, <code>0</code> to <code>3</code> is two hops and <code>0</code> to <code>1</code> is one hop. In BFS, the first time you touch a node is the fewest hops, because the queue walks level by level. Time is <code>O(V + E)</code> and space is <code>O(V)</code>. You cannot reach that node later with fewer hops when every edge is one hop. When weights differ, that story becomes false. The edge <code>0-2</code> of weight <code>4</code> and the path <code>0-1-3</code> of cost <code>2</code> are not what a hop count would say.</p>
-<p>Dijkstra relaxes every edge. With a binary heap the next smallest is <code>O(log V)</code>. Each vertex leaves once and each edge is relaxed once, so the time is <code>O((V + E) log V)</code>. Space is <code>O(V)</code>. In the sample <code>dist[3]</code> is <code>2</code> and <code>dist[2]</code> is <code>4</code>. With a negative weight Dijkstra can be wrong, because a node that already left is not decreased again. On negative edges Bellman-Ford is <code>O(V * E)</code>. A negative cycle means there is no shortest path. This file has no negative weight.</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>BFS distance, unweighted</td><td><code>O(V + E)</code></td><td><code>O(V)</code></td><td>The first visit is the shortest hop. It is wrong when weights differ.</td></tr><tr><td>Dijkstra, binary heap</td><td><code>O((V + E) log V)</code></td><td><code>O(V)</code></td><td>Relax. Non-negative weights. The sample has <code>dist[3] = 2</code>.</td></tr><tr><td>Bellman-Ford</td><td><code>O(V * E)</code></td><td><code>O(V)</code></td><td>Negative edges. `</td><td>V</td><td>- 1` rounds. One more round detects a cycle.</td></tr><tr><td>Naive rescan of all pairs</td><td><code>O(V^3) or worse</code></td><td><code>O(V)</code></td><td>Floyd is <code>O(V^3)</code> on a dense graph. It is not required on this small graph.</td></tr></tbody></table>
-<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
-<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" rel="noopener noreferrer" target="_blank">Shortest Path in Binary Matrix</a>. Eight directions, BFS <code>O(n^2)</code>. If the start or the end is blocked, return <code>-1</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The open 2 by 2 grid has length <code>2</code>. A blocked start returns <code>-1</code>.</p>
-<p>On <code>{{0,0},{0,0}}</code> the start cell has length <code>1</code>. Eight directions include the diagonal step onto <code>(1,1)</code>, so the length is <code>2</code>. On <code>{{1,0},{0,0}}</code> the start cell is already <code>1</code>, the queue never starts, and the result is <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa17I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I1 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> path(<span class="tok-k">int</span>[][] g) {
-        <span class="tok-k">int</span> n = g.length;
-        <span class="tok-k">if</span> (g[<span class="tok-n">0</span>][<span class="tok-n">0</span>] == <span class="tok-n">1</span> || g[n - <span class="tok-n">1</span>][n - <span class="tok-n">1</span>] == <span class="tok-n">1</span>) <span class="tok-k">return</span> -<span class="tok-n">1</span>;
-        <span class="tok-k">int</span>[][] dir = {{-<span class="tok-n">1</span>,-<span class="tok-n">1</span>},{-<span class="tok-n">1</span>,<span class="tok-n">0</span>},{-<span class="tok-n">1</span>,<span class="tok-n">1</span>},{<span class="tok-n">0</span>,-<span class="tok-n">1</span>},{<span class="tok-n">0</span>,<span class="tok-n">1</span>},{<span class="tok-n">1</span>,-<span class="tok-n">1</span>},{<span class="tok-n">1</span>,<span class="tok-n">0</span>},{<span class="tok-n">1</span>,<span class="tok-n">1</span>}};
-        <span class="tok-k">boolean</span>[][] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[n][n];
-        java.util.ArrayDeque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> java.util.ArrayDeque&lt;&gt;();
-        q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>});
-        seen[<span class="tok-n">0</span>][<span class="tok-n">0</span>] = <span class="tok-l">true</span>;
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = q.removeFirst();
-            <span class="tok-k">if</span> (cur[<span class="tok-n">0</span>] == n - <span class="tok-n">1</span> &amp;&amp; cur[<span class="tok-n">1</span>] == n - <span class="tok-n">1</span>) <span class="tok-k">return</span> cur[<span class="tok-n">2</span>];
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] d : dir) {
-                <span class="tok-k">int</span> r = cur[<span class="tok-n">0</span>] + d[<span class="tok-n">0</span>], c = cur[<span class="tok-n">1</span>] + d[<span class="tok-n">1</span>];
-                <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= n || c &gt;= n || seen[r][c] || g[r][c] == <span class="tok-n">1</span>) <span class="tok-k">continue</span>;
-                seen[r][c] = <span class="tok-l">true</span>;
-                q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c, cur[<span class="tok-n">2</span>] + <span class="tok-n">1</span>});
-            }
-        }
-        <span class="tok-k">return</span> -<span class="tok-n">1</span>;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 8-direction BFS, length counts the start cell</span>
-        System.out.println(path(<span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">0</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>}}));
-        System.out.println(path(<span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>}}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
--1</code></pre></figure>
-<p><strong>Time and space:</strong> Each cell enters the queue once. Time is <code>O(n^2)</code> and the queue uses <code>O(n^2)</code> space.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> with a clear cell has length <code>1</code>. A blocked end cell returns <code>-1</code>. A negative weight does not appear on this grid. A blocked start returns <code>-1</code> without a crash.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/network-delay-time/" rel="noopener noreferrer" target="_blank">Network Delay Time</a>. Dijkstra is <code>O((V + E) log V)</code>. If any node is unreachable, return <code>-1</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The signal reaches every node by time <code>2</code>. If one node stays out, the result is <code>-1</code>.</p>
-<p><code>n = 4</code> and the source is <code>2</code>. The edges are <code>2→1</code> cost <code>1</code>, <code>2→3</code> cost <code>1</code>, and <code>3→4</code> cost <code>1</code>. The distances are <code>1</code>, <code>0</code>, <code>1</code>, and <code>2</code>. The largest finite distance is <code>2</code>. The second call starts at <code>2</code> with only <code>1→2</code>, so node <code>1</code> has no path and the result is <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa17I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I2 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> delay(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[][] times, <span class="tok-k">int</span> k) {
-        List&lt;List&lt;<span class="tok-k">int</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt;= n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : times) g.get(e[<span class="tok-n">0</span>]).add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e[<span class="tok-n">1</span>], e[<span class="tok-n">2</span>]});
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n + <span class="tok-n">1</span>];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[k] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, k});
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> d = cur[<span class="tok-n">0</span>], u = cur[<span class="tok-n">1</span>];
-            <span class="tok-k">if</span> (d != dist[u]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : g.get(u)) {
-                <span class="tok-k">if</span> (d + e[<span class="tok-n">1</span>] &lt; dist[e[<span class="tok-n">0</span>]]) {
-                    dist[e[<span class="tok-n">0</span>]] = d + e[<span class="tok-n">1</span>];
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{dist[e[<span class="tok-n">0</span>]], e[<span class="tok-n">0</span>]});
-                }
-            }
-        }
-        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= n; i++) {
-            <span class="tok-k">if</span> (dist[i] == Integer.MAX_VALUE) <span class="tok-k">return</span> -<span class="tok-n">1</span>;
-            <span class="tok-k">if</span> (dist[i] &gt; best) best = dist[i];
-        }
-        <span class="tok-k">return</span> best;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// max finite distance, or -1 when a node stays unseen</span>
-        System.out.println(delay(<span class="tok-n">4</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">2</span>,<span class="tok-n">1</span>,<span class="tok-n">1</span>},{<span class="tok-n">2</span>,<span class="tok-n">3</span>,<span class="tok-n">1</span>},{<span class="tok-n">3</span>,<span class="tok-n">4</span>,<span class="tok-n">1</span>}}, <span class="tok-n">2</span>));
-        System.out.println(delay(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>,<span class="tok-n">2</span>,<span class="tok-n">1</span>}}, <span class="tok-n">2</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
--1</code></pre></figure>
-<p><strong>Time and space:</strong> Binary-heap Dijkstra is <code>O((V + E) log V)</code> time and <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> One node has delay <code>0</code>. No edges and <code>n &gt; 1</code> returns <code>-1</code>. A negative weight can break the heap rule. On duplicate edges keep the smaller cost.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" rel="noopener noreferrer" target="_blank">Cheapest Flights Within K Stops</a>. A stop limit changes Dijkstra. A Bellman-style pass is a direct <code>O(K * E)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The cheapest flight with one stop is <code>200</code>.</p>
-<p>Cities are <code>0, 1, 2</code>. The direct <code>0→2</code> costs <code>500</code>. <code>0→1</code> costs <code>100</code> and <code>1→2</code> costs <code>100</code>. <code>k = 1</code> allows two edges. The first round writes <code>dist[1] = 100</code> and <code>dist[2] = 500</code>. The second round writes <code>100 + 100 = 200</code>, which is smaller than <code>500</code>. <code>dist[2]</code> becomes <code>200</code>.</p>
-<figure class="code"><figcaption><span>Dsa17I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I3 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> cheap(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[][] flights, <span class="tok-k">int</span> src, <span class="tok-k">int</span> dst, <span class="tok-k">int</span> k) {
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[src] = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> hop = <span class="tok-n">0</span>; hop &lt;= k; hop++) {
-            <span class="tok-k">int</span>[] next = dist.clone();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : flights) {
-                <span class="tok-k">if</span> (dist[e[<span class="tok-n">0</span>]] == Integer.MAX_VALUE) <span class="tok-k">continue</span>;
-                <span class="tok-k">int</span> cand = dist[e[<span class="tok-n">0</span>]] + e[<span class="tok-n">2</span>];
-                <span class="tok-k">if</span> (cand &lt; next[e[<span class="tok-n">1</span>]]) next[e[<span class="tok-n">1</span>]] = cand;
-            }
-            dist = next;
-        }
-        <span class="tok-k">return</span> dist[dst] == Integer.MAX_VALUE ? -<span class="tok-n">1</span> : dist[dst];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// at most one stop: 100 + 100 beats the direct 500</span>
-        <span class="tok-k">int</span>[][] flights = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">100</span>}, {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">100</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">500</span>}};
-        System.out.println(cheap(<span class="tok-n">3</span>, flights, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200</code></pre></figure>
-<p><strong>Time and space:</strong> There are <code>k + 1</code> rounds over every edge. Time is <code>O(K * E)</code> and the distance array is <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> <code>k = 0</code> leaves only the direct <code>500</code>. No route returns <code>-1</code>. A negative price can keep relaxing. If the same city pair appears twice, keep the smaller price.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/path-with-minimum-effort/" rel="noopener noreferrer" target="_blank">Path With Minimum Effort</a>. Dijkstra on the effort, or binary search plus BFS.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The minimum effort is <code>2</code>.</p>
-<p>Heights are <code>1 2 2 / 3 8 2 / 5 3 5</code>. Down the left column, <code>1→3→5→3→5</code>, every step is <code>|3-1|</code>, <code>|5-3|</code>, <code>|3-5|</code>, or <code>|5-3|</code>, all <code>2</code>. The path cost is that max, not the sum. The middle <code>8</code> reaches effort <code>6</code>, which is worse than <code>2</code>. Dijkstra takes the smaller effort first, and the end stays <code>2</code>.</p>
-<figure class="code"><figcaption><span>Dsa17I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// path cost is the max absolute step, not the sum</span>
-        <span class="tok-k">int</span>[][] h = {{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>}, {<span class="tok-n">3</span>, <span class="tok-n">8</span>, <span class="tok-n">2</span>}, {<span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}};
-        <span class="tok-k">int</span> rows = <span class="tok-n">3</span>, cols = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span>[][] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[rows][cols];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>][<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> e = cur[<span class="tok-n">0</span>], r = cur[<span class="tok-n">1</span>], c = cur[<span class="tok-n">2</span>];
-            <span class="tok-k">if</span> (e != dist[r][c]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> k = <span class="tok-n">0</span>; k &lt; <span class="tok-n">4</span>; k++) {
-                <span class="tok-k">int</span> nr = r + dr[k], nc = c + dc[k];
-                <span class="tok-k">if</span> (nr &lt; <span class="tok-n">0</span> || nc &lt; <span class="tok-n">0</span> || nr &gt;= rows || nc &gt;= cols) <span class="tok-k">continue</span>;
-                <span class="tok-k">int</span> ne = Math.max(e, Math.abs(h[nr][nc] - h[r][c]));
-                <span class="tok-k">if</span> (ne &lt; dist[nr][nc]) {
-                    dist[nr][nc] = ne;
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{ne, nr, nc});
-                }
-            }
-        }
-        System.out.println(dist[<span class="tok-n">2</span>][<span class="tok-n">2</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
-<p><strong>Time and space:</strong> Grid Dijkstra is <code>O(n^2 log n)</code> time with four-direction edges, and the distance table is <code>O(n^2)</code> space.</p>
-<p><strong>Edges:</strong> A <code>1 by 1</code> grid has effort <code>0</code>. A single row still uses the max-step rule. A negative height becomes a positive gap through <code>abs</code>. A duplicate cell pop skips the older larger effort.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/swim-in-rising-water/" rel="noopener noreferrer" target="_blank">Swim in Rising Water</a>. Dijkstra on the time is <code>O(n^2 log n)</code> on the grid.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The water reaches the end at <code>t = 3</code>.</p>
-<p>The grid is <code>0 2 / 1 3</code>. Time at the start is <code>0</code>. Through the left cell, time is <code>max(0, 1) = 1</code>, then the end <code>3</code> makes <code>max(1, 3) = 3</code>. Through the top cell, time is <code>2</code>, then the end is still <code>3</code>. Both paths have max <code>3</code>. Taking the smaller time first still leaves the end at <code>3</code>.</p>
-<figure class="code"><figcaption><span>Dsa17I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// time to enter a cell is the max height seen on the path</span>
-        <span class="tok-k">int</span>[][] h = {{<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">int</span> n = <span class="tok-n">2</span>;
-        <span class="tok-k">int</span>[][] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n][n];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>][<span class="tok-n">0</span>] = h[<span class="tok-n">0</span>][<span class="tok-n">0</span>];
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{h[<span class="tok-n">0</span>][<span class="tok-n">0</span>], <span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> t = cur[<span class="tok-n">0</span>], r = cur[<span class="tok-n">1</span>], c = cur[<span class="tok-n">2</span>];
-            <span class="tok-k">if</span> (t != dist[r][c]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> k = <span class="tok-n">0</span>; k &lt; <span class="tok-n">4</span>; k++) {
-                <span class="tok-k">int</span> nr = r + dr[k], nc = c + dc[k];
-                <span class="tok-k">if</span> (nr &lt; <span class="tok-n">0</span> || nc &lt; <span class="tok-n">0</span> || nr &gt;= n || nc &gt;= n) <span class="tok-k">continue</span>;
-                <span class="tok-k">int</span> nt = Math.max(t, h[nr][nc]);
-                <span class="tok-k">if</span> (nt &lt; dist[nr][nc]) {
-                    dist[nr][nc] = nt;
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{nt, nr, nc});
-                }
-            }
-        }
-        System.out.println(dist[<span class="tok-n">1</span>][<span class="tok-n">1</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> Grid Dijkstra is <code>O(n^2 log n)</code> time and the distance table is <code>O(n^2)</code> space.</p>
-<p><strong>Edges:</strong> A <code>1 by 1</code> grid takes the height of that cell. A cell of <code>0</code> has time <code>0</code>. A negative height is not an input here. One path means the answer is that path's max.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/01-matrix/" rel="noopener noreferrer" target="_blank">01 Matrix</a>. Multi-source BFS is <code>O(rows * cols)</code>. Every 0 is a source.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The distances are <code>0 0 0</code>, <code>0 1 0</code>, and <code>1 2 1</code>.</p>
-<p>Every <code>0</code> starts in the queue at distance <code>0</code>. The middle <code>1</code> becomes <code>1</code> from the <code>0</code> above it. The bottom-left <code>1</code> becomes <code>1</code> from the <code>0</code> above it. The bottom-middle <code>1</code> is not reached on the first step, so it becomes <code>2</code> on the second step. The bottom-right <code>1</code> is <code>1</code> from the <code>0</code> above it.</p>
-<figure class="code"><figcaption><span>Dsa17I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// every 0 is a source, then one step at a time</span>
-        <span class="tok-k">int</span>[][] m = {{<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">int</span> rows = <span class="tok-n">3</span>, cols = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span>[][] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[rows][cols];
-        ArrayDeque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) {
-                <span class="tok-k">if</span> (m[r][c] == <span class="tok-n">0</span>) q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-                <span class="tok-k">else</span> dist[r][c] = -<span class="tok-n">1</span>;
-            }
-        }
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = q.removeFirst();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> k = <span class="tok-n">0</span>; k &lt; <span class="tok-n">4</span>; k++) {
-                <span class="tok-k">int</span> r = cur[<span class="tok-n">0</span>] + dr[k], c = cur[<span class="tok-n">1</span>] + dc[k];
-                <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= rows || c &gt;= cols || dist[r][c] != -<span class="tok-n">1</span>) <span class="tok-k">continue</span>;
-                dist[r][c] = dist[cur[<span class="tok-n">0</span>]][cur[<span class="tok-n">1</span>]] + <span class="tok-n">1</span>;
-                q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-            }
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            System.out.println(dist[r][<span class="tok-n">0</span>] + <span class="tok-s">&quot; &quot;</span> + dist[r][<span class="tok-n">1</span>] + <span class="tok-s">&quot; &quot;</span> + dist[r][<span class="tok-n">2</span>]);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 0 0
-0 1 0
-1 2 1</code></pre></figure>
-<p><strong>Time and space:</strong> Multi-source BFS is <code>O(rows * cols)</code> time and the queue uses <code>O(rows * cols)</code> space.</p>
-<p><strong>Edges:</strong> All zeros leave the whole matrix at <code>0</code>. A lone <code>1</code> with no <code>0</code> stays <code>-1</code>. A duplicate <code>0</code> does not change a distance a second time. A negative cell is not a case for this matrix.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/path-with-maximum-probability/" rel="noopener noreferrer" target="_blank">Path with Maximum Probability</a>. Dijkstra with a max heap. Probabilities multiply. They do not add.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The best probability is <code>0.25</code>.</p>
-<p><code>0→1</code> and <code>1→2</code> are both <code>0.5</code>. The product is <code>0.5 * 0.5 = 0.25</code>. The direct <code>0→2</code> is only <code>0.2</code>. A max heap takes node <code>1</code> at <code>0.5</code> first, then writes <code>0.25</code> over <code>0.2</code>. Probabilities multiply. They are not added.</p>
-<figure class="code"><figcaption><span>Dsa17I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17I7 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">double</span> p; <span class="tok-k">int</span> u;
-        Node(<span class="tok-k">double</span> p, <span class="tok-k">int</span> u) { <span class="tok-k">this</span>.p = p; <span class="tok-k">this</span>.u = u; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// multiply along the edge, take the larger product first</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">3</span>;
-        List&lt;List&lt;<span class="tok-k">double</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">2</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}};
-        <span class="tok-k">double</span>[] succ = {<span class="tok-n">0.5</span>, <span class="tok-n">0.5</span>, <span class="tok-n">0.2</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; edges.length; i++) {
-            <span class="tok-k">int</span> a = edges[i][<span class="tok-n">0</span>], b = edges[i][<span class="tok-n">1</span>];
-            g.get(a).add(<span class="tok-k">new</span> <span class="tok-k">double</span>[]{b, succ[i]});
-            g.get(b).add(<span class="tok-k">new</span> <span class="tok-k">double</span>[]{a, succ[i]});
-        }
-        <span class="tok-k">double</span>[] best = <span class="tok-k">new</span> <span class="tok-k">double</span>[n];
-        best[<span class="tok-n">0</span>] = <span class="tok-n">1</span>;
-        PriorityQueue&lt;Node&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; Double.compare(y.p, x.p));
-        pq.add(<span class="tok-k">new</span> Node(<span class="tok-n">1</span>, <span class="tok-n">0</span>));
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            Node cur = pq.poll();
-            <span class="tok-k">if</span> (cur.p &lt; best[cur.u]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">double</span>[] e : g.get(cur.u)) {
-                <span class="tok-k">int</span> v = (<span class="tok-k">int</span>) e[<span class="tok-n">0</span>];
-                <span class="tok-k">double</span> np = cur.p * e[<span class="tok-n">1</span>];
-                <span class="tok-k">if</span> (np &gt; best[v]) {
-                    best[v] = np;
-                    pq.add(<span class="tok-k">new</span> Node(np, v));
-                }
-            }
-        }
-        System.out.println(best[<span class="tok-n">2</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0.25</code></pre></figure>
-<p><strong>Time and space:</strong> Max-heap Dijkstra is <code>O((V + E) log V)</code> time and the best array is <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> If the start is the end, the probability is <code>1</code>. No path leaves <code>0</code>. An edge of <code>0</code> makes the product <code>0</code>. On two copies of an edge, keep the larger probability.</p></div></details>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>The same four vertices and edges as the graph chapter, each edge one hop. BFS distance from 0 to 3 is 2, through 1 or through 2, and the distance to 1 is 1. Those are the two printed lines. The weighted demo uses edges 0→1 cost 1, 1→3 cost 1, 0→2 cost 4, and 2→3 cost 1. The cheap path to 3 is 0-1-3 with total 2, not the direct-looking 0-2-3 which costs 5. The program prints 2 for vertex 3. The second printed line is the distance it records for vertex 2.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Using DFS for fewest hops. DFS finds a path, not the shortest hop count.</li><li>Running Dijkstra with a negative weight. The first time you settle a vertex is no longer final.</li><li>Updating a distance and forgetting to push the new distance into the priority queue.</li><li>Treating an unreachable vertex as distance 0. Leave it as a sentinel and print the sentinel your program chose.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Unweighted hops.</strong> When every edge has cost <code>1</code>, distance is a hop count.</li><li><strong>2. Weights.</strong> From <code>0</code> to <code>2</code> there is a single hop, but the weight is <code>4</code>.</li><li><strong>3. Limits.</strong> The weights in this graph are <code>1</code> and <code>4</code>.</li><li>if every edge has the same cost, BFS writes the hops, and the first visit is the shortest. If the costs differ, Dijkstra takes out the smaller distance first and relaxes an edge only when the new total is smaller. A negative weight is not a case for this code.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>In the unweighted graph, what are the two paths from <code>0</code> to <code>3</code>, and how many hops does each have?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The paths are <code>0-1-3</code> and <code>0-2-3</code>. Both have <code>2</code> hops.</p>
-<p>The undirected edges are <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, and <code>2-3</code>. There is no direct edge from <code>0</code> to <code>3</code>. The first path has two edges, so the hop count is <code>3 - 1 = 2</code>. The second path also has two edges, so the hop count is <code>2</code> again.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The paths are <code>0-1-3</code> and <code>0-2-3</code>. Both have <code>2</code> hops. The undirected edges are <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, and <code>2-3</code>. There is no direct edge from <code>0</code> to <code>3</code>. The first path has two edges, so the hop count is <code>3 - 1 = 2</code>.</p>
 <figure class="code"><figcaption><span>Dsa17Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q1 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> hops(<span class="tok-k">int</span>[] nodes) { <span class="tok-k">return</span> nodes.length - <span class="tok-n">1</span>; }
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -1191,12 +406,9 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0-1-3 2
-0-2-3 2</code></pre></figure>
-<p><strong>Time and space:</strong> Counting these two paths is <code>O(1)</code> on this four-node graph. BFS for the shortest hop is <code>O(V + E)</code> time and <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> If node <code>3</code> is missing, both paths break and the distance stays <code>-1</code>. A graph of only <code>{0}</code> has hop <code>0</code>. A negative weight is not part of a hop count. A duplicate edge does not raise the hop above <code>1</code> unless the path gains another node.</p></div></details>
+0-2-3 2</code></pre></figure></div></details>
 <ol start="2"><li>What does <code>-1</code> mean in <code>dist</code>, and from which node does <code>3</code> first become <code>2</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>-1</code> means no path yet. <code>3</code> first becomes <code>2</code> from node <code>1</code>.</p>
-<p>Every slot of <code>dist</code> starts at <code>-1</code>, except <code>dist[0] = 0</code>. Node <code>0</code> leaves the queue and writes <code>1</code> onto both <code>1</code> and <code>2</code>. Then node <code>1</code> leaves. <code>3</code> is still <code>-1</code>, so <code>dist[3] = 1 + 1 = 2</code> and the parent is stored as <code>1</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>-1</code> means no path yet. <code>3</code> first becomes <code>2</code> from node <code>1</code>. Every slot of <code>dist</code> starts at <code>-1</code>, except <code>dist[0] = 0</code>. Node <code>0</code> leaves the queue and writes <code>1</code> onto both <code>1</code> and <code>2</code>. Then node <code>1</code> leaves.</p>
 <figure class="code"><figcaption><span>Dsa17Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Arrays;
@@ -1235,12 +447,9 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
 1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> This BFS is <code>O(V + E)</code> time and <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> If no edge reaches <code>3</code>, the parent stays <code>-1</code> and <code>dist[3]</code> stays <code>-1</code>. A single node <code>{0}</code> has distance <code>0</code>, not <code>-1</code>. There is no negative weight here. If <code>1</code> is a neighbour twice, the first visit stays the parent.</p></div></details>
+2</code></pre></figure></div></details>
 <ol start="3"><li>When <code>3</code> is seen a second time from <code>2</code>, why does the code not change the distance?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The distance stays <code>2</code> on the second look. The code does not change it.</p>
-<p>The first visit, from <code>1</code>, has already written <code>dist[3] = 2</code>. When <code>2</code> leaves the queue, <code>3</code> is a neighbour, but <code>dist[3]</code> is no longer <code>-1</code>. The check fails, so <code>+ 1</code> does not run again. A hop from <code>2</code> would also be <code>1 + 1 = 2</code>, equal to the old value, so a rewrite would not help.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The distance stays <code>2</code> on the second look. The code does not change it. The first visit, from <code>1</code>, has already written <code>dist[3] = 2</code>. When <code>2</code> leaves the queue, <code>3</code> is a neighbour, but <code>dist[3]</code> is no longer <code>-1</code>.</p>
 <figure class="code"><figcaption><span>Dsa17Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Arrays;
@@ -1279,192 +488,16 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-2</code></pre></figure>
-<p><strong>Time and space:</strong> The check is <code>O(1)</code>. The full BFS is <code>O(V + E)</code> time and <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> If <code>3</code> is never seen, the distance stays <code>-1</code>. One path means there is no second visit. Closing the door this way can be wrong with a negative weight. A duplicate edge still keeps the first <code>2</code>.</p></div></details>
-<ol start="4"><li>In the weighted graph, which path gives <code>3</code> the cost <code>2</code>? What is the total of <code>0-2-3</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Cost <code>2</code> comes from the path <code>0-1-3</code>. The total of <code>0-2-3</code> is <code>5</code>.</p>
-<p>The directed weights are <code>0→1</code> = <code>1</code>, <code>1→3</code> = <code>1</code>, <code>0→2</code> = <code>4</code>, and <code>2→3</code> = <code>1</code>. <code>1 + 1 = 2</code>. <code>4 + 1 = 5</code>. <code>5</code> is larger, so <code>dist[3]</code> stays at <code>2</code>.</p>
-<figure class="code"><figcaption><span>Dsa17Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 0-1-3 is 1+1, and 0-2-3 is 4+1</span>
-        <span class="tok-k">int</span> viaLeft = <span class="tok-n">1</span> + <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> viaRight = <span class="tok-n">4</span> + <span class="tok-n">1</span>;
-        System.out.println(viaLeft);
-        System.out.println(viaRight);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-5</code></pre></figure>
-<p><strong>Time and space:</strong> Adding the two paths is <code>O(1)</code>. Dijkstra is <code>O((V + E) log V)</code> time and <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> If <code>2→3</code> is missing, the path of <code>5</code> does not exist, and <code>2</code> still stands. A direct <code>0→3</code> of weight <code>10</code> still loses to <code>2</code>. A negative weight can pull <code>5</code> under <code>2</code>. A duplicate <code>1→3</code> keeps the smaller weight.</p></div></details>
-<ol start="5"><li>Why does Dijkstra take node <code>3</code> out of the queue before node <code>2</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Node <code>3</code> leaves first because its distance is <code>2</code> and node <code>2</code> is still <code>4</code>.</p>
-<p>From <code>0</code>, <code>dist[1] = 1</code> and <code>dist[2] = 4</code>. Then <code>1</code> leaves and writes <code>dist[3] = 1 + 1 = 2</code>. The queue holds <code>{2, 3}</code> and <code>{4, 2}</code>. <code>2 &lt; 4</code>, so the next pop is node <code>3</code>, not node <code>2</code>.</p>
-<figure class="code"><figcaption><span>Dsa17Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// after node 1, the queue holds 2 for node 3 and 4 for node 2</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
-        List&lt;List&lt;<span class="tok-k">int</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) g.get(e[<span class="tok-n">0</span>]).add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e[<span class="tok-n">1</span>], e[<span class="tok-n">2</span>]});
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> d = cur[<span class="tok-n">0</span>], u = cur[<span class="tok-n">1</span>];
-            <span class="tok-k">if</span> (d != dist[u]) <span class="tok-k">continue</span>;
-            <span class="tok-k">if</span> (u == <span class="tok-n">3</span>) {
-                <span class="tok-c">// 2 is still waiting at dist 4, so 3 wins the next pop</span>
-                System.out.println(u);
-                System.out.println(d);
-                System.out.println(dist[<span class="tok-n">2</span>]);
-                <span class="tok-k">return</span>;
-            }
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : g.get(u)) {
-                <span class="tok-k">if</span> (d + e[<span class="tok-n">1</span>] &lt; dist[e[<span class="tok-n">0</span>]]) {
-                    dist[e[<span class="tok-n">0</span>]] = d + e[<span class="tok-n">1</span>];
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{dist[e[<span class="tok-n">0</span>]], e[<span class="tok-n">0</span>]});
-                }
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-2
-4</code></pre></figure>
-<p><strong>Time and space:</strong> One pop is <code>O(log V)</code>. Full Dijkstra is <code>O((V + E) log V)</code> time and <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> Without <code>1→3</code>, node <code>3</code> never enters the queue and node <code>2</code> leaves first. A single node only pops <code>{0, 0}</code>. A negative weight can break the rule that the smaller pop is final. If <code>2</code> and <code>4</code> were equal, both pops would be valid and the order would depend on the comparator.</p></div></details>
-<ol start="6"><li>Which old entry does the line <code>d != dist[u]</code> skip?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> In this sample the line skips no old entry. The skip count is <code>0</code>.</p>
-<p>The four pops are <code>{0,0}</code>, <code>{1,1}</code>, <code>{2,3}</code>, and <code>{4,2}</code>. Each time <code>d</code> equals <code>dist[u]</code> at that moment. The line skips a pair when an older larger pair is still in the queue and a later relax has already made <code>dist[u]</code> smaller. Here the first distance of every node is the last one, so a second pair is never queued.</p>
-<figure class="code"><figcaption><span>Dsa17Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// count pops whose d is no longer dist[u]</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">4</span>;
-        List&lt;List&lt;<span class="tok-k">int</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) g.get(e[<span class="tok-n">0</span>]).add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e[<span class="tok-n">1</span>], e[<span class="tok-n">2</span>]});
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">int</span> skipped = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">int</span> d = cur[<span class="tok-n">0</span>], u = cur[<span class="tok-n">1</span>];
-            System.out.println(d + <span class="tok-s">&quot;,&quot;</span> + u);
-            <span class="tok-k">if</span> (d != dist[u]) { skipped++; <span class="tok-k">continue</span>; }
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : g.get(u)) {
-                <span class="tok-k">if</span> (d + e[<span class="tok-n">1</span>] &lt; dist[e[<span class="tok-n">0</span>]]) {
-                    dist[e[<span class="tok-n">0</span>]] = d + e[<span class="tok-n">1</span>];
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{dist[e[<span class="tok-n">0</span>]], e[<span class="tok-n">0</span>]});
-                }
-            }
-        }
-        System.out.println(skipped);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0,0
-1,1
-2,3
-4,2
-0</code></pre></figure>
-<p><strong>Time and space:</strong> The guard is <code>O(1)</code>. Dijkstra is <code>O((V + E) log V)</code> time and <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> One node still has skip count <code>0</code>. With no edges, only <code>{0,0}</code> leaves. A negative weight can bring a smaller <code>d</code> later, and the older larger pair is the one that gets skipped. A duplicate relax that queues two pairs skips the larger one.</p></div></details>
-<ol start="7"><li>Why do a hop count and Dijkstra say <code>1</code> and <code>4</code> at node <code>2</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Node <code>2</code> has hop <code>1</code> and Dijkstra cost <code>4</code>.</p>
-<p>On the unweighted graph, <code>0-2</code> is one edge, so BFS writes <code>hop[2] = 0 + 1 = 1</code>. On the weighted graph, that same direction <code>0→2</code> has weight <code>4</code>. There is no second path to <code>2</code>, so <code>dist[2] = 4</code>. The hop <code>1</code> counts edges. The <code>4</code> adds weight.</p>
-<figure class="code"><figcaption><span>Dsa17Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.PriorityQueue;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa17Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one undirected edge is hop 1; the directed weight is 4</span>
-        List&lt;List&lt;Integer&gt;&gt; ug = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) ug.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] undirected = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : undirected) {
-            ug.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            ug.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">int</span>[] hop = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
-        Arrays.fill(hop, -<span class="tok-n">1</span>);
-        ArrayDeque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        q.add(<span class="tok-n">0</span>);
-        hop[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span> u = q.removeFirst();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : ug.get(u)) {
-                <span class="tok-k">if</span> (hop[v] == -<span class="tok-n">1</span>) {
-                    hop[v] = hop[u] + <span class="tok-n">1</span>;
-                    q.addLast(v);
-                }
-            }
-        }
-        List&lt;List&lt;<span class="tok-k">int</span>[]&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] directed = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : directed) g.get(e[<span class="tok-n">0</span>]).add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{e[<span class="tok-n">1</span>], e[<span class="tok-n">2</span>]});
-        <span class="tok-k">int</span>[] dist = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">4</span>];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        PriorityQueue&lt;<span class="tok-k">int</span>[]&gt; pq = <span class="tok-k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[<span class="tok-n">0</span>], b[<span class="tok-n">0</span>]));
-        pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, <span class="tok-n">0</span>});
-        <span class="tok-k">while</span> (!pq.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = pq.poll();
-            <span class="tok-k">if</span> (cur[<span class="tok-n">0</span>] != dist[cur[<span class="tok-n">1</span>]]) <span class="tok-k">continue</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : g.get(cur[<span class="tok-n">1</span>])) {
-                <span class="tok-k">if</span> (cur[<span class="tok-n">0</span>] + e[<span class="tok-n">1</span>] &lt; dist[e[<span class="tok-n">0</span>]]) {
-                    dist[e[<span class="tok-n">0</span>]] = cur[<span class="tok-n">0</span>] + e[<span class="tok-n">1</span>];
-                    pq.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{dist[e[<span class="tok-n">0</span>]], e[<span class="tok-n">0</span>]});
-                }
-            }
-        }
-        System.out.println(hop[<span class="tok-n">2</span>]);
-        System.out.println(dist[<span class="tok-n">2</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-4</code></pre></figure>
-<p><strong>Time and space:</strong> BFS is <code>O(V + E)</code>. Dijkstra is <code>O((V + E) log V)</code> time and <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> Without the <code>0-2</code> edge, the hop stays <code>-1</code> and the weight is missing too. A lone node <code>2</code> is not the start. A negative weight could pull <code>4</code> downward, and this code is not for that case. A duplicate <code>0→2</code> keeps the smaller weight, while the hop is still <code>1</code>.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>On paper, write the distance of all four nodes in both graphs, starting from <code>0</code>. In the unweighted graph, <code>0</code> should be <code>0</code>, <code>1</code> should be <code>1</code>, <code>2</code> should be <code>1</code>, and <code>3</code> should be <code>2</code>. In the weighted graph, <code>0</code> should be <code>0</code>, <code>1</code> should be <code>1</code>, <code>2</code> should be <code>4</code>, and <code>3</code> should be <code>2</code>. Then one more question: if a directed edge from <code>0</code> to <code>3</code> with weight <code>10</code> is added, what does <code>dist[3]</code> stay? If the weight is <code>1</code>, what does it become? Write it by Dijkstra's rule, not by hops.</p>
-<p>Weight <code>10</code> does not improve <code>3</code>, because <code>2</code> is already smaller. <code>dist[3]</code> stays <code>2</code>. Weight <code>1</code> does improve it, because <code>0 + 1</code> is smaller than the <code>2</code> so far. <code>dist[3]</code> becomes <code>1</code>. The <code>4</code> of node <code>2</code> stays the same in both thoughts, because the new edge does not touch <code>2</code>. After the paper, run the files without changing them and match their pairs of prints with your table. The first line of <code>BfsDistance</code> is the unweighted <code>3</code>. The second line of <code>DijkstraDemo</code> is the weighted <code>2</code>. These two numbers are the ones that often get mixed up.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Why is an unweighted distance a hop?</summary><div class="qa__a prose"><p>In this graph an edge has no separate price. Crossing one edge is one hop. From <code>0</code> to <code>1</code> there is one edge, so the distance is <code>1</code>. Both paths from <code>0</code> to <code>3</code> have two edges, so the distance is <code>2</code>. The code writes that by adding <code>+ 1</code> to <code>dist[u]</code>.</p>
-<p><code>dist[0] = 0</code> because no edge has been crossed yet at the start. Everything else starts at <code>-1</code>, which means there is no path yet. The first time a neighbour is seen, a hop count replaces <code>-1</code>. The first line of the output is the hop of <code>3</code>, and the second is the hop of <code>1</code>.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why is the first visit the shortest?</summary><div class="qa__a prose"><p>BFS takes out the nodes that were discovered at fewer hops first. A new neighbour found from them has hop <code>dist[u] + 1</code>. A later path will have at least that many hops, because every edge adds one hop. That is why the first value written is the small one.</p>
-<p>The code closes this with <code>dist[v] == -1</code>. <code>3</code> first becomes <code>2</code> from <code>1</code>. When it is seen again from <code>2</code>, the check fails and the old <code>2</code> stays. Both paths in this graph are equal. If the second path were longer, the first value would still be correct. When the weights differ, closing the door this way can be wrong. That is the next section.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does Dijkstra write 2 for node 3?</summary><div class="qa__a prose"><p>The weight from <code>0</code> to <code>1</code> is <code>1</code>, and the weight from <code>1</code> to <code>3</code> is <code>1</code>. The sum of the two is <code>2</code>. When node <code>1</code> comes out of the queue, it has distance <code>1</code>, and relax writes <code>dist[3]</code> as <code>2</code>. The sum from <code>0</code> through <code>2</code> to <code>3</code> is <code>4 + 1 = 5</code>. <code>5</code> is not smaller than this <code>2</code>, so later there is no update from node <code>2</code>.</p>
-<p>The queue takes node <code>3</code> out, with distance <code>2</code>, before node <code>2</code>, because <code>2</code> is smaller than <code>4</code> at that moment. Node <code>3</code> has no outgoing edge, so no new number is built on that pop. The first line of the print is that same <code>2</code>.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is the distance of node 2 equal to 4?</summary><div class="qa__a prose"><p>In this drawing there is one edge to <code>2</code>, from <code>0</code> to <code>2</code>, with weight <code>4</code>. There is no second path to <code>2</code>, because the graph is directed and there is no edge back from <code>3</code>. The first relax writes <code>dist[2] = 4</code>. Later nothing makes it smaller.</p>
-<p>Look at it as hops and it is one hop. Look at it as weight and it is <code>4</code>. The file prints the weight. That is why the second line of <code>DijkstraDemo</code> is <code>4</code>. If you expect <code>1</code>, you are applying the BFS <code>+ 1</code> to this graph. Here it is not <code>+ 1</code>. It is <code>+ w</code>.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why should a negative weight not be run in this code?</summary><div class="qa__a prose"><p>This Dijkstra is straight when the weights are not negative. Taking the smaller distance out first means: the node you are taking out now with the best <code>d</code> will not become cheaper later. A negative edge can break that promise. You will already have treated the node as final, and a later path will make it cheaper.</p>
-<p>A negative cycle does not even stop the loop. The distance keeps falling, and new pairs keep arriving in the queue. The weights in this file are <code>1</code> and <code>4</code>. Both are positive. Do not make them negative and run this same <code>main</code>. After that change the sample output will no longer be the output of this chapter.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why does a BFS hop count read wrong when the weights differ?</summary><div class="qa__a prose"><p>A hop count treats every edge as one. In the weighted graph there is one edge from <code>0</code> to <code>2</code> and there are two edges from <code>0</code> to <code>3</code>. BFS would call <code>2</code> near. The weights say the cost of <code>2</code> is <code>4</code> and the cost of <code>3</code> is <code>2</code>. Two cheap edges are cheaper than one expensive edge. The code that does <code>+ 1</code> never reads the weight column.</p>
-<p><code>BfsDistance</code> is correct on the unweighted file, because there every edge has the same cost and the first visit is the shortest. <code>DijkstraDemo</code> looks for the smaller total when the costs differ. The question starts with the same word, distance. The unit is different. One counts hops. The other adds weights.</p></div></details></div>
+2</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is an unweighted distance a hop?</summary><div class="qa__a prose"><p>In this graph an edge has no separate price. Crossing one edge is one hop. From <code>0</code> to <code>1</code> there is one edge, so the distance is <code>1</code>. Both paths from <code>0</code> to <code>3</code> have two edges, so the distance is <code>2</code>. The code writes that by adding <code>+ 1</code> to <code>dist[u]</code>.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is the first visit the shortest?</summary><div class="qa__a prose"><p>BFS takes out the nodes that were discovered at fewer hops first. A new neighbour found from them has hop <code>dist[u] + 1</code>. A later path will have at least that many hops, because every edge adds one hop. That is why the first value written is the small one.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does Dijkstra write 2 for node 3?</summary><div class="qa__a prose"><p>The weight from <code>0</code> to <code>1</code> is <code>1</code>, and the weight from <code>1</code> to <code>3</code> is <code>1</code>. The sum of the two is <code>2</code>. When node <code>1</code> comes out of the queue, it has distance <code>1</code>, and relax writes <code>dist[3]</code> as <code>2</code>. The sum from <code>0</code> through <code>2</code> to <code>3</code> is <code>4 + 1 = 5</code>.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is the distance of node 2 equal to 4?</summary><div class="qa__a prose"><p>In this drawing there is one edge to <code>2</code>, from <code>0</code> to <code>2</code>, with weight <code>4</code>. There is no second path to <code>2</code>, because the graph is directed and there is no edge back from <code>3</code>. The first relax writes <code>dist[2] = 4</code>. Later nothing makes it smaller.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why should a negative weight not be run in this code?</summary><div class="qa__a prose"><p>This Dijkstra is straight when the weights are not negative. Taking the smaller distance out first means: the node you are taking out now with the best <code>d</code> will not become cheaper later. A negative edge can break that promise. You will already have treated the node as final, and a later path will make it cheaper.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
+<ol><li><a href="https://leetcode.com/problems/network-delay-time/" rel="noopener noreferrer" target="_blank">Network Delay Time</a> — Medium</li><li><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" rel="noopener noreferrer" target="_blank">Cheapest Flights Within K Stops</a> — Medium</li><li><a href="https://leetcode.com/problems/path-with-minimum-effort/" rel="noopener noreferrer" target="_blank">Path With Minimum Effort</a> — Medium</li><li><a href="https://leetcode.com/problems/shortest-path-in-binary-matrix/" rel="noopener noreferrer" target="_blank">Shortest Path in Binary Matrix</a> — Medium</li><li><a href="https://leetcode.com/problems/swim-in-rising-water/" rel="noopener noreferrer" target="_blank">Swim in Rising Water</a> — Hard</li><li><a href="https://leetcode.com/problems/path-with-maximum-probability/" rel="noopener noreferrer" target="_blank">Path with Maximum Probability</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../graphs-bfs-dfs/"><span>Previous</span><strong>Graphs BFS/DFS</strong></a><a class="pager__next" href="../greedy/"><span>Next</span><strong>Greedy</strong></a></nav>
     </div>
       

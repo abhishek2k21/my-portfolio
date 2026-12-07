@@ -71,32 +71,30 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 4 of 23</p>
       <p class="lede">Base case, the call stack, factorial, aur digit sum.</p>
       <ul class="meta">
-        <li>27 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=recursion">recursion</a> <a class="tag" href="../../../search/?tag=base-case">base-case</a> <a class="tag" href="../../../search/?tag=stack">stack</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-base-case">1. Base case</a><ol><li><a href="#hi-11-the-stop">1.1 The stop</a></li><li><a href="#hi-12-factorial">1.2 Factorial</a></li></ol></li><li><a href="#hi-2-the-call-stack">2. The call stack</a><ol><li><a href="#hi-21-each-call-waits">2.1 Each call waits</a></li><li><a href="#hi-22-a-smaller-problem">2.2 A smaller problem</a></li></ol></li><li><a href="#hi-3-digit-sum">3. Digit sum</a><ol><li><a href="#hi-31-last-digit">3.1 Last digit</a></li><li><a href="#hi-32-trust-the-rest">3.2 Trust the rest</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-base-case">1. Base case</a></li><li><a href="#hi-2-the-call-stack">2. The call stack</a></li><li><a href="#hi-3-digit-sum">3. Digit sum</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Recursion ka matlab hai ek method khud ko call kare. Aap methods bana chuke ho. Aapne ek method se doosri method ko bulaya hoga. Yahan bulane wali aur bulayi gayi method ka naam same hai. Farq sirf itna hai ki har call thoda chhota sawal leke jaati hai.</p>
 <p>Is chapter mein teen sawal hain. Base case ke bina yeh call rukti kyun nahi? Call stack har wait ko kaise yaad rakhti hai? Digit sum aakhri digit aur bache hue number ko alag kyun karta hai, aur chhote call pe bharosa kyun karte hain?</p>
 <p>Do programs hain. <code>fact(5)</code> hai <code>120</code>. <code>fact(1)</code> hai <code>1</code>. <code>123</code> ke digits ka sum <code>6</code> hai. <code>9</code> ka sum <code>9</code> hai. Yeh numbers chhote hain, taaki aap har call ko paper pe likh sako. Bada input abhi mat lena. Stack ki gehraai bhi ek limit hai. Woh baat beech mein aayegi.</p>
 <p>Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane nahi aaya. Yeh aaya hai taaki aap &quot;chhota sawal, phir jodna&quot; seekh lo. Baad ke trees isi habit pe chalenge. Number pe practice sasti hai. Tree pe wahi galti mehengi padti hai.</p>
-<h2 id="hi-1-base-case"><a href="#hi-1-base-case">1. Base case</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Recursive method apne aap ko chhote input pe call karti hai aur base case pe rukti hai. Call stack har waiting call ko tab tak rakhta hai jab tak base case return na kare. n ka factorial n guna factorial of n - 1 hai, aur 1 ya 0 ka factorial 1 hai. n ka digit sum aakhri digit plus n / 10 ka digit sum hai, aur 0 ka sum 0 hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force ek loop likhta hai aur saath mein aisi recursion jo chhota nahi hoti, woh kabhi return nahi karti. Better version pehle base case ka naam leta hai, phir ek chhoti call. In do problems ke liye optimal form wahi ek chhoti call hai: factorial ko har n ki list nahi chahiye, aur digit sum ko loop plus stack nahi chahiye. Memoization baad ka chapter hai. Yahan jeet woh base case hai jise aap ungli se dikha sako.</p>
+<h3 id="hi-1-base-case"><a href="#hi-1-base-case">1. Base case</a></h3>
 <p>Base case woh line hai jo dubara call nahi karti. Woh ek seedha jawab deti hai. Bina is line ke recursion ek hi sawal ko hamesha ke liye poochti rehti hai.</p>
-<h3 id="hi-11-the-stop"><a href="#hi-11-the-stop">1.1 The stop</a></h3>
+<h4 id="hi-11-the-stop"><a href="#hi-11-the-stop">1.1 The stop</a></h4>
 <p>Jaise aap ek chhote cousin se kehte ho, &quot;yeh thoda chhota hisaab laga ke de.&quot; Woh apne aur chhote cousin se wahi kehta hai. Kisi ek ko kehna padega, &quot;ab aur chhota kuch nahi, yeh raha jawab.&quot; Woh cousin base case hai. Woh rukta hai.</p>
-<p><code>fact</code> mein woh line <code>if (n &lt;= 1) return 1</code> hai. <code>n</code> ek ya usse chhota ho to method <code>1</code> lautaata hai. Woh <code>fact(n - 1)</code> nahi bulata. Rukna hi is line ka kaam hai. <code>return 1</code> isliye, kyunki aage multiply hoga. Agar yahan <code>0</code> lautoge, to poora product <code>0</code> ban jayega. <code>5 * 4 * 3 * 2 * 0</code> barah nahi hota. Yeh <code>0</code> hota hai. <code>1</code> se multiply number ko nahi badalta. Isliye chhoti factorials <code>1</code> hain. <code>1!</code> bhi <code>1</code> hai. <code>0!</code> ko bhi maths <code>1</code> maanti hai. Yeh code <code>n &lt;= 1</code> se dono ko <code>1</code> de deta hai.</p>
-<p>Base case pehle likho, recursive call baad mein. Aadat yeh rakho. Warna aankh call pe atak jaati hai aur rukna bhool jaati hai. Compiler yeh bhool nahi pakadta. Program chalta hai, phir stack khatam hone pe girta hai. <code>StackOverflowError</code> aati hai. Yeh <code>Exception</code> wala chapter baad mein hai. Abhi itna jaan lo: infinite recursion crash hai, galat number nahi.</p>
-<p><code>n</code> ko har call pe chhota karna bhi rukne ka hissa hai. Base case ek darwaza hai. <code>n - 1</code> woh raasta hai jo darwaze tak le jaata hai. Darwaza ho aur raasta na ho, to aap us tak pahunchte hi nahi. <code>fact(n)</code> jo <code>fact(n)</code> ko hi bulaye, base case ke hote hue bhi nahi rukega. Input same hai. Condition kabhi sach nahi hoti agar shuru ka <code>n</code> bada ho.</p>
-<h3 id="hi-12-factorial"><a href="#hi-12-factorial">1.2 Factorial</a></h3>
-<p><code>fact(5)</code> ka matlab <code>5 * fact(4)</code> hai. <code>fact(4)</code> ka matlab <code>4 * fact(3)</code> hai. Aise hi <code>fact(2)</code> ka matlab <code>2 * fact(1)</code> hai. <code>fact(1)</code> base hai. Woh <code>1</code> de deta hai. Ab wapas chadhte hain. <code>2 * 1 = 2</code>. <code>3 * 2 = 6</code>. <code>4 * 6 = 24</code>. <code>5 * 24 = 120</code>. Yahi pehli line hai.</p>
+<h4 id="hi-12-factorial"><a href="#hi-12-factorial">1.2 Factorial</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fact(5) = 5 * fact(4)
 fact(4) = 4 * fact(3)
 fact(3) = 3 * fact(2)
 fact(2) = 2 * fact(1)
 fact(1) = 1</code></pre></figure>
 <p><code>fact(1)</code> seedha <code>1</code> hai. Doosri line yahi hai. Woh <code>fact(0)</code> ko nahi bulata, kyunki <code>n &lt;= 1</code> pehle hi pakad leta hai. <code>fact(0)</code> bhi isi code mein <code>1</code> hota, lekin yeh <code>main</code> use bulati nahi. Dono calls jaan bujh ke chhoti hain.</p>
-<p>Kyun multiply <code>n</code> se hota hai, <code>n - 1</code> se nahi? Is frame ka kaam apna <code>n</code> lagana hai. Chhota factorial cousin de chuka hai. <code>5</code> logon ki line mein aakhri aadmi <code>5</code> jagah pe baith sakta hai, bachi hui line <code>fact(4)</code> hai. Yeh kahani yaad rakhne ke liye hai. Code mein kahani ek line hai: <code>return n * fact(n - 1)</code>.</p>
-<p>Negative <code>n</code> is method ka wada nahi hai. <code>n &lt;= 1</code> use bhi <code>1</code> de dega. <code>-3</code> factorial nahi hai. Interview mein bolo: &quot;main non-negative maan raha hoon.&quot; Warna base case infinite minus mein chali jaati hai agar aap sirf <code>n == 0</code> pe ruko aur caller negative bheje. <code>&lt;=</code> yahan ek suraksha hai chhote positive ke liye. Negative ko sach mein rokna ho to alag check chahiye. Is file mein woh nahi hai.</p>
 <figure class="code"><figcaption><span>FactorialDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FactorialDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
         <span class="tok-k">if</span> (n &lt;= <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-n">1</span>;
@@ -112,37 +110,22 @@ fact(1) = 1</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>120
 1</code></pre></figure>
 <p><code>fact(5)</code> hai <code>120</code>. <code>fact(1)</code> hai <code>1</code>, kyunki base case wahi return karta hai. Beech ke <code>24</code> aur <code>6</code> print nahi hote. Woh stack ke andar ke answers hain. Aap unhe paper pe likh chuke ho.</p>
-<h2 id="hi-2-the-call-stack"><a href="#hi-2-the-call-stack">2. The call stack</a></h2>
+<h3 id="hi-2-the-call-stack"><a href="#hi-2-the-call-stack">2. The call stack</a></h3>
 <p>Har call ek frame hai. Frame apna <code>n</code> yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai. Frames ka dher stack hai.</p>
-<h3 id="hi-21-each-call-waits"><a href="#hi-21-each-call-waits">2.1 Each call waits</a></h3>
-<p><code>fact(5)</code> multiply nahi kar sakta jab tak <code>fact(4)</code> wapas na aaye. Woh wait karta hai. <code>fact(4)</code> bhi wait karta hai. Yeh wait khatam nahi hoti jab tak <code>fact(1)</code> seedha <code>1</code> na de. Us pal paanch frames zinda hain. Sabse upar wala, jo sabse pehle bana tha, abhi bhi <code>5</code> yaad rakhe hue hai. Neeche wala base hai.</p>
-<p>Wapas aate waqt neeche wala frame khatam hota hai. Uska number upar wale ko milta hai. Upar wala multiply karke khud khatam hota hai. Dher chhota hota jaata hai. Ant mein <code>main</code> ko <code>120</code> milta hai. <code>main</code> bhi ek frame tha. Woh <code>fact</code> ke frames ke neeche wait kar raha tha.</p>
-<p>Yeh memory hai. Har frame ka kharcha hai. <code>fact(5)</code> pe yeh chhota hai. <code>fact(10000)</code> pe <code>int</code> beech mein overflow karega, kyunki product bahut bada ho jayega. Stack bhi itni lambi wait pe gir sakti hai. Yeh do seemayein alag hain. Recursion ki gehraai input jitni ho, to bade input pe yeh darr asli hai. Factorial ki gehraai <code>n</code> hai, kyunki har call <code>n</code> ko sirf ek se ghatati hai.</p>
-<p>Loop mein yeh dher nahi banta. Ek hi frame <code>n</code> ko ghatata rehta hai. Time dono ka <code>O(n)</code> ho sakta hai. Space recursion mein <code>O(n)</code> frames hai, loop mein <code>O(1)</code> hai. Yeh pichhli complexity ki bhasha hai. Yahan usse yeh dekhna hai ki wait muft nahi hai. Stack woh bill hai.</p>
-<h3 id="hi-22-a-smaller-problem"><a href="#hi-22-a-smaller-problem">2.2 A smaller problem</a></h3>
-<p>Recursive call ko aap tabhi likh sakte ho jab aap chhote sawal pe bharosa karo. <code>fact(5)</code> ke frame ko <code>fact(4)</code> ka poora table nahi likhna. Use sirf itna pata hai: jo bhi number wapas aayega, use <code>5</code> se guna karna hai. Agar chhota jawab sahi hai, to yeh jawab bhi sahi hai. Base case chhote se chhote sawal ko sahi banata hai. Uske upar har layer ek sahi layer aur jodti hai.</p>
-<p>Yeh bharosa tab toot jaata hai jab chhota sawal sach mein chhota na ho. <code>n - 1</code> chhota hai. <code>n</code> wapas <code>n</code> ko de dena chhota nahi hai. <code>n - 2</code> bhi chhota hai, lekin phir aap ek value kood dete ho. Factorial mein kood galat hai, kyunki beech ka multiply gayab ho jayega. Shrink utna hi rakho jitna rule maange. Yahan rule ek kam hai.</p>
-<p>Do recursive calls bhi ho sakti hain. Sorting ke merge mein aisa hoga: aadha left, aadha right. Wahan bhi har call range ko chhota karti hai, aur base ek element pe rukta hai. Aaj ek call kaafi hai. Habit wahi hai. Chhota banao. Bharosa karo. Wapas aake jodo.</p>
+<h4 id="hi-22-a-smaller-problem"><a href="#hi-22-a-smaller-problem">2.2 A smaller problem</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fact(1) returns 1
 fact(2) waits, then 2 * 1
 fact(3) waits, then 3 * 2
 fact(4) waits, then 4 * 6
 fact(5) waits, then 5 * 24</code></pre></figure>
-<p>Upar se neeche call jaati hai. Neeche se upar number aata hai. In dono dishaon ko ek mat samajhna. Paper pe pehle neeche tak likho. Phir upar ki taraf multiply karo. Jo log seedha <code>120</code> likh dete hain, woh stack nahi dekh rahe. Chhote <code>n</code> pe poora dher likhna hi practice hai.</p>
-<h2 id="hi-3-digit-sum"><a href="#hi-3-digit-sum">3. Digit sum</a></h2>
+<h3 id="hi-3-digit-sum"><a href="#hi-3-digit-sum">3. Digit sum</a></h3>
 <p>Digit sum wahi shape hai, alag jod. Multiply ki jagah aakhri digit plus bacha hua number. Base ab <code>0</code> hai, kyunki jod mein khali ka jawab <code>0</code> hota hai.</p>
-<h3 id="hi-31-last-digit"><a href="#hi-31-last-digit">3.1 Last digit</a></h3>
-<p>Decimal number mein aakhri digit <code>n % 10</code> hai. <code>123 % 10</code> hai <code>3</code>. <code>9 % 10</code> hai <code>9</code>. Bacha hua number <code>n / 10</code> hai, integer division. <code>123 / 10</code> hai <code>12</code>. Point ka hissa Java kaat deti hai. Yahan wahi chahiye. <code>3</code> alag se save ho chuka hai. <code>12</code> mein woh nahi rehna chahiye.</p>
-<p><code>9 / 10</code> hai <code>0</code>. Ek digit ke baad kuch nahi bachta. Yeh zero base tak pahunchaata hai. <code>sum(9)</code> phir bhi ek recursive call karta hai. Woh call <code>sum(0)</code> hai. Kuch log <code>n &lt; 10</code> pe seedha <code>n</code> return kar dete hain. Woh bhi sahi sum deta hai. Is file ka rule alag hai, aur ek hai: jab tak number zero na ho, aakhri digit uthao aur baaki ko call do. Single digit ke liye doosra rule nahi hai.</p>
-<p><code>sum(0)</code> hai <code>0</code>. Aur digits nahi hain. Unka sum zero hai. <code>return 0</code> multiply wale <code>1</code> se alag hai. Jod ka khali element <code>0</code> hota hai. Guna ka khali element <code>1</code> hota hai. Base case operation ke hisaab se badalta hai. Use copy karke mat chipka dena.</p>
-<h3 id="hi-32-trust-the-rest"><a href="#hi-32-trust-the-rest">3.2 Trust the rest</a></h3>
-<p><code>sum(123)</code> apne frame mein sirf <code>3</code> dekhta hai. <code>1</code> aur <code>2</code> ko woh <code>sum(12)</code> pe chhod deta hai. Use yakeen hai ki <code>sum(12)</code> unka sum le aayega. <code>sum(12)</code> sirf <code>2</code> dekhta hai aur <code>sum(1)</code> pe bharosa karta hai. <code>sum(1)</code> sirf <code>1</code> dekhta hai aur <code>sum(0)</code> se <code>0</code> leta hai. Wapas: <code>1 + 0 = 1</code>, phir <code>2 + 1 = 3</code>, phir <code>3 + 3 = 6</code>. Program ki pehli line <code>6</code> hai.</p>
+<h4 id="hi-32-trust-the-rest"><a href="#hi-32-trust-the-rest">3.2 Trust the rest</a></h4>
 <p><code>sum(9)</code> hai <code>9 + sum(0)</code>. <code>sum(0)</code> hai <code>0</code>. Total <code>9</code>. Doosri line yahi hai. Ek digit apna hi sum hai. Extra call ne <code>0</code> joda. Number nahi badla. Yeh bekaar nahi hai. Yeh ek rule ko do rules banne se rokta hai.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>sum(123) = 3 + sum(12)
 sum(12)  = 2 + sum(1)
 sum(1)   = 1 + sum(0)
 sum(0)   = 0</code></pre></figure>
-<p>Loop se bhi yahi nikalta hai. <code>while</code> mein <code>% 10</code> jodo aur <code>/ 10</code> karte jao jab tak number khatam na ho. Time dono ka digits jitna hai. Recursion stack pe utni hi frames rakhti hai jitne digits hain. <code>123</code> pe teen-char frames hain. Koi darr nahi. Lakh digits ka number yahan <code>int</code> mein aayega hi nahi. <code>int</code> ka size pehle khatam hoga. Is example mein stack ko dekhna hai, speed record nahi banana.</p>
 <p>Negative number is method ka wada nahi hai. Java mein negative <code>% 10</code> negative digit de sakta hai. Sum ajeeb ho jayega. Caller se non-negative lo. <code>main</code> <code>123</code> aur <code>9</code> bhejti hai. Dono safe hain.</p>
 <blockquote class="note"><p>Yaad rakho: base case ke bina recursion rukti nahi. Har call chhota sawal poochti hai aur stack pe wait karti hai. Digit sum mein aakhri digit <code>% 10</code> hai aur baaki <code>/ 10</code>.</p></blockquote>
 <figure class="code"><figcaption><span>DigitSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DigitSum {
@@ -160,179 +143,15 @@ sum(0)   = 0</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
 9</code></pre></figure>
 <p><code>123</code> ke digits <code>1 + 2 + 3</code> hain. Sum <code>6</code> hai. <code>9</code> ka digit sum <code>9</code> hai, kyunki ek hi digit hai aur <code>sum(0)</code> zero jodta hai. Beech ke calls print nahi hote. Output sirf <code>main</code> ki do lines hain.</p>
-<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
-<p>Factorial <code>n</code> se <code>1</code> tak ek call ghataata hai. Calls <code>n</code> hain, time <code>O(n)</code>. Har call stack pe ek frame chhodti hai jab tak base return na ho, space <code>O(n)</code>. Wahi kaam ek loop <code>O(n)</code> time aur <code>O(1)</code> space mein karta hai. Dono ka number same ho sakta hai. Bill ka farq stack hai.</p>
-<p>Digit sum har call ek digit hataati hai. Digits <code>log10(n)</code> ke kareeb hote hain, isliye time aur stack <code>O(log n)</code> hain. Base case <code>n &lt; 10</code> ek digit pe rukta hai. Base case hata do to stack <code>n</code> ke saath nahi, kabhi khatam hi nahi hoti. <code>n = 0</code> pe factorial ka base <code>1</code> hai, zero calls aur. Negative pe yeh code rukta nahi agar base sirf zero pe ho. Caller negative ko pehle rokhe.</p>
-<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Factorial recursion</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Ek frame per call. Base <code>0</code> ya <code>1</code> pe <code>1</code> return.</td></tr><tr><td>Factorial loop</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Wahi multiply, ek hi frame. Stack nahi badhti.</td></tr><tr><td>Digit sum</td><td><code>O(log n)</code></td><td><code>O(log n)</code></td><td>Har call <code>n / 10</code>. Digits hi lambai hain.</td></tr><tr><td>Missing base case</td><td><code>unbounded</code></td><td><code>unbounded</code></td><td>Chhota input nahi banta. Stack overflow tak jaati hai.</td></tr></tbody></table>
-<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
-<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/fibonacci-number/" rel="noopener noreferrer" target="_blank">Fibonacci Number</a>. Seedhi recursion <code>O(2^n)</code> hai. Memo ya loop <code>O(n)</code> hai. <code>F(0)</code> aur <code>F(1)</code> base hain.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>F(6)</code> <code>8</code> hai.</p>
-<p>Seedhi recursion har number ko do baar todti hai, calls <code>2^n</code> ke kareeb. Loop do variables rakhta hai: <code>0</code> aur <code>1</code>, phir <code>1, 1, 2, 3, 5, 8</code>. <code>F(0)</code> aur <code>F(1)</code> base hain, loop unhe dobara nahi todta. Memo bhi har number ek baar likhta hai, <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa04I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I1 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// two rolling numbers, not a tree of calls</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">6</span>;
-        <span class="tok-k">int</span> a = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> b = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">2</span>; i &lt;= n; i++) {
-            <span class="tok-k">int</span> c = a + b;
-            a = b;
-            b = c;
-        }
-        System.out.println(b);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
-<p><strong>Time and space:</strong> Loop <code>O(n)</code> time aur <code>O(1)</code> space hai. Bina memo recursion <code>O(2^n)</code> time hai.</p>
-<p><strong>Edges:</strong> <code>F(0)</code> <code>0</code> hai, <code>F(1)</code> <code>1</code>. Negative index is sequence mein nahi. Duplicate subproblems wahi hain jinhe memo kaat-ta hai.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/power-of-three/" rel="noopener noreferrer" target="_blank">Power of Three</a>. Divide by 3 jab tak <code>1</code> na bane. Negative aur <code>0</code> false hain.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>. <code>27</code> teen ka power hai.</p>
-<p><code>27 / 3 = 9</code>, <code>9 / 3 = 3</code>, <code>3 / 3 = 1</code>. <code>1</code> pe ruk jao. <code>1</code> khud <code>3^0</code> hai, <code>true</code>. <code>10</code> aise nahi toot-ta, <code>10 / 3</code> integer <code>3</code> bacha <code>1</code> ke saath nahi milta, <code>false</code>. Negative aur <code>0</code> shuru mein hi <code>false</code>.</p>
-<figure class="code"><figcaption><span>Dsa04I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// divide by 3 until 1 remains</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">27</span>;
-        <span class="tok-k">boolean</span> ok = n &gt; <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (ok &amp;&amp; n % <span class="tok-n">3</span> == <span class="tok-n">0</span>) n /= <span class="tok-n">3</span>;
-        System.out.println(ok &amp;&amp; n == <span class="tok-n">1</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
-<p><strong>Time and space:</strong> Divisions <code>O(log n)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>1</code> <code>true</code> hai. <code>0</code> aur negative <code>false</code>. <code>3</code> <code>true</code> hai. Doosra factor, jaise <code>6</code>, <code>false</code> hai.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. Recursion bina memo <code>O(2^n)</code>. Do variables <code>O(n)</code> time <code>O(1)</code> space.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>5</code> seedhiyon ke <code>8</code> tarike.</p>
-<p><code>n = 1</code> pe <code>1</code> tarika, <code>n = 2</code> pe <code>2</code>. Aage har step pichhli do sankhyaon ka jod hai: <code>3</code>, <code>5</code>, <code>8</code>. Seedhi recursion bina memo har branch ko do calls deti hai, <code>O(2^n)</code>. Do variables wahi jod <code>O(n)</code> time aur <code>O(1)</code> space mein rakhte hain.</p>
-<figure class="code"><figcaption><span>Dsa04I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I3 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// each step is the sum of the two steps before it</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">5</span>;
-        <span class="tok-k">int</span> a = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> b = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">2</span>; i &lt;= n; i++) {
-            <span class="tok-k">int</span> c = a + b;
-            a = b;
-            b = c;
-        }
-        System.out.println(b);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
-<p><strong>Time and space:</strong> Loop <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> pe <code>1</code>. <code>n = 2</code> pe <code>2</code>. <code>n = 0</code> is sawal ka normal input nahi. Order matters: 1+1 aur 2 alag tarike hain, numbers same hone se tarike same nahi ho jaate.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/reverse-linked-list/" rel="noopener noreferrer" target="_blank">Reverse Linked List recursion</a>. Stack <code>O(n)</code>. Loop wala reverse <code>O(1)</code> extra space hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>3, 2, 1</code>.</p>
-<p>List <code>1 → 2 → 3</code>. Sabse gehra call <code>3</code> pe rukta hai, wahi naya head. Wapas aate hue <code>2.next</code> ko <code>2</code> ki taraf mod do, phir <code>2.next</code> ko null. Phir <code>1</code> ke saath wahi. Stack pe <code>n</code> frames hain. Loop wala reverse prev pointer se <code>O(1)</code> extra space mein yahi order de deta hai.</p>
-<figure class="code"><figcaption><span>Dsa04I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I4 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> v;
-        Node next;
-        Node(<span class="tok-k">int</span> v, Node next) {
-            <span class="tok-k">this</span>.v = v;
-            <span class="tok-k">this</span>.next = next;
-        }
-    }
-    <span class="tok-k">static</span> Node rev(Node n) {
-        <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || n.next == <span class="tok-l">null</span>) <span class="tok-k">return</span> n;
-        Node head = rev(n.next);
-        n.next.next = n;
-        n.next = <span class="tok-l">null</span>;
-        <span class="tok-k">return</span> head;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the deepest node becomes the new head</span>
-        Node head = rev(<span class="tok-k">new</span> Node(<span class="tok-n">1</span>, <span class="tok-k">new</span> Node(<span class="tok-n">2</span>, <span class="tok-k">new</span> Node(<span class="tok-n">3</span>, <span class="tok-l">null</span>))));
-        System.out.println(head.v);
-        System.out.println(head.next.v);
-        System.out.println(head.next.next.v);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-2
-1</code></pre></figure>
-<p><strong>Time and space:</strong> Recursive reverse <code>O(n)</code> time aur <code>O(n)</code> stack space hai.</p>
-<p><strong>Edges:</strong> Khali list <code>null</code> head rehti hai. Ek node khud head rehti hai. Cycle is code ka wada nahi.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/powx-n/" rel="noopener noreferrer" target="_blank">Pow(x, n)</a>. Aadha karke <code>O(log n)</code>. <code>n</code> negative ho to <code>1 / x</code> ka dhyan, aur <code>n</code> ka sabse chhota int overflow.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2^10</code> <code>1024</code> hai.</p>
-<p>Exponent ko aadha karte jao. <code>10</code> even hai, <code>2^2 = 4</code> aur exponent <code>5</code>. <code>5</code> odd hai, answer mein <code>4</code> jodo, base <code>16</code>, exponent <code>2</code>. Phir <code>256</code> aur exponent <code>1</code>. Odd pe <code>256</code> answer mein jod do. <code>1 * 4 * 256 = 1024</code>. Har step exponent aadha hota hai, <code>O(log n)</code>. <code>n</code> negative ho to <code>1 / x^|n|</code>, aur sabse chhota int aadha karte waqt overflow karta hai.</p>
-<figure class="code"><figcaption><span>Dsa04I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I5 {
-    <span class="tok-k">static</span> <span class="tok-k">long</span> pow(<span class="tok-k">long</span> x, <span class="tok-k">int</span> e) {
-        <span class="tok-k">long</span> ans = <span class="tok-n">1</span>;
-        <span class="tok-k">while</span> (e &gt; <span class="tok-n">0</span>) {
-            <span class="tok-k">if</span> ((e &amp; <span class="tok-n">1</span>) == <span class="tok-n">1</span>) ans *= x;
-            x *= x;
-            e &gt;&gt;= <span class="tok-n">1</span>;
-        }
-        <span class="tok-k">return</span> ans;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// square the base, halve the exponent</span>
-        System.out.println(pow(<span class="tok-n">2</span>, <span class="tok-n">10</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1024</code></pre></figure>
-<p><strong>Time and space:</strong> Halving <code>O(log n)</code> time aur <code>O(1)</code> space hai is loop mein.</p>
-<p><strong>Edges:</strong> Exponent <code>0</code> answer <code>1</code> hai, base kuch bhi ho (zero base alag). Negative exponent fraction hai. <code>x = 0</code> aur negative exponent divide by zero hai.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/generate-parentheses/" rel="noopener noreferrer" target="_blank">Generate Parentheses</a>. Calls Catalan shape ki hain. Base open aur close ka count hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>n = 2</code> pe <code>(())</code> aur <code>()()</code>.</p>
-<p>Open tabhi lagao jab open <code>n</code> se kam ho. Close tabhi lagao jab close open se kam ho, taaki koi close akele aage na nikle. <code>n = 2</code> pe pehli branch do open phir do close: <code>(())</code>. Doosri branch ek pair band karke doosra pair: <code>()()</code>. Calls Catalan shape ki hain. Base tab hai jab string ki lambai <code>2n</code> ho.</p>
-<figure class="code"><figcaption><span>Dsa04I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I6 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> build(String cur, <span class="tok-k">int</span> open, <span class="tok-k">int</span> close, <span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (cur.length() == n * <span class="tok-n">2</span>) {
-            System.out.println(cur);
-            <span class="tok-k">return</span>;
-        }
-        <span class="tok-k">if</span> (open &lt; n) build(cur + <span class="tok-s">&quot;(&quot;</span>, open + <span class="tok-n">1</span>, close, n);
-        <span class="tok-k">if</span> (close &lt; open) build(cur + <span class="tok-s">&quot;)&quot;</span>, open, close + <span class="tok-n">1</span>, n);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// open stays ahead of close, and both end equal</span>
-        build(<span class="tok-s">&quot;&quot;</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>(())
-()()</code></pre></figure>
-<p><strong>Time and space:</strong> Calls output ke size jitni hain, time Catalan number ke around <code>O(4^n / sqrt(n))</code> hai, space depth <code>O(n)</code> hai.</p>
-<p><strong>Edges:</strong> <code>n = 0</code> ek khali string hai. <code>n = 1</code> sirf <code>()</code>. Close ko open se aage nikalne dena invalid lines banata hai.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/subsets/" rel="noopener noreferrer" target="_blank">Subsets</a>. Har element take ya skip. Time <code>O(n * 2^n)</code> kyunki har subset likhna padta hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> chaar subsets: <code>[1, 2]</code>, <code>[1]</code>, <code>[2]</code>, aur <code>[]</code>.</p>
-<p><code>1</code> lo phir <code>2</code> lo. <code>1</code> lo phir <code>2</code> chhodo. <code>1</code> chhodo phir <code>2</code> lo. Dono chhodo. Har element ki do choices hain, <code>2^n</code> subsets. Har subset likhna <code>n</code> tak ka kaam hai, isliye time <code>O(n * 2^n)</code>. Khali input ka ek subset khali list hai.</p>
-<figure class="code"><figcaption><span>Dsa04I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I7 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> pick(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, java.util.List&lt;Integer&gt; cur) {
-        <span class="tok-k">if</span> (i == a.length) {
-            System.out.println(cur);
-            <span class="tok-k">return</span>;
-        }
-        cur.add(a[i]);
-        pick(a, i + <span class="tok-n">1</span>, cur);
-        cur.remove(cur.size() - <span class="tok-n">1</span>);
-        pick(a, i + <span class="tok-n">1</span>, cur);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// take this element, or skip it</span>
-        pick(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-n">0</span>, <span class="tok-k">new</span> java.util.ArrayList&lt;&gt;());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[1, 2]
-[1]
-[2]
-[]</code></pre></figure>
-<p><strong>Time and space:</strong> Time <code>O(n * 2^n)</code> hai aur recursion depth <code>O(n)</code> hai, output space <code>O(n * 2^n)</code> hai.</p>
-<p><strong>Edges:</strong> Khali array ek khali subset deta hai. Ek element do subsets deta hai: woh element, aur khali. Duplicates hon to yahi code repeated subsets dega.</p></div></details>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>fact(5) fact(4) ka wait karta hai, woh fact(3) ka, phir fact(2), phir fact(1). fact(1) 1 lautaata hai. Phir 2 * 1 = 2, 3 * 2 = 6, 4 * 6 = 24, aur 5 * 24 = 120. Yahi pehli line hai. fact(1) 1 print karta hai aur aage call nahi karta. sum(123) 3 + sum(12) jodta hai, phir 2 + sum(1), phir 1 + sum(0). sum(0) 0 hai, isliye wapas aate hue 1, phir 3, phir 6. sum(9) hai 9 + sum(0), jo 9 print karta hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Base case na hona, ya aisa base case jise input kabhi chhue hi nahi. Stack tab tak badhti hai jab tak crash na ho.</li><li>Galat disha mein chhota karna, jaise fact(n) khud fact(n) ya fact(n + 1) ko call kare.</li><li>Bahut bade n pe bharosa. Factorial ki stack depth n hai, aur int stack se pehle overflow ho jaata hai.</li><li>Sirf sabse gehri return padhna aur bhoolna ki har caller wapas aate hue multiply karta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Base case.</strong> Base case woh line hai jo dubara call nahi karti.</li><li><strong>2. The call stack.</strong> Frame apna <code>n</code> yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai.</li><li><strong>3. Digit sum.</strong> Multiply ki jagah aakhri digit plus bacha hua number.</li><li>base case ke bina recursion rukti nahi. Har call chhota sawal poochti hai aur stack pe wait karti hai. Digit sum mein aakhri digit <code>% 10</code> hai aur baaki <code>/ 10</code>.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>fact</code> base case <code>0</code> return kare to <code>fact(5)</code> kya banega? Kyun?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>fact(5)</code> <code>0</code> ban jaata hai.</p>
-<p>Base <code>n &lt;= 1</code> pe <code>0</code> lautaaye to <code>fact(1)</code> <code>0</code> hai. Wapas chadhte hue <code>fact(2) = 2 * 0 = 0</code>, <code>fact(3) = 3 * 0 = 0</code>, <code>fact(4) = 0</code>, <code>fact(5) = 0</code>. Guna mein ek zero poori line ko zero kar deta hai. Base <code>1</code> isliye chahiye kyunki <code>1</code> se guna number ko waisa hi chhodta hai. <code>5 * 4 * 3 * 2 * 1</code> hi <code>120</code> hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>fact(5)</code> <code>0</code> ban jaata hai. Base <code>n &lt;= 1</code> pe <code>0</code> lautaaye to <code>fact(1)</code> <code>0</code> hai. Wapas chadhte hue <code>fact(2) = 2 * 0 = 0</code>, <code>fact(3) = 3 * 0 = 0</code>, <code>fact(4) = 0</code>, <code>fact(5) = 0</code>.</p>
 <figure class="code"><figcaption><span>Dsa04Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q1 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
         <span class="tok-k">if</span> (n &lt;= <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
@@ -344,12 +163,9 @@ sum(0)   = 0</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
-<p><strong>Time and space:</strong> Calls <code>O(n)</code> time aur <code>O(n)</code> stack space hain, jawab <code>0</code> hone ke baad bhi.</p>
-<p><strong>Edges:</strong> <code>n = 0</code> aur <code>n = 1</code> dono isi base se <code>0</code> denge, jo <code>0!</code> aur <code>1!</code> ke <code>1</code> se alag hai. Negative is base pe bhi <code>0</code> dega, woh factorial nahi.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure></div></details>
 <ol start="2"><li><code>fact(4)</code> ke wait ke dauran stack pe kaun kaun se <code>n</code> zinda hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> stack pe <code>4</code>, <code>3</code>, <code>2</code>, aur <code>1</code> zinda hain.</p>
-<p><code>fact(4)</code> <code>fact(3)</code> ka wait karta hai. <code>fact(3)</code> <code>fact(2)</code> ka wait karta hai. <code>fact(2)</code> <code>fact(1)</code> ka wait karta hai. Base <code>1</code> return karne se pehle chaaron frames khule hain. Har frame apna <code>n</code> alag yaad rakhta hai. <code>4</code> wala frame tab bhi <code>4</code> hai jab neeche <code>1</code> chal raha ho. Return ke baad neeche wala frame hatta hai, upar wala multiply karta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> stack pe <code>4</code>, <code>3</code>, <code>2</code>, aur <code>1</code> zinda hain. <code>fact(4)</code> <code>fact(3)</code> ka wait karta hai. <code>fact(3)</code> <code>fact(2)</code> ka wait karta hai. <code>fact(2)</code> <code>fact(1)</code> ka wait karta hai. Base <code>1</code> return karne se pehle chaaron frames khule hain. Har frame apna <code>n</code> alag yaad rakhta hai.</p>
 <figure class="code"><figcaption><span>Dsa04Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q2 {
     <span class="tok-k">static</span> <span class="tok-k">int</span>[] stack = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">8</span>];
     <span class="tok-k">static</span> <span class="tok-k">int</span> top = <span class="tok-n">0</span>;
@@ -373,12 +189,9 @@ sum(0)   = 0</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 3
 2
-1</code></pre></figure>
-<p><strong>Time and space:</strong> Gehraai <code>O(n)</code> time aur <code>O(n)</code> stack space hai.</p>
-<p><strong>Edges:</strong> <code>fact(1)</code> pe stack mein sirf <code>1</code> hai, koi wait nahi. <code>fact(0)</code> bhi isi base pe ek hi frame hai. Bahut bada <code>n</code> stack limit tod sakta hai.</p></div></details>
+1</code></pre></figure></div></details>
 <ol start="3"><li><code>fact(n)</code> agar <code>fact(n)</code> ko hi call kare to base case hone pe bhi rukta kyun nahi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> rukta nahi, kyunki <code>n</code> kabhi chhota nahi hota. Demo <code>4</code> calls ke baad <code>-1</code> dikha ke rukta hai, asal call base tak pahunchti hi nahi.</p>
-<p><code>fact(4)</code> phir <code>fact(4)</code> bulata hai. <code>n</code> <code>4</code> hi rehta hai. <code>n &lt;= 1</code> tabhi sach hota hai jab input pehle se <code>1</code> ya chhota ho. Bada start base line ke hote hue bhi us line tak walk nahi karta. Shrink <code>n - 1</code> wahi raasta hai. Bina shrink ke guard hataoge to stack badhti rahegi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> rukta nahi, kyunki <code>n</code> kabhi chhota nahi hota. Demo <code>4</code> calls ke baad <code>-1</code> dikha ke rukta hai, asal call base tak pahunchti hi nahi. <code>fact(4)</code> phir <code>fact(4)</code> bulata hai. <code>n</code> <code>4</code> hi rehta hai.</p>
 <figure class="code"><figcaption><span>Dsa04Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q3 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> calls = <span class="tok-n">0</span>;
     <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
@@ -395,130 +208,44 @@ sum(0)   = 0</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
-5</code></pre></figure>
-<p><strong>Time and space:</strong> Sahi shrink <code>O(n)</code> time aur <code>O(n)</code> space hai. Bina shrink ke time aur space dono unbounded hain.</p>
-<p><strong>Edges:</strong> <code>n &lt;= 1</code> se seedha start ho to base mil jaata hai, call khud ko na bulaaye. Negative aur same-n call dono base se door rehte hain.</p></div></details>
-<ol start="4"><li><code>123</code> pe <code>n % 10</code> aur <code>n / 10</code> kya dete hain? Agli call kaun si hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>n % 10</code> <code>3</code> deta hai, <code>n / 10</code> <code>12</code> deta hai. Agli call <code>sum(12)</code> hai.</p>
-<p><code>123</code> ka aakhri digit <code>3</code> hai, remainder <code>10</code> se. Integer divide <code>12</code> chhodta hai, point ka hissa kat jaata hai. Frame <code>3</code> ko jodta hai aur <code>12</code> ko agle frame pe chhod deta hai. Agle frame ka aakhri digit <code>2</code> hoga aur uske baad <code>sum(1)</code>.</p>
-<figure class="code"><figcaption><span>Dsa04Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// last digit, then the smaller integer</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">123</span>;
-        System.out.println(n % <span class="tok-n">10</span>);
-        System.out.println(n / <span class="tok-n">10</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-12</code></pre></figure>
-<p><strong>Time and space:</strong> Ek peel <code>O(1)</code> time hai. Poori digit sum <code>O(log n)</code> time aur <code>O(log n)</code> stack space hai.</p>
-<p><strong>Edges:</strong> <code>0</code> pe <code>% 10</code> <code>0</code> hai aur <code>/ 10</code> bhi <code>0</code>, base yahin rukti hai. Ek digit <code>9</code> pe <code>% 10</code> <code>9</code> hai aur <code>/ 10</code> <code>0</code> hai. Negative remainder is method ka wada nahi.</p></div></details>
-<ol start="5"><li><code>sum(9)</code> seedha <code>9</code> kyun nahi return karta is code mein? Ant ka number phir <code>9</code> hi kyun rehta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> seedha <code>9</code> return nahi hota kyunki base <code>n == 0</code> hai, <code>n &lt; 10</code> nahi. Ant <code>9</code> hi rehta hai kyunki <code>sum(0)</code> <code>0</code> jodta hai.</p>
-<p><code>sum(9)</code> call <code>1</code> hai. <code>9</code> zero nahi, isliye <code>9 + sum(0)</code>. <code>sum(0)</code> call <code>2</code> hai aur <code>0</code> return karta hai. <code>9 + 0 = 9</code>. Do calls isliye hain. Number nahi badla. Ek alag rule &quot;ek digit ho to khud return&quot; bhi <code>9</code> deta, is file ka ek rule zero tak chhilta hai.</p>
-<figure class="code"><figcaption><span>Dsa04Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q5 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> calls = <span class="tok-n">0</span>;
-    <span class="tok-k">static</span> <span class="tok-k">int</span> sum(<span class="tok-k">int</span> n) {
-        calls++;
-        <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
-        <span class="tok-k">return</span> (n % <span class="tok-n">10</span>) + sum(n / <span class="tok-n">10</span>);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 9 is not the base, the extra call adds 0</span>
-        System.out.println(sum(<span class="tok-n">9</span>));
-        System.out.println(calls);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Digits jitni calls <code>O(log n)</code> time aur <code>O(log n)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>sum(0)</code> seedha <code>0</code> hai, ek hi call. <code>sum(10)</code> <code>1 + sum(1)</code> phir <code>1 + sum(0)</code> hai, ant <code>1</code>. Khali number yahin <code>0</code> hai.</p></div></details>
-<ol start="6"><li>Factorial recursion aur digit sum recursion mein base value <code>1</code> aur <code>0</code> alag kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> factorial ka base <code>1</code> hai kyunki khali product <code>1</code> hota hai. Digit sum ka base <code>0</code> hai kyunki khali jod <code>0</code> hota hai.</p>
-<p><code>fact(3) = 3 * 2 * 1 = 6</code> jab base <code>1</code> ho. Base <code>0</code> hota to yahi <code>0</code> hota. <code>sum(123)</code> sahi base pe <code>1 + 2 + 3 = 6</code>. Wahi sum agar <code>sum(0)</code> ko <code>1</code> return karaaye to <code>6 + 1 = 7</code>. Ek extra <code>1</code> base ki value ka bug hai. Operation pehle chuno, phir khali value.</p>
-<figure class="code"><figcaption><span>Dsa04Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q6 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-n">1</span>;
-        <span class="tok-k">return</span> n * fact(n - <span class="tok-n">1</span>);
-    }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> sumRight(<span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
-        <span class="tok-k">return</span> (n % <span class="tok-n">10</span>) + sumRight(n / <span class="tok-n">10</span>);
-    }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> sumWrong(<span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-n">1</span>;
-        <span class="tok-k">return</span> (n % <span class="tok-n">10</span>) + sumWrong(n / <span class="tok-n">10</span>);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// multiply wants 1, addition wants 0</span>
-        System.out.println(fact(<span class="tok-n">3</span>));
-        System.out.println(sumRight(<span class="tok-n">123</span>));
-        System.out.println(sumWrong(<span class="tok-n">123</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
-6
-7</code></pre></figure>
-<p><strong>Time and space:</strong> Factorial <code>O(n)</code> time aur <code>O(n)</code> space hai. Digit sum <code>O(log n)</code> time aur <code>O(log n)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>fact(0)</code> aur <code>fact(1)</code> dono <code>1</code> hone chahiye. <code>sum(0)</code> <code>0</code> hai. Galat base har input ko ek se shift kar deta hai, ek element ko bhi.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>SmallRecursion.java</code> likho. Ek <code>static</code> method <code>fact</code> likho. <code>n &lt;= 1</code> pe <code>1</code> return karo. Warna <code>n * fact(n - 1)</code>. <code>main</code> se <code>fact(4)</code> print karo. Woh <code>24</code> hona chahiye. <code>fact(0)</code> bhi print karo. Isi base pe woh <code>1</code> hona chahiye.</p>
-<p>Phir ek <code>static</code> method <code>sum</code> likho. <code>n == 0</code> pe <code>0</code>. Warna <code>(n % 10) + sum(n / 10)</code>. <code>sum(405)</code> print karo. Digits <code>4 + 0 + 5</code> hain, line <code>9</code> honi chahiye. <code>sum(10)</code> print karo. <code>1 + 0</code> hai, line <code>1</code> honi chahiye.</p>
-<p>Negative mat bhejna. Dono methods mein pehle base case likho, phir chhoti call. File ka naam aur public class same rakho. Poora dher paper pe likho, phir code. Yahan se method ki body copy karne ki jagah <code>405</code> ko khud chhilo.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
-1
-9
-1</code></pre></figure>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Recursion aur loop mein farak kya hai jab dono same jawab de sakte hain?</summary><div class="qa__a prose"><p>Loop ek hi frame mein value badalta hai. Recursion har chhote sawal ke liye naya frame banati hai aur wait karti hai. Factorial aur digit sum dono loop se ho jaate hain. Jawab same ho sakta hai. Stack ka bill same nahi hota.</p>
-<p>Hum recursion isliye seekh rahe hain kyunki baad ke trees aur subsets ek saaf loop mein nahi aate. Wahan &quot;left chhota hai, right chhota hai&quot; naturally do calls hain. Number pe woh habit sasti padti hai. Loop ko bhoolna nahi hai. Tool sawal ke shape se chuno.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>StackOverflowError chhote factorial pe kyun nahi aati, aur kab aayegi?</summary><div class="qa__a prose"><p><code>fact(5)</code> paanch frames banata hai. Java ki stack itni jagah aaram se deti hai. Output <code>120</code> tak pahunch jaata hai. Gehraai kam hai.</p>
-<p>Har call sirf ek se ghatati hai to gehraai <code>n</code> hai. <code>n</code> bahut bada ho to frames ki limit toot sakti hai, number ke limit se pehle ya baad. Is chapter ke samples us limit ke paas nahi jaate. Production mein lambi chain ho to loop, ya aisi recursion jo input ko aadha karti hai, zyada surakshit hoti hai. Merge sort wahi aadha karega.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Base case return value operation pe depend kyun karti hai?</summary><div class="qa__a prose"><p>Jo number khali hisaab mein milta hai, wahi base hai. Multiply mein khali product <code>1</code> hota hai. Kuch bhi <code>1</code> se guna karo, wahi rehta hai. Jod mein khali sum <code>0</code> hota hai. Kuch bhi <code>0</code> mein jodo, wahi rehta hai. <code>fact</code> isliye <code>1</code> deta hai. <code>sum</code> isliye <code>0</code> deta hai.</p>
-<p>Agar aap digit sum ko <code>1</code> se shuru kar doge, to har number ka sum ek zyada ho jayega. <code>123</code> ka jawab <code>7</code> ban jayega. Woh bug base case ki value ka hai, loop ki nahi. Operation pehle bolo. Phir khali value choose karo.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>fact(5) ka poora stack interview mein kaise likhoge?</summary><div class="qa__a prose"><p>Pehle neeche jaate hue calls likho: <code>5</code> wait, <code>4</code> wait, <code>3</code> wait, <code>2</code> wait, <code>1</code> return <code>1</code>. Phir upar aate hue multiply likho: <code>2</code>, <code>6</code>, <code>24</code>, <code>120</code>. Har frame ka apna <code>n</code> alag hai. <code>fact(5)</code> wala <code>n</code> tab bhi <code>5</code> hai jab neeche <code>1</code> chal raha ho.</p>
-<p>Sirf ant ka <code>120</code> likhna adhoora hai. Interviewer yeh dekhna chahta hai ki aap wait aur return dono disha samajhte ho. Chhota <code>n</code> isliye dete hain taaki yeh table ek minute mein ban sake.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>n % 10 aur n / 10 ko ek saath kyun likhte hain?</summary><div class="qa__a prose"><p><code>% 10</code> aakhri digit nikalta hai bina number ko kharab kiye, agar aap use alag expression mein rakho. <code>/ 10</code> us digit ko hata ke bacha hua number deta hai, integer ki tarah. Dono mil ke ek digit chhilte hain. Agla call us chhote number pe hai.</p>
-<p>Sirf <code>%</code> karoge to number kabhi chhota nahi hoga. Base case nahi aayegi. Sirf <code>/</code> karoge to digit save nahi hogi. Sum galat hoga. Dono kaam ek return line mein hain: <code>(n % 10) + sum(n / 10)</code>. Order matter karta hai is hisaab se ki digit pehle expression mein aa jaaye, phir call.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Chhote call pe bharosa karna aur base case likhna alag kaam kyun hain?</summary><div class="qa__a prose"><p>Bharosa yeh kehta hai ki chhote input ka jawab sahi maan lo aur use apne <code>n</code> ke saath jodo. Base case yeh kehti hai ki sabse chhote input pe bharosa ki jagah seedha number do. Bina base ke bharosa hawa mein hai. Koi frame seedha jawab nahi deta. Stack badhti rehti hai.</p>
-<p>Bina shrink ke base bhi kaam nahi aati. Darwaza hai, lekin aap uski taraf nahi badhte. Dono lines chahiye. Pehle rukna. Phir chhota sawal. Phir jodna. Is order mein method padho, chahe code mein <code>return</code> ek hi line dikhe.</p></div></details></div>
+5</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Recursion aur loop mein farak kya hai jab dono same jawab de sakte hain?</summary><div class="qa__a prose"><p>Loop ek hi frame mein value badalta hai. Recursion har chhote sawal ke liye naya frame banati hai aur wait karti hai. Factorial aur digit sum dono loop se ho jaate hain. Jawab same ho sakta hai. Stack ka bill same nahi hota.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>StackOverflowError chhote factorial pe kyun nahi aati, aur kab aayegi?</summary><div class="qa__a prose"><p><code>fact(5)</code> paanch frames banata hai. Java ki stack itni jagah aaram se deti hai. Output <code>120</code> tak pahunch jaata hai. Gehraai kam hai. Har call sirf ek se ghatati hai to gehraai <code>n</code> hai. <code>n</code> bahut bada ho to frames ki limit toot sakti hai, number ke limit se pehle ya baad.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Base case return value operation pe depend kyun karti hai?</summary><div class="qa__a prose"><p>Jo number khali hisaab mein milta hai, wahi base hai. Multiply mein khali product <code>1</code> hota hai. Kuch bhi <code>1</code> se guna karo, wahi rehta hai. Jod mein khali sum <code>0</code> hota hai. Kuch bhi <code>0</code> mein jodo, wahi rehta hai. <code>fact</code> isliye <code>1</code> deta hai. <code>sum</code> isliye <code>0</code> deta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>fact(5) ka poora stack interview mein kaise likhoge?</summary><div class="qa__a prose"><p>Pehle neeche jaate hue calls likho: <code>5</code> wait, <code>4</code> wait, <code>3</code> wait, <code>2</code> wait, <code>1</code> return <code>1</code>. Phir upar aate hue multiply likho: <code>2</code>, <code>6</code>, <code>24</code>, <code>120</code>. Har frame ka apna <code>n</code> alag hai. <code>fact(5)</code> wala <code>n</code> tab bhi <code>5</code> hai jab neeche <code>1</code> chal raha ho. Sirf ant ka <code>120</code> likhna adhoora hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>n % 10 aur n / 10 ko ek saath kyun likhte hain?</summary><div class="qa__a prose"><p><code>% 10</code> aakhri digit nikalta hai bina number ko kharab kiye, agar aap use alag expression mein rakho. <code>/ 10</code> us digit ko hata ke bacha hua number deta hai, integer ki tarah. Dono mil ke ek digit chhilte hain. Agla call us chhote number pe hai. Sirf <code>%</code> karoge to number kabhi chhota nahi hoga.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
+<ol><li><a href="https://leetcode.com/problems/fibonacci-number/" rel="noopener noreferrer" target="_blank">Fibonacci Number</a> — Easy</li><li><a href="https://leetcode.com/problems/power-of-two/" rel="noopener noreferrer" target="_blank">Power of Two</a> — Easy</li><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a> — Easy</li><li><a href="https://leetcode.com/problems/reverse-linked-list/" rel="noopener noreferrer" target="_blank">Reverse Linked List</a> — Easy</li><li><a href="https://leetcode.com/problems/powx-n/" rel="noopener noreferrer" target="_blank">Pow(x, n)</a> — Medium</li><li><a href="https://leetcode.com/problems/subsets/" rel="noopener noreferrer" target="_blank">Subsets</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strings/"><span>Pichla</span><strong>Strings</strong></a><a class="pager__next" href="../sorting/"><span>Agla</span><strong>Sorting</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 4 of 23</p>
       <p class="lede">The base case, the call stack, factorial, and the sum of digits.</p>
       <ul class="meta">
-        <li>29 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=recursion">recursion</a> <a class="tag" href="../../../search/?tag=base-case">base-case</a> <a class="tag" href="../../../search/?tag=stack">stack</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-base-case">1. Base case</a><ol><li><a href="#en-11-the-stop">1.1 The stop</a></li><li><a href="#en-12-factorial">1.2 Factorial</a></li></ol></li><li><a href="#en-2-the-call-stack">2. The call stack</a><ol><li><a href="#en-21-each-call-waits">2.1 Each call waits</a></li><li><a href="#en-22-a-smaller-problem">2.2 A smaller problem</a></li></ol></li><li><a href="#en-3-digit-sum">3. Digit sum</a><ol><li><a href="#en-31-last-digit">3.1 Last digit</a></li><li><a href="#en-32-trust-the-rest">3.2 Trust the rest</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-base-case">1. Base case</a></li><li><a href="#en-2-the-call-stack">2. The call stack</a></li><li><a href="#en-3-digit-sum">3. Digit sum</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>Recursion means a method calls itself. You have already built methods. You have called one method from another. Here the caller and the method being called share a name. The only difference is that each call takes a slightly smaller question with it.</p>
 <p>This chapter asks three questions. Why does this call never stop without a base case? How does the call stack remember every wait? Why does a digit sum separate the last digit from the number that remains, and why do we trust the smaller call?</p>
 <p>There are two programs. <code>fact(5)</code> is <code>120</code>. <code>fact(1)</code> is <code>1</code>. The sum of the digits of <code>123</code> is <code>6</code>. The sum of <code>9</code> is <code>9</code>. These numbers are small so you can write every call on paper. Do not take a large input yet. The depth of the stack is also a limit. That point will arrive in the middle.</p>
 <p>A loop can also compute a factorial and a digit sum. This chapter did not come to defeat the loop. It came so you learn &quot;a smaller question, then combine.&quot; Later trees will run on this habit. Practice on a number is cheap. The same mistake on a tree is expensive.</p>
-<p>A system like Amazon can make the picture concrete: a smaller box inside a box, or a folder inside a folder. The smallest box is the base case. Each open box waits on a stack until the inner one answers. That is an analogy, not Amazon's warehouse code.</p>
-<h2 id="en-1-base-case"><a href="#en-1-base-case">1. Base case</a></h2>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A recursive method calls itself on a smaller input and stops at a base case. The call stack stores each waiting call until the base case returns. Factorial of n is n times factorial of n - 1, and factorial of 1 or 0 is 1. The digit sum of n is the last digit plus the digit sum of n / 10, and the sum of 0 is 0.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force writes a loop and also a recursion that forgets to shrink, which never returns. The better version names the base case first, then one smaller call. The optimal form for these two problems is that single smaller call: factorial does not need a stored list of every n, and the digit sum does not need a loop plus a stack. Memoization is a later chapter. Here the win is a base case you can point at.</p>
+<h3 id="en-1-base-case"><a href="#en-1-base-case">1. Base case</a></h3>
 <p>The base case is the line that does not call again. It gives a direct answer. Without this line, recursion keeps asking the same question forever.</p>
-<h3 id="en-11-the-stop"><a href="#en-11-the-stop">1.1 The stop</a></h3>
-<p>It is like telling a smaller cousin, &quot;work out this slightly smaller sum and hand it back.&quot; That cousin says the same thing to an even smaller cousin. Someone has to say, &quot;there is nothing smaller now, here is the answer.&quot; That cousin is the base case. That cousin stops.</p>
-<p>In <code>fact</code>, that line is <code>if (n &lt;= 1) return 1</code>. When <code>n</code> is one or smaller, the method returns <code>1</code>. It does not call <code>fact(n - 1)</code>. Stopping is the job of this line. The <code>return 1</code> is there because a multiply comes later. If you return <code>0</code> here, the whole product becomes <code>0</code>. <code>5 * 4 * 3 * 2 * 0</code> is not one hundred twenty. It is <code>0</code>. Multiplying by <code>1</code> does not change a number. That is why the small factorials are <code>1</code>. <code>1!</code> is also <code>1</code>. Mathematics treats <code>0!</code> as <code>1</code> as well. This code gives both of them <code>1</code> through <code>n &lt;= 1</code>.</p>
-<p>Write the base case first, and the recursive call after it. Keep that habit. Otherwise the eye sticks on the call and forgets to stop. The compiler does not catch this forgetfulness. The program runs, then falls when the stack runs out. A <code>StackOverflowError</code> arrives. The chapter on exceptions comes later. For now, know this: infinite recursion is a crash, not a wrong number.</p>
-<p>Making <code>n</code> smaller on every call is also part of stopping. The base case is a door. <code>n - 1</code> is the path that leads to the door. If the door exists and the path does not, you never arrive. A <code>fact(n)</code> that calls <code>fact(n)</code> itself will not stop even with a base case. The input is the same. The condition never becomes true if the starting <code>n</code> is large.</p>
-<p>A system like Amazon can pack a box inside a box. Box 5 holds a smaller box, that box holds a smaller one, and the smallest box is closed and does not open another. The nodes <code>Box 5 | Box 2 | Box 1</code> are that shrink. The smallest box is the stop. This is not Amazon's packing software.</p>
-<h3 id="en-12-factorial"><a href="#en-12-factorial">1.2 Factorial</a></h3>
-<p><code>fact(5)</code> means <code>5 * fact(4)</code>. <code>fact(4)</code> means <code>4 * fact(3)</code>. In the same way, <code>fact(2)</code> means <code>2 * fact(1)</code>. <code>fact(1)</code> is the base. It gives <code>1</code>. Now we climb back. <code>2 * 1 = 2</code>. <code>3 * 2 = 6</code>. <code>4 * 6 = 24</code>. <code>5 * 24 = 120</code>. That is the first line.</p>
+<h4 id="en-12-factorial"><a href="#en-12-factorial">1.2 Factorial</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fact(5) = 5 * fact(4)
 fact(4) = 4 * fact(3)
 fact(3) = 3 * fact(2)
 fact(2) = 2 * fact(1)
 fact(1) = 1</code></pre></figure>
 <p><code>fact(1)</code> is directly <code>1</code>. The second line is that. It does not call <code>fact(0)</code>, because <code>n &lt;= 1</code> catches it first. <code>fact(0)</code> would also be <code>1</code> in this code, but this <code>main</code> does not call it. Both calls are deliberately small.</p>
-<p>Why is the multiply by <code>n</code>, and not by <code>n - 1</code>? This frame's job is to apply its own <code>n</code>. The cousin has already given the smaller factorial. In a line of <code>5</code> people, the last person can sit in <code>5</code> places, and the remaining line is <code>fact(4)</code>. That story is there so you remember. In the code the story is one line: <code>return n * fact(n - 1)</code>.</p>
-<p>A negative <code>n</code> is not a promise of this method. <code>n &lt;= 1</code> would give that a <code>1</code> as well. <code>-3</code> is not a factorial. In an interview, say: &quot;I am assuming non-negative.&quot; Otherwise the base case walks off into infinite negatives if you stop only at <code>n == 0</code> and the caller sends a negative. <code>&lt;=</code> is a safety here for the small positive side. Really rejecting a negative needs a separate check. This file does not have it.</p>
 <figure class="code"><figcaption><span>FactorialDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FactorialDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
         <span class="tok-k">if</span> (n &lt;= <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-n">1</span>;
@@ -534,39 +261,25 @@ fact(1) = 1</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>120
 1</code></pre></figure>
 <p><code>fact(5)</code> is <code>120</code>. <code>fact(1)</code> is <code>1</code>, because the base case returns that. The middle <code>24</code> and <code>6</code> are not printed. They are answers inside the stack. You have already written them on paper.</p>
-<h2 id="en-2-the-call-stack"><a href="#en-2-the-call-stack">2. The call stack</a></h2>
+<h3 id="en-2-the-call-stack"><a href="#en-2-the-call-stack">2. The call stack</a></h3>
 <p>Each call is a frame. The frame remembers its own <code>n</code>, and it also remembers what to do after the answer arrives. The pile of frames is the stack.</p>
-<h3 id="en-21-each-call-waits"><a href="#en-21-each-call-waits">2.1 Each call waits</a></h3>
-<p><code>fact(5)</code> cannot multiply until <code>fact(4)</code> comes back. It waits. <code>fact(4)</code> waits too. This wait does not end until <code>fact(1)</code> gives <code>1</code> directly. At that moment five frames are alive. The top one, which was built first, still remembers <code>5</code>. The bottom one is the base.</p>
-<p>On the way back, the lower frame finishes. Its number is handed to the one above. The one above multiplies and then finishes itself. The pile gets smaller. At the end <code>main</code> receives <code>120</code>. <code>main</code> was a frame too. It was waiting underneath the <code>fact</code> frames.</p>
-<p>This is memory. Each frame has a cost. On <code>fact(5)</code> the cost is small. On <code>fact(10000)</code>, <code>int</code> will overflow in the middle, because the product becomes huge. The stack can also fall on a wait that long. Those are two different limits. When the depth of recursion matches the input, the fear is real on a large input. The depth of factorial is <code>n</code>, because each call reduces <code>n</code> by only one.</p>
-<p>A loop does not build this pile. One frame keeps reducing <code>n</code>. The time of both can be <code>O(n)</code>. The space is <code>O(n)</code> frames in recursion, and <code>O(1)</code> in a loop. That is the language of the previous complexity chapter. Here it shows that a wait is not free. The stack is that bill.</p>
-<p>Amazon leaves every open box on a stack while it waits for the box inside. Frame 5 waits, frame 3 waits, frame 1 returns. The nodes are those frames. The company is the picture of the wait, not a real call stack inside Amazon.</p>
-<h3 id="en-22-a-smaller-problem"><a href="#en-22-a-smaller-problem">2.2 A smaller problem</a></h3>
-<p>You can write the recursive call only when you trust the smaller question. The frame of <code>fact(5)</code> does not have to write the whole table of <code>fact(4)</code>. It only knows this: whatever number comes back, multiply it by <code>5</code>. If the smaller answer is right, this answer is right too. The base case makes the smallest question right. Each layer above adds one more right layer.</p>
-<p>This trust breaks when the smaller question is not actually smaller. <code>n - 1</code> is smaller. Handing <code>n</code> back to <code>n</code> is not smaller. <code>n - 2</code> is also smaller, but then you skip a value. A skip is wrong in factorial, because the middle multiply disappears. Shrink by only as much as the rule asks. Here the rule is one less.</p>
-<p>Two recursive calls are also possible. Merge in sorting will do that: half on the left, half on the right. There too, each call makes the range smaller, and the base stops at one element. Today one call is enough. The habit is the same. Make it smaller. Trust it. Combine on the way back.</p>
+<h4 id="en-21-each-call-waits"><a href="#en-21-each-call-waits">2.1 Each call waits</a></h4>
+<p>Each open box stays on a stack while the box inside is still open. Frame 5 waits, frame 3 waits, frame 1 returns. The nodes are those frames.</p>
+<h4 id="en-22-a-smaller-problem"><a href="#en-22-a-smaller-problem">2.2 A smaller problem</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>fact(1) returns 1
 fact(2) waits, then 2 * 1
 fact(3) waits, then 3 * 2
 fact(4) waits, then 4 * 6
 fact(5) waits, then 5 * 24</code></pre></figure>
-<p>The call goes from the top downward. The number comes from the bottom upward. Do not treat those two directions as one. On paper, write down to the bottom first. Then multiply upward. People who write <code>120</code> immediately are not seeing the stack. Writing the whole pile on a small <code>n</code> is the practice.</p>
-<h2 id="en-3-digit-sum"><a href="#en-3-digit-sum">3. Digit sum</a></h2>
+<h3 id="en-3-digit-sum"><a href="#en-3-digit-sum">3. Digit sum</a></h3>
 <p>Digit sum is the same shape, with a different combine. Instead of multiply, it is the last digit plus the number that remains. The base is now <code>0</code>, because the answer of an empty sum is <code>0</code>.</p>
-<h3 id="en-31-last-digit"><a href="#en-31-last-digit">3.1 Last digit</a></h3>
-<p>In a decimal number the last digit is <code>n % 10</code>. <code>123 % 10</code> is <code>3</code>. <code>9 % 10</code> is <code>9</code>. The remaining number is <code>n / 10</code>, integer division. <code>123 / 10</code> is <code>12</code>. Java cuts off the fraction. That is what we want here. <code>3</code> has already been saved apart. It should not remain inside <code>12</code>.</p>
-<p><code>9 / 10</code> is <code>0</code>. After one digit, nothing remains. That zero reaches the base. <code>sum(9)</code> still makes one recursive call. That call is <code>sum(0)</code>. Some people return <code>n</code> directly when <code>n &lt; 10</code>. That also gives the right sum. The rule in this file is different, and it is one rule: until the number is zero, take the last digit and give the rest to a call. There is no second rule for a single digit.</p>
-<p><code>sum(0)</code> is <code>0</code>. There are no more digits. Their sum is zero. <code>return 0</code> is different from the <code>1</code> of multiply. The empty element of addition is <code>0</code>. The empty element of multiplication is <code>1</code>. The base case changes with the operation. Do not copy it and paste it on.</p>
-<p>The nodes <code>123 | 12 | 0</code> are that peel. Amazon treats a parcel id the same way: take the last digit, and hand the smaller id to an inner folder. The folder does not redo the digit you already saved.</p>
-<h3 id="en-32-trust-the-rest"><a href="#en-32-trust-the-rest">3.2 Trust the rest</a></h3>
-<p><code>sum(123)</code> sees only <code>3</code> in its own frame. It leaves <code>1</code> and <code>2</code> to <code>sum(12)</code>. It trusts that <code>sum(12)</code> will bring their sum back. <code>sum(12)</code> sees only <code>2</code> and trusts <code>sum(1)</code>. <code>sum(1)</code> sees only <code>1</code> and takes <code>0</code> from <code>sum(0)</code>. On the way back: <code>1 + 0 = 1</code>, then <code>2 + 1 = 3</code>, then <code>3 + 3 = 6</code>. The first line of the program is <code>6</code>.</p>
-<p><code>sum(9)</code> is <code>9 + sum(0)</code>. <code>sum(0)</code> is <code>0</code>. The total is <code>9</code>. The second line is that. A single digit is its own sum. The extra call added <code>0</code>. The number did not change. This is not waste. It stops one rule from becoming two rules.</p>
+<h4 id="en-31-last-digit"><a href="#en-31-last-digit">3.1 Last digit</a></h4>
+<p>The nodes <code>123 | 12 | 0</code> are that peel. Take the last digit, and hand the smaller number to an inner call. The inner call does not redo the digit you already saved.</p>
+<h4 id="en-32-trust-the-rest"><a href="#en-32-trust-the-rest">3.2 Trust the rest</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>sum(123) = 3 + sum(12)
 sum(12)  = 2 + sum(1)
 sum(1)   = 1 + sum(0)
 sum(0)   = 0</code></pre></figure>
-<p>A loop produces the same result. In a <code>while</code>, add <code>% 10</code> and keep doing <code>/ 10</code> until the number is finished. The time of both matches the number of digits. Recursion keeps as many frames on the stack as there are digits. On <code>123</code> there are three or four frames. No fear. A number with a hundred thousand digits will not fit in an <code>int</code> here. The size of <code>int</code> will run out first. This example is here so you can see the stack, not so you can set a speed record.</p>
 <p>A negative number is not a promise of this method. In Java, a negative <code>% 10</code> can give a negative digit. The sum would look strange. Take a non-negative from the caller. <code>main</code> sends <code>123</code> and <code>9</code>. Both are safe.</p>
 <blockquote class="note"><p>Remember: without a base case, recursion does not stop. Each call asks a smaller question and waits on the stack. In a digit sum the last digit is <code>% 10</code> and the rest is <code>/ 10</code>.</p></blockquote>
 <figure class="code"><figcaption><span>DigitSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DigitSum {
@@ -584,179 +297,15 @@ sum(0)   = 0</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
 9</code></pre></figure>
 <p>The digits of <code>123</code> are <code>1 + 2 + 3</code>. The sum is <code>6</code>. The digit sum of <code>9</code> is <code>9</code>, because there is one digit and <code>sum(0)</code> adds zero. The middle calls are not printed. The output is only the two lines from <code>main</code>.</p>
-<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
-<p>Factorial drops one call from <code>n</code> down to <code>1</code>. There are <code>n</code> calls, so the time is <code>O(n)</code>. Each call leaves a frame on the stack until the base returns, so the space is <code>O(n)</code>. The same work in one loop is <code>O(n)</code> time and <code>O(1)</code> space. Both can print the same number. The difference in the bill is the stack.</p>
-<p>Digit sum drops one digit per call. The digits are near <code>log10(n)</code>, so the time and the stack are <code>O(log n)</code>. The base case stops on one digit when <code>n &lt; 10</code>. Remove the base case and the stack does not grow with <code>n</code>. It never ends. On <code>n = 0</code> the factorial base is <code>1</code>, and no further call runs. On a negative input this code does not stop if the base only checks zero. The caller should reject a negative first.</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Factorial recursion</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>One frame per call. The base returns <code>1</code> at <code>0</code> or <code>1</code>.</td></tr><tr><td>Factorial loop</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>The same multiply, one frame. The stack does not grow.</td></tr><tr><td>Digit sum</td><td><code>O(log n)</code></td><td><code>O(log n)</code></td><td>Each call does <code>n / 10</code>. The digits are the length.</td></tr><tr><td>Missing base case</td><td><code>unbounded</code></td><td><code>unbounded</code></td><td>The input never gets smaller. It runs until the stack overflows.</td></tr></tbody></table>
-<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
-<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/fibonacci-number/" rel="noopener noreferrer" target="_blank">Fibonacci Number</a>. Plain recursion is <code>O(2^n)</code>. A memo or a loop is <code>O(n)</code>. <code>F(0)</code> and <code>F(1)</code> are the bases.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>F(6)</code> is <code>8</code>.</p>
-<p>Plain recursion splits every number into two calls, near <code>O(2^n)</code> calls. A loop keeps two variables: <code>0</code> and <code>1</code>, then <code>1, 1, 2, 3, 5, 8</code>. <code>F(0)</code> and <code>F(1)</code> are the bases, and the loop does not split them again. A memo also writes each number once, in <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa04I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I1 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// two rolling numbers, not a tree of calls</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">6</span>;
-        <span class="tok-k">int</span> a = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> b = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">2</span>; i &lt;= n; i++) {
-            <span class="tok-k">int</span> c = a + b;
-            a = b;
-            b = c;
-        }
-        System.out.println(b);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
-<p><strong>Time and space:</strong> The loop is <code>O(n)</code> time and <code>O(1)</code> space. Recursion without a memo is <code>O(2^n)</code> time.</p>
-<p><strong>Edges:</strong> <code>F(0)</code> is <code>0</code> and <code>F(1)</code> is <code>1</code>. A negative index is not in this sequence. The duplicate subproblems are exactly what a memo cuts away.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/power-of-three/" rel="noopener noreferrer" target="_blank">Power of Three</a>. Divide by 3 until you reach <code>1</code>. A negative and <code>0</code> are false.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>. <code>27</code> is a power of three.</p>
-<p><code>27 / 3 = 9</code>, <code>9 / 3 = 3</code>, <code>3 / 3 = 1</code>. Stop at <code>1</code>. <code>1</code> itself is <code>3^0</code>, so it is <code>true</code>. <code>10</code> does not fall apart this way: integer division does not land on <code>1</code>, so it is <code>false</code>. A negative and <code>0</code> are <code>false</code> at the start.</p>
-<figure class="code"><figcaption><span>Dsa04I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// divide by 3 until 1 remains</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">27</span>;
-        <span class="tok-k">boolean</span> ok = n &gt; <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (ok &amp;&amp; n % <span class="tok-n">3</span> == <span class="tok-n">0</span>) n /= <span class="tok-n">3</span>;
-        System.out.println(ok &amp;&amp; n == <span class="tok-n">1</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
-<p><strong>Time and space:</strong> The divisions are <code>O(log n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>1</code> is <code>true</code>. <code>0</code> and a negative are <code>false</code>. <code>3</code> is <code>true</code>. A second factor, such as <code>6</code>, is <code>false</code>.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. Recursion without a memo is <code>O(2^n)</code>. Two variables are <code>O(n)</code> time and <code>O(1)</code> space.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>5</code> stairs have <code>8</code> ways.</p>
-<p><code>n = 1</code> has <code>1</code> way and <code>n = 2</code> has <code>2</code>. Each later step is the sum of the two before it: <code>3</code>, <code>5</code>, <code>8</code>. Plain recursion without a memo gives every branch two calls, <code>O(2^n)</code>. Two variables keep that sum in <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<figure class="code"><figcaption><span>Dsa04I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I3 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// each step is the sum of the two steps before it</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">5</span>;
-        <span class="tok-k">int</span> a = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> b = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">2</span>; i &lt;= n; i++) {
-            <span class="tok-k">int</span> c = a + b;
-            a = b;
-            b = c;
-        }
-        System.out.println(b);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
-<p><strong>Time and space:</strong> The loop is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> is <code>1</code>. <code>n = 2</code> is <code>2</code>. <code>n = 0</code> is not a normal input here. Order matters: two single steps and one double step are different ways even when the step sizes repeat.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/reverse-linked-list/" rel="noopener noreferrer" target="_blank">Reverse Linked List recursion</a>. The stack is <code>O(n)</code>. The loop reverse is <code>O(1)</code> extra space.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>3, 2, 1</code>.</p>
-<p>The list is <code>1 → 2 → 3</code>. The deepest call stops on <code>3</code>, and that node is the new head. On the way back, point <code>2.next</code> at <code>2</code>, then clear <code>2.next</code>. Do the same with <code>1</code>. The stack holds <code>n</code> frames. A loop with a previous pointer gives the same order in <code>O(1)</code> extra space.</p>
-<figure class="code"><figcaption><span>Dsa04I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I4 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> v;
-        Node next;
-        Node(<span class="tok-k">int</span> v, Node next) {
-            <span class="tok-k">this</span>.v = v;
-            <span class="tok-k">this</span>.next = next;
-        }
-    }
-    <span class="tok-k">static</span> Node rev(Node n) {
-        <span class="tok-k">if</span> (n == <span class="tok-l">null</span> || n.next == <span class="tok-l">null</span>) <span class="tok-k">return</span> n;
-        Node head = rev(n.next);
-        n.next.next = n;
-        n.next = <span class="tok-l">null</span>;
-        <span class="tok-k">return</span> head;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the deepest node becomes the new head</span>
-        Node head = rev(<span class="tok-k">new</span> Node(<span class="tok-n">1</span>, <span class="tok-k">new</span> Node(<span class="tok-n">2</span>, <span class="tok-k">new</span> Node(<span class="tok-n">3</span>, <span class="tok-l">null</span>))));
-        System.out.println(head.v);
-        System.out.println(head.next.v);
-        System.out.println(head.next.next.v);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-2
-1</code></pre></figure>
-<p><strong>Time and space:</strong> The recursive reverse is <code>O(n)</code> time and <code>O(n)</code> stack space.</p>
-<p><strong>Edges:</strong> An empty list stays a null head. One node stays the head. A cycle is outside this code.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/powx-n/" rel="noopener noreferrer" target="_blank">Pow(x, n)</a>. Halving is <code>O(log n)</code>. When <code>n</code> is negative, watch <code>1 / x</code>, and the smallest int can overflow.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2^10</code> is <code>1024</code>.</p>
-<p>Keep halving the exponent. <code>10</code> is even, so the base becomes <code>4</code> and the exponent becomes <code>5</code>. <code>5</code> is odd, so multiply <code>4</code> into the answer, square the base to <code>16</code>, and the exponent becomes <code>2</code>. Then the base is <code>256</code> and the exponent is <code>1</code>. The odd step multiplies <code>256</code> in. <code>1 * 4 * 256 = 1024</code>. Each step halves the exponent, <code>O(log n)</code>. A negative <code>n</code> needs <code>1 / x^|n|</code>, and the smallest int overflows when you negate it.</p>
-<figure class="code"><figcaption><span>Dsa04I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I5 {
-    <span class="tok-k">static</span> <span class="tok-k">long</span> pow(<span class="tok-k">long</span> x, <span class="tok-k">int</span> e) {
-        <span class="tok-k">long</span> ans = <span class="tok-n">1</span>;
-        <span class="tok-k">while</span> (e &gt; <span class="tok-n">0</span>) {
-            <span class="tok-k">if</span> ((e &amp; <span class="tok-n">1</span>) == <span class="tok-n">1</span>) ans *= x;
-            x *= x;
-            e &gt;&gt;= <span class="tok-n">1</span>;
-        }
-        <span class="tok-k">return</span> ans;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// square the base, halve the exponent</span>
-        System.out.println(pow(<span class="tok-n">2</span>, <span class="tok-n">10</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1024</code></pre></figure>
-<p><strong>Time and space:</strong> Halving is <code>O(log n)</code> time and <code>O(1)</code> space in this loop.</p>
-<p><strong>Edges:</strong> Exponent <code>0</code> answers <code>1</code> for a non-zero base. A negative exponent is a fraction. <code>x = 0</code> with a negative exponent divides by zero.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/generate-parentheses/" rel="noopener noreferrer" target="_blank">Generate Parentheses</a>. The calls follow a Catalan shape. The base is the open count and the close count.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> For <code>n = 2</code> the strings are <code>(())</code> and <code>()()</code>.</p>
-<p>Place an open only while opens are below <code>n</code>. Place a close only while closes are below opens, so a close never runs ahead. For <code>n = 2</code> the first branch is two opens then two closes: <code>(())</code>. The other branch closes one pair and then writes the second pair: <code>()()</code>. The calls follow a Catalan shape. The base is the moment the string length is <code>2n</code>.</p>
-<figure class="code"><figcaption><span>Dsa04I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I6 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> build(String cur, <span class="tok-k">int</span> open, <span class="tok-k">int</span> close, <span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (cur.length() == n * <span class="tok-n">2</span>) {
-            System.out.println(cur);
-            <span class="tok-k">return</span>;
-        }
-        <span class="tok-k">if</span> (open &lt; n) build(cur + <span class="tok-s">&quot;(&quot;</span>, open + <span class="tok-n">1</span>, close, n);
-        <span class="tok-k">if</span> (close &lt; open) build(cur + <span class="tok-s">&quot;)&quot;</span>, open, close + <span class="tok-n">1</span>, n);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// open stays ahead of close, and both end equal</span>
-        build(<span class="tok-s">&quot;&quot;</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>(())
-()()</code></pre></figure>
-<p><strong>Time and space:</strong> The calls track the size of the output. Time sits near the Catalan bound <code>O(4^n / sqrt(n))</code>, and the depth is <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> <code>n = 0</code> is one empty string. <code>n = 1</code> is only <code>()</code>. Letting a close get ahead of an open builds invalid lines.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/subsets/" rel="noopener noreferrer" target="_blank">Subsets</a>. Each element is take or skip. The time is <code>O(n * 2^n)</code> because every subset has to be written.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Four subsets: <code>[1, 2]</code>, <code>[1]</code>, <code>[2]</code>, and <code>[]</code>.</p>
-<p>Take <code>1</code> and take <code>2</code>. Take <code>1</code> and skip <code>2</code>. Skip <code>1</code> and take <code>2</code>. Skip both. Each element has two choices, so there are <code>2^n</code> subsets. Writing each subset costs up to <code>n</code>, so the time is <code>O(n * 2^n)</code>. An empty input has one subset, the empty list.</p>
-<figure class="code"><figcaption><span>Dsa04I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04I7 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> pick(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> i, java.util.List&lt;Integer&gt; cur) {
-        <span class="tok-k">if</span> (i == a.length) {
-            System.out.println(cur);
-            <span class="tok-k">return</span>;
-        }
-        cur.add(a[i]);
-        pick(a, i + <span class="tok-n">1</span>, cur);
-        cur.remove(cur.size() - <span class="tok-n">1</span>);
-        pick(a, i + <span class="tok-n">1</span>, cur);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// take this element, or skip it</span>
-        pick(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>}, <span class="tok-n">0</span>, <span class="tok-k">new</span> java.util.ArrayList&lt;&gt;());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[1, 2]
-[1]
-[2]
-[]</code></pre></figure>
-<p><strong>Time and space:</strong> Time is <code>O(n * 2^n)</code> and the recursion depth is <code>O(n)</code>. Output space is <code>O(n * 2^n)</code>.</p>
-<p><strong>Edges:</strong> An empty array yields one empty subset. One element yields two subsets: that element, and the empty list. Duplicates make this same code emit repeated subsets.</p></div></details>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>fact(5) waits on fact(4), which waits on fact(3), then fact(2), then fact(1). fact(1) returns 1. Then 2 * 1 is 2, 3 * 2 is 6, 4 * 6 is 24, and 5 * 24 is 120. That is the first line. fact(1) prints 1 and makes no further call. sum(123) adds 3 + sum(12), then 2 + sum(1), then 1 + sum(0). sum(0) is 0, so the way back is 1, then 3, then 6. sum(9) is 9 + sum(0), which prints 9.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>No base case, or a base case the input never hits. The stack grows until it crashes.</li><li>Shrinking the wrong way, such as fact(n) calling fact(n) or fact(n + 1).</li><li>Trusting a huge n. Factorial's stack depth is n, and the int overflows long before the stack does.</li><li>Printing only the deepest return and forgetting each caller still multiplies on the way back.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Base case.</strong> The base case is the line that does not call again.</li><li><strong>2. The call stack.</strong> The frame remembers its own <code>n</code>, and it also remembers what to do after the answer arrives.</li><li><strong>3. Digit sum.</strong> Digit sum is the same shape, with a different combine.</li><li>without a base case, recursion does not stop. Each call asks a smaller question and waits on the stack. In a digit sum the last digit is <code>% 10</code> and the rest is <code>/ 10</code>.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>If the <code>fact</code> base case returns <code>0</code>, what does <code>fact(5)</code> become? Why?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>fact(5)</code> becomes <code>0</code>.</p>
-<p>If the base returns <code>0</code> whenever <code>n &lt;= 1</code>, then <code>fact(1)</code> is <code>0</code>. On the way back, <code>fact(2) = 2 * 0 = 0</code>, <code>fact(3) = 3 * 0 = 0</code>, <code>fact(4)</code> is <code>0</code>, and <code>fact(5)</code> is <code>0</code>. One zero in a product wipes the whole line. The base needs to be <code>1</code> because multiplying by <code>1</code> leaves a number unchanged. <code>5 * 4 * 3 * 2 * 1</code> is the <code>120</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>fact(5)</code> becomes <code>0</code>. If the base returns <code>0</code> whenever <code>n &lt;= 1</code>, then <code>fact(1)</code> is <code>0</code>. On the way back, <code>fact(2) = 2 * 0 = 0</code>, <code>fact(3) = 3 * 0 = 0</code>, <code>fact(4)</code> is <code>0</code>, and <code>fact(5)</code> is <code>0</code>.</p>
 <figure class="code"><figcaption><span>Dsa04Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q1 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
         <span class="tok-k">if</span> (n &lt;= <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
@@ -768,12 +317,9 @@ sum(0)   = 0</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
-<p><strong>Time and space:</strong> The calls are <code>O(n)</code> time and <code>O(n)</code> stack space, even after the answer has become <code>0</code>.</p>
-<p><strong>Edges:</strong> Both <code>n = 0</code> and <code>n = 1</code> would return <code>0</code> from this base, which is not the <code>1</code> of <code>0!</code> and <code>1!</code>. A negative input also returns <code>0</code> here, and that is not a factorial.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure></div></details>
 <ol start="2"><li>While <code>fact(4)</code> is waiting, which values of <code>n</code> are alive on the stack?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>4</code>, <code>3</code>, <code>2</code>, and <code>1</code> are alive on the stack.</p>
-<p><code>fact(4)</code> waits on <code>fact(3)</code>. <code>fact(3)</code> waits on <code>fact(2)</code>. <code>fact(2)</code> waits on <code>fact(1)</code>. Before the base returns <code>1</code>, all four frames are open. Each frame keeps its own <code>n</code>. The frame for <code>4</code> is still <code>4</code> while <code>1</code> is running below it. After the return, the lower frame goes away and the upper frame multiplies.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>4</code>, <code>3</code>, <code>2</code>, and <code>1</code> are alive on the stack. <code>fact(4)</code> waits on <code>fact(3)</code>. <code>fact(3)</code> waits on <code>fact(2)</code>. <code>fact(2)</code> waits on <code>fact(1)</code>. Before the base returns <code>1</code>, all four frames are open. Each frame keeps its own <code>n</code>.</p>
 <figure class="code"><figcaption><span>Dsa04Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q2 {
     <span class="tok-k">static</span> <span class="tok-k">int</span>[] stack = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">8</span>];
     <span class="tok-k">static</span> <span class="tok-k">int</span> top = <span class="tok-n">0</span>;
@@ -797,12 +343,9 @@ sum(0)   = 0</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 3
 2
-1</code></pre></figure>
-<p><strong>Time and space:</strong> The depth is <code>O(n)</code> time and <code>O(n)</code> stack space.</p>
-<p><strong>Edges:</strong> <code>fact(1)</code> has only <code>1</code> on the stack, and it does not wait. <code>fact(0)</code> is also one frame on this base. A very large <code>n</code> can pass the stack limit.</p></div></details>
+1</code></pre></figure></div></details>
 <ol start="3"><li>If <code>fact(n)</code> calls <code>fact(n)</code> itself, why does it still not stop even with a base case?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It still does not stop, because <code>n</code> never gets smaller. The demo returns <code>-1</code> after four calls so it can finish. The real call never arrives at the base.</p>
-<p><code>fact(4)</code> calls <code>fact(4)</code> again. <code>n</code> stays <code>4</code>. <code>n &lt;= 1</code> is true only when the input is already <code>1</code> or smaller. A larger start never walks to that line, even though the line exists. The shrink <code>n - 1</code> is the path. Remove the guard and the stack keeps growing.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It still does not stop, because <code>n</code> never gets smaller. The demo returns <code>-1</code> after four calls so it can finish. The real call never arrives at the base. <code>fact(4)</code> calls <code>fact(4)</code> again. <code>n</code> stays <code>4</code>.</p>
 <figure class="code"><figcaption><span>Dsa04Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q3 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> calls = <span class="tok-n">0</span>;
     <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
@@ -819,96 +362,16 @@ sum(0)   = 0</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1
-5</code></pre></figure>
-<p><strong>Time and space:</strong> A real shrink is <code>O(n)</code> time and <code>O(n)</code> space. Without a shrink, time and space are both unbounded.</p>
-<p><strong>Edges:</strong> A start that is already <code>n &lt;= 1</code> hits the base if it does not call itself. A negative input and a same-<code>n</code> call both stay away from the base.</p></div></details>
-<ol start="4"><li>On <code>123</code>, what do <code>n % 10</code> and <code>n / 10</code> give? Which call is next?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>n % 10</code> gives <code>3</code>, and <code>n / 10</code> gives <code>12</code>. The next call is <code>sum(12)</code>.</p>
-<p>The last digit of <code>123</code> is <code>3</code>, the remainder by <code>10</code>. Integer division leaves <code>12</code> and cuts off the fraction. The frame adds <code>3</code> and hands <code>12</code> to the next frame. That next frame will peel <code>2</code> and then call <code>sum(1)</code>.</p>
-<figure class="code"><figcaption><span>Dsa04Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// last digit, then the smaller integer</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">123</span>;
-        System.out.println(n % <span class="tok-n">10</span>);
-        System.out.println(n / <span class="tok-n">10</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-12</code></pre></figure>
-<p><strong>Time and space:</strong> One peel is <code>O(1)</code> time. A full digit sum is <code>O(log n)</code> time and <code>O(log n)</code> stack space.</p>
-<p><strong>Edges:</strong> On <code>0</code>, <code>% 10</code> is <code>0</code> and <code>/ 10</code> is <code>0</code>, which is where the base stops. On the single digit <code>9</code>, <code>% 10</code> is <code>9</code> and <code>/ 10</code> is <code>0</code>. A negative remainder is outside this method.</p></div></details>
-<ol start="5"><li>Why does <code>sum(9)</code> not return <code>9</code> directly in this code? Why does the final number stay <code>9</code> anyway?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It does not return <code>9</code> on the first line because the base is <code>n == 0</code>, not <code>n &lt; 10</code>. The final number stays <code>9</code> because <code>sum(0)</code> adds <code>0</code>.</p>
-<p><code>sum(9)</code> is call <code>1</code>. <code>9</code> is not zero, so the line is <code>9 + sum(0)</code>. <code>sum(0)</code> is call <code>2</code> and returns <code>0</code>. <code>9 + 0 = 9</code>. That is why there are two calls. The number did not change. A second rule, &quot;return a single digit as itself,&quot; would also give <code>9</code>. This file keeps one rule and peels until zero.</p>
-<figure class="code"><figcaption><span>Dsa04Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q5 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> calls = <span class="tok-n">0</span>;
-    <span class="tok-k">static</span> <span class="tok-k">int</span> sum(<span class="tok-k">int</span> n) {
-        calls++;
-        <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
-        <span class="tok-k">return</span> (n % <span class="tok-n">10</span>) + sum(n / <span class="tok-n">10</span>);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 9 is not the base, the extra call adds 0</span>
-        System.out.println(sum(<span class="tok-n">9</span>));
-        System.out.println(calls);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
-2</code></pre></figure>
-<p><strong>Time and space:</strong> The calls match the digits: <code>O(log n)</code> time and <code>O(log n)</code> space.</p>
-<p><strong>Edges:</strong> <code>sum(0)</code> is <code>0</code> in one call. <code>sum(10)</code> is <code>1 + sum(1)</code> and then <code>1 + sum(0)</code>, ending at <code>1</code>. The empty number here is <code>0</code>.</p></div></details>
-<ol start="6"><li>Why are the base values <code>1</code> and <code>0</code> different in factorial recursion and digit-sum recursion?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The factorial base is <code>1</code> because the empty product is <code>1</code>. The digit-sum base is <code>0</code> because the empty sum is <code>0</code>.</p>
-<p><code>fact(3) = 3 * 2 * 1 = 6</code> when the base is <code>1</code>. A base of <code>0</code> would make that <code>0</code>. <code>sum(123)</code> with the right base is <code>1 + 2 + 3 = 6</code>. The same sum, if <code>sum(0)</code> returned <code>1</code>, would be <code>6 + 1 = 7</code>. The extra <code>1</code> is a bug in the base value. Pick the operation first, then pick the empty value.</p>
-<figure class="code"><figcaption><span>Dsa04Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa04Q6 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> fact(<span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-n">1</span>;
-        <span class="tok-k">return</span> n * fact(n - <span class="tok-n">1</span>);
-    }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> sumRight(<span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-n">0</span>;
-        <span class="tok-k">return</span> (n % <span class="tok-n">10</span>) + sumRight(n / <span class="tok-n">10</span>);
-    }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> sumWrong(<span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (n == <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-n">1</span>;
-        <span class="tok-k">return</span> (n % <span class="tok-n">10</span>) + sumWrong(n / <span class="tok-n">10</span>);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// multiply wants 1, addition wants 0</span>
-        System.out.println(fact(<span class="tok-n">3</span>));
-        System.out.println(sumRight(<span class="tok-n">123</span>));
-        System.out.println(sumWrong(<span class="tok-n">123</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
-6
-7</code></pre></figure>
-<p><strong>Time and space:</strong> Factorial is <code>O(n)</code> time and <code>O(n)</code> space. Digit sum is <code>O(log n)</code> time and <code>O(log n)</code> space.</p>
-<p><strong>Edges:</strong> Both <code>fact(0)</code> and <code>fact(1)</code> should be <code>1</code>. <code>sum(0)</code> is <code>0</code>. A wrong base shifts every input, including a one-element input.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>SmallRecursion.java</code>. Write a <code>static</code> method <code>fact</code>. Return <code>1</code> when <code>n &lt;= 1</code>. Otherwise return <code>n * fact(n - 1)</code>. From <code>main</code>, print <code>fact(4)</code>. That should be <code>24</code>. Also print <code>fact(0)</code>. On this same base it should be <code>1</code>.</p>
-<p>Then write a <code>static</code> method <code>sum</code>. On <code>n == 0</code>, return <code>0</code>. Otherwise return <code>(n % 10) + sum(n / 10)</code>. Print <code>sum(405)</code>. The digits are <code>4 + 0 + 5</code>, so the line should be <code>9</code>. Print <code>sum(10)</code>. That is <code>1 + 0</code>, so the line should be <code>1</code>.</p>
-<p>Do not send a negative. In both methods, write the base case first, then the smaller call. Keep the file name and the public class the same. Write the whole pile on paper, then the code. Peel <code>405</code> yourself instead of copying the method body from here.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>24
-1
-9
-1</code></pre></figure>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is the difference between recursion and a loop when both can give the same answer?</summary><div class="qa__a prose"><p>A loop changes the value inside one frame. Recursion builds a new frame for every smaller question and waits. Factorial and digit sum can both be done with a loop. The answer can be the same. The stack bill is not the same.</p>
-<p>We are learning recursion because later trees and subsets do not fall into one clean loop. There, &quot;the left is smaller, the right is smaller&quot; is naturally two calls. On a number that habit is cheap. Do not forget the loop. Choose the tool from the shape of the question.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why does StackOverflowError not arrive on a small factorial, and when will it arrive?</summary><div class="qa__a prose"><p><code>fact(5)</code> builds five frames. Java's stack gives that much room easily. The output reaches <code>120</code>. The depth is small.</p>
-<p>When each call reduces by only one, the depth is <code>n</code>. When <code>n</code> is very large, the frame limit can break, before or after the number's own limit. The samples in this chapter do not go near that limit. In production, a long chain is safer as a loop, or as recursion that cuts the input in half. Merge sort will do that halving.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does the base-case return value depend on the operation?</summary><div class="qa__a prose"><p>The number that belongs in an empty calculation is the base. In multiply, the empty product is <code>1</code>. Multiply anything by <code>1</code> and it stays itself. In addition, the empty sum is <code>0</code>. Add <code>0</code> to anything and it stays itself. That is why <code>fact</code> gives <code>1</code>. That is why <code>sum</code> gives <code>0</code>.</p>
-<p>If you start a digit sum from <code>1</code>, every number's sum will be one too high. The answer for <code>123</code> will become <code>7</code>. That bug is the value of the base case, not the loop. Say the operation first. Then choose the empty value.</p></div></details>
-<details class="note qa" id="en-q4"><summary>How would you write the full stack of fact(5) in an interview?</summary><div class="qa__a prose"><p>First write the calls on the way down: <code>5</code> waits, <code>4</code> waits, <code>3</code> waits, <code>2</code> waits, <code>1</code> returns <code>1</code>. Then write the multiply on the way up: <code>2</code>, <code>6</code>, <code>24</code>, <code>120</code>. Each frame has its own <code>n</code>. The <code>n</code> of <code>fact(5)</code> is still <code>5</code> while <code>1</code> is running below.</p>
-<p>Writing only the final <code>120</code> is unfinished. The interviewer wants to see that you understand both directions, the wait and the return. They give a small <code>n</code> so this table can be built in a minute.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why are n % 10 and n / 10 written together?</summary><div class="qa__a prose"><p><code>% 10</code> pulls out the last digit without damaging the number, if you keep it in a separate expression. <code>/ 10</code> removes that digit and gives the remaining number, as an integer. Together they peel one digit. The next call is on that smaller number.</p>
-<p>If you only do <code>%</code>, the number never gets smaller. The base case never arrives. If you only do <code>/</code>, the digit is not saved. The sum is wrong. Both jobs sit in one return line: <code>(n % 10) + sum(n / 10)</code>. The order matters in this sense: the digit should enter the expression first, then the call.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why are trusting the smaller call and writing the base case two different jobs?</summary><div class="qa__a prose"><p>Trust says: assume the answer of the smaller input is right, and combine it with your own <code>n</code>. The base case says: on the smallest input, do not trust, give a direct number. Without a base, the trust is in the air. No frame gives a direct answer. The stack keeps growing.</p>
-<p>Without a shrink, the base does not help either. The door is there, but you do not move toward it. Both lines are required. First the stop. Then the smaller question. Then the combine. Read the method in that order, even if the code shows a single <code>return</code> line.</p></div></details></div>
+5</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between recursion and a loop when both can give the same answer?</summary><div class="qa__a prose"><p>A loop changes the value inside one frame. Recursion builds a new frame for every smaller question and waits. Factorial and digit sum can both be done with a loop. The answer can be the same. The stack bill is not the same.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why does StackOverflowError not arrive on a small factorial, and when will it arrive?</summary><div class="qa__a prose"><p><code>fact(5)</code> builds five frames. Java's stack gives that much room easily. The output reaches <code>120</code>. The depth is small. When each call reduces by only one, the depth is <code>n</code>. When <code>n</code> is very large, the frame limit can break, before or after the number's own limit.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does the base-case return value depend on the operation?</summary><div class="qa__a prose"><p>The number that belongs in an empty calculation is the base. In multiply, the empty product is <code>1</code>. Multiply anything by <code>1</code> and it stays itself. In addition, the empty sum is <code>0</code>. Add <code>0</code> to anything and it stays itself. That is why <code>fact</code> gives <code>1</code>. That is why <code>sum</code> gives <code>0</code>.</p></div></details>
+<details class="note qa" id="en-q4"><summary>How would you write the full stack of fact(5) in an interview?</summary><div class="qa__a prose"><p>First write the calls on the way down: <code>5</code> waits, <code>4</code> waits, <code>3</code> waits, <code>2</code> waits, <code>1</code> returns <code>1</code>. Then write the multiply on the way up: <code>2</code>, <code>6</code>, <code>24</code>, <code>120</code>. Each frame has its own <code>n</code>. The <code>n</code> of <code>fact(5)</code> is still <code>5</code> while <code>1</code> is running below. Writing only the final <code>120</code> is unfinished.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why are n % 10 and n / 10 written together?</summary><div class="qa__a prose"><p><code>% 10</code> pulls out the last digit without damaging the number, if you keep it in a separate expression. <code>/ 10</code> removes that digit and gives the remaining number, as an integer. Together they peel one digit. The next call is on that smaller number. If you only do <code>%</code>, the number never gets smaller.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
+<ol><li><a href="https://leetcode.com/problems/fibonacci-number/" rel="noopener noreferrer" target="_blank">Fibonacci Number</a> — Easy</li><li><a href="https://leetcode.com/problems/power-of-two/" rel="noopener noreferrer" target="_blank">Power of Two</a> — Easy</li><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a> — Easy</li><li><a href="https://leetcode.com/problems/reverse-linked-list/" rel="noopener noreferrer" target="_blank">Reverse Linked List</a> — Easy</li><li><a href="https://leetcode.com/problems/powx-n/" rel="noopener noreferrer" target="_blank">Pow(x, n)</a> — Medium</li><li><a href="https://leetcode.com/problems/subsets/" rel="noopener noreferrer" target="_blank">Subsets</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strings/"><span>Previous</span><strong>Strings</strong></a><a class="pager__next" href="../sorting/"><span>Next</span><strong>Sorting</strong></a></nav>
     </div>
       

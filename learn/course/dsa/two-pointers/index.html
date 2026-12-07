@@ -71,28 +71,22 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 7 of 23</p>
       <p class="lede">Sorted pair sum from both ends, aur palindrome check.</p>
       <ul class="meta">
-        <li>34 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=two-pointers">two-pointers</a> <a class="tag" href="../../../search/?tag=pair">pair</a> <a class="tag" href="../../../search/?tag=palindrome">palindrome</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-both-ends">1. Both ends</a><ol><li><a href="#hi-11-sorted-array">1.1 Sorted array</a></li><li><a href="#hi-12-which-side-moves">1.2 Which side moves</a></li></ol></li><li><a href="#hi-2-palindrome">2. Palindrome</a><ol><li><a href="#hi-21-compare-chars">2.1 Compare chars</a></li><li><a href="#hi-22-meet-in-the-middle">2.2 Meet in the middle</a></li></ol></li><li><a href="#hi-3-when-this-fails">3. When this fails</a><ol><li><a href="#hi-31-unsorted-data">3.1 Unsorted data</a></li><li><a href="#hi-32-use-a-map-instead">3.2 Use a map instead</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-both-ends">1. Both ends</a></li><li><a href="#hi-2-palindrome">2. Palindrome</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Do numbers ek line mein baithe hain, aur woh line sorted hai: chhota left pe, bada right pe. Pair dhoondhne ka seedha tarika har number ko har doosre number se jodna hai. Woh kaam karta hai, lekin same region ko baar baar chhuta hai. Two pointers is kaam ko ek walk bana dete hain. Ek pointer left end pe khada hota hai. Doosra pointer right end pe khada hota hai. Dono beech ki taraf aate hain, aur har step pe ek index chhoot jaata hai.</p>
 <p>Is chapter mein teen sawal hain. Sorted array pe dono ends se pair ka sum kaise check hota hai, aur kaun sa pointer hilta hai? Palindrome pe wahi do ends characters pe kaise lagte hain? Yeh sum wala rule kab toot jaata hai, jab data sorted nahi hota?</p>
-<p>Yahan pointer ka matlab memory address nahi hai. Jo pointer C mein address rakhta hai, woh is chapter ka topic nahi hai. Yahan pointer ek index hai. <code>i</code> array ki ek jagah dikhata hai. <code>j</code> doosri jagah dikhata hai. Naam isliye pointer hai kyunki dono jagah dikhate hain, aur dono sirf ek kadam chalte hain. Aap <code>int</code> variables pehle se jaante ho. Naya hissa yeh faisla hai ki kaun sa variable badhe aur kaun sa ghate.</p>
-<p>Main examples chhote rakhunga, taaki aap ungli se trace kar sako. Array <code>1, 2, 4, 7</code> hai. Isme <code>2 + 4</code> target <code>6</code> banata hai, isliye pair hai. Koi do alag numbers <code>10</code> nahi banate. String <code>level</code> aage se aur peeche se same hai, isliye palindrome hai. String <code>java</code> pehle character pe hi toot jaati hai. Program yahi chaar lines print karega. Pehle table haath se chalao, phir output se milao.</p>
+<p>Yahan pointer ka matlab memory address nahi hai. Yahan pointer ek index hai. <code>i</code> ek jagah dikhata hai aur <code>j</code> doosri jagah dikhata hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Two pointers ek sorted row pe, ya ek string pe, do indexes hain. Woh aksar ulta ends se shuru hote hain aur ek doosre ki taraf badhte hain. Pair-sum pointer left index ko right karta hai jab sum chhota ho, aur right index ko left karta hai jab sum bada ho. Palindrome pointer un ends ke characters ko milata hai.</p>
 <figure class="fig"><figcaption><strong>Dono siron se target 6</strong><span>Sorted row 1, 2, 4, 7 hai. 1 + 7 = 8, target 6 se bada, isliye right andar aata hai. Phir 1 + 4 = 5, chhota, isliye left aage badhta hai. 2 + 4 = 6.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 412 238" role="img" aria-label="Dono siron se target 6"><title>Dono siron se target 6</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="182.0" y1="21.0" x2="207.0" y2="21.0" /><polygon class="fig__head" points="214.0,21.0 207.0,25.0 207.0,17.0" /><line class="fig__edge" x1="290.0" y1="21.0" x2="315.0" y2="21.0" /><polygon class="fig__head" points="322.0,21.0 315.0,25.0 315.0,17.0" /><line class="fig__edge" x1="74.0" y1="111.0" x2="99.0" y2="111.0" /><polygon class="fig__head" points="106.0,111.0 99.0,115.0 99.0,107.0" /><line class="fig__edge" x1="182.0" y1="111.0" x2="207.0" y2="111.0" /><polygon class="fig__head" points="214.0,111.0 207.0,115.0 207.0,107.0" /><line class="fig__edge" x1="290.0" y1="111.0" x2="315.0" y2="111.0" /><polygon class="fig__head" points="322.0,111.0 315.0,115.0 315.0,107.0" /><line class="fig__edge" x1="128.0" y1="201.0" x2="153.0" y2="201.0" /><polygon class="fig__head" points="160.0,201.0 153.0,205.0 153.0,197.0" /><line class="fig__edge" x1="236.0" y1="201.0" x2="261.0" y2="201.0" /><polygon class="fig__head" points="268.0,201.0 261.0,205.0 261.0,197.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">i = 1</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="21.0">2</tspan></text><rect class="fig__box" x="216.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="21.0">4</tspan></text><rect class="fig__box" x="324.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="360.0" y="21.0">j = 7</tspan></text><rect class="fig__box" x="0.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="111.0">i = 1</tspan></text><rect class="fig__box" x="108.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="111.0">2</tspan></text><rect class="fig__box" x="216.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="111.0">4</tspan></text><rect class="fig__box" x="324.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="360.0" y="111.0">j = 4</tspan></text><rect class="fig__box" x="54.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="201.0">i = 2</tspan></text><rect class="fig__box" x="162.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="198.0" y="201.0">4</tspan></text><rect class="fig__box" x="270.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="306.0" y="201.0">j = 4</tspan></text></svg></figure>
-<h2 id="hi-1-both-ends"><a href="#hi-1-both-ends">1. Both ends</a></h2>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force har pair check karta hai, jo nested loop hai aur O(n²) sums hain. Better aur optimal walk sorted order use karta hai: har step ek aisa end phenkta hai jo jawab mein nahi ho sakta, isliye pair search O(n) time aur O(1) extra space hai. Palindrome check wahi optimal shape hai, O(n) character compares aur koi extra string nahi.</p>
+<h3 id="hi-1-both-ends"><a href="#hi-1-both-ends">1. Both ends</a></h3>
 <p>Pair sum mein dono pointers array ke do ends se shuru hote hain. Beech ke indexes tab tak chhupe rehte hain jab tak koi end unki taraf na aaye.</p>
-<h3 id="hi-11-sorted-array"><a href="#hi-11-sorted-array">1.1 Sorted array</a></h3>
-<p>Sorted ka matlab hai agla number pichhle se bada hai, ya kam se kam barabar hai. <code>1, 2, 4, 7</code> is order pe khara hai. Is order ki wajah se aap har pair khole bina faisla kar sakte ho. Jo index abhi left pointer pe hai, woh bache hue hisse ka sabse chhota number hai. Jo index right pointer pe hai, woh bache hue hisse ka sabse bada number hai. Yeh do baatein sirf sorted array deti hai. Unsorted array mein end sirf &quot;aakhri slot&quot; hota hai, sabse bada number nahi.</p>
-<p>Sochiye ek scale. Left pan abhi ka chhota number hai. Right pan abhi ka bada number hai. Dono ka sum target se milao. Sum exactly target hai to pair mil gaya. Sum target se kam hai to left pan ko aur chhota karne ka koi faayda nahi, kyunki woh pehle se sabse chhota hai aur right pan pehle se sabse bada hai. Chhota sum tabhi badhta hai jab left pointer right ki taraf badhe. Sorted line mein naya left number purane se bada hota hai, isliye sum upar jaata hai.</p>
-<p>Sum target se zyada ho to right pan ko chhota karna padta hai. Right pointer left ki taraf aata hai. Naya right number purane se chhota hota hai, isliye sum neeche aata hai. Dono pointers ek saath beech ki taraf aate hain. Koi pointer peeche nahi lautta. Ek baar left index chhoot gaya, woh number kisi baad ke pair mein nahi aata. Ek baar right index chhoot gaya, woh bhi nahi aata. Yahi &quot;ek walk&quot; hai.</p>
-<p>Char numbers pe nested loops yeh pairs dekhte hain: <code>1</code> ke saath <code>2</code>, <code>4</code>, aur <code>7</code>, phir <code>2</code> ke saath <code>4</code> aur <code>7</code>, phir <code>4</code> ke saath <code>7</code>. Two pointers har step pe ek index hata dete hain, aur us index ko dobara shuru se scan nahi karte. Chhoti list pe farak chhota dikhta hai. Lambi sorted list pe yahi habit kaam aati hai, kyunki har index ek direction mein jaata hai. Sort khud alag kaam hai. Is file ka array pehle se sorted hai, isliye method ke andar sort nahi likha.</p>
-<h3 id="hi-12-which-side-moves"><a href="#hi-12-which-side-moves">1.2 Which side moves</a></h3>
-<p><code>hasPair</code> shuru mein <code>i</code> ko <code>0</code> pe rakhta hai aur <code>j</code> ko <code>a.length - 1</code> pe. Char slots hain, isliye <code>j</code> shuru mein <code>3</code> hai. Loop ki condition <code>i &lt; j</code> hai. Dono ek hi slot pe aa gaye to ruk jao. Ek slot ko khud ke saath jodna pair nahi hota. <code>7 + 7</code> tabhi <code>14</code> hai jab array mein do alag <code>7</code> hon. Is array mein <code>7</code> ek hi hai. Agar condition <code>i &lt;= j</code> hoti, to pointer khud se mil kar jhootha <code>true</code> de sakta tha. <code>i &lt; j</code> us jhooth ko rokta hai.</p>
-<p>Target <code>6</code> ki walk seedhi hai. Pehle <code>1 + 7 = 8</code>. <code>8</code> target se bada hai, isliye right pointer <code>7</code> ko chhod kar <code>4</code> pe aa jaata hai. Phir <code>1 + 4 = 5</code>. <code>5</code> target se chhota hai, isliye left pointer <code>1</code> ko chhod kar <code>2</code> pe aa jaata hai. Phir <code>2 + 4 = 6</code>. Sum target ke barabar hai, method <code>true</code> return kar deta hai. Baaki slots nahi dekhe jaate. <code>main</code> isi call ko pehle print karta hai.</p>
-<p><code>1</code> ko chhodna safe isliye tha kyunki <code>1</code> ka sabse bada partner <code>7</code> tha, aur woh sum <code>8</code> ban chuka tha. Uske baad <code>7</code> hatt gaya. <code>1</code> ke saath jo partners bache hain, woh <code>7</code> se chhote hain, isliye unka sum <code>8</code> se bhi chhota hoga. Target <code>6</code> unme se ek pe mil bhi jaaye, jaise <code>1 + 4</code> nahi mila aur <code>2 + 4</code> mil gaya, to left badhne ke baad hi woh pair dikhta hai. Right se ek bada number hatane ke baad left ko mauka milta hai.</p>
-<p>Target <code>10</code> nayi call hai. <code>i</code> aur <code>j</code> method ke local variables hain, isliye pehli call ke pointers doosri call mein nahi bachte. Phir se <code>i</code> zero pe hai aur <code>j</code> aakhri index pe hai. <code>1 + 7 = 8</code>, jo <code>10</code> se chhota hai. <code>1</code> ka sabse bada partner bhi kam pad gaya, isliye <code>1</code> kabhi <code>10</code> nahi bana sakta. Left badhta hai. <code>2 + 7 = 9</code>, phir bhi kam. <code>2</code> bhi hatt jaata hai. <code>4 + 7 = 11</code>, jo zyada hai, isliye <code>7</code> is <code>4</code> ke liye bada hai. Right pointer left aata hai aur <code>i</code> se mil jaata hai. Loop rukta hai. Method <code>false</code> return karta hai.</p>
+<h4 id="hi-12-which-side-moves"><a href="#hi-12-which-side-moves">1.2 Which side moves</a></h4>
 <p><code>4 + 2</code> aur <code>1 + 4</code> is call mein alag se check nahi hote, aur unki zaroorat bhi nahi. <code>2</code> pehle hi isliye chhoot chuka hai kyunki <code>2 + 7</code> sirf <code>9</code> tha. <code>7</code> us waqt sabse bada available partner tha. Chhota partner sum ko <code>10</code> tak nahi le jaata. Yahi sorted order ka faayda hai: jo pair chhota pad gaya, uska left number poori tarah retire ho jaata hai.</p>
 <figure class="code"><figcaption><span>PairSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PairSum {
     <span class="tok-k">static</span> <span class="tok-k">boolean</span> hasPair(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
@@ -116,17 +110,12 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 false</code></pre></figure>
 <p>Pehli line target <code>6</code> hai, isliye <code>true</code>. Doosri line target <code>10</code> hai, isliye <code>false</code>. Java <code>boolean</code> ko quotes ke bina print karta hai. Array <code>1, 2, 4, 7</code> mein pair <code>2 + 4</code> hai, aur <code>10</code> ka koi pair nahi hai. Agar doosri line <code>true</code> aa jaye, to ya to target badal gaya hai, ya array ka order sorted nahi raha. Method khud sort nahi karta.</p>
-<h2 id="hi-2-palindrome"><a href="#hi-2-palindrome">2. Palindrome</a></h2>
+<h3 id="hi-2-palindrome"><a href="#hi-2-palindrome">2. Palindrome</a></h3>
 <p>Palindrome pe bhi do ends hain. Farq yeh hai ki yahan sum nahi banta. Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.</p>
-<h3 id="hi-21-compare-chars"><a href="#hi-21-compare-chars">2.1 Compare chars</a></h3>
+<h4 id="hi-21-compare-chars"><a href="#hi-21-compare-chars">2.1 Compare chars</a></h4>
 <p>Palindrome ka matlab hai string aage se padho ya peeche se, characters same order mein aayein. <code>level</code> aage se <code>l</code>, <code>e</code>, <code>v</code>, <code>e</code>, <code>l</code> hai. Peeche se bhi wahi paanch characters hain. <code>java</code> aage se <code>j</code> se shuru hoti hai aur peeche se <code>a</code> se shuru hoti hai. Pehli jodi hi alag hai.</p>
 <p><code>i</code> index <code>0</code> se chalta hai. <code>j</code> <code>s.length() - 1</code> se chalta hai. <code>charAt</code> us index ka <code>char</code> deta hai. <code>s.charAt(i) != s.charAt(j)</code> ka matlab hai yeh do jagah same letter nahi hain. Ek mismatch kaafi hai. Method usi waqt <code>false</code> return kar deta hai. Baaki string dekhne se woh mismatch theek nahi hota, isliye aage compare karna bekaar hai.</p>
-<p>Jab dono characters barabar hon, tab <code>i</code> ek badhta hai aur <code>j</code> ek ghatta hai. Sum wale code mein kabhi sirf <code>i</code> badhta tha aur kabhi sirf <code>j</code> ghatta tha. Palindrome mein aisa adha step nahi hota. Mirror ke dono side saath chalte hain. Left ko aage badha kar right ko wahin rok doge to aap agli jodi ko mirror nahi bana rahe. Aap ek letter ko doosri jagah ke letter se mila rahe ho.</p>
-<p>Java <code>char</code> compare case dekhta hai. <code>'L'</code> aur <code>'l'</code> barabar nahi hain. <code>Level</code> is method mein palindrome nahi banega, kyunki pehla character capital hai aur aakhri small hai. Is file ke samples pure small letters hain. Space bhi character hai. Yeh method space, comma, ya digit ko skip nahi karta. Jo index string mein hai, woh compare mein aata hai. Interview kabhi kehta hai sirf letters rakho aur baaki hata do. Woh alag safai hai. Is program mein woh safai nahi hai, aur sample strings mein hatane layak kuch hai bhi nahi.</p>
-<h3 id="hi-22-meet-in-the-middle"><a href="#hi-22-meet-in-the-middle">2.2 Meet in the middle</a></h3>
-<p><code>level</code> ki length <code>5</code> hai, isliye <code>j</code> shuru mein <code>4</code> hai. Index <code>0</code> ka <code>l</code> index <code>4</code> ke <code>l</code> se milta hai. <code>i</code> <code>1</code> ho jaata hai, <code>j</code> <code>3</code> ho jaata hai. Index <code>1</code> ka <code>e</code> index <code>3</code> ke <code>e</code> se milta hai. <code>i</code> <code>2</code> ho jaata hai, <code>j</code> <code>2</code> ho jaata hai. Ab <code>i &lt; j</code> false hai. Loop rukta hai. Beech ka <code>v</code> akela reh gaya. Odd length mein beech wala character apna hi mirror hota hai. Use doosre character ki zaroorat nahi. Koi mismatch mila nahi, isliye method <code>true</code> return karta hai.</p>
-<p><code>java</code> ki length <code>4</code> hai, isliye <code>j</code> shuru mein <code>3</code> hai. Index <code>0</code> pe <code>j</code> hai aur index <code>3</code> pe <code>a</code> hai. Yeh dono barabar nahi. Method turant <code>false</code> return karta hai. Beech ke <code>a</code> aur <code>v</code> is call mein <code>charAt</code> se compare hi nahi hote. Even length mein koi akela middle character nahi hota. Agar string <code>abba</code> hoti, to pehle <code>a</code> aur <code>a</code>, phir <code>b</code> aur <code>b</code>, phir pointers mil jaate, aur result <code>true</code> hota. Woh string is file mein nahi hai. Print sirf <code>level</code> aur <code>java</code> ka hai.</p>
-<p>Ek letter ki string, jaise <code>a</code>, mein <code>i</code> aur <code>j</code> dono <code>0</code> hote hain. Loop ek baar nahi chalta. Mismatch ka mauka hi nahi banta, isliye result <code>true</code> hota hai. Yeh program us string ko print nahi karta. Rule samajhne ke liye kaafi hai: jab tak koi jodi na toote, method end tak <code>true</code> hi maanta hai. Dono pointers beech mein milte hain, ya ek character pe tik jaate hain. Wahi &quot;meet in the middle&quot; hai.</p>
+<h4 id="hi-22-meet-in-the-middle"><a href="#hi-22-meet-in-the-middle">2.2 Meet in the middle</a></h4>
 <figure class="code"><figcaption><span>PalindromeCheck.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PalindromeCheck {
     <span class="tok-k">static</span> <span class="tok-k">boolean</span> isPal(String s) {
         <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = s.length() - <span class="tok-n">1</span>;
@@ -147,225 +136,15 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 false</code></pre></figure>
 <p>Pehli line <code>level</code> hai, isliye <code>true</code>. Doosri line <code>java</code> hai, isliye <code>false</code>. <code>level</code> palindrome hai kyunki uske ends <code>l</code> se <code>l</code> aur phir <code>e</code> se <code>e</code> milte hain, aur beech ka <code>v</code> akela reh jaata hai. <code>java</code> palindrome nahi hai kyunki <code>j</code> aur <code>a</code> pehli hi check pe alag hain. Dono lines <code>boolean</code> hain, pair sum wale program ki tarah. Sawal badal gaya hai, print ka type nahi.</p>
-<h2 id="hi-3-when-this-fails"><a href="#hi-3-when-this-fails">3. When this fails</a></h2>
-<p>Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai. Yeh sentence sorted array ka hai. Uske bina wahi <code>if</code> galat index ko retire kar deta hai.</p>
-<h3 id="hi-31-unsorted-data"><a href="#hi-31-unsorted-data">3.1 Unsorted data</a></h3>
-<p>Array <code>7, 1, 4, 2</code> lo, target <code>6</code>. Isme <code>4 + 2</code> hai, indexes <code>2</code> aur <code>3</code>. Agar bina sort kiye wahi ends wala code chalao, to <code>i</code> value <code>7</code> pe hai aur <code>j</code> value <code>2</code> pe hai. Sum <code>9</code> hai, target se bada. Code right pointer ko left karega, kyunki use lagta hai right end bada number hai. <code>2</code> hatt jaata hai. Agle step <code>7 + 4 = 11</code>, phir bhi bada, right pointer phir left. Phir <code>7 + 1 = 8</code>, phir bhi bada. Pointers mil jaate hain aur method <code>false</code> bol deta hai. Pair array mein tha. Rule ne use phenk diya.</p>
-<p>Galti addition ki nahi thi. Galti is belief ki thi ki right end sabse bada bacha hua number hai. Is array mein right end <code>2</code> hai, jo chhota hai, aur <code>7</code> left end pe baitha bada number hai. Bada sum dekh kar right ko hatana tabhi sahi hai jab right se left tak numbers chhote hote jaayein. Yahan <code>4</code>, <code>2</code> ke left mein hai aur unka sum exactly <code>6</code> hai. Code ne <code>2</code> ko &quot;zyada bada partner&quot; samajh kar hata diya. Sorted maanne ki aadat unsorted data pe jhooth bolti hai.</p>
-<p>Agar sawal sirf haan ya na poochta hai, to pehle sort kar sakte ho, phir yahi pointers chala sakte ho. Sort ke baad yahi numbers <code>1, 2, 4, 7</code> ban jaate hain, aur target <code>6</code> pe <code>true</code> milta hai. Sort values ka order badal deta hai. Agar sawal original jagah maangta hai, jaise &quot;kaun se index the&quot;, to sirf sort kar dena woh jagah mita deta hai. <code>4</code> sort ke baad doosri jagah pe nahi rehta jab tak aap purana index us value ke saath save na karo. Haan ya na wale program ko original index ki zaroorat nahi, isliye <code>PairSum</code> indexes print hi nahi karta. Woh <code>true</code> ya <code>false</code> deta hai.</p>
-<h3 id="hi-32-use-a-map-instead"><a href="#hi-32-use-a-map-instead">3.2 Use a map instead</a></h3>
-<p>Original index chahiye aur array ko hilana mana hai, to map us yaad ko rakhta hai. Left se right chalo. Jo number dekh liya, uska index map mein rakh do. Agle number pe poocho: target minus yeh number pehle aa chuka hai kya? Aa chuka hai to pair mil gaya, aur map purana index de deta hai. Array ka order wahi rehta hai. Yeh agle hashing chapter ka kaam hai. Yahan itna dekho ki two pointers har pair sawal ka tool nahi hain. Tool us waqt fit hai jab ends ka matlab clear ho.</p>
-<p>Nested loops bhi sahi jawaab de dete hain, chahe array sorted ho ya na ho. Bahar wala index ek number pakde, andar wala uske right ko check kare. Char numbers pe yeh padhne mein bhi aasaan hai. Lambi list pe pairs tez badhte hain, kyunki har naya number purane sab ke saath judta hai. Sorted two pointers har index ko ek direction mein chhodte hain. Map har index ko ek baar dekhta hai aur extra memory mein key rakhta hai. Palindrome pe map ki zaroorat nahi, kyunki string ka order khud sawal hai. Usme ends se compare karna hi seedha hai. Sum pe pehle yeh poocho: array sorted hai kya, aur jawaab mein index chahiye kya. Us hisaab se tool chuno.</p>
-<blockquote class="note"><p>Yaad rakho: pair sum ke two pointers tab sahi chalte hain jab array sorted ho. Left tab badhta hai jab sum chhota ho, right tab ghatta hai jab sum bada ho. Palindrome pe dono ends ke characters milte hain, aur ek mismatch poori string ko false kar deta hai.</p></blockquote>
-<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
-<p><code>1, 2, 4, 7</code> pe pair sum ke pointers sirf andar aate hain. Har index left se ya right se ek baar chhoot sakta hai. Loop body <code>n</code> se zyada baar nahi chalti. Time <code>O(n)</code>, extra space <code>O(1)</code>, do integers. Nested pairs <code>O(n^2)</code> hote. Target <code>6</code> teesre step pe milta hai. Target <code>10</code> pointers ke milne pe false hai.</p>
-<p>Khali array pe <code>j</code> <code>-1</code> hai, <code>i &lt; j</code> false, <code>O(1)</code> mein false. Ek element pair nahi hai. Duplicates sorted hon to <code>2, 2</code> target <code>4</code> tabhi true hai jab do alag slots hon. <code>i &lt; j</code> same slot ko pair nahi banne deta.</p>
-<p>Palindrome <code>level</code> aadhe comparisons karta hai, time <code>O(n)</code>, space <code>O(1)</code> agar characters ko jagah pe padho. Ulti copy <code>O(n)</code> space hai, zaroori nahi. Unsorted pair pe yeh rule galat hai. Tab map average <code>O(n)</code> time aur <code>O(n)</code> space, ya nested <code>O(n^2)</code> time <code>O(1)</code> space.</p>
-<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Sorted pair sum</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Dono ends andar. Har index ek direction mein ek baar.</td></tr><tr><td>Palindrome</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Aadhe pairs. Ulti string banani space ko <code>O(n)</code> kar deti hai.</td></tr><tr><td>Unsorted fallback, map</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Average hash. Worst chain <code>O(n)</code> lookup ho sakti hai.</td></tr><tr><td>Unsorted fallback, loops</td><td><code>O(n^2)</code></td><td><code>O(1)</code></td><td>Har jodi. Chhoti list pe theek, lambi list pe dheema.</td></tr></tbody></table>
-<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
-<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" rel="noopener noreferrer" target="_blank">Two Sum II</a>. Sorted hai isliye ends chalenge. 1-index wapas dena. Ek element aur khali input pair nahi dete.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 1-based indexes <code>1</code> aur <code>2</code>.</p>
-<p><code>2, 7, 11, 15</code>, target <code>9</code>. <code>2 + 15 = 17</code>, right peeche. <code>2 + 11 = 13</code>, right peeche. <code>2 + 7 = 9</code>, ruk jao. Print <code>i + 1</code> aur <code>j + 1</code>, yaani <code>1</code> aur <code>2</code>. Array sorted hai isliye ends chal sakte hain. 0-based <code>0</code> aur <code>1</code> sawal ka format nahi.</p>
-<figure class="code"><figcaption><span>Dsa07I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I1 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ends move inward, then add 1 for the 1-based answer</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
-        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
-        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> j = a.length - <span class="tok-n">1</span>;
-        <span class="tok-k">while</span> (i &lt; j) {
-            <span class="tok-k">int</span> sum = a[i] + a[j];
-            <span class="tok-k">if</span> (sum == target) <span class="tok-k">break</span>;
-            <span class="tok-k">if</span> (sum &lt; target) i++;
-            <span class="tok-k">else</span> j--;
-        }
-        System.out.println(i + <span class="tok-n">1</span>);
-        System.out.println(j + <span class="tok-n">1</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek element aur khali input pair nahi dete. Do same numbers tabhi chalenge jab indexes alag hon. Unsorted ho to pehle sort, lekin 1-based original index phir alag se bachana padega.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/valid-palindrome/" rel="noopener noreferrer" target="_blank">Valid Palindrome</a>. Letters aur digits ke alawa skip. Khali string true hai. Case fold karo.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>.</p>
-<p><code>A man, a plan, a canal: Panama</code> ke ends pe <code>A</code> aur <code>a</code> hain. Case fold ke baad dono <code>a</code> hain. Comma, space, aur colon beech mein skip ho jaate hain, pointers sirf letter ya digit pe rukte hain. Aakhiri letters <code>amanaplanacanalpanama</code> ban jaate hain, aur har jodi milti hai. Khali string pe koi jodi toot-ti hi nahi, isliye <code>true</code>. Commas ko letter maan ke compare karoge to pehli hi alag character pe <code>false</code> aa jaayega.</p>
-<figure class="code"><figcaption><span>Dsa07I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// skip anything that is not a letter or a digit, then fold case</span>
-        String s = <span class="tok-s">&quot;A man, a plan, a canal: Panama&quot;</span>;
-        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> j = s.length() - <span class="tok-n">1</span>;
-        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
-        <span class="tok-k">while</span> (i &lt; j) {
-            <span class="tok-k">while</span> (i &lt; j &amp;&amp; !Character.isLetterOrDigit(s.charAt(i))) i++;
-            <span class="tok-k">while</span> (i &lt; j &amp;&amp; !Character.isLetterOrDigit(s.charAt(j))) j--;
-            <span class="tok-k">if</span> (Character.toLowerCase(s.charAt(i)) != Character.toLowerCase(s.charAt(j))) ok = <span class="tok-l">false</span>;
-            i++;
-            j--;
-        }
-        System.out.println(ok);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
-<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali string <code>true</code>. Ek letter <code>true</code>. Sirf punctuation <code>true</code>. Case alag ho to fold ke bina <code>false</code> ho sakta hai.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/container-with-most-water/" rel="noopener noreferrer" target="_blank">Container With Most Water</a>. Chhoti height wala pointer hatao. Time <code>O(n)</code>. Har jodi <code>O(n^2)</code> hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> area <code>49</code> hai.</p>
-<p>Heights <code>1, 8, 6, 2, 5, 4, 8, 3, 7</code>. Shuru <code>min(1, 7) * 8 = 8</code>. Chhoti height left hai, <code>i</code> aage. <code>min(8, 7) * 7 = 49</code>. Ab right chhoti hai, <code>j</code> peeche. Aage koi width itna area nahi banati. Har pair <code>O(n^2)</code> hai. Chhoti side hataane ka walk <code>O(n)</code> hai, kyunki width kam hone pe lambi height hi area bacha sakti hai.</p>
-<figure class="code"><figcaption><span>Dsa07I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I3 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// drop the pointer on the shorter side</span>
-        <span class="tok-k">int</span>[] h = {<span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">4</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>};
-        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> j = h.length - <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (i &lt; j) {
-            <span class="tok-k">int</span> area = Math.min(h[i], h[j]) * (j - i);
-            <span class="tok-k">if</span> (area &gt; best) best = area;
-            <span class="tok-k">if</span> (h[i] &lt; h[j]) i++;
-            <span class="tok-k">else</span> j--;
-        }
-        System.out.println(best);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>49</code></pre></figure>
-<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Do heights se kam pe area <code>0</code>. Barabar heights pe koi ek side hata sakte ho. Unsorted heights yahan normal hain, sort mat karo, index hi width hai.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/3sum/" rel="noopener noreferrer" target="_blank">3Sum</a>. Sort <code>O(n log n)</code>, phir har index pe pair scan. Duplicates skip karo warna same triple baar baar aayegi.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>-1 -1 2</code> aur <code>-1 0 1</code>.</p>
-<p>Sort ke baad <code>-4, -1, -1, 0, 1, 2</code>. <code>i</code> pe <code>-1</code>, left aur right <code> -1</code> aur <code>2</code> sum <code>0</code>. Phir <code>0</code> aur <code>1</code> sum <code>0</code>. Duplicate <code>-1</code> ko <code>i</code> pe skip karo, warna wahi triple phir aayegi. Sort <code>O(n log n)</code>, har index pe pair scan, total <code>O(n^2)</code>.</p>
-<figure class="code"><figcaption><span>Dsa07I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// sort, then a pair scan that skips duplicate values</span>
-        <span class="tok-k">int</span>[] a = {-<span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, -<span class="tok-n">1</span>, -<span class="tok-n">4</span>};
-        java.util.Arrays.sort(a);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">if</span> (i &gt; <span class="tok-n">0</span> &amp;&amp; a[i] == a[i - <span class="tok-n">1</span>]) <span class="tok-k">continue</span>;
-            <span class="tok-k">int</span> l = i + <span class="tok-n">1</span>;
-            <span class="tok-k">int</span> r = a.length - <span class="tok-n">1</span>;
-            <span class="tok-k">while</span> (l &lt; r) {
-                <span class="tok-k">int</span> sum = a[i] + a[l] + a[r];
-                <span class="tok-k">if</span> (sum == <span class="tok-n">0</span>) {
-                    System.out.println(a[i] + <span class="tok-s">&quot; &quot;</span> + a[l] + <span class="tok-s">&quot; &quot;</span> + a[r]);
-                    l++;
-                    r--;
-                    <span class="tok-k">while</span> (l &lt; r &amp;&amp; a[l] == a[l - <span class="tok-n">1</span>]) l++;
-                    <span class="tok-k">while</span> (l &lt; r &amp;&amp; a[r] == a[r + <span class="tok-n">1</span>]) r--;
-                } <span class="tok-k">else</span> <span class="tok-k">if</span> (sum &lt; <span class="tok-n">0</span>) {
-                    l++;
-                } <span class="tok-k">else</span> {
-                    r--;
-                }
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1 -1 2
--1 0 1</code></pre></figure>
-<p><strong>Time and space:</strong> Time <code>O(n^2)</code> hai aur sort ke alawa extra space <code>O(1)</code> hai, output alag.</p>
-<p><strong>Edges:</strong> Teen se kam elements pe koi triple nahi. Sab zero <code>0 0 0</code> ek baar. Duplicates skip na karo to same triple do baar aati hai. Unsorted input pe pehle sort.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" rel="noopener noreferrer" target="_blank">Remove Duplicates from Sorted Array</a>. Ek slow pointer <code>O(n)</code> time <code>O(1)</code> space. Unsorted pe pehle sort alag bill hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> length <code>2</code>, values <code>1, 2</code>.</p>
-<p><code>1, 1, 2</code> pe slow <code>w</code> <code>1</code> se shuru, kyunki pehla number unique prefix hai. Doosra <code>1</code> pehle wale jaisa hai, skip. <code>2</code> alag hai, index <code>1</code> pe likho. Nayi length <code>2</code>. Unsorted pe yahi padosi test galat hai, pehle sort alag bill hai.</p>
-<figure class="code"><figcaption><span>Dsa07I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// slow pointer writes the next new value</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
-        <span class="tok-k">int</span> w = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
-            <span class="tok-k">if</span> (a[i] != a[w - <span class="tok-n">1</span>]) a[w++] = a[i];
-        }
-        System.out.println(w);
-        System.out.println(a[<span class="tok-n">0</span>]);
-        System.out.println(a[<span class="tok-n">1</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Sorted input pe <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali array length <code>0</code>. Ek element length <code>1</code>. Sab unique ho to length poori rehti hai. Duplicates ke beech unique ho to bhi sorted hona zaroori hai.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/trapping-rain-water/" rel="noopener noreferrer" target="_blank">Trapping Rain Water</a>. Do pointers ya do prefix max <code>O(n)</code>. Har jodi <code>O(n^2)</code> hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> paani <code>6</code> hai.</p>
-<p>Do pointers, har side ka ab-tak max. Chhoti side decide karti hai us column ka paani, kyunki doosri side kam se kam utni unchi hai. Har pair dekhna <code>O(n^2)</code> hai. Do prefix max arrays bhi <code>O(n)</code> time hain, space <code>O(n)</code>. Yahan extra arrays nahi.</p>
-<figure class="code"><figcaption><span>Dsa07I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the shorter side decides how much water this column can hold</span>
-        <span class="tok-k">int</span>[] h = {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> hi = h.length - <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> leftMax = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> rightMax = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> water = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (lo &lt; hi) {
-            <span class="tok-k">if</span> (h[lo] &lt; h[hi]) {
-                <span class="tok-k">if</span> (h[lo] &gt;= leftMax) leftMax = h[lo];
-                <span class="tok-k">else</span> water += leftMax - h[lo];
-                lo++;
-            } <span class="tok-k">else</span> {
-                <span class="tok-k">if</span> (h[hi] &gt;= rightMax) rightMax = h[hi];
-                <span class="tok-k">else</span> water += rightMax - h[hi];
-                hi--;
-            }
-        }
-        System.out.println(water);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6</code></pre></figure>
-<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> extra space hai.</p>
-<p><strong>Edges:</strong> Khali aur ek column pe paani <code>0</code>. Do columns ke beech width <code>0</code> hai is formula mein. Unsorted heights normal hain. Negative height is sawal ka wada nahi.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a>. Teen pointers, ek walk <code>O(n)</code> <code>O(1)</code>. Sirf teen values.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>0, 0, 1, 1, 2, 2</code>.</p>
-<p><code>lo</code> agla zero, <code>hi</code> agla two, <code>mid</code> scan. <code>2</code> <code>hi</code> se swap, <code>mid</code> ruka rehta hai. <code>0</code> <code>lo</code> se swap, dono aage. <code>1</code> pe sirf <code>mid</code> aage. Teen values ka wada hai. Chaar values ho to yeh teen buckets kam padte hain.</p>
-<figure class="code"><figcaption><span>Dsa07I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// three pointers, one walk, only 0 1 2</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> mid = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
-        <span class="tok-k">while</span> (mid &lt;= hi) {
-            <span class="tok-k">if</span> (a[mid] == <span class="tok-n">0</span>) {
-                <span class="tok-k">int</span> t = a[lo];
-                a[lo] = a[mid];
-                a[mid] = t;
-                lo++;
-                mid++;
-            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[mid] == <span class="tok-n">1</span>) {
-                mid++;
-            } <span class="tok-k">else</span> {
-                <span class="tok-k">int</span> t = a[hi];
-                a[hi] = a[mid];
-                a[mid] = t;
-                hi--;
-            }
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-0
-1
-1
-2
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali array pe kuch nahi. Ek value wahi rehti hai. Sirf <code>1</code> ho to <code>mid</code> sirf aage badhta hai. <code>0</code> aur <code>2</code> ke order input pe depend karta hai, output nahi.</p></div></details>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>Row {1, 2, 4, 7} hai. Target 6 shuru mein 1 + 7 = 8 hai, jo bada hai, isliye right index 4 pe aata hai. Phir 1 + 4 = 5 chhota hai, isliye left index 2 pe aata hai. Phir 2 + 4 = 6, aur method true lautaata hai. Target 10 indexes ke milne se pehle equal sum nahi banata, isliye doosri line false hai. level dono ends se match karta hai aur true print karta hai. java pehli compare pe fail hota hai, j aur a, aur false print karta hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Pair sum ke liye unsorted row pe two pointers. Move rules ko sorted order chahiye.</li><li>Indexes ko cross karke phir bhi a[i] + a[i] jodna. Loop i &lt; j pe rukna chahiye.</li><li>Palindrome mein letters chhodna bina rule ke. Yeh program har character compare karta hai, space ho to use bhi.</li><li>Mismatch ke baad dono ends hilana. Mismatch ka jawab pehle hi false hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Both ends.</strong> Pair sum mein dono pointers array ke do ends se shuru hote hain.</li><li><strong>2. Palindrome.</strong> Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.</li><li><strong>3. When this fails.</strong> Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai.</li><li>pair sum ke two pointers tab sahi chalte hain jab array sorted ho. Left tab badhta hai jab sum chhota ho, right tab ghatta hai jab sum bada ho. Palindrome pe dono ends ke characters milte hain, aur ek mismatch poori string ko false kar deta hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Array <code>1, 2, 4, 7</code> aur target <code>6</code> pe kaun si values milti hain, aur pointers wahan tak kaise pahunchte hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> values <code>2</code> aur <code>4</code> milti hain. Sum <code>6</code> hai.</p>
-<p><code>i</code> <code>1</code> pe hai, <code>j</code> <code>7</code> pe. <code>1 + 7 = 8</code>, target <code>6</code> se bada, isliye <code>j</code> <code>4</code> pe aa jaata hai. <code>1 + 4 = 5</code>, target se chhota, isliye <code>i</code> <code>2</code> pe aa jaata hai. <code>2 + 4 = 6</code>. Yahi pair. <code>7</code> pehle hatt chuka tha kyunki woh <code>1</code> ke saath already zyada tha. <code>1</code> baad mein hatta kyunki <code>4</code> ke saath woh kam pad gaya.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> values <code>2</code> aur <code>4</code> milti hain. Sum <code>6</code> hai. <code>i</code> <code>1</code> pe hai, <code>j</code> <code>7</code> pe. <code>1 + 7 = 8</code>, target <code>6</code> se bada, isliye <code>j</code> <code>4</code> pe aa jaata hai.</p>
 <figure class="code"><figcaption><span>Dsa07Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 1+7 is too big, 1+4 is too small, 2+4 hits</span>
@@ -387,12 +166,9 @@ false</code></pre></figure>
 5
 6
 2
-4</code></pre></figure>
-<p><strong>Time and space:</strong> Sorted ends <code>O(n)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> Khali array aur ek element pe <code>i &lt; j</code> jhoot hai, pair nahi. Duplicate <code>3, 3</code> target <code>6</code> pe tabhi chalega jab do alag indexes hon. Unsorted input pe yeh move galat number hata sakta hai.</p></div></details>
+4</code></pre></figure></div></details>
 <ol start="2"><li>Target <code>10</code> pe <code>1</code> ko pehle step ke baad kyun chhod dete hain, jabki <code>1 + 7</code> abhi <code>8</code> hi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> isliye chhoot jaata hai kyunki uska sabse bada partner <code>7</code> hai aur <code>1 + 7 = 8</code> abhi <code>10</code> se kam hai.</p>
-<p>Pehli line <code>8</code> hai. Left pointer aage badhta hai, <code>1</code> peeche reh jaata hai. Agli line <code>2 + 7 = 9</code>, woh bhi <code>10</code> se kam. <code>1</code> ke jo partners <code>7</code> ke left mein bachte, woh <code>7</code> se chhote hain, isliye unka sum <code>8</code> se bhi chhota hoga. <code>8</code> already kam hai. <code>1</code> ko rakhne se <code>10</code> nahi banta.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> isliye chhoot jaata hai kyunki uska sabse bada partner <code>7</code> hai aur <code>1 + 7 = 8</code> abhi <code>10</code> se kam hai. Pehli line <code>8</code> hai. Left pointer aage badhta hai, <code>1</code> peeche reh jaata hai.</p>
 <figure class="code"><figcaption><span>Dsa07Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 1+7 is 8, still short of 10, so 1 is retired</span>
@@ -408,12 +184,9 @@ false</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
 1
-9</code></pre></figure>
-<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Target itna chhota ho ki pehle hi ends match kar jaayein, to left nahi badhta. Ek element pe partner hai hi nahi. Duplicates sorted hon to barabar sum <code>i</code> ko tabhi badhata hai jab sum abhi chhota ho.</p></div></details>
+9</code></pre></figure></div></details>
 <ol start="3"><li>Sum target se bada ho to <code>j</code> kyun ghatta hai? <code>i</code> ko badhane se us sum ka kya hota, array sorted ho to?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>j</code> isliye ghatta hai kyunki right end bada number hai. <code>i</code> badhaoge to sum aur bada ho jaata hai.</p>
-<p>Target <code>6</code> pe <code>1 + 7 = 8</code>, yeh zyada hai. <code>j</code> ko <code>4</code> pe lao to <code>1 + 4 = 5</code>, sum neeche aata hai. <code>i</code> ko badha ke <code>2 + 7 = 9</code> karo to sum <code>8</code> se bhi upar chala jaata hai. Sorted line mein naya left purane left se bada hota hai, naya right purane right se chhota hota hai. Zyada sum ko neeche laane ka kaam right pointer ka hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>j</code> isliye ghatta hai kyunki right end bada number hai. <code>i</code> badhaoge to sum aur bada ho jaata hai. Target <code>6</code> pe <code>1 + 7 = 8</code>, yeh zyada hai. <code>j</code> ko <code>4</code> pe lao to <code>1 + 4 = 5</code>, sum neeche aata hai.</p>
 <figure class="code"><figcaption><span>Dsa07Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// growing i makes 9, shrinking j makes 5</span>
@@ -426,127 +199,37 @@ false</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
 9
-5</code></pre></figure>
-<p><strong>Time and space:</strong> Faisla <code>O(1)</code> time aur <code>O(1)</code> space hai. Poori walk <code>O(n)</code> time hai.</p>
-<p><strong>Edges:</strong> Sum barabar ho to koi pointer pair ke baad hi aage badhe. Unsorted row pe bada end right pe hone ka wada toot jaata hai. Ek element pe shrink karne ko doosra index nahi.</p></div></details>
-<ol start="4"><li>Unsorted <code>7, 1, 4, 2</code> aur target <code>6</code> pe ends wala rule <code>2</code> ko kyun hata deta hai, jabki <code>4 + 2</code> maujood hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> ends <code>7 + 2 = 9</code> banate hain, rule <code>2</code> ko hata deta hai. Asli pair <code>4 + 2 = 6</code> usi <code>2</code> pe depend karta hai.</p>
-<p>Sorted maanne ki wajah se right end bacha hua sabse bada number hona chahiye. Yahan <code>2</code> aakhri slot hai, sabse bada nahi. <code>9 &gt; 6</code> dekh ke <code>j</code> peeche aata hai aur <code>2</code> gayab ho jaata hai. <code>4</code> beech mein pada hai, uska partner ab window se bahar hai. Rule tabhi safe hai jab left se right numbers badhte hon.</p>
-<figure class="code"><figcaption><span>Dsa07Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ends sum to 9, while 4+2 is the real pair</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">2</span>};
-        System.out.println(a[<span class="tok-n">0</span>] + a[<span class="tok-n">3</span>]);
-        System.out.println(a[<span class="tok-n">2</span>] + a[<span class="tok-n">3</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
-6</code></pre></figure>
-<p><strong>Time and space:</strong> Galat row pe bhi walk <code>O(n)</code> time aur <code>O(1)</code> space hai, jawab unreliable hai. Sahi unsorted raasta map se <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali aur ek element pe pair nahi. Duplicates sorted hon to do alag indexes chal sakte hain. Unsorted duplicates pe end rule phir bhi partner chhod sakta hai.</p></div></details>
-<ol start="5"><li><code>&quot;level&quot;</code> mein beech ka <code>v</code> kisi se compare kyun nahi hota, aur <code>&quot;java&quot;</code> pehli check pe hi false kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>v</code> ka partner nahi hai kyunki pointers index <code>2</code> pe milte hain. <code>&quot;java&quot;</code> pehle check pe <code>false</code> hai kyunki <code>j</code> aur <code>a</code> alag hain.</p>
-<p><code>level</code> length <code>5</code>. Index <code>0</code> aur <code>4</code> dono <code>l</code>. Index <code>1</code> aur <code>3</code> dono <code>e</code>. Phir <code>i</code> aur <code>j</code> dono <code>2</code>. <code>2 &lt; 2</code> jhoot hai, loop rukta hai. Beech ka <code>v</code> akela hai. <code>&quot;java&quot;</code> length <code>4</code>, index <code>0</code> <code>j</code> hai aur index <code>3</code> <code>a</code> hai. Barabar nahi, turant <code>false</code>. Beech ke letters is call mein compare hi nahi hote.</p>
-<figure class="code"><figcaption><span>Dsa07Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// v is the meeting point, j and a fail at once</span>
-        System.out.println(<span class="tok-s">&quot;level&quot;</span>.charAt(<span class="tok-n">2</span>));
-        System.out.println(<span class="tok-n">2</span> &lt; <span class="tok-n">2</span>);
-        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">0</span>));
-        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">3</span>));
-        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">0</span>) == <span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">3</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>v
-false
-j
-a
-false</code></pre></figure>
-<p><strong>Time and space:</strong> Palindrome walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali string aur ek character <code>true</code> hain, loop chalta hi nahi. Do characters pe ek hi check hota hai. Space ya capital is seedhe compare mein alag character hai.</p></div></details>
-<ol start="6"><li>Loop <code>i &lt; j</code> kyun hai? Ek hi index ko khud se jodna pair kyun nahi maana jaata?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>i &lt; j</code> isliye hai taaki do indexes alag hon. Ek hi index ko khud se jodna pair nahi.</p>
-<p><code>{7}</code> pe <code>i</code> aur <code>j</code> dono <code>0</code> hain. <code>0 &lt; 0</code> jhoot hai, loop nahi chalta. <code>7 + 7 = 14</code> tabhi pair hai jab array mein do alag <code>7</code> hon. <code>i &lt;= j</code> hota to yahi akela <code>7</code> khud se mil kar jhootha hit de sakta tha. Do slots chahiye.</p>
-<figure class="code"><figcaption><span>Dsa07Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// equal indexes are not a pair, even if 7+7 is 14</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">7</span>};
-        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> j = <span class="tok-n">0</span>;
-        System.out.println(i &lt; j);
-        System.out.println(a[<span class="tok-n">0</span>] + a[<span class="tok-n">0</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-14</code></pre></figure>
-<p><strong>Time and space:</strong> Condition <code>O(1)</code> time aur <code>O(1)</code> space hai. Poori pair walk <code>O(n)</code> time hai.</p>
-<p><strong>Edges:</strong> Khali array pe <code>j</code> <code>-1</code> jaisa start bhi loop nahi chalata. Do same values alag indexes pe sachcha pair ho sakte hain. Unsorted hone se yeh <code>i &lt; j</code> rule nahi badalta, move rule badalta hai.</p></div></details>
-<ol start="7"><li>Sirf haan ya na chahiye ho to sort ke baad two pointers theek hain. Original index chahiye ho to sort akela kyun kam padta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> sort values ka order badal deta hai, original index nahi bachata. <code>7</code> index <code>0</code> se index <code>3</code> pe chala jaata hai.</p>
-<p><code>7, 1, 4, 2</code> sort ke baad <code>1, 2, 4, 7</code>. Sirf haan ya na chahiye ho to values kaafi hain, pair <code>1 + something</code> isi sorted line pe nikal sakta hai. Original index chahiye ho to sort se pehle index alag rakhna padta hai, ya map mein value ka index. Sort akela bataata hai number kahan chala gaya, yeh nahi ki woh shuru mein kahan tha.</p>
-<figure class="code"><figcaption><span>Dsa07Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 7 starts at index 0 and lands at index 3 after the sort</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">2</span>};
-        java.util.Arrays.sort(a);
-        <span class="tok-k">int</span> at = -<span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) <span class="tok-k">if</span> (a[i] == <span class="tok-n">7</span>) at = i;
-        System.out.println(<span class="tok-n">0</span>);
-        System.out.println(at);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Sort <code>O(n log n)</code> time hai. Index map <code>O(n)</code> extra space hai. Yes/no two pointers uske baad <code>O(n)</code> time aur <code>O(1)</code> extra hain.</p>
-<p><strong>Edges:</strong> Khali aur ek element pe index bachane ko pair hai hi nahi. Duplicates pe map sirf ek index rakhe to doosra kho sakta hai, list of indexes rakho. Pehle se sorted input pe index phir bhi tab badalta hai jab equals swap hon.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>PairPractice.java</code> likho. Public class ka naam file ke naam jaisa rakho, aur <code>main</code> ka shape wahi rakho jo pehle chapters mein hai. Andar ek sorted array rakho: <code>1, 3, 5, 8</code>. Ek method do pointers se yeh bataye ki do alag indexes ka sum target ke barabar hai ya nahi. <code>main</code> target <code>8</code> pe <code>true</code> print kare, kyunki <code>3 + 5</code> hai. Target <code>20</code> pe <code>false</code> print kare. <code>1 + 8</code> sirf <code>9</code> hai, <code>3 + 8</code> sirf <code>11</code> hai, aur <code>5 + 8</code> sirf <code>13</code> hai, isliye <code>20</code> nahi banta. <code>i</code> ko <code>j</code> ke barabar mat aane dena.</p>
-<p>Uske baad ek method string ke dono ends se characters compare kare, bilkul is chapter wale palindrome ki tarah. <code>main</code> <code>&quot;noon&quot;</code> pe <code>true</code> print kare aur <code>&quot;note&quot;</code> pe <code>false</code> print kare. <code>noon</code> mein pehle <code>n</code> <code>n</code> se milta hai, phir <code>o</code> <code>o</code> se. <code>note</code> mein pehla <code>n</code> aakhri <code>e</code> se nahi milta. Space skip mat karna, aur method ke andar sort mat likhna. Array pehle se sorted hai. Chaar lines isi order mein aani chahiye: pehle dono sum, phir dono strings.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Sorted array pe pair sum two pointers se kaise nikalta hai?</summary><div class="qa__a prose"><p>Left pointer sabse chhote bache hue number pe hota hai aur right pointer sabse bade pe. Dono ka sum target se chhota ho to left aage badhta hai, kyunki naya left number bada hota hai. Sum bada ho to right peeche aata hai, kyunki naya right number chhota hota hai. Sum barabar ho to pair mil gaya.</p>
-<p>Har step ek index ko hata deta hai, isliye wahi index dobara scan nahi hota. Yeh tab sahi hai jab array sorted ho. <code>i &lt; j</code> isliye rehta hai taaki ek hi slot khud ke saath pair na ban jaye. Is chapter ka program indexes nahi deta. Woh <code>true</code> ya <code>false</code> deta hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Target 6 wali walk mein pehle 1 aur 7 kyun judte hain?</summary><div class="qa__a prose"><p>Pointers ends se shuru hote hain, beech se nahi. Isliye pehli jodi <code>1</code> aur <code>7</code> hai, chahe asli pair <code>2</code> aur <code>4</code> ho. Unka sum <code>8</code> hai, target se bada, isliye <code>7</code> hatta hai. Phir <code>1</code> aur <code>4</code> ka sum <code>5</code> hai, target se chhota, isliye <code>1</code> hatta hai. Teesri jodi <code>2</code> aur <code>4</code> hai, sum <code>6</code> hai, aur method ruk jaata hai.</p>
-<p>Aap seedha <code>2</code> pe isliye nahi jaate kyunki shuru mein aapko nahi pata ki left ka kaun sa number kaam ka hai. Walk yeh pata chalne ka tarika hai. Chhoti list pe aap pair pehle se dekh lete ho. Code ko woh pehle se nahi dikha hota.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Palindrome check sum wale two pointers se alag kaise hai?</summary><div class="qa__a prose"><p>Palindrome mein har step dono characters ko dekhta hai. Woh barabar hain to <code>i</code> badhta hai aur <code>j</code> ghatta hai, dono ek saath. Woh alag hain to turant <code>false</code>. Yahan &quot;sum chhota hai isliye sirf left badhao&quot; wala faisla hai hi nahi. String ka order khud answer hai, isliye sort karna us order ko kharab kar deta hai.</p>
-<p><code>level</code> odd length hai, isliye beech ka <code>v</code> bina partner ke reh jaata hai aur result <code>true</code> hota hai. <code>java</code> even length hai, lekin pehli jodi <code>j</code> aur <code>a</code> hi alag hai, isliye andar ke letters dekhe nahi jaate. Case bhi matter karta hai. Capital aur small same letter is method mein barabar nahi hain.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>i aur j ek hi index pe mil jaayein to loop kyun rukta hai?</summary><div class="qa__a prose"><p>Dono variables us waqt ek hi slot dikha rahe hote hain. Pair ke liye do alag jagah chahiye. <code>i &lt; j</code> tootte hi loop khatam hai, chahe sum abhi target se kam ho. Ek number ko do baar jod doge to aap array mein ek extra copy bana rahe ho jo hai nahi.</p>
-<p>Palindrome pe yahi rukna middle hai. Odd string ka beech wala character khud se match maanga jaata, jo bekaar hai. Even string mein pointers ek doosre ko cross karte hue milte hain, jab har jodi check ho chuki ho. Dono sawal mein <code>i &lt; j</code> ka matlab hai &quot;abhi do alag jagah bachi hain&quot;.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Array sorted na ho to yahi code false kyun de sakta hai jab pair maujood ho?</summary><div class="qa__a prose"><p>Code yeh maanta hai ki right end sabse bada bacha hua number hai. Sorted line pe yeh sach hai. Unsorted line pe right end sirf aakhri slot hai. Sum bada dikhe aur aap us slot ko hata do, to ho sakta hai wahi slot asli pair ka chhota hissa ho. <code>7, 1, 4, 2</code> aur target <code>6</code> mein <code>2</code> aakhri pe hai. <code>7 + 2</code> bada hai, code <code>2</code> hata deta hai, aur <code>4 + 2</code> kabhi dikhta hi nahi.</p>
-<p>Haan ya na kaafi ho to pehle sort kar lo, phir pointers chalao. Original index chahiye ho to sort values ko naya order de deta hai. Tab map, ya index save karke sort, us jagah ko yaad rakhta hai. Two pointers ko sorted order chahiye. Order nahi hai to pehle order banao, ya doosra tool lo.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Nested loops hamesha theek hain, phir two pointers kyun seekhne?</summary><div class="qa__a prose"><p>Nested loops sahi hain. Bahar ek index, andar uske right ka index, sum check. Chhoti list pe yahi likhna seedha bhi hai. Lambi list pe andar wala loop har naye number ke liye purane hisse ko phir se chalta hai. Two pointers, sorted array pe, har index ko ek baar chhodte hain. Padhne wale ke liye dono ka jawab same hona chahiye. Farq itna hai ki doosra walk chhoti hai.</p>
-<p>Interview mein sirf naam &quot;two pointers&quot; bol dena kaafi nahi. Aapko yeh kehna hai ki array sorted hai, left sum badhane ke liye hai, right sum ghatane ke liye hai, aur same index pair nahi hai. Yeh teen line aap is chapter ke <code>6</code> aur <code>10</code> se nikaal sakte ho. Palindrome pe alag line hai: characters match na karein to false, match karein to dono pointers beech ki taraf.</p></div></details></div>
+5</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Sorted array pe pair sum two pointers se kaise nikalta hai?</summary><div class="qa__a prose"><p>Left pointer sabse chhote bache hue number pe hota hai aur right pointer sabse bade pe. Dono ka sum target se chhota ho to left aage badhta hai, kyunki naya left number bada hota hai. Sum bada ho to right peeche aata hai, kyunki naya right number chhota hota hai. Sum barabar ho to pair mil gaya.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Target 6 wali walk mein pehle 1 aur 7 kyun judte hain?</summary><div class="qa__a prose"><p>Pointers ends se shuru hote hain, beech se nahi. Isliye pehli jodi <code>1</code> aur <code>7</code> hai, chahe asli pair <code>2</code> aur <code>4</code> ho. Unka sum <code>8</code> hai, target se bada, isliye <code>7</code> hatta hai. Phir <code>1</code> aur <code>4</code> ka sum <code>5</code> hai, target se chhota, isliye <code>1</code> hatta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Palindrome check sum wale two pointers se alag kaise hai?</summary><div class="qa__a prose"><p>Palindrome mein har step dono characters ko dekhta hai. Woh barabar hain to <code>i</code> badhta hai aur <code>j</code> ghatta hai, dono ek saath. Woh alag hain to turant <code>false</code>. Yahan &quot;sum chhota hai isliye sirf left badhao&quot; wala faisla hai hi nahi.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>i aur j ek hi index pe mil jaayein to loop kyun rukta hai?</summary><div class="qa__a prose"><p>Dono variables us waqt ek hi slot dikha rahe hote hain. Pair ke liye do alag jagah chahiye. <code>i &lt; j</code> tootte hi loop khatam hai, chahe sum abhi target se kam ho. Ek number ko do baar jod doge to aap array mein ek extra copy bana rahe ho jo hai nahi.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Array sorted na ho to yahi code false kyun de sakta hai jab pair maujood ho?</summary><div class="qa__a prose"><p>Code yeh maanta hai ki right end sabse bada bacha hua number hai. Sorted line pe yeh sach hai. Unsorted line pe right end sirf aakhri slot hai. Sum bada dikhe aur aap us slot ko hata do, to ho sakta hai wahi slot asli pair ka chhota hissa ho.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
+<ol><li><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" rel="noopener noreferrer" target="_blank">Two Sum II - Input Array Is Sorted</a> — Medium</li><li><a href="https://leetcode.com/problems/valid-palindrome/" rel="noopener noreferrer" target="_blank">Valid Palindrome</a> — Easy</li><li><a href="https://leetcode.com/problems/container-with-most-water/" rel="noopener noreferrer" target="_blank">Container With Most Water</a> — Medium</li><li><a href="https://leetcode.com/problems/3sum/" rel="noopener noreferrer" target="_blank">3Sum</a> — Medium</li><li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" rel="noopener noreferrer" target="_blank">Remove Duplicates from Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a> — Easy</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../binary-search/"><span>Pichla</span><strong>Binary Search</strong></a><a class="pager__next" href="../sliding-window/"><span>Agla</span><strong>Sliding Window</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 7 of 23</p>
       <p class="lede">Pair sum from both ends of a sorted list, and a palindrome check.</p>
       <ul class="meta">
-        <li>36 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=two-pointers">two-pointers</a> <a class="tag" href="../../../search/?tag=pair">pair</a> <a class="tag" href="../../../search/?tag=palindrome">palindrome</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-both-ends">1. Both ends</a><ol><li><a href="#en-11-sorted-array">1.1 Sorted array</a></li><li><a href="#en-12-which-side-moves">1.2 Which side moves</a></li></ol></li><li><a href="#en-2-palindrome">2. Palindrome</a><ol><li><a href="#en-21-compare-chars">2.1 Compare chars</a></li><li><a href="#en-22-meet-in-the-middle">2.2 Meet in the middle</a></li></ol></li><li><a href="#en-3-when-this-fails">3. When this fails</a><ol><li><a href="#en-31-unsorted-data">3.1 Unsorted data</a></li><li><a href="#en-32-use-a-map-instead">3.2 Use a map instead</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>Two numbers sit on one line, and that line is sorted: the smaller one on the left, the larger one on the right. The direct way to find a pair is to add every number to every other number. That work is correct, but it touches the same region again and again. Two pointers turn the work into one walk. One pointer stands at the left end. The other pointer stands at the right end. Both move toward the middle, and each step leaves one index behind.</p>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-both-ends">1. Both ends</a></li><li><a href="#en-2-palindrome">2. Palindrome</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>Two numbers sit on one line, and that line is sorted: the smaller one on the left, the larger one on the right. The direct way to find a pair is to add every number to every other number. Two pointers turn the work into one walk. One pointer stands at the left end. The other pointer stands at the right end. Both move toward the middle, and each step leaves one index behind.</p>
 <p>This chapter asks three questions. On a sorted array, how does a pair sum get checked from both ends, and which pointer moves? On a palindrome, how do those same two ends land on characters? When does the sum rule break, once the data is no longer sorted?</p>
-<p>A pointer here is an index. It is a place in the array, and it is separate from the memory address that a pointer stores in C. That address is outside this chapter. <code>i</code> shows one place in the array. <code>j</code> shows another place. The name is pointer because both show a place, and both move only one step at a time. You already know <code>int</code> variables. The new part is the decision of which variable grows and which variable shrinks.</p>
-<p>The examples stay small so you can trace them with a finger. The array is <code>1, 2, 4, 7</code>. Inside it, <code>2 + 4</code> makes the target <code>6</code>, so a pair exists. No two different numbers make <code>10</code>. The string <code>level</code> is the same forward and backward, so it is a palindrome. The string <code>java</code> breaks on the first character. The programs print these four lines. Walk the table by hand first, then match it with the output.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Two pointers are two indexes on one sorted row, or on one string. They usually start at opposite ends and move toward each other. A pair-sum pointer moves the left index right when the sum is too small, and the right index left when the sum is too large. A palindrome pointer compares the characters at those ends.</p>
 <figure class="fig"><figcaption><strong>Both ends, target 6</strong><span>The sorted row is 1, 2, 4, 7. 1 + 7 is 8, above the target 6, so the right index steps in. Then 1 + 4 is 5, below the target, so the left index steps in. 2 + 4 is 6.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 412 238" role="img" aria-label="Both ends, target 6"><title>Both ends, target 6</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="182.0" y1="21.0" x2="207.0" y2="21.0" /><polygon class="fig__head" points="214.0,21.0 207.0,25.0 207.0,17.0" /><line class="fig__edge" x1="290.0" y1="21.0" x2="315.0" y2="21.0" /><polygon class="fig__head" points="322.0,21.0 315.0,25.0 315.0,17.0" /><line class="fig__edge" x1="74.0" y1="111.0" x2="99.0" y2="111.0" /><polygon class="fig__head" points="106.0,111.0 99.0,115.0 99.0,107.0" /><line class="fig__edge" x1="182.0" y1="111.0" x2="207.0" y2="111.0" /><polygon class="fig__head" points="214.0,111.0 207.0,115.0 207.0,107.0" /><line class="fig__edge" x1="290.0" y1="111.0" x2="315.0" y2="111.0" /><polygon class="fig__head" points="322.0,111.0 315.0,115.0 315.0,107.0" /><line class="fig__edge" x1="128.0" y1="201.0" x2="153.0" y2="201.0" /><polygon class="fig__head" points="160.0,201.0 153.0,205.0 153.0,197.0" /><line class="fig__edge" x1="236.0" y1="201.0" x2="261.0" y2="201.0" /><polygon class="fig__head" points="268.0,201.0 261.0,205.0 261.0,197.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">i = 1</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="21.0">2</tspan></text><rect class="fig__box" x="216.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="21.0">4</tspan></text><rect class="fig__box" x="324.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="360.0" y="21.0">j = 7</tspan></text><rect class="fig__box" x="0.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="111.0">i = 1</tspan></text><rect class="fig__box" x="108.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="111.0">2</tspan></text><rect class="fig__box" x="216.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="111.0">4</tspan></text><rect class="fig__box" x="324.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="360.0" y="111.0">j = 4</tspan></text><rect class="fig__box" x="54.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="201.0">i = 2</tspan></text><rect class="fig__box" x="162.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="198.0" y="201.0">4</tspan></text><rect class="fig__box" x="270.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="306.0" y="201.0">j = 4</tspan></text></svg></figure>
-<h2 id="en-1-both-ends"><a href="#en-1-both-ends">1. Both ends</a></h2>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force checks every pair, which is a nested loop and O(n²) sums. The better and optimal walk uses the sorted order: each step throws away an end that cannot be in the answer, so the pair search is O(n) time and O(1) extra space. The palindrome check is the same optimal shape, O(n) character compares and no extra string.</p>
+<h3 id="en-1-both-ends"><a href="#en-1-both-ends">1. Both ends</a></h3>
 <p>In a pair sum both pointers start at the two ends of the array. The middle indexes stay hidden until one end walks toward them.</p>
-<h3 id="en-11-sorted-array"><a href="#en-11-sorted-array">1.1 Sorted array</a></h3>
-<p>Sorted means the next number is larger than the previous one, or at least equal to it. <code>1, 2, 4, 7</code> stands in that order. Because of that order you can decide without opening every pair. The index under the left pointer is the smallest number in the part that is still left. The index under the right pointer is the largest number in that same part. Only a sorted array gives you those two facts. In an unsorted array the end is only the last slot. It is the largest number only when the order says so.</p>
-<p>Picture a scale. The left pan is the current small number. The right pan is the current large number. Compare their sum with the target. When the sum is exactly the target, the pair is found. When the sum is less than the target, making the left pan even smaller does no good, because it is already the smallest and the right pan is already the largest. A small sum grows only when the left pointer moves right. On a sorted line the new left number is larger than the old one, so the sum goes up.</p>
-<p>When the sum is greater than the target, the right pan has to get smaller. The right pointer moves left. The new right number is smaller than the old one, so the sum goes down. Both pointers come toward the middle. No pointer turns back. Once a left index is left behind, that number does not enter a later pair. Once a right index is left behind, it does not enter one either. That is the one walk.</p>
-<p>On four numbers, nested loops see these pairs: <code>1</code> with <code>2</code>, <code>4</code>, and <code>7</code>, then <code>2</code> with <code>4</code> and <code>7</code>, then <code>4</code> with <code>7</code>. Two pointers drop one index at each step, and they do not scan that index again from the start. On a short list the difference looks small. On a long sorted list this habit is the part that saves work, because every index travels in one direction. Sorting itself is separate work. The array in this file is already sorted, so the method does not sort inside itself.</p>
-<h3 id="en-12-which-side-moves"><a href="#en-12-which-side-moves">1.2 Which side moves</a></h3>
-<p><code>hasPair</code> starts by placing <code>i</code> at <code>0</code> and <code>j</code> at <code>a.length - 1</code>. There are four slots, so <code>j</code> starts at <code>3</code>. The loop condition is <code>i &lt; j</code>. Stop when both land on the same slot. Adding one slot to itself is not a pair. <code>7 + 7</code> is <code>14</code> only when the array holds two separate <code>7</code> values. This array holds <code>7</code> once. If the condition were <code>i &lt;= j</code>, a pointer could meet itself and return a false <code>true</code>. <code>i &lt; j</code> blocks that false result.</p>
-<p>The walk for target <code>6</code> is straight. First <code>1 + 7 = 8</code>. <code>8</code> is larger than the target, so the right pointer leaves <code>7</code> and arrives at <code>4</code>. Then <code>1 + 4 = 5</code>. <code>5</code> is smaller than the target, so the left pointer leaves <code>1</code> and arrives at <code>2</code>. Then <code>2 + 4 = 6</code>. The sum equals the target, and the method returns <code>true</code>. The remaining slots are not examined. <code>main</code> prints this call first.</p>
-<p>Leaving <code>1</code> behind is safe because the largest partner of <code>1</code> was <code>7</code>, and that sum had already become <code>8</code>. After that, <code>7</code> is gone. The partners that remain with <code>1</code> are smaller than <code>7</code>, so their sums are smaller than <code>8</code> as well. If the target <code>6</code> is met by one of them, the way <code>1 + 4</code> missed and <code>2 + 4</code> hit, that pair shows up only after the left pointer moves. After a large number leaves from the right, the left pointer gets its chance.</p>
-<p>Target <code>10</code> is a fresh call. <code>i</code> and <code>j</code> are local variables of the method, so the pointers from the first call do not survive into the second call. Once again <code>i</code> is at zero and <code>j</code> is at the last index. <code>1 + 7 = 8</code>, which is smaller than <code>10</code>. Even the largest partner of <code>1</code> fell short, so <code>1</code> can never make <code>10</code>. The left pointer moves. <code>2 + 7 = 9</code>, still short. <code>2</code> leaves as well. <code>4 + 7 = 11</code>, which is too large, so <code>7</code> is too big for this <code>4</code>. The right pointer moves left and meets <code>i</code>. The loop stops. The method returns <code>false</code>.</p>
+<h4 id="en-12-which-side-moves"><a href="#en-12-which-side-moves">1.2 Which side moves</a></h4>
 <p><code>4 + 2</code> and <code>1 + 4</code> are not checked separately in this call, and they do not need to be. <code>2</code> was already left behind because <code>2 + 7</code> was only <code>9</code>. At that moment <code>7</code> was the largest partner still available. A smaller partner does not carry the sum up to <code>10</code>. That is the gain from sorted order: a pair that falls short retires its left number completely.</p>
 <figure class="code"><figcaption><span>PairSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PairSum {
     <span class="tok-k">static</span> <span class="tok-k">boolean</span> hasPair(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> target) {
@@ -570,17 +253,13 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 false</code></pre></figure>
 <p>The first line is target <code>6</code>, so <code>true</code>. The second line is target <code>10</code>, so <code>false</code>. Java prints a <code>boolean</code> without quotes. In the array <code>1, 2, 4, 7</code> the pair is <code>2 + 4</code>, and <code>10</code> has no pair. If the second line came out <code>true</code>, either the target changed or the array order stopped being sorted. The method does not sort on its own.</p>
-<h2 id="en-2-palindrome"><a href="#en-2-palindrome">2. Palindrome</a></h2>
+<h3 id="en-2-palindrome"><a href="#en-2-palindrome">2. Palindrome</a></h3>
 <p>A palindrome also has two ends. The difference is that no sum is built here. A pair of characters has to match, and both pointers always move together.</p>
-<h3 id="en-21-compare-chars"><a href="#en-21-compare-chars">2.1 Compare chars</a></h3>
+<h4 id="en-21-compare-chars"><a href="#en-21-compare-chars">2.1 Compare chars</a></h4>
 <p>A palindrome means that reading the string forward or backward brings the characters in the same order. <code>level</code> forward is <code>l</code>, <code>e</code>, <code>v</code>, <code>e</code>, <code>l</code>. Backward it is the same five characters. <code>java</code> starts with <code>j</code> forward and starts with <code>a</code> backward. The first pair is already different.</p>
 <p><code>i</code> walks from index <code>0</code>. <code>j</code> walks from <code>s.length() - 1</code>. <code>charAt</code> gives the <code>char</code> at that index. <code>s.charAt(i) != s.charAt(j)</code> means these two places do not hold the same letter. One mismatch is enough. The method returns <code>false</code> at that moment. Looking at the rest of the string does not repair that mismatch, so further compares are wasted.</p>
 <p>When both characters are equal, <code>i</code> grows by one and <code>j</code> shrinks by one. In the sum code, sometimes only <code>i</code> grew and sometimes only <code>j</code> shrank. A palindrome has no half step like that. Both sides of the mirror move together. If you push the left forward and leave the right where it is, you are not building the next mirror pair. You are matching one letter against a letter from a different place.</p>
-<p>Java compares <code>char</code> values with case included. <code>'L'</code> and <code>'l'</code> are not equal. <code>Level</code> will not be a palindrome in this method, because the first character is capital and the last character is small. The samples in this file are pure small letters. A space is a character too. This method does not skip a space, a comma, or a digit. Every index that exists in the string enters the compare. An interview sometimes says to keep only letters and drop the rest. That cleanup is separate. This program has no such cleanup, and the sample strings have nothing that needs to be dropped.</p>
-<h3 id="en-22-meet-in-the-middle"><a href="#en-22-meet-in-the-middle">2.2 Meet in the middle</a></h3>
-<p>The length of <code>level</code> is <code>5</code>, so <code>j</code> starts at <code>4</code>. The <code>l</code> at index <code>0</code> matches the <code>l</code> at index <code>4</code>. <code>i</code> becomes <code>1</code> and <code>j</code> becomes <code>3</code>. The <code>e</code> at index <code>1</code> matches the <code>e</code> at index <code>3</code>. <code>i</code> becomes <code>2</code> and <code>j</code> becomes <code>2</code>. Now <code>i &lt; j</code> is false. The loop stops. The middle <code>v</code> is left alone. In an odd length the middle character is its own mirror. It does not need another character. No mismatch was found, so the method returns <code>true</code>.</p>
-<p>The length of <code>java</code> is <code>4</code>, so <code>j</code> starts at <code>3</code>. Index <code>0</code> holds <code>j</code> and index <code>3</code> holds <code>a</code>. Those two are not equal. The method returns <code>false</code> at once. The middle <code>a</code> and <code>v</code> are never compared with <code>charAt</code> in this call. An even length has no single middle character. If the string were <code>abba</code>, first <code>a</code> and <code>a</code>, then <code>b</code> and <code>b</code>, then the pointers would meet, and the result would be <code>true</code>. That string is not in this file. The print is only <code>level</code> and <code>java</code>.</p>
-<p>A one-letter string, such as <code>a</code>, puts both <code>i</code> and <code>j</code> at <code>0</code>. The loop does not run even once. There is no chance of a mismatch, so the result is <code>true</code>. This program does not print that string. The rule is enough to see: until some pair breaks, the method keeps treating the string as <code>true</code> through to the end. The two pointers meet in the middle, or they settle on one character. That is meeting in the middle.</p>
+<h4 id="en-22-meet-in-the-middle"><a href="#en-22-meet-in-the-middle">2.2 Meet in the middle</a></h4>
 <figure class="code"><figcaption><span>PalindromeCheck.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PalindromeCheck {
     <span class="tok-k">static</span> <span class="tok-k">boolean</span> isPal(String s) {
         <span class="tok-k">int</span> i = <span class="tok-n">0</span>, j = s.length() - <span class="tok-n">1</span>;
@@ -601,225 +280,15 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
 false</code></pre></figure>
 <p>The first line is <code>level</code>, so <code>true</code>. The second line is <code>java</code>, so <code>false</code>. <code>level</code> is a palindrome because its ends match <code>l</code> with <code>l</code> and then <code>e</code> with <code>e</code>, and the middle <code>v</code> is left alone. <code>java</code> is not a palindrome because <code>j</code> and <code>a</code> differ on the very first check. Both lines are <code>boolean</code> values, the same print type as the pair-sum program. The question changed. The type of the print did not.</p>
-<h2 id="en-3-when-this-fails"><a href="#en-3-when-this-fails">3. When this fails</a></h2>
-<p>A sum from both ends is an honest walk only when you can say this at every step: the smallest remaining value is on the left, and the largest remaining value is on the right. That sentence belongs to a sorted array. Without it, the same <code>if</code> retires the wrong index.</p>
-<h3 id="en-31-unsorted-data"><a href="#en-31-unsorted-data">3.1 Unsorted data</a></h3>
-<p>Take the array <code>7, 1, 4, 2</code> and the target <code>6</code>. It contains <code>4 + 2</code>, at indexes <code>2</code> and <code>3</code>. If you run the same end-based code without sorting, <code>i</code> holds <code>7</code> and <code>j</code> holds <code>2</code>. The sum is <code>9</code>, larger than the target. The code moves the right pointer left, because it believes the right end is a large number. <code>2</code> leaves. The next step is <code>7 + 4 = 11</code>, still larger, and the right pointer moves left again. Then <code>7 + 1 = 8</code>, still larger. The pointers meet and the method says <code>false</code>. The pair was in the array. The rule threw it away.</p>
-<p>The mistake was not the addition. The mistake was the belief that the right end is the largest remaining number. In this array the right end is <code>2</code>, which is small, and <code>7</code> sits at the left end as a large number. Removing the right side after a large sum is correct only when the numbers get smaller as you move from right to left. Here <code>4</code> sits to the left of <code>2</code> and their sum is exactly <code>6</code>. The code removed <code>2</code> after treating it as a partner that was too large. The habit of assuming sorted order tells a lie on unsorted data.</p>
-<p>If the question only asks yes or no, you can sort first and then run these same pointers. After the sort these numbers become <code>1, 2, 4, 7</code>, and target <code>6</code> returns <code>true</code>. A sort changes the order of the values. If the question asks for the original place, such as which indexes they were, sorting alone erases that place. <code>4</code> does not stay in its old slot after the sort unless you save the old index with the value. A yes-or-no program does not need the original index, so <code>PairSum</code> does not print indexes at all. It returns <code>true</code> or <code>false</code>.</p>
-<h3 id="en-32-use-a-map-instead"><a href="#en-32-use-a-map-instead">3.2 Use a map instead</a></h3>
-<p>When the original index is required and moving the array is not allowed, a map keeps that memory. Walk from left to right. Store the index of each number you have already seen. At the next number ask: has target minus this number already appeared? If it has, the pair is found, and the map gives the older index. The order of the array stays as it was. That work belongs to the next hashing chapter. Here, see only this much: two pointers are not the tool for every pair question. The tool fits when the meaning of the ends is clear.</p>
-<p>Nested loops also give the right answer, whether the array is sorted or not. The outer index holds one number, and the inner index checks the part to its right. On four numbers this is easy to read as well. On a long list the pairs grow fast, because every new number joins with all the old ones. Sorted two pointers leave each index behind in one direction. A map looks at each index once and keeps the key in extra memory. A palindrome does not need a map, because the order of the string is the question itself. Comparing from the ends is the direct path there. On a sum, ask first: is the array sorted, and does the answer need an index? Choose the tool from that.</p>
-<blockquote class="note"><p>Remember this: two pointers for a pair sum run correctly when the array is sorted. The left pointer grows when the sum is small, and the right pointer shrinks when the sum is large. On a palindrome the characters at both ends match, and one mismatch makes the whole string false.</p></blockquote>
-<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
-<p>On <code>1, 2, 4, 7</code> the pair-sum pointers only move inward. Each index can be dropped once from the left or once from the right. The loop body runs at most <code>n</code> times. The time is <code>O(n)</code> and the extra space is <code>O(1)</code>, two integers. Nested pairs would be <code>O(n^2)</code>. Target <code>6</code> is found on the third step. Target <code>10</code> is false when the pointers meet.</p>
-<p>On an empty array <code>j</code> is <code>-1</code>, <code>i &lt; j</code> is false, and the method returns false in <code>O(1)</code>. One element is not a pair. When duplicates are sorted, <code>2, 2</code> with target <code>4</code> is true only because there are two slots. <code>i &lt; j</code> stops one slot from pairing with itself.</p>
-<p>The palindrome <code>level</code> does about half as many comparisons, time <code>O(n)</code>, space <code>O(1)</code> if you read the characters in place. A reversed copy is <code>O(n)</code> space and is not required. On an unsorted pair this rule is wrong. Then a map is average <code>O(n)</code> time and <code>O(n)</code> space, or nested loops are <code>O(n^2)</code> time and <code>O(1)</code> space.</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Sorted pair sum</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Both ends move inward. Each index travels once in one direction.</td></tr><tr><td>Palindrome</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Half the pairs. Building a reversed string makes the space <code>O(n)</code>.</td></tr><tr><td>Unsorted fallback, map</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Average hash. A worst chain can make one lookup <code>O(n)</code>.</td></tr><tr><td>Unsorted fallback, loops</td><td><code>O(n^2)</code></td><td><code>O(1)</code></td><td>Every pair. Fine on a short list, slow on a long list.</td></tr></tbody></table>
-<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
-<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" rel="noopener noreferrer" target="_blank">Two Sum II</a>. It is sorted, so the ends can move. Return 1-based indexes. One element and an empty input give no pair.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The 1-based indexes are <code>1</code> and <code>2</code>.</p>
-<p>On <code>2, 7, 11, 15</code> with target <code>9</code>, <code>2 + 15 = 17</code> moves the right end back. <code>2 + 11 = 13</code> moves it back again. <code>2 + 7 = 9</code>, so stop. Print <code>i + 1</code> and <code>j + 1</code>, which are <code>1</code> and <code>2</code>. The array is sorted, so the ends can move. The 0-based pair <code>0</code> and <code>1</code> is not the format this question wants.</p>
-<figure class="code"><figcaption><span>Dsa07I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I1 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ends move inward, then add 1 for the 1-based answer</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">7</span>, <span class="tok-n">11</span>, <span class="tok-n">15</span>};
-        <span class="tok-k">int</span> target = <span class="tok-n">9</span>;
-        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> j = a.length - <span class="tok-n">1</span>;
-        <span class="tok-k">while</span> (i &lt; j) {
-            <span class="tok-k">int</span> sum = a[i] + a[j];
-            <span class="tok-k">if</span> (sum == target) <span class="tok-k">break</span>;
-            <span class="tok-k">if</span> (sum &lt; target) i++;
-            <span class="tok-k">else</span> j--;
-        }
-        System.out.println(i + <span class="tok-n">1</span>);
-        System.out.println(j + <span class="tok-n">1</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> One element and an empty input give no pair. Two equal numbers work only from different indexes. If the row is unsorted, sort first, and then the original 1-based index has to be saved separately.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/valid-palindrome/" rel="noopener noreferrer" target="_blank">Valid Palindrome</a>. Skip anything that is not a letter or a digit. An empty string is true. Fold the case.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>.</p>
-<p>The ends of <code>A man, a plan, a canal: Panama</code> are <code>A</code> and <code>a</code>. After folding case, both are <code>a</code>. Commas, spaces, and the colon are skipped, so each pointer stops only on a letter or a digit. The letters that remain are <code>amanaplanacanalpanama</code>, and every pair matches. An empty string has no pair that can fail, so it is <code>true</code>. Treating the commas as letters makes the first unequal character return <code>false</code>.</p>
-<figure class="code"><figcaption><span>Dsa07I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// skip anything that is not a letter or a digit, then fold case</span>
-        String s = <span class="tok-s">&quot;A man, a plan, a canal: Panama&quot;</span>;
-        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> j = s.length() - <span class="tok-n">1</span>;
-        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
-        <span class="tok-k">while</span> (i &lt; j) {
-            <span class="tok-k">while</span> (i &lt; j &amp;&amp; !Character.isLetterOrDigit(s.charAt(i))) i++;
-            <span class="tok-k">while</span> (i &lt; j &amp;&amp; !Character.isLetterOrDigit(s.charAt(j))) j--;
-            <span class="tok-k">if</span> (Character.toLowerCase(s.charAt(i)) != Character.toLowerCase(s.charAt(j))) ok = <span class="tok-l">false</span>;
-            i++;
-            j--;
-        }
-        System.out.println(ok);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
-<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> An empty string is <code>true</code>. One letter is <code>true</code>. Punctuation alone is <code>true</code>. Different case can be <code>false</code> if you skip the fold.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/container-with-most-water/" rel="noopener noreferrer" target="_blank">Container With Most Water</a>. Drop the pointer at the shorter height. The time is <code>O(n)</code>. Every pair is <code>O(n^2)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The area is <code>49</code>.</p>
-<p>Heights are <code>1, 8, 6, 2, 5, 4, 8, 3, 7</code>. The start is <code>min(1, 7) * 8 = 8</code>. The shorter height is on the left, so <code>i</code> moves. <code>min(8, 7) * 7 = 49</code>. The right side is shorter now, so <code>j</code> moves back. No later width rebuilds that area. Every pair is <code>O(n^2)</code>. Dropping the shorter side is an <code>O(n)</code> walk, because a smaller width needs a taller side to keep the area.</p>
-<figure class="code"><figcaption><span>Dsa07I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I3 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// drop the pointer on the shorter side</span>
-        <span class="tok-k">int</span>[] h = {<span class="tok-n">1</span>, <span class="tok-n">8</span>, <span class="tok-n">6</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">4</span>, <span class="tok-n">8</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>};
-        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> j = h.length - <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (i &lt; j) {
-            <span class="tok-k">int</span> area = Math.min(h[i], h[j]) * (j - i);
-            <span class="tok-k">if</span> (area &gt; best) best = area;
-            <span class="tok-k">if</span> (h[i] &lt; h[j]) i++;
-            <span class="tok-k">else</span> j--;
-        }
-        System.out.println(best);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>49</code></pre></figure>
-<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> Fewer than two heights give area <code>0</code>. Equal heights can drop either side. The heights are unsorted on purpose. Do not sort them, because the index gap is the width.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/3sum/" rel="noopener noreferrer" target="_blank">3Sum</a>. Sort is <code>O(n log n)</code>, then a pair scan per index. Skip duplicates or the same triple returns again.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>-1 -1 2</code> and <code>-1 0 1</code>.</p>
-<p>After the sort the row is <code>-4, -1, -1, 0, 1, 2</code>. At <code>i</code> on <code>-1</code>, the ends <code>-1</code> and <code>2</code> sum to <code>0</code>. Then <code>0</code> and <code>1</code> sum to <code>0</code>. Skip a duplicate <code>-1</code> at <code>i</code>, or the same triple comes back. The sort is <code>O(n log n)</code>, and each index runs a pair scan, for <code>O(n^2)</code> overall.</p>
-<figure class="code"><figcaption><span>Dsa07I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// sort, then a pair scan that skips duplicate values</span>
-        <span class="tok-k">int</span>[] a = {-<span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, -<span class="tok-n">1</span>, -<span class="tok-n">4</span>};
-        java.util.Arrays.sort(a);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">if</span> (i &gt; <span class="tok-n">0</span> &amp;&amp; a[i] == a[i - <span class="tok-n">1</span>]) <span class="tok-k">continue</span>;
-            <span class="tok-k">int</span> l = i + <span class="tok-n">1</span>;
-            <span class="tok-k">int</span> r = a.length - <span class="tok-n">1</span>;
-            <span class="tok-k">while</span> (l &lt; r) {
-                <span class="tok-k">int</span> sum = a[i] + a[l] + a[r];
-                <span class="tok-k">if</span> (sum == <span class="tok-n">0</span>) {
-                    System.out.println(a[i] + <span class="tok-s">&quot; &quot;</span> + a[l] + <span class="tok-s">&quot; &quot;</span> + a[r]);
-                    l++;
-                    r--;
-                    <span class="tok-k">while</span> (l &lt; r &amp;&amp; a[l] == a[l - <span class="tok-n">1</span>]) l++;
-                    <span class="tok-k">while</span> (l &lt; r &amp;&amp; a[r] == a[r + <span class="tok-n">1</span>]) r--;
-                } <span class="tok-k">else</span> <span class="tok-k">if</span> (sum &lt; <span class="tok-n">0</span>) {
-                    l++;
-                } <span class="tok-k">else</span> {
-                    r--;
-                }
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>-1 -1 2
--1 0 1</code></pre></figure>
-<p><strong>Time and space:</strong> Time is <code>O(n^2)</code> and extra space besides the sort is <code>O(1)</code>, with the output separate.</p>
-<p><strong>Edges:</strong> Fewer than three elements give no triple. All zeros emit <code>0 0 0</code> once. Skip nothing and the same triple returns twice. Unsorted input is sorted first.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" rel="noopener noreferrer" target="_blank">Remove Duplicates from Sorted Array</a>. One slow pointer is <code>O(n)</code> time and <code>O(1)</code> space. On unsorted input the sort is a separate bill.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The length is <code>2</code>, and the values are <code>1, 2</code>.</p>
-<p>On <code>1, 1, 2</code> the slow pointer <code>w</code> starts at <code>1</code>, because the first number is already a unique prefix. The second <code>1</code> matches the previous write, so skip it. <code>2</code> is different, so write it at index <code>1</code>. The new length is <code>2</code>. On unsorted input this neighbour test is wrong, and a sort is a separate bill.</p>
-<figure class="code"><figcaption><span>Dsa07I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// slow pointer writes the next new value</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
-        <span class="tok-k">int</span> w = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
-            <span class="tok-k">if</span> (a[i] != a[w - <span class="tok-n">1</span>]) a[w++] = a[i];
-        }
-        System.out.println(w);
-        System.out.println(a[<span class="tok-n">0</span>]);
-        System.out.println(a[<span class="tok-n">1</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> On sorted input this is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> An empty array has length <code>0</code>. One element has length <code>1</code>. An all-unique row keeps its full length. A unique value between duplicates still needs the row to be sorted.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/trapping-rain-water/" rel="noopener noreferrer" target="_blank">Trapping Rain Water</a>. Two pointers or two prefix maximums are <code>O(n)</code>. Every pair is <code>O(n^2)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The water is <code>6</code>.</p>
-<p>Two pointers keep the max seen on each side. The shorter side decides the water on that column, because the other side is at least that tall. Checking every pair is <code>O(n^2)</code>. Two prefix-max arrays are also <code>O(n)</code> time and cost <code>O(n)</code> space. This walk does not build those arrays.</p>
-<figure class="code"><figcaption><span>Dsa07I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the shorter side decides how much water this column can hold</span>
-        <span class="tok-k">int</span>[] h = {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> hi = h.length - <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> leftMax = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> rightMax = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> water = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (lo &lt; hi) {
-            <span class="tok-k">if</span> (h[lo] &lt; h[hi]) {
-                <span class="tok-k">if</span> (h[lo] &gt;= leftMax) leftMax = h[lo];
-                <span class="tok-k">else</span> water += leftMax - h[lo];
-                lo++;
-            } <span class="tok-k">else</span> {
-                <span class="tok-k">if</span> (h[hi] &gt;= rightMax) rightMax = h[hi];
-                <span class="tok-k">else</span> water += rightMax - h[hi];
-                hi--;
-            }
-        }
-        System.out.println(water);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6</code></pre></figure>
-<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> Empty and one column hold <code>0</code> water. Two columns have no gap in this formula. Unsorted heights are normal. A negative height is outside the promise.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/sort-colors/" rel="noopener noreferrer" target="_blank">Sort Colors</a>. Three pointers, one walk, <code>O(n)</code> and <code>O(1)</code>. Only three values.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>0, 0, 1, 1, 2, 2</code>.</p>
-<p><code>lo</code> is the next zero, <code>hi</code> is the next two, and <code>mid</code> scans. A <code>2</code> swaps with <code>hi</code> and <code>mid</code> stays. A <code>0</code> swaps with <code>lo</code> and both move forward. A <code>1</code> only moves <code>mid</code>. The promise is three values. Four values would need more than these three buckets.</p>
-<figure class="code"><figcaption><span>Dsa07I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07I7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// three pointers, one walk, only 0 1 2</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">0</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span> lo = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> mid = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> hi = a.length - <span class="tok-n">1</span>;
-        <span class="tok-k">while</span> (mid &lt;= hi) {
-            <span class="tok-k">if</span> (a[mid] == <span class="tok-n">0</span>) {
-                <span class="tok-k">int</span> t = a[lo];
-                a[lo] = a[mid];
-                a[mid] = t;
-                lo++;
-                mid++;
-            } <span class="tok-k">else</span> <span class="tok-k">if</span> (a[mid] == <span class="tok-n">1</span>) {
-                mid++;
-            } <span class="tok-k">else</span> {
-                <span class="tok-k">int</span> t = a[hi];
-                a[hi] = a[mid];
-                a[mid] = t;
-                hi--;
-            }
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-0
-1
-1
-2
-2</code></pre></figure>
-<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> An empty array writes nothing. One value stays itself. A row of only <code>1</code>s only moves <code>mid</code>. The input order of <code>0</code> and <code>2</code> can vary, and the output order does not.</p></div></details>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>The row is {1, 2, 4, 7}. Target 6 starts as 1 + 7 = 8, which is too big, so the right index steps to 4. Then 1 + 4 = 5 is too small, so the left index steps to 2. Then 2 + 4 = 6, and the method returns true. Target 10 never hits an equal sum before the indexes meet, so the second line is false. level matches from both ends and prints true. java fails on the first compare, j against a, and prints false.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Using two pointers on an unsorted row for pair sum. The move rules need sorted order.</li><li>Letting the indexes cross and still adding a[i] + a[i]. The loop must stay i &lt; j.</li><li>Skipping letters in a palindrome without agreeing the rule. This program compares every character, including spaces if they are present.</li><li>Moving both ends after a mismatch. A mismatch is already the answer false.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Both ends.</strong> In a pair sum both pointers start at the two ends of the array.</li><li><strong>2. Palindrome.</strong> The difference is that no sum is built here.</li><li><strong>3. When this fails.</strong> A sum from both ends is an honest walk only when you can say this at every step: the smallest remaining value is on the left, and the largest remaining value is on the right.</li><li>Read the trace again, including the empty input and the one-item case.</li><li><strong>5. Edge.</strong> One element and an empty input give no pair. Two equal numbers work only from different indexes. If the row is unsorted, sort first, and then the original 1-based index has to be saved separately.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>On the array <code>1, 2, 4, 7</code> and target <code>6</code>, which values meet, and how do the pointers reach them?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The values are <code>2</code> and <code>4</code>. Their sum is <code>6</code>.</p>
-<p><code>i</code> starts on <code>1</code> and <code>j</code> starts on <code>7</code>. <code>1 + 7 = 8</code>, which is above target <code>6</code>, so <code>j</code> moves to <code>4</code>. <code>1 + 4 = 5</code>, which is below the target, so <code>i</code> moves to <code>2</code>. <code>2 + 4 = 6</code>. That is the pair. <code>7</code> had already left because it was too large with <code>1</code>. <code>1</code> left later because it was too small with <code>4</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The values are <code>2</code> and <code>4</code>. Their sum is <code>6</code>. <code>i</code> starts on <code>1</code> and <code>j</code> starts on <code>7</code>. <code>1 + 7 = 8</code>, which is above target <code>6</code>, so <code>j</code> moves to <code>4</code>.</p>
 <figure class="code"><figcaption><span>Dsa07Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 1+7 is too big, 1+4 is too small, 2+4 hits</span>
@@ -841,12 +310,9 @@ false</code></pre></figure>
 5
 6
 2
-4</code></pre></figure>
-<p><strong>Time and space:</strong> Sorted ends are <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> An empty array and one element make <code>i &lt; j</code> false, so there is no pair. Duplicate <code>3, 3</code> hits target <code>6</code> only when the two indexes differ. Unsorted input can drop the wrong number.</p></div></details>
+4</code></pre></figure></div></details>
 <ol start="2"><li>On target <code>10</code>, why is <code>1</code> left behind after the first step, even though <code>1 + 7</code> is still only <code>8</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> is left behind because its largest partner is <code>7</code>, and <code>1 + 7 = 8</code> is still short of <code>10</code>.</p>
-<p>The first sum is <code>8</code>. The left pointer moves forward and <code>1</code> stays behind. The next sum is <code>2 + 7 = 9</code>, still under <code>10</code>. Every partner of <code>1</code> that sits left of <code>7</code> is smaller than <code>7</code>, so that sum is even smaller than <code>8</code>. <code>8</code> is already short. Keeping <code>1</code> cannot build <code>10</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> is left behind because its largest partner is <code>7</code>, and <code>1 + 7 = 8</code> is still short of <code>10</code>. The first sum is <code>8</code>. The left pointer moves forward and <code>1</code> stays behind.</p>
 <figure class="code"><figcaption><span>Dsa07Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 1+7 is 8, still short of 10, so 1 is retired</span>
@@ -862,12 +328,9 @@ false</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
 1
-9</code></pre></figure>
-<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> If the target is small enough that the first ends already match, the left pointer does not move. One element has no partner. Sorted duplicates move <code>i</code> forward only while the sum is still short.</p></div></details>
+9</code></pre></figure></div></details>
 <ol start="3"><li>When the sum is larger than the target, why does <code>j</code> shrink? If the array is sorted, what happens to that sum if you grow <code>i</code> instead?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>j</code> shrinks because the right end is the large number. Growing <code>i</code> makes the sum larger.</p>
-<p>On target <code>6</code>, <code>1 + 7 = 8</code>, which is too big. Move <code>j</code> to <code>4</code> and <code>1 + 4 = 5</code>, so the sum falls. Grow <code>i</code> instead and <code>2 + 7 = 9</code>, which is even higher than <code>8</code>. On a sorted line the new left is larger than the old left, and the new right is smaller than the old right. Bringing a too-large sum down is the right pointer's job.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>j</code> shrinks because the right end is the large number. Growing <code>i</code> makes the sum larger. On target <code>6</code>, <code>1 + 7 = 8</code>, which is too big. Move <code>j</code> to <code>4</code> and <code>1 + 4 = 5</code>, so the sum falls.</p>
 <figure class="code"><figcaption><span>Dsa07Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// growing i makes 9, shrinking j makes 5</span>
@@ -880,99 +343,16 @@ false</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
 9
-5</code></pre></figure>
-<p><strong>Time and space:</strong> The choice is <code>O(1)</code> time and <code>O(1)</code> space. The full walk is <code>O(n)</code> time.</p>
-<p><strong>Edges:</strong> An equal sum moves a pointer only after the pair is recorded. An unsorted row breaks the promise that the right end is the large one. One element has no second index to shrink.</p></div></details>
-<ol start="4"><li>On the unsorted array <code>7, 1, 4, 2</code> and target <code>6</code>, why does the end rule remove <code>2</code>, even though <code>4 + 2</code> is present?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The ends make <code>7 + 2 = 9</code>, and the rule removes <code>2</code>. The real pair <code>4 + 2 = 6</code> depends on that same <code>2</code>.</p>
-<p>The sorted assumption says the right end should be the largest value still in play. Here <code>2</code> is the last slot, not the largest value. Seeing <code>9 &gt; 6</code> moves <code>j</code> backward and <code>2</code> disappears. <code>4</code> sits in the middle, and its partner is now outside the window. The rule is safe only when the numbers grow from left to right.</p>
-<figure class="code"><figcaption><span>Dsa07Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ends sum to 9, while 4+2 is the real pair</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">2</span>};
-        System.out.println(a[<span class="tok-n">0</span>] + a[<span class="tok-n">3</span>]);
-        System.out.println(a[<span class="tok-n">2</span>] + a[<span class="tok-n">3</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>9
-6</code></pre></figure>
-<p><strong>Time and space:</strong> The walk is still <code>O(n)</code> time and <code>O(1)</code> space on the wrong row, and the answer is unreliable. A map for unsorted data is <code>O(n)</code> time and <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> Empty and one element have no pair. Sorted duplicates can form a pair from two different indexes. Unsorted duplicates can still lose a partner under the end rule.</p></div></details>
-<ol start="5"><li>In <code>&quot;level&quot;</code>, why is the middle <code>v</code> compared with nobody, and why is <code>&quot;java&quot;</code> false on the first check?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>v</code> has no partner because the pointers meet at index <code>2</code>. <code>&quot;java&quot;</code> is <code>false</code> on the first check because <code>j</code> and <code>a</code> differ.</p>
-<p><code>level</code> has length <code>5</code>. Indexes <code>0</code> and <code>4</code> are both <code>l</code>. Indexes <code>1</code> and <code>3</code> are both <code>e</code>. Then <code>i</code> and <code>j</code> are both <code>2</code>. <code>2 &lt; 2</code> is false, so the loop stops. The middle <code>v</code> is alone. <code>&quot;java&quot;</code> has length <code>4</code>. Index <code>0</code> is <code>j</code> and index <code>3</code> is <code>a</code>. They are not equal, so the result is <code>false</code> immediately. The middle letters are never compared on this call.</p>
-<figure class="code"><figcaption><span>Dsa07Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// v is the meeting point, j and a fail at once</span>
-        System.out.println(<span class="tok-s">&quot;level&quot;</span>.charAt(<span class="tok-n">2</span>));
-        System.out.println(<span class="tok-n">2</span> &lt; <span class="tok-n">2</span>);
-        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">0</span>));
-        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">3</span>));
-        System.out.println(<span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">0</span>) == <span class="tok-s">&quot;java&quot;</span>.charAt(<span class="tok-n">3</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>v
-false
-j
-a
-false</code></pre></figure>
-<p><strong>Time and space:</strong> The palindrome walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> An empty string and one character are <code>true</code>, because the loop never runs. Two characters get one check. A space or a capital is a different character under this direct compare.</p></div></details>
-<ol start="6"><li>Why is the loop <code>i &lt; j</code>? Why is one index added to itself not treated as a pair?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The loop is <code>i &lt; j</code> so the two indexes stay different. Adding one index to itself is not a pair.</p>
-<p>On <code>{7}</code>, <code>i</code> and <code>j</code> are both <code>0</code>. <code>0 &lt; 0</code> is false, so the loop does not run. <code>7 + 7 = 14</code> is a pair only when two different <code>7</code>s exist. <code>i &lt;= j</code> could let this lone <code>7</code> match itself and report a fake hit. Two slots are required.</p>
-<figure class="code"><figcaption><span>Dsa07Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// equal indexes are not a pair, even if 7+7 is 14</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">7</span>};
-        <span class="tok-k">int</span> i = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> j = <span class="tok-n">0</span>;
-        System.out.println(i &lt; j);
-        System.out.println(a[<span class="tok-n">0</span>] + a[<span class="tok-n">0</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-14</code></pre></figure>
-<p><strong>Time and space:</strong> The condition is <code>O(1)</code> time and <code>O(1)</code> space. The full pair walk is <code>O(n)</code> time.</p>
-<p><strong>Edges:</strong> An empty array, even with a start like <code>j = -1</code>, does not enter the loop. Two equal values at different indexes can be a real pair. Being unsorted does not change <code>i &lt; j</code>. It changes which side is allowed to move.</p></div></details>
-<ol start="7"><li>When only yes or no is required, two pointers after a sort are fine. When the original index is required, why is a sort by itself not enough?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A sort changes the order of the values and does not keep the original index. <code>7</code> moves from index <code>0</code> to index <code>3</code>.</p>
-<p><code>7, 1, 4, 2</code> becomes <code>1, 2, 4, 7</code>. A yes or no question only needs the values, and a pair can be found on that sorted line. When the original index is required, save the index before the sort, or keep a map from value to index. The sort alone says where the number ended up. It does not say where the number began.</p>
-<figure class="code"><figcaption><span>Dsa07Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa07Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 7 starts at index 0 and lands at index 3 after the sort</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">2</span>};
-        java.util.Arrays.sort(a);
-        <span class="tok-k">int</span> at = -<span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) <span class="tok-k">if</span> (a[i] == <span class="tok-n">7</span>) at = i;
-        System.out.println(<span class="tok-n">0</span>);
-        System.out.println(at);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-3</code></pre></figure>
-<p><strong>Time and space:</strong> The sort is <code>O(n log n)</code> time. An index map is <code>O(n)</code> extra space. Yes-or-no two pointers after that are <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> Empty and one element have no pair whose index you would need to save. Duplicates need a list of indexes if the map would keep only one. An already sorted input can still move an index when equal values trade places.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>PairPractice.java</code>. Keep the public class name the same as the file name, and keep the shape of <code>main</code> the same as in the earlier chapters. Inside, keep one sorted array: <code>1, 3, 5, 8</code>. One method should use two pointers to report whether two different indexes add up to the target. <code>main</code> should print <code>true</code> for target <code>8</code>, because <code>3 + 5</code> is there. It should print <code>false</code> for target <code>20</code>. <code>1 + 8</code> is only <code>9</code>, <code>3 + 8</code> is only <code>11</code>, and <code>5 + 8</code> is only <code>13</code>, so <code>20</code> is not formed. Do not let <code>i</code> become equal to <code>j</code>.</p>
-<p>After that, one method should compare characters from both ends of a string, in the same way as the palindrome in this chapter. <code>main</code> should print <code>true</code> for <code>&quot;noon&quot;</code> and <code>false</code> for <code>&quot;note&quot;</code>. In <code>noon</code> the first <code>n</code> matches <code>n</code>, then <code>o</code> matches <code>o</code>. In <code>note</code> the first <code>n</code> does not match the last <code>e</code>. Do not skip spaces, and do not write a sort inside the method. The array is already sorted. Four lines should arrive in this order: both sums first, then both strings.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>How does a pair sum come out of two pointers on a sorted array?</summary><div class="qa__a prose"><p>The left pointer sits on the smallest remaining number and the right pointer sits on the largest. When their sum is smaller than the target, the left pointer moves forward, because the new left number is larger. When the sum is larger, the right pointer moves backward, because the new right number is smaller. When the sum is equal, the pair is found.</p>
-<p>Each step removes one index, so that same index is not scanned again. This is correct when the array is sorted. <code>i &lt; j</code> stays in place so that one slot does not become a pair with itself. The program in this chapter does not return indexes. It returns <code>true</code> or <code>false</code>.</p></div></details>
-<details class="note qa" id="en-q2"><summary>In the walk for target 6, why do 1 and 7 join first?</summary><div class="qa__a prose"><p>The pointers start at the ends, not in the middle. The first pair is <code>1</code> and <code>7</code>, even though the real pair is <code>2</code> and <code>4</code>. Their sum is <code>8</code>, larger than the target, so <code>7</code> leaves. Then the sum of <code>1</code> and <code>4</code> is <code>5</code>, smaller than the target, so <code>1</code> leaves. The third pair is <code>2</code> and <code>4</code>, the sum is <code>6</code>, and the method stops.</p>
-<p>You do not jump straight to <code>2</code>, because at the start you do not know which left number is useful. The walk is the way that fact gets discovered. On a short list you can see the pair before the code runs. The code is not shown that pair in advance.</p></div></details>
-<details class="note qa" id="en-q3"><summary>How is a palindrome check different from the two pointers used for a sum?</summary><div class="qa__a prose"><p>In a palindrome every step looks at both characters. When they are equal, <code>i</code> grows and <code>j</code> shrinks, both together. When they differ, the result is <code>false</code> at once. There is no decision of the form &quot;the sum is small, so move only the left.&quot; The order of the string is the answer, so sorting would damage that order.</p>
-<p><code>level</code> has an odd length, so the middle <code>v</code> remains without a partner and the result is <code>true</code>. <code>java</code> has an even length, but the first pair <code>j</code> and <code>a</code> already differs, so the inner letters are not examined. Case matters too. A capital letter and a small letter are not equal in this method.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why does the loop stop when i and j meet on the same index?</summary><div class="qa__a prose"><p>At that moment both variables are showing the same slot. A pair needs two different places. As soon as <code>i &lt; j</code> breaks, the loop is over, even if the sum is still below the target. Adding one number twice invents an extra copy that the array does not hold.</p>
-<p>On a palindrome that same stop is the middle. The middle character of an odd string is being asked to match itself, which is pointless. In an even string the pointers meet by crossing each other, after every pair has been checked. In both questions <code>i &lt; j</code> means two different places are still left.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why can this same code return false when a pair exists and the array is not sorted?</summary><div class="qa__a prose"><p>The code believes that the right end is the largest remaining number. On a sorted line that belief is true. On an unsorted line the right end is only the last slot. If the sum looks large and you remove that slot, that slot may have been the small half of the real pair. In <code>7, 1, 4, 2</code> with target <code>6</code>, <code>2</code> sits at the end. <code>7 + 2</code> is large, the code removes <code>2</code>, and <code>4 + 2</code> is never seen.</p>
-<p>When yes or no is enough, sort first and then run the pointers. When the original index is required, a sort gives the values a new order. Then a map, or a sort that saves the index, keeps that place. Two pointers need sorted order. When the order is missing, build the order first, or take the other tool.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Nested loops are always correct, so why learn two pointers?</summary><div class="qa__a prose"><p>Nested loops are correct. One index on the outside, the index to its right on the inside, and a sum check. On a short list this is also the straight thing to write. On a long list the inner loop walks the old part again for every new number. Two pointers, on a sorted array, leave each index behind once. For the reader both answers should be the same. The difference is that the second walk is shorter.</p>
-<p>In an interview, saying the name &quot;two pointers&quot; is not enough by itself. You have to say that the array is sorted, that the left side is there to grow the sum, that the right side is there to shrink the sum, and that the same index is not a pair. You can pull those three lines out of the <code>6</code> and the <code>10</code> in this chapter. The palindrome has a separate line: if the characters do not match, the result is false, and if they match, both pointers move toward the middle.</p></div></details></div>
+5</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>How does a pair sum come out of two pointers on a sorted array?</summary><div class="qa__a prose"><p>The left pointer sits on the smallest remaining number and the right pointer sits on the largest. When their sum is smaller than the target, the left pointer moves forward, because the new left number is larger. When the sum is larger, the right pointer moves backward, because the new right number is smaller.</p></div></details>
+<details class="note qa" id="en-q2"><summary>In the walk for target 6, why do 1 and 7 join first?</summary><div class="qa__a prose"><p>The pointers start at the ends, not in the middle. The first pair is <code>1</code> and <code>7</code>, even though the real pair is <code>2</code> and <code>4</code>. Their sum is <code>8</code>, larger than the target, so <code>7</code> leaves. Then the sum of <code>1</code> and <code>4</code> is <code>5</code>, smaller than the target, so <code>1</code> leaves.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How is a palindrome check different from the two pointers used for a sum?</summary><div class="qa__a prose"><p>In a palindrome every step looks at both characters. When they are equal, <code>i</code> grows and <code>j</code> shrinks, both together. When they differ, the result is <code>false</code> at once.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does the loop stop when i and j meet on the same index?</summary><div class="qa__a prose"><p>At that moment both variables are showing the same slot. A pair needs two different places. As soon as <code>i &lt; j</code> breaks, the loop is over, even if the sum is still below the target. Adding one number twice invents an extra copy that the array does not hold.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why can this same code return false when a pair exists and the array is not sorted?</summary><div class="qa__a prose"><p>The code believes that the right end is the largest remaining number. On a sorted line that belief is true. On an unsorted line the right end is only the last slot. If the sum looks large and you remove that slot, that slot may have been the small half of the real pair.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
+<ol><li><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" rel="noopener noreferrer" target="_blank">Two Sum II - Input Array Is Sorted</a> — Medium</li><li><a href="https://leetcode.com/problems/valid-palindrome/" rel="noopener noreferrer" target="_blank">Valid Palindrome</a> — Easy</li><li><a href="https://leetcode.com/problems/container-with-most-water/" rel="noopener noreferrer" target="_blank">Container With Most Water</a> — Medium</li><li><a href="https://leetcode.com/problems/3sum/" rel="noopener noreferrer" target="_blank">3Sum</a> — Medium</li><li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" rel="noopener noreferrer" target="_blank">Remove Duplicates from Sorted Array</a> — Easy</li><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a> — Easy</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../binary-search/"><span>Previous</span><strong>Binary Search</strong></a><a class="pager__next" href="../sliding-window/"><span>Next</span><strong>Sliding Window</strong></a></nav>
     </div>
       

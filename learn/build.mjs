@@ -1189,37 +1189,105 @@ function codeKindOf(data) {
   return "java";
 }
 
+function validateDsaTemplate(file, blocks) {
+  const errors = [];
+  const h2 = blocks
+    .filter((block) => block.type === "heading" && block.level === 2)
+    .map((block) => block.text.trim().toLowerCase());
+  const expect = [
+    "why it matters",
+    "definition",
+    "example",
+    "dry run",
+    "common mistakes",
+    "summary",
+    "practice",
+    "interview q&a",
+    "problems",
+  ];
+  expect.forEach((title, index) => {
+    if (h2[index] !== title) errors.push(`DSA heading ${index + 1} must be "## ${title}"`);
+  });
+  if (h2.length !== expect.length) errors.push(`DSA chapter must have exactly ${expect.length} level-2 headings`);
+
+  const words = wordCount(plainText(blocks.filter((block) => block.type !== "code")));
+  if (words < 1200 || words > 1800) errors.push(`DSA chapter is ${words} words; keep it between 1200 and 1800`);
+
+  const example = sectionBlocks(blocks, "example");
+  const exampleText = example ? plainText(example) : "";
+  if (!/\bbrute\b/i.test(exampleText) || !/\bbetter\b/i.test(exampleText) || !/\boptimal\b/i.test(exampleText)) {
+    errors.push("Example must walk brute, then better, then optimal");
+  }
+  const dry = sectionBlocks(blocks, "dry run");
+  if (!dry || wordCount(plainText(dry)) < 40) errors.push("Dry run must walk the sample in at least 40 words");
+
+  const practice = sectionBlocks(blocks, "practice");
+  const questions = practice
+    ? practice.filter((block) => block.type === "ol").reduce((sum, block) => sum + block.items.length, 0)
+    : 0;
+  const answers = practice ? practice.filter((block) => block.type === "answer").length : 0;
+  if (questions < 3 || questions > 5 || answers !== questions) {
+    errors.push("Practice needs 3 to 5 numbered questions, each with an :::answer");
+  }
+
+  const slug = chapterKeyFromFile(file).split("/")[1] || "";
+  const qa = sectionBlocks(blocks, "interview q&a");
+  const qaCount = qa ? qa.filter((block) => block.type === "qa").length : 0;
+  if (slug === "interview-patterns") {
+    if (qaCount < 15 || qaCount > 20) errors.push(`interview-patterns needs 15 to 20 :::qa model answers, found ${qaCount}`);
+  } else if (qaCount < 5 || qaCount > 8) {
+    errors.push(`Interview Q&A needs 5 to 8 :::qa answers, found ${qaCount}`);
+  }
+
+  const problems = sectionBlocks(blocks, "problems");
+  const problemText = problems
+    ? problems
+        .map((block) => block.text || (block.items || []).join("\n"))
+        .join("\n")
+    : "";
+  const links = problemText.match(/https:\/\/leetcode\.com\/problems\/[a-z0-9-]+\/|https:\/\/www\.geeksforgeeks\.org\/problems\/[a-z0-9-]+\/\d+\/?/gi) || [];
+  const tags = problemText.match(/\b(Easy|Medium|Hard)\b/g) || [];
+  if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 LeetCode or GFG links, found ${links.length}`);
+  if (tags.length < links.length) errors.push("every problem link needs an Easy, Medium, or Hard tag");
+  return errors;
+}
+
 function validateChapter(file, blocks, codeKind, lang = "hi") {
   const errors = [];
-  const need = ["introduction", "practice questions", "assignment", "q&a"];
-  for (const title of need) {
-    if (!sectionBlocks(blocks, title)) errors.push(`missing section "## ${title.replace(/\b\w/g, (c) => c.toUpperCase())}"`);
-  }
-  const intro = sectionBlocks(blocks, "introduction");
-  if (intro && plainText(intro).length < 280) errors.push("Introduction is too short");
-
-  const numbered = [];
-  let current = null;
-  for (const block of blocks) {
-    if (block.type === "heading" && block.level === 2) {
-      current = { text: block.text.trim(), h3: 0 };
-      if (/^\d+\.\s+/.test(current.text)) numbered.push(current);
-    } else if (block.type === "heading" && block.level === 3 && current) {
-      current.h3 += 1;
+  const isDsa = chapterKeyFromFile(file).startsWith("dsa/");
+  if (isDsa) {
+    errors.push(...validateDsaTemplate(file, blocks));
+  } else {
+    const need = ["introduction", "practice questions", "assignment", "q&a"];
+    for (const title of need) {
+      if (!sectionBlocks(blocks, title)) errors.push(`missing section "## ${title.replace(/\b\w/g, (c) => c.toUpperCase())}"`);
     }
-  }
-  if (numbered.length < 3) errors.push("need at least 3 numbered sections, like '## 1. Title'");
-  for (const section of numbered) {
-    if (section.h3 < 2) errors.push(`"${section.text}" needs at least 2 subsections (###)`);
-  }
+    const intro = sectionBlocks(blocks, "introduction");
+    if (intro && plainText(intro).length < 280) errors.push("Introduction is too short");
 
-  const practice = sectionBlocks(blocks, "practice questions");
-  if (practice) {
-    const count = practice.filter((block) => block.type === "ol").reduce((sum, block) => sum + block.items.length, 0);
-    if (count < 5) errors.push("Practice Questions needs at least 5 numbered questions");
+    const numbered = [];
+    let current = null;
+    for (const block of blocks) {
+      if (block.type === "heading" && block.level === 2) {
+        current = { text: block.text.trim(), h3: 0 };
+        if (/^\d+\.\s+/.test(current.text)) numbered.push(current);
+      } else if (block.type === "heading" && block.level === 3 && current) {
+        current.h3 += 1;
+      }
+    }
+    if (numbered.length < 3) errors.push("need at least 3 numbered sections, like '## 1. Title'");
+    for (const section of numbered) {
+      if (section.h3 < 2) errors.push(`"${section.text}" needs at least 2 subsections (###)`);
+    }
+
+    const practice = sectionBlocks(blocks, "practice questions");
+    if (practice) {
+      const count = practice.filter((block) => block.type === "ol").reduce((sum, block) => sum + block.items.length, 0);
+      if (count < 5) errors.push("Practice Questions needs at least 5 numbered questions");
+    }
+    const assignment = sectionBlocks(blocks, "assignment");
+    if (assignment && plainText(assignment).length < 80) errors.push("Assignment is too short");
   }
-  const assignment = sectionBlocks(blocks, "assignment");
-  if (assignment && plainText(assignment).length < 80) errors.push("Assignment is too short");
 
   const qaBlocks = blocks.filter((block) => block.type === "qa");
   if (qaBlocks.length < 5) errors.push("need at least 5 :::qa interview answers");
@@ -1229,7 +1297,7 @@ function validateChapter(file, blocks, codeKind, lang = "hi") {
   });
 
   const prose = plainText(blocks.filter((block) => block.type !== "code"), { skipCompanyHi: lang === "en" });
-  if (wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
+  if (!isDsa && wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
   errors.push(...validateVisualPolicy(file, blocks, lang));
   errors.push(...validateSpeak(blocks, lang));
   errors.push(...validateSummary(blocks));

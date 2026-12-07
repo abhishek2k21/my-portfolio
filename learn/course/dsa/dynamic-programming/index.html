@@ -71,31 +71,19 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 20 of 23</p>
       <p class="lede">Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.</p>
       <ul class="meta">
-        <li>38 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=dp">dp</a> <a class="tag" href="../../../search/?tag=knapsack">knapsack</a> <a class="tag" href="../../../search/?tag=stairs">stairs</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a><ol><li><a href="#hi-11-overlap">1.1 Overlap</a></li><li><a href="#hi-12-store-it">1.2 Store it</a></li></ol></li><li><a href="#hi-2-stairs">2. Stairs</a><ol><li><a href="#hi-21-one-step-or-two">2.1 One step or two</a></li><li><a href="#hi-22-two-variables">2.2 Two variables</a></li></ol></li><li><a href="#hi-3-knapsack">3. Knapsack</a><ol><li><a href="#hi-31-weight-and-value">3.1 Weight and value</a></li><li><a href="#hi-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></li></ol></li><li><a href="#hi-4-memoization-and-tabulation">4. Memoization and tabulation</a><ol><li><a href="#hi-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></li><li><a href="#hi-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></li></ol></li><li><a href="#hi-5-kadane-the-third-classic">5. Kadane, the third classic</a><ol><li><a href="#hi-51-the-choice-at-each-index">5.1 The choice at each index</a></li><li><a href="#hi-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Dynamic programming ka seedha matlab yeh hai: bada jawab chhote jawabon se banta hai, aur wahi chhota jawab baar baar maanga jaata hai. Aap use ek baar nikal kar rakh lete ho. Agli baar tree ko phir se nahi chalate. Rakhne ki jagah ek variable bhi ho sakti hai, ek array bhi.</p>
 <p>Abhishek, aap recursion dekh chuke ho. Wahan method chhote input pe khud ko call karti thi. Stairs ke sawal mein bhi chhota input hai: <code>n</code> seedhiyon tak pahunchne ke tareeke, <code>n - 1</code> aur <code>n - 2</code> ke tareekon ka jod hain. Farq yeh hai ki is chapter ka code woh tree banata nahi. Woh do numbers ko aage sarkata hai. Doosra program ek chhota knapsack hai. Har capacity ka best value ek <code>int</code> array mein pada rehta hai.</p>
 <p>Is chapter ke do numbers yaad rakhne layak hain. <code>ways(4)</code> ki value <code>5</code> hai. <code>ways(2)</code> ki value <code>2</code> hai. Knapsack mein do items hain. Pehle ka weight <code>2</code> aur value <code>3</code> hai. Doosre ka weight <code>3</code> aur value <code>4</code> hai. Capacity <code>5</code> hai. Best value <code>7</code> hai, kyunki dono items ek saath samaate hain. Output neeche hai. Pehle haath se jod kar dekho, phir print se milao.</p>
-<p>Naam dynamic programming lamba hai. Kaam lamba nahi hai. Chhota jawab likho, use dobara use karo, aur loop ko us direction mein chalao jo purane jawab ko bigade nahi. Knapsack mein woh direction right se left hai. Us direction ka reason section 3 mein numbers ke saath hai.</p>
-<h2 id="hi-1-reuse-a-smaller-answer"><a href="#hi-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a></h2>
-<h3 id="hi-11-overlap"><a href="#hi-11-overlap">1.1 Overlap</a></h3>
-<p>Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai. Stairs pe socho. <code>n</code> seedhiyon tak aakhri kadam ya to ek seedhi ka hota hai, ya do seedhi ka. Ek seedhi wale kadam se pehle aap <code>n - 1</code> pe the. Do seedhi wale kadam se pehle aap <code>n - 2</code> pe the. Dono groups alag hain, kyunki aakhri kadam alag hai. Isliye unki ginti judti hai.</p>
-<p><code>ways(4)</code> ko <code>ways(3)</code> aur <code>ways(2)</code> chahiye. <code>ways(3)</code> ko khud <code>ways(2)</code> aur <code>ways(1)</code> chahiye. <code>ways(2)</code> do jagah maanga gaya. Ek baar seedha <code>ways(4)</code> ke liye, ek baar <code>ways(3)</code> ke andar. Yahi overlap hai. Do seedhiyon pe yeh dohrava chhota lagta hai. <code>n</code> bada hote hi wahi <code>ways(2)</code> sau branches mein wapas aayega, agar aap har baar recursion se nikaloge.</p>
-<p>Recursion wala tree galat jawab nahi deta. Woh same jod ko baar baar karta hai. Dynamic programming ka faisla yeh hai ki same jod ko doosri baar compute mat karo. Jo number ek baar nikal chuka hai, use padh lo. Stairs mein woh number do variables mein rehta hai. Knapsack mein woh number <code>dp[c]</code> mein rehta hai, jahan <code>c</code> capacity hai.</p>
-<p>Ek aur picture. Aap ek bill ki copy maangte ho, aur har counter wahi copy phir se calculate kare. Pehli baar ka total rakh lo, agle counter pe dikha do. Overlap tab hai jab bill ka total kai counters pe same ho. Store karna agla step hai.</p>
-<h3 id="hi-12-store-it"><a href="#hi-12-store-it">1.2 Store it</a></h3>
-<p>Store karne ka matlab hai chhote jawab ko kisi naam pe rakhna, taaki agli call use padh sake. Array ho to index us chhote sawal ka naam hota hai. <code>dp[5]</code> ka matlab ho sakta hai capacity <code>5</code> ka best value. Do variables hon to unke naam pichle do seedhi-count hote hain.</p>
-<p>Java mein <code>new int[cap + 1]</code> ek array banata hai jiski har jagah <code>0</code> hota hai. Yeh default hai. Knapsack is zero se shuru hota hai, kyunki abhi koi item dekha nahi gaya aur value zero hai. Baad ki loop is array ko update karti hai. Purana zero tab tak rehta hai jab tak koi item us capacity pe behtar value na de.</p>
-<p>Stairs wala code array nahi banata. Use sirf do pichle answers chahiye, poori history nahi. <code>a</code> purana hai, <code>b</code> naya hai. Naya jod <code>a + b</code> hai. Phir <code>a</code> us jagah aa jaata hai jahan <code>b</code> tha, aur <code>b</code> naya jod ban jaata hai. Do dabbe aage sarakte hain. Isse memory chhoti rehti hai, aur <code>n = 4</code> jaisa chhota case haath se chal jaata hai.</p>
-<p>Store karte waqt yeh sawal zaroori hai: main jo padh raha hoon, woh kis round ka jawab hai? Stairs mein <code>a</code> aur <code>b</code> hamesha pichle do steps ke answers hain, current step se pehle ke. Knapsack mein <code>dp[c - weight]</code> ko is item se update ho chuka hona chahiye ya nahi, yeh loop ki direction batati hai. Galat direction same item ko do baar jod deti hai. Sahi direction pichle items ka jawab padhti hai. Yeh baat section 3.2 ka poora kaam hai.</p>
-<h2 id="hi-2-stairs"><a href="#hi-2-stairs">2. Stairs</a></h2>
-<h3 id="hi-21-one-step-or-two"><a href="#hi-21-one-step-or-two">2.1 One step or two</a></h3>
-<p>Seedhiyan ek line mein hain. Ek kadam ek seedhi chadhta hai. Doosra kadam do seedhi chadhta hai. Zero se <code>n</code> tak pahunchna hai. Order matter karta hai. <code>1</code> phir <code>2</code> alag raasta hai, <code>2</code> phir <code>1</code> alag raasta hai.</p>
-<p><code>ways(1)</code> ek hai. Sirf ek single step. Code mein <code>n &lt;= 2</code> pe seedha <code>n</code> return hota hai, isliye <code>ways(1)</code> ki value <code>1</code> hai. <code>ways(2)</code> do hain. Do single steps: <code>1+1</code>. Ya ek double step: <code>2</code>. Isliye return value <code>2</code> hai. Yahi do numbers baad ke loop ki shuruaat hain.</p>
-<p><code>ways(3)</code> un do ka jod hai. Aakhri kadam single ho to pehle <code>ways(2)</code> raaste. Aakhri kadam double ho to pehle <code>ways(1)</code> raasta. <code>2 + 1 = 3</code>. Teen raaste yeh hain: <code>1+1+1</code>, <code>1+2</code>, aur <code>2+1</code>.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Dynamic programming chhota jawab bacha ke use dobara use karta hai. n tak stairs chadne ke tareeke, n - 1 ke tareeke plus n - 2 ke tareeke hain, kyunki aakhri step ek seedhi thi ya do. 0-1 knapsack har item pe skip ya take chunta hai, aur item ko do baar nahi leta. Memoization table ko recursive call se bharta hai. Tabulation use loop se bharta hai. Kadane best subarray sum ka one-pass version hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Stairs ki brute force recursion wahi n baar baar jodti hai, exponential calls. Better memo har n ko pehli baar store karta hai, isliye har state ek baar solve hoti hai. Optimal stairs loop sirf aakhri do jawab rakhta hai, O(n) time aur O(1) extra space. Knapsack ka brute force har subset try karta hai. Optimal 0-1 loop capacity ko peeche chalta hai taaki item ek baar lage, O(items * capacity) time.</p>
+<h4 id="hi-21-one-step-or-two"><a href="#hi-21-one-step-or-two">2.1 One step or two</a></h4>
 <p><code>ways(4)</code> ka matlab <code>ways(3) + ways(2)</code> hai. <code>3 + 2 = 5</code>. Paanch raaste yeh hain.</p>
 <p><code>1+1+1+1</code></p>
 <p><code>1+1+2</code></p>
@@ -103,11 +91,7 @@
 <p><code>2+1+1</code></p>
 <p><code>2+2</code></p>
 <p>Inme se koi raasta do baar nahi hai. <code>2+2</code> ek hi baar hai. <code>1+1+2</code> aur <code>2+1+1</code> alag hain kyunki double step alag jagah hai. Ginti paanch hai, isliye <code>ways(4)</code> print karega <code>5</code>.</p>
-<p>Yeh numbers <code>1, 2, 3, 5</code> hain. Har number pichle do ka jod hai. Ise Fibonacci ka naam dena zaroori nahi. Yahan matlab seedhiyon ke tareeke hain. Yaad se formula lagane se pehle <code>n = 4</code> ki yeh list khud likh lo. List aur code ka return match karna chahiye.</p>
-<h3 id="hi-22-two-variables"><a href="#hi-22-two-variables">2.2 Two variables</a></h3>
-<p>Poora array rakhne ki zaroorat nahi, kyunki naye step ko sirf do pichle numbers chahiye. Code <code>a = 1</code> aur <code>b = 2</code> se shuru karta hai. Yeh <code>ways(1)</code> aur <code>ways(2)</code> hain. Loop <code>i = 3</code> se <code>i = n</code> tak chalti hai.</p>
-<p>Har chakkar mein <code>c = a + b</code>. <code>c</code> current <code>i</code> ka jawab hai. Phir <code>a = b</code> aur <code>b = c</code>. Purana <code>a</code> hat jaata hai, kyunki agli seedhi ko uski zaroorat nahi. Naya pair agli seedhi ka <code>n - 2</code> aur <code>n - 1</code> ban jaata hai.</p>
-<p><code>ways(4)</code> ka trace yeh hai. Shuru <code>a = 1</code>, <code>b = 2</code>. <code>i = 3</code>: <code>c = 3</code>, phir <code>a = 2</code>, <code>b = 3</code>. <code>i = 4</code>: <code>c = 5</code>, phir <code>a = 3</code>, <code>b = 5</code>. Loop khatam. Method <code>b</code> return karti hai, yaani <code>5</code>.</p>
+<h4 id="hi-22-two-variables"><a href="#hi-22-two-variables">2.2 Two variables</a></h4>
 <p><code>ways(2)</code> loop mein jaata hi nahi. <code>n &lt;= 2</code> true hai, method turant <code>2</code> return karti hai. <code>main</code> pehle <code>ways(4)</code> print karti hai, phir <code>ways(2)</code>. Do lines <code>5</code> aur <code>2</code> hain.</p>
 <figure class="code"><figcaption><span>ClimbStairs.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClimbStairs {
     <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
@@ -129,35 +113,21 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
 2</code></pre></figure>
-<p><code>int a = 1, b = 2</code> ek hi line mein do declare hain. Dono <code>int</code> hain. <code>c</code> loop ke andar hai, isliye har chakkar mein naya local variable banta hai. <code>a</code> aur <code>b</code> loop ke bahar hain, isliye woh sarakte rehte hain. Return <code>b</code> hai, <code>c</code> nahi, kyunki <code>c</code> loop ke block mein hi zinda hai. Aakhri jod <code>b</code> mein copy ho chuka hota hai.</p>
-<p>Agar <code>n = 5</code> poochho, to ek aur chakkar chalega. <code>a = 3</code>, <code>b = 5</code> se <code>c = 8</code>, aur <code>b</code> ban ke <code>8</code>. Aath raaste honge. Code wahi rahega. Sirf loop ek baar aur ghoomega. Assignment mein yeh aath aap variables se nikaloge, list likhna optional hai.</p>
-<h2 id="hi-3-knapsack"><a href="#hi-3-knapsack">3. Knapsack</a></h2>
-<h3 id="hi-31-weight-and-value"><a href="#hi-31-weight-and-value">3.1 Weight and value</a></h3>
-<p>Knapsack ek bag hai. Item ka weight bag mein jagah leta hai. Item ki value woh faayda hai jo aap rakhna chahte ho. Is demo mein bag ki capacity <code>5</code> hai. Do items hain. Pehla weight <code>2</code>, value <code>3</code>. Doosra weight <code>3</code>, value <code>4</code>. Item ka tukda allowed nahi. Poora lo, ya chhodo. Isi ko 0/1 knapsack kehte hain. <code>0</code> chhodna hai. <code>1</code> ek baar lena hai. Same item do baar nahi jaata.</p>
+<h4 id="hi-31-weight-and-value"><a href="#hi-31-weight-and-value">3.1 Weight and value</a></h4>
 <p>Chaar choices haath se likh lo.</p>
 <p>Kuch na lo. Weight <code>0</code>, value <code>0</code>.</p>
 <p>Sirf pehla. Weight <code>2</code>, value <code>3</code>. Capacity <code>5</code> mein samaata hai.</p>
 <p>Sirf doosra. Weight <code>3</code>, value <code>4</code>. Yeh bhi samaata hai.</p>
 <p>Dono. Weight <code>2 + 3 = 5</code>, value <code>3 + 4 = 7</code>. Capacity ke barabar hai, isliye samaata hai.</p>
 <p>Best value <code>7</code> hai. Code yahi <code>dp[5]</code> mein rakhega. <code>7</code> se bada number is input pe possible nahi, kyunki teesra item hai hi nahi aur item do baar nahi liya ja sakta.</p>
-<p><code>dp</code> ki length <code>cap + 1</code> hai, yaani <code>6</code>. Index <code>0</code> se <code>5</code> tak hai. <code>dp[c]</code> ka matlab hai: ab tak jo items dekh chuke hain, unse capacity <code>c</code> pe best value kya hai. Shuru mein har index <code>0</code> hai. <code>dp[0]</code> hamesha <code>0</code> rehta hai. Capacity zero pe koi item nahi samaata.</p>
-<p>Pehla loop item pe hai. <code>i = 0</code> pehla item hai, <code>i = 1</code> doosra. Andar wala loop capacity pe hai. Woh agle subsection ka topic hai, kyunki uski direction hi 0/1 ko bachati hai. Yahan itna yaad rakho: <code>take = dp[c - w[i]] + v[i]</code>. Chhoti capacity ka best value, plus is item ki value. Agar yeh <code>dp[c]</code> se bada hai, tab hi <code>dp[c]</code> badalta hai. Chhota hone pe purana value reh jaata hai. Purana value hi &quot;is item ko chhod do&quot; wala jawab hai.</p>
-<h3 id="hi-32-loop-capacity-from-the-right"><a href="#hi-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></h3>
-<p>Andar ki loop yeh hai: <code>for (int c = cap; c &gt;= w[i]; c--)</code>. Capacity <code>5</code> se shuru hoti hai aur weight tak ghatti hai. Pehle item ka weight <code>2</code> hai, isliye <code>c</code> ki values <code>5, 4, 3, 2</code> hain. <code>c = 1</code> aur <code>c = 0</code> is item ke liye chalte hi nahi, kyunki wahan item samaata nahi.</p>
+<h4 id="hi-32-loop-capacity-from-the-right"><a href="#hi-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></h4>
 <p>Pehla item, value <code>3</code>, weight <code>2</code>. Har step pe <code>dp[c - 2]</code> abhi <code>0</code> hai.</p>
 <p><code>c = 5</code>: take <code>0 + 3 = 3</code>. <code>dp[5]</code> ban ke <code>3</code>.</p>
 <p><code>c = 4</code>: take <code>3</code>. <code>dp[4]</code> ban ke <code>3</code>.</p>
 <p><code>c = 3</code>: take <code>3</code>. <code>dp[3]</code> ban ke <code>3</code>.</p>
 <p><code>c = 2</code>: take <code>3</code>. <code>dp[2]</code> ban ke <code>3</code>.</p>
-<p>Array ab yeh hai: index <code>0</code> aur <code>1</code> pe <code>0</code>, index <code>2</code> se <code>5</code> tak <code>3</code>. Ek hi item hai, use ek baar liya gaya hai. Capacity <code>4</code> pe value <code>6</code> nahi hai. <code>6</code> tab banta jab wahi item do baar jod diya jaye. Backward loop ne waisa nahi kiya.</p>
 <p>Doosra item, weight <code>3</code>, value <code>4</code>. Loop <code>c = 5, 4, 3</code> chalti hai.</p>
-<p><code>c = 5</code>: <code>dp[2] + 4 = 3 + 4 = 7</code>. <code>7</code> bada hai <code>dp[5]</code> ke <code>3</code> se, isliye <code>dp[5] = 7</code>. Yeh dono items hain. <code>dp[2]</code> pehle item ka value hai. Plus <code>4</code> doosra item hai. Weight <code>2 + 3 = 5</code>.</p>
-<p><code>c = 4</code>: <code>dp[1] + 4 = 4</code>. <code>dp[1]</code> zero hai, pehla item capacity <code>1</code> mein nahi samaata. <code>4</code> bada hai purane <code>3</code> se, isliye <code>dp[4] = 4</code>. Capacity <code>4</code> mein dono items nahi aate, kyunki unka weight <code>5</code> hai. Sirf doosra item behtar hai.</p>
 <p><code>c = 3</code>: <code>dp[0] + 4 = 4</code>. <code>dp[3]</code> ban ke <code>4</code>.</p>
-<p><code>dp[2]</code> is loop mein update nahi hota, kyunki <code>c</code> sirf <code>3</code> tak jaati hai. Wahan pehle item ka <code>3</code> pada rehta hai. Aakhri array: <code>0, 0, 3, 4, 4, 7</code>. Print <code>dp[5]</code> hai, yaani <code>7</code>.</p>
-<table><thead><tr><th>cap</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>start</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>after first item</td><td>0</td><td>0</td><td>3</td><td>3</td><td>3</td><td>3</td></tr><tr><td>after second item</td><td>0</td><td>0</td><td>3</td><td>4</td><td>4</td><td>7</td></tr></tbody></table>
-<p>Ab wahi pehla item socho, weight <code>2</code> value <code>3</code>, aur loop ko ulta, left se right, capacity <code>4</code> tak. <code>c = 2</code> pe <code>dp[2] = 3</code>. Jab <code>c = 4</code> aata hai, <code>dp[2]</code> issi round mein badal chuka hai. <code>take = 3 + 3 = 6</code>. <code>6</code> ka matlab wahi item do baar. 0/1 knapsack mein yeh galat hai. Right se left chalne pe <code>c = 4</code> pehle aata hai. Us waqt <code>dp[2]</code> abhi purana <code>0</code> hai. Take <code>3</code> hai. Item ek baar likha jaata hai.</p>
-<p>Backward isliye safe hai kyunki <code>dp[c - weight]</code> ek chhoti index hai. Chhoti index is round mein baad mein aayegi. Jab tak badi index use padhti hai, chhoti index pichle item tak ka jawab hi hai. Is item ka naya number abhi wahan likha nahi gaya. Agla item aayega to array phir se right se left chalega, aur tab yeh naya number &quot;pichla item&quot; ban chuka hoga.</p>
 <blockquote class="note"><p>Yaad rakho: capacity ki loop right se left chalti hai, taaki <code>dp[c - weight]</code> abhi is item se update na hua ho. Warna wahi item do baar jud jaata hai.</p></blockquote>
 <figure class="code"><figcaption><span>KnapsackDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KnapsackDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -177,20 +147,7 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
-<p><code>if (take &gt; dp[c])</code> tab hi likhta hai jab lena behtar ho. Barabar hone pe purana number rehta hai. Is input pe barabar ka case nahi hai. Dono items milke <code>7</code> hai, jo sirf pehle item ke <code>3</code> se bada hai aur sirf doosre ke <code>4</code> se bhi bada hai. <code>main</code> sirf <code>dp[5]</code> print karti hai. Beech ka array print nahi hota. Use upar wali table se padho.</p>
-<p>Agar capacity <code>4</code> hoti, to best <code>4</code> hota, sirf doosra item. Dono nahi samaate. Code ko badle bina yeh table se dikh jaata hai. Capacity badalne pe <code>dp</code> ki length badlegi aur right se left wahi rule rahega.</p>
-<h2 id="hi-4-memoization-and-tabulation"><a href="#hi-4-memoization-and-tabulation">4. Memoization and tabulation</a></h2>
-<p>Upar wala stairs code pehle se bottom-up hai, do variables ke saath. Is section ka naya hissa do naam hain. Memoization top-down hai: recursion chhoti call karti hai, aur jawab ek array mein likh aati hai. Tabulation bottom-up hai: loop chhote index se bade index tak table bharti hai. Dono ka jawab same hona chahiye. Farq order ka hai, aur farq stack ka hai.</p>
-<h3 id="hi-41-top-down-on-the-stairs"><a href="#hi-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></h3>
-<p><code>ways(4)</code> ko <code>ways(3)</code> aur <code>ways(2)</code> chahiye. <code>ways(3)</code> ko <code>ways(2)</code> aur <code>ways(1)</code> chahiye. Bina memory ke <code>ways(2)</code> do branches mein alag se chalta. Chhote <code>n</code> pe yeh chhupa rehta hai. Bada <code>n</code> wahi chhote sawal baar baar poochta hai. Memo array us dohraane ko rokta hai.</p>
-<p><code>memo[n] != 0</code> ka matlab yeh slot pehle se bhara hai. Stairs ke answers <code>1</code> se shuru hote hain, zero valid answer nahi hai, isliye zero ko &quot;abhi khali&quot; maan sakte ho. <code>ways(1)</code> aur <code>ways(2)</code> seedhe <code>1</code> aur <code>2</code> return karte hain, memo ki zaroorat nahi. <code>ways(4)</code> pehle <code>ways(3)</code> ko call karta hai. <code>ways(3)</code> <code>ways(2) + ways(1)</code> likhta hai, yaani <code>2 + 1 = 3</code>, aur <code>memo[3] = 3</code>. Phir <code>ways(4)</code> <code>ways(2)</code> jodta hai. <code>memo[4] = 3 + 2 = 5</code>. Agar koi aur branch <code>ways(3)</code> pooche, array <code>3</code> de deti hai. Doosri recursion nahi chalti.</p>
-<p>Time <code>O(n)</code> hai, kyunki har index ek baar compute hota hai. Bina memo ke yahi recursion lagbhag <code>O(2^n)</code> calls karti hai, Fibonacci ki tarah. Space do jagah hai: <code>memo</code> array <code>O(n)</code>, aur recursion stack <code>O(n)</code> gehrai, kyunki pehli branch <code>n</code> se <code>1</code> tak jaati hai usse pehle ki koi return ho. Top-down stack maangta hai. Chhote <code>n = 4</code> pe stack chhoti hai. Bade <code>n</code> pe stack overflow ka khayal rakho.</p>
-<h3 id="hi-42-bottom-up-and-the-knapsack-memo"><a href="#hi-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></h3>
-<p>Bottom-up ulta order hai. Pehle <code>dp[1] = 1</code> aur <code>dp[2] = 2</code> likho. Phir loop <code>i = 3</code> se <code>n</code> tak <code>dp[i] = dp[i - 1] + dp[i - 2]</code>. Jab <code>i</code> aata hai, dono chhote answers pehle se table mein hain. Koi recursion nahi. <code>ways(4)</code> phir <code>5</code> hai. <code>ways(5)</code> ek aur step hai: <code>5 + 3 = 8</code>. Program teeno lines <code>5</code>, <code>5</code>, aur <code>8</code> print karta hai. Pehli top-down hai, doosri bottom-up <code>4</code> hai, teesri bottom-up <code>5</code> hai.</p>
-<p>Table ka space <code>O(n)</code> hai. Pichhle section ke do variables is table ko <code>O(1)</code> space mein sikod dete hain, kyunki sirf do pichle numbers chahiye. Memoization ko wahi do variables seedha nahi milte, kyunki recursion beech ke calls ko stack pe rakhti hai. Jab aapko sirf aakhri jawab chahiye aur order loop se chal sakta hai, tabulation kam stack use karti hai.</p>
-<p>Knapsack ka memo do dimension ka hai. <code>memo[i][c]</code> ka matlab hai: item <code>i</code> se aage, capacity <code>c</code> pe best value. <code>-1</code> ka matlab khali slot, kyunki value <code>0</code> valid jawab ho sakti hai. Zero ko &quot;khali&quot; mat maan na. Isliye array pehle <code>-1</code> se bharti hai.</p>
-<p><code>go(0, 5)</code> do raaste dekhti hai. Item <code>0</code> ko chhodo: <code>go(1, 5)</code>. Item <code>0</code> ko lo, weight <code>2</code> capacity <code>5</code> mein samaata hai: value <code>3</code> plus <code>go(1, 3)</code>. Item <code>1</code> weight <code>3</code> value <code>4</code> hai. <code>go(1, 5)</code> use le sakta hai, <code>4 + go(2, 2)</code>. <code>i == 2</code> base hai, return <code>0</code>. Toh <code>4</code>. <code>go(1, 3)</code> bhi item <code>1</code> le sakta hai, phir se <code>4</code>. Item <code>0</code> ke saath <code>3 + 4 = 7</code>. Skip wala <code>4</code> chhota hai. Best <code>7</code> hai, wahi <code>dp[5]</code> jo pichhle section ne bottom-up nikala tha.</p>
-<p>Calls overlap karti hain. <code>memo</code> unhe ek baar rakhta hai. Items <code>n</code> hain aur capacity <code>W</code> hai. Alag states <code>n * (W + 1)</code> hain. Time <code>O(nW)</code> hai. Space <code>O(nW)</code> hai memo ke liye, plus recursion stack <code>O(n)</code>. Pichhla bottom-up ek hi array <code>O(W)</code> pe sikodta hai, aur right-to-left loop item ko do baar lene se rokta hai. Dono style same <code>7</code> dete hain. Interview mein bolo: top-down recursion plus memo, bottom-up loop plus table. Jawab same, bill alag.</p>
+<h4 id="hi-42-bottom-up-and-the-knapsack-memo"><a href="#hi-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></h4>
 <figure class="code"><figcaption><span>StairsMemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StairsMemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> topDown(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[] memo) {
         <span class="tok-c">// 0 means this step is not filled yet; stair answers start at 1</span>
@@ -241,13 +198,7 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
-<p>Ek edge case: capacity <code>0</code> turant <code>0</code> return karti hai. Item bacha ho tab bhi bag khali hai. Doosra edge: weight capacity se bada ho to sirf skip chalti hai. <code>take</code> branch band rehti hai. Teesra edge: memo ko <code>0</code> se mat bharo jab <code>0</code> valid answer ho. Knapsack mein yahi galti purani call ko nayi call bana deti hai.</p>
-<h2 id="hi-5-kadane-the-third-classic"><a href="#hi-5-kadane-the-third-classic">5. Kadane, the third classic</a></h2>
-<h3 id="hi-51-the-choice-at-each-index"><a href="#hi-51-the-choice-at-each-index">5.1 The choice at each index</a></h3>
-<p>Kadane wahi DP hai jisme state chhoti hai. Index <code>i</code> pe do choices hain. Is element ko purane hisse ke saath jodo, ya yahin se naya hissa shuru karo. Purana hissa sirf tab useful hai jab uska sum is element ke saath bada pade. Sample <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code> pe best window <code>4, -1, 2, 1</code> hai, sum <code>6</code>.</p>
-<p>Yeh top-down bhi likha ja sakta hai: <code>best(i)</code> aakhri index <code>i</code> wale best sum ko kahe. <code>best(i) = a[i] + max(0, best(i - 1))</code> jab aap zero se neeche nahi girna chahte, lekin all-negative array pe zero galat hai kyunki kam se kam ek element chahiye. Is file ka code <code>Math.max(a[i], cur + a[i])</code> rakhta hai. All-negative <code>-3, -1, -2</code> ka jawab <code>-1</code> hai, zero nahi.</p>
-<h3 id="hi-52-why-the-space-is-o1"><a href="#hi-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></h3>
-<p>Poori table <code>dp[i]</code> rakhne ki zaroorat nahi, kyunki agle index ko sirf pichla <code>cur</code> chahiye. Do variables, <code>cur</code> aur <code>best</code>, kaafi hain. Time <code>O(n)</code> hai, ek walk. Space <code>O(1)</code> hai. Stairs ke do variables jaisa hi sikodna hai. Farq yeh hai ki Kadane max rakhta hai, stairs jod rakhti hai.</p>
+<h4 id="hi-52-why-the-space-is-o1"><a href="#hi-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></h4>
 <p>Khali array pe <code>a[0]</code> crash hai. Ek element pe loop nahi chalti, wahi element best hai. Zero akela <code>{0}</code> print <code>0</code> hai.</p>
 <figure class="code"><figcaption><span>KadaneDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KadaneDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
@@ -269,226 +220,15 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
 -1</code></pre></figure>
 <blockquote class="note"><p>Yaad rakho: memoization recursion ko yaad dilati hai. Tabulation chhote index se table bharti hai. Stairs dono se <code>5</code> deti hai. Knapsack memo <code>7</code> deta hai, <code>O(nW)</code>. Kadane ek walk mein <code>6</code> deta hai, space <code>O(1)</code>, aur all-negative pe sabse kam bura element.</p></blockquote>
-<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
-<p>Stairs <code>ways(4)</code> hai <code>5</code>, <code>ways(5)</code> hai <code>8</code>. Bina memory ke recursion har branch ko dobara chalti hai, lagbhag <code>O(2^n)</code> calls. Memoization har index ek baar likhti hai, time <code>O(n)</code>, array <code>O(n)</code>, stack <code>O(n)</code>. Tabulation wahi <code>O(n)</code> time hai aur stack <code>O(1)</code> extra, array <code>O(n)</code>. Do variables array ko bhi <code>O(1)</code> space mein sikod dete hain, kyunki sirf do pichle answers chahiye.</p>
-<p>Knapsack do items, weights <code>2</code> aur <code>3</code>, values <code>3</code> aur <code>4</code>, capacity <code>5</code>, best <code>7</code>. States <code>n * (W + 1)</code> hain. Memo time <code>O(nW)</code>, space <code>O(nW)</code> plus stack <code>O(n)</code>. Bottom-up ek array <code>O(W)</code> space, time <code>O(nW)</code>, right-to-left taaki item do baar na jude. <code>W</code> bada ho to yeh polynomial nahi lagta, pseudo-polynomial kehte hain.</p>
-<p>Kadane <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code> pe <code>6</code> hai. Time <code>O(n)</code>, space <code>O(1)</code>. All-negative <code>-3, -1, -2</code> pe <code>-1</code>. Khali array crash. Naive har subarray <code>O(n^2)</code> hai.</p>
-<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Stairs, plain recursion</td><td><code>O(2^n)</code></td><td><code>O(n)</code></td><td>Same chhota sawal baar baar. <code>n = 4</code> pe chhupa rehta hai.</td></tr><tr><td>Stairs, memo top-down</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Har index ek baar. Stack bhi <code>O(n)</code>.</td></tr><tr><td>Stairs, table or two variables</td><td><code>O(n)</code></td><td><code>O(n) or O(1)</code></td><td>Table <code>O(n)</code> space. Do variables <code>O(1)</code> space.</td></tr><tr><td>0/1 knapsack memo</td><td><code>O(nW)</code></td><td><code>O(nW)</code></td><td>State <code>(item, capacity)</code>. <code>-1</code> khali slot, <code>0</code> valid value.</td></tr><tr><td>0/1 knapsack one array</td><td><code>O(nW)</code></td><td><code>O(W)</code></td><td>Right to left. Left to right item ko do baar le leta hai.</td></tr><tr><td>Kadane</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Ek choice per index. All-negative pe least bad element.</td></tr></tbody></table>
-<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
-<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. Do variables <code>O(n)</code> time <code>O(1)</code> space. <code>n = 1</code> aur <code>n = 2</code> base hain.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ways(5)</code> <code>8</code> hai. <code>ways(1)</code> <code>1</code> hai aur <code>ways(2)</code> <code>2</code> hai.</p>
-<p><code>1</code> aur <code>2</code> base hain, loop unpe chalti hi nahi. <code>ways(3) = 2+1 = 3</code>, <code>ways(4) = 3+2 = 5</code>, <code>ways(5) = 5+3 = 8</code>. Do variables <code>a</code> aur <code>b</code> poori table ki jagah yahi do pichle answers rakhte hain.</p>
-<figure class="code"><figcaption><span>Dsa20I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I1 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
-        <span class="tok-k">int</span> a = <span class="tok-n">1</span>, b = <span class="tok-n">2</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">3</span>; i &lt;= n; i++) {
-            <span class="tok-k">int</span> c = a + b;
-            a = b;
-            b = c;
-        }
-        <span class="tok-k">return</span> b;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// two variables keep ways(n-2) and ways(n-1)</span>
-        System.out.println(ways(<span class="tok-n">5</span>));
-        System.out.println(ways(<span class="tok-n">1</span>));
-        System.out.println(ways(<span class="tok-n">2</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
-1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Loop <code>O(n)</code> time hai. Do variables <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> aur <code>n = 2</code> seedha return. <code>n = 0</code> is code mein <code>0</code> dega, seedhiyan nahi. Negative <code>n</code> bhi <code>n</code> return karega, sawal ka case nahi. Ek hi step allowed ho to yeh do-step wala jod galat ho jaata hai.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/house-robber/" rel="noopener noreferrer" target="_blank">House Robber</a>. Pichle do ghar <code>O(n)</code> time <code>O(1)</code> space. Padosi ek saath nahi. Khali array <code>0</code>.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>[1, 2, 3, 1]</code> ka best <code>4</code> hai. Khali array <code>0</code> hai.</p>
-<p><code>1</code>: best <code>1</code>. <code>2</code>: <code>max(1, 2) = 2</code>. <code>3</code>: <code>max(2, 1+3) = 4</code>. Aakhri <code>1</code>: <code>max(4, 2+1) = 4</code>. Ghar <code>1</code> aur ghar <code>3</code> saath hain, padosi <code>2</code> aur <code>4</code> nahi. Khali loop ek baar nahi chalti, <code>prev1</code> <code>0</code> rehta hai.</p>
-<figure class="code"><figcaption><span>Dsa20I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I2 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> rob(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> prev2 = <span class="tok-n">0</span>, prev1 = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
-            <span class="tok-k">int</span> cur = Math.max(prev1, prev2 + x);
-            prev2 = prev1;
-            prev1 = cur;
-        }
-        <span class="tok-k">return</span> prev1;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// take this house plus the one before last, or skip it</span>
-        System.out.println(rob(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}));
-        System.out.println(rob(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
-0</code></pre></figure>
-<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai. Do pichle ghar <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> Khali array <code>0</code>. Ek ghar usi ki value. Saare <code>0</code> pe <code>0</code>. Negative loot is problem mein nahi, max phir bhi chhota number chhod dega. Duplicate values padosi rule nahi todte.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/coin-change/" rel="noopener noreferrer" target="_blank">Coin Change</a>. Bottom-up <code>O(amount * coins)</code>. Impossible pe <code>-1</code>. Amount <code>0</code> pe <code>0</code> coins.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> amount <code>11</code> pe <code>3</code> coins hain, <code>5+5+1</code>. Amount <code>0</code> pe <code>0</code> coins. Sirf <code>2</code> se <code>3</code> ban hi nahi sakta, <code>-1</code>.</p>
-<p><code>dp[0] = 0</code>. <code>5</code> do baar aur <code>1</code> ek baar. <code>dp[11]</code> <code>3</code> tak girta hai. Amount <code>0</code> pe loop <code>x = coin</code> se shuru hota hai aur <code>0</code> se pehle nahi jaata, <code>dp[0]</code> <code>0</code> rehta hai. Coin <code>2</code> amount <code>3</code> ko chhoo hi nahi paata, sentinel <code>amount+1</code> reh jaata hai, print <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa20I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I3 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> coin(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[amount + <span class="tok-n">1</span>];
-        Arrays.fill(dp, amount + <span class="tok-n">1</span>);
-        dp[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> x = coin; x &lt;= amount; x++) {
-                dp[x] = Math.min(dp[x], dp[x - coin] + <span class="tok-n">1</span>);
-            }
-        }
-        <span class="tok-k">return</span> dp[amount] &gt; amount ? -<span class="tok-n">1</span> : dp[amount];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// left to right is correct here because a coin may be reused</span>
-        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>}, <span class="tok-n">11</span>));
-        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>}, <span class="tok-n">0</span>));
-        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-n">3</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-0
--1</code></pre></figure>
-<p><strong>Time and space:</strong> Bottom-up <code>O(amount * coins)</code> time hai. <code>dp</code> array <code>O(amount)</code> space hai.</p>
-<p><strong>Edges:</strong> Amount <code>0</code> hamesha <code>0</code>. Khali coin list aur amount <code>&gt; 0</code> pe <code>-1</code>. Ek coin jo amount ko divide kare, count <code>amount / coin</code>. Duplicate coin same <code>dp</code> ko dobara behtar nahi banata.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/partition-equal-subset-sum/" rel="noopener noreferrer" target="_blank">Partition Equal Subset Sum</a>. 0/1 knapsack <code>O(n * sum/2)</code>. Odd total false.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>[1, 5, 11, 5]</code> true hai. <code>[1, 2, 3, 5]</code> false hai kyunki total <code>11</code> odd hai.</p>
-<p>Pehla total <code>22</code>, aadha <code>11</code>. <code>11</code> ek taraf aur <code>1+5+5</code> doosri taraf. Doosra total <code>11</code> do barabar hisson mein nahi toot-ta. Even case 0/1 knapsack hai, target <code>sum/2</code>, right-to-left taaki item do baar na jude.</p>
-<figure class="code"><figcaption><span>Dsa20I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I4 {
-    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) sum += x;
-        <span class="tok-k">if</span> ((sum &amp; <span class="tok-n">1</span>) == <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
-        <span class="tok-k">int</span> t = sum / <span class="tok-n">2</span>;
-        <span class="tok-k">boolean</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[t + <span class="tok-n">1</span>];
-        dp[<span class="tok-n">0</span>] = <span class="tok-l">true</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = t; c &gt;= x; c--) dp[c] = dp[c] || dp[c - x];
-        }
-        <span class="tok-k">return</span> dp[t];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// odd totals cannot split; even totals use a 0/1 knapsack</span>
-        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">11</span>, <span class="tok-n">5</span>}));
-        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-false</code></pre></figure>
-<p><strong>Time and space:</strong> <code>O(n * sum/2)</code> time hai. Boolean row <code>O(sum/2)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali array total <code>0</code>, even, <code>dp[0]</code> true. Ek element odd ho to false, even <code>2</code> ho to do <code>1</code> nahi bante kyunki item ek hi hai, false. Duplicate <code>5, 5</code> target <code>5</code> pe true. Negative number sum ko odd/even ulta kar sakta hai.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/longest-increasing-subsequence/" rel="noopener noreferrer" target="_blank">Longest Increasing Subsequence</a>. DP <code>O(n^2)</code>. Tails wala patience <code>O(n log n)</code>.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> lambai <code>4</code> hai. Ek sequence <code>2, 3, 7, 101</code> hai.</p>
-<p><code>10</code> aur <code>9</code> lambai <code>1</code> se shuru hote hain. <code>2</code> bhi <code>1</code>. <code>5</code> <code>2</code> ke baad <code>2</code>. <code>3</code> <code>2</code> ke baad <code>2</code>. <code>7</code> <code>3</code> ya <code>5</code> ke baad <code>3</code>. <code>101</code> uske baad <code>4</code>. <code>18</code> <code>7</code> ke baad <code>4</code> nahi badalta, <code>101</code> se chhota hai. Best <code>4</code>.</p>
-<figure class="code"><figcaption><span>Dsa20I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I5 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> lis(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> n = a.length;
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        <span class="tok-k">int</span> best = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
-            dp[i] = <span class="tok-n">1</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; i; j++) {
-                <span class="tok-k">if</span> (a[j] &lt; a[i]) dp[i] = Math.max(dp[i], dp[j] + <span class="tok-n">1</span>);
-            }
-            best = Math.max(best, dp[i]);
-        }
-        <span class="tok-k">return</span> best;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// every earlier smaller value can extend by one</span>
-        System.out.println(lis(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">10</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>, <span class="tok-n">101</span>, <span class="tok-n">18</span>}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
-<p><strong>Time and space:</strong> Do loops <code>O(n^2)</code> time hain. <code>dp</code> array <code>O(n)</code> space hai. Patience tails <code>O(n log n)</code> time kar sakta hai.</p>
-<p><strong>Edges:</strong> Khali array is code <code>best = 1</code> se galat shuru karega, length <code>0</code> alag se rakho. Ek element <code>1</code>. Saare decreasing pe <code>1</code>. Duplicates strict <code>&lt;</code> ki wajah se lambai nahi badhate.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/unique-paths/" rel="noopener noreferrer" target="_blank">Unique Paths</a>. Grid DP <code>O(m * n)</code>. Ek row <code>O(n)</code> space mein sikod sakte ho.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>3</code> rows aur <code>2</code> columns pe <code>3</code> raaste hain.</p>
-<p>Moves sirf right ya down. Do down aur ek right. Order: down down right, down right down, right down down. Ek row ka <code>dp</code> pehle <code>[1, 1]</code> hai. Doosri row pe right cell <code>1+1 = 2</code>. Teesri row pe <code>2+1 = 3</code>.</p>
-<figure class="code"><figcaption><span>Dsa20I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I6 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> paths(<span class="tok-k">int</span> m, <span class="tok-k">int</span> n) {
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        Arrays.fill(dp, <span class="tok-n">1</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">1</span>; r &lt; m; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">1</span>; c &lt; n; c++) dp[c] += dp[c - <span class="tok-n">1</span>];
-        }
-        <span class="tok-k">return</span> dp[n - <span class="tok-n">1</span>];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one row: each cell adds the left neighbour onto the cell above</span>
-        System.out.println(paths(<span class="tok-n">3</span>, <span class="tok-n">2</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> Grid <code>O(m * n)</code> time hai. Ek row <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>1 by 1</code> pe <code>1</code> raasta, kuch move nahi. <code>1</code> row pe sirf right, <code>1</code> raasta. <code>m</code> ya <code>n</code> zero ho to grid hai hi nahi. Duplicate cells nahi hote, har cell ek baar judta hai.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Kadane <code>O(n)</code> <code>O(1)</code>. All-negative aur ek element.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> best window <code>4, -1, 2, 1</code> ka sum <code>6</code> hai. All-negative <code>-3, -1, -2</code> pe jawab <code>-1</code> hai, zero nahi.</p>
-<p><code>-2</code> se start. <code>1</code> akela behtar hai. <code>-3</code> us <code>1</code> ko todta hai. <code>4</code> naya start hai, phir <code>-1</code>, <code>2</code>, <code>1</code> milkar <code>6</code>. <code>-5</code> current ko giraata hai, best <code>6</code> rehta hai. Aakhri <code>4</code> akela <code>6</code> ko nahi haraata. All-negative mein sabse kam bura element <code>-1</code> hai.</p>
-<figure class="code"><figcaption><span>Dsa20I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I7 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> best = a[<span class="tok-n">0</span>];
-        <span class="tok-k">int</span> cur = a[<span class="tok-n">0</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
-            cur = Math.max(a[i], cur + a[i]);
-            best = Math.max(best, cur);
-        }
-        <span class="tok-k">return</span> best;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// restart when the running sum is worse than the element alone</span>
-        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">4</span>, -<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">5</span>, <span class="tok-n">4</span>}));
-        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">2</span>}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
--1</code></pre></figure>
-<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai. <code>cur</code> aur <code>best</code> <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> Khali array <code>a[0]</code> pe girta hai. Ek element wahi best hai. Saare negative pe zero mat likhna. Duplicate max values mein pehli best rehti hai jab tak koi badi na aaye.</p></div></details>
-<ol start="8"><li><a href="https://leetcode.com/problems/edit-distance/" rel="noopener noreferrer" target="_blank">Edit Distance</a>. Do strings <code>O(n * m)</code> time aur space. Khali string doosri ki lambai hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>cat</code> se <code>cut</code> ek replace hai, cost <code>1</code>. Khali string se <code>ab</code> do inserts hain, cost <code>2</code>.</p>
-<p><code>c</code> same, <code>a</code> aur <code>u</code> alag, <code>t</code> same. Beech wala letter badalna hi kaafi hai. Khali pehli string ki row <code>0, 1, 2</code> hai, aakhri cell doosri string ki lambai.</p>
-<figure class="code"><figcaption><span>Dsa20I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I8 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> edit(String a, String b) {
-        <span class="tok-k">int</span> n = a.length(), m = b.length();
-        <span class="tok-k">int</span>[][] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n + <span class="tok-n">1</span>][m + <span class="tok-n">1</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt;= n; i++) dp[i][<span class="tok-n">0</span>] = i;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt;= m; j++) dp[<span class="tok-n">0</span>][j] = j;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= n; i++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">1</span>; j &lt;= m; j++) {
-                <span class="tok-k">if</span> (a.charAt(i - <span class="tok-n">1</span>) == b.charAt(j - <span class="tok-n">1</span>)) dp[i][j] = dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>];
-                <span class="tok-k">else</span> dp[i][j] = <span class="tok-n">1</span> + Math.min(dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>], Math.min(dp[i - <span class="tok-n">1</span>][j], dp[i][j - <span class="tok-n">1</span>]));
-            }
-        }
-        <span class="tok-k">return</span> dp[n][m];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// replace, delete, or insert, and an empty string costs the other length</span>
-        System.out.println(edit(<span class="tok-s">&quot;cat&quot;</span>, <span class="tok-s">&quot;cut&quot;</span>));
-        System.out.println(edit(<span class="tok-s">&quot;&quot;</span>, <span class="tok-s">&quot;ab&quot;</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Do strings <code>O(n * m)</code> time aur <code>O(n * m)</code> space hain.</p>
-<p><strong>Edges:</strong> Dono khali hon to <code>0</code>. Ek khali ho to doosri ki lambai. Same strings pe <code>0</code>. Duplicate letters diagonal copy karte hain jab match ho.</p></div></details>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>ways(2) 2 hai. ways(3) hai ways(2) + ways(1) = 2 + 1 = 3. ways(4) hai 3 + 2 = 5. Program 5 print karta hai, phir 2. Knapsack items ka weight 2 aur 3 hai, value 3 aur 4, capacity 5. Dono lo: weight 5, value 7. Cell dp[5] 7 print karta hai. Memoized stairs calls wahi 5 print karti hain, aur 5 ka bottom-up 8 print karta hai kyunki ways(5) = ways(4) + ways(3) = 5 + 3. Kadane phir classic row pe 6 print karta hai aur jab har value negative ho to -1.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Knapsack capacity ko aage bharna, jis se ek item kai baar liya ja sake. 0-1 ke liye peeche chalo.</li><li>Memo mein zero ko khaali bhi maan lena aur asli zero jawab bhi. Yeh stairs memo yeh tabhi kar sakta hai kyunki stored answers 1 se shuru hote hain. Knapsack memo khaali ke liye -1 use karta hai.</li><li>All-negative subarray bhoolna. Best sum negative ho sakta hai. Woh zero nahi hai.</li><li>Use dynamic programming kehna jab kuch reuse nahi ho raha. Ek loop bina overlapping subproblem ke sirf ek loop hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Reuse a smaller answer.</strong> Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai.</li><li><strong>2. Stairs.</strong> <code>1</code> phir <code>2</code> alag raasta hai, <code>2</code> phir <code>1</code> alag raasta hai.</li><li><strong>3. Knapsack.</strong> Item ki value woh faayda hai jo aap rakhna chahte ho.</li><li><strong>4. Memoization and tabulation.</strong> Upar wala stairs code pehle se bottom-up hai, do variables ke saath.</li><li><strong>5. Kadane, the third classic.</strong> Kadane wahi DP hai jisme state chhoti hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>ways(1)</code>, <code>ways(2)</code>, <code>ways(3)</code>, aur <code>ways(4)</code> ki values kya hain? <code>ways(4)</code> ke paanch raaste likho.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ways(1) = 1</code>, <code>ways(2) = 2</code>, <code>ways(3) = 3</code>, <code>ways(4) = 5</code>.</p>
-<p><code>ways(4)</code> ke paanch raaste: <code>1+1+1+1</code>, <code>1+1+2</code>, <code>1+2+1</code>, <code>2+1+1</code>, aur <code>2+2</code>. <code>ways(3)</code> ke teen <code>1+1+1</code>, <code>1+2</code>, <code>2+1</code> hain. <code>3 + 2 = 5</code>. Koi raasta do baar nahi hai. <code>1+1+2</code> aur <code>2+1+1</code> alag hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ways(1) = 1</code>, <code>ways(2) = 2</code>, <code>ways(3) = 3</code>, <code>ways(4) = 5</code>. <code>ways(4)</code> ke paanch raaste: <code>1+1+1+1</code>, <code>1+1+2</code>, <code>1+2+1</code>, <code>2+1+1</code>, aur <code>2+2</code>. <code>ways(3)</code> ke teen <code>1+1+1</code>, <code>1+2</code>, <code>2+1</code> hain. <code>3 + 2 = 5</code>. Koi raasta do baar nahi hai. <code>1+1+2</code> aur <code>2+1+1</code> alag hain.</p>
 <figure class="code"><figcaption><span>Dsa20Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q1 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
         <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
@@ -512,12 +252,9 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 3
-5</code></pre></figure>
-<p><strong>Time and space:</strong> <code>n = 4</code> tak loop <code>O(n)</code> time hai. Do variables <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> sirf <code>1</code>. <code>n = 2</code> <code>1+1</code> aur <code>2</code>. <code>n = 0</code> is function mein <code>0</code>. Negative return seedha <code>n</code> hai, seedhi ka case nahi.</p></div></details>
+5</code></pre></figure></div></details>
 <ol start="2"><li>ClimbStairs mein <code>a</code> aur <code>b</code> shuru mein <code>1</code> aur <code>2</code> kyun hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>a = 1</code> aur <code>b = 2</code> isliye hain kyunki yeh <code>ways(1)</code> aur <code>ways(2)</code> hain.</p>
-<p>Loop <code>i = 3</code> se chalti hai. Pehle chakkar se pehle do base answers haath mein hone chahiye. <code>a</code> purana chhota hai, <code>b</code> usse ek seedhi aage. <code>i = 3</code> pe <code>c = 1+2 = 3</code>, phir <code>a</code> <code>2</code> ban jaata hai aur <code>b</code> <code>3</code>.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>a = 1</code> aur <code>b = 2</code> isliye hain kyunki yeh <code>ways(1)</code> aur <code>ways(2)</code> hain. Loop <code>i = 3</code> se chalti hai. Pehle chakkar se pehle do base answers haath mein hone chahiye. <code>a</code> purana chhota hai, <code>b</code> usse ek seedhi aage.</p>
 <figure class="code"><figcaption><span>Dsa20Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// a is ways(1) and b is ways(2) before i starts at 3</span>
@@ -529,12 +266,9 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Do assigns <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> in variables tak aata hi nahi, seedha <code>1</code> return. <code>n = 2</code> bhi loop skip. <code>a</code> ko <code>0</code> se seed karoge to <code>ways(3)</code> <code>2</code> ban jaayega, jo teen raaston se kam hai. Negative seed is recurrence ko tod dega.</p></div></details>
+2</code></pre></figure></div></details>
 <ol start="3"><li><code>ways(2)</code> loop mein enter kyun nahi karta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ways(2)</code> loop mein enter nahi karta kyunki <code>n &lt;= 2</code> true hai aur method turant <code>2</code> return karti hai.</p>
-<p>Loop ki shuruaat <code>i = 3</code> hai. <code>3 &lt;= 2</code> false hai, isliye <code>i = 3</code> wala chakkar <code>n = 2</code> pe chalta hi nahi. Return value <code>n</code> khud hai, yaani <code>2</code>: do single steps, ya ek double step.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>ways(2)</code> loop mein enter nahi karta kyunki <code>n &lt;= 2</code> true hai aur method turant <code>2</code> return karti hai. Loop ki shuruaat <code>i = 3</code> hai. <code>3 &lt;= 2</code> false hai, isliye <code>i = 3</code> wala chakkar <code>n = 2</code> pe chalta hi nahi.</p>
 <figure class="code"><figcaption><span>Dsa20Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// n &lt;= 2 returns before i = 3</span>
@@ -545,142 +279,35 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Base check <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> bhi yahi return, value <code>1</code>. <code>n = 3</code> check fail karta hai aur loop ek baar chalti hai. <code>n = 0</code> bhi <code>&lt;= 2</code> mein aa jaata hai aur <code>0</code> return karta hai. Negative bhi loop se pehle return ho jaata hai.</p></div></details>
-<ol start="4"><li>Do items, weights <code>2</code> aur <code>3</code>, values <code>3</code> aur <code>4</code>, capacity <code>5</code>. Sirf pehla, sirf doosra, aur dono ki value kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> sirf pehla <code>3</code> hai, sirf doosra <code>4</code> hai, dono <code>7</code> hain.</p>
-<p>Pehla weight <code>2</code> capacity <code>5</code> mein samaata hai, value <code>3</code>. Doosra weight <code>3</code> bhi samaata hai, value <code>4</code>. Dono ka weight <code>2+3 = 5</code>, value <code>3+4 = 7</code>. Capacity ke barabar hai, isliye allowed hai. Kuch na lo to value <code>0</code>.</p>
-<figure class="code"><figcaption><span>Dsa20Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// first item, second item, then both, all fit in capacity 5</span>
-        <span class="tok-k">int</span> first = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> second = <span class="tok-n">4</span>;
-        <span class="tok-k">int</span> both = <span class="tok-n">3</span> + <span class="tok-n">4</span>;
-        System.out.println(first);
-        System.out.println(second);
-        System.out.println(both);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-4
-7</code></pre></figure>
-<p><strong>Time and space:</strong> Teen choices <code>O(1)</code> hain. Knapsack table <code>O(nW)</code> time aur is demo mein <code>O(W)</code> space hai.</p>
-<p><strong>Edges:</strong> Capacity <code>0</code> pe teeno choices mein se koi item nahi, value <code>0</code>. Capacity <code>4</code> pe dono nahi samaate, best <code>4</code>. Ek item ho to doosra aur dono gayab. Negative value max ko ulta kar sakti hai. Duplicate item 0/1 mein do baar nahi jaata.</p></div></details>
-<ol start="5"><li>Pehla item ke baad <code>dp[4]</code> <code>6</code> kyun nahi hota?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehle item ke baad <code>dp[4]</code> <code>3</code> hai, <code>6</code> nahi. <code>6</code> tab banta jab wahi item do baar jud jaaye.</p>
-<p>Right-to-left: <code>c = 4</code> pe <code>dp[2]</code> abhi <code>0</code> hai, take <code>0+3 = 3</code>. <code>c = 2</code> baad mein <code>3</code> likhta hai, <code>dp[4]</code> use dobara nahi padhta. Left-to-right: <code>c = 2</code> pehle <code>dp[2] = 3</code>, phir <code>c = 4</code> pe <code>3+3 = 6</code>. Ek item ki value <code>3</code> hai, <code>6</code> do copies hain.</p>
-<figure class="code"><figcaption><span>Dsa20Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q5 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> backward(<span class="tok-k">int</span> cap) {
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[cap + <span class="tok-n">1</span>];
-        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = cap; c &gt;= w; c--) dp[c] = dp[c - w] + v;
-        <span class="tok-k">return</span> dp[<span class="tok-n">4</span>];
-    }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> forward(<span class="tok-k">int</span> cap) {
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[cap + <span class="tok-n">1</span>];
-        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = w; c &lt;= cap; c++) dp[c] = dp[c - w] + v;
-        <span class="tok-k">return</span> dp[<span class="tok-n">4</span>];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// right to left reads a still-zero dp[2]; left to right reads the new 3</span>
-        System.out.println(backward(<span class="tok-n">5</span>));
-        System.out.println(forward(<span class="tok-n">5</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-6</code></pre></figure>
-<p><strong>Time and space:</strong> Ek item ki capacity loop <code>O(W)</code> time aur <code>O(W)</code> space hai.</p>
-<p><strong>Edges:</strong> Capacity <code>2</code> pe dono direction <code>3</code> deti hain, doosri copy ki jagah nahi. Capacity <code>1</code> pe item samaata hi nahi, <code>dp[1]</code> <code>0</code>. Khali item list pe saare <code>0</code>. Negative weight loop ki direction tod degi.</p></div></details>
-<ol start="6"><li>Doosra item <code>c = 5</code> pe <code>dp[2]</code> ko kaise use karta hai, aur <code>7</code> kaun se do values ka jod hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>c = 5</code> pe doosra item <code>dp[2] + 4</code> padhta hai. <code>3</code> aur <code>4</code> ka jod <code>7</code> hai.</p>
-<p>Pehle item ke baad <code>dp[2] = 3</code>, weight <code>2</code> ki value. Doosra item weight <code>3</code>, value <code>4</code>. <code>2 + 3 = 5</code>, isliye capacity <code>5</code> pe chhoti jagah <code>dp[2]</code> hai. <code>3 + 4 = 7</code>, jo purane <code>dp[5] = 3</code> se bada hai, isliye <code>dp[5]</code> <code>7</code> ban jaata hai.</p>
-<figure class="code"><figcaption><span>Dsa20Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// dp[2] still holds the first item when the second item reads it</span>
-        <span class="tok-k">int</span>[] dp = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
-        <span class="tok-k">int</span> fromFirst = dp[<span class="tok-n">2</span>];
-        <span class="tok-k">int</span> second = <span class="tok-n">4</span>;
-        System.out.println(fromFirst);
-        System.out.println(second);
-        System.out.println(fromFirst + second);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-4
-7</code></pre></figure>
-<p><strong>Time and space:</strong> Ek cell update <code>O(1)</code> hai. Poori table <code>O(nW)</code> time aur <code>O(W)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>dp[2]</code> zero ho to sirf doosra item <code>4</code> rehta hai. Capacity <code>4</code> pe <code>dp[1] + 4 = 4</code>, pehla item wahan nahi samaata. Khali pehla item ho to <code>7</code> banta hi nahi. Negative value <code>7</code> ko neeche kheench sakti hai.</p></div></details>
-<ol start="7"><li>Left se right loop ek item ko do baar kaise jod deti hai? Weight <code>2</code> value <code>3</code> wala chhota example apne shabdon mein bolo.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> left-to-right loop weight <code>2</code> value <code>3</code> ko do baar jod deti hai. <code>dp[2]</code> <code>3</code> banta hai, phir <code>dp[4]</code> <code>6</code>.</p>
-<p><code>c = 2</code> pe take <code>dp[0] + 3 = 3</code>. <code>c = 4</code> usi round mein naye <code>dp[2]</code> ko padhta hai, <code>3 + 3 = 6</code>. <code>6</code> ka matlab wahi item do copies. 0/1 mein yeh galat hai. Right-to-left pe <code>c = 4</code> pehle aata, us waqt <code>dp[2]</code> abhi <code>0</code> hota, take sirf <code>3</code>.</p>
-<figure class="code"><figcaption><span>Dsa20Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// left to right sees the value this same item just wrote</span>
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">5</span>];
-        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
-        dp[<span class="tok-n">2</span>] = dp[<span class="tok-n">0</span>] + v;
-        dp[<span class="tok-n">4</span>] = dp[<span class="tok-n">2</span>] + v;
-        System.out.println(dp[<span class="tok-n">2</span>]);
-        System.out.println(dp[<span class="tok-n">4</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-6</code></pre></figure>
-<p><strong>Time and space:</strong> Do cells <code>O(1)</code> hain. Capacity loop <code>O(W)</code> time aur <code>O(W)</code> space hai.</p>
-<p><strong>Edges:</strong> Capacity <code>2</code> pe doosri copy ki jagah nahi, <code>dp[2]</code> <code>3</code> rehta hai. Capacity <code>0</code> pe loop chalti hi nahi. Ek hi item aur backward loop <code>6</code> nahi banne deti. Duplicate alag item ho to forward loop use bhi extra baar jod sakti hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Paper pe <code>ways(5)</code> nikaalo, wahi do variables se. <code>a</code> aur <code>b</code> ki shuruaat <code>1</code> aur <code>2</code> rakho. <code>i = 3</code>, <code>i = 4</code>, aur <code>i = 5</code> ke liye <code>c</code>, phir naya <code>a</code>, phir naya <code>b</code> likho. Aakhri <code>b</code> ko <code>ways(5)</code> kaho. Phir ek sentence mein likho ki <code>ways(5)</code> pichle do answers ka jod kyun hai.</p>
-<p>Uske baad knapsack ki table dobara banao, capacity <code>5</code>, wahi do items. Har item ke liye <code>c</code> ki values us order mein likho jis order mein loop chalti hai: badi capacity se chhoti capacity. Har <code>c</code> pe <code>take</code> ka hisaab likho aur batao <code>dp[c]</code> badla ya nahi. Aakhri line mein <code>dp[5]</code> hona chahiye <code>7</code>. Alag se chaar sentences likho: agar capacity ki loop <code>2</code> se <code>5</code> ki taraf badhe, pehle item pe <code>dp[4]</code> <code>6</code> kyun ban sakta hai, aur right se left chalne pe wahi slot <code>3</code> kyun rehta hai. Nayi Java file mat jodo. Table aur woh chaar sentences assignment hain.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Dynamic programming mein overlap aur store ka matlab kya hai?</summary><div class="qa__a prose"><p>Overlap ka matlab hai wahi chhota sawal kai jagah wapas aata hai. Stairs mein <code>ways(2)</code> ko <code>ways(4)</code> bhi maangta hai aur <code>ways(3)</code> bhi. Agar har baar recursion se gino, to wahi jod dohrata hai. Chhote <code>n</code> pe jawab sahi rehta hai aur kaam phir bhi badh jaata hai.</p>
-<p>Store karna us dohrane ko rokta hai. Ek baar <code>ways(2)</code> ki value <code>2</code> rakh lo, agli baar padh lo. Knapsack mein store <code>dp[c]</code> hai, capacity ka best value. Stairs mein store do variables hain, kyunki sirf do pichle answers chahiye. Interview mein bolo: chhota jawab repeat ho raha hai, use likh lo, phir bada jawab us likhe hue se banao.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Climbing stairs mein aakhri kadam do groups kyun banata hai?</summary><div class="qa__a prose"><p>Aakhri kadam ya to ek seedhi ka hota hai ya do seedhi ka. Ek seedhi wale saare raste <code>n - 1</code> tak ke raston ke baad aate hain. Do seedhi wale saare raste <code>n - 2</code> tak ke raston ke baad aate hain. Aakhri kadam alag hai, isliye yeh do groups ek dusre mein nahi ghus te.</p>
-<p>Unki ginti judti hai. <code>ways(4) = ways(3) + ways(2) = 3 + 2 = 5</code>. Paanch list mein <code>2+2</code> bhi hai aur <code>1+1+1+1</code> bhi. Code yeh list nahi likhta. Woh sirf ginti rakhta hai. List se match kar lena taaki <code>5</code> yaad na lage, samajh aaye.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Do variables wala loop array se kam memory kyun leta hai?</summary><div class="qa__a prose"><p><code>ways(i)</code> ko sirf <code>ways(i - 1)</code> aur <code>ways(i - 2)</code> chahiye. <code>ways(i - 3)</code> seedha nahi chahiye, woh pehle hi <code>ways(i - 1)</code> ke andar jud chuka hai. Do dabbe kaafi hain. <code>a</code> purana hai, <code>b</code> naya hai, <code>c</code> unka jod hai, phir dabbe ek kadam sarakte hain.</p>
-<p>Array bhi sahi hota, <code>dp[i] = dp[i - 1] + dp[i - 2]</code>. Is chhote sawal mein array ki zyada jagah ka faayda nahi. Do variables se <code>n = 4</code> ka trace teen lines mein likh jaata hai. Return <code>b</code> isliye hai kyunki aakhri jod <code>b</code> mein copy hota hai aur <code>c</code> loop ke andar khatam ho jaata hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>0/1 knapsack mein item do baar kyun nahi liya jaata?</summary><div class="qa__a prose"><p>0/1 ka matlab hai chhodo, ya ek poora item lo. Tukda nahi, aur duplicate nahi. Is demo mein weight <code>2</code> wala item ek hi baar hai. Capacity <code>4</code> ho tab bhi uski value <code>3</code> hai, <code>6</code> nahi. <code>6</code> tab banta hai jab wahi weight do baar jod diya jaye.</p>
-<p>Code yeh rule tab tak nibhata hai jab tak capacity ki loop right se left chale. <code>dp[c]</code> naya value <code>dp[c - weight]</code> se banata hai. Chhoti index is round mein abhi purani hai. Wahan is item ka value pehle se nahi pada. Isliye jod mein item ek baar aata hai. Left se right chalne pe chhoti index issi round ki nayi ho sakti hai, aur item do baar jud jaata hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Is knapsack mein dp[5] saat kyun hai, dp[4] char kyun hai?</summary><div class="qa__a prose"><p>Capacity <code>5</code> pe dono items aate hain. Weight <code>2 + 3 = 5</code>. Value <code>3 + 4 = 7</code>. Doosre item ki loop jab <code>c = 5</code> dekhti hai, <code>dp[2]</code> pehle item ka <code>3</code> hai. <code>3 + 4 = 7</code>, jo sirf pehle item ke <code>3</code> se bada hai. <code>dp[5]</code> ban ke <code>7</code>.</p>
-<p>Capacity <code>4</code> pe dono ka weight <code>5</code> nahi samaata. <code>dp[1]</code> zero hai, kyunki pehla item capacity <code>1</code> mein nahi aata. <code>0 + 4 = 4</code>. Yeh sirf doosra item hai, aur yeh pehle item ke akele <code>3</code> se bada hai. <code>dp[4]</code> ban ke <code>4</code>. Saat yahan possible hi nahi. Print sirf <code>dp[5]</code> hai, isliye screen pe <code>7</code> dikhta hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Capacity loop ko right se left kyun chalana zaroori hai?</summary><div class="qa__a prose"><p>Loop is item ka naya value <code>dp[c]</code> mein likhti hai, aur padhti <code>dp[c - weight]</code> ko hai. Right se left mein badi index pehle update hoti hai. Chhoti index baad mein aati hai. Jab badi index padhti hai, chhoti index abhi pichle items tak ka number hai. Is item ka asar usme nahi hai.</p>
-<p>Left se right mein chhoti index pehle update ho jaati hai. Badi index us naye number ko padh leti hai aur usi item ko phir jod deti hai. Weight <code>2</code> value <code>3</code> ko capacity <code>4</code> pe aise <code>6</code> bana diya ja sakta hai. <code>6</code> do copies hain. Demo ki asli loop right se left hai, isliye pehle item ke baad <code>dp[2]</code> se <code>dp[5]</code> tak <code>3</code> hai, <code>6</code> nahi, aur dono items ke baad <code>dp[5]</code> <code>7</code> hai.</p></div></details></div>
+2</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Dynamic programming mein overlap aur store ka matlab kya hai?</summary><div class="qa__a prose"><p>Overlap ka matlab hai wahi chhota sawal kai jagah wapas aata hai. Stairs mein <code>ways(2)</code> ko <code>ways(4)</code> bhi maangta hai aur <code>ways(3)</code> bhi. Agar har baar recursion se gino, to wahi jod dohrata hai. Chhote <code>n</code> pe jawab sahi rehta hai aur kaam phir bhi badh jaata hai. Store karna us dohrane ko rokta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Climbing stairs mein aakhri kadam do groups kyun banata hai?</summary><div class="qa__a prose"><p>Aakhri kadam ya to ek seedhi ka hota hai ya do seedhi ka. Ek seedhi wale saare raste <code>n - 1</code> tak ke raston ke baad aate hain. Do seedhi wale saare raste <code>n - 2</code> tak ke raston ke baad aate hain. Aakhri kadam alag hai, isliye yeh do groups ek dusre mein nahi ghus te.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Do variables wala loop array se kam memory kyun leta hai?</summary><div class="qa__a prose"><p><code>ways(i)</code> ko sirf <code>ways(i - 1)</code> aur <code>ways(i - 2)</code> chahiye. <code>ways(i - 3)</code> seedha nahi chahiye, woh pehle hi <code>ways(i - 1)</code> ke andar jud chuka hai. Do dabbe kaafi hain. <code>a</code> purana hai, <code>b</code> naya hai, <code>c</code> unka jod hai, phir dabbe ek kadam sarakte hain.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>0/1 knapsack mein item do baar kyun nahi liya jaata?</summary><div class="qa__a prose"><p>0/1 ka matlab hai chhodo, ya ek poora item lo. Tukda nahi, aur duplicate nahi. Is demo mein weight <code>2</code> wala item ek hi baar hai. Capacity <code>4</code> ho tab bhi uski value <code>3</code> hai, <code>6</code> nahi. <code>6</code> tab banta hai jab wahi weight do baar jod diya jaye.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Is knapsack mein dp[5] saat kyun hai, dp[4] char kyun hai?</summary><div class="qa__a prose"><p>Capacity <code>5</code> pe dono items aate hain. Weight <code>2 + 3 = 5</code>. Value <code>3 + 4 = 7</code>. Doosre item ki loop jab <code>c = 5</code> dekhti hai, <code>dp[2]</code> pehle item ka <code>3</code> hai. <code>3 + 4 = 7</code>, jo sirf pehle item ke <code>3</code> se bada hai. <code>dp[5]</code> ban ke <code>7</code>.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
+<ol><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a> — Easy</li><li><a href="https://leetcode.com/problems/house-robber/" rel="noopener noreferrer" target="_blank">House Robber</a> — Medium</li><li><a href="https://leetcode.com/problems/coin-change/" rel="noopener noreferrer" target="_blank">Coin Change</a> — Medium</li><li><a href="https://leetcode.com/problems/longest-increasing-subsequence/" rel="noopener noreferrer" target="_blank">Longest Increasing Subsequence</a> — Medium</li><li><a href="https://leetcode.com/problems/unique-paths/" rel="noopener noreferrer" target="_blank">Unique Paths</a> — Medium</li><li><a href="https://leetcode.com/problems/partition-equal-subset-sum/" rel="noopener noreferrer" target="_blank">Partition Equal Subset Sum</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../backtracking/"><span>Pichla</span><strong>Backtracking</strong></a><a class="pager__next" href="../tries/"><span>Agla</span><strong>Tries</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 20 of 23</p>
       <p class="lede">Stairs memo and tabulation, a tiny 0/1 knapsack, and Kadane.</p>
       <ul class="meta">
-        <li>40 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=dp">dp</a> <a class="tag" href="../../../search/?tag=knapsack">knapsack</a> <a class="tag" href="../../../search/?tag=stairs">stairs</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a><ol><li><a href="#en-11-overlap">1.1 Overlap</a></li><li><a href="#en-12-store-it">1.2 Store it</a></li></ol></li><li><a href="#en-2-stairs">2. Stairs</a><ol><li><a href="#en-21-one-step-or-two">2.1 One step or two</a></li><li><a href="#en-22-two-variables">2.2 Two variables</a></li></ol></li><li><a href="#en-3-knapsack">3. Knapsack</a><ol><li><a href="#en-31-weight-and-value">3.1 Weight and value</a></li><li><a href="#en-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></li></ol></li><li><a href="#en-4-memoization-and-tabulation">4. Memoization and tabulation</a><ol><li><a href="#en-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></li><li><a href="#en-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></li></ol></li><li><a href="#en-5-kadane-the-third-classic">5. Kadane, the third classic</a><ol><li><a href="#en-51-the-choice-at-each-index">5.1 The choice at each index</a></li><li><a href="#en-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>The plain meaning of dynamic programming is this: a larger answer is built from smaller answers, and that same smaller answer is asked for again and again. You compute it once and keep it. The next time you do not run the tree again. The place you keep it can be one variable, or it can be an array.</p>
 <p>Abhishek, you have already seen recursion. There a method called itself on a smaller input. The stair question also has a smaller input: the number of ways to reach <code>n</code> stairs is the sum of the ways for <code>n - 1</code> and the ways for <code>n - 2</code>. The difference is that the code in this chapter does not build that tree. It slides two numbers forward. The second program is a small knapsack. The best value for each capacity sits in an <code>int</code> array.</p>
-<p>Two numbers in this chapter are worth keeping. The value of <code>ways(4)</code> is <code>5</code>. The value of <code>ways(2)</code> is <code>2</code>. The knapsack has two items. The first has weight <code>2</code> and value <code>3</code>. The second has weight <code>3</code> and value <code>4</code>. The capacity is <code>5</code>. The best value is <code>7</code>, because both items fit together. The output is below. Add it by hand first, then match it with the print.</p>
-<p>The name dynamic programming is long. The work is not long. Write the smaller answer, use it again, and run the loop in the direction that does not spoil the older answer. In the knapsack that direction is right to left. The reason for that direction, with the numbers, is in section 3.</p>
-<h2 id="en-1-reuse-a-smaller-answer"><a href="#en-1-reuse-a-smaller-answer">1. Reuse a smaller answer</a></h2>
-<h3 id="en-11-overlap"><a href="#en-11-overlap">1.1 Overlap</a></h3>
-<p>Overlap means the same smaller question comes back in many branches. Think about the stairs. The last step that reaches <code>n</code> stairs is either one stair or two stairs. Before a one-stair step you were at <code>n - 1</code>. Before a two-stair step you were at <code>n - 2</code>. The two groups are different, because the last step is different. That is why their counts are added.</p>
-<p><code>ways(4)</code> needs <code>ways(3)</code> and <code>ways(2)</code>. <code>ways(3)</code> itself needs <code>ways(2)</code> and <code>ways(1)</code>. <code>ways(2)</code> was asked for in two places. Once directly for <code>ways(4)</code>, and once inside <code>ways(3)</code>. That is the overlap. With two stairs this repeat looks small. As soon as <code>n</code> grows, that same <code>ways(2)</code> will come back in a hundred branches if you compute it with recursion every time.</p>
-<p>The recursion tree does not give a wrong answer. It does the same addition again and again. The decision in dynamic programming is: do not compute the same addition a second time. Read the number that has already been found once. In the stairs that number lives in two variables. In the knapsack that number lives in <code>dp[c]</code>, where <code>c</code> is the capacity.</p>
-<p>One more picture. You ask for a copy of a bill, and every counter calculates that same copy again. Keep the total from the first time, and show it at the next counter. Overlap is when the bill total is the same at many counters. Storing it is the next step.</p>
-<h3 id="en-12-store-it"><a href="#en-12-store-it">1.2 Store it</a></h3>
-<p>Storing means keeping the smaller answer under some name, so the next call can read it. If there is an array, the index is the name of that smaller question. <code>dp[5]</code> can mean the best value for capacity <code>5</code>. If there are two variables, their names are the previous two stair counts.</p>
-<p>In Java, <code>new int[cap + 1]</code> builds an array that holds <code>0</code> in every slot. That is the default. The knapsack starts from this zero, because no item has been seen yet and the value is zero. A later loop updates this array. The old zero stays until some item gives a better value at that capacity.</p>
-<p>The stair code does not build an array. It needs only the two previous answers, not the whole history. <code>a</code> is the older one, and <code>b</code> is the newer one. The new sum is <code>a + b</code>. Then <code>a</code> moves into the place where <code>b</code> was, and <code>b</code> becomes the new sum. Two boxes slide forward. Memory stays small, and a small case such as <code>n = 4</code> can be walked by hand.</p>
-<p>While you store, this question matters: the number I am reading, which round does it belong to? In the stairs, <code>a</code> and <code>b</code> are always the answers of the two steps before the current step. In the knapsack, whether <code>dp[c - weight]</code> has already been updated by this item is told by the direction of the loop. The wrong direction adds the same item twice. The right direction reads the answer from the previous items. That is the whole job of section 3.2.</p>
-<h2 id="en-2-stairs"><a href="#en-2-stairs">2. Stairs</a></h2>
-<h3 id="en-21-one-step-or-two"><a href="#en-21-one-step-or-two">2.1 One step or two</a></h3>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Dynamic programming saves a smaller answer and reuses it. Climbing stairs to n is the ways to climb n - 1 plus the ways to climb n - 2, because the last step was one stair or two. The 0-1 knapsack decides, for each item, skip or take, and never takes an item twice. Memoization fills a table from a recursive call. Tabulation fills it with a loop. Kadane is the one-pass version of the best subarray sum.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force recursion for stairs recomputes the same n again and again, exponential calls. The better memo stores each n the first time, so each state is solved once. The optimal stairs loop keeps only the last two answers, O(n) time and O(1) extra space. Knapsack's brute force tries every subset. The optimal 0-1 loop walks capacity backward so an item is used once, O(items * capacity) time.</p>
+<h4 id="en-21-one-step-or-two"><a href="#en-21-one-step-or-two">2.1 One step or two</a></h4>
 <p>The stairs stand in one line. One step climbs one stair. The other step climbs two stairs. You must reach <code>n</code> from zero. Order matters. <code>1</code> then <code>2</code> is a different path from <code>2</code> then <code>1</code>.</p>
-<p><code>ways(1)</code> is one. Only a single step. In the code, when <code>n &lt;= 2</code> the method returns <code>n</code> directly, so the value of <code>ways(1)</code> is <code>1</code>. <code>ways(2)</code> has two ways. Two single steps: <code>1+1</code>. Or one double step: <code>2</code>. So the return value is <code>2</code>. These two numbers are the start of the later loop.</p>
-<p><code>ways(3)</code> is the sum of those two. If the last step is single, the paths before it are <code>ways(2)</code>. If the last step is double, the path before it is <code>ways(1)</code>. <code>2 + 1 = 3</code>. The three paths are: <code>1+1+1</code>, <code>1+2</code>, and <code>2+1</code>.</p>
 <p><code>ways(4)</code> means <code>ways(3) + ways(2)</code>. <code>3 + 2 = 5</code>. The five paths are these.</p>
 <p><code>1+1+1+1</code></p>
 <p><code>1+1+2</code></p>
@@ -688,11 +315,7 @@ false</code></pre></figure>
 <p><code>2+1+1</code></p>
 <p><code>2+2</code></p>
 <p>None of these paths is repeated. <code>2+2</code> appears once. <code>1+1+2</code> and <code>2+1+1</code> are different because the double step is in a different place. The count is five, so <code>ways(4)</code> prints <code>5</code>.</p>
-<p>These numbers are <code>1, 2, 3, 5</code>. Each number is the sum of the previous two. You do not have to call this Fibonacci. Here the meaning is the number of ways up the stairs. Before you apply a formula from memory, write this list for <code>n = 4</code> yourself. The list and the return value of the code should match.</p>
-<h3 id="en-22-two-variables"><a href="#en-22-two-variables">2.2 Two variables</a></h3>
-<p>There is no need to keep the whole array, because the new step needs only the two previous numbers. The code starts with <code>a = 1</code> and <code>b = 2</code>. These are <code>ways(1)</code> and <code>ways(2)</code>. The loop runs from <code>i = 3</code> to <code>i = n</code>.</p>
-<p>On each turn, <code>c = a + b</code>. <code>c</code> is the answer for the current <code>i</code>. Then <code>a = b</code> and <code>b = c</code>. The old <code>a</code> goes away, because the next stair does not need it. The new pair becomes <code>n - 2</code> and <code>n - 1</code> for the next stair.</p>
-<p>Here is the trace for <code>ways(4)</code>. Start with <code>a = 1</code>, <code>b = 2</code>. At <code>i = 3</code>: <code>c = 3</code>, then <code>a = 2</code>, <code>b = 3</code>. At <code>i = 4</code>: <code>c = 5</code>, then <code>a = 3</code>, <code>b = 5</code>. The loop ends. The method returns <code>b</code>, which is <code>5</code>.</p>
+<h4 id="en-22-two-variables"><a href="#en-22-two-variables">2.2 Two variables</a></h4>
 <p><code>ways(2)</code> never enters the loop. <code>n &lt;= 2</code> is true, and the method returns <code>2</code> at once. <code>main</code> first prints <code>ways(4)</code>, then <code>ways(2)</code>. The two lines are <code>5</code> and <code>2</code>.</p>
 <figure class="code"><figcaption><span>ClimbStairs.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClimbStairs {
     <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
@@ -714,35 +337,22 @@ false</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
 2</code></pre></figure>
-<p><code>int a = 1, b = 2</code> declares two variables on one line. Both are <code>int</code>. <code>c</code> is inside the loop, so each turn builds a new local variable. <code>a</code> and <code>b</code> are outside the loop, so they keep sliding. The return is <code>b</code>, not <code>c</code>, because <code>c</code> lives only inside the loop block. The last sum has already been copied into <code>b</code>.</p>
-<p>If someone asks for <code>n = 5</code>, one more turn runs. From <code>a = 3</code> and <code>b = 5</code>, <code>c = 8</code>, and <code>b</code> becomes <code>8</code>. There will be eight paths. The code stays the same. The loop simply goes around once more. In the assignment you will get this eight from the variables. Writing the list is optional.</p>
-<h2 id="en-3-knapsack"><a href="#en-3-knapsack">3. Knapsack</a></h2>
-<h3 id="en-31-weight-and-value"><a href="#en-31-weight-and-value">3.1 Weight and value</a></h3>
-<p>A knapsack is a bag. The weight of an item takes space in the bag. The value of an item is the benefit you want to keep. In this demo the capacity of the bag is <code>5</code>. There are two items. The first has weight <code>2</code> and value <code>3</code>. The second has weight <code>3</code> and value <code>4</code>. A fraction of an item is not allowed. Take the whole item, or leave it. This is called 0/1 knapsack. <code>0</code> means leave it. <code>1</code> means take it once. The same item does not go in twice.</p>
+<h4 id="en-31-weight-and-value"><a href="#en-31-weight-and-value">3.1 Weight and value</a></h4>
 <p>Write the four choices by hand.</p>
 <p>Take nothing. Weight <code>0</code>, value <code>0</code>.</p>
 <p>Only the first. Weight <code>2</code>, value <code>3</code>. It fits in capacity <code>5</code>.</p>
 <p>Only the second. Weight <code>3</code>, value <code>4</code>. This fits too.</p>
 <p>Both. Weight <code>2 + 3 = 5</code>, value <code>3 + 4 = 7</code>. The weight equals the capacity, so it fits.</p>
 <p>The best value is <code>7</code>. The code will keep this in <code>dp[5]</code>. A number larger than <code>7</code> is not possible on this input, because there is no third item and an item cannot be taken twice.</p>
-<p>The length of <code>dp</code> is <code>cap + 1</code>, which is <code>6</code>. The index runs from <code>0</code> to <code>5</code>. <code>dp[c]</code> means: from the items seen so far, what is the best value at capacity <code>c</code>? At the start every index is <code>0</code>. <code>dp[0]</code> always stays <code>0</code>. At capacity zero no item fits.</p>
-<p>The outer loop is over items. <code>i = 0</code> is the first item, and <code>i = 1</code> is the second. The inner loop is over capacity. That is the topic of the next subsection, because its direction is what protects 0/1. Remember this much here: <code>take = dp[c - w[i]] + v[i]</code>. The best value of the smaller capacity, plus the value of this item. If this is larger than <code>dp[c]</code>, only then does <code>dp[c]</code> change. If it is smaller, the old value stays. The old value is the answer that says &quot;leave this item out.&quot;</p>
-<h3 id="en-32-loop-capacity-from-the-right"><a href="#en-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></h3>
-<p>The inner loop is this: <code>for (int c = cap; c &gt;= w[i]; c--)</code>. Capacity starts at <code>5</code> and falls down to the weight. The first item has weight <code>2</code>, so the values of <code>c</code> are <code>5, 4, 3, 2</code>. <code>c = 1</code> and <code>c = 0</code> never run for this item, because the item does not fit there.</p>
+<h4 id="en-32-loop-capacity-from-the-right"><a href="#en-32-loop-capacity-from-the-right">3.2 Loop capacity from the right</a></h4>
 <p>The first item has value <code>3</code> and weight <code>2</code>. At every step <code>dp[c - 2]</code> is still <code>0</code>.</p>
 <p>At <code>c = 5</code>: take is <code>0 + 3 = 3</code>. <code>dp[5]</code> becomes <code>3</code>.</p>
 <p>At <code>c = 4</code>: take is <code>3</code>. <code>dp[4]</code> becomes <code>3</code>.</p>
 <p>At <code>c = 3</code>: take is <code>3</code>. <code>dp[3]</code> becomes <code>3</code>.</p>
 <p>At <code>c = 2</code>: take is <code>3</code>. <code>dp[2]</code> becomes <code>3</code>.</p>
-<p>The array is now this: <code>0</code> at index <code>0</code> and <code>1</code>, and <code>3</code> from index <code>2</code> through <code>5</code>. There is one item, and it was taken once. At capacity <code>4</code> the value is not <code>6</code>. <code>6</code> would appear if the same item were added twice. The backward loop did not do that.</p>
 <p>The second item has weight <code>3</code> and value <code>4</code>. The loop runs <code>c = 5, 4, 3</code>.</p>
-<p>At <code>c = 5</code>: <code>dp[2] + 4 = 3 + 4 = 7</code>. <code>7</code> is larger than the <code>3</code> in <code>dp[5]</code>, so <code>dp[5] = 7</code>. These are both items. <code>dp[2]</code> is the value of the first item. Plus <code>4</code> is the second item. The weight is <code>2 + 3 = 5</code>.</p>
-<p>At <code>c = 4</code>: <code>dp[1] + 4 = 4</code>. <code>dp[1]</code> is zero, because the first item does not fit in capacity <code>1</code>. <code>4</code> is larger than the old <code>3</code>, so <code>dp[4] = 4</code>. Both items do not fit in capacity <code>4</code>, because their weight is <code>5</code>. Only the second item is better.</p>
 <p>At <code>c = 3</code>: <code>dp[0] + 4 = 4</code>. <code>dp[3]</code> becomes <code>4</code>.</p>
 <p><code>dp[2]</code> is not updated in this loop, because <code>c</code> only goes down to <code>3</code>. The <code>3</code> from the first item stays there. The final array is: <code>0, 0, 3, 4, 4, 7</code>. The print is <code>dp[5]</code>, which is <code>7</code>.</p>
-<table><thead><tr><th>cap</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>start</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>after first item</td><td>0</td><td>0</td><td>3</td><td>3</td><td>3</td><td>3</td></tr><tr><td>after second item</td><td>0</td><td>0</td><td>3</td><td>4</td><td>4</td><td>7</td></tr></tbody></table>
-<p>Now think about that same first item, weight <code>2</code> and value <code>3</code>, and reverse the loop, left to right, up to capacity <code>4</code>. At <code>c = 2</code>, <code>dp[2] = 3</code>. When <code>c = 4</code> arrives, <code>dp[2]</code> has already changed in this same round. <code>take = 3 + 3 = 6</code>. <code>6</code> means the same item twice. That is wrong in a 0/1 knapsack. When you walk from right to left, <code>c = 4</code> comes first. At that moment <code>dp[2]</code> is still the old <code>0</code>. Take is <code>3</code>. The item is written once.</p>
-<p>Backward is safe because <code>dp[c - weight]</code> is a smaller index. The smaller index will be visited later in this round. Until the larger index reads it, the smaller index is still the answer from the previous items. The new number for this item has not been written there yet. When the next item arrives, the array will walk from right to left again, and by then this new number will have become &quot;the previous item.&quot;</p>
 <blockquote class="note"><p>Remember this: the capacity loop runs from right to left, so that <code>dp[c - weight]</code> has not yet been updated by this item. Otherwise the same item gets added twice.</p></blockquote>
 <figure class="code"><figcaption><span>KnapsackDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KnapsackDemo {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -762,20 +372,7 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
-<p><code>if (take &gt; dp[c])</code> writes only when taking is better. If the values are equal, the old number stays. This input has no equal case. Together the two items make <code>7</code>, which is larger than <code>3</code> from the first item alone and larger than <code>4</code> from the second item alone. <code>main</code> prints only <code>dp[5]</code>. The array in the middle is not printed. Read it from the table above.</p>
-<p>If the capacity were <code>4</code>, the best would be <code>4</code>, only the second item. Both do not fit. You can see that from the table without changing the code. If the capacity changes, the length of <code>dp</code> changes, and the right-to-left rule stays the same.</p>
-<h2 id="en-4-memoization-and-tabulation"><a href="#en-4-memoization-and-tabulation">4. Memoization and tabulation</a></h2>
-<p>The stairs code above is already bottom-up, with two variables. The new part of this section is two names. Memoization is top-down: recursion calls the smaller problem, and writes the answer into an array. Tabulation is bottom-up: a loop fills a table from the small index to the large index. Both answers should match. The difference is the order, and the difference is the stack.</p>
-<h3 id="en-41-top-down-on-the-stairs"><a href="#en-41-top-down-on-the-stairs">4.1 Top-down on the stairs</a></h3>
-<p><code>ways(4)</code> needs <code>ways(3)</code> and <code>ways(2)</code>. <code>ways(3)</code> needs <code>ways(2)</code> and <code>ways(1)</code>. Without memory, <code>ways(2)</code> runs separately in two branches. On a small <code>n</code> that stays hidden. A large <code>n</code> asks the same small question again and again. A memo array stops that repeat.</p>
-<p><code>memo[n] != 0</code> means this slot is already filled. Stair answers start at <code>1</code>, and zero is not a valid answer, so zero can mean &quot;still empty&quot;. <code>ways(1)</code> and <code>ways(2)</code> return <code>1</code> and <code>2</code> directly. They do not need the memo. On <code>ways(4)</code> the method first calls <code>ways(3)</code>. <code>ways(3)</code> writes <code>ways(2) + ways(1)</code>, which is <code>2 + 1 = 3</code>, and <code>memo[3] = 3</code>. Then <code>ways(4)</code> adds <code>ways(2)</code>. <code>memo[4] = 3 + 2 = 5</code>. If another branch asks for <code>ways(3)</code>, the array returns <code>3</code>. A second recursion does not run.</p>
-<p>The time is <code>O(n)</code>, because each index is computed once. Without the memo this same recursion makes about <code>O(2^n)</code> calls, in the Fibonacci shape. The space is in two places: the <code>memo</code> array is <code>O(n)</code>, and the recursion stack is <code>O(n)</code> deep, because the first branch walks from <code>n</code> down to <code>1</code> before any return. Top-down asks for a stack. On <code>n = 4</code> the stack is short. On a large <code>n</code>, keep stack overflow in mind.</p>
-<h3 id="en-42-bottom-up-and-the-knapsack-memo"><a href="#en-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></h3>
-<p>Bottom-up reverses the order. First write <code>dp[1] = 1</code> and <code>dp[2] = 2</code>. Then the loop from <code>i = 3</code> to <code>n</code> sets <code>dp[i] = dp[i - 1] + dp[i - 2]</code>. When <code>i</code> arrives, both smaller answers are already in the table. There is no recursion. <code>ways(4)</code> is <code>5</code> again. <code>ways(5)</code> is one more step: <code>5 + 3 = 8</code>. The program prints three lines, <code>5</code>, <code>5</code>, and <code>8</code>. The first is top-down, the second is bottom-up <code>4</code>, and the third is bottom-up <code>5</code>.</p>
-<p>The table's space is <code>O(n)</code>. The two variables from the earlier section fold this table into <code>O(1)</code> space, because only the two previous numbers are required. Memoization does not get those two variables for free, because recursion keeps the middle calls on the stack. When you only need the final answer and a loop can walk the order, tabulation uses less stack.</p>
-<p>The knapsack memo has two dimensions. <code>memo[i][c]</code> means: from item <code>i</code> onward, the best value at capacity <code>c</code>. <code>-1</code> means an empty slot, because the value <code>0</code> can be a real answer. Do not treat zero as &quot;empty&quot;. That is why the array is filled with <code>-1</code> first.</p>
-<p><code>go(0, 5)</code> looks at two roads. Skip item <code>0</code>: <code>go(1, 5)</code>. Take item <code>0</code>, because weight <code>2</code> fits in capacity <code>5</code>: value <code>3</code> plus <code>go(1, 3)</code>. Item <code>1</code> has weight <code>3</code> and value <code>4</code>. <code>go(1, 5)</code> can take it, <code>4 + go(2, 2)</code>. <code>i == 2</code> is the base and returns <code>0</code>, so that road is <code>4</code>. <code>go(1, 3)</code> can also take item <code>1</code>, which is <code>4</code> again. Together with item <code>0</code> that is <code>3 + 4 = 7</code>. The skip road's <code>4</code> is smaller. The best is <code>7</code>, the same <code>dp[5]</code> the earlier section computed bottom-up.</p>
-<p>The calls overlap. <code>memo</code> stores each of them once. There are <code>n</code> items and a capacity <code>W</code>. The distinct states are <code>n * (W + 1)</code>. The time is <code>O(nW)</code>. The space is <code>O(nW)</code> for the memo, plus a recursion stack of <code>O(n)</code>. The earlier bottom-up folds onto one array of <code>O(W)</code>, and the right-to-left loop stops an item from being taken twice. Both styles give the same <code>7</code>. In an interview, say: top-down is recursion plus a memo, bottom-up is a loop plus a table. The answer is the same. The bill is different.</p>
+<h4 id="en-42-bottom-up-and-the-knapsack-memo"><a href="#en-42-bottom-up-and-the-knapsack-memo">4.2 Bottom-up, and the knapsack memo</a></h4>
 <figure class="code"><figcaption><span>StairsMemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StairsMemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> topDown(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[] memo) {
         <span class="tok-c">// 0 means this step is not filled yet; stair answers start at 1</span>
@@ -826,13 +423,7 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7</code></pre></figure>
-<p>One edge case: a capacity of <code>0</code> returns <code>0</code> at once. Even if items remain, the bag is empty. A second edge: when the weight is larger than the capacity, only the skip runs. The <code>take</code> branch stays closed. A third edge: do not fill the memo with <code>0</code> when <code>0</code> is a valid answer. On a knapsack that mistake turns an old call into a new call.</p>
-<h2 id="en-5-kadane-the-third-classic"><a href="#en-5-kadane-the-third-classic">5. Kadane, the third classic</a></h2>
-<h3 id="en-51-the-choice-at-each-index"><a href="#en-51-the-choice-at-each-index">5.1 The choice at each index</a></h3>
-<p>Kadane is the DP whose state is small. At index <code>i</code> there are two choices. Add this element to the old stretch, or start a new stretch here. The old stretch is useful only when its sum is larger together with this element. On the sample <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code> the best window is <code>4, -1, 2, 1</code>, and the sum is <code>6</code>.</p>
-<p>The same idea can be written top-down: let <code>best(i)</code> mean the best sum of a stretch that ends at index <code>i</code>. A formula <code>best(i) = a[i] + max(0, best(i - 1))</code> refuses to fall below zero, but that is wrong on an all-negative array, because at least one element is required. The code in this file keeps <code>Math.max(a[i], cur + a[i])</code>. The all-negative <code>-3, -1, -2</code> answers <code>-1</code>, not zero.</p>
-<h3 id="en-52-why-the-space-is-o1"><a href="#en-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></h3>
-<p>There is no need to keep a full table <code>dp[i]</code>, because the next index only needs the previous <code>cur</code>. Two variables, <code>cur</code> and <code>best</code>, are enough. The time is <code>O(n)</code>, one walk. The space is <code>O(1)</code>. It is the same fold as the two stair variables. The difference is that Kadane keeps a max, and the stairs keep a sum.</p>
+<h4 id="en-52-why-the-space-is-o1"><a href="#en-52-why-the-space-is-o1">5.2 Why the space is O(1)</a></h4>
 <p>On an empty array, <code>a[0]</code> crashes. On one element the loop does not run, and that element is the best.</p>
 <figure class="code"><figcaption><span>KadaneDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KadaneDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
@@ -854,226 +445,15 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
 -1</code></pre></figure>
 <blockquote class="note"><p>Keep this: memoization reminds the recursion. Tabulation fills a table from the small index. The stairs give <code>5</code> either way. The knapsack memo gives <code>7</code>, in <code>O(nW)</code>. Kadane gives <code>6</code> in one walk, in <code>O(1)</code> space, and on an all-negative line it keeps the least bad element.</p></blockquote>
-<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
-<p>Stairs <code>ways(4)</code> is <code>5</code> and <code>ways(5)</code> is <code>8</code>. Recursion without memory reruns every branch, about <code>O(2^n)</code> calls. Memoization writes each index once, time <code>O(n)</code>, array <code>O(n)</code>, stack <code>O(n)</code>. Tabulation is the same <code>O(n)</code> time with <code>O(1)</code> extra stack and an array of <code>O(n)</code>. Two variables fold even the array into <code>O(1)</code> space, because only the two previous answers are required.</p>
-<p>The knapsack has two items, weights <code>2</code> and <code>3</code>, values <code>3</code> and <code>4</code>, capacity <code>5</code>, best <code>7</code>. There are <code>n * (W + 1)</code> states. The memo is time <code>O(nW)</code> and space <code>O(nW)</code> plus a stack of <code>O(n)</code>. Bottom-up uses one array of <code>O(W)</code> space, time <code>O(nW)</code>, right to left so an item is not added twice. When <code>W</code> is huge this does not feel polynomial. It is called pseudo-polynomial.</p>
-<p>Kadane on <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code> is <code>6</code>. Time is <code>O(n)</code> and space is <code>O(1)</code>. All-negative <code>-3, -1, -2</code> is <code>-1</code>. An empty array crashes. The naive every-subarray loop is <code>O(n^2)</code>.</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Stairs, plain recursion</td><td><code>O(2^n)</code></td><td><code>O(n)</code></td><td>The same small question, again and again. On <code>n = 4</code> it stays hidden.</td></tr><tr><td>Stairs, memo top-down</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Each index once. The stack is also <code>O(n)</code>.</td></tr><tr><td>Stairs, table or two variables</td><td><code>O(n)</code></td><td><code>O(n) or O(1)</code></td><td>The table is <code>O(n)</code> space. Two variables are <code>O(1)</code> space.</td></tr><tr><td>0/1 knapsack memo</td><td><code>O(nW)</code></td><td><code>O(nW)</code></td><td>State <code>(item, capacity)</code>. <code>-1</code> is an empty slot. <code>0</code> is a valid value.</td></tr><tr><td>0/1 knapsack one array</td><td><code>O(nW)</code></td><td><code>O(W)</code></td><td>Right to left. Left to right takes the item twice.</td></tr><tr><td>Kadane</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>One choice per index. All-negative keeps the least bad element.</td></tr></tbody></table>
-<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
-<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a>. Two variables are <code>O(n)</code> time and <code>O(1)</code> space. <code>n = 1</code> and <code>n = 2</code> are the bases.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ways(5)</code> is <code>8</code>. <code>ways(1)</code> is <code>1</code> and <code>ways(2)</code> is <code>2</code>.</p>
-<p><code>1</code> and <code>2</code> are the bases, so the loop does not run for them. <code>ways(3) = 2+1 = 3</code>, <code>ways(4) = 3+2 = 5</code>, and <code>ways(5) = 5+3 = 8</code>. The two variables <code>a</code> and <code>b</code> keep those previous answers instead of a full table.</p>
-<figure class="code"><figcaption><span>Dsa20I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I1 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
-        <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
-        <span class="tok-k">int</span> a = <span class="tok-n">1</span>, b = <span class="tok-n">2</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">3</span>; i &lt;= n; i++) {
-            <span class="tok-k">int</span> c = a + b;
-            a = b;
-            b = c;
-        }
-        <span class="tok-k">return</span> b;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// two variables keep ways(n-2) and ways(n-1)</span>
-        System.out.println(ways(<span class="tok-n">5</span>));
-        System.out.println(ways(<span class="tok-n">1</span>));
-        System.out.println(ways(<span class="tok-n">2</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
-1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> The loop is <code>O(n)</code> time. Two variables are <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> and <code>n = 2</code> return immediately. <code>n = 0</code> returns <code>0</code> in this code, and there are no stairs. A negative <code>n</code> would also return <code>n</code>, which is not a case here. If only one step size were allowed, this two-step sum would be the wrong recurrence.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/house-robber/" rel="noopener noreferrer" target="_blank">House Robber</a>. The previous two houses are <code>O(n)</code> time and <code>O(1)</code> space. Neighbours cannot both be taken. An empty array is <code>0</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The best for <code>[1, 2, 3, 1]</code> is <code>4</code>. An empty array is <code>0</code>.</p>
-<p>House <code>1</code> stores <code>1</code>. House <code>2</code> stores <code>max(1, 2) = 2</code>. House <code>3</code> stores <code>max(2, 1+3) = 4</code>. The last <code>1</code> stores <code>max(4, 2+1) = 4</code>. Houses <code>1</code> and <code>3</code> are taken together. Neighbours <code>2</code> and <code>4</code> are not. An empty loop never runs, so <code>prev1</code> stays <code>0</code>.</p>
-<figure class="code"><figcaption><span>Dsa20I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I2 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> rob(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> prev2 = <span class="tok-n">0</span>, prev1 = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
-            <span class="tok-k">int</span> cur = Math.max(prev1, prev2 + x);
-            prev2 = prev1;
-            prev1 = cur;
-        }
-        <span class="tok-k">return</span> prev1;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// take this house plus the one before last, or skip it</span>
-        System.out.println(rob(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>}));
-        System.out.println(rob(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
-0</code></pre></figure>
-<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. The previous two houses are <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> An empty array is <code>0</code>. One house is that house's value. All zeros stay <code>0</code>. A negative loot is not in this problem, and the max would still drop it. Duplicate values do not break the neighbour rule.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/coin-change/" rel="noopener noreferrer" target="_blank">Coin Change</a>. Bottom-up is <code>O(amount * coins)</code>. Impossible returns <code>-1</code>. Amount <code>0</code> is <code>0</code> coins.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Amount <code>11</code> takes <code>3</code> coins, <code>5+5+1</code>. Amount <code>0</code> takes <code>0</code> coins. A lone <code>2</code> cannot make <code>3</code>, so the result is <code>-1</code>.</p>
-<p><code>dp[0] = 0</code>. Two <code>5</code>s and one <code>1</code> pull <code>dp[11]</code> down to <code>3</code>. Amount <code>0</code> starts the inner loop at the coin, which is already past <code>0</code>, so <code>dp[0]</code> stays <code>0</code>. Coin <code>2</code> never lands on <code>3</code>, the sentinel <code>amount + 1</code> remains, and the print is <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa20I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I3 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> coin(<span class="tok-k">int</span>[] coins, <span class="tok-k">int</span> amount) {
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[amount + <span class="tok-n">1</span>];
-        Arrays.fill(dp, amount + <span class="tok-n">1</span>);
-        dp[<span class="tok-n">0</span>] = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> coin : coins) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> x = coin; x &lt;= amount; x++) {
-                dp[x] = Math.min(dp[x], dp[x - coin] + <span class="tok-n">1</span>);
-            }
-        }
-        <span class="tok-k">return</span> dp[amount] &gt; amount ? -<span class="tok-n">1</span> : dp[amount];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// left to right is correct here because a coin may be reused</span>
-        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>}, <span class="tok-n">11</span>));
-        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>}, <span class="tok-n">0</span>));
-        System.out.println(coin(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">2</span>}, <span class="tok-n">3</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-0
--1</code></pre></figure>
-<p><strong>Time and space:</strong> Bottom-up is <code>O(amount * coins)</code> time. The <code>dp</code> array is <code>O(amount)</code> space.</p>
-<p><strong>Edges:</strong> Amount <code>0</code> is always <code>0</code>. An empty coin list with amount <code>&gt; 0</code> is <code>-1</code>. One coin that divides the amount uses count <code>amount / coin</code>. A duplicate coin does not improve the same <code>dp</code> a second time beyond the first copy.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/partition-equal-subset-sum/" rel="noopener noreferrer" target="_blank">Partition Equal Subset Sum</a>. 0/1 knapsack is <code>O(n * sum/2)</code>. An odd total is false.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>[1, 5, 11, 5]</code> is true. <code>[1, 2, 3, 5]</code> is false because the total <code>11</code> is odd.</p>
-<p>The first total is <code>22</code>, half <code>11</code>. <code>11</code> is one side and <code>1+5+5</code> is the other. The second total <code>11</code> cannot break into two equal parts. The even case is a 0/1 knapsack on target <code>sum/2</code>, right to left so an item is not added twice.</p>
-<figure class="code"><figcaption><span>Dsa20I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I4 {
-    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) sum += x;
-        <span class="tok-k">if</span> ((sum &amp; <span class="tok-n">1</span>) == <span class="tok-n">1</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
-        <span class="tok-k">int</span> t = sum / <span class="tok-n">2</span>;
-        <span class="tok-k">boolean</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[t + <span class="tok-n">1</span>];
-        dp[<span class="tok-n">0</span>] = <span class="tok-l">true</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = t; c &gt;= x; c--) dp[c] = dp[c] || dp[c - x];
-        }
-        <span class="tok-k">return</span> dp[t];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// odd totals cannot split; even totals use a 0/1 knapsack</span>
-        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">11</span>, <span class="tok-n">5</span>}));
-        System.out.println(can(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-false</code></pre></figure>
-<p><strong>Time and space:</strong> Time is <code>O(n * sum/2)</code>. The boolean row is <code>O(sum/2)</code> space.</p>
-<p><strong>Edges:</strong> An empty array has total <code>0</code>, which is even, and <code>dp[0]</code> is true. One odd element is false. One even element such as <code>2</code> is still false, because the single item cannot sit on both sides. Duplicate values <code>5, 5</code> with target <code>5</code> are true. A negative number can flip the odd or even total.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/longest-increasing-subsequence/" rel="noopener noreferrer" target="_blank">Longest Increasing Subsequence</a>. The DP is <code>O(n^2)</code>. The patience-tails version is <code>O(n log n)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The length is <code>4</code>. One sequence is <code>2, 3, 7, 101</code>.</p>
-<p><code>10</code> and <code>9</code> start at length <code>1</code>. <code>2</code> is also <code>1</code>. <code>5</code> after <code>2</code> is <code>2</code>. <code>3</code> after <code>2</code> is <code>2</code>. <code>7</code> after <code>3</code> or <code>5</code> is <code>3</code>. <code>101</code> after that is <code>4</code>. <code>18</code> after <code>7</code> does not pass <code>4</code>, and it is smaller than <code>101</code>. The best is <code>4</code>.</p>
-<figure class="code"><figcaption><span>Dsa20I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I5 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> lis(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> n = a.length;
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        <span class="tok-k">int</span> best = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
-            dp[i] = <span class="tok-n">1</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt; i; j++) {
-                <span class="tok-k">if</span> (a[j] &lt; a[i]) dp[i] = Math.max(dp[i], dp[j] + <span class="tok-n">1</span>);
-            }
-            best = Math.max(best, dp[i]);
-        }
-        <span class="tok-k">return</span> best;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// every earlier smaller value can extend by one</span>
-        System.out.println(lis(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">10</span>, <span class="tok-n">9</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">7</span>, <span class="tok-n">101</span>, <span class="tok-n">18</span>}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
-<p><strong>Time and space:</strong> The two loops are <code>O(n^2)</code> time. The <code>dp</code> array is <code>O(n)</code> space. A patience-tails version can be <code>O(n log n)</code> time.</p>
-<p><strong>Edges:</strong> An empty array would wrongly keep <code>best = 1</code> in this code, so length <code>0</code> needs a separate guard. One element is <code>1</code>. A fully decreasing array is <code>1</code>. Duplicates do not extend the length because the test is strict <code>&lt;</code>.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/unique-paths/" rel="noopener noreferrer" target="_blank">Unique Paths</a>. Grid DP is <code>O(m * n)</code>. You can fold it to one row of <code>O(n)</code> space.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A grid of <code>3</code> rows and <code>2</code> columns has <code>3</code> paths.</p>
-<p>Moves are only right or down. That is two downs and one right. The orders are down down right, down right down, and right down down. One row starts as <code>[1, 1]</code>. On the second row the right cell becomes <code>1+1 = 2</code>. On the third row it becomes <code>2+1 = 3</code>.</p>
-<figure class="code"><figcaption><span>Dsa20I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I6 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> paths(<span class="tok-k">int</span> m, <span class="tok-k">int</span> n) {
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        Arrays.fill(dp, <span class="tok-n">1</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">1</span>; r &lt; m; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">1</span>; c &lt; n; c++) dp[c] += dp[c - <span class="tok-n">1</span>];
-        }
-        <span class="tok-k">return</span> dp[n - <span class="tok-n">1</span>];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one row: each cell adds the left neighbour onto the cell above</span>
-        System.out.println(paths(<span class="tok-n">3</span>, <span class="tok-n">2</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> The grid is <code>O(m * n)</code> time. One row is <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> A <code>1 by 1</code> grid has <code>1</code> path and no move. One row is only rights, still <code>1</code> path. If <code>m</code> or <code>n</code> is zero, there is no grid. Cells are not duplicated. Each cell is added once per row.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Kadane is <code>O(n)</code> and <code>O(1)</code>. Cover all-negative and one element.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The best window <code>4, -1, 2, 1</code> sums to <code>6</code>. On the all-negative array <code>-3, -1, -2</code> the answer is <code>-1</code>, not zero.</p>
-<p>Start at <code>-2</code>. <code>1</code> alone is better. <code>-3</code> breaks that <code>1</code>. <code>4</code> is a new start, then <code>-1</code>, <code>2</code>, and <code>1</code> add up to <code>6</code>. <code>-5</code> drops the current sum, and the best stays <code>6</code>. The final <code>4</code> alone does not beat <code>6</code>. On all negatives the least bad element is <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa20I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I7 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> best = a[<span class="tok-n">0</span>];
-        <span class="tok-k">int</span> cur = a[<span class="tok-n">0</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
-            cur = Math.max(a[i], cur + a[i]);
-            best = Math.max(best, cur);
-        }
-        <span class="tok-k">return</span> best;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// restart when the running sum is worse than the element alone</span>
-        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">4</span>, -<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, -<span class="tok-n">5</span>, <span class="tok-n">4</span>}));
-        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">2</span>}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
--1</code></pre></figure>
-<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. <code>cur</code> and <code>best</code> are <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> An empty array crashes on <code>a[0]</code>. One element is itself the best. Do not write zero for an all-negative array. Duplicate maximum values keep the first best until a larger one arrives.</p></div></details>
-<ol start="8"><li><a href="https://leetcode.com/problems/edit-distance/" rel="noopener noreferrer" target="_blank">Edit Distance</a>. Two strings are <code>O(n * m)</code> time and space. An empty string costs the length of the other.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>cat</code> to <code>cut</code> is one replace, cost <code>1</code>. An empty string to <code>ab</code> is two inserts, cost <code>2</code>.</p>
-<p><code>c</code> matches, <code>a</code> and <code>u</code> differ, and <code>t</code> matches. Changing the middle letter is enough. The row for an empty first string is <code>0, 1, 2</code>, and the last cell is the length of the other string.</p>
-<figure class="code"><figcaption><span>Dsa20I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20I8 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> edit(String a, String b) {
-        <span class="tok-k">int</span> n = a.length(), m = b.length();
-        <span class="tok-k">int</span>[][] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n + <span class="tok-n">1</span>][m + <span class="tok-n">1</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt;= n; i++) dp[i][<span class="tok-n">0</span>] = i;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">0</span>; j &lt;= m; j++) dp[<span class="tok-n">0</span>][j] = j;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= n; i++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> j = <span class="tok-n">1</span>; j &lt;= m; j++) {
-                <span class="tok-k">if</span> (a.charAt(i - <span class="tok-n">1</span>) == b.charAt(j - <span class="tok-n">1</span>)) dp[i][j] = dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>];
-                <span class="tok-k">else</span> dp[i][j] = <span class="tok-n">1</span> + Math.min(dp[i - <span class="tok-n">1</span>][j - <span class="tok-n">1</span>], Math.min(dp[i - <span class="tok-n">1</span>][j], dp[i][j - <span class="tok-n">1</span>]));
-            }
-        }
-        <span class="tok-k">return</span> dp[n][m];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// replace, delete, or insert, and an empty string costs the other length</span>
-        System.out.println(edit(<span class="tok-s">&quot;cat&quot;</span>, <span class="tok-s">&quot;cut&quot;</span>));
-        System.out.println(edit(<span class="tok-s">&quot;&quot;</span>, <span class="tok-s">&quot;ab&quot;</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Two strings are <code>O(n * m)</code> time and <code>O(n * m)</code> space.</p>
-<p><strong>Edges:</strong> Both empty is <code>0</code>. One empty string costs the length of the other. Equal strings cost <code>0</code>. Duplicate letters copy the diagonal when they match.</p></div></details>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>ways(2) is 2. ways(3) is ways(2) + ways(1) = 2 + 1 = 3. ways(4) is 3 + 2 = 5. The program prints 5, then 2. The knapsack items weigh 2 and 3 and are worth 3 and 4, with capacity 5. Take both: weight 5, value 7. The cell dp[5] prints 7. The memoized stairs calls print the same 5, and bottom-up of 5 prints 8 because ways(5) = ways(4) + ways(3) = 5 + 3. Kadane again prints 6 for the classic row and -1 when every value is negative.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Filling knapsack capacity forward, which lets one item be taken many times. Walk backward for 0-1.</li><li>Using a zero in the memo to mean both empty and a real answer of zero. This stairs memo can do that only because the stored answers start at 1. The knapsack memo uses -1 for empty.</li><li>Forgetting the all-negative subarray. The best sum can be negative. It is not zero.</li><li>Calling it dynamic programming when nothing is reused. A single loop with no overlapping subproblem is just a loop.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Reuse a smaller answer.</strong> Overlap means the same smaller question comes back in many branches.</li><li><strong>2. Stairs.</strong> <code>1</code> then <code>2</code> is a different path from <code>2</code> then <code>1</code>.</li><li><strong>3. Knapsack.</strong> The weight of an item takes space in the bag.</li><li><strong>4. Memoization and tabulation.</strong> The stairs code above is already bottom-up, with two variables.</li><li><strong>5. Kadane, the third classic.</strong> Add this element to the old stretch, or start a new stretch here.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>What are the values of <code>ways(1)</code>, <code>ways(2)</code>, <code>ways(3)</code>, and <code>ways(4)</code>? Write the five paths for <code>ways(4)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ways(1) = 1</code>, <code>ways(2) = 2</code>, <code>ways(3) = 3</code>, and <code>ways(4) = 5</code>.</p>
-<p>The five paths for <code>ways(4)</code> are <code>1+1+1+1</code>, <code>1+1+2</code>, <code>1+2+1</code>, <code>2+1+1</code>, and <code>2+2</code>. The three paths for <code>ways(3)</code> are <code>1+1+1</code>, <code>1+2</code>, and <code>2+1</code>. <code>3 + 2 = 5</code>. No path is listed twice. <code>1+1+2</code> and <code>2+1+1</code> differ.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ways(1) = 1</code>, <code>ways(2) = 2</code>, <code>ways(3) = 3</code>, and <code>ways(4) = 5</code>. The five paths for <code>ways(4)</code> are <code>1+1+1+1</code>, <code>1+1+2</code>, <code>1+2+1</code>, <code>2+1+1</code>, and <code>2+2</code>. The three paths for <code>ways(3)</code> are <code>1+1+1</code>, <code>1+2</code>, and <code>2+1</code>. <code>3 + 2 = 5</code>. No path is listed twice.</p>
 <figure class="code"><figcaption><span>Dsa20Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q1 {
     <span class="tok-k">static</span> <span class="tok-k">int</span> ways(<span class="tok-k">int</span> n) {
         <span class="tok-k">if</span> (n &lt;= <span class="tok-n">2</span>) <span class="tok-k">return</span> n;
@@ -1097,12 +477,9 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 3
-5</code></pre></figure>
-<p><strong>Time and space:</strong> The loop through <code>n = 4</code> is <code>O(n)</code> time. Two variables are <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> is only <code>1</code>. <code>n = 2</code> is <code>1+1</code> and <code>2</code>. <code>n = 0</code> returns <code>0</code> in this function. A negative input returns <code>n</code> directly, which is not a stair case.</p></div></details>
+5</code></pre></figure></div></details>
 <ol start="2"><li>In ClimbStairs, why are <code>a</code> and <code>b</code> equal to <code>1</code> and <code>2</code> at the start?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>a = 1</code> and <code>b = 2</code> because those are <code>ways(1)</code> and <code>ways(2)</code>.</p>
-<p>The loop starts at <code>i = 3</code>. The two base answers have to be in hand before the first pass. <code>a</code> is the older smaller one, and <code>b</code> is one stair ahead of it. At <code>i = 3</code>, <code>c = 1+2 = 3</code>, then <code>a</code> becomes <code>2</code> and <code>b</code> becomes <code>3</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>a = 1</code> and <code>b = 2</code> because those are <code>ways(1)</code> and <code>ways(2)</code>. The loop starts at <code>i = 3</code>. The two base answers have to be in hand before the first pass.</p>
 <figure class="code"><figcaption><span>Dsa20Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// a is ways(1) and b is ways(2) before i starts at 3</span>
@@ -1114,12 +491,9 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2</code></pre></figure>
-<p><strong>Time and space:</strong> The two assigns are <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> never reaches these variables. It returns <code>1</code> immediately. <code>n = 2</code> skips the loop too. Seed <code>a</code> with <code>0</code> and <code>ways(3)</code> becomes <code>2</code>, short of the three real paths. A negative seed would break the recurrence.</p></div></details>
+2</code></pre></figure></div></details>
 <ol start="3"><li>Why does <code>ways(2)</code> never enter the loop?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ways(2)</code> does not enter the loop because <code>n &lt;= 2</code> is true and the method returns <code>2</code> at once.</p>
-<p>The loop would start at <code>i = 3</code>. <code>3 &lt;= 2</code> is false, so the pass at <code>i = 3</code> never runs for <code>n = 2</code>. The returned value is <code>n</code> itself, which is <code>2</code>: two single steps, or one double step.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>ways(2)</code> does not enter the loop because <code>n &lt;= 2</code> is true and the method returns <code>2</code> at once. The loop would start at <code>i = 3</code>. <code>3 &lt;= 2</code> is false, so the pass at <code>i = 3</code> never runs for <code>n = 2</code>.</p>
 <figure class="code"><figcaption><span>Dsa20Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// n &lt;= 2 returns before i = 3</span>
@@ -1130,111 +504,16 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-2</code></pre></figure>
-<p><strong>Time and space:</strong> The base check is <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>n = 1</code> returns through the same door, value <code>1</code>. <code>n = 3</code> fails the check and the loop runs once. <code>n = 0</code> also satisfies <code>&lt;= 2</code> and returns <code>0</code>. A negative input returns before the loop as well.</p></div></details>
-<ol start="4"><li>Two items, weights <code>2</code> and <code>3</code>, values <code>3</code> and <code>4</code>, capacity <code>5</code>. What is the value of only the first, only the second, and both?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Only the first item is <code>3</code>, only the second is <code>4</code>, and both together are <code>7</code>.</p>
-<p>The first weight <code>2</code> fits in capacity <code>5</code>, value <code>3</code>. The second weight <code>3</code> also fits, value <code>4</code>. Both weigh <code>2+3 = 5</code> and are worth <code>3+4 = 7</code>. That equals the capacity, so it is allowed. Taking nothing is value <code>0</code>.</p>
-<figure class="code"><figcaption><span>Dsa20Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// first item, second item, then both, all fit in capacity 5</span>
-        <span class="tok-k">int</span> first = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> second = <span class="tok-n">4</span>;
-        <span class="tok-k">int</span> both = <span class="tok-n">3</span> + <span class="tok-n">4</span>;
-        System.out.println(first);
-        System.out.println(second);
-        System.out.println(both);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-4
-7</code></pre></figure>
-<p><strong>Time and space:</strong> The three choices are <code>O(1)</code>. The knapsack table is <code>O(nW)</code> time and, in this demo, <code>O(W)</code> space.</p>
-<p><strong>Edges:</strong> Capacity <code>0</code> admits none of the three item choices, value <code>0</code>. Capacity <code>4</code> cannot hold both, so the best is <code>4</code>. One item removes the second-only and both choices. A negative value can turn the max around. A duplicate item is not taken twice in 0/1.</p></div></details>
-<ol start="5"><li>After the first item, why is <code>dp[4]</code> not <code>6</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After the first item, <code>dp[4]</code> is <code>3</code>, not <code>6</code>. <code>6</code> appears only when that same item is added twice.</p>
-<p>Right to left: at <code>c = 4</code>, <code>dp[2]</code> is still <code>0</code>, so the take is <code>0+3 = 3</code>. <code>c = 2</code> writes <code>3</code> later, and <code>dp[4]</code> does not read it again. Left to right: <code>c = 2</code> first sets <code>dp[2] = 3</code>, then <code>c = 4</code> computes <code>3+3 = 6</code>. One item is worth <code>3</code>. <code>6</code> is two copies.</p>
-<figure class="code"><figcaption><span>Dsa20Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q5 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> backward(<span class="tok-k">int</span> cap) {
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[cap + <span class="tok-n">1</span>];
-        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = cap; c &gt;= w; c--) dp[c] = dp[c - w] + v;
-        <span class="tok-k">return</span> dp[<span class="tok-n">4</span>];
-    }
-    <span class="tok-k">static</span> <span class="tok-k">int</span> forward(<span class="tok-k">int</span> cap) {
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[cap + <span class="tok-n">1</span>];
-        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = w; c &lt;= cap; c++) dp[c] = dp[c - w] + v;
-        <span class="tok-k">return</span> dp[<span class="tok-n">4</span>];
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// right to left reads a still-zero dp[2]; left to right reads the new 3</span>
-        System.out.println(backward(<span class="tok-n">5</span>));
-        System.out.println(forward(<span class="tok-n">5</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-6</code></pre></figure>
-<p><strong>Time and space:</strong> One item's capacity loop is <code>O(W)</code> time and <code>O(W)</code> space.</p>
-<p><strong>Edges:</strong> Capacity <code>2</code> gives <code>3</code> in both directions, because there is no room for a second copy. Capacity <code>1</code> cannot hold the item, so <code>dp[1]</code> stays <code>0</code>. An empty item list leaves every slot <code>0</code>. A negative weight would break the loop direction.</p></div></details>
-<ol start="6"><li>How does the second item use <code>dp[2]</code> at <code>c = 5</code>, and which two values add up to <code>7</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> At <code>c = 5</code> the second item reads <code>dp[2] + 4</code>. The sum of <code>3</code> and <code>4</code> is <code>7</code>.</p>
-<p>After the first item, <code>dp[2] = 3</code>, the value of weight <code>2</code>. The second item has weight <code>3</code> and value <code>4</code>. <code>2 + 3 = 5</code>, so capacity <code>5</code> looks at the smaller slot <code>dp[2]</code>. <code>3 + 4 = 7</code>, which is larger than the old <code>dp[5] = 3</code>, so <code>dp[5]</code> becomes <code>7</code>.</p>
-<figure class="code"><figcaption><span>Dsa20Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// dp[2] still holds the first item when the second item reads it</span>
-        <span class="tok-k">int</span>[] dp = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>, <span class="tok-n">7</span>};
-        <span class="tok-k">int</span> fromFirst = dp[<span class="tok-n">2</span>];
-        <span class="tok-k">int</span> second = <span class="tok-n">4</span>;
-        System.out.println(fromFirst);
-        System.out.println(second);
-        System.out.println(fromFirst + second);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-4
-7</code></pre></figure>
-<p><strong>Time and space:</strong> One cell update is <code>O(1)</code>. The full table is <code>O(nW)</code> time and <code>O(W)</code> space.</p>
-<p><strong>Edges:</strong> If <code>dp[2]</code> were zero, only the second item <code>4</code> would remain. At capacity <code>4</code>, <code>dp[1] + 4 = 4</code>, and the first item does not fit there. Without the first item, <code>7</code> is never built. A negative value can pull <code>7</code> downward.</p></div></details>
-<ol start="7"><li>How does a left-to-right loop add one item twice? Say the small example of weight <code>2</code> and value <code>3</code> in your own words.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A left-to-right loop adds the weight <code>2</code> value <code>3</code> item twice. <code>dp[2]</code> becomes <code>3</code>, then <code>dp[4]</code> becomes <code>6</code>.</p>
-<p>At <code>c = 2</code> the take is <code>dp[0] + 3 = 3</code>. At <code>c = 4</code> the same round reads that new <code>dp[2]</code>, <code>3 + 3 = 6</code>. <code>6</code> means two copies of the same item. That is wrong for 0/1. Right to left visits <code>c = 4</code> first, while <code>dp[2]</code> is still <code>0</code>, so the take is only <code>3</code>.</p>
-<figure class="code"><figcaption><span>Dsa20Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa20Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// left to right sees the value this same item just wrote</span>
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[<span class="tok-n">5</span>];
-        <span class="tok-k">int</span> w = <span class="tok-n">2</span>, v = <span class="tok-n">3</span>;
-        dp[<span class="tok-n">2</span>] = dp[<span class="tok-n">0</span>] + v;
-        dp[<span class="tok-n">4</span>] = dp[<span class="tok-n">2</span>] + v;
-        System.out.println(dp[<span class="tok-n">2</span>]);
-        System.out.println(dp[<span class="tok-n">4</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-6</code></pre></figure>
-<p><strong>Time and space:</strong> The two cells are <code>O(1)</code>. The capacity loop is <code>O(W)</code> time and <code>O(W)</code> space.</p>
-<p><strong>Edges:</strong> Capacity <code>2</code> has no room for a second copy, so <code>dp[2]</code> stays <code>3</code>. Capacity <code>0</code> never runs the loop. One item with a backward loop does not build <code>6</code>. A second distinct item can also be added extra times by a forward loop.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>On paper, compute <code>ways(5)</code> from the same two variables. Start <code>a</code> and <code>b</code> at <code>1</code> and <code>2</code>. For <code>i = 3</code>, <code>i = 4</code>, and <code>i = 5</code>, write <code>c</code>, then the new <code>a</code>, then the new <code>b</code>. Call the final <code>b</code> the value of <code>ways(5)</code>. Then, in one sentence, write why <code>ways(5)</code> is the sum of the two previous answers.</p>
-<p>After that, build the knapsack table again, capacity <code>5</code>, with the same two items. For each item, write the values of <code>c</code> in the order the loop runs: from the larger capacity to the smaller capacity. At each <code>c</code>, write the arithmetic for <code>take</code> and say whether <code>dp[c]</code> changed. The last line should have <code>dp[5]</code> equal to <code>7</code>. Separately, write four sentences: if the capacity loop moves from <code>2</code> toward <code>5</code>, why <code>dp[4]</code> can become <code>6</code> on the first item, and why that same slot stays <code>3</code> when the loop runs from right to left. Do not add a new Java file. The table and those four sentences are the assignment.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What do overlap and store mean in dynamic programming?</summary><div class="qa__a prose"><p>Overlap means the same smaller question comes back in many places. In the stairs, <code>ways(4)</code> asks for <code>ways(2)</code> and <code>ways(3)</code> also asks for it. If you count with recursion every time, that same addition repeats. On a small <code>n</code> the answer stays correct and the work still grows.</p>
-<p>Storing stops that repeat. Keep the value <code>2</code> of <code>ways(2)</code> once, and read it the next time. In the knapsack the store is <code>dp[c]</code>, the best value for a capacity. In the stairs the store is two variables, because only the two previous answers are needed. In an interview, say this: a smaller answer is repeating, write it down, then build the larger answer from what you wrote.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why does the last step in climbing stairs make two groups?</summary><div class="qa__a prose"><p>The last step is either one stair or two stairs. Every path whose last step is one stair comes after the paths that reach <code>n - 1</code>. Every path whose last step is two stairs comes after the paths that reach <code>n - 2</code>. The last step is different, so these two groups do not sit inside each other.</p>
-<p>Their counts are added. <code>ways(4) = ways(3) + ways(2) = 3 + 2 = 5</code>. The list of five includes <code>2+2</code> and also <code>1+1+1+1</code>. The code does not write this list. It keeps only the count. Match it with the list so that <code>5</code> is understood, not only memorized.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does the loop with two variables use less memory than an array?</summary><div class="qa__a prose"><p><code>ways(i)</code> needs only <code>ways(i - 1)</code> and <code>ways(i - 2)</code>. <code>ways(i - 3)</code> is not needed directly. It has already been added inside <code>ways(i - 1)</code>. Two boxes are enough. <code>a</code> is the older one, <code>b</code> is the newer one, <code>c</code> is their sum, and then the boxes slide one step.</p>
-<p>An array would also be correct: <code>dp[i] = dp[i - 1] + dp[i - 2]</code>. In this small question the extra space of an array has no benefit. With two variables the trace of <code>n = 4</code> can be written in three lines. The return is <code>b</code> because the last sum is copied into <code>b</code> and <code>c</code> ends inside the loop.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is an item not taken twice in a 0/1 knapsack?</summary><div class="qa__a prose"><p>0/1 means leave it, or take one whole item. No fraction, and no duplicate. In this demo the item of weight <code>2</code> exists only once. Even when the capacity is <code>4</code>, its value is <code>3</code>, not <code>6</code>. <code>6</code> appears when that same weight is added twice.</p>
-<p>The code keeps this rule as long as the capacity loop runs from right to left. The new value of <code>dp[c]</code> is built from <code>dp[c - weight]</code>. The smaller index is still old in this round. The value of this item is not already sitting there. That is why the item appears once in the sum. If the loop runs from left to right, the smaller index can be new from this same round, and the item gets added twice.</p></div></details>
-<details class="note qa" id="en-q5"><summary>In this knapsack, why is dp[5] seven and why is dp[4] four?</summary><div class="qa__a prose"><p>At capacity <code>5</code> both items fit. The weight is <code>2 + 3 = 5</code>. The value is <code>3 + 4 = 7</code>. When the loop of the second item looks at <code>c = 5</code>, <code>dp[2]</code> is the <code>3</code> from the first item. <code>3 + 4 = 7</code>, which is larger than the <code>3</code> from the first item alone. <code>dp[5]</code> becomes <code>7</code>.</p>
-<p>At capacity <code>4</code> the weight <code>5</code> of both items does not fit. <code>dp[1]</code> is zero, because the first item does not fit in capacity <code>1</code>. <code>0 + 4 = 4</code>. This is only the second item, and it is larger than the <code>3</code> of the first item alone. <code>dp[4]</code> becomes <code>4</code>. Seven is not possible here. The print is only <code>dp[5]</code>, so the screen shows <code>7</code>.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why must the capacity loop run from right to left?</summary><div class="qa__a prose"><p>The loop writes the new value of this item into <code>dp[c]</code>, and it reads <code>dp[c - weight]</code>. From right to left, the larger index is updated first. The smaller index comes later. When the larger index reads, the smaller index is still the number from the previous items. The effect of this item is not in it yet.</p>
-<p>From left to right, the smaller index is updated first. The larger index reads that new number and adds the same item again. Weight <code>2</code> and value <code>3</code> can be turned into <code>6</code> at capacity <code>4</code> that way. <code>6</code> is two copies. The real loop of the demo runs from right to left, so after the first item <code>dp[2]</code> through <code>dp[5]</code> are <code>3</code>, not <code>6</code>, and after both items <code>dp[5]</code> is <code>7</code>.</p></div></details></div>
+2</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What do overlap and store mean in dynamic programming?</summary><div class="qa__a prose"><p>Overlap means the same smaller question comes back in many places. In the stairs, <code>ways(4)</code> asks for <code>ways(2)</code> and <code>ways(3)</code> also asks for it. If you count with recursion every time, that same addition repeats. On a small <code>n</code> the answer stays correct and the work still grows. Storing stops that repeat.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why does the last step in climbing stairs make two groups?</summary><div class="qa__a prose"><p>The last step is either one stair or two stairs. Every path whose last step is one stair comes after the paths that reach <code>n - 1</code>. Every path whose last step is two stairs comes after the paths that reach <code>n - 2</code>.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does the loop with two variables use less memory than an array?</summary><div class="qa__a prose"><p><code>ways(i)</code> needs only <code>ways(i - 1)</code> and <code>ways(i - 2)</code>. <code>ways(i - 3)</code> is not needed directly. It has already been added inside <code>ways(i - 1)</code>. Two boxes are enough. <code>a</code> is the older one, <code>b</code> is the newer one, <code>c</code> is their sum, and then the boxes slide one step.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is an item not taken twice in a 0/1 knapsack?</summary><div class="qa__a prose"><p>0/1 means leave it, or take one whole item. No fraction, and no duplicate. In this demo the item of weight <code>2</code> exists only once. Even when the capacity is <code>4</code>, its value is <code>3</code>, not <code>6</code>. <code>6</code> appears when that same weight is added twice.</p></div></details>
+<details class="note qa" id="en-q5"><summary>In this knapsack, why is dp[5] seven and why is dp[4] four?</summary><div class="qa__a prose"><p>At capacity <code>5</code> both items fit. The weight is <code>2 + 3 = 5</code>. The value is <code>3 + 4 = 7</code>. When the loop of the second item looks at <code>c = 5</code>, <code>dp[2]</code> is the <code>3</code> from the first item.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
+<ol><li><a href="https://leetcode.com/problems/climbing-stairs/" rel="noopener noreferrer" target="_blank">Climbing Stairs</a> — Easy</li><li><a href="https://leetcode.com/problems/house-robber/" rel="noopener noreferrer" target="_blank">House Robber</a> — Medium</li><li><a href="https://leetcode.com/problems/coin-change/" rel="noopener noreferrer" target="_blank">Coin Change</a> — Medium</li><li><a href="https://leetcode.com/problems/longest-increasing-subsequence/" rel="noopener noreferrer" target="_blank">Longest Increasing Subsequence</a> — Medium</li><li><a href="https://leetcode.com/problems/unique-paths/" rel="noopener noreferrer" target="_blank">Unique Paths</a> — Medium</li><li><a href="https://leetcode.com/problems/partition-equal-subset-sum/" rel="noopener noreferrer" target="_blank">Partition Equal Subset Sum</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../backtracking/"><span>Previous</span><strong>Backtracking</strong></a><a class="pager__next" href="../tries/"><span>Next</span><strong>Tries</strong></a></nav>
     </div>
       
