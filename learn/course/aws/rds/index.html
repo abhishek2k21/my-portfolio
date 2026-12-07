@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Cloud Basics with AWS</p><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/" aria-current="page"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/" aria-current="page"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -128,7 +128,7 @@ no account id</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -142,43 +142,43 @@ no account id</code></pre></figure>
 <ul><li><strong>1. Managed engine.</strong> Engine postgres is sample mein hai. Aap mysql bhi choose kar sakte ho, lekin ek lesson mein ek engine kaafi hai. Version baad mein pin karna. Abhi itna hai ki SQL aapka kaam hai aur OS patch aapka roz ka SSH kaam nahi hai. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.</li><li><strong>2. Password and network.</strong> MasterUserPassword field is sample mein hai hi nahi. ManageMasterUserPassword true us feature ko kehta hai jo password Secrets Manager mein rakhta hai. Aap JSON mein password likhoge to woh git mein chala jayega. Aisa mat karna. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.</li><li><strong>3. Backups and deletes.</strong> RDS automated backup rakh sakta hai. Sample mein backup retention likhi nahi, taaki aap default ko docs se padho, na ki mera number yaad karo. Restore tab kaam aata hai jab koi table galat delete ho jaye. Backup ka hona aur restore test karna alag hain. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.</li><li><strong>4. Read the JSON.</strong> JSON mein identifier, engine, class, storage, username, public flag, aur ManageMasterUserPassword hain. Password field nahi hai. Account id nahi hai. Endpoint nahi hai. Yeh teen missing cheezein jaan boojh kar hain.</li><li><strong>5. Edge.</strong> Logs mein password mat print karo.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>RDS aur EC2 database mein farak?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> RDS host patch karta hai. Aap SQL likhte ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> RDS host patch karta hai. Aap SQL likhte ho.</p>
 <ol><li>Engine aap chunte ho.</li><li>OS SSH roz ka kaam nahi.</li><li>Endpoint invent mat karo.</li></ol>
 <p><strong>Edges:</strong> Yeh EC2 instance nahi hai.</p></div></details>
 <ol start="2"><li>Password JSON mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> ManageMasterUserPassword use Secrets Manager mein rakhta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> ManageMasterUserPassword use Secrets Manager mein rakhta hai.</p>
 <ol><li>MasterUserPassword field absent hai.</li><li>Username password nahi hai.</li><li>Git mein connection string mat daalo.</li></ol>
 <p><strong>Edges:</strong> Logs mein password mat print karo.</p></div></details>
 <ol start="3"><li>PubliclyAccessible false kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Database internet pe direct nahi khulna chahiye.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Database internet pe direct nahi khulna chahiye.</p>
 <ol><li>App VPC ke andar se jude.</li><li>Security group id invent nahi.</li><li>Laptop ease ke liye true mat karo.</li></ol>
 <p><strong>Edges:</strong> Port sample mein likha nahi.</p></div></details>
 <ol start="4"><li>20 GB kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson choice, measured database size nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson choice, measured database size nahi.</p>
 <ol><li>Class bhi test size hai.</li><li>Production apne data se aayegi.</li><li>Bill running pe banta hai.</li></ol>
 <p><strong>Edges:</strong> Is page ne instance nahi banaya.</p></div></details>
 <ol start="5"><li>Backup aur restore alag kyun hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Backup hona restore test karne jaisa nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Backup hona restore test karne jaisa nahi.</p>
 <ol><li>Retention sample mein nahi.</li><li>Company ka time invent nahi.</li><li>Drill apne account pe karo.</li></ol>
 <p><strong>Edges:</strong> Yahan koi database hai hi nahi.</p></div></details>
 <ol start="6"><li>demo-orders-db ko production kyun nahi bolte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh placeholder naam hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh placeholder naam hai.</p>
 <ol><li>Delete data hata sakta hai.</li><li>Demo naam clearly rakho.</li><li>Paytm ka size nahi hai.</li></ol>
 <p><strong>Edges:</strong> Final snapshot ke bina delete soch samajh kar karo.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe RDS JSON ka shape likho: identifier my-demo-db, engine postgres, class db.t3.micro, storage 20, username demo_admin, PubliclyAccessible false, ManageMasterUserPassword true. Password field mat likho. Neeche teen lines: endpoint kyun invent nahi karna, public flag true kyun nahi, aur 20 GB lesson choice kyun hai. Account id mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>RDS ko interview mein kaise define karoge?</summary><div class="qa__a prose"><p>Managed relational database. Main engine choose karta hoon, SQL likhta hoon, aur host patch AWS karta hai. Yeh EC2 pe khud lagaya hua database nahi hai.</p>
+<details class="note qa" id="hi-q1"><summary>RDS ko interview mein kaise define karoge?</summary><div class="qa__a prose"><p>Managed relational database. Main engine choose karta hoon, SQL likhta hoon, aur host patch AWS karta hai. Yeh EC2 pe khud lagaya hua database nahi hai.</p>
 <p>Password file mein nahi hota. Sample ManageMasterUserPassword use karta hai. PubliclyAccessible false rehta hai. Account id aur endpoint invent nahi karte.</p></div></details>
-<details class="qa" id="hi-q2"><summary>ManageMasterUserPassword kya karta hai?</summary><div class="qa__a prose"><p>Yeh RDS ko bolta hai ki master password Secrets Manager mein rakho. Isliye JSON mein MasterUserPassword field nahi hai. Username demo_admin password nahi hai.</p>
+<details class="note qa" id="hi-q2"><summary>ManageMasterUserPassword kya karta hai?</summary><div class="qa__a prose"><p>Yeh RDS ko bolta hai ki master password Secrets Manager mein rakho. Isliye JSON mein MasterUserPassword field nahi hai. Username demo_admin password nahi hai.</p>
 <p>Agar feature na dikhe to password console mein daalna, repo mein nahi. Logs mein print mat karna. Connection string public git mein mat commit karna.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Endpoint sample mein kyun nahi hai?</summary><div class="qa__a prose"><p>Woh tab banta hai jab instance create hota hai. Fake hostname likhna jhoot hota. Console aapka host dikhayega. Use is page pe paste mat karna.</p>
+<details class="note qa" id="hi-q3"><summary>Endpoint sample mein kyun nahi hai?</summary><div class="qa__a prose"><p>Woh tab banta hai jab instance create hota hai. Fake hostname likhna jhoot hota. Console aapka host dikhayega. Use is page pe paste mat karna.</p>
 <p>Security group id bhi gayab hai, kyunki woh account ke andar banta hai. Main use invent nahi karta.</p></div></details>
-<details class="qa" id="hi-q4"><summary>PubliclyAccessible false ko true kab sochte hain?</summary><div class="qa__a prose"><p>Almost nahi, beginner ke liye. Laptop se seedha connect karna easy lagta hai aur database internet pe khul jaata hai. VPC ke andar ki app ya bastion better default hai.</p>
+<details class="note qa" id="hi-q4"><summary>PubliclyAccessible false ko true kab sochte hain?</summary><div class="qa__a prose"><p>Almost nahi, beginner ke liye. Laptop se seedha connect karna easy lagta hai aur database internet pe khul jaata hai. VPC ke andar ki app ya bastion better default hai.</p>
 <p>Sample false hi rakhta hai. Port bhi JSON mein nahi hai. Pehle network ko band samjho, phir zaroorat padne pe docs padho.</p></div></details>
-<details class="qa" id="hi-q5"><summary>20 aur db.t3.micro ko metric kyun nahi maante?</summary><div class="qa__a prose"><p>Woh lesson choices hain, kisi account ke measured storage nahi. Production size apne data se aani chahiye. Company box unka size claim nahi karta.</p>
+<details class="note qa" id="hi-q5"><summary>20 aur db.t3.micro ko metric kyun nahi maante?</summary><div class="qa__a prose"><p>Woh lesson choices hain, kisi account ke measured storage nahi. Production size apne data se aani chahiye. Company box unka size claim nahi karta.</p>
 <p>Running instance bill banata hai. Yeh page create nahi karti. Practice ke baad chhote instance ko band karna ya delete karna.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Backup retention yahan kyun nahi likhi?</summary><div class="qa__a prose"><p>Taaki aap mera number yaad na karo. Default docs mein hai. Backup hona aur restore ka drill alag hain. Kisi company ka restore time invent nahi karna.</p>
+<details class="note qa" id="hi-q6"><summary>Backup retention yahan kyun nahi likhi?</summary><div class="qa__a prose"><p>Taaki aap mera number yaad na karo. Default docs mein hai. Backup hona aur restore ka drill alag hain. Kisi company ka restore time invent nahi karna.</p>
 <p>Delete se data ja sakta hai agar snapshot na lo. Demo naam clearly rakho taaki real aur practice mix na hon.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../s3/"><span>Pichla</span><strong>S3</strong></a><a class="pager__next" href="../iam/"><span>Agla</span><strong>IAM</strong></a></nav>
     </div>
@@ -243,7 +243,7 @@ no account id</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -257,43 +257,43 @@ no account id</code></pre></figure>
 <ul><li><strong>1. Managed engine.</strong> The engine in the sample is postgres. You could choose mysql too, but one engine is enough for one lesson. Pin a version later. For now, SQL is your work, and an OS patch is not your daily SSH job. The output below is an example. This site did not call a cloud API.</li><li><strong>2. Password and network.</strong> The MasterUserPassword field is absent from this sample. ManageMasterUserPassword true names the feature that keeps the password in Secrets Manager. If you write the password in JSON, it enters git. Do not do that. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.</li><li><strong>3. Backups and deletes.</strong> RDS can keep automated backups. The sample does not write a backup retention, so you read the default from the docs instead of memorizing a number from me. A restore matters when someone deletes a table by mistake. Having a backup and testing a restore are different. The output below is an example. This site did not call a cloud API.</li><li><strong>4. Read the JSON.</strong> The JSON has the identifier, engine, class, storage, username, public flag, and ManageMasterUserPassword. There is no password field. There is no account id. There is no endpoint. Those three missing pieces are on purpose.</li><li><strong>5. Edge.</strong> Do not print the password in logs.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between RDS and a database on EC2?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> RDS patches the host. You write the SQL.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> RDS patches the host. You write the SQL.</p>
 <ol><li>You choose the engine.</li><li>OS SSH is not the daily job.</li><li>Do not invent an endpoint.</li></ol>
 <p><strong>Edges:</strong> This is not an EC2 instance.</p></div></details>
 <ol start="2"><li>Why is the password not in the JSON?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> ManageMasterUserPassword keeps it in Secrets Manager.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> ManageMasterUserPassword keeps it in Secrets Manager.</p>
 <ol><li>The MasterUserPassword field is absent.</li><li>The username is not the password.</li><li>Do not put a connection string in git.</li></ol>
 <p><strong>Edges:</strong> Do not print the password in logs.</p></div></details>
 <ol start="3"><li>Why is PubliclyAccessible false?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The database should not open directly on the internet.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The database should not open directly on the internet.</p>
 <ol><li>Let the app connect from inside the VPC.</li><li>Do not invent a security group id.</li><li>Do not set true for laptop ease.</li></ol>
 <p><strong>Edges:</strong> The port is not written in the sample.</p></div></details>
 <ol start="4"><li>What is 20 GB here?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson choice, not a measured database size.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson choice, not a measured database size.</p>
 <ol><li>The class is a test size too.</li><li>Production will come from your own data.</li><li>The bill grows while it runs.</li></ol>
 <p><strong>Edges:</strong> This page did not create an instance.</p></div></details>
 <ol start="5"><li>Why are backup and restore different?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Having a backup is not the same as testing a restore.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Having a backup is not the same as testing a restore.</p>
 <ol><li>Retention is not in the sample.</li><li>Do not invent a company time.</li><li>Run the drill in your own account.</li></ol>
 <p><strong>Edges:</strong> There is no database here.</p></div></details>
 <ol start="6"><li>Why do you not call demo-orders-db production?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is a placeholder name.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is a placeholder name.</p>
 <ol><li>Delete can remove data.</li><li>Keep the demo name obvious.</li><li>It is not a Paytm size.</li></ol>
 <p><strong>Edges:</strong> Think before a delete without a final snapshot.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write an RDS JSON shape: identifier my-demo-db, engine postgres, class db.t3.micro, storage 20, username demo_admin, PubliclyAccessible false, ManageMasterUserPassword true. Do not write a password field. Under it, three lines: why you do not invent an endpoint, why the public flag stays false, and why 20 GB is a lesson choice. Do not write an account id.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How would you define RDS in an interview?</summary><div class="qa__a prose"><p>A managed relational database. I choose the engine, I write the SQL, and AWS patches the host. It is not a database I installed myself on EC2.</p>
+<details class="note qa" id="en-q1"><summary>How would you define RDS in an interview?</summary><div class="qa__a prose"><p>A managed relational database. I choose the engine, I write the SQL, and AWS patches the host. It is not a database I installed myself on EC2.</p>
 <p>The password does not sit in the file. The sample uses ManageMasterUserPassword. PubliclyAccessible stays false. You do not invent an account id or an endpoint.</p></div></details>
-<details class="qa" id="en-q2"><summary>What does ManageMasterUserPassword do?</summary><div class="qa__a prose"><p>It tells RDS to keep the master password in Secrets Manager. That is why the JSON has no MasterUserPassword field. The username demo_admin is not the password.</p>
+<details class="note qa" id="en-q2"><summary>What does ManageMasterUserPassword do?</summary><div class="qa__a prose"><p>It tells RDS to keep the master password in Secrets Manager. That is why the JSON has no MasterUserPassword field. The username demo_admin is not the password.</p>
 <p>If the feature is not shown, enter the password in the console, not in the repo. Do not print it in logs. Do not commit a connection string to public git.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is the endpoint absent from the sample?</summary><div class="qa__a prose"><p>It appears when the instance is created. Writing a fake hostname would be a lie. The console will show your host. Do not paste it onto this page.</p>
+<details class="note qa" id="en-q3"><summary>Why is the endpoint absent from the sample?</summary><div class="qa__a prose"><p>It appears when the instance is created. Writing a fake hostname would be a lie. The console will show your host. Do not paste it onto this page.</p>
 <p>The security group id is missing too, because it is created inside an account. I do not invent it.</p></div></details>
-<details class="qa" id="en-q4"><summary>When would you even think about PubliclyAccessible true?</summary><div class="qa__a prose"><p>Almost never, for a beginner. A direct laptop connection feels easy and leaves the database open on the internet. An app inside the VPC, or a bastion, is the better default.</p>
+<details class="note qa" id="en-q4"><summary>When would you even think about PubliclyAccessible true?</summary><div class="qa__a prose"><p>Almost never, for a beginner. A direct laptop connection feels easy and leaves the database open on the internet. An app inside the VPC, or a bastion, is the better default.</p>
 <p>The sample keeps false. The port is not in the JSON either. First understand the network as closed, then read the docs if you truly need a change.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why do you not treat 20 and db.t3.micro as metrics?</summary><div class="qa__a prose"><p>They are lesson choices, not measured storage from an account. A production size should come from your own data. The company box does not claim their size.</p>
+<details class="note qa" id="en-q5"><summary>Why do you not treat 20 and db.t3.micro as metrics?</summary><div class="qa__a prose"><p>They are lesson choices, not measured storage from an account. A production size should come from your own data. The company box does not claim their size.</p>
 <p>A running instance creates a bill. This page does not create one. After practice, stop or delete the small instance.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is backup retention not written here?</summary><div class="qa__a prose"><p>So you do not memorize a number from me. The default is in the docs. Having a backup and a restore drill are different. Do not invent a company's restore time.</p>
+<details class="note qa" id="en-q6"><summary>Why is backup retention not written here?</summary><div class="qa__a prose"><p>So you do not memorize a number from me. The default is in the docs. Having a backup and a restore drill are different. Do not invent a company's restore time.</p>
 <p>A delete can remove data if you skip a snapshot. Keep the demo name obvious so real and practice do not mix.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../s3/"><span>Previous</span><strong>S3</strong></a><a class="pager__next" href="../iam/"><span>Next</span><strong>IAM</strong></a></nav>
     </div>

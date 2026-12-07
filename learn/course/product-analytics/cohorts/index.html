@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Product Analytics</p><ol class="chapter-nav"><li><a href="../../../course/product-analytics/tracking-plan/"><span class="num">01</span><span class="lang-hi">Tracking plan</span><span class="lang-en">Tracking plan</span></a></li><li><a href="../../../course/product-analytics/funnels/"><span class="num">02</span><span class="lang-hi">Funnels</span><span class="lang-en">Funnels</span></a></li><li><a href="../../../course/product-analytics/retention/"><span class="num">03</span><span class="lang-hi">Retention</span><span class="lang-en">Retention</span></a></li><li><a href="../../../course/product-analytics/cohorts/" aria-current="page"><span class="num">04</span><span class="lang-hi">Cohorts</span><span class="lang-en">Cohorts</span></a></li><li><a href="../../../course/product-analytics/ab-testing/"><span class="num">05</span><span class="lang-hi">A/B testing</span><span class="lang-en">A/B testing</span></a></li><li><a href="../../../course/product-analytics/analytics-tools/"><span class="num">06</span><span class="lang-hi">Analytics tools</span><span class="lang-en">Analytics tools</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a><ol class="chapter-nav"><li><a href="../../../course/product-analytics/tracking-plan/"><span class="num">01</span><span class="lang-hi">Tracking plan</span><span class="lang-en">Tracking plan</span></a></li><li><a href="../../../course/product-analytics/funnels/"><span class="num">02</span><span class="lang-hi">Funnels</span><span class="lang-en">Funnels</span></a></li><li><a href="../../../course/product-analytics/retention/"><span class="num">03</span><span class="lang-hi">Retention</span><span class="lang-en">Retention</span></a></li><li><a href="../../../course/product-analytics/cohorts/" aria-current="page"><span class="num">04</span><span class="lang-hi">Cohorts</span><span class="lang-en">Cohorts</span></a></li><li><a href="../../../course/product-analytics/ab-testing/"><span class="num">05</span><span class="lang-hi">A/B testing</span><span class="lang-en">A/B testing</span></a></li><li><a href="../../../course/product-analytics/analytics-tools/"><span class="num">06</span><span class="lang-hi">Analytics tools</span><span class="lang-en">Analytics tools</span></a></li></ol></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -123,7 +123,7 @@ not a live subscriber count</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -137,43 +137,43 @@ not a live subscriber count</code></pre></figure>
 <ul><li><strong>1. Same start, same window.</strong> Bina starting event ke cohort nahi banta. Bina window ke bhi nahi. Dono likho: sign_up, week of 1 Jan as a lesson label, not a real campaign. 1 Jan yahan calendar claim nahi, example date hai. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. Compare carefully.</strong> Do cohorts tab compare karo jab dono ka start event aur window same rule se hon. Alag rules pe 40 aur 50 ka farak bekaar hai. Sample doosra number nahi deta. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao.</li><li><strong>3. Building one.</strong> Agar sign_up event plan mein na ho to cohort ban hi nahi sakta. Pehle tracking plan, phir cohort. Yahi order hai. Sample assume karta hai ki naam maujood hain.</li><li><strong>4. Read the note.</strong> Text file definition, event, window, aur 100 assumption likhegi. Example output definition plus assumption kehta hai, not Netflix subscribers. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.</li><li><strong>5. Edge.</strong> Ek cohort par funnel baad mein.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Cohort ki definition?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Log jo same starting event same time window mein share karein.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Log jo same starting event same time window mein share karein.</p>
 <ol><li>Jaise ek hafte ke signups.</li><li>100 assumption hai.</li><li>Netflix subscribers nahi.</li></ol>
 <p><strong>Edges:</strong> City akeli cohort nahi.</p></div></details>
 <ol start="2"><li>Funnel cohort kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Funnel steps hain. Cohort logon ka group hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Funnel steps hain. Cohort logon ka group hai.</p>
 <ol><li>Combination baad mein.</li><li>Numbers mix mat karo.</li><li>80 funnel ka tha.</li></ol>
 <p><strong>Edges:</strong> Ek cohort par funnel baad mein.</p></div></details>
 <ol start="3"><li>Do cohorts kab compare?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab start event aur window rule same hon.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab start event aur window rule same hon.</p>
 <ol><li>Doosra number yahan nahi.</li><li>5 log noisy hain.</li><li>100 proof nahi.</li></ol>
 <p><strong>Edges:</strong> A/B sample size baad mein.</p></div></details>
 <ol start="4"><li>1 Jan kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Example date, campaign nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Example date, campaign nahi.</p>
 <ol><li>Week rule aap likhoge.</li><li>Monday ya Sunday alag hai.</li><li>Measured difference nahi.</li></ol>
 <p><strong>Edges:</strong> Timezone likho.</p></div></details>
 <ol start="5"><li>User list kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Email export privacy todta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Email export privacy todta hai.</p>
 <ol><li>Count kaafi hai.</li><li>Naam yahan nahi.</li><li>Id report mein mat dikhao.</li></ol>
 <p><strong>Edges:</strong> Tool ke andar id reh sakti hai.</p></div></details>
 <ol start="6"><li>40 of 100 ab kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Is lesson cohort ki retention assumption.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Is lesson cohort ki retention assumption.</p>
 <ol><li>Live curve nahi.</li><li>Label rakho.</li><li>Show ke hisaab se mat banao.</li></ol>
 <p><strong>Edges:</strong> Netflix data nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe cohort define karo ek sentence mein. Phir likho: event sign_up, window one week, size 80, label lesson assumption. Likho ki 80 funnel se copy nahi, naya assumption hai. User names mat likhna. Netflix subscriber count mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Cohort ko pehli baar kaise define karoge?</summary><div class="qa__a prose"><p>Woh group jo same starting event same time window mein share kare, jaise ek hafte ke signups. Retention wala starting group ab isi naam se hai.</p>
+<details class="note qa" id="hi-q1"><summary>Cohort ko pehli baar kaise define karoge?</summary><div class="qa__a prose"><p>Woh group jo same starting event same time window mein share kare, jaise ek hafte ke signups. Retention wala starting group ab isi naam se hai.</p>
 <p>100 assumption hai, Netflix subscribers nahi.</p></div></details>
-<details class="qa" id="hi-q2"><summary>City cohort kyun nahi?</summary><div class="qa__a prose"><p>City segment hai. Cohort time window maangta hai. City cohort ke andar ho sakti hai. Sample city count nahi deta.</p>
+<details class="note qa" id="hi-q2"><summary>City cohort kyun nahi?</summary><div class="qa__a prose"><p>City segment hai. Cohort time window maangta hai. City cohort ke andar ho sakti hai. Sample city count nahi deta.</p>
 <p>Funnel bhi cohort nahi. Steps alag hain, log alag hain.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Doosra cohort number kyun nahi?</summary><div class="qa__a prose"><p>Definition saaf rakhne ke liye ek kaafi hai. Compare tab jab rule same ho. 40 aur 50 alag rules pe bekaar hain.</p>
+<details class="note qa" id="hi-q3"><summary>Doosra cohort number kyun nahi?</summary><div class="qa__a prose"><p>Definition saaf rakhne ke liye ek kaafi hai. Compare tab jab rule same ho. 40 aur 50 alag rules pe bekaar hain.</p>
 <p>5 log noisy hain. 100 proof nahi.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Week start rule kyun?</summary><div class="qa__a prose"><p>Monday aur Sunday alag groups banate hain. Sample nahi chunta. Aap timezone ke saath ek rule likhoge. Measured difference nahi hai.</p>
+<details class="note qa" id="hi-q4"><summary>Week start rule kyun?</summary><div class="qa__a prose"><p>Monday aur Sunday alag groups banate hain. Sample nahi chunta. Aap timezone ke saath ek rule likhoge. Measured difference nahi hai.</p>
 <p>1 Jan example date hai, campaign nahi.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Naam list kyun nahi?</summary><div class="qa__a prose"><p>Export karke email karna privacy todta hai. Count lesson ke liye kaafi hai. Id tool ke andar reh sakti hai, report mein nahi.</p>
+<details class="note qa" id="hi-q5"><summary>Naam list kyun nahi?</summary><div class="qa__a prose"><p>Export karke email karna privacy todta hai. Count lesson ke liye kaafi hai. Id tool ke andar reh sakti hai, report mein nahi.</p>
 <p>100 logon ke naam yahan nahi hain.</p></div></details>
-<details class="qa" id="hi-q6"><summary>40 of 100 ab cohort se kaise jude?</summary><div class="qa__a prose"><p>Woh is lesson cohort ki next-week retention assumption hai. Live curve nahi. Netflix show ke hisaab se cohort nahi banana.</p>
+<details class="note qa" id="hi-q6"><summary>40 of 100 ab cohort se kaise jude?</summary><div class="qa__a prose"><p>Woh is lesson cohort ki next-week retention assumption hai. Live curve nahi. Netflix show ke hisaab se cohort nahi banana.</p>
 <p>Meeting mein pehle definition, phir number.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../retention/"><span>Pichla</span><strong>Retention</strong></a><a class="pager__next" href="../ab-testing/"><span>Agla</span><strong>A/B testing</strong></a></nav>
     </div>
@@ -233,7 +233,7 @@ not a live subscriber count</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -247,43 +247,43 @@ not a live subscriber count</code></pre></figure>
 <ul><li><strong>1. Same start, same window.</strong> Without a starting event there is no cohort. Without a window there is none either. Write both: sign_up, and the week of 1 Jan as a lesson label, not a real campaign. 1 Jan here is an example date, not a calendar claim. The docs link is there so you can check the tool name yourself.</li><li><strong>2. Compare carefully.</strong> Compare two cohorts only when both use the same start event and the same window rule. A gap between 40 and 50 on different rules is useless. The sample does not give a second number. The event name should come from the tracking plan. Do not invent a new name on the spot.</li><li><strong>3. Building one.</strong> If sign_up is not in the plan, the cohort cannot be built. Tracking plan first, then the cohort. That is the order. The sample assumes the names exist. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>4. Read the note.</strong> The text file will write the definition, the event, the window, and the 100 assumption. The example output says definition plus assumption, not Netflix subscribers. The event name should come from the tracking plan. Do not invent a new name on the spot.</li><li><strong>5. Edge.</strong> A funnel on one cohort comes later.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the definition of a cohort?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> People who share a starting event in the same time window.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> People who share a starting event in the same time window.</p>
 <ol><li>Such as one week of signups.</li><li>100 is an assumption.</li><li>Not Netflix subscribers.</li></ol>
 <p><strong>Edges:</strong> A city alone is not a cohort.</p></div></details>
 <ol start="2"><li>Why is a funnel not a cohort?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A funnel is steps. A cohort is a group of people.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A funnel is steps. A cohort is a group of people.</p>
 <ol><li>The combination comes later.</li><li>Do not mix the numbers.</li><li>80 belonged to the funnel.</li></ol>
 <p><strong>Edges:</strong> A funnel on one cohort comes later.</p></div></details>
 <ol start="3"><li>When do you compare two cohorts?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When the start event and the window rule are the same.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When the start event and the window rule are the same.</p>
 <ol><li>There is no second number here.</li><li>5 people are noisy.</li><li>100 is not proof.</li></ol>
 <p><strong>Edges:</strong> A/B sample size comes later.</p></div></details>
 <ol start="4"><li>What is 1 Jan here?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An example date, not a campaign.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An example date, not a campaign.</p>
 <ol><li>You will write the week rule.</li><li>Monday or Sunday differs.</li><li>No measured difference.</li></ol>
 <p><strong>Edges:</strong> Write the timezone.</p></div></details>
 <ol start="5"><li>Why no user list?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An email export breaks privacy.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An email export breaks privacy.</p>
 <ol><li>A count is enough.</li><li>Names are not here.</li><li>Do not show the id in the report.</li></ol>
 <p><strong>Edges:</strong> The id can stay inside the tool.</p></div></details>
 <ol start="6"><li>What is 40 of 100 now?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> This lesson cohort's retention assumption.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> This lesson cohort's retention assumption.</p>
 <ol><li>Not a live curve.</li><li>Keep the label.</li><li>Do not build it by show.</li></ol>
 <p><strong>Edges:</strong> Not Netflix data.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, define a cohort in one sentence. Then write: event sign_up, window one week, size 80, label lesson assumption. Write that 80 is not copied from the funnel. It is a new assumption. Do not write user names. Do not write a Netflix subscriber count.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How do you define a cohort the first time?</summary><div class="qa__a prose"><p>A group that shares a starting event in the same time window, such as one week of signups. The retention chapter's starting group now has this name.</p>
+<details class="note qa" id="en-q1"><summary>How do you define a cohort the first time?</summary><div class="qa__a prose"><p>A group that shares a starting event in the same time window, such as one week of signups. The retention chapter's starting group now has this name.</p>
 <p>100 is an assumption, not Netflix subscribers.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why is a city not a cohort?</summary><div class="qa__a prose"><p>A city is a segment. A cohort asks for a time window. A city can sit inside a cohort. The sample does not give a city count.</p>
+<details class="note qa" id="en-q2"><summary>Why is a city not a cohort?</summary><div class="qa__a prose"><p>A city is a segment. A cohort asks for a time window. A city can sit inside a cohort. The sample does not give a city count.</p>
 <p>A funnel is not a cohort either. Steps and people are different.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is there no second cohort number?</summary><div class="qa__a prose"><p>One is enough to keep the definition clean. Compare when the rule is the same. 40 and 50 on different rules are useless.</p>
+<details class="note qa" id="en-q3"><summary>Why is there no second cohort number?</summary><div class="qa__a prose"><p>One is enough to keep the definition clean. Compare when the rule is the same. 40 and 50 on different rules are useless.</p>
 <p>5 people are noisy. 100 is not proof.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why a week-start rule?</summary><div class="qa__a prose"><p>Monday and Sunday make different groups. The sample does not choose. You will write one rule with a timezone. There is no measured difference.</p>
+<details class="note qa" id="en-q4"><summary>Why a week-start rule?</summary><div class="qa__a prose"><p>Monday and Sunday make different groups. The sample does not choose. You will write one rule with a timezone. There is no measured difference.</p>
 <p>1 Jan is an example date, not a campaign.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why no list of names?</summary><div class="qa__a prose"><p>Exporting and emailing breaks privacy. A count is enough for the lesson. An id can stay inside the tool, not in the report.</p>
+<details class="note qa" id="en-q5"><summary>Why no list of names?</summary><div class="qa__a prose"><p>Exporting and emailing breaks privacy. A count is enough for the lesson. An id can stay inside the tool, not in the report.</p>
 <p>The names of 100 people are not here.</p></div></details>
-<details class="qa" id="en-q6"><summary>How does 40 of 100 connect to a cohort now?</summary><div class="qa__a prose"><p>It is this lesson cohort's next-week retention assumption. Not a live curve. Do not build a cohort by Netflix show.</p>
+<details class="note qa" id="en-q6"><summary>How does 40 of 100 connect to a cohort now?</summary><div class="qa__a prose"><p>It is this lesson cohort's next-week retention assumption. Not a live curve. Do not build a cohort by Netflix show.</p>
 <p>In a meeting, definition first, then the number.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../retention/"><span>Previous</span><strong>Retention</strong></a><a class="pager__next" href="../ab-testing/"><span>Next</span><strong>A/B testing</strong></a></nav>
     </div>

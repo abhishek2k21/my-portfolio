@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Performance Testing with JMeter &amp; k6</p><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/" aria-current="page"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/" aria-current="page"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -126,7 +126,7 @@ not Flipkart traffic</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -140,43 +140,43 @@ not Flipkart traffic</code></pre></figure>
 <ul><li><strong>1. Chaar prakar.</strong> Load test ka maksad hai dekhna ki chosen count pe system apna kaam karta hai ya nahi. Is lesson mein woh count 50 hai. Yeh Flipkart ka peak nahi hai. Aap 50 ko steady rakhte ho, achanak 500 nahi karte. Stress alag hai. Stress jaan boojh kar limit ke paar jaata hai taaki aap dekh sako pehla kya toota: error, timeout, ya bahut slow reply. Dono ko ek naam mat do. Interview mein bolo load holds a count and stress walks past it. Number hamesha assumption likho.</li><li><strong>2. Kya naapna hai.</strong> Sirf average mat padho. Average kuch slow users ko chhupa deta hai. p95 un slow users ko dikhata hai bina ek akele outlier ko poori kahani banaaye. Is lesson mein p95 800 ms hai. p99 aur bhi door ho sakta hai, yahan number nahi diya. Flipkart ka SLA aap invent nahi karte. Aap kehte ho: in this lesson, p95 is 800 ms, and that is an assumption. Agar baad mein table mein p95 badhe, to aap pehle error rate dekho, phir time. Dono alag columns hain.</li><li><strong>3. Kya claim nahi.</strong> Har number ke saath label likho: lesson assumption. Bina label ke 50 users Flipkart ka traffic ban jaata hai reader ke dimaag mein. Aapko woh traffic pata nahi. Aapko unka server count bhi nahi pata. Isliye aap nahi likhte. Interview mein agar koi pooche kitne users chahiye, to bolo I start from a lesson count and I replace it when the team gives a real target. Target unka hota hai. Aapka kaam label hai. File mein users 50 aur label lesson assumption saath hain.</li><li><strong>4. Aage kya.</strong> Agle chapter mein JMeter ka thread group hai, 20 users, ramp 10 seconds, lesson assumption. Uske baad k6 ka script idea hai, 10 virtual users, 30 seconds. Dono tools is course mein start nahi honge. Aap unka shape pehchanoge. Flipkart inme se koi ek use karti ho sakti hai. Aap puchte ho, assume nahi karte. Shape yeh hai: kitne users, kitni der, kya label. Bina in teen ke plan adhoora hai. GUI ke buttons yaad rakhne se pehle yeh teen likho.</li><li><strong>5. Edge.</strong> Roz ka test stress nahi hona chahiye.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Load aur stress mein farq kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Load ek chosen count ko steady rakhta hai. Stress us count ke paar jaata hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Load ek chosen count ko steady rakhta hai. Stress us count ke paar jaata hai.</p>
 <ol><li>Is lesson mein load 50 hai.</li><li>50 Flipkart traffic nahi hai.</li><li>Stress yeh dekhta hai kya toota.</li><li>Dono ko ek naam mat do.</li></ol>
 <p><strong>Edges:</strong> Roz ka test stress nahi hona chahiye.</p></div></details>
 <ol start="2"><li>p95 kya kehta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 95 percent samples is time ya usse kam pe khatam hue. Har user nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 95 percent samples is time ya usse kam pe khatam hue. Har user nahi.</p>
 <ol><li>Is lesson mein 800 ms hai.</li><li>Average tail ko chhupata hai.</li><li>Yeh assumption hai.</li><li>Count ke bina time adhoora hai.</li></ol>
 <p><strong>Edges:</strong> p99 yahan diya nahi gaya.</p></div></details>
 <ol start="3"><li>Soak kis bug ko pakadta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh bug jo pehle minute mein nahi dikhta, jaise dheere badhti memory.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh bug jo pehle minute mein nahi dikhta, jaise dheere badhti memory.</p>
 <ol><li>Spike achanak jump hai.</li><li>Aap ghante ka run nahi chalate.</li><li>Average spike ko gayab karta hai.</li><li>Label hataana mat.</li></ol>
 <p><strong>Edges:</strong> Flash sale claim nahi hai.</p></div></details>
 <ol start="4"><li>Error rate badhe to kya karte ho?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Count nahi badhate. Rukte ho aur dekhte ho kya fail ho raha hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Count nahi badhate. Rukte ho aur dekhte ho kya fail ho raha hai.</p>
 <ol><li>Timeout pass nahi hai.</li><li>Slow 200 alag column hai.</li><li>Yeh quality gate nahi hai.</li><li>tool_started false hai.</li></ol>
 <p><strong>Edges:</strong> Example output graph nahi hai.</p></div></details>
 <ol start="5"><li>50 users ko teen companies pe kyun nahi chipkate?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Unka kaam alag hai. Ek lesson number ek sawal ka hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Unka kaam alag hai. Ek lesson number ek sawal ka hai.</p>
 <ol><li>Aapko traffic pata nahi.</li><li>Compare tab jab same test ho.</li><li>Label likho.</li><li>Private number mat banayo.</li></ol>
 <p><strong>Edges:</strong> Flipkart ka server count nahi likhte.</p></div></details>
 <ol start="6"><li>Is page pe tool kyun nahi chalta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> JMeter aur k6 yahan installed nahi hain. Aap plan ka shape padhte ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> JMeter aur k6 yahan installed nahi hain. Aap plan ka shape padhte ho.</p>
 <ol><li>File git mein reh sakti hai.</li><li>Output example hai.</li><li>Screenshot nahi chahiye.</li><li>Teen cheezein: users, time, label.</li></ol>
 <p><strong>Edges:</strong> Account ki zaroorat nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi yaml: load_users 20, stress_users 40, label lesson assumption, tool_started false. Flipkart SKU mat likhna. p95 invent mat karna. Server mat chalao. Example output mein 20, 40, aur not live traffic likho.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Performance test functional test se alag kyun hai?</summary><div class="qa__a prose"><p>Functional ek user ka sahi jawab dekhta hai. Performance yeh dekhta hai ki bahut scripted users pe system kya karta hai.</p>
+<details class="note qa" id="hi-q1"><summary>Performance test functional test se alag kyun hai?</summary><div class="qa__a prose"><p>Functional ek user ka sahi jawab dekhta hai. Performance yeh dekhta hai ki bahut scripted users pe system kya karta hai.</p>
 <p>Virtual user insaan nahi hai. 50 users is page pe Flipkart traffic nahi, lesson assumption hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Load, stress, soak, spike ek line mein kya hain?</summary><div class="qa__a prose"><p>Load steady count hai. Stress limit ke paar hai. Soak lamba run hai. Spike achanak jump hai.</p>
+<details class="note qa" id="hi-q2"><summary>Load, stress, soak, spike ek line mein kya hain?</summary><div class="qa__a prose"><p>Load steady count hai. Stress limit ke paar hai. Soak lamba run hai. Spike achanak jump hai.</p>
 <p>Inhe ek average mein mat milao. Tool start nahi hota. Number assumption rehta hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>p95 average se better kyun hai?</summary><div class="qa__a prose"><p>Average slow users ko chhupa deta hai. p95 kehta hai 95 percent samples is time ke andar khatam hue.</p>
+<details class="note qa" id="hi-q3"><summary>p95 average se better kyun hai?</summary><div class="qa__a prose"><p>Average slow users ko chhupa deta hai. p95 kehta hai 95 percent samples is time ke andar khatam hue.</p>
 <p>800 ms har user ka wait nahi hai. Yeh lesson number hai. Flipkart SLA invent nahi karte.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Error rate badhne pe count kyun nahi badhte?</summary><div class="qa__a prose"><p>Pehle yeh dekho kya fail ho raha hai. Aur load us sawal ko dhundhla karti hai.</p>
+<details class="note qa" id="hi-q4"><summary>Error rate badhne pe count kyun nahi badhte?</summary><div class="qa__a prose"><p>Pehle yeh dekho kya fail ho raha hai. Aur load us sawal ko dhundhla karti hai.</p>
 <p>Timeout pass nahi hai. Yeh rukna quality gate nahi hai. Woh idea CI mein aayega.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Lesson number ko company traffic kyun nahi kehte?</summary><div class="qa__a prose"><p>Aapko unka traffic pata nahi. Bina label ke reader use sach maan leta hai.</p>
+<details class="note qa" id="hi-q5"><summary>Lesson number ko company traffic kyun nahi kehte?</summary><div class="qa__a prose"><p>Aapko unka traffic pata nahi. Bina label ke reader use sach maan leta hai.</p>
 <p>50 users ek checkout plan hai. Use teen companies pe chipkaana compare nahi hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Tool start kiye bina aap kya dikha sakte ho?</summary><div class="qa__a prose"><p>Plan ka shape: users, limit, aur label. File mein tool_started false hai.</p>
+<details class="note qa" id="hi-q6"><summary>Tool start kiye bina aap kya dikha sakte ho?</summary><div class="qa__a prose"><p>Plan ka shape: users, limit, aur label. File mein tool_started false hai.</p>
 <p>JMeter aur k6 yahan nahi chalte. Example output measured graph nahi hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../jmeter/"><span>Agla</span><strong>JMeter Plan Shape</strong></a></nav>
     </div>
@@ -239,7 +239,7 @@ not Flipkart traffic</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -253,43 +253,43 @@ not Flipkart traffic</code></pre></figure>
 <ul><li><strong>1. Four kinds.</strong> The aim of a load test is to see whether the system still does its job at a chosen count. In this lesson that count is 50. That is not a Flipkart peak. You keep 50 steady. You do not jump to 500. Stress is different. Stress walks past the limit on purpose so you can see what broke first: an error, a timeout, or a very slow reply. Do not give both the same name. In an interview, say load holds a count and stress walks past it. Always label the number as an assumption.</li><li><strong>2. What you measure.</strong> Do not read only the average. An average hides a few slow users. p95 shows those slow users without letting one outlier become the whole story. In this lesson p95 is 800 ms. p99 can sit farther out, and this page does not give that number. You do not invent a Flipkart service target. You say: in this lesson, p95 is 800 ms, and that is an assumption. If a later table shows p95 rising, look at the error rate first, then at time. They are different columns.</li><li><strong>3. What you do not claim.</strong> Write a label next to every number: lesson assumption. Without the label, 50 users becomes Flipkart traffic inside the reader's head. You do not know that traffic. You also do not know their server count. So you do not write it. If an interview asks how many users you need, say you start from a lesson count and you replace it when the team gives a real target. The target is theirs. Your job is the label. In the file, users 50 and the label lesson assumption sit together.</li><li><strong>4. What comes next.</strong> The next chapter has a JMeter thread group: 20 users, a ramp of 10 seconds, a lesson assumption. After that, a k6 script idea: 10 virtual users, 30 seconds. Neither tool will start in this course. You will recognize the shape. A shop like Flipkart might use one of them. You ask. You do not assume. The shape is how many users, how long, and what label. Without those three, a plan is thin. Write those three before you memorize buttons in a window.</li><li><strong>5. Edge.</strong> The everyday test should not be stress.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between load and stress?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Load keeps a chosen count steady. Stress walks past that count.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Load keeps a chosen count steady. Stress walks past that count.</p>
 <ol><li>In this lesson load is 50.</li><li>50 is not Flipkart traffic.</li><li>Stress looks at what broke.</li><li>Do not give both one name.</li></ol>
 <p><strong>Edges:</strong> The everyday test should not be stress.</p></div></details>
 <ol start="2"><li>What does p95 say?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 95 percent of the samples finished at this time or under it. Not every user.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 95 percent of the samples finished at this time or under it. Not every user.</p>
 <ol><li>In this lesson it is 800 ms.</li><li>An average hides the tail.</li><li>This is an assumption.</li><li>Time without a count is thin.</li></ol>
 <p><strong>Edges:</strong> p99 is not given here.</p></div></details>
 <ol start="3"><li>Which bug does a soak catch?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A bug that does not show in the first minute, such as memory that grows slowly.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A bug that does not show in the first minute, such as memory that grows slowly.</p>
 <ol><li>A spike is a sudden jump.</li><li>You do not run it for hours.</li><li>An average makes a spike disappear.</li><li>Do not remove the label.</li></ol>
 <p><strong>Edges:</strong> There is no flash-sale claim.</p></div></details>
 <ol start="4"><li>What do you do when the error rate rises?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> You do not raise the count. You stop and see what is failing.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> You do not raise the count. You stop and see what is failing.</p>
 <ol><li>A timeout is not a pass.</li><li>A slow 200 is a different column.</li><li>This is not a quality gate.</li><li>tool_started is false.</li></ol>
 <p><strong>Edges:</strong> Example output is not a graph.</p></div></details>
 <ol start="5"><li>Why not stick 50 users onto three companies?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Their work differs. One lesson number belongs to one question.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Their work differs. One lesson number belongs to one question.</p>
 <ol><li>You do not know the traffic.</li><li>Compare only from the same test.</li><li>Write the label.</li><li>Do not invent a private number.</li></ol>
 <p><strong>Edges:</strong> You do not write a Flipkart server count.</p></div></details>
 <ol start="6"><li>Why does the tool not run on this page?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> JMeter and k6 are not installed here. You read the shape of a plan.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> JMeter and k6 are not installed here. You read the shape of a plan.</p>
 <ol><li>The file can live in git.</li><li>The output is an example.</li><li>You do not need a screenshot.</li><li>Three things: users, time, and a label.</li></ol>
 <p><strong>Edges:</strong> You do not need an account.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New yaml: load_users 20, stress_users 40, label lesson assumption, tool_started false. Do not write a Flipkart product id. Do not invent a p95. Do not start a server. In the example output write 20, 40, and not live traffic.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>Why is a performance test different from a functional test?</summary><div class="qa__a prose"><p>A functional test looks at the right answer for one user. A performance test looks at what the system does with many scripted users.</p>
+<details class="note qa" id="en-q1"><summary>Why is a performance test different from a functional test?</summary><div class="qa__a prose"><p>A functional test looks at the right answer for one user. A performance test looks at what the system does with many scripted users.</p>
 <p>A virtual user is not a person. 50 users on this page is not Flipkart traffic. It is a lesson assumption.</p></div></details>
-<details class="qa" id="en-q2"><summary>What are load, stress, soak, and spike in one line each?</summary><div class="qa__a prose"><p>Load is a steady count. Stress is past the limit. Soak is a long run. A spike is a sudden jump.</p>
+<details class="note qa" id="en-q2"><summary>What are load, stress, soak, and spike in one line each?</summary><div class="qa__a prose"><p>Load is a steady count. Stress is past the limit. Soak is a long run. A spike is a sudden jump.</p>
 <p>Do not merge them into one average. The tool does not start. The number stays an assumption.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is p95 better than an average?</summary><div class="qa__a prose"><p>An average hides slow users. p95 says 95 percent of the samples finished within this time.</p>
+<details class="note qa" id="en-q3"><summary>Why is p95 better than an average?</summary><div class="qa__a prose"><p>An average hides slow users. p95 says 95 percent of the samples finished within this time.</p>
 <p>800 ms is not every user's wait. It is a lesson number. You do not invent a Flipkart target.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why not raise the count when the error rate rises?</summary><div class="qa__a prose"><p>First see what is failing. More load makes that question cloudy.</p>
+<details class="note qa" id="en-q4"><summary>Why not raise the count when the error rate rises?</summary><div class="qa__a prose"><p>First see what is failing. More load makes that question cloudy.</p>
 <p>A timeout is not a pass. This stop is not a quality gate. That idea arrives in CI.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why not call a lesson number company traffic?</summary><div class="qa__a prose"><p>You do not know their traffic. Without a label, the reader treats it as fact.</p>
+<details class="note qa" id="en-q5"><summary>Why not call a lesson number company traffic?</summary><div class="qa__a prose"><p>You do not know their traffic. Without a label, the reader treats it as fact.</p>
 <p>50 users is one checkout plan. Sticking it onto three companies is not a compare.</p></div></details>
-<details class="qa" id="en-q6"><summary>What can you show without starting the tool?</summary><div class="qa__a prose"><p>The shape of a plan: users, a limit, and a label. The file says tool_started false.</p>
+<details class="note qa" id="en-q6"><summary>What can you show without starting the tool?</summary><div class="qa__a prose"><p>The shape of a plan: users, a limit, and a label. The file says tool_started false.</p>
 <p>JMeter and k6 do not run here. Example output is not a measured graph.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../jmeter/"><span>Next</span><strong>JMeter Plan Shape</strong></a></nav>
     </div>

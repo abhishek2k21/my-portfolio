@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Performance Testing with JMeter &amp; k6</p><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/" aria-current="page"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/" aria-current="page"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -131,7 +131,7 @@ tool not started</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -145,43 +145,43 @@ tool not started</code></pre></figure>
 <ul><li><strong>1. Columns.</strong> Error rate bina total ke bekaar hai. 10 errors 100 requests pe 10 percent hote. 1000 pe 1 percent. File ne dono rakhe hain, requests aur errors, isliye 1 percent check ho sakta hai. PhonePe ka fraud rate aap nahi jaante aur yahan nahi likhte. 1 percent lesson math hai. Timeout ko error mein ginna hai ya alag column, file nahi kehti. Aap alag column invent nahi karte. Jo key nahi hai, uske baare mein not in file likhte ho.</li><li><strong>2. Jo nahi hai.</strong> Agar koi kahe 1000 requests 10 seconds mein, to 100 per second banega. File mein 10 seconds nahi hain. Woh sentence aapka nahi hai. PhonePe ka TPS aap invent karke interview mein mat bolo. Bolo throughput is not in the lesson file because seconds are absent. Yeh jawab kamzor nahi hai. Yeh SDET wala jawab hai. Jo nahi maapa, use chup nahi karte, use not in file kehte hain.</li><li><strong>3. Kaise bolo.</strong> Safe sentence: in the lesson file, 10 of 1000 requests are errors, which is 1 percent, and p95 is 450 ms. Throughput is not in the file. This is not a PhonePe dashboard. Itna bolo aur ruko. Slow mat jodo. Customers mat jodo. Trend mat jodo. 800 ms mat jodo. Yeh discipline result reading hai. Graph ki rangin line baad mein aayegi jab run ho.</li><li><strong>4. Yaad.</strong> Ek minute mein wahi safe sentence. 10 of 1000 is 1 percent. p95 is 450 ms in the lesson file. Throughput is not in the file. This is not a PhonePe dashboard. Users nahi, samples hain. 200 users doosri file hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</li><li><strong>5. Edge.</strong> Timeout ka column invent nahi karte.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>1 percent kaise bana?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 10 errors ko 1000 requests se baanta. Lesson math hai. PhonePe fraud rate nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 10 errors ko 1000 requests se baanta. Lesson math hai. PhonePe fraud rate nahi.</p>
 <ol><li>Total ke bina rate bekaar hai.</li><li>Limit file mein nahi.</li><li>Pass line nahi hai.</li><li>Dashboard live nahi hai.</li></ol>
 <p><strong>Edges:</strong> Timeout ka column invent nahi karte.</p></div></details>
 <ol start="2"><li>450 ms ka kya matlab hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> File kehti hai 95 percent samples 450 ms ke andar. Har payment nahi. PhonePe slow nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> File kehti hai 95 percent samples 450 ms ke andar. Har payment nahi. PhonePe slow nahi.</p>
 <ol><li>Average key nahi hai.</li><li>p99 key nahi hai.</li><li>800 ms doosri file hai.</li><li>Trend ke liye do runs chahiye.</li></ol>
 <p><strong>Edges:</strong> Ek bhi run nahi hua.</p></div></details>
 <ol start="3"><li>Throughput kyun nahi likhte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Seconds file mein nahi hain. Invent mat karo. Likho not in file.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Seconds file mein nahi hain. Invent mat karo. Likho not in file.</p>
 <ol><li>100 per second aapka sentence nahi.</li><li>TPS guess nahi karte.</li><li>Yeh kamzor jawab nahi hai.</li><li>Jo nahi maapa use chhupate nahi.</li></ol>
 <p><strong>Edges:</strong> 10 seconds file mein nahi.</p></div></details>
 <ol start="4"><li>1000 users kyun nahi hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh samples hain. User count file mein nahi. Ek user kai samples bhej sakta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh samples hain. User count file mein nahi. Ek user kai samples bhej sakta hai.</p>
 <ol><li>200 users doosri file hai.</li><li>Customers nahi hain.</li><li>Source result file hai.</li><li>Do numbers bina do sources ke kaato.</li></ol>
 <p><strong>Edges:</strong> PhonePe customers claim nahi.</p></div></details>
 <ol start="5"><li>Safe sentence kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 10 of 1000 is 1 percent, p95 450 ms, throughput not in file, not a PhonePe dashboard.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 10 of 1000 is 1 percent, p95 450 ms, throughput not in file, not a PhonePe dashboard.</p>
 <ol><li>Slow mat jodo.</li><li>Trend mat jodo.</li><li>Phir ruko.</li><li>Hypothetical alag rakho.</li></ol>
 <p><strong>Edges:</strong> 20 percent is file mein nahi.</p></div></details>
 <ol start="6"><li>Gayab key ka kya karte ho?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> not in file likhte ho. Average, p99, seconds, users gayab hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> not in file likhte ho. Average, p99, seconds, users gayab hain.</p>
 <ol><li>Checklist chaar sawal hai.</li><li>Company naam jawab nahi hai.</li><li>Tool ne table nahi banayi.</li><li>Json aapne likhi.</li></ol>
 <p><strong>Edges:</strong> Dashboard naam mat likho.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi json: requests 100, errors 0, error rate 0, p95 not measured, seconds absent, label lesson assumption, not a live dashboard. Purani file mein seconds mat jodo. PhonePe transaction id mat likho. Throughput not in file example output mein likho.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Error rate kaise padhte ho?</summary><div class="qa__a prose"><p>Fails ko total se baanto. 10 of 1000 is 1 percent. Yeh lesson math hai.</p>
+<details class="note qa" id="hi-q1"><summary>Error rate kaise padhte ho?</summary><div class="qa__a prose"><p>Fails ko total se baanto. 10 of 1000 is 1 percent. Yeh lesson math hai.</p>
 <p>PhonePe fraud rate nahi. Limit file mein nahi, isliye theek ya kharab mat kaho.</p></div></details>
-<details class="qa" id="hi-q2"><summary>p95 450 ms kya kehta hai?</summary><div class="qa__a prose"><p>95 percent samples is imaginary table mein 450 ms ke andar khatam hue. Har payment nahi.</p>
+<details class="note qa" id="hi-q2"><summary>p95 450 ms kya kehta hai?</summary><div class="qa__a prose"><p>95 percent samples is imaginary table mein 450 ms ke andar khatam hue. Har payment nahi.</p>
 <p>Average aur p99 file mein nahi. 800 ms doosri file hai. Trend nahi.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Throughput kyun gayab hai?</summary><div class="qa__a prose"><p>Throughput ko seconds chahiye. Seconds key nahi hai. Invent mat karo.</p>
+<details class="note qa" id="hi-q3"><summary>Throughput kyun gayab hai?</summary><div class="qa__a prose"><p>Throughput ko seconds chahiye. Seconds key nahi hai. Invent mat karo.</p>
 <p>not in file likho. PhonePe TPS guess nahi karte.</p></div></details>
-<details class="qa" id="hi-q4"><summary>1000 customers kyun nahi?</summary><div class="qa__a prose"><p>Woh samples hain. User count is file mein nahi. Scenario ke 200 alag source hain.</p>
+<details class="note qa" id="hi-q4"><summary>1000 customers kyun nahi?</summary><div class="qa__a prose"><p>Woh samples hain. User count is file mein nahi. Scenario ke 200 alag source hain.</p>
 <p>Har number ka file naam likho. PhonePe customers claim nahi.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Safe sentence kya rokta hai?</summary><div class="qa__a prose"><p>Woh slow, customers, trend, aur 800 ms ko rokta hai. Sirf file ke numbers rehte hain.</p>
+<details class="note qa" id="hi-q5"><summary>Safe sentence kya rokta hai?</summary><div class="qa__a prose"><p>Woh slow, customers, trend, aur 800 ms ko rokta hai. Sirf file ke numbers rehte hain.</p>
 <p>20 percent hypothetical hai. Use file se alag rakho. Down mat kaho.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Tool ne yeh table banayi?</summary><div class="qa__a prose"><p>Nahi. Aapne json likhi. JMeter aur k6 start nahi hue.</p>
+<details class="note qa" id="hi-q6"><summary>Tool ne yeh table banayi?</summary><div class="qa__a prose"><p>Nahi. Aapne json likhi. JMeter aur k6 start nahi hue.</p>
 <p>not a live dashboard true hai. Dashboard ka naam mat likho.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../scenarios/"><span>Pichla</span><strong>Load Scenarios</strong></a><a class="pager__next" href="../finding-bottlenecks/"><span>Agla</span><strong>Finding the Slow Part</strong></a></nav>
     </div>
@@ -249,7 +249,7 @@ tool not started</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -263,43 +263,43 @@ tool not started</code></pre></figure>
 <ul><li><strong>1. Columns.</strong> An error rate without a total is useless. 10 errors on 100 requests would be 10 percent. On 1000 they are 1 percent. The file keeps both, requests and errors, so the 1 percent can be checked. You do not know a fraud rate at PhonePe and you do not write one here. 1 percent is lesson math. Whether a timeout counts as an error or as its own column, the file does not say. You do not invent that column. For a missing key you write not in file.</li><li><strong>2. What is absent.</strong> If someone says 1000 requests in 10 seconds, that would be 100 per second. The file does not contain 10 seconds. That sentence is not yours. Do not invent a PhonePe rate and say it in an interview. Say throughput is not in the lesson file because seconds are absent. That answer is not weak. It is the SDET answer. What was not measured is not hidden. You call it not in file.</li><li><strong>3. How you say it.</strong> A safe sentence: in the lesson file, 10 of 1000 requests are errors, which is 1 percent, and p95 is 450 ms. Throughput is not in the file. This is not a PhonePe dashboard. Say that and stop. Do not add slow. Do not add customers. Do not add a trend. Do not add 800 ms. That discipline is result reading. A colored line on a graph comes later, when a run exists.</li><li><strong>4. Remember.</strong> In one minute, the same safe sentence. 10 of 1000 is 1 percent. p95 is 450 ms in the lesson file. Throughput is not in the file. This is not a PhonePe dashboard. These are samples, not users. 200 users belong to another file. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.</li><li><strong>5. Edge.</strong> You do not invent a timeout column.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>How did 1 percent appear?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Divide 10 errors by 1000 requests. Lesson math. Not a PhonePe fraud rate.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Divide 10 errors by 1000 requests. Lesson math. Not a PhonePe fraud rate.</p>
 <ol><li>A rate without a total is useless.</li><li>The limit is not in the file.</li><li>There is no pass line.</li><li>The dashboard is not live.</li></ol>
 <p><strong>Edges:</strong> You do not invent a timeout column.</p></div></details>
 <ol start="2"><li>What does 450 ms mean?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The file says 95 percent of samples finished within 450 ms. Not every payment. PhonePe is not slow.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The file says 95 percent of samples finished within 450 ms. Not every payment. PhonePe is not slow.</p>
 <ol><li>There is no average key.</li><li>There is no p99 key.</li><li>800 ms is another file.</li><li>A trend needs two runs.</li></ol>
 <p><strong>Edges:</strong> Not even one run happened.</p></div></details>
 <ol start="3"><li>Why not write throughput?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Seconds are not in the file. Do not invent them. Write not in file.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Seconds are not in the file. Do not invent them. Write not in file.</p>
 <ol><li>100 per second is not your sentence.</li><li>You do not guess a rate.</li><li>This is not a weak answer.</li><li>You do not hide what was not measured.</li></ol>
 <p><strong>Edges:</strong> 10 seconds is not in the file.</p></div></details>
 <ol start="4"><li>Why are 1000 not users?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> They are samples. The user count is not in the file. One user can send many samples.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> They are samples. The user count is not in the file. One user can send many samples.</p>
 <ol><li>200 users belong to another file.</li><li>They are not customers.</li><li>The source is the result file.</li><li>Cut two numbers that lack two sources.</li></ol>
 <p><strong>Edges:</strong> There is no claim of PhonePe customers.</p></div></details>
 <ol start="5"><li>What is the safe sentence?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 10 of 1000 is 1 percent, p95 is 450 ms, throughput is not in the file, and this is not a PhonePe dashboard.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 10 of 1000 is 1 percent, p95 is 450 ms, throughput is not in the file, and this is not a PhonePe dashboard.</p>
 <ol><li>Do not add slow.</li><li>Do not add a trend.</li><li>Then stop.</li><li>Keep a hypothetical apart.</li></ol>
 <p><strong>Edges:</strong> 20 percent is not in this file.</p></div></details>
 <ol start="6"><li>What do you do with a missing key?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> You write not in file. Average, p99, seconds, and users are absent.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> You write not in file. Average, p99, seconds, and users are absent.</p>
 <ol><li>The checklist is four questions.</li><li>The company name is not the answer.</li><li>The tool did not build the table.</li><li>You wrote the json.</li></ol>
 <p><strong>Edges:</strong> Do not write a dashboard name.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New json: requests 100, errors 0, error rate 0, p95 not measured, seconds absent, label lesson assumption, not a live dashboard. Do not add seconds to the old file. Do not write a PhonePe transaction id. Write throughput not in file in the example output.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How do you read an error rate?</summary><div class="qa__a prose"><p>Divide fails by the total. 10 of 1000 is 1 percent. This is lesson math.</p>
+<details class="note qa" id="en-q1"><summary>How do you read an error rate?</summary><div class="qa__a prose"><p>Divide fails by the total. 10 of 1000 is 1 percent. This is lesson math.</p>
 <p>Not a PhonePe fraud rate. The limit is not in the file, so do not call it fine or bad.</p></div></details>
-<details class="qa" id="en-q2"><summary>What does a p95 of 450 ms say?</summary><div class="qa__a prose"><p>95 percent of the samples in this imaginary table finished within 450 ms. Not every payment.</p>
+<details class="note qa" id="en-q2"><summary>What does a p95 of 450 ms say?</summary><div class="qa__a prose"><p>95 percent of the samples in this imaginary table finished within 450 ms. Not every payment.</p>
 <p>Average and p99 are not in the file. 800 ms is another file. There is no trend.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is throughput absent?</summary><div class="qa__a prose"><p>Throughput needs seconds. There is no seconds key. Do not invent it.</p>
+<details class="note qa" id="en-q3"><summary>Why is throughput absent?</summary><div class="qa__a prose"><p>Throughput needs seconds. There is no seconds key. Do not invent it.</p>
 <p>Write not in file. Do not guess a PhonePe rate.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why not 1000 customers?</summary><div class="qa__a prose"><p>They are samples. The user count is not in this file. The scenario 200 has a different source.</p>
+<details class="note qa" id="en-q4"><summary>Why not 1000 customers?</summary><div class="qa__a prose"><p>They are samples. The user count is not in this file. The scenario 200 has a different source.</p>
 <p>Write a file name for every number. There is no claim of PhonePe customers.</p></div></details>
-<details class="qa" id="en-q5"><summary>What does the safe sentence stop?</summary><div class="qa__a prose"><p>It stops slow, customers, a trend, and 800 ms. Only the file's numbers remain.</p>
+<details class="note qa" id="en-q5"><summary>What does the safe sentence stop?</summary><div class="qa__a prose"><p>It stops slow, customers, a trend, and 800 ms. Only the file's numbers remain.</p>
 <p>20 percent is a hypothetical. Keep it apart from the file. Do not say down.</p></div></details>
-<details class="qa" id="en-q6"><summary>Did a tool build this table?</summary><div class="qa__a prose"><p>No. You wrote json. JMeter and k6 did not start.</p>
+<details class="note qa" id="en-q6"><summary>Did a tool build this table?</summary><div class="qa__a prose"><p>No. You wrote json. JMeter and k6 did not start.</p>
 <p>not a live dashboard is true. Do not write a dashboard name.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../scenarios/"><span>Previous</span><strong>Load Scenarios</strong></a><a class="pager__next" href="../finding-bottlenecks/"><span>Next</span><strong>Finding the Slow Part</strong></a></nav>
     </div>

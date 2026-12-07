@@ -33,7 +33,7 @@
   --line-strong: #cbbfaa;
   --accent: #0f5c4c;
   --accent-ink: #f6f1e7;
-  --clay: #9a3b12;
+  --clay: var(--accent);
   --sidebar: #ebe4d4;
   --shadow: 0 1px 0 rgba(60, 42, 20, 0.04);
   --code-bg: #231f1b;
@@ -61,7 +61,7 @@
   --line-strong: #554c41;
   --accent: #8ed4c2;
   --accent-ink: #10211c;
-  --clay: #f0a07a;
+  --clay: var(--accent);
   --sidebar: #100e0c;
   --shadow: none;
   --code-bg: #0c0b0a;
@@ -86,7 +86,7 @@ body {
 
 body.nav-open { overflow: hidden; }
 
-::selection { background: #e4c56a; color: #1b1612; }
+::selection { background: color-mix(in srgb, var(--accent) 35%, white); color: var(--ink); }
 
 a { color: inherit; }
 
@@ -427,6 +427,38 @@ main,
   background: var(--accent);
 }
 
+.progress-label { margin: 0.9rem 0 0.4rem; color: var(--muted); }
+
+.track-cards { display: grid; gap: 0.9rem; margin-top: 1.6rem; }
+
+.track-card {
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem 1.1rem 0.4rem;
+}
+
+.track-card h2 { margin: 0 0 0.35rem; font-size: 1.45rem; }
+
+.track-card p { margin: 0; color: var(--muted); }
+
+.track-courses { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+
+.track-courses a {
+  display: flex;
+  gap: 0.7rem;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.track-courses .num {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  width: 1.4rem;
+}
+
 .block { margin-top: 2.2rem; }
 
 .post-list,
@@ -523,10 +555,10 @@ main,
 .toc > ol > li { margin-top: 0.35rem; }
 
 .prose {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.125rem;
-  line-height: 1.72;
-  max-width: 68ch;
+  line-height: 1.7;
+  max-width: 70ch;
 }
 
 .prose h2,

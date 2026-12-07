@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Cloud Basics with AWS</p><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/" aria-current="page"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/" aria-current="page"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -133,7 +133,7 @@ no account id in file</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -147,43 +147,43 @@ no account id in file</code></pre></figure>
 <ul><li><strong>1. Instance, image, type.</strong> ImageId batata hai kaun si disk se boot hoga. Type, jaise t3.micro, CPU aur memory ka size hai. MinCount aur MaxCount is sample mein 1 hain, kyunki hum ek hi demo machine ki baat kar rahe hain. Yeh numbers lesson choice hain, kisi live fleet ka count nahi. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.</li><li><strong>2. What you do not copy.</strong> ami- se shuru hone wali asli ids hoti hain, lekin ami-placeholder unme se nahi hai. Maine aisa isliye likha taaki koi is page se copy karke galat image start na kar de. Region badalne pe AMI id bhi badalti hai. Catalog dekho, page ko source mat banao. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.</li><li><strong>3. Stop and cost.</strong> Instance jab running hota hai tab paise lagte hain, chahe aap use na karo. Yeh course aapka bill nahi bachata, kyunki yahan se koi instance start nahi hota. Jab aap khud try karo, practice ke baad stop ya terminate karna. Bhoolna hi sabse common bill hai. Yeh page AWS call nahi karti.</li><li><strong>4. Read the JSON.</strong> JSON strict hai: double quotes, koi trailing comma nahi. ImageId, InstanceType, MinCount, MaxCount, phir tag. Example output sirf itna kehta hai ki request shape valid hai. Usme instance id nahi hai, kyunki maine koi instance id invent nahi ki.</li><li><strong>5. Edge.</strong> ami- se shuru hona akela kaafi nahi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>EC2 instance kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek virtual machine jo image aur size se start hoti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek virtual machine jo image aur size se start hoti hai.</p>
 <ol><li>Image disk hai.</li><li>Type size hai.</li><li>Yahan se start nahi hota.</li></ol>
 <p><strong>Edges:</strong> Ek instance fleet nahi hai.</p></div></details>
 <ol start="2"><li>ami-placeholder ko chalana kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh asli AMI id nahi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh asli AMI id nahi hai.</p>
 <ol><li>Catalog se id lo.</li><li>Region badalne pe id badalti hai.</li><li>Account id file mein nahi hai.</li></ol>
 <p><strong>Edges:</strong> ami- se shuru hona akela kaafi nahi.</p></div></details>
 <ol start="3"><li>t3.micro number kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh instance type ka naam hai, measured load nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh instance type ka naam hai, measured load nahi.</p>
 <ol><li>Chhota type test ke liye hai.</li><li>Production size baad mein.</li><li>Yahan load measure nahi hua.</li></ol>
 <p><strong>Edges:</strong> Count 1 bhi lesson choice hai.</p></div></details>
 <ol start="4"><li>Private key JSON mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki woh secret hai aur git mein nahi jana chahiye.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki woh secret hai aur git mein nahi jana chahiye.</p>
 <ol><li>KeyName field bhi omit hai.</li><li>User data mein secret mat daalo.</li><li>Tags security nahi hain.</li></ol>
 <p><strong>Edges:</strong> Password default login nahi hai.</p></div></details>
 <ol start="5"><li>Stop aur terminate mein farak?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Stop band karta hai, terminate hata deta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Stop band karta hai, terminate hata deta hai.</p>
 <ol><li>Sample sirf start shape hai.</li><li>Running pe bill banta hai.</li><li>Practice ke baad band karo.</li></ol>
 <p><strong>Edges:</strong> Is page ne bill nahi banaya.</p></div></details>
 <ol start="6"><li>Example output mein instance id kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki id invent nahi karni.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki id invent nahi karni.</p>
 <ol><li>shape accepted kaafi hai.</li><li>Asli id aapki run degi.</li><li>Use yahan paste mat karna.</li></ol>
 <p><strong>Edges:</strong> i- se shuru id aapki hogi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe EC2 start JSON ka shape likho: ImageId ko ami-placeholder hi rehne do, type t3.micro, count 1, Name tag demo-web. Neeche teen lines likho: AMI kya hai, account id yahan kyun nahi hai, aur practice ke baad stop kyun karna hai. Koi 12 digit number mat likhna. Security group id bhi mat banao.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>EC2 ko interview mein kaise samjhaoge?</summary><div class="qa__a prose"><p>Main bolunga ki EC2 virtual machine hai. AMI disk ka template hai, instance type size hai, aur instance woh running machine hai. Ek machine demo ke liye theek hai, users ke liye baad mein load balancer chahiye.</p>
+<details class="note qa" id="hi-q1"><summary>EC2 ko interview mein kaise samjhaoge?</summary><div class="qa__a prose"><p>Main bolunga ki EC2 virtual machine hai. AMI disk ka template hai, instance type size hai, aur instance woh running machine hai. Ek machine demo ke liye theek hai, users ke liye baad mein load balancer chahiye.</p>
 <p>Phir main bolunga ki sample ami-placeholder asli id nahi hai aur account id file mein nahi hoti. Private key git mein nahi jaati. Yahan se koi instance start nahi hota.</p></div></details>
-<details class="qa" id="hi-q2"><summary>AMI aur instance type alag kyun hain?</summary><div class="qa__a prose"><p>AMI batati hai disk pe kya hai, jaise OS. Instance type batata hai kitni CPU aur memory milegi. Dono ko ek field mat samajhna. ImageId aur InstanceType alag keys hain.</p>
+<details class="note qa" id="hi-q2"><summary>AMI aur instance type alag kyun hain?</summary><div class="qa__a prose"><p>AMI batati hai disk pe kya hai, jaise OS. Instance type batata hai kitni CPU aur memory milegi. Dono ko ek field mat samajhna. ImageId aur InstanceType alag keys hain.</p>
 <p>t3.micro ek real type ka naam hai, measured load nahi. Chhote test ke liye chhota type kaafi hai. Production size tab choose karo jab apna load pata ho.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Account id is lesson mein kyun nahi hai?</summary><div class="qa__a prose"><p>Kyunki main use invent nahi kar sakta. Account id aapke account ki hai, sample ki nahi. 12 digit number yahan likhna jhoot hota. Security group id bhi isliye gayab hai.</p>
+<details class="note qa" id="hi-q3"><summary>Account id is lesson mein kyun nahi hai?</summary><div class="qa__a prose"><p>Kyunki main use invent nahi kar sakta. Account id aapke account ki hai, sample ki nahi. 12 digit number yahan likhna jhoot hota. Security group id bhi isliye gayab hai.</p>
 <p>Region jaise ap-south-1 jagah ka naam ho sakta hai, lekin is JSON mein region field nahi hai. Catalog us region ka dekho jahan aap kaam karte ho.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Stop aur terminate interview mein kaise alag karoge?</summary><div class="qa__a prose"><p>Stop instance ko band karta hai aur disk aksar rehta hai. Terminate instance ko hata deta hai. Dono billing ko kam karte hain, lekin terminate wapas nahi aata usi instance id ke saath.</p>
+<details class="note qa" id="hi-q4"><summary>Stop aur terminate interview mein kaise alag karoge?</summary><div class="qa__a prose"><p>Stop instance ko band karta hai aur disk aksar rehta hai. Terminate instance ko hata deta hai. Dono billing ko kam karte hain, lekin terminate wapas nahi aata usi instance id ke saath.</p>
 <p>Sample JSON start ka shape hai, stop ka nahi. Practice ke baad band karna aapka kaam hai. Is page ne koi machine on nahi ki.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Tags ko security kyun nahi kehte?</summary><div class="qa__a prose"><p>Tags sirf labels hain, jaise Name demo-web. Woh network ko band nahi karte. Security group, private key, aur public IP alag decisions hain.</p>
+<details class="note qa" id="hi-q5"><summary>Tags ko security kyun nahi kehte?</summary><div class="qa__a prose"><p>Tags sirf labels hain, jaise Name demo-web. Woh network ko band nahi karte. Security group, private key, aur public IP alag decisions hain.</p>
 <p>Is sample mein security group id nahi hai. Use invent karna galat hota. Pehle label aur image samjho, phir network rules.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Example output kitna live hai?</summary><div class="qa__a prose"><p>Woh sirf itna kehta hai ki shape accepted hai aur account id file mein nahi hai. Koi instance id nahi di gayi. Is page ne EC2 API call nahi ki.</p>
+<details class="note qa" id="hi-q6"><summary>Example output kitna live hai?</summary><div class="qa__a prose"><p>Woh sirf itna kehta hai ki shape accepted hai aur account id file mein nahi hai. Koi instance id nahi di gayi. Is page ne EC2 API call nahi ki.</p>
 <p>Jab aap khud chalaoge tab i- se id aayegi. Use is lesson mein wapas mat likhna. Bill bhi tab banta hai jab instance running ho, yahan nahi.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../s3/"><span>Agla</span><strong>S3</strong></a></nav>
     </div>
@@ -253,7 +253,7 @@ no account id in file</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -267,43 +267,43 @@ no account id in file</code></pre></figure>
 <ul><li><strong>1. Instance, image, type.</strong> ImageId says which disk the instance boots from. The type, such as t3.micro, is the CPU and memory size. MinCount and MaxCount are 1 in this sample because we are talking about one demo machine. Those numbers are lesson choices, not a count from a live fleet. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.</li><li><strong>2. What you do not copy.</strong> Real ids start with ami-, but ami-placeholder is not one of them. I wrote it that way so nobody copies this page and starts the wrong image. When the region changes, the AMI id changes too. Read the catalog. Do not treat this page as the source. Least privilege means the policy allows only the action you named on purpose.</li><li><strong>3. Stop and cost.</strong> An instance costs money while it is running, even if you are not using it. This course does not save you a bill, because no instance starts from here. When you try it yourself, stop or terminate after practice. Forgetting is the most common bill. This page does not call AWS.</li><li><strong>4. Read the JSON.</strong> The JSON is strict: double quotes, and no trailing comma. ImageId, InstanceType, MinCount, MaxCount, then the tag. The example output only says the request shape is valid. It has no instance id, because I did not invent an instance id.</li><li><strong>5. Edge.</strong> Starting with ami- is not enough by itself.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is an EC2 instance?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A virtual machine that starts from an image and a size.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A virtual machine that starts from an image and a size.</p>
 <ol><li>The image is the disk.</li><li>The type is the size.</li><li>Nothing starts from here.</li></ol>
 <p><strong>Edges:</strong> One instance is not a fleet.</p></div></details>
 <ol start="2"><li>Why should you not launch ami-placeholder?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is not a real AMI id.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is not a real AMI id.</p>
 <ol><li>Take the id from the catalog.</li><li>The id changes when the region changes.</li><li>The account id is not in the file.</li></ol>
 <p><strong>Edges:</strong> Starting with ami- is not enough by itself.</p></div></details>
 <ol start="3"><li>Why is t3.micro not a measurement?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is an instance type name, not a measured load.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is an instance type name, not a measured load.</p>
 <ol><li>A small type is for a test.</li><li>Production size comes later.</li><li>No load was measured here.</li></ol>
 <p><strong>Edges:</strong> The count of 1 is also a lesson choice.</p></div></details>
 <ol start="4"><li>Why is the private key not in the JSON?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because it is a secret and should not enter git.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because it is a secret and should not enter git.</p>
 <ol><li>The KeyName field is omitted too.</li><li>Do not put a secret in user data.</li><li>Tags are not security.</li></ol>
 <p><strong>Edges:</strong> A password is not the default login.</p></div></details>
 <ol start="5"><li>What is the difference between stop and terminate?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Stop turns it off, terminate removes it.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Stop turns it off, terminate removes it.</p>
 <ol><li>The sample is only a start shape.</li><li>A running instance creates a bill.</li><li>Turn it off after practice.</li></ol>
 <p><strong>Edges:</strong> This page did not create a bill.</p></div></details>
 <ol start="6"><li>Why is there no instance id in the example output?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because an id should not be invented.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because an id should not be invented.</p>
 <ol><li>shape accepted is enough.</li><li>Your own run will give the real id.</li><li>Do not paste it back here.</li></ol>
 <p><strong>Edges:</strong> An id that starts with i- will be yours.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write the shape of an EC2 start JSON: leave ImageId as ami-placeholder, type t3.micro, count 1, and a Name tag demo-web. Under it, write three lines: what an AMI is, why an account id is not here, and why you stop after practice. Do not write a 12 digit number. Do not invent a security group id.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How would you explain EC2 in an interview?</summary><div class="qa__a prose"><p>I would say EC2 is a virtual machine. An AMI is the disk template, the instance type is the size, and the instance is the running machine. One machine is fine for a demo. Users need a load balancer later.</p>
+<details class="note qa" id="en-q1"><summary>How would you explain EC2 in an interview?</summary><div class="qa__a prose"><p>I would say EC2 is a virtual machine. An AMI is the disk template, the instance type is the size, and the instance is the running machine. One machine is fine for a demo. Users need a load balancer later.</p>
 <p>Then I would say the sample ami-placeholder is not a real id and an account id does not belong in the file. A private key does not go into git. No instance starts from here.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why are an AMI and an instance type different?</summary><div class="qa__a prose"><p>An AMI says what is on the disk, such as the operating system. An instance type says how much CPU and memory you get. Do not treat them as one field. ImageId and InstanceType are different keys.</p>
+<details class="note qa" id="en-q2"><summary>Why are an AMI and an instance type different?</summary><div class="qa__a prose"><p>An AMI says what is on the disk, such as the operating system. An instance type says how much CPU and memory you get. Do not treat them as one field. ImageId and InstanceType are different keys.</p>
 <p>t3.micro is a real type name, not a measured load. A small type is enough for a small test. Choose a production size when you know your own load.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is an account id absent from this lesson?</summary><div class="qa__a prose"><p>Because I must not invent one. An account id belongs to your account, not to the sample. Writing a 12 digit number here would be a fake. The security group id is missing for the same reason.</p>
+<details class="note qa" id="en-q3"><summary>Why is an account id absent from this lesson?</summary><div class="qa__a prose"><p>Because I must not invent one. An account id belongs to your account, not to the sample. Writing a 12 digit number here would be a fake. The security group id is missing for the same reason.</p>
 <p>A region such as ap-south-1 can be a place name, but this JSON has no region field. Read the catalog for the region where you work.</p></div></details>
-<details class="qa" id="en-q4"><summary>How would you separate stop and terminate in an interview?</summary><div class="qa__a prose"><p>Stop turns the instance off and the disk often remains. Terminate removes the instance. Both reduce the bill, but terminate does not come back with the same instance id.</p>
+<details class="note qa" id="en-q4"><summary>How would you separate stop and terminate in an interview?</summary><div class="qa__a prose"><p>Stop turns the instance off and the disk often remains. Terminate removes the instance. Both reduce the bill, but terminate does not come back with the same instance id.</p>
 <p>The sample JSON is a start shape, not a stop. Turning it off after practice is your job. This page did not turn a machine on.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why do you not call tags security?</summary><div class="qa__a prose"><p>Tags are only labels, such as Name demo-web. They do not close the network. A security group, a private key, and a public IP are separate decisions.</p>
+<details class="note qa" id="en-q5"><summary>Why do you not call tags security?</summary><div class="qa__a prose"><p>Tags are only labels, such as Name demo-web. They do not close the network. A security group, a private key, and a public IP are separate decisions.</p>
 <p>This sample has no security group id. Inventing one would be wrong. Learn the label and the image first, then the network rules.</p></div></details>
-<details class="qa" id="en-q6"><summary>How live is the example output?</summary><div class="qa__a prose"><p>It only says the shape was accepted and that the file has no account id. No instance id is given. This page did not call the EC2 API.</p>
+<details class="note qa" id="en-q6"><summary>How live is the example output?</summary><div class="qa__a prose"><p>It only says the shape was accepted and that the file has no account id. No instance id is given. This page did not call the EC2 API.</p>
 <p>When you run it yourself, an id starting with i- will appear. Do not write it back into this lesson. A bill appears when an instance is running, not here.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../s3/"><span>Next</span><strong>S3</strong></a></nav>
     </div>

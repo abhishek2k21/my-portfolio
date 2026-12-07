@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Cloud Basics with AWS</p><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/" aria-current="page"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/" aria-current="page"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -126,7 +126,7 @@ lesson choices, no account id</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -140,43 +140,43 @@ lesson choices, no account id</code></pre></figure>
 <ul><li><strong>1. Three numbers.</strong> MinSize woh floor hai jisase kam instances nahi rehni chahiye. DesiredCapacity target hai. MaxSize ceiling hai. Sample mein floor 1, target 1, ceiling 2 hai taaki aap do machines se aage na socho is lesson mein. Yeh load test ka result nahi hai. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.</li><li><strong>2. Health and replace.</strong> HealthCheckType ELB ka matlab hai group load balancer ke health ko maane. Agar target unhealthy hai to group use replace kar sakta hai. EC2 health alag check hai. Sample ELB isliye likhta hai kyunki pichla chapter balancer tha. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.</li><li><strong>3. What you attach later.</strong> ASG ko subnets chahiye hote hain taaki instance kisi network mein boot ho. Sample VPCZoneIdentifier chhodta hai. Aap apni subnet ids lagana jab VPC ho. demo-orders-asg naam placeholder hai.</li><li><strong>4. Read the JSON.</strong> Keys hain: AutoScalingGroupName, MinSize, MaxSize, DesiredCapacity, HealthCheckType. Koi metric, koi subnet, koi template nahi. Itna padh kar aap group ko count keeper samajh sakte ho. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.</li><li><strong>5. Edge.</strong> Ek ke bina doosra adhura ho sakta hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>ASG aur load balancer ka farak?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> ASG count rakhta hai. Balancer traffic baantta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> ASG count rakhta hai. Balancer traffic baantta hai.</p>
 <ol><li>Dono alag services hain.</li><li>ELB health group ko signal de sakta hai.</li><li>Sample policy nahi hai.</li></ol>
 <p><strong>Edges:</strong> Ek ke bina doosra adhura ho sakta hai.</p></div></details>
 <ol start="2"><li>Min, desired, max ka order kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Min desired se chhota ya barabar, desired max se chhota ya barabar.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Min desired se chhota ya barabar, desired max se chhota ya barabar.</p>
 <ol><li>Sample 1, 1, 2 hai.</li><li>Yeh load test nahi.</li><li>Desired ko max se upar mat likho.</li></ol>
 <p><strong>Edges:</strong> Numbers lesson choices hain.</p></div></details>
 <ol start="3"><li>CPU percent yahan kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki koi metric collect nahi hui.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki koi metric collect nahi hui.</p>
 <ol><li>Policy sample mein nahi.</li><li>Threshold aapka faisla hoga.</li><li>70 percent copy mat karo.</li></ol>
 <p><strong>Edges:</strong> Pehle desired haath se samjho.</p></div></details>
 <ol start="4"><li>Scale in dangerous kyun ho sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> User abhi us instance pe ho sakta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> User abhi us instance pe ho sakta hai.</p>
 <ol><li>Balancer pehle bahar kare.</li><li>Draining seconds sample mein nahi.</li><li>Docs se default padho.</li></ol>
 <p><strong>Edges:</strong> SSH se fix replace nahi hai.</p></div></details>
 <ol start="5"><li>Subnet id ASG mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki id invent nahi karni. VPC ke baad aati hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki id invent nahi karni. VPC ke baad aati hai.</p>
 <ol><li>demo-orders-asg placeholder hai.</li><li>Template id bhi nahi hai.</li><li>AMI catalog se lo.</li></ol>
 <p><strong>Edges:</strong> Order VPC, balancer, phir ASG.</p></div></details>
 <ol start="6"><li>Max 2 ko budget se kaise jodoge?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Max ceiling hai. Zyada machines zyada bill ho sakti hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Max ceiling hai. Zyada machines zyada bill ho sakti hain.</p>
 <ol><li>100 anjaane mein mat likho.</li><li>Yeh page start nahi karti.</li><li>Desired 1 practice ke liye hai.</li></ol>
 <p><strong>Edges:</strong> Ola ka fleet size nahi hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe ASG likho: naam my-demo-asg, min 1, desired 1, max 2, health ELB. Neeche likho ki yeh numbers lesson choices hain aur subnet id kyun nahi likhni. Scale out aur scale in ko do alag lines mein define karo. Account id aur CPU percent mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>ASG ko ek line mein kya kahenge?</summary><div class="qa__a prose"><p>Woh group jo instances ki count desired number ke paas rakhta hai, aur gira hua instance replace kar sakta hai.</p>
+<details class="note qa" id="hi-q1"><summary>ASG ko ek line mein kya kahenge?</summary><div class="qa__a prose"><p>Woh group jo instances ki count desired number ke paas rakhta hai, aur gira hua instance replace kar sakta hai.</p>
 <p>Balancer traffic baantta hai. ASG count rakhta hai. Dono ko ek service mat bolo.</p></div></details>
-<details class="qa" id="hi-q2"><summary>1, 1, aur 2 ko metric kyun nahi maante?</summary><div class="qa__a prose"><p>Woh lesson choices hain, kisi rush hour ka count nahi. Koi CPU percent collect nahi hua. Ola ka fleet size nahi hai.</p>
+<details class="note qa" id="hi-q2"><summary>1, 1, aur 2 ko metric kyun nahi maante?</summary><div class="qa__a prose"><p>Woh lesson choices hain, kisi rush hour ka count nahi. Koi CPU percent collect nahi hua. Ola ka fleet size nahi hai.</p>
 <p>Jab aap policy lagao tab threshold aapka faisla hoga. Blog ka 70 copy karke production mat kehna.</p></div></details>
-<details class="qa" id="hi-q3"><summary>HealthCheckType ELB ka matlab kya hai?</summary><div class="qa__a prose"><p>Group balancer ke health signal ko maanta hai. Unhealthy target replace ho sakta hai. EC2 health alag check hai.</p>
+<details class="note qa" id="hi-q3"><summary>HealthCheckType ELB ka matlab kya hai?</summary><div class="qa__a prose"><p>Group balancer ke health signal ko maanta hai. Unhealthy target replace ho sakta hai. EC2 health alag check hai.</p>
 <p>Launch template is sample mein nahi hai. Template id invent nahi karni. SSH se machine fix karke replace mat samajhna.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Scale out aur scale in alag kaise hain?</summary><div class="qa__a prose"><p>Out count badhata hai. In count ghatata hai. In ke waqt user abhi instance pe ho sakta hai, isliye balancer pehle use hataaye.</p>
+<details class="note qa" id="hi-q4"><summary>Scale out aur scale in alag kaise hain?</summary><div class="qa__a prose"><p>Out count badhata hai. In count ghatata hai. In ke waqt user abhi instance pe ho sakta hai, isliye balancer pehle use hataaye.</p>
 <p>Sample mein policy nahi hai, isliye automatic nahi hai. Draining seconds yahan nahi likhe. Docs padho.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Max ko chhota kyun rakha?</summary><div class="qa__a prose"><p>Taaki galti se bahut si machines na khulen. Max budget cap hai. 100 anjaane mein mat likhna. Yeh page instance start nahi karti.</p>
+<details class="note qa" id="hi-q5"><summary>Max ko chhota kyun rakha?</summary><div class="qa__a prose"><p>Taaki galti se bahut si machines na khulen. Max budget cap hai. 100 anjaane mein mat likhna. Yeh page instance start nahi karti.</p>
 <p>Desired 1 practice ke liye kaafi hai. Create tabhi hoga jab aap apne account mein chalao.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Subnet id is JSON mein kyun nahi?</summary><div class="qa__a prose"><p>Id invent nahi karni. ASG network ke bina boot nahi hota, lekin network pehle VPC chapter mein hai. Apni id baad mein lagana.</p>
+<details class="note qa" id="hi-q6"><summary>Subnet id is JSON mein kyun nahi?</summary><div class="qa__a prose"><p>Id invent nahi karni. ASG network ke bina boot nahi hota, lekin network pehle VPC chapter mein hai. Apni id baad mein lagana.</p>
 <p>Template aur AMI bhi alag hain. ami-placeholder ko catalog se replace karna, yahan se launch nahi.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../load-balancer/"><span>Pichla</span><strong>Load balancer</strong></a><a class="pager__next" href="../lambda/"><span>Agla</span><strong>Lambda</strong></a></nav>
     </div>
@@ -239,7 +239,7 @@ lesson choices, no account id</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -253,43 +253,43 @@ lesson choices, no account id</code></pre></figure>
 <ul><li><strong>1. Three numbers.</strong> MinSize is the floor. You should not go below it. DesiredCapacity is the target. MaxSize is the ceiling. In the sample the floor is 1, the target is 1, and the ceiling is 2, so this lesson does not think past two machines. This is not a load test result. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.</li><li><strong>2. Health and replace.</strong> HealthCheckType ELB means the group trusts the load balancer health. If a target is unhealthy, the group can replace it. EC2 health is a different check. The sample writes ELB because the previous chapter was the balancer. The output below is an example. This site did not call a cloud API. This remains only a learning example, not a number from a live account, so do not treat the copy as production.</li><li><strong>3. What you attach later.</strong> An ASG needs subnets so an instance boots inside a network. The sample omits VPCZoneIdentifier. Put your own subnet ids in when you have a VPC. The name demo-orders-asg is a placeholder.</li><li><strong>4. Read the JSON.</strong> The keys are AutoScalingGroupName, MinSize, MaxSize, DesiredCapacity, and HealthCheckType. There is no metric, no subnet, and no template. After reading that, you can see the group as a count keeper. The output below is an example. This site did not call a cloud API.</li><li><strong>5. Edge.</strong> One without the other can be incomplete.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between an ASG and a load balancer?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The ASG keeps the count. The balancer spreads traffic.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The ASG keeps the count. The balancer spreads traffic.</p>
 <ol><li>They are different services.</li><li>ELB health can signal the group.</li><li>The sample has no policy.</li></ol>
 <p><strong>Edges:</strong> One without the other can be incomplete.</p></div></details>
 <ol start="2"><li>What is the order of min, desired, and max?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Min is less than or equal to desired, and desired is less than or equal to max.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Min is less than or equal to desired, and desired is less than or equal to max.</p>
 <ol><li>The sample is 1, 1, 2.</li><li>This is not a load test.</li><li>Do not write desired above max.</li></ol>
 <p><strong>Edges:</strong> The numbers are lesson choices.</p></div></details>
 <ol start="3"><li>Why is there no CPU percent here?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because no metric was collected.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because no metric was collected.</p>
 <ol><li>There is no policy in the sample.</li><li>The threshold will be your decision.</li><li>Do not copy 70 percent.</li></ol>
 <p><strong>Edges:</strong> Understand desired by hand first.</p></div></details>
 <ol start="4"><li>Why can scale in be dangerous?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A user may still be on that instance.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A user may still be on that instance.</p>
 <ol><li>The balancer should remove it first.</li><li>Draining seconds are not in the sample.</li><li>Read the default from the docs.</li></ol>
 <p><strong>Edges:</strong> An SSH fix is not a replacement.</p></div></details>
 <ol start="5"><li>Why is there no subnet id in the ASG?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because the id should not be invented. It comes after the VPC.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because the id should not be invented. It comes after the VPC.</p>
 <ol><li>demo-orders-asg is a placeholder.</li><li>There is no template id either.</li><li>Take the AMI from the catalog.</li></ol>
 <p><strong>Edges:</strong> The order is VPC, balancer, then ASG.</p></div></details>
 <ol start="6"><li>How do you connect max 2 to a budget?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Max is the ceiling. More machines can mean a larger bill.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Max is the ceiling. More machines can mean a larger bill.</p>
 <ol><li>Do not write 100 by accident.</li><li>This page does not start one.</li><li>Desired 1 is for practice.</li></ol>
 <p><strong>Edges:</strong> It is not an Ola fleet size.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write an ASG: name my-demo-asg, min 1, desired 1, max 2, health ELB. Under it, write that these numbers are lesson choices and why you do not write a subnet id. Define scale out and scale in on two separate lines. Do not write an account id or a CPU percent.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What do you call an ASG in one line?</summary><div class="qa__a prose"><p>It is the group that keeps the instance count near a desired number and can replace an instance that fell over.</p>
+<details class="note qa" id="en-q1"><summary>What do you call an ASG in one line?</summary><div class="qa__a prose"><p>It is the group that keeps the instance count near a desired number and can replace an instance that fell over.</p>
 <p>A balancer spreads traffic. An ASG keeps the count. Do not call them one service.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why do you not treat 1, 1, and 2 as metrics?</summary><div class="qa__a prose"><p>They are lesson choices, not a rush-hour count. No CPU percent was collected. It is not an Ola fleet size.</p>
+<details class="note qa" id="en-q2"><summary>Why do you not treat 1, 1, and 2 as metrics?</summary><div class="qa__a prose"><p>They are lesson choices, not a rush-hour count. No CPU percent was collected. It is not an Ola fleet size.</p>
 <p>When you add a policy, the threshold will be your decision. Do not copy 70 from a blog and call it production.</p></div></details>
-<details class="qa" id="en-q3"><summary>What does HealthCheckType ELB mean?</summary><div class="qa__a prose"><p>The group trusts the balancer's health signal. An unhealthy target can be replaced. EC2 health is a different check.</p>
+<details class="note qa" id="en-q3"><summary>What does HealthCheckType ELB mean?</summary><div class="qa__a prose"><p>The group trusts the balancer's health signal. An unhealthy target can be replaced. EC2 health is a different check.</p>
 <p>The launch template is not in the sample. Do not invent a template id. Do not treat an SSH fix as a replacement.</p></div></details>
-<details class="qa" id="en-q4"><summary>How are scale out and scale in different?</summary><div class="qa__a prose"><p>Out raises the count. In lowers it. During in, a user may still be on the instance, so the balancer should remove it first.</p>
+<details class="note qa" id="en-q4"><summary>How are scale out and scale in different?</summary><div class="qa__a prose"><p>Out raises the count. In lowers it. During in, a user may still be on the instance, so the balancer should remove it first.</p>
 <p>The sample has no policy, so it is not automatic. Draining seconds are not written here. Read the docs.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is max kept small?</summary><div class="qa__a prose"><p>So a mistake cannot open a crowd of machines. Max is a budget cap. Do not write 100 by accident. This page starts no instance.</p>
+<details class="note qa" id="en-q5"><summary>Why is max kept small?</summary><div class="qa__a prose"><p>So a mistake cannot open a crowd of machines. Max is a budget cap. Do not write 100 by accident. This page starts no instance.</p>
 <p>Desired 1 is enough for practice. A create happens only when you run it in your own account.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is the subnet id missing from this JSON?</summary><div class="qa__a prose"><p>The id should not be invented. An ASG does not boot without a network, but the network was the VPC chapter. Put your own id in later.</p>
+<details class="note qa" id="en-q6"><summary>Why is the subnet id missing from this JSON?</summary><div class="qa__a prose"><p>The id should not be invented. An ASG does not boot without a network, but the network was the VPC chapter. Put your own id in later.</p>
 <p>The template and the AMI are separate too. Replace ami-placeholder from the catalog. Do not launch it from here.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../load-balancer/"><span>Previous</span><strong>Load balancer</strong></a><a class="pager__next" href="../lambda/"><span>Next</span><strong>Lambda</strong></a></nav>
     </div>

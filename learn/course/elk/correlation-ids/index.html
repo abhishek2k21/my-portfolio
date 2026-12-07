@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Logging with ELK / Kibana</p><ol class="chapter-nav"><li><a href="../../../course/elk/slf4j-logback/"><span class="num">01</span><span class="lang-hi">SLF4J and Logback</span><span class="lang-en">SLF4J and Logback</span></a></li><li><a href="../../../course/elk/log-levels/"><span class="num">02</span><span class="lang-hi">Log levels</span><span class="lang-en">Log levels</span></a></li><li><a href="../../../course/elk/correlation-ids/" aria-current="page"><span class="num">03</span><span class="lang-hi">Correlation ids</span><span class="lang-en">Correlation ids</span></a></li><li><a href="../../../course/elk/elasticsearch/"><span class="num">04</span><span class="lang-hi">Elasticsearch</span><span class="lang-en">Elasticsearch</span></a></li><li><a href="../../../course/elk/logstash-beats/"><span class="num">05</span><span class="lang-hi">Logstash and Beats</span><span class="lang-en">Logstash and Beats</span></a></li><li><a href="../../../course/elk/kibana-kql/"><span class="num">06</span><span class="lang-hi">Kibana KQL</span><span class="lang-en">Kibana KQL</span></a></li><li><a href="../../../course/elk/kibana-dashboards/"><span class="num">07</span><span class="lang-hi">Kibana dashboards</span><span class="lang-en">Kibana dashboards</span></a></li><li><a href="../../../course/elk/kibana-alerts/"><span class="num">08</span><span class="lang-hi">Kibana alerts</span><span class="lang-en">Kibana alerts</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a><ol class="chapter-nav"><li><a href="../../../course/elk/slf4j-logback/"><span class="num">01</span><span class="lang-hi">SLF4J and Logback</span><span class="lang-en">SLF4J and Logback</span></a></li><li><a href="../../../course/elk/log-levels/"><span class="num">02</span><span class="lang-hi">Log levels</span><span class="lang-en">Log levels</span></a></li><li><a href="../../../course/elk/correlation-ids/" aria-current="page"><span class="num">03</span><span class="lang-hi">Correlation ids</span><span class="lang-en">Correlation ids</span></a></li><li><a href="../../../course/elk/elasticsearch/"><span class="num">04</span><span class="lang-hi">Elasticsearch</span><span class="lang-en">Elasticsearch</span></a></li><li><a href="../../../course/elk/logstash-beats/"><span class="num">05</span><span class="lang-hi">Logstash and Beats</span><span class="lang-en">Logstash and Beats</span></a></li><li><a href="../../../course/elk/kibana-kql/"><span class="num">06</span><span class="lang-hi">Kibana KQL</span><span class="lang-en">Kibana KQL</span></a></li><li><a href="../../../course/elk/kibana-dashboards/"><span class="num">07</span><span class="lang-hi">Kibana dashboards</span><span class="lang-en">Kibana dashboards</span></a></li><li><a href="../../../course/elk/kibana-alerts/"><span class="num">08</span><span class="lang-hi">Kibana alerts</span><span class="lang-en">Kibana alerts</span></a></li></ol></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -125,7 +125,7 @@ msg order placed</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -139,43 +139,43 @@ msg order placed</code></pre></figure>
 <ul><li><strong>1. Where the id starts.</strong> Id ko sabse pehle edge pe banao, jaise API gateway. Andar ki service nayi id na banaye warna chain toot jaati hai. Agar header mein id already hai to use hi aage badhao. Nayi tab banao jab header khali ho. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.</li><li><strong>2. The JSON line.</strong> JSON line machine ke liye aasan hai. level, cid, service, msg alag keys hain. Baad mein Elasticsearch inhe fields maanega. Abhi yeh sirf ek example document ka shape hai, kisi index ka count nahi. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.</li><li><strong>3. Passing it on.</strong> Service ko jo header mila, wahi next HTTP call pe lagao aur wahi log pe. Beech mein naya UUID bana doge to aadhi line purani id pe reh jayegi aur aadhi nayi pe. Chain ek id ki honi chahiye. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.</li><li><strong>4. Read the JSON.</strong> Char keys: level INFO, cid ord-1042, service checkout, msg order placed. Koi phone number nahi. Koi amount nahi. Example output wahi char fields kehta hai. Yeh live search result nahi hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>5. Edge.</strong> Sample mein header code nahi hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Correlation id kahan banti hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Edge pe, jaise gateway, aur phir header mein aage.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Edge pe, jaise gateway, aur phir header mein aage.</p>
 <ol><li>Andar nayi id mat banao.</li><li>Khali ho tab hi nayi.</li><li>Log pe wahi id.</li></ol>
 <p><strong>Edges:</strong> Sample mein header code nahi hai.</p></div></details>
 <ol start="2"><li>User id cid kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek user ki kai requests hoti hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek user ki kai requests hoti hain.</p>
 <ol><li>Alag fields rakho.</li><li>Sample mein user field nahi.</li><li>Mix se search toot-ti hai.</li></ol>
 <p><strong>Edges:</strong> Personal data mat jodo.</p></div></details>
 <ol start="3"><li>msg mein cid kyun nahi chhupate?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Apni key search ko seedha karti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Apni key search ko seedha karti hai.</p>
 <ol><li>msg stable rakho.</li><li>order placed kaafi hai.</li><li>JSON fields baad mein mapping banenge.</li></ol>
 <p><strong>Edges:</strong> Yeh count nahi hai.</p></div></details>
 <ol start="4"><li>Teen events ek JSON mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Search ko alag documents chahiye.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Search ko alag documents chahiye.</p>
 <ol><li>placed, captured, failed alag.</li><li>Count yahan nahi diya.</li><li>Timestamp baad mein.</li></ol>
 <p><strong>Edges:</strong> Ek gadda search ko nuksan karta hai.</p></div></details>
 <ol start="5"><li>Khali cid pe kya likhein?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> cid=missing, line chhupao mat.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> cid=missing, line chhupao mat.</p>
 <ol><li>Yeh propagation ka signal hai.</li><li>Logstash filter baad mein yahi karta hai.</li><li>Missing ka count nahi hai.</li></ol>
 <p><strong>Edges:</strong> Edge pe fix karo.</p></div></details>
 <ol start="6"><li>ord-1042 kiska id hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson placeholder, PhonePe ka payment nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson placeholder, PhonePe ka payment nahi.</p>
 <ol><li>Service naam bhi lesson hai.</li><li>Amount field nahi hai.</li><li>Live search result nahi.</li></ol>
 <p><strong>Edges:</strong> Apna naam use karo.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Teen JSON lines likho, same cid demo-22 ke saath: order placed, payment captured, notify sent. User id mat jodo. Neeche likho ki id gateway pe kyun banti hai aur khali cid pe kya likhoge. Koi document count mat likhna. Yeh lines example hain, kisi live index ka result nahi.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Correlation id ki definition?</summary><div class="qa__a prose"><p>Ek request ka naam jo edge pe banta hai aur har service ki log line aur next call pe jaata hai.</p>
+<details class="note qa" id="hi-q1"><summary>Correlation id ki definition?</summary><div class="qa__a prose"><p>Ek request ka naam jo edge pe banta hai aur har service ki log line aur next call pe jaata hai.</p>
 <p>User id nahi hai, kyunki ek user ki kai requests hoti hain. ord-1042 placeholder hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Beech mein nayi id kyun nahi banate?</summary><div class="qa__a prose"><p>Chain toot jaati hai. Aadhi lines purani id pe, aadhi nayi pe. Jo header aaya wahi aage do.</p>
+<details class="note qa" id="hi-q2"><summary>Beech mein nayi id kyun nahi banate?</summary><div class="qa__a prose"><p>Chain toot jaati hai. Aadhi lines purani id pe, aadhi nayi pe. Jo header aaya wahi aage do.</p>
 <p>Background job ko bhi wahi id do agar woh usi request ka kaam hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>JSON line text line se better kyun?</summary><div class="qa__a prose"><p>Keys alag hoti hain, isliye cid exact field ban sakti hai. msg stable rehta hai. Baad ki mapping isi shape pe baithti hai.</p>
+<details class="note qa" id="hi-q3"><summary>JSON line text line se better kyun?</summary><div class="qa__a prose"><p>Keys alag hoti hain, isliye cid exact field ban sakti hai. msg stable rehta hai. Baad ki mapping isi shape pe baithti hai.</p>
 <p>Yeh abhi document count nahi hai. Index agle chapter mein hai.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Empty cid ko hide kyun nahi karte?</summary><div class="qa__a prose"><p>Tab aap woh requests nahi dhoondh paate jahan edge ne id di hi nahi. cid=missing ek signal hai. Count yahan nahi diya gaya.</p>
+<details class="note qa" id="hi-q4"><summary>Empty cid ko hide kyun nahi karte?</summary><div class="qa__a prose"><p>Tab aap woh requests nahi dhoondh paate jahan edge ne id di hi nahi. cid=missing ek signal hai. Count yahan nahi diya gaya.</p>
 <p>Logstash sample baad mein missing field add karta hai. Yahan rule kaafi hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Sample mein amount kyun nahi?</summary><div class="qa__a prose"><p>Amount personal ya business data ho sakta hai. Lesson ko sirf level, cid, service, msg chahiye. Real payment figure invent nahi karni.</p>
+<details class="note qa" id="hi-q5"><summary>Sample mein amount kyun nahi?</summary><div class="qa__a prose"><p>Amount personal ya business data ho sakta hai. Lesson ko sirf level, cid, service, msg chahiye. Real payment figure invent nahi karni.</p>
 <p>PhonePe ka internal map nahi hai. Service naam checkout lesson ke liye hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Example output search hit kyun nahi hai?</summary><div class="qa__a prose"><p>Koi index nahi chala. Output fields ke naam dikhata hai. Live Kibana count alag hota hai aur use yahan invent nahi karna.</p>
+<details class="note qa" id="hi-q6"><summary>Example output search hit kyun nahi hai?</summary><div class="qa__a prose"><p>Koi index nahi chala. Output fields ke naam dikhata hai. Live Kibana count alag hota hai aur use yahan invent nahi karna.</p>
 <p>Is JSON ko example document samjho, result set nahi.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../log-levels/"><span>Pichla</span><strong>Log levels</strong></a><a class="pager__next" href="../elasticsearch/"><span>Agla</span><strong>Elasticsearch</strong></a></nav>
     </div>
@@ -237,7 +237,7 @@ msg order placed</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -251,43 +251,43 @@ msg order placed</code></pre></figure>
 <ul><li><strong>1. Where the id starts.</strong> Create the id first at the edge, such as an API gateway. An inner service should not create a new one, or the chain breaks. If the header already has an id, keep passing that one. Create a new one only when the header is empty. The output below is an example. This site did not run a log cluster.</li><li><strong>2. The JSON line.</strong> A JSON line is easy for a machine. level, cid, service, and msg are separate keys. Later Elasticsearch will treat them as fields. For now this is only the shape of one example document, not a count of an index. Read the line out loud and point at the level and the message separately, because they do different jobs.</li><li><strong>3. Passing it on.</strong> Put the same header you received onto the next HTTP call and onto the log. If you create a new UUID in the middle, half the lines stay on the old id and half on the new one. The chain should be one id. The output below is an example. This site did not run a log cluster.</li><li><strong>4. Read the JSON.</strong> Four keys: level INFO, cid ord-1042, service checkout, msg order placed. There is no phone number. There is no amount. The example output names those four fields. It is not a live search result.</li><li><strong>5. Edge.</strong> The sample has no header code.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>Where is a correlation id created?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> At the edge, such as a gateway, then forward in a header.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> At the edge, such as a gateway, then forward in a header.</p>
 <ol><li>Do not create a new id inside.</li><li>Create a new one only when empty.</li><li>The same id goes on the log.</li></ol>
 <p><strong>Edges:</strong> The sample has no header code.</p></div></details>
 <ol start="2"><li>Why is a user id not the cid?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One user has many requests.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One user has many requests.</p>
 <ol><li>Keep separate fields.</li><li>The sample has no user field.</li><li>A mix breaks search.</li></ol>
 <p><strong>Edges:</strong> Do not add personal data.</p></div></details>
 <ol start="3"><li>Why not hide the cid inside msg?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Its own key makes search direct.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Its own key makes search direct.</p>
 <ol><li>Keep msg stable.</li><li>order placed is enough.</li><li>JSON fields become a mapping later.</li></ol>
 <p><strong>Edges:</strong> This is not a count.</p></div></details>
 <ol start="4"><li>Why not put three events in one JSON?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Search wants separate documents.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Search wants separate documents.</p>
 <ol><li>placed, captured, and failed stay apart.</li><li>No count is given here.</li><li>The timestamp comes later.</li></ol>
 <p><strong>Edges:</strong> One lump hurts search.</p></div></details>
 <ol start="5"><li>What do you write when cid is empty?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Write cid=missing. Do not hide the line.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Write cid=missing. Do not hide the line.</p>
 <ol><li>It is a signal that propagation broke.</li><li>A Logstash filter does this later.</li><li>There is no count of missing.</li></ol>
 <p><strong>Edges:</strong> Fix it at the edge.</p></div></details>
 <ol start="6"><li>Whose id is ord-1042?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson placeholder, not a PhonePe payment.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson placeholder, not a PhonePe payment.</p>
 <ol><li>The service name is a lesson too.</li><li>There is no amount field.</li><li>It is not a live search result.</li></ol>
 <p><strong>Edges:</strong> Use your own name.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write three JSON lines with the same cid demo-22: order placed, payment captured, notify sent. Do not add a user id. Under them, write why the id is created at the gateway and what you write when cid is empty. Do not write a document count. These lines are examples, not a result from a live index.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is the definition of a correlation id?</summary><div class="qa__a prose"><p>The name of one request, created at the edge, and carried on every service log line and on the next call.</p>
+<details class="note qa" id="en-q1"><summary>What is the definition of a correlation id?</summary><div class="qa__a prose"><p>The name of one request, created at the edge, and carried on every service log line and on the next call.</p>
 <p>It is not a user id, because one user has many requests. ord-1042 is a placeholder.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why not create a new id in the middle?</summary><div class="qa__a prose"><p>The chain breaks. Half the lines stay on the old id and half on the new one. Pass on the header that arrived.</p>
+<details class="note qa" id="en-q2"><summary>Why not create a new id in the middle?</summary><div class="qa__a prose"><p>The chain breaks. Half the lines stay on the old id and half on the new one. Pass on the header that arrived.</p>
 <p>Give the same id to a background job if it does that request's work.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is a JSON line better than a text line?</summary><div class="qa__a prose"><p>Keys stay separate, so cid can become an exact field. msg stays stable. A later mapping sits on this shape.</p>
+<details class="note qa" id="en-q3"><summary>Why is a JSON line better than a text line?</summary><div class="qa__a prose"><p>Keys stay separate, so cid can become an exact field. msg stays stable. A later mapping sits on this shape.</p>
 <p>This is not a document count yet. The index is in the next chapter.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why not hide an empty cid?</summary><div class="qa__a prose"><p>Then you cannot find the requests where the edge never gave an id. cid=missing is a signal. No count is given here.</p>
+<details class="note qa" id="en-q4"><summary>Why not hide an empty cid?</summary><div class="qa__a prose"><p>Then you cannot find the requests where the edge never gave an id. cid=missing is a signal. No count is given here.</p>
 <p>The Logstash sample later adds a missing field. The rule is enough here.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is there no amount in the sample?</summary><div class="qa__a prose"><p>An amount can be personal or business data. The lesson only needs level, cid, service, and msg. Do not invent a real payment figure.</p>
+<details class="note qa" id="en-q5"><summary>Why is there no amount in the sample?</summary><div class="qa__a prose"><p>An amount can be personal or business data. The lesson only needs level, cid, service, and msg. Do not invent a real payment figure.</p>
 <p>There is no PhonePe internal map. The service name checkout is for the lesson.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is the example output not a search hit?</summary><div class="qa__a prose"><p>No index ran. The output shows field names. A live Kibana count is different, and it should not be invented here.</p>
+<details class="note qa" id="en-q6"><summary>Why is the example output not a search hit?</summary><div class="qa__a prose"><p>No index ran. The output shows field names. A live Kibana count is different, and it should not be invented here.</p>
 <p>Treat this JSON as an example document, not a result set.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../log-levels/"><span>Previous</span><strong>Log levels</strong></a><a class="pager__next" href="../elasticsearch/"><span>Next</span><strong>Elasticsearch</strong></a></nav>
     </div>

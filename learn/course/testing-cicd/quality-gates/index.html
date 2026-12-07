@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Testing in CI/CD</p><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/"><span class="num">01</span><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/"><span class="num">02</span><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></a></li><li><a href="../../../course/testing-cicd/reports/"><span class="num">03</span><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/"><span class="num">04</span><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></a></li><li><a href="../../../course/testing-cicd/quality-gates/" aria-current="page"><span class="num">05</span><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/"><span class="num">01</span><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/"><span class="num">02</span><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></a></li><li><a href="../../../course/testing-cicd/reports/"><span class="num">03</span><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/"><span class="num">04</span><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></a></li><li><a href="../../../course/testing-cicd/quality-gates/" aria-current="page"><span class="num">05</span><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></a></li></ol></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -128,7 +128,7 @@ not a Paytm policy</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -142,43 +142,43 @@ not a Paytm policy</code></pre></figure>
 <ul><li><strong>1. Rule.</strong> Bina naam ke gate adhoora hai. Sirf quality bolna kaafi nahi. Is yaml mein list hai: unit, no_critical_bug. Paytm ke extra checks, jaise security scan, aap jodte nahi jab tak file mein na hon. Security scan not in file. Aap list padhte ho. fail_stops_release true ka matlab classroom mein fail release ko aage nahi jaane deta. Live pipeline nahi hai, isliye aaj koi release nahi ruki. Example output mein dono naam aur not fired likho.</li><li><strong>2. Kya bahar hai.</strong> Flaky UI gate pe ho to release bina product badle ruk jaati hai. Is classroom rule ne UI ko list se bahar rakha. Pyramid ne UI ko chhota rakha. Dono ek hi reason se: timing, animation, shared data. Paytm ka UI suite is list mein nahi aata. Aap use jodte nahi. Information ke taur pe UI chal sakta hai jab project ho. Rukne ka kaam unit aur named bug check ka hai, is lesson mein.</li><li><strong>3. Track band.</strong> CI track yahan band hota hai. Aapne Groovy stage dekha, Actions yaml dekhi, report counts padhe, pyramid shape samjha, aur ab gate. Kisi bhi page pe Jenkins, Actions, JMeter, ya k6 start nahi hua. Paytm, Google, LinkedIn, Zomato, Uber stories the. Policies nahi. mvn -B test dono pipeline files mein text tha. Gate us command ka natija nahi hai jab tak run na ho.</li><li><strong>4. Bolna.</strong> Ek minute: quality gate release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain. Run nahi hua, isliye not fired. Paytm ki policy nahi hai. UI is list mein nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>5. Edge.</strong> Lesson choice hai, policy nahi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Quality gate kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pipeline rule jo release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pipeline rule jo release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug.</p>
 <ol><li>Paytm policy nahi hai.</li><li>fail_stops_release true hai.</li><li>Live pipeline nahi hai.</li><li>not fired hai.</li></ol>
 <p><strong>Edges:</strong> Security scan not in file.</p></div></details>
 <ol start="2"><li>Gate fire kyun nahi hui?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Check chala nahi. mvn -B test text tha. Jo run nahi hua uspe fire nahi hoti.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Check chala nahi. mvn -B test text tha. Jo run nahi hua uspe fire nahi hoti.</p>
 <ol><li>not run aur not fired.</li><li>SUCCESS nahi tha.</li><li>Tick nahi tha.</li><li>Green claim mana hai.</li></ol>
 <p><strong>Edges:</strong> Aaj koi release nahi ruki.</p></div></details>
 <ol start="3"><li>UI gate pe kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> UI flaky ho sakta hai. Bina product badle release ruk jaayegi. Flaky ka matlab wahi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> UI flaky ho sakta hai. Bina product badle release ruk jaayegi. Flaky ka matlab wahi hai.</p>
 <ol><li>Timing, animation, shared data.</li><li>Pyramid ne UI chhota rakha.</li><li>Information ho sakta hai.</li><li>Paytm UI suite nahi jodte.</li></ol>
 <p><strong>Edges:</strong> Lesson choice hai, policy nahi.</p></div></details>
 <ol start="4"><li>Bug count kyun nahi likhte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> List file mein nahi hai. 3 critical invent hai. not in file likho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> List file mein nahi hai. 3 critical invent hai. not in file likho.</p>
 <ol><li>Zero bugs claim nahi.</li><li>Screenshot nahi.</li><li>Check ka naam hai, list nahi.</li><li>Paytm tracker nahi dekha.</li></ol>
 <p><strong>Edges:</strong> Naam likha hai, count nahi.</p></div></details>
 <ol start="5"><li>70 aur 12 gate pe kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 70 picture hai. 12 report hai. Gate ke do naam hain. Mix jhoot hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 70 picture hai. 12 report hai. Gate ke do naam hain. Mix jhoot hai.</p>
 <ol><li>Coverage percent nahi hai.</li><li>50 users bhi nahi.</li><li>Load command alag hai.</li><li>Slide pe sirf naam aur not fired.</li></ol>
 <p><strong>Edges:</strong> Percent jodte hi jhoot shuru.</p></div></details>
 <ol start="6"><li>Assignment mein fired true kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Aap rule ka text likhte ho, run ka natija nahi. Runner nahi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Aap rule ka text likhte ho, run ka natija nahi. Runner nahi hai.</p>
 <ol><li>Sirf unit check.</li><li>Purani file mat badalna.</li><li>Wallet id nahi.</li><li>UI mat jodna.</li></ol>
 <p><strong>Edges:</strong> not fired likho.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi yaml: checks sirf unit, fail_stops_release true, label classroom rule, not_a_live_pipeline true. no_critical_bug aur UI mat jodo. Paytm wallet id nahi. Purani file mat badalna. Example output: one check unit, not fired, not a Paytm policy.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Quality gate kya hota hai?</summary><div class="qa__a prose"><p>Pipeline rule jo release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain.</p>
+<details class="note qa" id="hi-q1"><summary>Quality gate kya hota hai?</summary><div class="qa__a prose"><p>Pipeline rule jo release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain.</p>
 <p>Yeh Paytm policy nahi hai. fail_stops_release true hai. Live pipeline nahi hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>not fired kyun likhte ho?</summary><div class="qa__a prose"><p>Gate tab fire hoti hai jab check chale aur fail ho. Yahan unit chala nahi.</p>
+<details class="note qa" id="hi-q2"><summary>not fired kyun likhte ho?</summary><div class="qa__a prose"><p>Gate tab fire hoti hai jab check chale aur fail ho. Yahan unit chala nahi.</p>
 <p>Jenkins aur Actions text the. Green claim nahi. Aaj release nahi ruki.</p></div></details>
-<details class="qa" id="hi-q3"><summary>UI is list mein kyun nahi?</summary><div class="qa__a prose"><p>UI flaky ho sakta hai. Bina product badle release ruk jaati hai.</p>
+<details class="note qa" id="hi-q3"><summary>UI is list mein kyun nahi?</summary><div class="qa__a prose"><p>UI flaky ho sakta hai. Bina product badle release ruk jaati hai.</p>
 <p>Pyramid ne use chhota rakha. Gate ne use bahar rakha. Dono lesson choices hain.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Bug count kyun gayab hai?</summary><div class="qa__a prose"><p>Check ka naam hai, open list nahi. 3 critical invent hai.</p>
+<details class="note qa" id="hi-q4"><summary>Bug count kyun gayab hai?</summary><div class="qa__a prose"><p>Check ka naam hai, open list nahi. 3 critical invent hai.</p>
 <p>not in file likho. Paytm tracker ka screenshot nahi hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Pyramid aur report gate se alag kyun hain?</summary><div class="qa__a prose"><p>70 picture hai. 12 counts hain. Gate ke paas do naam hain.</p>
+<details class="note qa" id="hi-q5"><summary>Pyramid aur report gate se alag kyun hain?</summary><div class="qa__a prose"><p>70 picture hai. 12 counts hain. Gate ke paas do naam hain.</p>
 <p>Percent file mein nahi. Ek slide pe teenon jhoot ban jaate hain.</p></div></details>
-<details class="qa" id="hi-q6"><summary>SDET in files se kya kehta hai?</summary><div class="qa__a prose"><p>Stage text hai, workflow text hai, report assumption hai, pyramid shape hai, gate rule hai.</p>
+<details class="note qa" id="hi-q6"><summary>SDET in files se kya kehta hai?</summary><div class="qa__a prose"><p>Stage text hai, workflow text hai, report assumption hai, pyramid shape hai, gate rule hai.</p>
 <p>Koi live claim nahi. not fired. Paytm story hai, source yaml hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../test-pyramid/"><span>Pichla</span><strong>The Test Pyramid</strong></a><span></span></nav>
     </div>
@@ -243,7 +243,7 @@ not a Paytm policy</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -257,43 +257,43 @@ not a Paytm policy</code></pre></figure>
 <ul><li><strong>1. The rule.</strong> A gate without names is thin. Saying only the word quality is not enough. This yaml lists unit and no_critical_bug. You do not add extra checks at a company like Paytm, such as a security scan, until they are in the file. Security scan is not in file. You read the list. fail_stops_release true means, in the classroom, a fail does not let the release go forward. There is no live pipeline, so no release stopped today. In the example output write both names and not fired.</li><li><strong>2. What stays out.</strong> If flaky UI sits on the gate, the release stops with no product change. This classroom rule kept UI off the list. The pyramid kept UI small. Both share one reason: timing, animation, and shared data. A UI suite at Paytm does not enter this list. You do not add it. UI can run as information when you have a project. In this lesson, stopping belongs to unit and to the named bug check.</li><li><strong>3. Track close.</strong> The CI track closes here. You saw a Groovy stage, an Actions yaml, report counts, the pyramid shape, and now a gate. On no page did Jenkins, Actions, JMeter, or k6 start. Paytm, Google, LinkedIn, Zomato, and Uber were stories. Not policies. mvn -B test was text in both pipeline files. A gate is not the outcome of that command until a run exists.</li><li><strong>4. What you say.</strong> One minute: a quality gate stops a release when a chosen check fails. Here the checks are unit and no_critical_bug. There was no run, so not fired. It is not a Paytm policy. UI is not on the list. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</li><li><strong>5. Edge.</strong> A security scan is not in the file.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is a quality gate?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A pipeline rule that stops a release when a chosen check fails. Here, unit and no_critical_bug.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A pipeline rule that stops a release when a chosen check fails. Here, unit and no_critical_bug.</p>
 <ol><li>It is not a Paytm policy.</li><li>fail_stops_release is true.</li><li>There is no live pipeline.</li><li>It is not fired.</li></ol>
 <p><strong>Edges:</strong> A security scan is not in the file.</p></div></details>
 <ol start="2"><li>Why did the gate not fire?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The check did not run. mvn -B test was text. A gate does not fire on a run that never happened.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The check did not run. mvn -B test was text. A gate does not fire on a run that never happened.</p>
 <ol><li>not run and not fired.</li><li>There was no SUCCESS.</li><li>There was no tick.</li><li>A green claim is forbidden.</li></ol>
 <p><strong>Edges:</strong> No release stopped today.</p></div></details>
 <ol start="3"><li>Why is UI not on the gate?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> UI can be flaky. The release would stop with no product change. That is what flaky means.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> UI can be flaky. The release would stop with no product change. That is what flaky means.</p>
 <ol><li>Timing, animation, shared data.</li><li>The pyramid kept UI small.</li><li>It can be information.</li><li>You do not add a Paytm UI suite.</li></ol>
 <p><strong>Edges:</strong> It is a lesson choice, not a policy.</p></div></details>
 <ol start="4"><li>Why not write a bug count?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The list is not in the file. 3 critical is an invention. Write not in file.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The list is not in the file. 3 critical is an invention. Write not in file.</p>
 <ol><li>There is no claim of zero bugs.</li><li>No screenshot.</li><li>The check has a name, not a list.</li><li>You did not see a Paytm tracker.</li></ol>
 <p><strong>Edges:</strong> The name is written. The count is not.</p></div></details>
 <ol start="5"><li>Why are 70 and 12 not on the gate?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 70 is a picture. 12 is a report. The gate has two names. The mix is a lie.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 70 is a picture. 12 is a report. The gate has two names. The mix is a lie.</p>
 <ol><li>There is no coverage percent.</li><li>50 users are not here either.</li><li>A load command is separate.</li><li>The slide has only names and not fired.</li></ol>
 <p><strong>Edges:</strong> A percent is where a lie starts.</p></div></details>
 <ol start="6"><li>Why not write fired true in the assignment?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> You write the text of a rule, not the outcome of a run. There is no runner.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> You write the text of a rule, not the outcome of a run. There is no runner.</p>
 <ol><li>Only the unit check.</li><li>Do not edit the old file.</li><li>No wallet id.</li><li>Do not add UI.</li></ol>
 <p><strong>Edges:</strong> Write not fired.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New yaml: checks only unit, fail_stops_release true, label classroom rule, not_a_live_pipeline true. Do not add no_critical_bug or UI. No Paytm wallet id. Do not edit the old file. Example output: one check unit, not fired, not a Paytm policy.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is a quality gate?</summary><div class="qa__a prose"><p>A pipeline rule that stops a release when a chosen check fails. Here the checks are unit and no_critical_bug.</p>
+<details class="note qa" id="en-q1"><summary>What is a quality gate?</summary><div class="qa__a prose"><p>A pipeline rule that stops a release when a chosen check fails. Here the checks are unit and no_critical_bug.</p>
 <p>This is not a Paytm policy. fail_stops_release is true. There is no live pipeline.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why do you write not fired?</summary><div class="qa__a prose"><p>A gate fires when a check runs and fails. Unit did not run here.</p>
+<details class="note qa" id="en-q2"><summary>Why do you write not fired?</summary><div class="qa__a prose"><p>A gate fires when a check runs and fails. Unit did not run here.</p>
 <p>Jenkins and Actions were text. There is no green claim. No release stopped today.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is UI not on this list?</summary><div class="qa__a prose"><p>UI can be flaky. The release would stop with no product change.</p>
+<details class="note qa" id="en-q3"><summary>Why is UI not on this list?</summary><div class="qa__a prose"><p>UI can be flaky. The release would stop with no product change.</p>
 <p>The pyramid kept it small. The gate kept it out. Both are lesson choices.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is the bug count absent?</summary><div class="qa__a prose"><p>The check has a name, not an open list. 3 critical is an invention.</p>
+<details class="note qa" id="en-q4"><summary>Why is the bug count absent?</summary><div class="qa__a prose"><p>The check has a name, not an open list. 3 critical is an invention.</p>
 <p>Write not in file. There is no screenshot of a Paytm tracker.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why are the pyramid and the report apart from the gate?</summary><div class="qa__a prose"><p>70 is a picture. 12 is counts. The gate has two names.</p>
+<details class="note qa" id="en-q5"><summary>Why are the pyramid and the report apart from the gate?</summary><div class="qa__a prose"><p>70 is a picture. 12 is counts. The gate has two names.</p>
 <p>There is no percent in the file. All three on one slide become a lie.</p></div></details>
-<details class="qa" id="en-q6"><summary>What does an SDET say from these files?</summary><div class="qa__a prose"><p>The stage is text, the workflow is text, the report is an assumption, the pyramid is a shape, and the gate is a rule.</p>
+<details class="note qa" id="en-q6"><summary>What does an SDET say from these files?</summary><div class="qa__a prose"><p>The stage is text, the workflow is text, the report is an assumption, the pyramid is a shape, and the gate is a rule.</p>
 <p>There is no live claim. not fired. Paytm is the story. The source is the yaml.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../test-pyramid/"><span>Previous</span><strong>The Test Pyramid</strong></a><span></span></nav>
     </div>

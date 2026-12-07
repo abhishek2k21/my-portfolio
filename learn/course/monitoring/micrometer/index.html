@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Monitoring &amp; Alerting</p><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/" aria-current="page"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/" aria-current="page"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -143,7 +143,7 @@ no scrape</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -157,43 +157,43 @@ no scrape</code></pre></figure>
 <ul><li><strong>1. Library versus model.</strong> Asli Micrometer mein aap Counter.builder se naam dete ho aur increment call karte ho. Registry us number ko rakhti hai. /metrics pe text nikalta hai. Yahan builder class nahi hai, isliye int variable hai. Comment kehta hai concept-model. Docs link isliye hai taaki metric type ka naam aap khud check kar sako.</li><li><strong>2. Timer stand-in.</strong> Asli timer count aur total time dono rakhta hai, histogram buckets ke saath. PlainTimer sirf do lines print karta hai: count 1 aur 40 ms. 40 humne choose kiya. Koi checkout time nahi napaa gaya. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>3. Where it meets Prometheus.</strong> Micrometer registry Prometheus meter registry ho sakti hai jo text banati hai. Port aksar 9464 hota hai, jo pichle chapter ka lesson port tha. Yahan HTTP server nahi chala. Programs sirf stdout pe line dete hain.</li><li><strong>4. Read the programs.</strong> PlainCounter mein comment concept-model hai. Class ka naam file se match karta hai. Output ek line hai. Expected fence wahi line hai. Yeh scrape nahi hai.</li><li><strong>5. Edge.</strong> Naam orders_placed_total counter ki aadat follow karta hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Concept-model kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Plain Java jo library ka idea dikhata hai, jar nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Plain Java jo library ka idea dikhata hai, jar nahi.</p>
 <ol><li>Comment concept-model hai.</li><li>Output 2 exact hai.</li><li>Koi request nahi aayi.</li></ol>
 <p><strong>Edges:</strong> Builder class yahan nahi.</p></div></details>
 <ol start="2"><li>2 live total kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do increment code mein likhe hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do increment code mein likhe hain.</p>
 <ol><li>Payment count nahi.</li><li>Paytm ka number nahi.</li><li>Assert 2 karo.</li></ol>
 <p><strong>Edges:</strong> Random sleep mat daalo.</p></div></details>
 <ol start="3"><li>40 ms kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Code ka literal, observation nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Code ka literal, observation nahi.</p>
 <ol><li>p99 mat bolo.</li><li>nanoTime har run badalta hai.</li><li>Live latency alag hogi.</li></ol>
 <p><strong>Edges:</strong> Graph pe mat lagao.</p></div></details>
 <ol start="4"><li>Order id label kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Har order nayi series banata hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Har order nayi series banata hai.</p>
 <ol><li>Id log mein rakho.</li><li>Metric mein nahi.</li><li>Sample mein label nahi.</li></ol>
 <p><strong>Edges:</strong> Naam total suffix rakho.</p></div></details>
 <ol start="5"><li>9464 yahan kyun nahi chala?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> HTTP server start nahi hua. Sirf stdout hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> HTTP server start nahi hua. Sirf stdout hai.</p>
 <ol><li>Port pichle chapter ka lesson tha.</li><li>Binder extra series hai.</li><li>Programs line print karte hain.</li></ol>
 <p><strong>Edges:</strong> Scrape nahi hua.</p></div></details>
 <ol start="6"><li>Timer record baad mein kya karega?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Real duration lega jab jar ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Real duration lega jab jar ho.</p>
 <ol><li>Andar wahi code jo napna hai.</li><li>Abhi println hai.</li><li>Dashboard tab banao.</li></ol>
 <p><strong>Edges:</strong> Paytm payment time nahi hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Plain Java mein ek counter likho jo teen baar badhe aur items_total 3 print kare. Comment mein concept-model likho. Alag se ek line likho ki 3 live metric nahi hai. Timer ka 40 ms p99 mat likhna. Order id label mat dena.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Micrometer kya karta hai?</summary><div class="qa__a prose"><p>Java app ko counter, gauge, aur timer record karne deta hai taaki Prometheus scrape kar sake. Yahan jar nahi hai, isliye plain Java concept-model hai.</p>
+<details class="note qa" id="hi-q1"><summary>Micrometer kya karta hai?</summary><div class="qa__a prose"><p>Java app ko counter, gauge, aur timer record karne deta hai taaki Prometheus scrape kar sake. Yahan jar nahi hai, isliye plain Java concept-model hai.</p>
 <p>Output 2 aur 40 code ki choices hain. Live payment nahi.</p></div></details>
-<details class="qa" id="hi-q2"><summary>concept-model comment kyun hai?</summary><div class="qa__a prose"><p>Taaki padhne wala jaane yeh Micrometer class nahi hai. Idea int se dikhaya gaya hai. Do increment ka total 2 hai.</p>
+<details class="note qa" id="hi-q2"><summary>concept-model comment kyun hai?</summary><div class="qa__a prose"><p>Taaki padhne wala jaane yeh Micrometer class nahi hai. Idea int se dikhaya gaya hai. Do increment ka total 2 hai.</p>
 <p>Koi HTTP request is program ne receive nahi ki.</p></div></details>
-<details class="qa" id="hi-q3"><summary>40 ko latency kyun nahi maante?</summary><div class="qa__a prose"><p>Woh long literal hai, kisi user ka time nahi. nanoTime har run badalta, isliye fixed rakha. p99 tab nikalta hai jab data ho.</p>
+<details class="note qa" id="hi-q3"><summary>40 ko latency kyun nahi maante?</summary><div class="qa__a prose"><p>Woh long literal hai, kisi user ka time nahi. nanoTime har run badalta, isliye fixed rakha. p99 tab nikalta hai jab data ho.</p>
 <p>Graph pe lagaoge to jhoot ho jaayega.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Label mein order id kyun nahi?</summary><div class="qa__a prose"><p>Har id nayi series hai. Id log ya trace mein rakho. Metric ka naam stable rakho, total suffix ke saath.</p>
+<details class="note qa" id="hi-q4"><summary>Label mein order id kyun nahi?</summary><div class="qa__a prose"><p>Har id nayi series hai. Id log ya trace mein rakho. Metric ka naam stable rakho, total suffix ke saath.</p>
 <p>Sample mein label hai hi nahi.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Registry yahan kyun nahi dikhi?</summary><div class="qa__a prose"><p>Woh library class hai. Humne int use kiya. Asli registry /metrics text banati hai. Port 9464 lesson port hai, server nahi chala.</p>
+<details class="note qa" id="hi-q5"><summary>Registry yahan kyun nahi dikhi?</summary><div class="qa__a prose"><p>Woh library class hai. Humne int use kiya. Asli registry /metrics text banati hai. Port 9464 lesson port hai, server nahi chala.</p>
 <p>Binder extra metrics laata hai. Unhe tab on karo jab dashboard poochhe.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Test mein kya assert karoge?</summary><div class="qa__a prose"><p>Do increment ke baad 2. Time tab tak nahi jab tak value fixed na ho. Random sleep metric test ko flaky banata hai.</p>
+<details class="note qa" id="hi-q6"><summary>Test mein kya assert karoge?</summary><div class="qa__a prose"><p>Do increment ke baad 2. Time tab tak nahi jab tak value fixed na ho. Random sleep metric test ko flaky banata hai.</p>
 <p>Agar 2 na aaye to loop gino, library ko mat dosh do. Library hai hi nahi.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../grafana/"><span>Pichla</span><strong>Grafana</strong></a><a class="pager__next" href="../sli-slo-sla/"><span>Agla</span><strong>SLI, SLO, and SLA</strong></a></nav>
     </div>
@@ -273,7 +273,7 @@ no scrape</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -287,43 +287,43 @@ no scrape</code></pre></figure>
 <ul><li><strong>1. Library versus model.</strong> In real Micrometer you give a name with Counter.builder and call increment. A registry holds the number. Text comes out on /metrics. The builder class is not here, so there is an int variable. The comment says concept-model. The docs link is there so you can check the metric type name yourself.</li><li><strong>2. Timer stand-in.</strong> A real timer keeps both a count and a total time, with histogram buckets. PlainTimer only prints two lines: count 1 and 40 ms. We chose 40. No checkout time was measured. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>3. Where it meets Prometheus.</strong> A Micrometer registry can be a Prometheus meter registry that builds the text. The port is often 9464, the lesson port from the previous chapter. No HTTP server ran here. The programs only write a line to stdout.</li><li><strong>4. Read the programs.</strong> PlainCounter's comment is concept-model. The class name matches the file. The output is one line. The expected fence is that same line. This is not a scrape.</li><li><strong>5. Edge.</strong> The builder class is not here.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the concept model?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Plain Java that shows the library idea, not the jar.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Plain Java that shows the library idea, not the jar.</p>
 <ol><li>The comment says concept-model.</li><li>The output 2 is exact.</li><li>No request arrived.</li></ol>
 <p><strong>Edges:</strong> The builder class is not here.</p></div></details>
 <ol start="2"><li>Why is 2 not a live total?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Two increments are written in the code.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Two increments are written in the code.</p>
 <ol><li>It is not a payment count.</li><li>It is not a Paytm number.</li><li>Assert 2.</li></ol>
 <p><strong>Edges:</strong> Do not add a random sleep.</p></div></details>
 <ol start="3"><li>What is 40 ms?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A literal in the code, not an observation.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A literal in the code, not an observation.</p>
 <ol><li>Do not call it a p99.</li><li>nanoTime changes every run.</li><li>A live latency will differ.</li></ol>
 <p><strong>Edges:</strong> Do not put it on a graph.</p></div></details>
 <ol start="4"><li>Why not an order id label?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Every order creates a new series.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Every order creates a new series.</p>
 <ol><li>Keep the id in the log.</li><li>Not in the metric.</li><li>The sample has no label.</li></ol>
 <p><strong>Edges:</strong> Keep the total suffix on the name.</p></div></details>
 <ol start="5"><li>Why did 9464 not run here?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No HTTP server started. There is only stdout.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No HTTP server started. There is only stdout.</p>
 <ol><li>The port was the previous chapter's lesson.</li><li>A binder is extra series.</li><li>The programs print a line.</li></ol>
 <p><strong>Edges:</strong> There was no scrape.</p></div></details>
 <ol start="6"><li>What will timer.record do later?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It will take a real duration when the jar exists.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It will take a real duration when the jar exists.</p>
 <ol><li>Inside it, the code you want to measure.</li><li>Right now it is a println.</li><li>Build the dashboard then.</li></ol>
 <p><strong>Edges:</strong> There is no Paytm payment time.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>In plain Java, write a counter that increases three times and prints items_total 3. Put concept-model in a comment. On a separate line, write that 3 is not a live metric. Do not write 40 ms as a p99. Do not add an order id label.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What does Micrometer do?</summary><div class="qa__a prose"><p>It lets a Java app record a counter, a gauge, and a timer so Prometheus can scrape them. There is no jar here, so a plain Java concept model stands in.</p>
+<details class="note qa" id="en-q1"><summary>What does Micrometer do?</summary><div class="qa__a prose"><p>It lets a Java app record a counter, a gauge, and a timer so Prometheus can scrape them. There is no jar here, so a plain Java concept model stands in.</p>
 <p>The outputs 2 and 40 are choices in the code. Not a live payment.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why is the concept-model comment there?</summary><div class="qa__a prose"><p>So a reader knows this is not a Micrometer class. The idea is shown with an int. Two increments total 2.</p>
+<details class="note qa" id="en-q2"><summary>Why is the concept-model comment there?</summary><div class="qa__a prose"><p>So a reader knows this is not a Micrometer class. The idea is shown with an int. Two increments total 2.</p>
 <p>This program received no HTTP request.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why do you not treat 40 as latency?</summary><div class="qa__a prose"><p>It is a long literal, not a user's time. nanoTime changes every run, so it stays fixed. A p99 is computed when there is data.</p>
+<details class="note qa" id="en-q3"><summary>Why do you not treat 40 as latency?</summary><div class="qa__a prose"><p>It is a long literal, not a user's time. nanoTime changes every run, so it stays fixed. A p99 is computed when there is data.</p>
 <p>If you put it on a graph, it becomes a lie.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why not an order id in a label?</summary><div class="qa__a prose"><p>Every id would be a new series. Keep the id in a log or a trace. Keep the metric name stable, with the total suffix.</p>
+<details class="note qa" id="en-q4"><summary>Why not an order id in a label?</summary><div class="qa__a prose"><p>Every id would be a new series. Keep the id in a log or a trace. Keep the metric name stable, with the total suffix.</p>
 <p>The sample has no label at all.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is the registry not shown here?</summary><div class="qa__a prose"><p>It is a library class. We used an int. A real registry builds /metrics text. Port 9464 is a lesson port. No server ran.</p>
+<details class="note qa" id="en-q5"><summary>Why is the registry not shown here?</summary><div class="qa__a prose"><p>It is a library class. We used an int. A real registry builds /metrics text. Port 9464 is a lesson port. No server ran.</p>
 <p>A binder adds extra metrics. Turn them on when a dashboard asks.</p></div></details>
-<details class="qa" id="en-q6"><summary>What would you assert in a test?</summary><div class="qa__a prose"><p>2 after two increments. Not the time, unless the value is fixed. A random sleep makes a metric test flaky.</p>
+<details class="note qa" id="en-q6"><summary>What would you assert in a test?</summary><div class="qa__a prose"><p>2 after two increments. Not the time, unless the value is fixed. A random sleep makes a metric test flaky.</p>
 <p>If you do not get 2, count the loop. Do not blame the library. There is no library.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../grafana/"><span>Previous</span><strong>Grafana</strong></a><a class="pager__next" href="../sli-slo-sla/"><span>Next</span><strong>SLI, SLO, and SLA</strong></a></nav>
     </div>

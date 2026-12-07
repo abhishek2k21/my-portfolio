@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Observability &amp; Incident Handling</p><ol class="chapter-nav"><li><a href="../../../course/observability/otel-tracing/"><span class="num">01</span><span class="lang-hi">OpenTelemetry tracing</span><span class="lang-en">OpenTelemetry tracing</span></a></li><li><a href="../../../course/observability/jaeger/"><span class="num">02</span><span class="lang-hi">Jaeger</span><span class="lang-en">Jaeger</span></a></li><li><a href="../../../course/observability/on-call/" aria-current="page"><span class="num">03</span><span class="lang-hi">On-call</span><span class="lang-en">On-call</span></a></li><li><a href="../../../course/observability/runbooks/"><span class="num">04</span><span class="lang-hi">Runbooks</span><span class="lang-en">Runbooks</span></a></li><li><a href="../../../course/observability/incident-response/"><span class="num">05</span><span class="lang-hi">Incident response</span><span class="lang-en">Incident response</span></a></li><li><a href="../../../course/observability/postmortems/"><span class="num">06</span><span class="lang-hi">Postmortems</span><span class="lang-en">Postmortems</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a><ol class="chapter-nav"><li><a href="../../../course/observability/otel-tracing/"><span class="num">01</span><span class="lang-hi">OpenTelemetry tracing</span><span class="lang-en">OpenTelemetry tracing</span></a></li><li><a href="../../../course/observability/jaeger/"><span class="num">02</span><span class="lang-hi">Jaeger</span><span class="lang-en">Jaeger</span></a></li><li><a href="../../../course/observability/on-call/" aria-current="page"><span class="num">03</span><span class="lang-hi">On-call</span><span class="lang-en">On-call</span></a></li><li><a href="../../../course/observability/runbooks/"><span class="num">04</span><span class="lang-hi">Runbooks</span><span class="lang-en">Runbooks</span></a></li><li><a href="../../../course/observability/incident-response/"><span class="num">05</span><span class="lang-hi">Incident response</span><span class="lang-en">Incident response</span></a></li><li><a href="../../../course/observability/postmortems/"><span class="num">06</span><span class="lang-hi">Postmortems</span><span class="lang-en">Postmortems</span></a></li></ol></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -122,7 +122,7 @@ no phone number
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -136,43 +136,43 @@ no phone number
 <ul><li><strong>1. Two roles.</strong> Primary page ka acknowledgement deti hai taaki doosra insaan same page pe na jaage. Ack ka matlab fix nahi hai. Fix baad mein. Pehle bolo ki tumne dekha. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. Handoff.</strong> Handoff note mein alert ka naam, severity, aur ek next step likho. Customer ka phone ya order list mat likho. Sample note roles use karta hai: checkout-primary, jo runbook ke owner se milta hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna.</li><li><strong>3. Load.</strong> Ek insaan ko har hafte primary mat banao. Rotation fairness ka idea hai. Kitne log chahiye, yeh team size pe depend karta hai. Yahan headcount nahi diya gaya. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota.</li><li><strong>4. Read the roles.</strong> Example output roles kehta hai: primary, secondary, no phone number. Yeh roster file nahi hai. Aap apne tool mein roles bharoge.</li><li><strong>5. Edge.</strong> Rest ka idea hai, medical claim nahi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Primary aur secondary?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Primary pehli page. Secondary jab primary na uthaye.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Primary pehli page. Secondary jab primary na uthaye.</p>
 <ol><li>Ack matlab dekha, fix nahi.</li><li>15m lesson hai.</li><li>Parallel debug mat karo.</li></ol>
 <p><strong>Edges:</strong> Naam nahi, role hai.</p></div></details>
 <ol start="2"><li>Handoff mein kya likhein?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Alert naam, severity, ek next step.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Alert naam, severity, ek next step.</p>
 <ol><li>Nothing open valid hai.</li><li>Phone mat likho.</li><li>Order list mat likho.</li></ol>
 <p><strong>Edges:</strong> Private DM se incident nahi.</p></div></details>
 <ol start="3"><li>15 minute kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson escalate choice, SLA nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson escalate choice, SLA nahi.</p>
 <ol><li>Zerodha time nahi.</li><li>Apna number choose karo.</li><li>Role roster private hai.</li></ol>
 <p><strong>Edges:</strong> Git mein number nahi.</p></div></details>
 <ol start="4"><li>Har hafte same insaan kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Rotation fairness hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Rotation fairness hai.</p>
 <ol><li>Headcount nahi diya.</li><li>Follow-the-sun do teams maangta hai.</li><li>Time zone invent nahi.</li></ol>
 <p><strong>Edges:</strong> Rest ka idea hai, medical claim nahi.</p></div></details>
 <ol start="5"><li>Page ke baad kya?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Chhota note, phir rest.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Chhota note, phir rest.</p>
 <ol><li>Users ka number tab jab measure ho.</li><li>Yahan measure nahi.</li><li>Postmortem baad mein.</li></ol>
 <p><strong>Edges:</strong> Feature turant assign mat karo.</p></div></details>
 <ol start="6"><li>checkout-primary kaun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Role, insaan nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Role, insaan nahi.</p>
 <ol><li>Runbook owner se milta hai.</li><li>Phone yahan nahi.</li><li>Zerodha list nahi.</li></ol>
 <p><strong>Edges:</strong> Agla chapter runbook hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe do roles likho: primary aur secondary. Escalate 10 minute rakho aur likho ki 10 lesson choice hai. Handoff ki ek line likho: nothing open. Koi phone number ya asli naam mat likhna. Zerodha ka response time mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>On-call kya hai?</summary><div class="qa__a prose"><p>Is hafte page kaun uthayega, role ke roop mein. Primary pehli, secondary backup. Naam aur phone yahan nahi hain.</p>
+<details class="note qa" id="hi-q1"><summary>On-call kya hai?</summary><div class="qa__a prose"><p>Is hafte page kaun uthayega, role ke roop mein. Primary pehli, secondary backup. Naam aur phone yahan nahi hain.</p>
 <p>Zerodha ki employee list nahi hai. Homepage example hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Ack aur fix?</summary><div class="qa__a prose"><p>Ack matlab page dekhi. Fix baad mein hota hai. Ack se doosra insaan same page pe nahi jaagta.</p>
+<details class="note qa" id="hi-q2"><summary>Ack aur fix?</summary><div class="qa__a prose"><p>Ack matlab page dekhi. Fix baad mein hota hai. Ack se doosra insaan same page pe nahi jaagta.</p>
 <p>15 minute escalate lesson choice hai, SLA nahi.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Handoff khali kyun nahi chhodte?</summary><div class="qa__a prose"><p>Next primary sochti hai note bhool gaya. Nothing open likho. Customer phone ya order list mat likho.</p>
+<details class="note qa" id="hi-q3"><summary>Handoff khali kyun nahi chhodte?</summary><div class="qa__a prose"><p>Next primary sochti hai note bhool gaya. Nothing open likho. Customer phone ya order list mat likho.</p>
 <p>Channel aapka hai. Private DM se incident mat chalao.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Rotation kyun?</summary><div class="qa__a prose"><p>Ek insaan har raat na jaage. Headcount yahan nahi diya. Follow-the-sun do teams maangta hai, sample ek team hai.</p>
+<details class="note qa" id="hi-q4"><summary>Rotation kyun?</summary><div class="qa__a prose"><p>Ek insaan har raat na jaage. Headcount yahan nahi diya. Follow-the-sun do teams maangta hai, sample ek team hai.</p>
 <p>Time zone invent nahi kiya.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Page ke baad rest kyun?</summary><div class="qa__a prose"><p>Health ka idea hai, medical number nahi. Agli subah feature assign mat karo. Chhota note timeline ke liye likho.</p>
+<details class="note qa" id="hi-q5"><summary>Page ke baad rest kyun?</summary><div class="qa__a prose"><p>Health ka idea hai, medical number nahi. Agli subah feature assign mat karo. Chhota note timeline ke liye likho.</p>
 <p>User count tab jab measure ho.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Role git mein, number nahi kyun?</summary><div class="qa__a prose"><p>Role public lesson ho sakta hai. Mobile number private roster mein rehta hai. Sample phone not stored kehta hai.</p>
+<details class="note qa" id="hi-q6"><summary>Role git mein, number nahi kyun?</summary><div class="qa__a prose"><p>Role public lesson ho sakta hai. Mobile number private roster mein rehta hai. Sample phone not stored kehta hai.</p>
 <p>checkout-primary runbook se milta hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jaeger/"><span>Pichla</span><strong>Jaeger</strong></a><a class="pager__next" href="../runbooks/"><span>Agla</span><strong>Runbooks</strong></a></nav>
     </div>
@@ -231,7 +231,7 @@ no phone number
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -245,43 +245,43 @@ no phone number
 <ul><li><strong>1. Two roles.</strong> Primary acknowledges the page so a second person does not wake on the same page. Ack is not the fix. The fix comes later. First say that you saw it. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>2. Handoff.</strong> In the handoff note, write the alert name, the severity, and one next step. Do not write a customer's phone or an order list. The sample note uses roles: checkout-primary, which matches the runbook owner. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.</li><li><strong>3. Load.</strong> Do not make one person primary every week. Rotation is the idea of fairness. How many people you need depends on team size. No headcount is given here. The output below is an example. Jaeger or a collector does not start here.</li><li><strong>4. Read the roles.</strong> The example output names the roles: primary, secondary, no phone number. This is not a roster file. You will fill roles in your own tool.</li><li><strong>5. Edge.</strong> Do not run an incident in a private DM.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between primary and secondary?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Primary takes the first page. Secondary comes when primary does not pick up.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Primary takes the first page. Secondary comes when primary does not pick up.</p>
 <ol><li>Ack means seen, not fixed.</li><li>15m is a lesson.</li><li>Do not debug in parallel.</li></ol>
 <p><strong>Edges:</strong> It is a role, not a name.</p></div></details>
 <ol start="2"><li>What do you write in a handoff?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Alert name, severity, and one next step.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Alert name, severity, and one next step.</p>
 <ol><li>Nothing open is valid.</li><li>Do not write a phone.</li><li>Do not write an order list.</li></ol>
 <p><strong>Edges:</strong> Do not run an incident in a private DM.</p></div></details>
 <ol start="3"><li>What is 15 minutes?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson escalate choice, not an SLA.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson escalate choice, not an SLA.</p>
 <ol><li>It is not a Zerodha time.</li><li>Choose your own number.</li><li>The role roster is private.</li></ol>
 <p><strong>Edges:</strong> No number in git.</p></div></details>
 <ol start="4"><li>Why not the same person every week?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Rotation is fairness.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Rotation is fairness.</p>
 <ol><li>No headcount is given.</li><li>Follow-the-sun needs two teams.</li><li>No time zone was invented.</li></ol>
 <p><strong>Edges:</strong> Rest is an idea, not a medical claim.</p></div></details>
 <ol start="5"><li>What comes after a page?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A short note, then rest.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A short note, then rest.</p>
 <ol><li>A user count only when measured.</li><li>Nothing was measured here.</li><li>The postmortem comes later.</li></ol>
 <p><strong>Edges:</strong> Do not assign a feature immediately.</p></div></details>
 <ol start="6"><li>Who is checkout-primary?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A role, not a person.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A role, not a person.</p>
 <ol><li>It matches the runbook owner.</li><li>The phone is not here.</li><li>There is no Zerodha list.</li></ol>
 <p><strong>Edges:</strong> The next chapter is the runbook.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write two roles: primary and secondary. Set escalate to 10 minutes and write that 10 is a lesson choice. Write one handoff line: nothing open. Do not write a phone number or a real name. Do not write a Zerodha response time.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is on-call?</summary><div class="qa__a prose"><p>Who picks up the page this week, as a role. Primary is first, secondary is backup. Names and phones are not here.</p>
+<details class="note qa" id="en-q1"><summary>What is on-call?</summary><div class="qa__a prose"><p>Who picks up the page this week, as a role. Primary is first, secondary is backup. Names and phones are not here.</p>
 <p>There is no Zerodha employee list. The homepage is the example.</p></div></details>
-<details class="qa" id="en-q2"><summary>What is the difference between ack and fix?</summary><div class="qa__a prose"><p>Ack means the page was seen. The fix happens later. Ack stops a second person from waking on the same page.</p>
+<details class="note qa" id="en-q2"><summary>What is the difference between ack and fix?</summary><div class="qa__a prose"><p>Ack means the page was seen. The fix happens later. Ack stops a second person from waking on the same page.</p>
 <p>The 15 minute escalate is a lesson choice, not an SLA.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why not leave the handoff empty?</summary><div class="qa__a prose"><p>The next primary thinks the note was forgotten. Write nothing open. Do not write a customer phone or an order list.</p>
+<details class="note qa" id="en-q3"><summary>Why not leave the handoff empty?</summary><div class="qa__a prose"><p>The next primary thinks the note was forgotten. Write nothing open. Do not write a customer phone or an order list.</p>
 <p>The channel is yours. Do not run an incident in a private DM.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why rotation?</summary><div class="qa__a prose"><p>So one person does not wake every night. No headcount is given here. Follow-the-sun needs two teams. The sample is one team.</p>
+<details class="note qa" id="en-q4"><summary>Why rotation?</summary><div class="qa__a prose"><p>So one person does not wake every night. No headcount is given here. Follow-the-sun needs two teams. The sample is one team.</p>
 <p>No time zone was invented.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why rest after a page?</summary><div class="qa__a prose"><p>It is an idea about health, not a medical number. Do not assign a feature the next morning. Write a short note for the timeline.</p>
+<details class="note qa" id="en-q5"><summary>Why rest after a page?</summary><div class="qa__a prose"><p>It is an idea about health, not a medical number. Do not assign a feature the next morning. Write a short note for the timeline.</p>
 <p>A user count only when you measured it.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why the role in git, not the number?</summary><div class="qa__a prose"><p>A role can be a public lesson. A mobile number stays in a private roster. The sample says the phone is not stored.</p>
+<details class="note qa" id="en-q6"><summary>Why the role in git, not the number?</summary><div class="qa__a prose"><p>A role can be a public lesson. A mobile number stays in a private roster. The sample says the phone is not stored.</p>
 <p>checkout-primary matches the runbook.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jaeger/"><span>Previous</span><strong>Jaeger</strong></a><a class="pager__next" href="../runbooks/"><span>Next</span><strong>Runbooks</strong></a></nav>
     </div>

@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Performance Testing with JMeter &amp; k6</p><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/" aria-current="page"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a><ol class="chapter-nav"><li><a href="../../../course/performance-testing/why-performance-tests/"><span class="num">01</span><span class="lang-hi">Why Performance Tests Exist</span><span class="lang-en">Why Performance Tests Exist</span></a></li><li><a href="../../../course/performance-testing/jmeter/"><span class="num">02</span><span class="lang-hi">JMeter Plan Shape</span><span class="lang-en">JMeter Plan Shape</span></a></li><li><a href="../../../course/performance-testing/k6/" aria-current="page"><span class="num">03</span><span class="lang-hi">k6 Script Shape</span><span class="lang-en">k6 Script Shape</span></a></li><li><a href="../../../course/performance-testing/scenarios/"><span class="num">04</span><span class="lang-hi">Load Scenarios</span><span class="lang-en">Load Scenarios</span></a></li><li><a href="../../../course/performance-testing/reading-results/"><span class="num">05</span><span class="lang-hi">Reading a Result Table</span><span class="lang-en">Reading a Result Table</span></a></li><li><a href="../../../course/performance-testing/finding-bottlenecks/"><span class="num">06</span><span class="lang-hi">Finding the Slow Part</span><span class="lang-en">Finding the Slow Part</span></a></li></ol></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -124,7 +124,7 @@ not Swiggy traffic</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -138,43 +138,43 @@ not Swiggy traffic</code></pre></figure>
 <ul><li><strong>1. Script ke hisse.</strong> VU ko thread group ka cousin samjho, GUI ke bina. 10 ka matlab das scripts ek saath sochne ke liye, das Swiggy orders nahi. Duration 30 seconds poori raat nahi hai. Soak alag hota hai aur lamba hota hai. Yahan aap 30 seconds isliye rakhte ho taaki number chhota aur yaad rahe. Swiggy ke kitchen ka time aap nahi jaante. Label lesson assumption file ke echo mein hai. Agar koi echo hata kar asli k6 run likhe, aap use wapas echo banao jab tak binary na ho, aur yahan binary nahi hai.</li><li><strong>2. Echo kyun.</strong> Bash file comment se shuru hoti hai: example only, k6 is not started. Phir teen echo. Aap unhe padhte ho jaise koi plan card. Swiggy ke server pe ssh nahi karte. Is course ka rule hai. Output example hai. Agar aapki machine pe k6 ho bhi, is page ka sample use start nahi karta. Aap CI ko bhi yeh command run karte hue mat dikhana. Build ne echo ko execute nahi kiya. Usne text check kiya.</li><li><strong>3. Scenario aage.</strong> Agle chapter mein ek hi checkout path pe kai counts honge: smoke 5, average 50, peak 200, soak 30, spike 5 se 200. Sab lesson assumptions honge. IRCTC ki story hogi, Swiggy ki nahi. k6 ki 10 VU unme se koi nahi hai. Use un counts mein mat ghusa dena. Har plan ka apna naam hota hai. Swiggy dinner ko peak 200 mat kehna. 200 IRCTC wale chapter ka assumption hoga, live booking nahi.</li><li><strong>4. Bolna.</strong> Ek minute: k6 script VU aur duration rakhti hai. Yahan 10 aur 30 seconds hain, Swiggy traffic nahi. Bash echo hai, binary nahi. Check aur threshold idea hain, run nahi. Main host nahi likhta. Yeh kaafi hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.</li><li><strong>5. Edge.</strong> Check functional assert jaisa hai, ek sample pe.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>VU aur duration yahan kya hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 10 virtual users aur 30 seconds. Lesson assumption. Swiggy rush nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 10 virtual users aur 30 seconds. Lesson assumption. Swiggy rush nahi.</p>
 <ol><li>VU insaan nahi hai.</li><li>30 seconds raat nahi hai.</li><li>Echo text hai.</li><li>Binary off hai.</li></ol>
 <p><strong>Edges:</strong> Order id nahi likhte.</p></div></details>
 <ol start="2"><li>Echo aur run mein farq?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Echo text print karta hai. Run process start karta hai. Yahan run nahi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Echo text print karta hai. Run process start karta hai. Yahan run nahi hai.</p>
 <ol><li>k6 run line text hai.</li><li>CI ne use execute nahi kiya.</li><li>Screenshot nahi hai.</li><li>Label teesri line hai.</li></ol>
 <p><strong>Edges:</strong> Server pe shell nahi kholte.</p></div></details>
 <ol start="3"><li>Check aur threshold alag kyun hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Check ek sample pe hai. Threshold poore run pe hai. Dono yahan chalte nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Check ek sample pe hai. Threshold poore run pe hai. Dono yahan chalte nahi.</p>
 <ol><li>800 ms is script ka result nahi.</li><li>SLO invent nahi karte.</li><li>Gate abhi nahi hai.</li><li>Run nahi hua.</li></ol>
 <p><strong>Edges:</strong> Echo release nahi rokta.</p></div></details>
 <ol start="4"><li>JMeter ke 20 ko yahan kyun nahi laate?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Alag file aur alag sawal hai. Mix karoge to ek jhoot ka number banega.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Alag file aur alag sawal hai. Mix karoge to ek jhoot ka number banega.</p>
 <ol><li>10 deliveries nahi hain.</li><li>Same day same tool nahi hai.</li><li>Report mein file naam likho.</li><li>Swiggy number nahi banta.</li></ol>
 <p><strong>Edges:</strong> City mat jodo.</p></div></details>
 <ol start="5"><li>Threshold gate kyun nahi hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gate release rokta hai. Yeh echo release ko dekhta nahi. Gate CI mein define hoga.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gate release rokta hai. Yeh echo release ko dekhta nahi. Gate CI mein define hoga.</p>
 <ol><li>Deploy button se koi link nahi.</li><li>Limit ka text result nahi.</li><li>Dono ko alag rakho.</li><li>Swiggy deploy claim nahi.</li></ol>
 <p><strong>Edges:</strong> Quality gate baad mein hai.</p></div></details>
 <ol start="6"><li>Agle chapter ke counts is 10 se alag kyun hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Unka naam smoke, average, peak, soak, spike hai. 10 unme se koi nahi. IRCTC story hogi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Unka naam smoke, average, peak, soak, spike hai. 10 unme se koi nahi. IRCTC story hogi.</p>
 <ol><li>Har plan ka apna naam hai.</li><li>200 live booking nahi hoga.</li><li>Label har count pe hoga.</li><li>Tool off rahega.</li></ol>
 <p><strong>Edges:</strong> 10 ko list mein mat ghusaana.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Echo mein ek aur line: threshold p95 under 800 ms lesson assumption, not a measured run. k6 mat chalao. Swiggy order id mat likho. Purani teen lines mat todna. 800 ms ko result mat kehna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>k6 VU kya hai?</summary><div class="qa__a prose"><p>Virtual user, yani script. 10 VU das Swiggy orders nahi hain. Duration 30 seconds hai.</p>
+<details class="note qa" id="hi-q1"><summary>k6 VU kya hai?</summary><div class="qa__a prose"><p>Virtual user, yani script. 10 VU das Swiggy orders nahi hain. Duration 30 seconds hai.</p>
 <p>Yeh lesson assumption hai. Binary start nahi hoti. Echo text hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Echo ko run kyun nahi kehte?</summary><div class="qa__a prose"><p>Echo print karta hai. Process start nahi karta. Comment kehta hai k6 is not started.</p>
+<details class="note qa" id="hi-q2"><summary>Echo ko run kyun nahi kehte?</summary><div class="qa__a prose"><p>Echo print karta hai. Process start nahi karta. Comment kehta hai k6 is not started.</p>
 <p>CI ne bhi use execute nahi kiya. Output example hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Check aur threshold mein farq?</summary><div class="qa__a prose"><p>Check ek sample ka status dekhta hai. Threshold poore run ki limit hai.</p>
+<details class="note qa" id="hi-q3"><summary>Check aur threshold mein farq?</summary><div class="qa__a prose"><p>Check ek sample ka status dekhta hai. Threshold poore run ki limit hai.</p>
 <p>Dono yahan chalte nahi. 800 ms is script ka result nahi hai.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Quality gate se threshold alag kyun hai?</summary><div class="qa__a prose"><p>Gate release rokta hai. Yeh echo release ko chhuta nahi. Gate baad mein define hoga.</p>
+<details class="note qa" id="hi-q4"><summary>Quality gate se threshold alag kyun hai?</summary><div class="qa__a prose"><p>Gate release rokta hai. Yeh echo release ko chhuta nahi. Gate baad mein define hoga.</p>
 <p>Swiggy deploy ko is file se mat jodo.</p></div></details>
-<details class="qa" id="hi-q5"><summary>JMeter ke 20 users yahan kyun nahi hain?</summary><div class="qa__a prose"><p>Alag file hai. 10 aur 30 seconds is card ke hain. Mix jhoot banata hai.</p>
+<details class="note qa" id="hi-q5"><summary>JMeter ke 20 users yahan kyun nahi hain?</summary><div class="qa__a prose"><p>Alag file hai. 10 aur 30 seconds is card ke hain. Mix jhoot banata hai.</p>
 <p>Compare tab jab same script, same day, same tool ho. Woh din nahi hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Kitne orders deliver hue?</summary><div class="qa__a prose"><p>Zero measure hue, kyunki run nahi hua. 10 deliveries nahi hain.</p>
+<details class="note qa" id="hi-q6"><summary>Kitne orders deliver hue?</summary><div class="qa__a prose"><p>Zero measure hue, kyunki run nahi hua. 10 deliveries nahi hain.</p>
 <p>Rider count is echo se nahi nikalti. Jawab label aur teen lines hain.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jmeter/"><span>Pichla</span><strong>JMeter Plan Shape</strong></a><a class="pager__next" href="../scenarios/"><span>Agla</span><strong>Load Scenarios</strong></a></nav>
     </div>
@@ -235,7 +235,7 @@ not Swiggy traffic</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -249,43 +249,43 @@ not Swiggy traffic</code></pre></figure>
 <ul><li><strong>1. Parts of the script.</strong> Think of a VU as a cousin of a thread group, without a window. 10 means ten scripts to think about, not ten Swiggy orders. A duration of 30 seconds is not a whole night. A soak is different and it is long. You keep 30 seconds here so the number stays small and easy to remember. You do not know a kitchen time at Swiggy. The label lesson assumption is in the echo. If someone removes the echo and writes a real k6 run, put the echo back until a binary exists, and there is no binary here.</li><li><strong>2. Why an echo.</strong> The bash file starts with a comment: example only, k6 is not started. Then three echoes. You read them the way you read a plan card. You do not open a shell on a Swiggy server. That is a rule of this course. The output is an example. Even if k6 exists on a machine, this page's sample does not start it. Do not show CI running this command either. The build did not execute the echo. It checked the text.</li><li><strong>3. Scenarios next.</strong> The next chapter will put several counts on one checkout path: smoke 5, average 50, peak 200, soak 30, and a spike from 5 to 200. All of them will be lesson assumptions. The story will be IRCTC, not Swiggy. The k6 10 VUs are none of those counts. Do not push 10 into that list. Each plan has its own name. Do not call a Swiggy dinner a peak of 200. 200 will be an assumption in the IRCTC chapter, not a live booking.</li><li><strong>4. What you say.</strong> One minute: a k6 script holds VUs and a duration. Here that is 10 and 30 seconds, not Swiggy traffic. Bash is an echo, not a binary. The check and the threshold are ideas, not a run. You do not write a host. That is enough. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.</li><li><strong>5. Edge.</strong> You do not open a shell on a server.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What are the VU and the duration here?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 10 virtual users and 30 seconds. A lesson assumption. Not a Swiggy rush.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 10 virtual users and 30 seconds. A lesson assumption. Not a Swiggy rush.</p>
 <ol><li>A VU is not a person.</li><li>30 seconds is not a night.</li><li>The echo is text.</li><li>The binary is off.</li></ol>
 <p><strong>Edges:</strong> You do not write an order id.</p></div></details>
 <ol start="2"><li>What is the difference between an echo and a run?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An echo prints text. A run starts a process. There is no run here.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An echo prints text. A run starts a process. There is no run here.</p>
 <ol><li>The k6 run line is text.</li><li>CI did not execute it.</li><li>There is no screenshot.</li><li>The label is the third line.</li></ol>
 <p><strong>Edges:</strong> You do not open a shell on a server.</p></div></details>
 <ol start="3"><li>Why are a check and a threshold different?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A check is on one sample. A threshold is on the whole run. Neither runs here.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A check is on one sample. A threshold is on the whole run. Neither runs here.</p>
 <ol><li>800 ms is not a result of this script.</li><li>You do not invent a target.</li><li>A gate is not here yet.</li><li>The run did not happen.</li></ol>
 <p><strong>Edges:</strong> The echo does not stop a release.</p></div></details>
 <ol start="4"><li>Why not bring the JMeter 20 here?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is a different file and a different question. Mixing them builds a fake number.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is a different file and a different question. Mixing them builds a fake number.</p>
 <ol><li>10 is not deliveries.</li><li>It is not the same day or the same tool.</li><li>Write the file name in the report.</li><li>It does not become a Swiggy number.</li></ol>
 <p><strong>Edges:</strong> Do not add a city.</p></div></details>
 <ol start="5"><li>Why is a threshold not a gate?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A gate stops a release. This echo does not look at a release. A gate will be defined in CI.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A gate stops a release. This echo does not look at a release. A gate will be defined in CI.</p>
 <ol><li>There is no link to a deploy button.</li><li>The text of a limit is not a result.</li><li>Keep the two apart.</li><li>There is no Swiggy deploy claim.</li></ol>
 <p><strong>Edges:</strong> A quality gate comes later.</p></div></details>
 <ol start="6"><li>Why are the next chapter's counts apart from this 10?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Their names are smoke, average, peak, soak, and spike. 10 is none of them. The story will be IRCTC.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Their names are smoke, average, peak, soak, and spike. 10 is none of them. The story will be IRCTC.</p>
 <ol><li>Each plan has its own name.</li><li>200 will not be a live booking.</li><li>Each count will have a label.</li><li>The tool will stay off.</li></ol>
 <p><strong>Edges:</strong> Do not push 10 into that list.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Add one echo line: threshold p95 under 800 ms is a lesson assumption, not a measured run. Do not start k6. Do not write a Swiggy order id. Do not break the old three lines. Do not call 800 ms a result.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is a k6 VU?</summary><div class="qa__a prose"><p>A virtual user, which means a script. 10 VUs are not ten Swiggy orders. The duration is 30 seconds.</p>
+<details class="note qa" id="en-q1"><summary>What is a k6 VU?</summary><div class="qa__a prose"><p>A virtual user, which means a script. 10 VUs are not ten Swiggy orders. The duration is 30 seconds.</p>
 <p>This is a lesson assumption. The binary does not start. The echo is text.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why not call the echo a run?</summary><div class="qa__a prose"><p>An echo prints. It does not start a process. The comment says k6 is not started.</p>
+<details class="note qa" id="en-q2"><summary>Why not call the echo a run?</summary><div class="qa__a prose"><p>An echo prints. It does not start a process. The comment says k6 is not started.</p>
 <p>CI did not execute it either. The output is an example.</p></div></details>
-<details class="qa" id="en-q3"><summary>What is the difference between a check and a threshold?</summary><div class="qa__a prose"><p>A check looks at one sample's status. A threshold is a limit on the whole run.</p>
+<details class="note qa" id="en-q3"><summary>What is the difference between a check and a threshold?</summary><div class="qa__a prose"><p>A check looks at one sample's status. A threshold is a limit on the whole run.</p>
 <p>Neither runs here. 800 ms is not a result of this script.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is a threshold different from a quality gate?</summary><div class="qa__a prose"><p>A gate stops a release. This echo does not touch a release. A gate will be defined later.</p>
+<details class="note qa" id="en-q4"><summary>Why is a threshold different from a quality gate?</summary><div class="qa__a prose"><p>A gate stops a release. This echo does not touch a release. A gate will be defined later.</p>
 <p>Do not join a Swiggy deploy to this file.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why are the JMeter 20 users not here?</summary><div class="qa__a prose"><p>It is a different file. 10 and 30 seconds belong to this card. Mixing them builds a lie.</p>
+<details class="note qa" id="en-q5"><summary>Why are the JMeter 20 users not here?</summary><div class="qa__a prose"><p>It is a different file. 10 and 30 seconds belong to this card. Mixing them builds a lie.</p>
 <p>Compare only for the same script, the same day, and the same tool. That day is not here.</p></div></details>
-<details class="qa" id="en-q6"><summary>How many orders were delivered?</summary><div class="qa__a prose"><p>Zero were measured, because there was no run. These are not 10 deliveries.</p>
+<details class="note qa" id="en-q6"><summary>How many orders were delivered?</summary><div class="qa__a prose"><p>Zero were measured, because there was no run. These are not 10 deliveries.</p>
 <p>A rider count does not come out of this echo. The answer is the label and the three lines.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jmeter/"><span>Previous</span><strong>JMeter Plan Shape</strong></a><a class="pager__next" href="../scenarios/"><span>Next</span><strong>Load Scenarios</strong></a></nav>
     </div>

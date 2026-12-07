@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Cloud Basics with AWS</p><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/" aria-current="page"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a><ol class="chapter-nav"><li><a href="../../../course/aws/ec2/"><span class="num">01</span><span class="lang-hi">EC2</span><span class="lang-en">EC2</span></a></li><li><a href="../../../course/aws/s3/"><span class="num">02</span><span class="lang-hi">S3</span><span class="lang-en">S3</span></a></li><li><a href="../../../course/aws/rds/"><span class="num">03</span><span class="lang-hi">RDS</span><span class="lang-en">RDS</span></a></li><li><a href="../../../course/aws/iam/"><span class="num">04</span><span class="lang-hi">IAM</span><span class="lang-en">IAM</span></a></li><li><a href="../../../course/aws/vpc/"><span class="num">05</span><span class="lang-hi">VPC</span><span class="lang-en">VPC</span></a></li><li><a href="../../../course/aws/load-balancer/" aria-current="page"><span class="num">06</span><span class="lang-hi">Load balancer</span><span class="lang-en">Load balancer</span></a></li><li><a href="../../../course/aws/autoscaling/"><span class="num">07</span><span class="lang-hi">Autoscaling</span><span class="lang-en">Autoscaling</span></a></li><li><a href="../../../course/aws/lambda/"><span class="num">08</span><span class="lang-hi">Lambda</span><span class="lang-en">Lambda</span></a></li></ol></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -130,7 +130,7 @@ no account id</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -144,43 +144,43 @@ no account id</code></pre></figure>
 <ul><li><strong>1. One front door.</strong> Agar user seedha ek EC2 IP pe aaye to woh ek machine ke down hone pe ruk jaata hai. Balancer beech mein hota hai. Demo order service mein /health wala path tabhi kaam karega jab app woh path sach mein serve kare. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho.</li><li><strong>2. Health checks.</strong> Balancer /health ko call karta hai. Matcher 200 kehta hai ki yeh code healthy hai. App ko yeh path dena hoga, warna saare targets unhealthy dikhenge aur traffic nahi milega. Yeh measured uptime nahi hai. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.</li><li><strong>3. What is missing on purpose.</strong> Load balancer ARN mein account id hoti hai. Isliye sample target group tak rukta hai aur ARN nahi likhta. Aap console mein apna ARN dekho ge. Use blog ya is course mein paste mat karna. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.</li><li><strong>4. Read the JSON.</strong> JSON name, protocol, port, health protocol, path, do counts, aur matcher dikhata hai. Instance list nahi hai. ARN nahi hai. Example output yahi baat dohraata hai: shape accepted, counts are lesson choices.</li><li><strong>5. Edge.</strong> Ek IP single point of failure hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Load balancer user ko kya dikhata hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek DNS naam, ek instance ka private IP nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek DNS naam, ek instance ka private IP nahi.</p>
 <ol><li>Beech mein traffic baantta hai.</li><li>Unhealthy target hata deta hai.</li><li>Sample group hai, ARN nahi.</li></ol>
 <p><strong>Edges:</strong> Ek IP single point of failure hai.</p></div></details>
 <ol start="2"><li>Health check jhoot kab bolta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab path hamesha 200 de, chahe app tooti ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab path hamesha 200 de, chahe app tooti ho.</p>
 <ol><li>Asli dependency dekho.</li><li>/health serve hona chahiye.</li><li>Yeh uptime measure nahi hai.</li></ol>
 <p><strong>Edges:</strong> Database fail ka faisla aapka hai.</p></div></details>
 <ol start="3"><li>2 aur 2 kya hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Healthy aur unhealthy threshold ki lesson choices.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Healthy aur unhealthy threshold ki lesson choices.</p>
 <ol><li>Aap badal sakte ho.</li><li>Live average nahi.</li><li>Koi balancer yahan nahi chal raha.</li></ol>
 <p><strong>Edges:</strong> Dashboard se copy mat karo.</p></div></details>
 <ol start="4"><li>ARN sample mein kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki ARN mein account id hoti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kyunki ARN mein account id hoti hai.</p>
 <ol><li>Apna ARN console mein dekho.</li><li>Yahan paste mat karo.</li><li>Subnet id bhi gayab hai.</li></ol>
 <p><strong>Edges:</strong> Pehle VPC, phir balancer.</p></div></details>
 <ol start="5"><li>Sticky session default kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Aksar zaroorat nahi hoti, aur sample stateless check seekhata hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Aksar zaroorat nahi hoti, aur sample stateless check seekhata hai.</p>
 <ol><li>Session count measured nahi.</li><li>Baad mein sochna.</li><li>Pehle /health sahi karo.</li></ol>
 <p><strong>Edges:</strong> Timeout bhi docs ka default hai.</p></div></details>
 <ol start="6"><li>demo-orders-tg kiska naam hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Placeholder hai, kisi company ka group nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Placeholder hai, kisi company ka group nahi.</p>
 <ol><li>Apna naam rakho.</li><li>Zomato ka balancer nahi.</li><li>Instance list nahi hai.</li></ol>
 <p><strong>Edges:</strong> Certificate ARN bhi nahi hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe target group likho: naam my-demo-tg, HTTP, port 80, health path /ready, matcher 200, dono thresholds 2. Likho ki 2 lesson choice hai. ARN aur instance id mat likho. Neeche ek line: user DNS se aata hai, ek IP se nahi. Account id mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Load balancer ek instance se better kyun hai?</summary><div class="qa__a prose"><p>Ek instance down ho to user ruk jaata hai. Balancer healthy targets ko traffic deta hai aur unhealthy ko hata deta hai. User ek DNS naam dekhta hai.</p>
+<details class="note qa" id="hi-q1"><summary>Load balancer ek instance se better kyun hai?</summary><div class="qa__a prose"><p>Ek instance down ho to user ruk jaata hai. Balancer healthy targets ko traffic deta hai aur unhealthy ko hata deta hai. User ek DNS naam dekhta hai.</p>
 <p>Sample target group hai, poora ARN nahi, kyunki ARN mein account id hoti hai. Instance id invent nahi ki gayi.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Health check ko hamesha 200 kyun nahi rakhte?</summary><div class="qa__a prose"><p>Kyunki phir tooti hui app bhi healthy dikhti hai aur balancer use traffic deta rehta hai. Path ko asli dependency dekhni chahiye.</p>
+<details class="note qa" id="hi-q2"><summary>Health check ko hamesha 200 kyun nahi rakhte?</summary><div class="qa__a prose"><p>Kyunki phir tooti hui app bhi healthy dikhti hai aur balancer use traffic deta rehta hai. Path ko asli dependency dekhni chahiye.</p>
 <p>Sample sirf /health aur 200 likhta hai. Uptime ka measured number nahi deta. Database down ka faisla aapka design hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Threshold 2 ko metric kyun nahi maante?</summary><div class="qa__a prose"><p>Woh lesson choice hai. Aap badal sakte ho. Koi fleet yahan chal nahi rahi, isliye average nahi hai.</p>
+<details class="note qa" id="hi-q3"><summary>Threshold 2 ko metric kyun nahi maante?</summary><div class="qa__a prose"><p>Woh lesson choice hai. Aap badal sakte ho. Koi fleet yahan chal nahi rahi, isliye average nahi hai.</p>
 <p>Dashboard se number utha kar yahan mat likho. Jab console number dikhaye, use lesson ka hissa mat banao.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Certificate sample mein kyun nahi?</summary><div class="qa__a prose"><p>Certificate ARN account id rakhta hai. Sample HTTP pe rukta hai. HTTPS baad ka step hai jab aapka certificate ho.</p>
+<details class="note qa" id="hi-q4"><summary>Certificate sample mein kyun nahi?</summary><div class="qa__a prose"><p>Certificate ARN account id rakhta hai. Sample HTTP pe rukta hai. HTTPS baad ka step hai jab aapka certificate ho.</p>
 <p>Account id invent nahi karni. Pehle health path sahi karo, phir TLS.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Subnet ids balancer ke saath kyun nahi hain?</summary><div class="qa__a prose"><p>Woh ids account ke andar banti hain. Pehle VPC aur subnets, phir balancer. Invented subnet- id real lag sakti hai, isliye nahi likhi.</p>
+<details class="note qa" id="hi-q5"><summary>Subnet ids balancer ke saath kyun nahi hain?</summary><div class="qa__a prose"><p>Woh ids account ke andar banti hain. Pehle VPC aur subnets, phir balancer. Invented subnet- id real lag sakti hai, isliye nahi likhi.</p>
 <p>Order tootne pe log balancer ko bina network ke soch lete hain. Sample group tak hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Example output live health kyun nahi hai?</summary><div class="qa__a prose"><p>Koi target register nahi hua aur koi check chala nahi. Output shape aur lesson choice ke counts dikhata hai.</p>
+<details class="note qa" id="hi-q6"><summary>Example output live health kyun nahi hai?</summary><div class="qa__a prose"><p>Koi target register nahi hua aur koi check chala nahi. Output shape aur lesson choice ke counts dikhata hai.</p>
 <p>App ka /health aap local pe check karo. Yeh page curl nahi karti.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../vpc/"><span>Pichla</span><strong>VPC</strong></a><a class="pager__next" href="../autoscaling/"><span>Agla</span><strong>Autoscaling</strong></a></nav>
     </div>
@@ -247,7 +247,7 @@ no account id</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -261,43 +261,43 @@ no account id</code></pre></figure>
 <ul><li><strong>1. One front door.</strong> If a user hits one EC2 IP directly, they stop when that one machine is down. The balancer sits in the middle. In a demo order service, the /health path works only when the app actually serves that path. Move on when you can tell a placeholder from a real value without looking back at the file.</li><li><strong>2. Health checks.</strong> The balancer calls /health. The matcher says 200 means healthy. The app has to offer that path, or every target looks unhealthy and receives no traffic. This is not a measured uptime. Read the JSON from top to bottom and name the one field a beginner should change first. This remains only a learning example, not a number from a live account, so do not treat the copy as production.</li><li><strong>3. What is missing on purpose.</strong> A load balancer ARN contains an account id. That is why the sample stops at the target group and does not write an ARN. You will see your own ARN in the console. Do not paste it into a blog or into this course.</li><li><strong>4. Read the JSON.</strong> The JSON shows the name, protocol, port, health protocol, path, two counts, and the matcher. There is no instance list. There is no ARN. The example output repeats that: shape accepted, and the counts are lesson choices.</li><li><strong>5. Edge.</strong> One IP is a single point of failure.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What does a load balancer show the user?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One DNS name, not one instance private IP.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One DNS name, not one instance private IP.</p>
 <ol><li>It spreads traffic in the middle.</li><li>It removes an unhealthy target.</li><li>The sample is a group, not an ARN.</li></ol>
 <p><strong>Edges:</strong> One IP is a single point of failure.</p></div></details>
 <ol start="2"><li>When does a health check lie?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When the path always returns 200, even if the app is broken.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When the path always returns 200, even if the app is broken.</p>
 <ol><li>Look at a real dependency.</li><li>The app must serve /health.</li><li>This is not an uptime measurement.</li></ol>
 <p><strong>Edges:</strong> Whether a database failure fails health is your decision.</p></div></details>
 <ol start="3"><li>What are the two 2s?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Lesson choices for the healthy and unhealthy thresholds.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Lesson choices for the healthy and unhealthy thresholds.</p>
 <ol><li>You can change them.</li><li>They are not a live average.</li><li>No balancer is running here.</li></ol>
 <p><strong>Edges:</strong> Do not copy them from a dashboard.</p></div></details>
 <ol start="4"><li>Why is the ARN absent from the sample?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because an ARN contains an account id.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Because an ARN contains an account id.</p>
 <ol><li>See your own ARN in the console.</li><li>Do not paste it here.</li><li>The subnet id is missing too.</li></ol>
 <p><strong>Edges:</strong> VPC first, then the balancer.</p></div></details>
 <ol start="5"><li>Why is a sticky session not the default here?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is often unnecessary, and the sample teaches a stateless check.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is often unnecessary, and the sample teaches a stateless check.</p>
 <ol><li>No session count was measured.</li><li>Think about it later.</li><li>Make /health true first.</li></ol>
 <p><strong>Edges:</strong> Timeout also stays at the docs default.</p></div></details>
 <ol start="6"><li>Whose name is demo-orders-tg?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is a placeholder, not a company's group.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is a placeholder, not a company's group.</p>
 <ol><li>Use your own name.</li><li>It is not Zomato's balancer.</li><li>There is no instance list.</li></ol>
 <p><strong>Edges:</strong> There is no certificate ARN either.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write a target group: name my-demo-tg, HTTP, port 80, health path /ready, matcher 200, both thresholds 2. Write that 2 is a lesson choice. Do not write an ARN or an instance id. Under it, one line: the user arrives through DNS, not through one IP. Do not write an account id.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>Why is a load balancer better than one instance?</summary><div class="qa__a prose"><p>When one instance is down, the user stops. A balancer gives traffic to healthy targets and removes unhealthy ones. The user sees one DNS name.</p>
+<details class="note qa" id="en-q1"><summary>Why is a load balancer better than one instance?</summary><div class="qa__a prose"><p>When one instance is down, the user stops. A balancer gives traffic to healthy targets and removes unhealthy ones. The user sees one DNS name.</p>
 <p>The sample is a target group, not a full ARN, because an ARN contains an account id. No instance id was invented.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why do you not hard-code the health check to always return 200?</summary><div class="qa__a prose"><p>Because a broken app would still look healthy and the balancer would keep sending traffic. The path should look at a real dependency.</p>
+<details class="note qa" id="en-q2"><summary>Why do you not hard-code the health check to always return 200?</summary><div class="qa__a prose"><p>Because a broken app would still look healthy and the balancer would keep sending traffic. The path should look at a real dependency.</p>
 <p>The sample only writes /health and 200. It does not give a measured uptime number. Whether a down database fails health is your design.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why do you not treat the threshold 2 as a metric?</summary><div class="qa__a prose"><p>It is a lesson choice. You can change it. No fleet is running here, so there is no average.</p>
+<details class="note qa" id="en-q3"><summary>Why do you not treat the threshold 2 as a metric?</summary><div class="qa__a prose"><p>It is a lesson choice. You can change it. No fleet is running here, so there is no average.</p>
 <p>Do not lift a number from a dashboard and write it here. When the console shows a number, do not make it part of the lesson.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is there no certificate in the sample?</summary><div class="qa__a prose"><p>A certificate ARN holds an account id. The sample stops at HTTP. HTTPS is a later step, when you have your own certificate.</p>
+<details class="note qa" id="en-q4"><summary>Why is there no certificate in the sample?</summary><div class="qa__a prose"><p>A certificate ARN holds an account id. The sample stops at HTTP. HTTPS is a later step, when you have your own certificate.</p>
 <p>Do not invent an account id. Make the health path true first, then TLS.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why are subnet ids not next to the balancer?</summary><div class="qa__a prose"><p>Those ids are created inside an account. VPC and subnets come first, then the balancer. An invented subnet- id can look real, so it is not written.</p>
+<details class="note qa" id="en-q5"><summary>Why are subnet ids not next to the balancer?</summary><div class="qa__a prose"><p>Those ids are created inside an account. VPC and subnets come first, then the balancer. An invented subnet- id can look real, so it is not written.</p>
 <p>When the order breaks, people imagine a balancer without a network. The sample stops at the group.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is the example output not live health?</summary><div class="qa__a prose"><p>No target was registered and no check ran. The output shows the shape and the lesson-choice counts.</p>
+<details class="note qa" id="en-q6"><summary>Why is the example output not live health?</summary><div class="qa__a prose"><p>No target was registered and no check ran. The output shows the shape and the lesson-choice counts.</p>
 <p>Check your app's /health locally. This page does not curl anything.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../vpc/"><span>Previous</span><strong>VPC</strong></a><a class="pager__next" href="../autoscaling/"><span>Next</span><strong>Autoscaling</strong></a></nav>
     </div>

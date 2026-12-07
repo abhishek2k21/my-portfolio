@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Logging with ELK / Kibana</p><ol class="chapter-nav"><li><a href="../../../course/elk/slf4j-logback/"><span class="num">01</span><span class="lang-hi">SLF4J and Logback</span><span class="lang-en">SLF4J and Logback</span></a></li><li><a href="../../../course/elk/log-levels/"><span class="num">02</span><span class="lang-hi">Log levels</span><span class="lang-en">Log levels</span></a></li><li><a href="../../../course/elk/correlation-ids/"><span class="num">03</span><span class="lang-hi">Correlation ids</span><span class="lang-en">Correlation ids</span></a></li><li><a href="../../../course/elk/elasticsearch/" aria-current="page"><span class="num">04</span><span class="lang-hi">Elasticsearch</span><span class="lang-en">Elasticsearch</span></a></li><li><a href="../../../course/elk/logstash-beats/"><span class="num">05</span><span class="lang-hi">Logstash and Beats</span><span class="lang-en">Logstash and Beats</span></a></li><li><a href="../../../course/elk/kibana-kql/"><span class="num">06</span><span class="lang-hi">Kibana KQL</span><span class="lang-en">Kibana KQL</span></a></li><li><a href="../../../course/elk/kibana-dashboards/"><span class="num">07</span><span class="lang-hi">Kibana dashboards</span><span class="lang-en">Kibana dashboards</span></a></li><li><a href="../../../course/elk/kibana-alerts/"><span class="num">08</span><span class="lang-hi">Kibana alerts</span><span class="lang-en">Kibana alerts</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a><ol class="chapter-nav"><li><a href="../../../course/elk/slf4j-logback/"><span class="num">01</span><span class="lang-hi">SLF4J and Logback</span><span class="lang-en">SLF4J and Logback</span></a></li><li><a href="../../../course/elk/log-levels/"><span class="num">02</span><span class="lang-hi">Log levels</span><span class="lang-en">Log levels</span></a></li><li><a href="../../../course/elk/correlation-ids/"><span class="num">03</span><span class="lang-hi">Correlation ids</span><span class="lang-en">Correlation ids</span></a></li><li><a href="../../../course/elk/elasticsearch/" aria-current="page"><span class="num">04</span><span class="lang-hi">Elasticsearch</span><span class="lang-en">Elasticsearch</span></a></li><li><a href="../../../course/elk/logstash-beats/"><span class="num">05</span><span class="lang-hi">Logstash and Beats</span><span class="lang-en">Logstash and Beats</span></a></li><li><a href="../../../course/elk/kibana-kql/"><span class="num">06</span><span class="lang-hi">Kibana KQL</span><span class="lang-en">Kibana KQL</span></a></li><li><a href="../../../course/elk/kibana-dashboards/"><span class="num">07</span><span class="lang-hi">Kibana dashboards</span><span class="lang-en">Kibana dashboards</span></a></li><li><a href="../../../course/elk/kibana-alerts/"><span class="num">08</span><span class="lang-hi">Kibana alerts</span><span class="lang-en">Kibana alerts</span></a></li></ol></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -132,7 +132,7 @@ msg text
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -146,43 +146,43 @@ msg text
 <ul><li><strong>1. Index and document.</strong> Index ka naam app-logs ho sakta hai, lesson ke liye. Document woh JSON hai jisme cid aur msg hain. Field cid us document ki key hai. Yeh teen shabd mix mat karo. Index file system ka folder nahi hai jo aap SSH karke kholte ho. Docs link isliye hai taaki field ka naam aap khud check kar sako.</li><li><strong>2. Health words, not a reading.</strong> Elasticsearch health ke naam hain: green, yellow, red. Green ka matlab assigned shards theek maane jaate hain. Yellow ka matlab primary hai lekin koi replica assign nahi. Red ka matlab primary missing hai. Yeh shabd hain. Is page ne koi cluster ping nahi kiya, isliye hum koi color claim nahi karte. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.</li><li><strong>3. Write path.</strong> Pehle mapping ke saath index socho, phir documents likho. Bina mapping ke Elasticsearch guess karta hai, aur cid text ban sakta hai. Sample guess pe nahi chhodta. Woh types likhta hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>4. Read the mapping.</strong> properties ke andar paanch fields hain: cid, level, service, msg, @timestamp. Pehli teen keyword, msg text, timestamp date. Example output yahi types dohraata hai. Koi acknowledged true ka live response nahi, kyunki API call nahi hui.</li><li><strong>5. Edge.</strong> ord-1042 tukdon mein nahi katna chahiye.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Index aur document ka farak?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Index collection hai. Document ek JSON hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Index collection hai. Document ek JSON hai.</p>
 <ol><li>Field key hai.</li><li>SSH folder nahi.</li><li>Count yahan nahi.</li></ol>
 <p><strong>Edges:</strong> Mapping types batati hai.</p></div></details>
 <ol start="2"><li>cid keyword kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Taaki poori id exact match ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Taaki poori id exact match ho.</p>
 <ol><li>level aur service bhi keyword.</li><li>msg text hai.</li><li>Type baad mein badalna mushkil hai.</li></ol>
 <p><strong>Edges:</strong> ord-1042 tukdon mein nahi katna chahiye.</p></div></details>
 <ol start="3"><li>Green yellow red kya nahi hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Is page ki live reading nahi. Woh status ke naam hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Is page ki live reading nahi. Woh status ke naam hain.</p>
 <ol><li>Humne cluster ping nahi kiya.</li><li>Shard count sample mein nahi.</li><li>Color claim mat karo.</li></ol>
 <p><strong>Edges:</strong> Replica copy hai, number nahi diya.</p></div></details>
 <ol start="4"><li>Mapping pehle kyun?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bina mapping ke type guess ho sakta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bina mapping ke type guess ho sakta hai.</p>
 <ol><li>cid text ban sakta hai.</li><li>Sample types likhta hai.</li><li>Bulk baad mein.</li></ol>
 <p><strong>Edges:</strong> Secret field mat bhejo.</p></div></details>
 <ol start="5"><li>app-logs naam kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson index name, production claim nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson index name, production claim nahi.</p>
 <ol><li>Prefix demo laga sakte ho.</li><li>Localhost agle chapter mein hai.</li><li>Yahan URL nahi.</li></ol>
 <p><strong>Edges:</strong> Amazon ka cluster nahi hai.</p></div></details>
 <ol start="6"><li>@timestamp quotes mein kyun?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Naam mein @ hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Naam mein @ hai.</p>
 <ol><li>Date type hai.</li><li>Quotes mat hatao.</li><li>Exact time assert nahi.</li></ol>
 <p><strong>Edges:</strong> Paanch fields hain.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe mapping likho: cid, level, service keyword, msg text, @timestamp date. Neeche likho keyword aur text ka farak, aur green yellow red ko status ke naam kaho, live color nahi. Koi document count ya shard number mat likhna. Index ka naam demo-logs rakhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Elasticsearch ko table se kaise compare karoge?</summary><div class="qa__a prose"><p>Index collection hai, document JSON row hai, field key hai. Mapping type batati hai. Yeh exact SQL table nahi hai, lekin shuruat ke liye picture kaam karti hai.</p>
+<details class="note qa" id="hi-q1"><summary>Elasticsearch ko table se kaise compare karoge?</summary><div class="qa__a prose"><p>Index collection hai, document JSON row hai, field key hai. Mapping type batati hai. Yeh exact SQL table nahi hai, lekin shuruat ke liye picture kaam karti hai.</p>
 <p>Sample khaali mapping hai. Kitne documents hain yeh nahi bataya, kyunki cluster chala hi nahi.</p></div></details>
-<details class="qa" id="hi-q2"><summary>keyword aur text?</summary><div class="qa__a prose"><p>Keyword exact value rakhta hai, jaise poori cid. Text words mein todta hai, jaise msg. cid ko keyword rakho taaki id na kate.</p>
+<details class="note qa" id="hi-q2"><summary>keyword aur text?</summary><div class="qa__a prose"><p>Keyword exact value rakhta hai, jaise poori cid. Text words mein todta hai, jaise msg. cid ko keyword rakho taaki id na kate.</p>
 <p>Type baad mein badalna mehnga hai. Pehli mapping soch kar likho.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Cluster green kyun claim nahi?</summary><div class="qa__a prose"><p>Green ek status ka naam hai, is page ka measurement nahi. Humne ping nahi kiya. Yellow aur red bhi naam hain: replica ya primary ki baat.</p>
+<details class="note qa" id="hi-q3"><summary>Cluster green kyun claim nahi?</summary><div class="qa__a prose"><p>Green ek status ka naam hai, is page ka measurement nahi. Humne ping nahi kiya. Yellow aur red bhi naam hain: replica ya primary ki baat.</p>
 <p>Shard ka count bhi nahi diya. Use docs se seekho, yahan se number utha kar production mat banao.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Document count kyun nahi?</summary><div class="qa__a prose"><p>Count tab banta hai jab index mein data ho. Yahan sirf mapping ka shape hai. Koi latency ya disk percent bhi nahi.</p>
+<details class="note qa" id="hi-q4"><summary>Document count kyun nahi?</summary><div class="qa__a prose"><p>Count tab banta hai jab index mein data ho. Yahan sirf mapping ka shape hai. Koi latency ya disk percent bhi nahi.</p>
 <p>Agar kahin number dikhe to use assumption samjho jab tak aapne khud cluster na dekha ho.</p></div></details>
-<details class="qa" id="hi-q5"><summary>localhost is mapping mein kyun nahi?</summary><div class="qa__a prose"><p>Mapping types ka document hai, address nahi. Address Filebeat sample mein aayega, aur woh local example hoga, production host nahi.</p>
+<details class="note qa" id="hi-q5"><summary>localhost is mapping mein kyun nahi?</summary><div class="qa__a prose"><p>Mapping types ka document hai, address nahi. Address Filebeat sample mein aayega, aur woh local example hoga, production host nahi.</p>
 <p>Index name app-logs lesson hai. Apna prefix laga dena.</p></div></details>
-<details class="qa" id="hi-q6"><summary>@timestamp ko text kyun nahi rakha?</summary><div class="qa__a prose"><p>Date type time range search karti hai. Text use words mein tod degi. Quotes isliye hain kyunki naam mein @ hai.</p>
+<details class="note qa" id="hi-q6"><summary>@timestamp ko text kyun nahi rakha?</summary><div class="qa__a prose"><p>Date type time range search karti hai. Text use words mein tod degi. Quotes isliye hain kyunki naam mein @ hai.</p>
 <p>Exact timestamp string yahan assert nahi hoti. Live document ka time aapka hoga.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../correlation-ids/"><span>Pichla</span><strong>Correlation ids</strong></a><a class="pager__next" href="../logstash-beats/"><span>Agla</span><strong>Logstash and Beats</strong></a></nav>
     </div>
@@ -251,7 +251,7 @@ msg text
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -265,43 +265,43 @@ msg text
 <ul><li><strong>1. Index and document.</strong> An index name can be app-logs, for the lesson. A document is the JSON that holds cid and msg. The field cid is a key in that document. Do not mix those three words. An index is not a folder you open over SSH. The docs link is there so you can check a field name yourself.</li><li><strong>2. Health words, not a reading.</strong> Elasticsearch health has names: green, yellow, and red. Green means assigned shards are treated as fine. Yellow means the primary exists but a replica is not assigned. Red means a primary is missing. Those are words. This page did not ping a cluster, so we claim no color. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.</li><li><strong>3. Write path.</strong> First think of the index with a mapping, then write documents. Without a mapping, Elasticsearch guesses, and cid might become text. The sample does not leave it to a guess. It writes the types. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>4. Read the mapping.</strong> Inside properties there are five fields: cid, level, service, msg, and @timestamp. The first three are keywords, msg is text, and the timestamp is a date. The example output repeats those types. There is no live acknowledged response, because no API call was made.</li><li><strong>5. Edge.</strong> ord-1042 should not be cut into pieces.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between an index and a document?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An index is the collection. A document is one JSON object.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An index is the collection. A document is one JSON object.</p>
 <ol><li>A field is a key.</li><li>It is not an SSH folder.</li><li>There is no count here.</li></ol>
 <p><strong>Edges:</strong> The mapping states the types.</p></div></details>
 <ol start="2"><li>Why is cid a keyword?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> So the whole id matches exactly.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> So the whole id matches exactly.</p>
 <ol><li>level and service are keywords too.</li><li>msg is text.</li><li>Changing the type later is hard.</li></ol>
 <p><strong>Edges:</strong> ord-1042 should not be cut into pieces.</p></div></details>
 <ol start="3"><li>What are green, yellow, and red not?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> They are not a live reading from this page. They are names of status.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> They are not a live reading from this page. They are names of status.</p>
 <ol><li>We did not ping a cluster.</li><li>There is no shard count in the sample.</li><li>Do not claim a color.</li></ol>
 <p><strong>Edges:</strong> A replica is a copy. No number is given.</p></div></details>
 <ol start="4"><li>Why the mapping first?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Without a mapping the type can be a guess.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Without a mapping the type can be a guess.</p>
 <ol><li>cid might become text.</li><li>The sample writes the types.</li><li>Bulk comes later.</li></ol>
 <p><strong>Edges:</strong> Do not send a secret field.</p></div></details>
 <ol start="5"><li>What is the name app-logs?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson index name, not a production claim.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson index name, not a production claim.</p>
 <ol><li>You can add a demo prefix.</li><li>Localhost is in the next chapter.</li><li>There is no URL here.</li></ol>
 <p><strong>Edges:</strong> It is not Amazon's cluster.</p></div></details>
 <ol start="6"><li>Why is @timestamp in quotes?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The name contains @.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The name contains @.</p>
 <ol><li>The type is date.</li><li>Do not drop the quotes.</li><li>Do not assert an exact time.</li></ol>
 <p><strong>Edges:</strong> There are five fields.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write a mapping: cid, level, and service as keyword, msg as text, and @timestamp as date. Under it, write the difference between keyword and text, and call green, yellow, and red names of status, not a live color. Do not write a document count or a shard number. Name the index demo-logs.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>How would you compare Elasticsearch to a table?</summary><div class="qa__a prose"><p>An index is the collection, a document is a JSON row, and a field is a key. The mapping states the type. It is not an exact SQL table, but the picture works at the start.</p>
+<details class="note qa" id="en-q1"><summary>How would you compare Elasticsearch to a table?</summary><div class="qa__a prose"><p>An index is the collection, a document is a JSON row, and a field is a key. The mapping states the type. It is not an exact SQL table, but the picture works at the start.</p>
 <p>The sample is an empty mapping. It does not say how many documents exist, because no cluster ran.</p></div></details>
-<details class="qa" id="en-q2"><summary>What is the difference between keyword and text?</summary><div class="qa__a prose"><p>Keyword keeps an exact value, such as a whole cid. Text splits into words, such as msg. Keep cid as keyword so the id is not cut.</p>
+<details class="note qa" id="en-q2"><summary>What is the difference between keyword and text?</summary><div class="qa__a prose"><p>Keyword keeps an exact value, such as a whole cid. Text splits into words, such as msg. Keep cid as keyword so the id is not cut.</p>
 <p>Changing a type later is expensive. Write the first mapping with care.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why do you not claim the cluster is green?</summary><div class="qa__a prose"><p>Green is the name of a status, not a measurement from this page. We did not ping anything. Yellow and red are names too: they talk about a replica or a primary.</p>
+<details class="note qa" id="en-q3"><summary>Why do you not claim the cluster is green?</summary><div class="qa__a prose"><p>Green is the name of a status, not a measurement from this page. We did not ping anything. Yellow and red are names too: they talk about a replica or a primary.</p>
 <p>A shard count is not given either. Learn it from the docs. Do not lift a number from here and make it production.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is there no document count?</summary><div class="qa__a prose"><p>A count exists when an index has data. Here there is only the shape of a mapping. There is no latency or disk percent either.</p>
+<details class="note qa" id="en-q4"><summary>Why is there no document count?</summary><div class="qa__a prose"><p>A count exists when an index has data. Here there is only the shape of a mapping. There is no latency or disk percent either.</p>
 <p>If you see a number somewhere, treat it as an assumption until you have looked at your own cluster.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is localhost not in this mapping?</summary><div class="qa__a prose"><p>The mapping is a document of types, not an address. The address will appear in the Filebeat sample, and that will be a local example, not a production host.</p>
+<details class="note qa" id="en-q5"><summary>Why is localhost not in this mapping?</summary><div class="qa__a prose"><p>The mapping is a document of types, not an address. The address will appear in the Filebeat sample, and that will be a local example, not a production host.</p>
 <p>The index name app-logs is a lesson. Add your own prefix.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is @timestamp not text?</summary><div class="qa__a prose"><p>The date type supports a time-range search. Text would split it into words. The quotes are there because the name contains @.</p>
+<details class="note qa" id="en-q6"><summary>Why is @timestamp not text?</summary><div class="qa__a prose"><p>The date type supports a time-range search. Text would split it into words. The quotes are there because the name contains @.</p>
 <p>An exact timestamp string is not asserted here. The time on a live document will be yours.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../correlation-ids/"><span>Previous</span><strong>Correlation ids</strong></a><a class="pager__next" href="../logstash-beats/"><span>Next</span><strong>Logstash and Beats</strong></a></nav>
     </div>

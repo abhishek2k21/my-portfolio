@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Monitoring &amp; Alerting</p><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/" aria-current="page"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/" aria-current="page"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -122,7 +122,7 @@ no p99 and no scrape</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -136,43 +136,43 @@ no p99 and no scrape</code></pre></figure>
 <ul><li><strong>1. Four questions.</strong> Latency seconds mein hoti hai. Traffic requests per second ho sakta hai, lekin woh rate hai jo counter se nikalta hai. Sample mein sirf totals hain, rate nahi. 3 ko per second mat padhna. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. What to page on.</strong> Page tab jab error ratio ya latency user ko dukh de. Saturation pe aksar ticket kaafi hai, jab tak queue user ko wait na kara de. Alert chapter yahi kehta tha. Yahan koi fire nahi. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki.</li><li><strong>3. Units.</strong> http_request_duration_seconds histogram hona chahiye, sample mein TYPE comment hai. checkout_errors_total counter hai. Queue ko seconds mat naam do. Unit galat hone se alert galat hota hai.</li><li><strong>4. Read the text.</strong> Text mein TYPE histogram, HELP sample line, phir do counters. Example output lesson lines kehta hai aur no scrape. 1 aur 3 ko ratio mat bana ke live bolo. Neeche ka output example hai.</li><li><strong>5. Edge.</strong> Errors ko total requests se ratio mein dekho, sirf count se nahi.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Char signals ke naam?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Latency, traffic, errors, saturation.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Latency, traffic, errors, saturation.</p>
 <ol><li>Latency time hai.</li><li>Traffic demand hai.</li><li>Saturation full resource hai.</li></ol>
 <p><strong>Edges:</strong> Char pages nahi.</p></div></details>
 <ol start="2"><li>3 per second kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh total lesson line hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Woh total lesson line hai.</p>
 <ol><li>Rate nahi nikala.</li><li>1 error bhi lesson hai.</li><li>Ratio live nahi.</li></ol>
 <p><strong>Edges:</strong> Histogram buckets nahi hain.</p></div></details>
 <ol start="3"><li>CPU page kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> User pain errors aur latency mein dikhta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> User pain errors aur latency mein dikhta hai.</p>
 <ol><li>Saturation ticket ho sakti hai.</li><li>Queue wait alag hai.</li><li>Fire yahan nahi.</li></ol>
 <p><strong>Edges:</strong> Sirf CPU adhura hai.</p></div></details>
 <ol start="4"><li>Average latency kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek lambi request use kheenchti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek lambi request use kheenchti hai.</p>
 <ol><li>Percentile data maangta hai.</li><li>p99 yahan nahi.</li><li>Swiggy number nahi.</li></ol>
 <p><strong>Edges:</strong> TYPE comment buckets nahi.</p></div></details>
 <ol start="5"><li>Health check signal hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. User facing errors signal hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Nahi. User facing errors signal hain.</p>
 <ol><li>Health check SLI mein bhi nahi.</li><li>Traffic user demand hai.</li><li>Sample app nahi hai.</li></ol>
 <p><strong>Edges:</strong> Checklist number nahi hai.</p></div></details>
 <ol start="6"><li>HELP line kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Optional comment jo sample kehti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Optional comment jo sample kehti hai.</p>
 <ol><li>Company ne nahi likha.</li><li>TYPE histogram hai.</li><li>Scrape nahi hua.</li></ol>
 <p><strong>Edges:</strong> Do counters lesson hain.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe char signals likho aur har ek ka ek metric naam: latency seconds, traffic requests_total, errors errors_total, saturation queue gauge. Likho ki koi rate ya p99 nahi likhna. 1 aur 3 ko lesson lines kaho. Page sirf user pain pe rakho.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Golden signals kya hain?</summary><div class="qa__a prose"><p>Latency, traffic, errors, saturation. Yeh char sawal user ki sehat ke hain. SRE book ka idea hai. Swiggy ka number nahi.</p>
+<details class="note qa" id="hi-q1"><summary>Golden signals kya hain?</summary><div class="qa__a prose"><p>Latency, traffic, errors, saturation. Yeh char sawal user ki sehat ke hain. SRE book ka idea hai. Swiggy ka number nahi.</p>
 <p>Sample lines 1 aur 3 lesson hain. Rate nahi nikala gaya.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Traffic aur counter?</summary><div class="qa__a prose"><p>Traffic demand hai. Counter total rakhta hai. Per second rate alag function hai jo yahan nahi chala. 3 total hai.</p>
+<details class="note qa" id="hi-q2"><summary>Traffic aur counter?</summary><div class="qa__a prose"><p>Traffic demand hai. Counter total rakhta hai. Per second rate alag function hai jo yahan nahi chala. 3 total hai.</p>
 <p>Latency seconds hai. Unit mix mat karo.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Errors ko ratio kyun?</summary><div class="qa__a prose"><p>Sirf count traffic ke bina adhura hai. 1 aur 3 lesson text hain. Unka ratio live claim nahi karna.</p>
+<details class="note qa" id="hi-q3"><summary>Errors ko ratio kyun?</summary><div class="qa__a prose"><p>Sirf count traffic ke bina adhura hai. 1 aur 3 lesson text hain. Unka ratio live claim nahi karna.</p>
 <p>Health checks ko error signal mat banao.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Saturation pe page kyun nahi?</summary><div class="qa__a prose"><p>CPU full hamesha user pain nahi. Ticket kaafi ho sakta hai jab tak queue wait na kare. Page error ya latency pe rakho.</p>
+<details class="note qa" id="hi-q4"><summary>Saturation pe page kyun nahi?</summary><div class="qa__a prose"><p>CPU full hamesha user pain nahi. Ticket kaafi ho sakta hai jab tak queue wait na kare. Page error ya latency pe rakho.</p>
 <p>Char signals char pages nahi hain.</p></div></details>
-<details class="qa" id="hi-q5"><summary>p99 gayab kyun?</summary><div class="qa__a prose"><p>Buckets nahi hain. Average dhoka hai. Koi 200 ms nahi likha. Data nahi hai.</p>
+<details class="note qa" id="hi-q5"><summary>p99 gayab kyun?</summary><div class="qa__a prose"><p>Buckets nahi hain. Average dhoka hai. Koi 200 ms nahi likha. Data nahi hai.</p>
 <p>TYPE comment sirf type batata hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Checklist number kyun nahi?</summary><div class="qa__a prose"><p>Char naam hain, measurement nahi. Order of chapters yaad dilata hai. Aapka demo service pe sawal poochho.</p>
+<details class="note qa" id="hi-q6"><summary>Checklist number kyun nahi?</summary><div class="qa__a prose"><p>Char naam hain, measurement nahi. Order of chapters yaad dilata hai. Aapka demo service pe sawal poochho.</p>
 <p>Homepage company example hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../alert-design/"><span>Pichla</span><strong>Alert design</strong></a><a class="pager__next" href="../starter-dashboard/"><span>Agla</span><strong>A starter dashboard</strong></a></nav>
     </div>
@@ -231,7 +231,7 @@ no p99 and no scrape</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -245,43 +245,43 @@ no p99 and no scrape</code></pre></figure>
 <ul><li><strong>1. Four questions.</strong> Latency is in seconds. Traffic can be requests per second, but that is a rate computed from a counter. The sample has only totals, not a rate. Do not read 3 as per second. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>2. What to page on.</strong> Page when the error ratio or latency hurts the user. A ticket is often enough on saturation, unless the queue makes the user wait. The alert chapter said the same. Nothing fired here. The output below is an example. This site did not start a Grafana or Prometheus process.</li><li><strong>3. Units.</strong> http_request_duration_seconds should be a histogram. The sample has a TYPE comment. checkout_errors_total is a counter. Do not name a queue in seconds. The wrong unit makes the wrong alert.</li><li><strong>4. Read the text.</strong> The text has a TYPE histogram, a HELP sample line, then two counters. The example output says lesson lines and no scrape. Do not turn 1 and 3 into a ratio and call it live. The output below is an example.</li><li><strong>5. Edge.</strong> There are no histogram buckets.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What are the names of the four signals?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Latency, traffic, errors, and saturation.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Latency, traffic, errors, and saturation.</p>
 <ol><li>Latency is time.</li><li>Traffic is demand.</li><li>Saturation is a full resource.</li></ol>
 <p><strong>Edges:</strong> Not four pages.</p></div></details>
 <ol start="2"><li>Why is 3 not per second?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is a total lesson line.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is a total lesson line.</p>
 <ol><li>No rate was computed.</li><li>1 error is a lesson too.</li><li>The ratio is not live.</li></ol>
 <p><strong>Edges:</strong> There are no histogram buckets.</p></div></details>
 <ol start="3"><li>Why not page on CPU?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> User pain shows in errors and latency.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> User pain shows in errors and latency.</p>
 <ol><li>Saturation can be a ticket.</li><li>Queue wait is different.</li><li>Nothing fired here.</li></ol>
 <p><strong>Edges:</strong> CPU alone is incomplete.</p></div></details>
 <ol start="4"><li>Why not average latency?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One slow request pulls it.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One slow request pulls it.</p>
 <ol><li>A percentile needs data.</li><li>There is no p99 here.</li><li>It is not a Swiggy number.</li></ol>
 <p><strong>Edges:</strong> A TYPE comment is not buckets.</p></div></details>
 <ol start="5"><li>Is a health check one of the signals?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. User facing errors are the signal.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> No. User facing errors are the signal.</p>
 <ol><li>A health check is not in the SLI either.</li><li>Traffic is user demand.</li><li>The sample is not an app.</li></ol>
 <p><strong>Edges:</strong> The checklist is not a number.</p></div></details>
 <ol start="6"><li>What is the HELP line?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An optional comment that says sample.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An optional comment that says sample.</p>
 <ol><li>A company did not write it.</li><li>TYPE is histogram.</li><li>There was no scrape.</li></ol>
 <p><strong>Edges:</strong> The two counters are the lesson.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write the four signals and one metric name for each: latency in seconds, traffic as requests_total, errors as errors_total, and saturation as a queue gauge. Write that you will not add a rate or a p99. Call 1 and 3 lesson lines. Keep the page only on user pain.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What are the golden signals?</summary><div class="qa__a prose"><p>Latency, traffic, errors, and saturation. Those four questions are about user health. The idea is from the SRE book. It is not a Swiggy number.</p>
+<details class="note qa" id="en-q1"><summary>What are the golden signals?</summary><div class="qa__a prose"><p>Latency, traffic, errors, and saturation. Those four questions are about user health. The idea is from the SRE book. It is not a Swiggy number.</p>
 <p>The sample lines 1 and 3 are the lesson. No rate was computed.</p></div></details>
-<details class="qa" id="en-q2"><summary>How do traffic and a counter relate?</summary><div class="qa__a prose"><p>Traffic is demand. A counter holds a total. A per-second rate is a different function and it did not run here. 3 is a total.</p>
+<details class="note qa" id="en-q2"><summary>How do traffic and a counter relate?</summary><div class="qa__a prose"><p>Traffic is demand. A counter holds a total. A per-second rate is a different function and it did not run here. 3 is a total.</p>
 <p>Latency is seconds. Do not mix the units.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why look at errors as a ratio?</summary><div class="qa__a prose"><p>A count without traffic is incomplete. 1 and 3 are lesson text. Do not claim their ratio as live.</p>
+<details class="note qa" id="en-q3"><summary>Why look at errors as a ratio?</summary><div class="qa__a prose"><p>A count without traffic is incomplete. 1 and 3 are lesson text. Do not claim their ratio as live.</p>
 <p>Do not turn health checks into the error signal.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why not page on saturation?</summary><div class="qa__a prose"><p>A full CPU is not always user pain. A ticket can be enough until a queue makes people wait. Keep the page on error or latency.</p>
+<details class="note qa" id="en-q4"><summary>Why not page on saturation?</summary><div class="qa__a prose"><p>A full CPU is not always user pain. A ticket can be enough until a queue makes people wait. Keep the page on error or latency.</p>
 <p>Four signals are not four pages.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is p99 absent?</summary><div class="qa__a prose"><p>There are no buckets. An average misleads. No 200 ms is written. There is no data.</p>
+<details class="note qa" id="en-q5"><summary>Why is p99 absent?</summary><div class="qa__a prose"><p>There are no buckets. An average misleads. No 200 ms is written. There is no data.</p>
 <p>A TYPE comment only states the type.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is the checklist not a number?</summary><div class="qa__a prose"><p>There are four names, not a measurement. It reminds you of the chapter order. Ask the questions of your own demo service.</p>
+<details class="note qa" id="en-q6"><summary>Why is the checklist not a number?</summary><div class="qa__a prose"><p>There are four names, not a measurement. It reminds you of the chapter order. Ask the questions of your own demo service.</p>
 <p>The homepage is the company example.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../alert-design/"><span>Previous</span><strong>Alert design</strong></a><a class="pager__next" href="../starter-dashboard/"><span>Next</span><strong>A starter dashboard</strong></a></nav>
     </div>

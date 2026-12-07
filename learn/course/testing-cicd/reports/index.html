@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Testing in CI/CD</p><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/"><span class="num">01</span><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/"><span class="num">02</span><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></a></li><li><a href="../../../course/testing-cicd/reports/" aria-current="page"><span class="num">03</span><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/"><span class="num">04</span><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></a></li><li><a href="../../../course/testing-cicd/quality-gates/"><span class="num">05</span><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a><ol class="chapter-nav"><li><a href="../../../course/testing-cicd/suites-in-jenkins/"><span class="num">01</span><span class="lang-hi">A Test Stage in Jenkins</span><span class="lang-en">A Test Stage in Jenkins</span></a></li><li><a href="../../../course/testing-cicd/github-actions-tests/"><span class="num">02</span><span class="lang-hi">Tests in GitHub Actions</span><span class="lang-en">Tests in GitHub Actions</span></a></li><li><a href="../../../course/testing-cicd/reports/" aria-current="page"><span class="num">03</span><span class="lang-hi">Reading a Test Report</span><span class="lang-en">Reading a Test Report</span></a></li><li><a href="../../../course/testing-cicd/test-pyramid/"><span class="num">04</span><span class="lang-hi">The Test Pyramid</span><span class="lang-en">The Test Pyramid</span></a></li><li><a href="../../../course/testing-cicd/quality-gates/"><span class="num">05</span><span class="lang-hi">Quality Gates</span><span class="lang-en">Quality Gates</span></a></li></ol></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -129,7 +129,7 @@ not a Zomato suite</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -143,43 +143,43 @@ not a Zomato suite</code></pre></figure>
 <ul><li><strong>1. Teen counts.</strong> Pass file mein likha nahi hai. Aap 12 minus 1 minus 0 karke 11 nikaal sakte ho, aur use derived kaho, measured nahi. Zomato ke 11 green tests nahi hain. Derived line report mein alag honi chahiye. Agar koi pass 11 ko file ki key maan le, aap theek karte ho: the key is absent, the 11 is math. tool_started false ka matlab runner nahi tha, isliye 11 bhi log nahi hai.</li><li><strong>2. Source.</strong> Teen files hain. Jenkinsfile command. tests.yml command. result json counts. Zomato ka pipeline inme se koi nahi hai. Agar report mein likho Jenkins ne 1 fail diya, yeh jhoot hai. Jenkins chala nahi. Actions chala nahi. Json aapne likhi. Source ka naam result-lesson.json hona chahiye. Company ka naam source nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>3. Row.</strong> Safe row: tests 12, failed 1, skipped 0, source the lesson json, label lesson assumption, tool not started, not a Zomato suite. Derived 11 pass alag clause mein. Test name not in file. Itna bolo aur ruko. Down mat jodo. Owner mat jodo. Jenkins mat jodo. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>4. Yaad.</strong> Ek minute: 12, 1, 0 lesson assumption hain. Skip pass nahi hai. Naam file mein nahi hai. Zomato suite nahi hai. Jenkins ne yeh numbers nahi diye. Tool start nahi hua. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.</li><li><strong>5. Edge.</strong> Zomato ne test disable kiya, yeh sentence mana hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Teen counts kya hain?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> tests 12, failed 1, skipped 0. Lesson assumption. Zomato suite nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> tests 12, failed 1, skipped 0. Lesson assumption. Zomato suite nahi.</p>
 <ol><li>Tool start nahi hua.</li><li>Jenkins output nahi hai.</li><li>Site down nahi likhte.</li><li>Source json hai.</li></ol>
 <p><strong>Edges:</strong> Order id nahi likhte.</p></div></details>
 <ol start="2"><li>11 pass kahan se aaya?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 12 minus 1 minus 0. Derived hai, file ki key nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 12 minus 1 minus 0. Derived hai, file ki key nahi.</p>
 <ol><li>Measured mat kaho.</li><li>Zomato ke 11 green nahi.</li><li>tool_started false hai.</li><li>Alag clause mein likho.</li></ol>
 <p><strong>Edges:</strong> Pass key absent hai.</p></div></details>
 <ol start="3"><li>Skip aur fail mein farq?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Fail chala aur toota. Skip chala nahi. Yahan skip 0 hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Fail chala aur toota. Skip chala nahi. Yahan skip 0 hai.</p>
 <ol><li>Skip pass nahi hai.</li><li>Reason not in file.</li><li>Disable claim nahi.</li><li>Naam bhi absent hai.</li></ol>
 <p><strong>Edges:</strong> Owner ko blame nahi karte.</p></div></details>
 <ol start="4"><li>Flaky kyun nahi kehte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Flaky bina product badle pass aur fail hai. Uske liye do runs chahiye. Yahan run nahi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Flaky bina product badle pass aur fail hai. Uske liye do runs chahiye. Yahan run nahi hai.</p>
 <ol><li>Ek json kaafi nahi.</li><li>Screenshot nahi hai.</li><li>1 failed ek count hai.</li><li>Insaan nahi hai.</li></ol>
 <p><strong>Edges:</strong> Tag mat karo.</p></div></details>
 <ol start="5"><li>Jenkins se yeh json kyun nahi judti?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jenkins ne command ka text rakha, log nahi. Counts aapne likhe.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jenkins ne command ka text rakha, log nahi. Counts aapne likhe.</p>
 <ol><li>Actions bhi command thi.</li><li>Teen files alag hain.</li><li>Company source nahi hai.</li><li>Jhoot ho jaayega mix se.</li></ol>
 <p><strong>Edges:</strong> Pipeline claim nahi.</p></div></details>
 <ol start="6"><li>Gate is 1 failed pe kyun nahi chalta?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gate tab chalta hai jab run ho. Yahan run nahi. fail_stops_release is file mein nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Gate tab chalta hai jab run ho. Yahan run nahi. fail_stops_release is file mein nahi.</p>
 <ol><li>Gate release rokta hai.</li><li>Json rule nahi chalati.</li><li>Nayi file ke bina true mat likho.</li><li>Pyramid alag page hai.</li></ol>
 <p><strong>Edges:</strong> 12 pyramid ka hissa nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi json: tests 4, failed 0, skipped 1, tool_started false, label lesson assumption. Purani 12 mat badalna. Zomato order id nahi. Test naam invent nahi. Example output: 4 tests, 0 failed, 1 skipped, skip is not pass, not a live suite.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Report ke teen counts kya hain?</summary><div class="qa__a prose"><p>tests 12, failed 1, skipped 0. Yeh lesson assumption hai, Zomato suite nahi.</p>
+<details class="note qa" id="hi-q1"><summary>Report ke teen counts kya hain?</summary><div class="qa__a prose"><p>tests 12, failed 1, skipped 0. Yeh lesson assumption hai, Zomato suite nahi.</p>
 <p>Tool start nahi hua. Jenkins ya Actions ka log nahi hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>11 pass file mein kyun nahi?</summary><div class="qa__a prose"><p>Woh 12 minus 1 minus 0 hai. Derived hai. Key absent hai.</p>
+<details class="note qa" id="hi-q2"><summary>11 pass file mein kyun nahi?</summary><div class="qa__a prose"><p>Woh 12 minus 1 minus 0 hai. Derived hai. Key absent hai.</p>
 <p>Zomato ke green tests nahi. Alag clause mein likho.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Skip fail se alag kyun hai?</summary><div class="qa__a prose"><p>Fail chala aur expected se alag nikla. Skip chala hi nahi. Yahan skipped 0 hai.</p>
+<details class="note qa" id="hi-q3"><summary>Skip fail se alag kyun hai?</summary><div class="qa__a prose"><p>Fail chala aur expected se alag nikla. Skip chala hi nahi. Yahan skipped 0 hai.</p>
 <p>Reason invent nahi karte. Pass bhi nahi kehte.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Test ka naam kyun nahi hai?</summary><div class="qa__a prose"><p>File mein naam key nahi hai. Bina naam ke owner blame nahi hota.</p>
+<details class="note qa" id="hi-q4"><summary>Test ka naam kyun nahi hai?</summary><div class="qa__a prose"><p>File mein naam key nahi hai. Bina naam ke owner blame nahi hota.</p>
 <p>not in file likho. Zomato engineer ko tag nahi karte.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Flaky ek json se kyun nahi?</summary><div class="qa__a prose"><p>Flaky ka matlab bina product badle pass aur fail. Do runs chahiye.</p>
+<details class="note qa" id="hi-q5"><summary>Flaky ek json se kyun nahi?</summary><div class="qa__a prose"><p>Flaky ka matlab bina product badle pass aur fail. Do runs chahiye.</p>
 <p>Yahan run hai hi nahi. Ek count flaky nahi hota.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Source kaun hai?</summary><div class="qa__a prose"><p>Lesson json. Company ka naam source nahi. Jenkins command alag file hai.</p>
+<details class="note qa" id="hi-q6"><summary>Source kaun hai?</summary><div class="qa__a prose"><p>Lesson json. Company ka naam source nahi. Jenkins command alag file hai.</p>
 <p>Mix jhoot hai. Safe row counts, source, label, aur tool not started hai.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../github-actions-tests/"><span>Pichla</span><strong>Tests in GitHub Actions</strong></a><a class="pager__next" href="../test-pyramid/"><span>Agla</span><strong>The Test Pyramid</strong></a></nav>
     </div>
@@ -245,7 +245,7 @@ not a Zomato suite</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -259,43 +259,43 @@ not a Zomato suite</code></pre></figure>
 <ul><li><strong>1. Three counts.</strong> Pass is not written in the file. You can take 12 minus 1 minus 0 and get 11, and you call that derived, not measured. Those are not 11 green tests at Zomato. A derived line should sit apart in the report. If someone treats pass 11 as a key in the file, you correct it: the key is absent, the 11 is math. tool_started false means there was no runner, so 11 is not a log either.</li><li><strong>2. The source.</strong> There are three files. The Jenkinsfile is a command. tests.yml is a command. The result json is counts. None of them is a Zomato pipeline. If a report says Jenkins produced 1 fail, that is a lie. Jenkins did not run. Actions did not run. You wrote the json. The source name should be the result json. The company name is not the source.</li><li><strong>3. The row.</strong> A safe row: tests 12, failed 1, skipped 0, source the lesson json, label lesson assumption, tool not started, not a Zomato suite. Put derived 11 pass in a separate clause. Test name not in file. Say that and stop. Do not add down. Do not add an owner. Do not add Jenkins. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</li><li><strong>4. Remember.</strong> One minute: 12, 1, and 0 are a lesson assumption. Skip is not pass. The name is not in the file. It is not a Zomato suite. Jenkins did not give these numbers. The tool did not start. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.</li><li><strong>5. Edge.</strong> 12 is not part of the pyramid picture.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What are the three counts?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> tests 12, failed 1, skipped 0. A lesson assumption. Not a Zomato suite.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> tests 12, failed 1, skipped 0. A lesson assumption. Not a Zomato suite.</p>
 <ol><li>The tool did not start.</li><li>It is not Jenkins output.</li><li>You do not write the site is down.</li><li>The source is the json.</li></ol>
 <p><strong>Edges:</strong> You do not write an order id.</p></div></details>
 <ol start="2"><li>Where does 11 pass come from?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 12 minus 1 minus 0. It is derived, not a key in the file.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> 12 minus 1 minus 0. It is derived, not a key in the file.</p>
 <ol><li>Do not call it measured.</li><li>Not 11 green tests at Zomato.</li><li>tool_started is false.</li><li>Write it in a separate clause.</li></ol>
 <p><strong>Edges:</strong> The pass key is absent.</p></div></details>
 <ol start="3"><li>What is the difference between skip and fail?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A fail ran and broke. A skip did not run. Skip is 0 here.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A fail ran and broke. A skip did not run. Skip is 0 here.</p>
 <ol><li>Skip is not pass.</li><li>Reason is not in the file.</li><li>There is no disable claim.</li><li>The name is absent too.</li></ol>
 <p><strong>Edges:</strong> You do not blame an owner.</p></div></details>
 <ol start="4"><li>Why not call it flaky?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Flaky means pass and fail with no product change. That needs two runs. There is no run here.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Flaky means pass and fail with no product change. That needs two runs. There is no run here.</p>
 <ol><li>One json is not enough.</li><li>There is no screenshot.</li><li>1 failed is a count.</li><li>It is not a person.</li></ol>
 <p><strong>Edges:</strong> Do not tag anyone.</p></div></details>
 <ol start="5"><li>Why does this json not join to Jenkins?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Jenkins held the text of a command, not a log. You wrote the counts.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Jenkins held the text of a command, not a log. You wrote the counts.</p>
 <ol><li>Actions was a command too.</li><li>The three files are apart.</li><li>The company is not the source.</li><li>The mix becomes a lie.</li></ol>
 <p><strong>Edges:</strong> There is no pipeline claim.</p></div></details>
 <ol start="6"><li>Why does a gate not run on this 1 failed?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A gate runs when a run exists. There is no run here. fail_stops_release is not in this file.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A gate runs when a run exists. There is no run here. fail_stops_release is not in this file.</p>
 <ol><li>A gate stops a release.</li><li>The json does not run a rule.</li><li>Do not write true without a new file.</li><li>The pyramid is a separate page.</li></ol>
 <p><strong>Edges:</strong> 12 is not part of the pyramid picture.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>New json: tests 4, failed 0, skipped 1, tool_started false, label lesson assumption. Do not change the old 12. No Zomato order id. Do not invent a test name. Example output: 4 tests, 0 failed, 1 skipped, skip is not pass, not a live suite.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What are the three report counts?</summary><div class="qa__a prose"><p>tests 12, failed 1, skipped 0. This is a lesson assumption, not a Zomato suite.</p>
+<details class="note qa" id="en-q1"><summary>What are the three report counts?</summary><div class="qa__a prose"><p>tests 12, failed 1, skipped 0. This is a lesson assumption, not a Zomato suite.</p>
 <p>The tool did not start. There is no Jenkins or Actions log.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why is 11 pass not in the file?</summary><div class="qa__a prose"><p>It is 12 minus 1 minus 0. It is derived. The key is absent.</p>
+<details class="note qa" id="en-q2"><summary>Why is 11 pass not in the file?</summary><div class="qa__a prose"><p>It is 12 minus 1 minus 0. It is derived. The key is absent.</p>
 <p>Not green tests at Zomato. Write it in a separate clause.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is skip different from fail?</summary><div class="qa__a prose"><p>A fail ran and differed from what was expected. A skip did not run. skipped is 0 here.</p>
+<details class="note qa" id="en-q3"><summary>Why is skip different from fail?</summary><div class="qa__a prose"><p>A fail ran and differed from what was expected. A skip did not run. skipped is 0 here.</p>
 <p>You do not invent a reason. You do not call it pass either.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is the test name absent?</summary><div class="qa__a prose"><p>There is no name key in the file. Without a name there is no owner to blame.</p>
+<details class="note qa" id="en-q4"><summary>Why is the test name absent?</summary><div class="qa__a prose"><p>There is no name key in the file. Without a name there is no owner to blame.</p>
 <p>Write not in file. You do not tag an engineer at Zomato.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why not call one json flaky?</summary><div class="qa__a prose"><p>Flaky means pass and fail with no product change. That needs two runs.</p>
+<details class="note qa" id="en-q5"><summary>Why not call one json flaky?</summary><div class="qa__a prose"><p>Flaky means pass and fail with no product change. That needs two runs.</p>
 <p>There is not even one run here. One count is not flaky.</p></div></details>
-<details class="qa" id="en-q6"><summary>What is the source?</summary><div class="qa__a prose"><p>The lesson json. The company name is not the source. The Jenkins command is a different file.</p>
+<details class="note qa" id="en-q6"><summary>What is the source?</summary><div class="qa__a prose"><p>The lesson json. The company name is not the source. The Jenkins command is a different file.</p>
 <p>The mix is a lie. A safe row is counts, source, label, and tool not started.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../github-actions-tests/"><span>Previous</span><strong>Tests in GitHub Actions</strong></a><a class="pager__next" href="../test-pyramid/"><span>Next</span><strong>The Test Pyramid</strong></a></nav>
     </div>

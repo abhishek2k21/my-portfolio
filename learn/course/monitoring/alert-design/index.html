@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Monitoring &amp; Alerting</p><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/" aria-current="page"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a><ol class="chapter-nav"><li><a href="../../../course/monitoring/metric-types/"><span class="num">01</span><span class="lang-hi">Metric types</span><span class="lang-en">Metric types</span></a></li><li><a href="../../../course/monitoring/prometheus/"><span class="num">02</span><span class="lang-hi">Prometheus</span><span class="lang-en">Prometheus</span></a></li><li><a href="../../../course/monitoring/grafana/"><span class="num">03</span><span class="lang-hi">Grafana</span><span class="lang-en">Grafana</span></a></li><li><a href="../../../course/monitoring/micrometer/"><span class="num">04</span><span class="lang-hi">Micrometer</span><span class="lang-en">Micrometer</span></a></li><li><a href="../../../course/monitoring/sli-slo-sla/"><span class="num">05</span><span class="lang-hi">SLI, SLO, and SLA</span><span class="lang-en">SLI, SLO, and SLA</span></a></li><li><a href="../../../course/monitoring/alert-design/" aria-current="page"><span class="num">06</span><span class="lang-hi">Alert design</span><span class="lang-en">Alert design</span></a></li><li><a href="../../../course/monitoring/golden-signals/"><span class="num">07</span><span class="lang-hi">Golden signals</span><span class="lang-en">Golden signals</span></a></li><li><a href="../../../course/monitoring/starter-dashboard/"><span class="num">08</span><span class="lang-hi">A starter dashboard</span><span class="lang-en">A starter dashboard</span></a></li></ol></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -129,7 +129,7 @@ for 10m is a lesson choice</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -143,43 +143,43 @@ for 10m is a lesson choice</code></pre></figure>
 <ul><li><strong>1. Symptom first.</strong> Checkout errors high ek symptom hai. Disk full ek cause ho sakta hai, lekin disk full hamesha user ko nahi dikhta. Pehle SLI ke kareeb ka alert likho. CPU page aksar noisy hota hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. for and threshold.</strong> Bina for ke ek scrape ka spike page bhej deta hai aur agle minute resolved. Log mein alert storm hota hai. for us storm ko kam karta hai. 10m lesson hai. 2m ya 15m aap choose kar sakte ho. Measured flap count nahi hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho.</li><li><strong>3. What the rule is not.</strong> YAML rule ka shape hai. Fire tab hota hai jab Prometheus condition true dekhe. Yahan Prometheus nahi chala. Isliye fire count 0 bhi nahi likha, kyunki 0 bhi reading hoti. SLI measurement hai. SLO target hai. Dono ko ek mat bolo.</li><li><strong>4. Read the YAML.</strong> Padho: alert name, expr string, for 10m, label severity page, annotation summary. Example output not fired kehta hai aur 5 ko lesson threshold kehta hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho.</li><li><strong>5. Edge.</strong> Summary mein kahan dekho likho.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Symptom aur cause?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Symptom user dekhta hai. Cause andar ka reason hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Symptom user dekhta hai. Cause andar ka reason hai.</p>
 <ol><li>Page symptom pe.</li><li>Disk full hamesha user nahi.</li><li>CPU noisy ho sakta hai.</li></ol>
 <p><strong>Edges:</strong> Summary mein kahan dekho likho.</p></div></details>
 <ol start="2"><li>for 10m kya karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Condition ko 10 minute true rakhta hai, flap kam.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Condition ko 10 minute true rakhta hai, flap kam.</p>
 <ol><li>Bina for ke storm.</li><li>10m lesson hai.</li><li>Flap count nahi.</li></ol>
 <p><strong>Edges:</strong> Bahut lamba for dheere batata hai.</p></div></details>
 <ol start="3"><li>5 kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson threshold, measured error nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lesson threshold, measured error nahi.</p>
 <ol><li>PhonePe ka number nahi.</li><li>Table se apna lo.</li><li>Expr string hai.</li></ol>
 <p><strong>Edges:</strong> for ke saath ek saath mat badlo.</p></div></details>
 <ol start="4"><li>severity page kab?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab user impact ho aur action turant ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Jab user impact ho aur action turant ho.</p>
 <ol><li>Ticket wait kar sakta hai.</li><li>Har rule page nahi.</li><li>Rota yahan nahi.</li></ol>
 <p><strong>Edges:</strong> Channel name nahi hai.</p></div></details>
 <ol start="5"><li>Fire count kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Prometheus chala hi nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Prometheus chala hi nahi.</p>
 <ol><li>0 bhi reading hoti.</li><li>Aapka message aapka hai.</li><li>Example shape hai.</li></ol>
 <p><strong>Edges:</strong> Alertmanager yahan nahi chala.</p></div></details>
 <ol start="6"><li>SLO se yeh rule alag kyun hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pehle symptom aur for. Burn baad mein.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pehle symptom aur for. Burn baad mein.</p>
 <ol><li>99.9 aur 5 alag hain.</li><li>Bina data ke math nahi.</li><li>Burn number nahi.</li></ol>
 <p><strong>Edges:</strong> Naam symptom bole.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe ek alert likho: naam DemoLatencyHigh, expr demo_latency_seconds &gt; 2, for 5m, severity ticket. Likho ki 2 aur 5m lesson choices hain, fire count mat likho, aur yeh ticket kyun hai page nahi. PhonePe ka number mat use karna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Alert design ka pehla rule?</summary><div class="qa__a prose"><p>Symptom pe bajao, cause pe nahi. User impact dikhe aur koi action le sake. Har CPU spike page nahi hai.</p>
+<details class="note qa" id="hi-q1"><summary>Alert design ka pehla rule?</summary><div class="qa__a prose"><p>Symptom pe bajao, cause pe nahi. User impact dikhe aur koi action le sake. Har CPU spike page nahi hai.</p>
 <p>Sample CheckoutErrorsHigh symptom hai. 5 lesson threshold hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>for kyun hai?</summary><div class="qa__a prose"><p>Ek scrape ka spike page na bheje. 10 minute true rehna lesson choice hai. Flap count measure nahi hua.</p>
+<details class="note qa" id="hi-q2"><summary>for kyun hai?</summary><div class="qa__a prose"><p>Ek scrape ka spike page na bheje. 10 minute true rehna lesson choice hai. Flap count measure nahi hua.</p>
 <p>Bahut lamba for outage ko dheere batata hai. SLO window se chhota rakho.</p></div></details>
-<details class="qa" id="hi-q3"><summary>5 ko production kyun nahi?</summary><div class="qa__a prose"><p>Round lesson number hai. Aapka threshold aapke table se aayega. PhonePe ka error count nahi hai.</p>
+<details class="note qa" id="hi-q3"><summary>5 ko production kyun nahi?</summary><div class="qa__a prose"><p>Round lesson number hai. Aapka threshold aapke table se aayega. PhonePe ka error count nahi hai.</p>
 <p>Expr quotes mein hai taaki YAML &gt; ko fold na samjhe.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Page aur ticket?</summary><div class="qa__a prose"><p>Page raat ko jagata hai, turant action. Ticket subah tak wait kar sakta hai. Har rule page nahi hona chahiye.</p>
+<details class="note qa" id="hi-q4"><summary>Page aur ticket?</summary><div class="qa__a prose"><p>Page raat ko jagata hai, turant action. Ticket subah tak wait kar sakta hai. Har rule page nahi hona chahiye.</p>
 <p>On-call rota is chapter mein nahi hai. Label lesson hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Fire count gayab kyun?</summary><div class="qa__a prose"><p>Rule chali hi nahi. 0 bhi reading hoti, isliye nahi likha. Aapka Alertmanager message aapka hai.</p>
+<details class="note qa" id="hi-q5"><summary>Fire count gayab kyun?</summary><div class="qa__a prose"><p>Rule chali hi nahi. 0 bhi reading hoti, isliye nahi likha. Aapka Alertmanager message aapka hai.</p>
 <p>Example output sirf itna kehta hai ki rule ka shape accepted hai.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Burn-rate yahan kyun nahi?</summary><div class="qa__a prose"><p>Pehle symptom aur for seekho. Burn tab jab SLI chal raha ho. 99.9 aur 5 ko bina data ke ek math mat banao.</p>
+<details class="note qa" id="hi-q6"><summary>Burn-rate yahan kyun nahi?</summary><div class="qa__a prose"><p>Pehle symptom aur for seekho. Burn tab jab SLI chal raha ho. 99.9 aur 5 ko bina data ke ek math mat banao.</p>
 <p>Sample burn number nahi deta.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sli-slo-sla/"><span>Pichla</span><strong>SLI, SLO, and SLA</strong></a><a class="pager__next" href="../golden-signals/"><span>Agla</span><strong>Golden signals</strong></a></nav>
     </div>
@@ -245,7 +245,7 @@ for 10m is a lesson choice</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -259,43 +259,43 @@ for 10m is a lesson choice</code></pre></figure>
 <ul><li><strong>1. Symptom first.</strong> Checkout errors high is a symptom. Disk full can be a cause, but disk full does not always show to the user. Write the alert close to the SLI first. A CPU page is often noisy. An SLI is a measurement. An SLO is a target. Do not call them the same thing.</li><li><strong>2. for and threshold.</strong> Without for, one scrape spike sends a page and the next minute resolves. The log becomes an alert storm. for reduces that storm. 10m is the lesson. You can choose 2m or 15m. There is no measured flap count. First say the type: counter, gauge, or histogram. Then look at the number.</li><li><strong>3. What the rule is not.</strong> The YAML is the shape of a rule. A fire happens when Prometheus sees the condition true. Prometheus did not run here. That is why a fire count of 0 is not written either, because 0 would also be a reading. An SLI is a measurement. An SLO is a target. Do not call them the same thing.</li><li><strong>4. Read the YAML.</strong> Read: alert name, expr string, for 10m, label severity page, annotation summary. The example output says not fired and calls 5 a lesson threshold. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>5. Edge.</strong> Write where to look in the summary.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between a symptom and a cause?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A symptom is what the user sees. A cause is an inside reason.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A symptom is what the user sees. A cause is an inside reason.</p>
 <ol><li>Page on the symptom.</li><li>Disk full is not always the user.</li><li>CPU can be noisy.</li></ol>
 <p><strong>Edges:</strong> Write where to look in the summary.</p></div></details>
 <ol start="2"><li>What does for 10m do?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It keeps the condition true for 10 minutes and reduces flap.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It keeps the condition true for 10 minutes and reduces flap.</p>
 <ol><li>Without for, a storm.</li><li>10m is a lesson.</li><li>There is no flap count.</li></ol>
 <p><strong>Edges:</strong> A very long for tells you slowly.</p></div></details>
 <ol start="3"><li>What is 5?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson threshold, not a measured error.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A lesson threshold, not a measured error.</p>
 <ol><li>It is not a PhonePe number.</li><li>Take yours from a table.</li><li>The expr is a string.</li></ol>
 <p><strong>Edges:</strong> Do not change it together with for.</p></div></details>
 <ol start="4"><li>When is severity page right?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When there is user impact and an immediate action.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When there is user impact and an immediate action.</p>
 <ol><li>A ticket can wait.</li><li>Not every rule is a page.</li><li>The rota is not here.</li></ol>
 <p><strong>Edges:</strong> There is no channel name.</p></div></details>
 <ol start="5"><li>Why is there no fire count?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Prometheus did not run.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Prometheus did not run.</p>
 <ol><li>Even 0 would be a reading.</li><li>Your message is yours.</li><li>The example is the shape.</li></ol>
 <p><strong>Edges:</strong> Alertmanager did not run here.</p></div></details>
 <ol start="6"><li>Why is this rule separate from the SLO?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Symptom and for first. Burn later.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Symptom and for first. Burn later.</p>
 <ol><li>99.9 and 5 are different.</li><li>No math without data.</li><li>There is no burn number.</li></ol>
 <p><strong>Edges:</strong> The name should say the symptom.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write one alert: name DemoLatencyHigh, expr demo_latency_seconds &gt; 2, for 5m, severity ticket. Write that 2 and 5m are lesson choices, do not write a fire count, and why this is a ticket rather than a page. Do not use a PhonePe number.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is the first rule of alert design?</summary><div class="qa__a prose"><p>Ring on a symptom, not on a cause. User impact should show and someone should be able to act. Not every CPU spike is a page.</p>
+<details class="note qa" id="en-q1"><summary>What is the first rule of alert design?</summary><div class="qa__a prose"><p>Ring on a symptom, not on a cause. User impact should show and someone should be able to act. Not every CPU spike is a page.</p>
 <p>The sample CheckoutErrorsHigh is a symptom. 5 is a lesson threshold.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why is for there?</summary><div class="qa__a prose"><p>So one scrape spike does not send a page. Staying true for 10 minutes is a lesson choice. No flap count was measured.</p>
+<details class="note qa" id="en-q2"><summary>Why is for there?</summary><div class="qa__a prose"><p>So one scrape spike does not send a page. Staying true for 10 minutes is a lesson choice. No flap count was measured.</p>
 <p>A very long for tells you about an outage slowly. Keep it shorter than the SLO window.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why is 5 not production?</summary><div class="qa__a prose"><p>It is a round lesson number. Your threshold will come from your table. It is not a PhonePe error count.</p>
+<details class="note qa" id="en-q3"><summary>Why is 5 not production?</summary><div class="qa__a prose"><p>It is a round lesson number. Your threshold will come from your table. It is not a PhonePe error count.</p>
 <p>The expr is in quotes so YAML does not treat &gt; as a fold.</p></div></details>
-<details class="qa" id="en-q4"><summary>What is the difference between page and ticket?</summary><div class="qa__a prose"><p>A page wakes someone at night for an immediate action. A ticket can wait until morning. Not every rule should be a page.</p>
+<details class="note qa" id="en-q4"><summary>What is the difference between page and ticket?</summary><div class="qa__a prose"><p>A page wakes someone at night for an immediate action. A ticket can wait until morning. Not every rule should be a page.</p>
 <p>The on-call rota is not in this chapter. The label is the lesson.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why is the fire count absent?</summary><div class="qa__a prose"><p>The rule never ran. Even 0 would be a reading, so it is not written. Your Alertmanager message is yours.</p>
+<details class="note qa" id="en-q5"><summary>Why is the fire count absent?</summary><div class="qa__a prose"><p>The rule never ran. Even 0 would be a reading, so it is not written. Your Alertmanager message is yours.</p>
 <p>The example says the shape was accepted.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why is there no burn rate here?</summary><div class="qa__a prose"><p>Learn the symptom and for first. Burn comes when the SLI is running. Do not make 99.9 and 5 into one piece of math without data.</p>
+<details class="note qa" id="en-q6"><summary>Why is there no burn rate here?</summary><div class="qa__a prose"><p>Learn the symptom and for first. Burn comes when the SLI is running. Do not make 99.9 and 5 into one piece of math without data.</p>
 <p>The sample gives no burn number.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sli-slo-sla/"><span>Previous</span><strong>SLI, SLO, and SLA</strong></a><a class="pager__next" href="../golden-signals/"><span>Next</span><strong>Golden signals</strong></a></nav>
     </div>

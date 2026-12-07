@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Observability &amp; Incident Handling</p><ol class="chapter-nav"><li><a href="../../../course/observability/otel-tracing/"><span class="num">01</span><span class="lang-hi">OpenTelemetry tracing</span><span class="lang-en">OpenTelemetry tracing</span></a></li><li><a href="../../../course/observability/jaeger/"><span class="num">02</span><span class="lang-hi">Jaeger</span><span class="lang-en">Jaeger</span></a></li><li><a href="../../../course/observability/on-call/"><span class="num">03</span><span class="lang-hi">On-call</span><span class="lang-en">On-call</span></a></li><li><a href="../../../course/observability/runbooks/"><span class="num">04</span><span class="lang-hi">Runbooks</span><span class="lang-en">Runbooks</span></a></li><li><a href="../../../course/observability/incident-response/" aria-current="page"><span class="num">05</span><span class="lang-hi">Incident response</span><span class="lang-en">Incident response</span></a></li><li><a href="../../../course/observability/postmortems/"><span class="num">06</span><span class="lang-hi">Postmortems</span><span class="lang-en">Postmortems</span></a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a><ol class="chapter-nav"><li><a href="../../../course/observability/otel-tracing/"><span class="num">01</span><span class="lang-hi">OpenTelemetry tracing</span><span class="lang-en">OpenTelemetry tracing</span></a></li><li><a href="../../../course/observability/jaeger/"><span class="num">02</span><span class="lang-hi">Jaeger</span><span class="lang-en">Jaeger</span></a></li><li><a href="../../../course/observability/on-call/"><span class="num">03</span><span class="lang-hi">On-call</span><span class="lang-en">On-call</span></a></li><li><a href="../../../course/observability/runbooks/"><span class="num">04</span><span class="lang-hi">Runbooks</span><span class="lang-en">Runbooks</span></a></li><li><a href="../../../course/observability/incident-response/" aria-current="page"><span class="num">05</span><span class="lang-hi">Incident response</span><span class="lang-en">Incident response</span></a></li><li><a href="../../../course/observability/postmortems/"><span class="num">06</span><span class="lang-hi">Postmortems</span><span class="lang-en">Postmortems</span></a></li></ol></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -126,7 +126,7 @@ not an active incident</code></pre></figure>
 <p>Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -140,43 +140,43 @@ not an active incident</code></pre></figure>
 <ul><li><strong>1. Four jobs.</strong> Detect alert, user report, ya dashboard se hota hai. Mitigate rollback, feature flag, ya traffic shift ho sakta hai. Sample rollback runbook se aata hai. Root cause dhoondte hue user ko wait mat karao. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.</li><li><strong>2. Severity.</strong> sev2 shuruat ka label hai. Incident ke dauran use badal sakte ho agar impact badle. Badlav likho, chupke se mat badlo. Sample status template hai, active incident nahi. Secret, phone number, ya customer body span mein mat daalna.</li><li><strong>3. During.</strong> Ek incident channel rakho. Private DM se faisla kho jaata hai. Sample channel name nahi deta. Aapka workspace hai. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.</li><li><strong>4. Read the template.</strong> JSON name, severity, status template, impact instruction, aur teen roles. Example output kehta hai not an active incident, impact not measured. Koi rupee nahi.</li><li><strong>5. Edge.</strong> Flag sabse kam nuksan ho sakta hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>Mitigate aur resolve?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Mitigate jaldi raahat. Resolve confirm ki kaafi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Mitigate jaldi raahat. Resolve confirm ki kaafi hai.</p>
 <ol><li>Root cause baad mein.</li><li>User wait na kare.</li><li>Rollback ek mitigate hai.</li></ol>
 <p><strong>Edges:</strong> Flag sabse kam nuksan ho sakta hai.</p></div></details>
 <ol start="2"><li>Impact field kyun blank instruction?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Number tab jab measure ho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Number tab jab measure ho.</p>
 <ol><li>10000 mat likho.</li><li>Rupee nahi hai.</li><li>Ola trip count nahi.</li></ol>
 <p><strong>Edges:</strong> Status template hai.</p></div></details>
 <ol start="3"><li>Teen roles kaun?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lead, comms, operator.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Lead, comms, operator.</p>
 <ol><li>Naam nahi.</li><li>Comms andaza nahi likhta.</li><li>Operator runbook chalata hai.</li></ol>
 <p><strong>Edges:</strong> Ek channel rakho.</p></div></details>
 <ol start="4"><li>sev2 change ho sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Haan, agar impact badle, likh kar.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Haan, agar impact badle, likh kar.</p>
 <ol><li>Chupke se nahi.</li><li>Active incident nahi hai.</li><li>Label routing hai.</li></ol>
 <p><strong>Edges:</strong> User count yahan nahi.</p></div></details>
 <ol start="5"><li>Timeline mein guess?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Alag, fact ke saath mix nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Alag, fact ke saath mix nahi.</p>
 <ol><li>Time aur fact likho.</li><li>UTC theek hai.</li><li>Exact stamp yahan nahi.</li></ol>
 <p><strong>Edges:</strong> Koi incident hua nahi.</p></div></details>
 <ol start="6"><li>DM kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Faisla kho jaata hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Faisla kho jaata hai.</p>
 <ol><li>Ek channel.</li><li>PII mat paste karo.</li><li>Chhota output.</li></ol>
 <p><strong>Edges:</strong> Customer dump nahi.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Paper pe incident template likho: name demo-login-slow, severity sev3, status template, impact write what you measured. Teen roles likho. Koi user count ya rupee mat likhna. Ek line likho mitigate pehle, root cause baad.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Incident ke char kaam?</summary><div class="qa__a prose"><p>Detect, mitigate, resolve, communicate. Mitigate user ko jaldi raahat deta hai. Root cause baad mein.</p>
+<details class="note qa" id="hi-q1"><summary>Incident ke char kaam?</summary><div class="qa__a prose"><p>Detect, mitigate, resolve, communicate. Mitigate user ko jaldi raahat deta hai. Root cause baad mein.</p>
 <p>Ola ka live outage nahi hai. Template hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Impact number kab likhein?</summary><div class="qa__a prose"><p>Jab measure kar lo. Template kehta hai write what you measured. 10000 users ya rupee loss invent mat karo.</p>
+<details class="note qa" id="hi-q2"><summary>Impact number kab likhein?</summary><div class="qa__a prose"><p>Jab measure kar lo. Template kehta hai write what you measured. 10000 users ya rupee loss invent mat karo.</p>
 <p>sev2 label hai, count nahi.</p></div></details>
-<details class="qa" id="hi-q3"><summary>Comms kya nahi likhta?</summary><div class="qa__a prose"><p>Andaza. Jo pata hai aur jo nahi, woh likho. Operator runbook chalata hai. Lead priority kehta hai.</p>
+<details class="note qa" id="hi-q3"><summary>Comms kya nahi likhta?</summary><div class="qa__a prose"><p>Andaza. Jo pata hai aur jo nahi, woh likho. Operator runbook chalata hai. Lead priority kehta hai.</p>
 <p>Naam nahi, roles hain.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Rollback hi mitigate kyun nahi hamesha?</summary><div class="qa__a prose"><p>Feature flag kam nuksan ho sakta hai agar pehle se ho. Traffic shift doosra region maangta hai. Sample mein region nahi, isliye rollback likha hai.</p>
+<details class="note qa" id="hi-q4"><summary>Rollback hi mitigate kyun nahi hamesha?</summary><div class="qa__a prose"><p>Feature flag kam nuksan ho sakta hai agar pehle se ho. Traffic shift doosra region maangta hai. Sample mein region nahi, isliye rollback likha hai.</p>
 <p>Database rollback alag hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Timeline guess ko fact kyun nahi banate?</summary><div class="qa__a prose"><p>Baad mein postmortem galat seekhega. Guess alag likho. Exact timestamp yahan nahi hai kyunki incident hua nahi.</p>
+<details class="note qa" id="hi-q5"><summary>Timeline guess ko fact kyun nahi banate?</summary><div class="qa__a prose"><p>Baad mein postmortem galat seekhega. Guess alag likho. Exact timestamp yahan nahi hai kyunki incident hua nahi.</p>
 <p>UTC timezone likh dena apni run mein.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Resolve turant kyun nahi?</summary><div class="qa__a prose"><p>Mitigate ke baad kuch minute dekho. Kitne minute aap choose karo. Yahan number nahi. Resolve confirm hai, bandaaz nahi.</p>
+<details class="note qa" id="hi-q6"><summary>Resolve turant kyun nahi?</summary><div class="qa__a prose"><p>Mitigate ke baad kuch minute dekho. Kitne minute aap choose karo. Yahan number nahi. Resolve confirm hai, bandaaz nahi.</p>
 <p>Phir postmortem aur rest.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../runbooks/"><span>Pichla</span><strong>Runbooks</strong></a><a class="pager__next" href="../postmortems/"><span>Agla</span><strong>Postmortems</strong></a></nav>
     </div>
@@ -239,7 +239,7 @@ not an active incident</code></pre></figure>
 <p>When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -253,43 +253,43 @@ not an active incident</code></pre></figure>
 <ul><li><strong>1. Four jobs.</strong> Detect comes from an alert, a user report, or a dashboard. Mitigate can be a rollback, a feature flag, or a traffic shift. The sample rollback comes from the runbook. Do not make the user wait while you hunt the root cause. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.</li><li><strong>2. Severity.</strong> sev2 is the starting label. During the incident you can change it if impact changes. Write the change. Do not change it quietly. The sample status is template, not an active incident. Do not put a secret, a phone number, or a customer body in a span.</li><li><strong>3. During.</strong> Keep one incident channel. A decision gets lost in a private DM. The sample does not give a channel name. That is your workspace. On-call is a role, not a person's private number.</li><li><strong>4. Read the template.</strong> The JSON has a name, a severity, status template, an impact instruction, and three roles. The example output says it is not an active incident and impact was not measured. There are no rupees.</li><li><strong>5. Edge.</strong> A flag can be the lowest harm.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What is the difference between mitigate and resolve?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Mitigate is quick relief. Resolve is confirmation that it is enough.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Mitigate is quick relief. Resolve is confirmation that it is enough.</p>
 <ol><li>Root cause comes later.</li><li>The user should not wait.</li><li>Rollback is one mitigation.</li></ol>
 <p><strong>Edges:</strong> A flag can be the lowest harm.</p></div></details>
 <ol start="2"><li>Why is the impact field a blank instruction?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A number only when you measured it.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A number only when you measured it.</p>
 <ol><li>Do not write 10000.</li><li>There are no rupees.</li><li>There is no Ola trip count.</li></ol>
 <p><strong>Edges:</strong> The status is template.</p></div></details>
 <ol start="3"><li>What are the three roles?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Lead, comms, and operator.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Lead, comms, and operator.</p>
 <ol><li>No names.</li><li>Comms does not write a guess.</li><li>The operator runs the runbook.</li></ol>
 <p><strong>Edges:</strong> Keep one channel.</p></div></details>
 <ol start="4"><li>Can sev2 change?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Yes, if impact changes, and you write it.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Yes, if impact changes, and you write it.</p>
 <ol><li>Not quietly.</li><li>This is not an active incident.</li><li>The label is routing.</li></ol>
 <p><strong>Edges:</strong> There is no user count here.</p></div></details>
 <ol start="5"><li>Where does a guess go in the timeline?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Separate, not mixed with facts.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Separate, not mixed with facts.</p>
 <ol><li>Write time and fact.</li><li>UTC is fine.</li><li>There is no exact stamp here.</li></ol>
 <p><strong>Edges:</strong> No incident happened.</p></div></details>
 <ol start="6"><li>Why not a DM?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The decision gets lost.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The decision gets lost.</p>
 <ol><li>One channel.</li><li>Do not paste PII.</li><li>Keep output short.</li></ol>
 <p><strong>Edges:</strong> No customer dump.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>On paper, write an incident template: name demo-login-slow, severity sev3, status template, impact write what you measured. Write the three roles. Do not write a user count or a rupee amount. Write one line that mitigation comes first and root cause later.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What are the four jobs in an incident?</summary><div class="qa__a prose"><p>Detect, mitigate, resolve, and communicate. Mitigate gives the user quick relief. The root cause comes later.</p>
+<details class="note qa" id="en-q1"><summary>What are the four jobs in an incident?</summary><div class="qa__a prose"><p>Detect, mitigate, resolve, and communicate. Mitigate gives the user quick relief. The root cause comes later.</p>
 <p>This is not a live Ola outage. It is a template.</p></div></details>
-<details class="qa" id="en-q2"><summary>When do you write an impact number?</summary><div class="qa__a prose"><p>When you have measured it. The template says write what you measured. Do not invent 10000 users or a rupee loss.</p>
+<details class="note qa" id="en-q2"><summary>When do you write an impact number?</summary><div class="qa__a prose"><p>When you have measured it. The template says write what you measured. Do not invent 10000 users or a rupee loss.</p>
 <p>sev2 is a label, not a count.</p></div></details>
-<details class="qa" id="en-q3"><summary>What does comms not write?</summary><div class="qa__a prose"><p>A guess. Write what is known and what is not. The operator runs the runbook. The lead sets priority.</p>
+<details class="note qa" id="en-q3"><summary>What does comms not write?</summary><div class="qa__a prose"><p>A guess. Write what is known and what is not. The operator runs the runbook. The lead sets priority.</p>
 <p>There are roles, not names.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is rollback not always the mitigation?</summary><div class="qa__a prose"><p>A feature flag can do less harm if it already exists. A traffic shift needs another region. The sample has no region, so it writes rollback.</p>
+<details class="note qa" id="en-q4"><summary>Why is rollback not always the mitigation?</summary><div class="qa__a prose"><p>A feature flag can do less harm if it already exists. A traffic shift needs another region. The sample has no region, so it writes rollback.</p>
 <p>A database rollback is different.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why not turn a timeline guess into a fact?</summary><div class="qa__a prose"><p>The postmortem would learn the wrong thing later. Write the guess separately. There is no exact timestamp here because no incident happened.</p>
+<details class="note qa" id="en-q5"><summary>Why not turn a timeline guess into a fact?</summary><div class="qa__a prose"><p>The postmortem would learn the wrong thing later. Write the guess separately. There is no exact timestamp here because no incident happened.</p>
 <p>Write UTC on your own run.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why not resolve immediately?</summary><div class="qa__a prose"><p>After mitigation, watch for some minutes. You choose how many. There is no number here. Resolve is confirmation, not the bandage.</p>
+<details class="note qa" id="en-q6"><summary>Why not resolve immediately?</summary><div class="qa__a prose"><p>After mitigation, watch for some minutes. You choose how many. There is no number here. Resolve is confirmation, not the bandage.</p>
 <p>Then the postmortem and rest.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../runbooks/"><span>Previous</span><strong>Runbooks</strong></a><a class="pager__next" href="../postmortems/"><span>Next</span><strong>Postmortems</strong></a></nav>
     </div>

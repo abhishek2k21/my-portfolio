@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">API Testing with Postman &amp; REST Assured</p><ol class="chapter-nav"><li><a href="../../../course/api-testing/http-for-testers/"><span class="num">01</span><span class="lang-hi">HTTP for Testers</span><span class="lang-en">HTTP for Testers</span></a></li><li><a href="../../../course/api-testing/postman-collections/"><span class="num">02</span><span class="lang-hi">Postman Collections</span><span class="lang-en">Postman Collections</span></a></li><li><a href="../../../course/api-testing/postman-tests/" aria-current="page"><span class="num">03</span><span class="lang-hi">Postman Tests</span><span class="lang-en">Postman Tests</span></a></li><li><a href="../../../course/api-testing/rest-assured/"><span class="num">04</span><span class="lang-hi">REST Assured as a Model</span><span class="lang-en">REST Assured as a Model</span></a></li><li><a href="../../../course/api-testing/status-and-body/"><span class="num">05</span><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></a></li><li><a href="../../../course/api-testing/auth-headers/"><span class="num">06</span><span class="lang-hi">Auth Headers</span><span class="lang-en">Auth Headers</span></a></li><li><a href="../../../course/api-testing/negative-cases/"><span class="num">07</span><span class="lang-hi">Negative API Cases</span><span class="lang-en">Negative API Cases</span></a></li><li><a href="../../../course/api-testing/contracts/"><span class="num">08</span><span class="lang-hi">API Contracts</span><span class="lang-en">API Contracts</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a><ol class="chapter-nav"><li><a href="../../../course/api-testing/http-for-testers/"><span class="num">01</span><span class="lang-hi">HTTP for Testers</span><span class="lang-en">HTTP for Testers</span></a></li><li><a href="../../../course/api-testing/postman-collections/"><span class="num">02</span><span class="lang-hi">Postman Collections</span><span class="lang-en">Postman Collections</span></a></li><li><a href="../../../course/api-testing/postman-tests/" aria-current="page"><span class="num">03</span><span class="lang-hi">Postman Tests</span><span class="lang-en">Postman Tests</span></a></li><li><a href="../../../course/api-testing/rest-assured/"><span class="num">04</span><span class="lang-hi">REST Assured as a Model</span><span class="lang-en">REST Assured as a Model</span></a></li><li><a href="../../../course/api-testing/status-and-body/"><span class="num">05</span><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></a></li><li><a href="../../../course/api-testing/auth-headers/"><span class="num">06</span><span class="lang-hi">Auth Headers</span><span class="lang-en">Auth Headers</span></a></li><li><a href="../../../course/api-testing/negative-cases/"><span class="num">07</span><span class="lang-hi">Negative API Cases</span><span class="lang-en">Negative API Cases</span></a></li><li><a href="../../../course/api-testing/contracts/"><span class="num">08</span><span class="lang-hi">API Contracts</span><span class="lang-en">API Contracts</span></a></li></ol></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -144,7 +144,7 @@ fail missing id</code></pre></figure>
 <p>Jab editor khule, yahi if unke function mein daal dena. Status pehle. Body baad mein, sirf jab status pass ho. Skip ko fail mat kehna. PhonePe ka sandbox tab, jab key ho. Is page pe key nahi hai. Aap key ke bina bhi tester ho, kyunki aap expected likh sakte ho. Expected likhna tool se pehle aata hai. Yeh poore course ka nit hai.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -158,43 +158,43 @@ fail missing id</code></pre></figure>
 <ul><li><strong>1. Status check.</strong> PostmanCheck sirf status dekhta hai. 200 expected hai is happy path mein. 500 aaye to fail, aur line mein actual number hai taaki aap family yaad kar sako: 500 server hai. PhonePe jaisa collect 200 de sakta hai. Aap unka code claim nahi karte. Aap 200 ko lesson expected rakhte ho. Agar create 201 expect kare to yeh program galat expected hai. Sample 200 locked hai. Nayi class mein 201 likhna. Purani file mat badalna. Dono lines fixed hain. Koi HTTP call nahi.</li><li><strong>2. Test ka naam.</strong> Naam fail hone pe kaam aata hai. status is 200 padhte hi aap jaante ho kya toota. test1 padh kar kuch nahi. PhonePe jaisi suite mein sau tests ho sakte hain. Naam hi pehli madad hai. Collection ka request naam doosri madad hai. Dono likho. Folder negative ho to naam bhi negative bole: empty amount is 400. Happy path ke naam se negative mat chhupao. Program line pass status 200 already naam jaisa hai. Aap usi style ko apne test ka title banao.</li><li><strong>3. Script nahi.</strong> pm.test ek function hota hai jisme aap expect likhte ho. Yahan function ka naam test hai aur expect println hai. PhonePe ke workspace ka script copy nahi karna. Aap if likhte ho. Concept-model comment batata hai ki yeh Postman nahi hai. Output exact hai. Agar aap pm. expect ka JavaScript yahan chhipkaoge to node ise nahi chalayega is file ke andar, kyunki file Java hai. Galat language mat milao. Java if kaafi hai. Jab Postman install ho, tab wahi if unke syntax mein likh lena.</li><li><strong>4. Aage library.</strong> REST Assured given when then bolta hai. Given headers aur body. When POST. Then status aur field. Is course mein when call nahi hai. Then wahi if hai jo aapne PostmanCheck mein likha. PhonePe ka client library nahi hai yahan. Amazon wala agla chapter us naam ko model karega. Aap pehle samajh lo ki then ka matlab assert hai. Naam sundar hai. Kaam wahi status aur body hai. Tool badlega. Kaam nahi.</li><li><strong>5. Edge.</strong> PhonePe ka code claim nahi hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>PostmanCheck 200 aur 500 pe kya karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pass status 200 aur fail status 500. Body ignore hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pass status 200 aur fail status 500. Body ignore hai.</p>
 <ol><li>Expected sample mein 200 locked hai.</li><li>201 nayi class mein likho.</li><li>500 server family hai.</li><li>Call nahi hoti.</li></ol>
 <p><strong>Edges:</strong> PhonePe ka code claim nahi hai.</p></div></details>
 <ol start="2"><li>PostmanBody id na ho to kya karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> fail missing id. state=PLACED akela pass nahi hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> fail missing id. state=PLACED akela pass nahi hai.</p>
 <ol><li>id aur state alag asserts hain.</li><li>contains loose ho sakta hai.</li><li>Parser baad mein aayega.</li><li>Semicolon body library nahi maangti.</li></ol>
 <p><strong>Edges:</strong> Ek assert do sawal chhupata hai.</p></div></details>
 <ol start="3"><li>Status fail pe body check kyun skip karte ho?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 500 pe body HTML ho sakti hai. missing id galat story ban jayegi. Skip alag shabd hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> 500 pe body HTML ho sakti hai. missing id galat story ban jayegi. Skip alag shabd hai.</p>
 <ol><li>Skip ko fail mat banao.</li><li>Status pehle chalao.</li><li>Request ka naam likho.</li><li>tests failed 1 kamzor hai.</li></ol>
 <p><strong>Edges:</strong> Naam status is 200 useful hai.</p></div></details>
 <ol start="4"><li>Saved test aur run mein farq kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Save naam hai. Run tab hai jab response check hua. Yahan response string aapne di.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Save naam hai. Run tab hai jab response check hua. Yahan response string aapne di.</p>
 <ol><li>Live call nahi hui.</li><li>Teen sentences alag rakho.</li><li>Editor nahi khula.</li><li>Java if kaafi hai.</li></ol>
 <p><strong>Edges:</strong> JavaScript is Java file mein mat chipkao.</p></div></details>
 <ol start="5"><li>Poori body equal kyun brittle hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek space ya field order badalne se fail ho jata hai. Key assert better hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ek space ya field order badalne se fail ho jata hai. Key assert better hai.</p>
 <ol><li>id ek key hai, state doosri.</li><li>Lesson body chhoti hai.</li><li>JSON library jar nahi hai.</li><li>REST Assured agla naam hai.</li></ol>
 <p><strong>Edges:</strong> Time assert is page ka topic nahi.</p></div></details>
 <ol start="6"><li>Test ka naam test1 kyun kharab hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Fail pe kuch nahi batata. status is 200 batata hai. Request ka naam bhi likho.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Fail pe kuch nahi batata. status is 200 batata hai. Request ka naam bhi likho.</p>
 <ol><li>Negative ka naam negative bole.</li><li>Secret naam mein nahi.</li><li>Dynamic id ho to number mat jodo.</li><li>Sample mein 10 locked hai.</li></ol>
 <p><strong>Edges:</strong> Folder orders aur request create likho.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi class likho: 201 pe pass status 201, 404 pe fail status 404. Doosri method state=PLACED pe pass aur empty body pe fail. Concept-model, no URL, no Postman import. PostmanCheck.java mat badalna. PhonePe ka endpoint mat likhna. Output match karo.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>Postman test yahan kya hai?</summary><div class="qa__a prose"><p>Ek if jo status ya body string pe pass fail print kare. 200 pass, 500 fail. id=10 pass, missing id fail.</p>
+<details class="note qa" id="hi-q1"><summary>Postman test yahan kya hai?</summary><div class="qa__a prose"><p>Ek if jo status ya body string pe pass fail print kare. 200 pass, 500 fail. id=10 pass, missing id fail.</p>
 <p>Editor nahi khula. PhonePe API nahi chali. Concept-model hai. Request ka naam create hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>Status aur body ek assert kyun nahi?</summary><div class="qa__a prose"><p>Fail yeh nahi batata kaun sa toota. Do programs hain. Status pehle. Status fail ho to body skip, fail nahi.</p>
+<details class="note qa" id="hi-q2"><summary>Status aur body ek assert kyun nahi?</summary><div class="qa__a prose"><p>Fail yeh nahi batata kaun sa toota. Do programs hain. Status pehle. Status fail ho to body skip, fail nahi.</p>
 <p>500 ki body HTML ho sakti hai. missing id us par galat story hai.</p></div></details>
-<details class="qa" id="hi-q3"><summary>contains ki limit kya hai?</summary><div class="qa__a prose"><p>Chhoti key badi key ke andar mil sakti hai. id=10 theek hai is sample mein. Boundary pe parser use karo.</p>
+<details class="note qa" id="hi-q3"><summary>contains ki limit kya hai?</summary><div class="qa__a prose"><p>Chhoti key badi key ke andar mil sakti hai. id=10 theek hai is sample mein. Boundary pe parser use karo.</p>
 <p>BodyCheck baad mein key=value todta hai. JSON jar abhi nahi chahiye.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Saved aur run ka farq kya hai?</summary><div class="qa__a prose"><p>Saved naam hai. Run tab hai jab string check hui. Live call teesri baat hai, yahan nahi hui.</p>
+<details class="note qa" id="hi-q4"><summary>Saved aur run ka farq kya hai?</summary><div class="qa__a prose"><p>Saved naam hai. Run tab hai jab string check hui. Live call teesri baat hai, yahan nahi hui.</p>
 <p>Teen sentences alag rakho. Ek mein milana jhooth hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Test ka naam kaisa hona chahiye?</summary><div class="qa__a prose"><p>status is 200 ya body has id 10. test1 nahi. Request create aur folder orders ke saath.</p>
+<details class="note qa" id="hi-q5"><summary>Test ka naam kaisa hona chahiye?</summary><div class="qa__a prose"><p>status is 200 ya body has id 10. test1 nahi. Request create aur folder orders ke saath.</p>
 <p>Secret naam mein nahi. Dynamic id ho to number hata kar key ka naam rakho.</p></div></details>
-<details class="qa" id="hi-q6"><summary>pm.test ka syntax kyun nahi ratte?</summary><div class="qa__a prose"><p>Editor khula nahi. Idea if hai. Jab tool install ho, wahi if unke function mein daal dena.</p>
+<details class="note qa" id="hi-q6"><summary>pm.test ka syntax kyun nahi ratte?</summary><div class="qa__a prose"><p>Editor khula nahi. Idea if hai. Jab tool install ho, wahi if unke function mein daal dena.</p>
 <p>JavaScript is Java file mein nahi chalti. Language mat milao.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../postman-collections/"><span>Pichla</span><strong>Postman Collections</strong></a><a class="pager__next" href="../rest-assured/"><span>Agla</span><strong>REST Assured as a Model</strong></a></nav>
     </div>
@@ -275,7 +275,7 @@ fail missing id</code></pre></figure>
 <p>When the editor opens, put this same if inside their function. Status first. Body after, only when the status passes. Do not call skip a fail. A PhonePe sandbox waits until you have a key. This page has no key. You are still a tester without a key, because you can write the expected result. Writing the expected result comes before the tool. That is the thread of the whole course.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -289,43 +289,43 @@ fail missing id</code></pre></figure>
 <ul><li><strong>1. The status check.</strong> PostmanCheck looks only at the status. 200 is the expected result on this happy path. If 500 arrives, the line fails and includes the actual number so you can recall the family: 500 is server. A collect like PhonePe might return 200. You claim no code of theirs. You keep 200 as the lesson expected result. If a create expects 201, this program has the wrong expected result. The sample stays locked at 200. Write 201 in a new class. Do not edit the old file. Both lines are fixed. There is no HTTP call.</li><li><strong>2. The test name.</strong> The name matters when the test fails. Reading status is 200 tells you what broke. Reading test1 tells you nothing. A suite like PhonePe can hold a hundred tests. The name is the first help. The collection request name is the second help. Write both. If the folder is negative, the name should sound negative too: empty amount is 400. Do not hide a negative behind a happy-path name. The program line pass status 200 is already in that style. Make your test title the same style.</li><li><strong>3. Not a script.</strong> pm.test is a function where you write an expect. Here the function name is test and the expect is a println. Do not copy a script from a PhonePe workspace. You write an if. The concept-model comment says this is not Postman. The output is exact. If you paste their JavaScript into this file, it will not run as Java. Do not mix languages. A Java if is enough. When Postman is installed, write the same if in their syntax.</li><li><strong>4. A library next.</strong> REST Assured says given, when, then. Given is headers and body. When is POST. Then is status and field. In this course when is not a call. Then is the same if you wrote in PostmanCheck. There is no PhonePe client library here. The next chapter, with Amazon as the story, will model that name. First understand that then means assert. The name is pretty. The work is still status and body. The tool will change. The work will not.</li><li><strong>5. Edge.</strong> There is no claim of a PhonePe code.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What does PostmanCheck do on 200 and 500?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> pass status 200 and fail status 500. The body is ignored.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> pass status 200 and fail status 500. The body is ignored.</p>
 <ol><li>The sample expected status is locked at 200.</li><li>Write 201 in a new class.</li><li>500 is the server family.</li><li>No call is made.</li></ol>
 <p><strong>Edges:</strong> There is no claim of a PhonePe code.</p></div></details>
 <ol start="2"><li>What does PostmanBody do when the id is absent?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> fail missing id. state=PLACED alone is not a pass.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> fail missing id. state=PLACED alone is not a pass.</p>
 <ol><li>id and state are separate asserts.</li><li>contains can be loose.</li><li>A parser comes later.</li><li>A semicolon body does not need a library.</li></ol>
 <p><strong>Edges:</strong> One assert hides two questions.</p></div></details>
 <ol start="3"><li>Why do you skip the body check when the status fails?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On 500 the body might be HTML. missing id would be the wrong story. Skip is a different word.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On 500 the body might be HTML. missing id would be the wrong story. Skip is a different word.</p>
 <ol><li>Do not turn skip into fail.</li><li>Run the status first.</li><li>Write the request name.</li><li>tests failed 1 is weak.</li></ol>
 <p><strong>Edges:</strong> The name status is 200 is useful.</p></div></details>
 <ol start="4"><li>What is the difference between a saved test and a run?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Save is the name. A run is when the response was checked. Here you supplied the response as a string.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Save is the name. A run is when the response was checked. Here you supplied the response as a string.</p>
 <ol><li>The live call did not happen.</li><li>Keep the three sentences apart.</li><li>The editor did not open.</li><li>A Java if is enough.</li></ol>
 <p><strong>Edges:</strong> Do not paste JavaScript into this Java file.</p></div></details>
 <ol start="5"><li>Why is equal on the whole body brittle?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One space or a field order change causes a fail. A key assert is better.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> One space or a field order change causes a fail. A key assert is better.</p>
 <ol><li>id is one key. state is another.</li><li>The lesson body is small.</li><li>A JSON library jar is not required.</li><li>REST Assured is the next name.</li></ol>
 <p><strong>Edges:</strong> A time assert is not this page's topic.</p></div></details>
 <ol start="6"><li>Why is the test name test1 weak?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It tells you nothing on a fail. status is 200 tells you. Also write the request name.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It tells you nothing on a fail. status is 200 tells you. Also write the request name.</p>
 <ol><li>A negative name should sound negative.</li><li>No secret in the name.</li><li>If the id is dynamic, do not put the number in the name.</li><li>10 is locked in the sample.</li></ol>
 <p><strong>Edges:</strong> Write folder orders and request create.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>Write a new class: pass status 201 on 201, fail status 404 on 404. A second method passes on state=PLACED and fails on an empty body. Concept model, no URL, no Postman import. Do not edit PostmanCheck.java. Do not write a PhonePe endpoint. Match the output.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is a Postman test on this page?</summary><div class="qa__a prose"><p>An if that prints pass or fail on a status or a body string. 200 passes, 500 fails. id=10 passes, a missing id fails.</p>
+<details class="note qa" id="en-q1"><summary>What is a Postman test on this page?</summary><div class="qa__a prose"><p>An if that prints pass or fail on a status or a body string. 200 passes, 500 fails. id=10 passes, a missing id fails.</p>
 <p>The editor did not open. No PhonePe API ran. It is a concept model. The request name is create.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why not one assert for status and body?</summary><div class="qa__a prose"><p>The fail would not say which part broke. There are two programs. Status first. If the status fails, skip the body. Do not call it fail.</p>
+<details class="note qa" id="en-q2"><summary>Why not one assert for status and body?</summary><div class="qa__a prose"><p>The fail would not say which part broke. There are two programs. Status first. If the status fails, skip the body. Do not call it fail.</p>
 <p>A 500 body might be HTML. missing id on that body is the wrong story.</p></div></details>
-<details class="qa" id="en-q3"><summary>What is the limit of contains?</summary><div class="qa__a prose"><p>A short key can match inside a longer key. id=10 is fine in this sample. On a boundary, use a parser.</p>
+<details class="note qa" id="en-q3"><summary>What is the limit of contains?</summary><div class="qa__a prose"><p>A short key can match inside a longer key. id=10 is fine in this sample. On a boundary, use a parser.</p>
 <p>BodyCheck later splits key=value. A JSON jar is not needed yet.</p></div></details>
-<details class="qa" id="en-q4"><summary>What is the difference between saved and run?</summary><div class="qa__a prose"><p>Saved is the name. A run is when the string was checked. The live call is a third fact, and it did not happen here.</p>
+<details class="note qa" id="en-q4"><summary>What is the difference between saved and run?</summary><div class="qa__a prose"><p>Saved is the name. A run is when the string was checked. The live call is a third fact, and it did not happen here.</p>
 <p>Keep the three sentences apart. Merging them is a lie.</p></div></details>
-<details class="qa" id="en-q5"><summary>What should the test name look like?</summary><div class="qa__a prose"><p>status is 200 or body has id 10. Not test1. Together with request create and folder orders.</p>
+<details class="note qa" id="en-q5"><summary>What should the test name look like?</summary><div class="qa__a prose"><p>status is 200 or body has id 10. Not test1. Together with request create and folder orders.</p>
 <p>No secret in the name. If the id is dynamic, drop the number and keep the key name.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why do you not memorize pm.test syntax yet?</summary><div class="qa__a prose"><p>The editor is not open. The idea is an if. When the tool is installed, put that if in their function.</p>
+<details class="note qa" id="en-q6"><summary>Why do you not memorize pm.test syntax yet?</summary><div class="qa__a prose"><p>The editor is not open. The idea is an if. When the tool is installed, put that if in their function.</p>
 <p>JavaScript does not run inside this Java file. Do not mix languages.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../postman-collections/"><span>Previous</span><strong>Postman Collections</strong></a><a class="pager__next" href="../rest-assured/"><span>Next</span><strong>REST Assured as a Model</strong></a></nav>
     </div>

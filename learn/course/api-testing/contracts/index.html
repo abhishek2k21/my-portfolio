@@ -62,7 +62,7 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">API Testing with Postman &amp; REST Assured</p><ol class="chapter-nav"><li><a href="../../../course/api-testing/http-for-testers/"><span class="num">01</span><span class="lang-hi">HTTP for Testers</span><span class="lang-en">HTTP for Testers</span></a></li><li><a href="../../../course/api-testing/postman-collections/"><span class="num">02</span><span class="lang-hi">Postman Collections</span><span class="lang-en">Postman Collections</span></a></li><li><a href="../../../course/api-testing/postman-tests/"><span class="num">03</span><span class="lang-hi">Postman Tests</span><span class="lang-en">Postman Tests</span></a></li><li><a href="../../../course/api-testing/rest-assured/"><span class="num">04</span><span class="lang-hi">REST Assured as a Model</span><span class="lang-en">REST Assured as a Model</span></a></li><li><a href="../../../course/api-testing/status-and-body/"><span class="num">05</span><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></a></li><li><a href="../../../course/api-testing/auth-headers/"><span class="num">06</span><span class="lang-hi">Auth Headers</span><span class="lang-en">Auth Headers</span></a></li><li><a href="../../../course/api-testing/negative-cases/"><span class="num">07</span><span class="lang-hi">Negative API Cases</span><span class="lang-en">Negative API Cases</span></a></li><li><a href="../../../course/api-testing/contracts/" aria-current="page"><span class="num">08</span><span class="lang-hi">API Contracts</span><span class="lang-en">API Contracts</span></a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a><ol class="chapter-nav"><li><a href="../../../course/api-testing/http-for-testers/"><span class="num">01</span><span class="lang-hi">HTTP for Testers</span><span class="lang-en">HTTP for Testers</span></a></li><li><a href="../../../course/api-testing/postman-collections/"><span class="num">02</span><span class="lang-hi">Postman Collections</span><span class="lang-en">Postman Collections</span></a></li><li><a href="../../../course/api-testing/postman-tests/"><span class="num">03</span><span class="lang-hi">Postman Tests</span><span class="lang-en">Postman Tests</span></a></li><li><a href="../../../course/api-testing/rest-assured/"><span class="num">04</span><span class="lang-hi">REST Assured as a Model</span><span class="lang-en">REST Assured as a Model</span></a></li><li><a href="../../../course/api-testing/status-and-body/"><span class="num">05</span><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></a></li><li><a href="../../../course/api-testing/auth-headers/"><span class="num">06</span><span class="lang-hi">Auth Headers</span><span class="lang-en">Auth Headers</span></a></li><li><a href="../../../course/api-testing/negative-cases/"><span class="num">07</span><span class="lang-hi">Negative API Cases</span><span class="lang-en">Negative API Cases</span></a></li><li><a href="../../../course/api-testing/contracts/" aria-current="page"><span class="num">08</span><span class="lang-hi">API Contracts</span><span class="lang-en">API Contracts</span></a></li></ol></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
@@ -158,7 +158,7 @@ fail state UNKNOWN</code></pre></figure>
 <p>API track yahin khatam. Aapke paas status, collection, asserts, body parser, header, negatives, aur contract hai. Zerodha se lekar Razorpay tak stories thi, calls nahi. Agle track mein JUnit ka structure model hoga. Aap inhi pass fail lines ko test method ka naam doge. Jar phir missing hoga. If rahega. Aap taiyar ho.</p>
 <h2 id="hi-speak-it"><a href="#hi-speak-it">Speak it</a></h2>
 <p>Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -172,43 +172,43 @@ fail state UNKNOWN</code></pre></figure>
 <ul><li><strong>1. Keys.</strong> ContractCheck array need mein id, state, amount rakhta hai. Jo key body mein key= ke roop mein na ho, uska naam judta hai. Khaali list pass contract. Ek naam fail missing amount. Do naam fail missing id,amount. Order array ka order hai, body ka nahi. Zerodha jaisi response keys kisi order mein aa sakti hain. Aapka fail order stable hai. Stable order se output match hota hai aur log padhte hain. Body mein state=PLACED hai teesre sample mein, isliye state naam mein nahi aata. id aur amount aate hain. Aap dekh sakte ho ki maujood key chhupti nahi, gayab dikhti hai.</li><li><strong>2. Consumer.</strong> Consumer woh code hai jo id se order kholta hai aur state se agla kaam karta hai. Producer woh hai jo JSON bhejta hai. Contract beech mein hai. Test consumer ki list ko code mein rakhta hai. Zerodha jaisa app producer aur consumer alag teams ho sakte hain. Aap unki teams claim nahi karte. Aap classroom mein ek list rakhte ho jo dono padh sakein. List change ho to dono ke tests ek saath badlen. Sirf consumer ka test badlega to producer ko pata nahi chalega. Version likho. lesson-contract-1. Agle change pe lesson-contract-2.</li><li><strong>3. Fail ka naam.</strong> Line itni honi chahiye ki producer jaane kaun si key gayi. fail missing id,amount theek hai. fail contract kharab hai. State ka fail alag line hai. Zerodha producer ko dono chahiye. Aap ek paragraph mein mat likho. Do lines. Version lesson-contract-1 note mein. Program version print nahi karta taaki output keys pe rahe. Aap note jodte ho. Jab list badle, version badlo aur purana output nayi class mein rakho. Purani class purana contract hai. History hai.</li><li><strong>4. Version.</strong> Contract badle to purana test mat todo. Nayi class banao. Zerodha jaisa client purana app abhi bhi purana response padhta hai. Aap lesson-contract-1 ko ContractCheck rehne do. lesson-contract-2 nayi class mein amount optional hata kar required rakhe, ya naya state allow kare. Note likho. Bina note ke doosra insaan soochega aapne bug fix kiya. Aapne agreement badla. Agreement ka change alag commit hai. Bug fix alag.</li><li><strong>5. Edge.</strong> Zerodha OpenAPI claim nahi hai.</li></ul>
 <h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
 <ol><li>ContractCheck teeno bodies pe kya karta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pass contract, fail missing amount, fail missing id,amount.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pass contract, fail missing amount, fail missing id,amount.</p>
 <ol><li>Order array ka hai.</li><li>state teesre mein maujood hai.</li><li>Value check nahi hota.</li><li>Schema server nahi hai.</li></ol>
 <p><strong>Edges:</strong> Zerodha OpenAPI claim nahi hai.</p></div></details>
 <ol start="2"><li>UNKNOWN state kyun fail hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Allow list mein nahi hai. PLACED aur PAID hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Allow list mein nahi hai. PLACED aur PAID hain.</p>
 <ol><li>Nayi state tab tak fail.</li><li>CANCELLED nayi class mein fail.</li><li>UNKNOWN missing nahi hai.</li><li>Do lines, presence aur value.</li></ol>
 <p><strong>Edges:</strong> Chup chap pass mat karo.</p></div></details>
 <ol start="3"><li>amount=0 contract pe pass kyun ho sakta hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Key maujood hai. Value ka range alag assert hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Key maujood hai. Value ka range alag assert hai.</p>
 <ol><li>Do asserts mat milao.</li><li>0 alag bug hai.</li><li>Presence pehle.</li><li>Sample teesri line id aur amount gayab hai.</li></ol>
 <p><strong>Edges:</strong> Ek assert dono chhupa dega.</p></div></details>
 <ol start="4"><li>Breaking change kya hai?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Purani key hatana ya state ka matlab badalna. Nayi optional key breaking nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Purani key hatana ya state ka matlab badalna. Nayi optional key breaking nahi.</p>
 <ol><li>amount required banana breaking ho sakta hai.</li><li>Note likho.</li><li>Bina note ke test kharab lagega.</li><li>Version badlo.</li></ol>
 <p><strong>Edges:</strong> Agreement ka change bug fix nahi hai.</p></div></details>
 <ol start="5"><li>Extra key fail kyun nahi?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Loop sirf need array dekhta hai. Consumer na padhe to ignore safe hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Loop sirf need array dekhta hai. Consumer na padhe to ignore safe hai.</p>
 <ol><li>Padhe to list mein daalo.</li><li>Chup chap padhna bug hai.</li><li>Test tab fail nahi karega.</li><li>Code aur list saath review karo.</li></ol>
 <p><strong>Edges:</strong> Zerodha extra field bhej sakta hai, claim nahi.</p></div></details>
 <ol start="6"><li>Purana contract overwrite kyun nahi karte?</li></ol>
-<details class="answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Purana client purana response padhta hai. Nayi class nayi list. Note ke bina history khoti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Purana client purana response padhta hai. Nayi class nayi list. Note ke bina history khoti hai.</p>
 <ol><li>lesson-contract-1 rehne do.</li><li>-2 nayi class hai.</li><li>Homework se sample mat badlo.</li><li>Do commits alag hain.</li></ol>
 <p><strong>Edges:</strong> Chup chap hatana kharab hai.</p></div></details>
 <h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
 <p>Nayi class jisme keys id, state, amount, note hon. Bina note ke fail missing note. CANCELLED pe fail state CANCELLED. Seedha Java, koi URL nahi. ContractCheck.java mat badalna. Note likho: lesson-contract-2 adds note and still rejects CANCELLED. Zerodha order id mat likhna.</p>
 <h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="hi-q1"><summary>API contract kya hai?</summary><div class="qa__a prose"><p>Keys aur allowed values ki list jo consumer pe bharosa karta hai. id, state, amount. PLACED aur PAID. UNKNOWN fail.</p>
+<details class="note qa" id="hi-q1"><summary>API contract kya hai?</summary><div class="qa__a prose"><p>Keys aur allowed values ki list jo consumer pe bharosa karta hai. id, state, amount. PLACED aur PAID. UNKNOWN fail.</p>
 <p>Yeh Zerodha ka live API nahi. Schema server nahi. List code mein hai. Missing ka naam line mein hai.</p></div></details>
-<details class="qa" id="hi-q2"><summary>fail contract kamzor kyun hai?</summary><div class="qa__a prose"><p>Producer ko pata nahi kaun si key gayi. fail missing id,amount bolta hai. State ka fail alag line hai.</p>
+<details class="note qa" id="hi-q2"><summary>fail contract kamzor kyun hai?</summary><div class="qa__a prose"><p>Producer ko pata nahi kaun si key gayi. fail missing id,amount bolta hai. State ka fail alag line hai.</p>
 <p>Version note mein hai. Program version print nahi karta taaki output keys pe rahe.</p></div></details>
-<details class="qa" id="hi-q3"><summary>amount=0 contract pass kyun hai?</summary><div class="qa__a prose"><p>Key hai. Value ka range alag assert hai. Ek assert dono chhupa dega.</p>
+<details class="note qa" id="hi-q3"><summary>amount=0 contract pass kyun hai?</summary><div class="qa__a prose"><p>Key hai. Value ka range alag assert hai. Ek assert dono chhupa dega.</p>
 <p>Presence pehle, allowed value baad. UNKNOWN missing nahi hai.</p></div></details>
-<details class="qa" id="hi-q4"><summary>Breaking change aur bug fix alag kyun hain?</summary><div class="qa__a prose"><p>Agreement badla, bug nahi. Note aur version chahiye. Purana test mat todo jab purana client ho.</p>
+<details class="note qa" id="hi-q4"><summary>Breaking change aur bug fix alag kyun hain?</summary><div class="qa__a prose"><p>Agreement badla, bug nahi. Note aur version chahiye. Purana test mat todo jab purana client ho.</p>
 <p>Nayi optional key breaking nahi. Required banana breaking ho sakta hai.</p></div></details>
-<details class="qa" id="hi-q5"><summary>Extra key ko ignore kyun karte ho?</summary><div class="qa__a prose"><p>Loop sirf need array dekhta hai. Consumer na padhe to safe hai. Padhe to list mein daalo.</p>
+<details class="note qa" id="hi-q5"><summary>Extra key ko ignore kyun karte ho?</summary><div class="qa__a prose"><p>Loop sirf need array dekhta hai. Consumer na padhe to safe hai. Padhe to list mein daalo.</p>
 <p>Chup chap padhna bug hai jo test nahi pakdega. Code aur list saath review karo.</p></div></details>
-<details class="qa" id="hi-q6"><summary>Do lists kyun hain?</summary><div class="qa__a prose"><p>Keys alag sawal hai, allowed states alag. ConsumerExpect ke andar key list duplicate mat likho.</p>
+<details class="note qa" id="hi-q6"><summary>Do lists kyun hain?</summary><div class="qa__a prose"><p>Keys alag sawal hai, allowed states alag. ConsumerExpect ke andar key list duplicate mat likho.</p>
 <p>Producer aur consumer same file share kar sakte hain. Do copies judna bhool jaati hain.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../negative-cases/"><span>Pichla</span><strong>Negative API Cases</strong></a><span></span></nav>
     </div>
@@ -303,7 +303,7 @@ fail state UNKNOWN</code></pre></figure>
 <p>The API track ends here. You have status, a collection, asserts, a body parser, a header, negatives, and a contract. The stories ran from Zerodha back through Razorpay. The calls did not. The next track will model JUnit structure. You will give these same pass and fail lines the name of a test method. The jar will be missing again. The if will remain. You are ready.</p>
 <h2 id="en-speak-it"><a href="#en-speak-it">Speak it</a></h2>
 <p>Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.</p>
-<div class="speak" data-speak-box>
+<div class="note speak" data-speak-box>
     <div class="speak__bar">
       <span class="speak__label"><span class="lang-hi">Suno</span><span class="lang-en">Listen</span></span>
       <button type="button" class="speak__rate" data-speak-rate="0.75" aria-pressed="false">0.75×</button>
@@ -317,43 +317,43 @@ fail state UNKNOWN</code></pre></figure>
 <ul><li><strong>1. The keys.</strong> ContractCheck keeps id, state, and amount in the need array. A key that is not in the body as key= gets its name joined. An empty list is pass contract. One name is fail missing amount. Two names are fail missing id,amount. The order is the array order, not the body order. Keys in a response like Zerodha can arrive in any order. Your fail order is stable. A stable order matches the output and is easy to read. The third sample body has state=PLACED, so state does not appear in the name. id and amount do. You can see that a present key stays hidden and a missing key shows.</li><li><strong>2. The consumer.</strong> The consumer is the code that opens an order by id and does the next step from state. The producer is the one that sends the JSON. The contract sits between them. The test keeps the consumer's list in code. An app like Zerodha might have producer and consumer as different teams. You claim no teams of theirs. In the classroom you keep one list both can read. When the list changes, both tests change together. If only the consumer test changes, the producer will not know. Write a version. lesson-contract-1. On the next change, lesson-contract-2.</li><li><strong>3. The name of the fail.</strong> The line should be enough for the producer to know which key left. fail missing id,amount is sound. fail contract is weak. The state fail is a separate line. A Zerodha producer needs both. Do not write them in one paragraph. Two lines. Version lesson-contract-1 sits in the note. The program does not print the version so the output stays on the keys. You add the note. When the list changes, change the version and keep the old output in the old class. The old class is the old contract. That is history.</li><li><strong>4. The version.</strong> When the contract changes, do not break the old test. Make a new class. A client like Zerodha may still have an old app reading the old response. Leave lesson-contract-1 as ContractCheck. lesson-contract-2 in a new class can make amount required, or allow a new state. Write the note. Without the note someone will think you fixed a bug. You changed the agreement. An agreement change is a separate commit. A bug fix is separate.</li><li><strong>5. Edge.</strong> There is no claim of a Zerodha OpenAPI file.</li></ul>
 <h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
 <ol><li>What does ContractCheck do on the three bodies?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> pass contract, fail missing amount, and fail missing id,amount.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> pass contract, fail missing amount, and fail missing id,amount.</p>
 <ol><li>The order is the array's.</li><li>state is present in the third.</li><li>The value is not checked.</li><li>There is no schema server.</li></ol>
 <p><strong>Edges:</strong> There is no claim of a Zerodha OpenAPI file.</p></div></details>
 <ol start="2"><li>Why is UNKNOWN a fail?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is not in the allow list. PLACED and PAID are.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> It is not in the allow list. PLACED and PAID are.</p>
 <ol><li>A new state fails until you add it.</li><li>CANCELLED fails in a new class.</li><li>UNKNOWN is not missing.</li><li>Two lines, presence and value.</li></ol>
 <p><strong>Edges:</strong> Do not quietly pass it.</p></div></details>
 <ol start="3"><li>Why can amount=0 still pass the contract?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The key is present. The value range is a separate assert.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The key is present. The value range is a separate assert.</p>
 <ol><li>Do not merge the two asserts.</li><li>0 is a separate bug.</li><li>Presence first.</li><li>The third sample line is missing id and amount.</li></ol>
 <p><strong>Edges:</strong> One assert will hide both.</p></div></details>
 <ol start="4"><li>What is a breaking change?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Removing an old key or changing what a state means. A new optional key is not breaking.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Removing an old key or changing what a state means. A new optional key is not breaking.</p>
 <ol><li>Making amount required can be breaking.</li><li>Write the note.</li><li>Without the note the test looks wrong.</li><li>Change the version.</li></ol>
 <p><strong>Edges:</strong> An agreement change is not a bug fix.</p></div></details>
 <ol start="5"><li>Why does an extra key not fail?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The loop only looks at the need array. Ignore is safe when the consumer does not read it.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The loop only looks at the need array. Ignore is safe when the consumer does not read it.</p>
 <ol><li>If it reads it, add it to the list.</li><li>Reading it quietly is a bug.</li><li>The test will not fail then.</li><li>Review the code and the list together.</li></ol>
 <p><strong>Edges:</strong> Zerodha might send an extra field. No claim.</p></div></details>
 <ol start="6"><li>Why do you not overwrite the old contract?</li></ol>
-<details class="answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An old client reads the old response. A new class is the new list. Without a note, history is lost.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An old client reads the old response. A new class is the new list. Without a note, history is lost.</p>
 <ol><li>Leave lesson-contract-1 in place.</li><li>-2 is a new class.</li><li>Do not change the sample from homework.</li><li>The two commits are separate.</li></ol>
 <p><strong>Edges:</strong> Removing it quietly is bad.</p></div></details>
 <h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
 <p>A new class whose keys are id, state, amount, and note. Without note, fail missing note. On CANCELLED, fail state CANCELLED. Direct Java, no URL. Do not edit ContractCheck.java. Write the note: lesson-contract-2 adds note and still rejects CANCELLED. Do not write a Zerodha order id.</p>
 <h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="qa" id="en-q1"><summary>What is an API contract?</summary><div class="qa__a prose"><p>The list of keys and allowed values a consumer relies on. id, state, and amount. PLACED and PAID. UNKNOWN fails.</p>
+<details class="note qa" id="en-q1"><summary>What is an API contract?</summary><div class="qa__a prose"><p>The list of keys and allowed values a consumer relies on. id, state, and amount. PLACED and PAID. UNKNOWN fails.</p>
 <p>This is not a live Zerodha API. There is no schema server. The list is in the code. The missing name is in the line.</p></div></details>
-<details class="qa" id="en-q2"><summary>Why is fail contract weak?</summary><div class="qa__a prose"><p>The producer does not know which key left. fail missing id,amount says it. The state fail is a separate line.</p>
+<details class="note qa" id="en-q2"><summary>Why is fail contract weak?</summary><div class="qa__a prose"><p>The producer does not know which key left. fail missing id,amount says it. The state fail is a separate line.</p>
 <p>The version is in the note. The program does not print the version so the output stays on the keys.</p></div></details>
-<details class="qa" id="en-q3"><summary>Why does amount=0 pass the contract?</summary><div class="qa__a prose"><p>The key exists. The value range is a separate assert. One assert hides both.</p>
+<details class="note qa" id="en-q3"><summary>Why does amount=0 pass the contract?</summary><div class="qa__a prose"><p>The key exists. The value range is a separate assert. One assert hides both.</p>
 <p>Presence first, allowed value after. UNKNOWN is not missing.</p></div></details>
-<details class="qa" id="en-q4"><summary>Why is a breaking change different from a bug fix?</summary><div class="qa__a prose"><p>The agreement changed, not a bug. You need a note and a version. Do not break the old test while an old client exists.</p>
+<details class="note qa" id="en-q4"><summary>Why is a breaking change different from a bug fix?</summary><div class="qa__a prose"><p>The agreement changed, not a bug. You need a note and a version. Do not break the old test while an old client exists.</p>
 <p>A new optional key is not breaking. Making a key required can be breaking.</p></div></details>
-<details class="qa" id="en-q5"><summary>Why do you ignore an extra key?</summary><div class="qa__a prose"><p>The loop only looks at the need array. It is safe when the consumer does not read it. If the consumer reads it, add it to the list.</p>
+<details class="note qa" id="en-q5"><summary>Why do you ignore an extra key?</summary><div class="qa__a prose"><p>The loop only looks at the need array. It is safe when the consumer does not read it. If the consumer reads it, add it to the list.</p>
 <p>Reading it quietly is a bug the test will not catch. Review the code and the list together.</p></div></details>
-<details class="qa" id="en-q6"><summary>Why are there two lists?</summary><div class="qa__a prose"><p>Keys are one question. Allowed states are another. Do not write a duplicate key list inside ConsumerExpect.</p>
+<details class="note qa" id="en-q6"><summary>Why are there two lists?</summary><div class="qa__a prose"><p>Keys are one question. Allowed states are another. Do not write a duplicate key list inside ConsumerExpect.</p>
 <p>Producer and consumer can share one file. Two copies forget to stay together.</p></div></details></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../negative-cases/"><span>Previous</span><strong>Negative API Cases</strong></a><span></span></nav>
     </div>
