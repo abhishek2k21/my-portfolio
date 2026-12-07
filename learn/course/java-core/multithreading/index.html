@@ -71,32 +71,24 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 21 of 27</p>
       <p class="lede">Thread, start versus run, join, and synchronized so a count stays exact.</p>
       <ul class="meta">
-        <li>23 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=thread">thread</a> <a class="tag" href="../../../search/?tag=synchronized">synchronized</a> <a class="tag" href="../../../search/?tag=join">join</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-thread-and-runnable">1. Thread and Runnable</a><ol><li><a href="#hi-11-a-thread-is-not-a-process">1.1 A thread is not a process</a></li><li><a href="#hi-12-start-not-run">1.2 start not run</a></li></ol></li><li><a href="#hi-2-join">2. join</a><ol><li><a href="#hi-21-wait-until-work-finishes">2.1 Wait until work finishes</a></li><li><a href="#hi-22-sleep-only-mentioned">2.2 sleep only mentioned</a></li></ol></li><li><a href="#hi-3-shared-data">3. Shared data</a><ol><li><a href="#hi-31-a-race-in-words">3.1 A race in words</a></li><li><a href="#hi-32-synchronized">3.2 synchronized</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-threadlocal">ThreadLocal</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Abhishek, ek kitchen mein do log ek hi bartan se kaam kar sakte hain. Do alag restaurant nahi hain. Process alag program hai, apni memory ke saath. Thread usi program ke andar ek aur kaam ki dhara hai. Dono threads heap share karte hain. Isliye dono ek hi <code>count</code> dekh sakte hain. Yahi sharing tez bhi hai aur galti ka source bhi.</p>
 <p>Is chapter mein teen sawal hain. <code>start</code> naya thread kyun banata hai aur <code>run</code> seedha call kyun nahi? <code>join</code> main ko worker ke khatam hone tak kyun rokta hai? Do threads ek hi <code>count = count + 1</code> pe update kyun kho sakte hain, aur <code>synchronized</code> use 2000 pe kyun le aata hai?</p>
 <p>Do program hain. Pehla worker se <code>worker</code> chhapwata hai, <code>join</code> karta hai, phir <code>main</code> chhapta hai. Order yahi rehta hai. Doosra do threads se 1000-1000 jodta hai aur <code>2000</code> print karta hai. <code>sleep</code> is sample mein nahi hai. <code>Thread.stop</code> kabhi call mat karna.</p>
 <p>Backend mein do requests ek saath counter badal sakti hain. Agle chapter mein pool aur lock ka bada roop hai. Yahan pehle yeh dekho ki naya thread kaise shuru hota hai, main uska intezaar kaise karta hai, aur shared number kaise exact rehta hai.</p>
-<h2 id="hi-1-thread-and-runnable"><a href="#hi-1-thread-and-runnable">1. Thread and Runnable</a></h2>
-<h3 id="hi-11-a-thread-is-not-a-process"><a href="#hi-11-a-thread-is-not-a-process">1.1 A thread is not a process</a></h3>
-<p>Process ka matlab poora program hai. Uska apna address space hota hai. Doosra process uski memory seedha nahi likhta. Thread us process ke andar hota hai. <code>JoinDemo</code> ek process hai. Uske andar <code>main</code> thread pehle se hai, kyunki <code>main</code> method ek thread pe chalta hai. <code>new Thread(...)</code> doosra thread banane ki taiyari hai. Dono ek hi <code>System.out</code> dekh sakte hain. Dono ek hi static <code>count</code> dekh sakte hain, jab woh variable ho.</p>
-<p>Har thread ka apna stack hota hai. Method calls usi stack pe jaati hain. Heap share hota hai. Objects aur static fields heap pe hain. Isliye <code>SafeCount.count</code> dono threads ke liye ek variable hai, do copies nahi. Yahi wajah hai ki bina niyam ke dono us number ko bigaad sakte hain. Alag process hota to yeh <code>count</code> share hota hi nahi. Alag process ka kharcha bhi zyada hota hai. Thread halka hai kyunki memory nayi poori duniya nahi hai. Halka hone ka matlab be-niyam nahi hai.</p>
-<p>Java thread ki haalat ke naam yaad rakho. <code>new</code>: object ban gaya, <code>start</code> abhi nahi hua. <code>runnable</code>: <code>start</code> ho chuka, thread chal raha hai ya chal sakta hai. Java &quot;abhi CPU pe hai&quot; ko alag naam nahi dikhata. Woh bhi runnable hi kehlata hai. <code>blocked</code>: thread ek <code>synchronized</code> ka lock maang raha hai aur koi aur use pakde hue hai. <code>waiting</code>: thread bina time limit ke ruka hai. <code>join</code> bina timeout ke isi haalat mein le jaata hai. <code>terminated</code>: <code>run</code> khatam ho gaya. Dobara <code>start</code> usi object pe nahi hota.</p>
-<table><thead><tr><th>Haalat</th><th>Kab</th></tr></thead><tbody><tr><td>new</td><td><code>new Thread</code> ke baad, <code>start</code> se pehle</td></tr><tr><td>runnable</td><td><code>start</code> ke baad, jab tak kaam chal raha hai ya chal sakta hai</td></tr><tr><td>blocked</td><td><code>synchronized</code> ka lock milne ka intezaar</td></tr><tr><td>waiting</td><td><code>join</code> jaisa intezaar, bina time ke</td></tr><tr><td>terminated</td><td>kaam khatam</td></tr></tbody></table>
-<p><code>sleep</code> timed waiting mein jaata hai. Woh chhathi haalat hai, time ke saath wali waiting. Is chapter ka sample <code>sleep</code> use nahi karta. Naam isliye hai taaki baad mein stack trace mein <code>TIMED_WAITING</code> dikhe to aap use <code>sleep</code> ya time wali <code>join</code> se pehchaan sako. Paanch naam upar wale table ke hain. Timed waiting unka time wala rishtedaar hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Thread ek Runnable chalata hai. start naya thread shuru karta hai. run body ko caller pe chala deta. join tab tak rukta hai jab tak woh thread khatam na ho. synchronized ek waqt pe ek thread ko block chalane deta hai, taaki shared counter updates na khoye. ThreadLocal har thread ko apna slot deta hai. Ek thread ka set aur get doosre thread ki value nahi dekhte. remove slot saaf karta hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force thread start karta hai aur bina wait aur bina lock ke shared counter print karta hai. Number kabhi kabhi kam hota hai. Better step join jodta hai taaki main ruke, aur synchronized taaki increments na khoyen. Optimal jagah us value ke liye jo pool ke tasks ke beech leak na ho, ThreadLocal hai, aur task khatam hone pe remove. Pool thread reuse hota hai. Bhoola hua ThreadLocal value agle task mein chala jaata hai.</p>
+<h4 id="hi-11-a-thread-is-not-a-process"><a href="#hi-11-a-thread-is-not-a-process">1.1 A thread is not a process</a></h4>
 <p><code>Runnable</code> ek interface hai, ek method <code>run</code>. Lambda <code>() -&gt; System.out.println(&quot;worker&quot;)</code> usi method ka body hai, kyunki aap lambdas padh chuke ho. <code>Thread</code> constructor yeh <code>Runnable</code> leta hai. Thread khud schedule hota hai. <code>Runnable</code> sirf kaam batata hai. Dono ko ek mat kaho. Kaam <code>Runnable</code> hai. Chalaane wala haath <code>Thread</code> hai.</p>
-<h3 id="hi-12-start-not-run"><a href="#hi-12-start-not-run">1.2 start not run</a></h3>
-<p><code>worker.start()</code> JVM se naya thread maangta hai. Woh thread <code>run</code> ko call karega, jo aapke lambda tak pahunchega. <code>start</code> ke baad <code>main</code> agle line pe ja sakta hai jab worker abhi chal raha ho. Dono ek saath ho sakte hain. Is program mein agla line <code>join</code> hai, isliye <code>main</code> aage print nahi karta jab tak worker khatam na ho. <code>start</code> khud print nahi karta. Print lambda karta hai, naye thread pe.</p>
-<p><code>worker.run()</code> seedha call hai. Naya thread nahi banta. <code>run</code> usi thread pe chalta hai jisne call kiya, yahan <code>main</code> pe. Screen pe phir bhi pehle <code>worker</code> phir <code>main</code> dikh sakta hai, kyunki call order wahi hai. Output dekh kar aap yeh nahi keh sakte ki doosra thread bana. Yeh woh jagah hai jahan galat call sahi output de deti hai aur aap galat seekh jaate ho. Naya thread chahiye to <code>start</code>. <code>run</code> tab jab aap jaan ke isi thread pe kaam karna chahte ho. Sample <code>start</code> hi karta hai.</p>
+<h4 id="hi-12-start-not-run"><a href="#hi-12-start-not-run">1.2 start not run</a></h4>
 <p>Ek <code>Thread</code> object pe <code>start</code> ek baar hota hai. Doosri baar <code>IllegalThreadStateException</code> aata hai. Naya kaam ho to naya <code>Thread</code> banao. Terminated thread phir se start nahi hota.</p>
-<p><code>Thread.stop</code> mat call karna. Yeh purana method hai, deprecated hai, unsafe hai. Woh thread ko beech ke line pe tod sakta hai. <code>count</code> aadha update reh sakta hai. Lock chhoot sakta hai jab data abhi adhoora ho. Doosra thread woh adhoora number sach maan lega. Band karna ho to kaam ko return karne do. Loop khatam ho. Sample mein loop fixed 1000 hai, woh khud rukta hai. Bahar se <code>stop</code> nahi.</p>
-<h2 id="hi-2-join"><a href="#hi-2-join">2. join</a></h2>
-<h3 id="hi-21-wait-until-work-finishes"><a href="#hi-21-wait-until-work-finishes">2.1 Wait until work finishes</a></h3>
-<p><code>worker.join()</code> bolta hai: is line pe tiko jab tak worker terminated na ho. Worker ka lambda <code>worker</code> print karta hai, phir method khatam, phir thread terminated. Tab <code>join</code> return hota hai. Uske baad <code>main</code> <code>main</code> print karta hai. Isliye output ki pehli line <code>worker</code> hai aur doosri <code>main</code>. Yeh order <code>join</code> ka wada hai, luck nahi.</p>
-<p><code>join</code> ke bina <code>main</code> print worker se pehle ho sakta hai, baad mein ho sakta hai, ya beech mein. Chhoti print pe aap kai baar &quot;sahi&quot; order dekh kar sochoge sab theek hai. Ek slow machine pe order badal jaayega. Lesson ka expected output tab jhoot ho jaata. Isliye sample <code>join</code> rakhta hai. Hum bina <code>join</code> wala print run program nahi banate, kyunki uski lines pakki nahi hain.</p>
+<h4 id="hi-21-wait-until-work-finishes"><a href="#hi-21-wait-until-work-finishes">2.1 Wait until work finishes</a></h4>
 <p><code>join</code> checked <code>InterruptedException</code> de sakta hai. Koi thread ko interrupt kare to intezaar toot sakta hai. Sample ki <code>main</code> <code>throws Exception</code> rakhti hai, isliye us exception ko declare kar diya gaya hai. Lesson ke liye yeh kaafi hai. <code>SafeCount</code> bhi <code>throws Exception</code> rakhta hai kyunki wahan do <code>join</code> hain.</p>
 <p><code>main</code> khud ek thread hai. <code>println</code> us line pe hota hai jahan aap use likhte ho. Method ke return tak pahunchna print ke order ka wada nahi hai, kyunki worker usse pehle ya baad mein print kar sakta hai. Order chahiye to <code>join</code> likho.</p>
 <figure class="code"><figcaption><span>JoinDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> JoinDemo {
@@ -115,20 +107,10 @@ main</code></pre></figure>
 <figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>javac JoinDemo.java
 java JoinDemo</code></pre></figure>
 <p>Lambda ka <code>println</code> ek hi baar hai. Doosra thread doosri baar <code>worker</code> nahi likhta. Agar output mein <code>main</code> pehle dikhe, to <code>join</code> hatt chuka hai ya <code>start</code> ki jagah kuch aur ho gaya. Sample mein <code>start</code> phir <code>join</code> phir print hai.</p>
-<h3 id="hi-22-sleep-only-mentioned"><a href="#hi-22-sleep-only-mentioned">2.2 sleep only mentioned</a></h3>
-<p><code>Thread.sleep</code> current thread ko kuch milliseconds ke liye rokta hai. Yeh timed waiting hai. Yeh doosre thread ka kaam khatam nahi karta. Log isse &quot;doosra thread ab tak print kar chuka hoga&quot; ki ummeed mein use karte hain. Tez machine pe ummeed sach nikalti hai. Slow machine pe <code>main</code> so kar uthta hai aur worker abhi baaki hota hai. Order phir bhi tuta hua hai. Isliye sleep ko join ka bura bharosa mat banao.</p>
-<p>Is chapter ke sample mein <code>sleep</code> hai hi nahi. Na <code>JoinDemo</code> mein, na <code>SafeCount</code> mein. Intezaar ka sahi method <code>join</code> hai jab aap kisi thread ke khatam hone ka intezaar kar rahe ho. Sleep tab ek alag maqsad hai jab aap jaan ke thodi der rukna chahte ho, jaise retry se pehle. Woh maqsad yahan nahi hai. Output ko sleep se &quot;theek&quot; karna lesson ko kamzor banata hai, kyunki expected lines time pe depend karne lagti hain.</p>
+<h4 id="hi-22-sleep-only-mentioned"><a href="#hi-22-sleep-only-mentioned">2.2 sleep only mentioned</a></h4>
 <p><code>sleep</code> bhi <code>InterruptedException</code> de sakta hai. Sample use karta nahi, isliye us exception ka alag catch nahi hai. <code>join</code> wali exception <code>throws Exception</code> se cover hai. Yahan itna kaafi hai: sleep ek pause hai, finish ka wada nahi. Sample mein pause hai hi nahi.</p>
 <blockquote class="note"><p>Yaad rakho: naya thread start se banta hai, run se nahi. Khatam hone ka intezaar join se karo. Thread.stop kabhi mat call karna.</p></blockquote>
-<h2 id="hi-3-shared-data"><a href="#hi-3-shared-data">3. Shared data</a></h2>
-<h3 id="hi-31-a-race-in-words"><a href="#hi-31-a-race-in-words">3.1 A race in words</a></h3>
-<p><code>count = count + 1</code> ek line dikhti hai. CPU ke liye yeh teen kadam hain. Number padho. Usme ek jodo. Wapas likho. Do threads yeh teen kadam ek saath kar sakte hain. Dono ne 10 padh liya. Dono ne 11 likh diya. Do jod hone chahiye the, number ek hi baar badha. Ek update kho gaya. Ise race kehte hain. Result is baar pe depend karta hai ki kadam kaise ghuse.</p>
-<p><code>SafeCount</code> mein har thread 1000 baar jodta hai. Kul 2000 hona chahiye. Bina lock ke kai jod kho sakte hain. Print 2000 bhi ho sakta hai, 1864 bhi, aur agle run pe kuch aur. Number pakka nahi, isliye hum bina <code>synchronized</code> wala program run sample nahi rakhte. Expected output ek hi baar likhna hai. Race use har run pe nahi degi.</p>
-<p>Race tabhi hai jab dono threads ek hi variable likhte hain. Sirf padhna, alag variables mein, race nahi. <code>JoinDemo</code> mein shared number hai hi nahi. Dono sirf print karte hain, aur <code>println</code> apni line ko poora likhta hai. Wahan problem order ki thi, <code>join</code> se hali. Yahan problem kho gaye update ki hai. Dono problems ek saath <code>SafeCount</code> mein hain, isliye usme lock bhi hai aur <code>join</code> bhi.</p>
-<p><code>volatile</code> is kho gaye update ko nahi bachata. Woh latest value ko threads tak dikhane mein madad karta hai. Padhna, jodna, likhna phir bhi teen kadam rehte hain. Do threads phir bhi ek hi 10 padh sakte hain. Is program ka ilaaj <code>volatile</code> nahi hai. Ilaaj yeh hai ki ek waqt pe ek thread hi <code>add</code> kare.</p>
-<h3 id="hi-32-synchronized"><a href="#hi-32-synchronized">3.2 synchronized</a></h3>
-<p><code>static synchronized void add</code> ka matlab hai: is method ka body ek lock ke andar hai, aur lock <code>SafeCount</code> class ka object hai. Static method pe lock <code>this</code> nahi hota, kyunki <code>this</code> koi instance nahi hai. Lock class object hai. Jo thread <code>add</code> mein hai, doosra <code>add</code> ke darwaze pe rukta hai. Uski haalat blocked ho sakti hai jab tak pehla method se bahar na nikle. Phir doosra andar aata hai. Padhna aur likhna beech mein doosre thread se nahi tukde hota. Har <code>+ 1</code> bachta hai.</p>
-<p>Do threads 1000-1000 baar <code>add</code> call karte hain. Kul 2000 calls, ek ke baad ek lock ke andar. Phir <code>main</code> dono ka <code>join</code> karta hai. <code>join</code> isliye zaroori hai kyunki lock akela print ko nahi rokta. Bina <code>join</code> ke <code>println(count)</code> tab chal sakta hai jab threads abhi 400 pe hon. Lock un 400 ko sahi rakhega, lekin kul abhi 2000 hua hi nahi. <code>synchronized</code> updates ko poora rakhta hai. <code>join</code> tab tak print rokta hai jab tak dono loops khatam na hon. Dono mil kar <code>2000</code> dete hain.</p>
+<h4 id="hi-32-synchronized"><a href="#hi-32-synchronized">3.2 synchronized</a></h4>
 <figure class="code"><figcaption><span>SafeCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SafeCount {
     <span class="tok-k">static</span> <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
 
@@ -158,15 +140,38 @@ java JoinDemo</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2000</code></pre></figure>
 <p><code>first.start()</code> aur <code>second.start()</code> dono naye threads hain. <code>run()</code> seedha nahi bulaya gaya. Dono loops <code>add</code> se guzarte hain. Dono <code>join</code> ke baad hi <code>count</code> print hota hai. 1000 aur 1000 mil kar 2000 hain. Yeh number is program ka wada hai, ek lucky run nahi.</p>
-<p>Instance wala <code>synchronized</code> method alag lock leta hai, us object ka <code>this</code>. Static method ka lock class hai. Dono locks alag hain. Aap ek instance method ko synchronize karo aur static <code>add</code> ko alag, to woh ek doosre ko nahi rokte. Is file mein sirf ek static method lock karta hai, isliye dono threads usi ek lock pe milte hain. Galat object pe lock lagana, jaise har call pe naya <code>Object</code>, kuch nahi rokta. Har thread apna naya lock pakad lega. Sample class object pe lock karta hai, jo dono ke liye ek hai.</p>
-<p><code>Thread.stop</code> yahan bhi mana hai. Beech mein thread tod doge to <code>count</code> ek aisi haalat mein reh sakta hai jise doosra thread padh le. Loop ko 1000 tak khud jaane do. <code>join</code> us khatam hone ka intezaar kare. Agle chapter mein pool hai, atomic numbers hain, aur deadlock jab do locks ulta order mein pakdi jayein. Aaj ek lock aur ek <code>join</code> kaafi hain.</p>
+<h3 id="hi-threadlocal"><a href="#hi-threadlocal">ThreadLocal</a></h3>
+<p>Each thread gets its own slot. <code>set</code> on one thread does not change <code>get</code> on another. <code>remove</code> clears the slot so a pooled thread does not keep an old value.</p>
+<figure class="code"><figcaption><span>ThreadLocalDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThreadLocalDemo {
+    <span class="tok-k">static</span> <span class="tok-k">final</span> ThreadLocal&lt;String&gt; user = <span class="tok-k">new</span> ThreadLocal&lt;&gt;();
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// the worker's value stays on the worker</span>
+        user.set(<span class="tok-s">&quot;main-user&quot;</span>);
+        Thread worker = <span class="tok-k">new</span> Thread(() -&gt; {
+            user.set(<span class="tok-s">&quot;worker-user&quot;</span>);
+            System.out.println(user.get());
+        });
+        worker.start();
+        worker.join();
+        System.out.println(user.get());
+        user.remove();
+        System.out.println(String.valueOf(user.get()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>worker-user
+main-user
+null</code></pre></figure>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>JoinDemo worker print karta hai. main ne thread start kiya, join ne wait kiya, aur worker shabd worker ne print kiya usse pehle jab main aage badha. SafeCount 2000 print karta hai. Do tasks ne 1000-1000 jode, aur lock ne har add rakha. ThreadLocalDemo worker-user print karta hai, phir main-user, phir null. Worker ne apna slot set kiya. join ke baad main ka slot main-user hi tha. remove ne agla get null kar diya.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>start ki jagah run call karna. Koi naya thread shuru nahi hota.</li><li>Bina synchronized aur bina atomic ke shared counter, phir 2000 pe bharosa.</li><li>join na hona, isliye main worker ke khatam hone se pehle print kar de.</li><li>Pool mein ThreadLocal pe set aur remove na karna. Agla task purana user dekhta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Thread and Runnable.</strong> Doosra process uski memory seedha nahi likhta.</li><li><strong>2. join.</strong> <code>worker.join()</code> bolta hai: is line pe tiko jab tak worker terminated na ho.</li><li><strong>3. Shared data.</strong> Do threads yeh teen kadam ek saath kar sakte hain.</li><li>naya thread start se banta hai, run se nahi. Khatam hone ka intezaar join se karo. Thread.stop kabhi mat call karna.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Thread process se alag kaise hai? <code>count</code> do threads ko ek hi variable kyun dikhta hai?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Thread process se alag hai. Process chalta hua program hai, uska apna heap hai. Thread us process ke andar ek raasta hai. Do threads ek hi heap baantte hain, isliye static <code>count</code> ek variable hai, har thread ki private copy nahi.</p>
-<p>Static field class ke saath shared heap pe rehta hai. Har thread ki stack locals ke liye alag hai. <code>count</code> local nahi, dono threads wahi cell padhte hain.</p>
-<p>Worker se pehle <code>count</code> 7 hai. Worker us static ko padh kar <code>7</code> likhta hai. <code>join</code> tab tak rukta hai jab tak print ho. <code>main</code> phir wahi static padhta hai aur dubara <code>7</code> likhta hai. Field worker mein copy nahi hui.</p>
 <figure class="code"><figcaption><span>ThreadShareAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThreadShareAnswer {
     <span class="tok-k">static</span> <span class="tok-k">int</span> count = <span class="tok-n">7</span>;
 
@@ -179,12 +184,9 @@ java JoinDemo</code></pre></figure>
     }
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
-7</code></pre></figure>
-<p><strong>Edges:</strong> Ek extra thread bhi wahi ek static dekhta hai. Zero extra threads pe sirf <code>main</code> padhta hai, value phir bhi 7. <code>int</code> cell <code>null</code> nahi hota. Had yeh hai: do threads usi cell ko bina lock ke likhein, dono update ek doosre pe chad sakte hain.</p></div></details>
+7</code></pre></figure></div></details>
 <ol start="2"><li><code>new</code>, <code>runnable</code>, <code>blocked</code>, <code>waiting</code>, aur <code>terminated</code> is program mein kab lagte hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>new</code> woh <code>Thread</code> object hai jispe <code>start</code> abhi nahi hua. <code>runnable</code> ka matlab thread chal raha hai ya chal sakta hai. <code>blocked</code> ka matlab woh lock pe khada hai jo doosra thread abhi pakde hai. <code>waiting</code> ka matlab bina timeout ke park hai, jaise <code>Object.wait</code> aur <code>join</code>. <code>terminated</code> ka matlab body return ho chuki.</p>
-<p>Yeh <code>Thread.State</code> ke naam hain. Program har naam ko ek pal ke liye banata hai aur print karta hai. <code>join</code> wale demo mein worker <code>start</code> se pehle <code>new</code> hai, phir runnable, <code>join</code> ke andar <code>main</code> waiting hai, aur print ke baad worker terminated.</p>
-<p>Jo thread bana aur start nahi hua, woh <code>NEW</code> likhta hai. <code>main</code> isi method mein hai, isliye uski state <code>RUNNABLE</code>. <code>main</code> <code>gate</code> pakde hai aur doosra thread <code>synchronized (gate)</code> mein ghusna chahta hai. Nahi ghusta, teesri line <code>BLOCKED</code>. Lock chhootne ke baad doosra worker notify karta hai aur <code>lock.wait()</code> bina timeout ke bulata hai. Loop tab tak ghumta hai jab tak state <code>WAITING</code> na ho, chauthi line wahi hai. <code>notifyAll</code> aur <code>join</code> use khatam karte hain. <code>fresh</code> start hota hai, join hota hai, aakhri line <code>TERMINATED</code>.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>new</code> woh <code>Thread</code> object hai jispe <code>start</code> abhi nahi hua. <code>runnable</code> ka matlab thread chal raha hai ya chal sakta hai. <code>blocked</code> ka matlab woh lock pe khada hai jo doosra thread abhi pakde hai.</p>
 <figure class="code"><figcaption><span>ThreadStateAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThreadStateAnswer {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
         Thread fresh = <span class="tok-k">new</span> Thread(() -&gt; { });
@@ -237,12 +239,9 @@ java JoinDemo</code></pre></figure>
 RUNNABLE
 BLOCKED
 WAITING
-TERMINATED</code></pre></figure>
-<p><strong>Edges:</strong> Ek thread jispe start kabhi nahi hua, <code>NEW</code> rehta hai. Pehle se terminated thread pe <code>join</code> turant return karta hai. Is run mein <code>null</code> thread nahi. <code>sleep</code> ki had alag state hai, <code>TIMED_WAITING</code>: current thread ka pause, doosre thread ke khatam hone ka intezaar nahi.</p></div></details>
+TERMINATED</code></pre></figure></div></details>
 <ol start="3"><li><code>start</code> aur <code>run</code> mein farak kya hai? <code>run</code> seedha call karne pe output <code>worker</code> phir <code>main</code> dikhe to bhi galti kyun ho sakti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>start</code> JVM se kehta hai body naye thread pe chalao. <code>run</code> current thread pe ordinary call hai. Output mein pehle worker line aur phir <code>main</code> dikhe, phir bhi galti ho sakti hai agar <code>run</code> seedha call hua, kyunki woh order ek hi thread ki do statements ka order hai.</p>
-<p><code>start</code> doosra raasta schedule karta hai. <code>run</code> nahi. Saaf order yeh saboot nahi ki doosra thread tha.</p>
-<p><code>direct</code> pehle banta hai, object ka naam <code>Thread-0</code> hota, lekin <code>direct.run()</code> lambda ko <code>main</code> pe chalata hai. Pehli line <code>direct:main</code>. <code>started</code> doosra <code>Thread</code> object hai, naam <code>Thread-1</code>. <code>start</code> aur <code>join</code> lambda wahan chalate hain, doosri line <code>started:Thread-1</code>. Aakhri line <code>main:main</code>. Lines seedhi hain, aur naam batate hain pehli body <code>main</code> se nikli hi nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>start</code> JVM se kehta hai body naye thread pe chalao. <code>run</code> current thread pe ordinary call hai.</p>
 <figure class="code"><figcaption><span>StartVsRunAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StartVsRunAnswer {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
         Thread direct = <span class="tok-k">new</span> Thread(() -&gt; System.out.println(<span class="tok-s">&quot;direct:&quot;</span> + Thread.currentThread().getName()));
@@ -256,132 +255,40 @@ TERMINATED</code></pre></figure>
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>direct:main
 started:Thread-1
-main:main</code></pre></figure>
-<p><strong>Edges:</strong> Ek <code>start</code> ek extra thread banata hai. Zero <code>start</code> pe lambda <code>main</code> pe hi chalta hai, chahe <code>Thread</code> object maujood ho. <code>null</code> task start nahi hoti. Had sirf line order pe bharosa karna hai: seedha <code>run()</code> se worker-phir-main galti hai, <code>start</code> ka saboot nahi.</p></div></details>
-<ol start="4"><li><code>join</code> ke bina <code>JoinDemo</code> ki lines pakki kyun nahi? <code>sleep</code> us intezaar ki jagah kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>join</code> ke bina <code>JoinDemo</code> ki lines pakki nahi, kyunki <code>start</code> tab return karta hai jab worker schedule ho gaya, print ke baad nahi. <code>main</code> pehle likh sakta hai. <code>sleep</code> us intezaar ki jagah nahi: woh current thread ko kuch der ke liye rokta hai, doosre thread ke terminate hone ka wait nahi karta.</p>
-<p><code>join</code> caller ko tab tak rokta hai jab tak target thread terminated na ho.</p>
-<p>Worker start hota hai, phir <code>join</code> <code>main</code> ko us line pe rokta hai. Worker <code>worker</code> likhta hai aur return karta hai. <code>join</code> return karta hai. <code>main</code> <code>main</code> likhta hai. Aakhri line <code>TERMINATED</code> hai, body khatam hone ke baad worker se padhi gayi. Order <code>join</code> se aaya, pause se nahi, luck se nahi.</p>
-<figure class="code"><figcaption><span>JoinWaitAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> JoinWaitAnswer {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        Thread worker = <span class="tok-k">new</span> Thread(() -&gt; System.out.println(<span class="tok-s">&quot;worker&quot;</span>));
-        worker.start();
-        <span class="tok-c">// join returns only after the worker has terminated</span>
-        worker.join();
-        System.out.println(<span class="tok-s">&quot;main&quot;</span>);
-        System.out.println(worker.getState());
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>worker
-main
-TERMINATED</code></pre></figure>
-<p><strong>Edges:</strong> Ek worker aur <code>join</code> yeh order pakka karte hain. Jo thread pehle se terminated hai, uspe <code>join</code> turant laut aata hai. Is run mein <code>null</code> worker nahi. <code>sleep</code> ki had yeh hai: chhota sleep tez machine pe sahi lage aur dheemi machine pe <code>main</code> pehle jeet jaaye. Worker kabhi return na kare to <code>join</code> bina timeout ke wait karta rehta hai.</p></div></details>
-<ol start="5"><li><code>count = count + 1</code> pe update kaise kho jaata hai? <code>volatile</code> use kyun nahi bachata?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>count = count + 1</code> pe update tab kho jaata hai jab do threads purana number padh lein, usse pehle ki koi likhe. Dono agla number same nikalte hain, doosri write wahi rakh deti hai, ek add gayab. <code>volatile</code> use nahi bachata, kyunki woh sirf itna karta hai ki read latest stored value dekhe. Padhna, jodna, aur likhna teen alag step rehte hain.</p>
-<p><code>volatile</code> field ki visibility ka wada hai. Lock nahi, atomic add nahi.</p>
-<p><code>shared</code> 10 se shuru. Do reads locals mein hain, dono 10. Har ek 1 jod kar 11 banata hai. Pehli store <code>shared</code> ko 11 karti hai. Doosri store phir 11 karti hai. Lines <code>10</code>, <code>11</code>, <code>11</code>. Do add, ek bacha hua badlaav. <code>volatile int</code> pe bhi dono reads 10 dekh sakte hain agar dono reads kisi write se pehle hon.</p>
-<figure class="code"><figcaption><span>LostUpdateAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LostUpdateAnswer {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-k">int</span> shared = <span class="tok-n">10</span>;
-        <span class="tok-k">int</span> readA = shared;
-        <span class="tok-k">int</span> readB = shared;
-        <span class="tok-k">int</span> writeA = readA + <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> writeB = readB + <span class="tok-n">1</span>;
-        shared = writeA;
-        shared = writeB;
-        <span class="tok-c">// Both reads saw 10, so the second write keeps 11 and one add is gone</span>
-        System.out.println(readA);
-        System.out.println(writeA);
-        System.out.println(shared);
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
-11
-11</code></pre></figure>
-<p><strong>Edges:</strong> Ek thread ek add kare to 10 se 11. Zero add pe 10 rehta hai. <code>int</code> <code>null</code> nahi hota. Had do read-add-write ka overlap hai. Ek thread flag likhe aur baaki sirf padhein, wahan <code>volatile</code> baithta hai. Shared counter woh case nahi.</p></div></details>
-<ol start="6"><li><code>SafeCount</code> 2000 tab kyun deta hai jab <code>synchronized</code> aur dono <code>join</code> saath hon? <code>Thread.stop</code> kyun mana hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>SafeCount</code> 2000 tab deta hai jab <code>add</code> <code>synchronized</code> ho aur dono <code>join</code> return ho chuke hon. Lock har <code>count = count + 1</code> ko khatam karta hai, usse pehle doosra thread agla add shuru kare, isliye 2000 mein se koi add purani read ke upar nahi likhta. <code>join</code> print ko dono loops ke baad rakhta hai. <code>Thread.stop</code> mana hai, kyunki woh thread ko beech ke bytecode pe maar deta hai. <code>count</code> aadha update reh sakta hai, lock pakda reh sakta hai.</p>
-<p>Static method pe <code>synchronized</code> class object ko lock karta hai. Dono threads wahi ek lock baantte hain.</p>
-<p><code>count</code> 0 se shuru. Do threads mein se har ek <code>add</code> ko 1000 baar bulata hai. Class lock ek waqt pe ek <code>add</code> body ko andar laata hai. <code>first.join()</code> aur <code>second.join()</code> dono return karte hain. Sirf ek line hai, <code>2000</code>.</p>
-<figure class="code"><figcaption><span>SafeTwoKAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SafeTwoKAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
-
-    <span class="tok-k">static</span> <span class="tok-k">synchronized</span> <span class="tok-k">void</span> add() {
-        count = count + <span class="tok-n">1</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        Thread first = <span class="tok-k">new</span> Thread(() -&gt; {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">1000</span>; i++) {
-                add();
-            }
-        });
-        Thread second = <span class="tok-k">new</span> Thread(() -&gt; {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">1000</span>; i++) {
-                add();
-            }
-        });
-        first.start();
-        second.start();
-        <span class="tok-c">// Both joins, plus one shared lock, make 2000 a promise</span>
-        first.join();
-        second.join();
-        System.out.println(count);
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2000</code></pre></figure>
-<p><strong>Edges:</strong> Ek thread aur 1000 calls <code>1000</code> likhenge. Zero calls <code>0</code> likhenge. Har call pe naya lock object kuch nahi rokta, kyunki har thread alag object lock karega. Had <code>synchronized</code> hata dena ya ek <code>join</code> hata dena hai: number wada nahi rehta. <code>Thread.stop</code> is program mein jaan kar nahi hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Ek thread banao jo ek word print kare, jaise <code>worker</code> ya <code>done</code>. <code>start</code> karo, phir <code>join</code>, phir <code>main</code> se doosra word print karo. <code>run</code> seedha mat call karna. <code>sleep</code> mat lagana. <code>Thread.stop</code> mat likhna. Output ki pehli line worker wala word ho, doosri main wala. <code>main</code> pe <code>throws Exception</code> rakh sakte ho kyunki <code>join</code> interrupt de sakta hai.</p>
-<p>Doosri file mein ek static <code>count</code> aur ek <code>static synchronized</code> method rakho jo use ek se badhaye. Do threads banao, har ek loop mein 1000 baar woh method bulaye. Dono <code>start</code>, dono <code>join</code>, phir <code>count</code> print karo. Number 2000 hona chahiye. Lock ko har call pe naye object pe mat lagana. Method wala <code>synchronized</code> kaafi hai.</p>
-<p>Bonus: comment mein paanch haalat ke naam likho aur ek line mein likho ki <code>join</code> ke waqt main kis haalat mein hai. Bina lock wala version chala kar number dekhna ho to use final file mat banana, kyunki woh number expected nahi banega. Final dono files har run pe wahi lines den.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Thread aur process mein farak kya hai?</summary><div class="qa__a prose"><p>Process poora program hai, apni memory ke saath. Doosra process uska <code>count</code> seedha nahi dekhta. Thread usi process ke andar doosri dhara hai. Heap share hota hai, stack alag hota hai. Isliye do threads ek static <code>count</code> ko dekhte hain aur use bigaad bhi sakte hain.</p>
-<p><code>main</code> bhi ek thread pe chalta hai. <code>new Thread</code> doosra banane ki taiyari hai. <code>Runnable</code> kaam batata hai, <code>Thread</code> use chalaata hai. Halka hone ka matlab yeh nahi ki shared likhai bina lock ke safe hai. Alag process se sharing sasti padti hai, niyam ke saath.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>start aur run mein farak kya hai?</summary><div class="qa__a prose"><p><code>start</code> naya thread maangta hai aur uspe <code>run</code> chalta hai. <code>main</code> agle line pe tab bhi ja sakta hai jab worker abhi kaam kar raha ho. <code>run</code> seedha call usi thread pe kaam karta hai jisne call kiya. Naya thread nahi banta. Screen pe order wahi dikh sakta hai, isliye output akela saboot nahi hai.</p>
-<p>Ek thread object pe <code>start</code> ek baar hai. Doosri baar exception aati hai. Naya kaam naya <code>Thread</code> maangta hai. <code>Thread.stop</code> mat use karna. Woh kaam beech mein todta hai aur shared data adhoora chhod sakta hai. Kaam ko return karne do.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>join output ko worker phir main kyun banata hai?</summary><div class="qa__a prose"><p><code>join</code> tab tak return nahi hota jab tak worker terminated na ho. Worker pehle print karta hai, phir khatam hota hai. Uske baad hi <code>main</code> apna <code>println</code> chalaata hai. Order wada hai. <code>join</code> ke dauran main waiting hai. Worker runnable se terminated tak jaata hai.</p>
-<p>Bina <code>join</code> ke <code>main</code> pehle print ho sakta hai. Chhoti race kai baar chhup jaati hai aur ek baar dikhti hai. <code>sleep</code> yeh wada nahi karta. Woh sirf current thread ko rokta hai. Sample mein sleep hai hi nahi. <code>join</code> interrupt pe exception de sakta hai, isliye <code>main</code> throws rakhti hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>sleep is chapter ke sample mein kyun nahi hai?</summary><div class="qa__a prose"><p><code>sleep</code> current thread ko time ke liye rokta hai. Yeh timed waiting hai. Yeh doosre thread ke khatam hone ka proof nahi hai. Log sleep se ummeed karte hain ki worker print kar chuka hoga. Slow run pe woh ummeed toot jaati hai. Expected output time pe depend karne lagta hai.</p>
-<p>Intezaar <code>join</code> se hota hai. Sleep ka alag maqsad ho sakta hai, jaise thodi der baad retry. Woh is lesson ka maqsad nahi. Dono run programs mein <code>sleep</code> nahi hai. <code>Thread.stop</code> bhi nahi hai. Pause aur todna dono is sample se bahar hain.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Race condition count pe kaise hoti hai?</summary><div class="qa__a prose"><p><code>count = count + 1</code> padho, jodo, likho. Do threads ek hi number padh sakte hain aur dono wahi agla number likh sakte hain. Do jod mein se ek kho jaata hai. 2000 ki jagah koi chhota number aa sakta hai, aur agle run pe doosra. Isliye bina lock ka program yahan run sample nahi hai.</p>
-<p><code>volatile</code> latest value dikhata hai, teen kadam ko ek nahi banata. Sirf padhne wale threads yeh race nahi banate. Likhne wale banate hain jab woh ek hi variable likhein. <code>JoinDemo</code> mein yeh number hai hi nahi. Wahan sirf print ka order tha.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>synchronized aur join mil kar 2000 kyun dete hain?</summary><div class="qa__a prose"><p><code>static synchronized</code> method ka lock class object hai. Ek waqt pe ek thread <code>add</code> ke andar hai. Doosra blocked ho sakta hai. Har increment poora hota hai. 1000 aur 1000 mil kar 2000 calls hain, koi call doosri ke beech nahi likhti.</p>
-<p><code>join</code> print ko tab tak rokta hai jab tak dono loops khatam na hon. Sirf lock ho aur <code>join</code> na ho, to print beech ka number dikha sakta hai, woh number sahi ho sakta hai us pal ka, lekin 2000 nahi. Dono chahiye. Galat lock, jaise har baar naya object, kuch nahi rokta. <code>Thread.stop</code> beech mein tod de to yeh wada toot jaata hai. Use call mat karna.</p></div></details></div>
+main:main</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Thread aur process mein farak kya hai?</summary><div class="qa__a prose"><p>Process poora program hai, apni memory ke saath. Doosra process uska <code>count</code> seedha nahi dekhta. Thread usi process ke andar doosri dhara hai. Heap share hota hai, stack alag hota hai. Isliye do threads ek static <code>count</code> ko dekhte hain aur use bigaad bhi sakte hain. <code>main</code> bhi ek thread pe chalta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>start aur run mein farak kya hai?</summary><div class="qa__a prose"><p><code>start</code> naya thread maangta hai aur uspe <code>run</code> chalta hai. <code>main</code> agle line pe tab bhi ja sakta hai jab worker abhi kaam kar raha ho. <code>run</code> seedha call usi thread pe kaam karta hai jisne call kiya. Naya thread nahi banta. Screen pe order wahi dikh sakta hai, isliye output akela saboot nahi hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>join output ko worker phir main kyun banata hai?</summary><div class="qa__a prose"><p><code>join</code> tab tak return nahi hota jab tak worker terminated na ho. Worker pehle print karta hai, phir khatam hota hai. Uske baad hi <code>main</code> apna <code>println</code> chalaata hai. Order wada hai. <code>join</code> ke dauran main waiting hai. Worker runnable se terminated tak jaata hai. Bina <code>join</code> ke <code>main</code> pehle print ho sakta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>sleep is chapter ke sample mein kyun nahi hai?</summary><div class="qa__a prose"><p><code>sleep</code> current thread ko time ke liye rokta hai. Yeh timed waiting hai. Yeh doosre thread ke khatam hone ka proof nahi hai. Log sleep se ummeed karte hain ki worker print kar chuka hoga. Slow run pe woh ummeed toot jaati hai. Expected output time pe depend karne lagta hai. Intezaar <code>join</code> se hota hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Race condition count pe kaise hoti hai?</summary><div class="qa__a prose"><p><code>count = count + 1</code> padho, jodo, likho. Do threads ek hi number padh sakte hain aur dono wahi agla number likh sakte hain. Do jod mein se ek kho jaata hai. 2000 ki jagah koi chhota number aa sakta hai, aur agle run pe doosra. Isliye bina lock ka program yahan run sample nahi hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh is chapter ke official pages hain.</p>
+<ol><li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/index.html" rel="noopener noreferrer" target="_blank">Concurrency</a></li><li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/runthread.html" rel="noopener noreferrer" target="_blank">Defining and starting a thread</a></li><li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/sync.html" rel="noopener noreferrer" target="_blank">Synchronization</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html" rel="noopener noreferrer" target="_blank">ThreadLocal</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html" rel="noopener noreferrer" target="_blank">Thread</a></li><li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/join.html" rel="noopener noreferrer" target="_blank">Join</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../file-io/"><span>Pichla</span><strong>File IO</strong></a><a class="pager__next" href="../concurrency/"><span>Agla</span><strong>Concurrency</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 21 of 27</p>
       <p class="lede">Thread, start versus run, join, and synchronized so a count stays exact.</p>
       <ul class="meta">
-        <li>25 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=thread">thread</a> <a class="tag" href="../../../search/?tag=synchronized">synchronized</a> <a class="tag" href="../../../search/?tag=join">join</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-thread-and-runnable">1. Thread and Runnable</a><ol><li><a href="#en-11-a-thread-is-not-a-process">1.1 A thread is not a process</a></li><li><a href="#en-12-start-not-run">1.2 start not run</a></li></ol></li><li><a href="#en-2-join">2. join</a><ol><li><a href="#en-21-wait-until-work-finishes">2.1 Wait until work finishes</a></li><li><a href="#en-22-sleep-only-mentioned">2.2 sleep only mentioned</a></li></ol></li><li><a href="#en-3-shared-data">3. Shared data</a><ol><li><a href="#en-31-a-race-in-words">3.1 A race in words</a></li><li><a href="#en-32-synchronized">3.2 synchronized</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-threadlocal">ThreadLocal</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>Two people can work from the same pot in one kitchen. They are not two separate restaurants. A process is a separate program, with its own memory. A thread is another stream of work inside that same program. Both threads share the heap. That is why both can see the same <code>count</code>. Sharing is fast, and it is also a source of mistakes.</p>
 <p>This chapter asks three questions. Why does <code>start</code> create a new thread, and why is a direct call to <code>run</code> not the same thing? Why does <code>join</code> stop <code>main</code> until the worker is finished? Why can two threads lose updates on the same <code>count = count + 1</code>, and why does <code>synchronized</code> bring the result to 2000 in the sample?</p>
 <p>There are two programs. The first makes a worker print <code>worker</code>, calls <code>join</code>, then prints <code>main</code>. That order stays. The second adds 1000 and 1000 from two threads and prints <code>2000</code>. <code>sleep</code> is not in this sample. Never call <code>Thread.stop</code>.</p>
 <p>In a backend, two requests can change a counter at the same time. The next chapter has the larger form: a pool and locks. Here, first see how a new thread starts, how <code>main</code> waits for it, and how a shared number stays exact.</p>
-<p>Big Billion Days is a public sale name used by Flipkart. The threading picture in this chapter is an analogy. Flipkart gives work to many workers during a busy sale. The samples do not describe Flipkart's private thread code, scheduler, or counters. The numbers 1000 and 2000 belong to the lesson program, not to a sale.</p>
-<h2 id="en-1-thread-and-runnable"><a href="#en-1-thread-and-runnable">1. Thread and Runnable</a></h2>
-<h3 id="en-11-a-thread-is-not-a-process"><a href="#en-11-a-thread-is-not-a-process">1.1 A thread is not a process</a></h3>
-<p>A process means the whole program. It has its own address space. Another process does not write that memory directly. A thread lives inside that process. <code>JoinDemo</code> is one process. A <code>main</code> thread is already inside it, because the <code>main</code> method runs on a thread. <code>new Thread(...)</code> is the preparation for a second thread. Both can see the same <code>System.out</code>. Both can see the same static <code>count</code>, when that variable exists.</p>
-<p>Each thread has its own stack. Method calls go on that stack. The heap is shared. Objects and static fields live on the heap. That is why <code>SafeCount.count</code> is one variable for both threads, not two copies. That is also why, without a rule, both can damage the number. A separate process would not share this <code>count</code> at all. A separate process also costs more. A thread is lighter because it is not a whole new world of memory. Lighter does not mean lawless.</p>
-<p>Remember the names of a Java thread's states. <code>new</code>: the object exists, and <code>start</code> has not happened yet. <code>runnable</code>: <code>start</code> has happened, and the thread is running or can run. Java does not show a separate name for &quot;on the CPU right now&quot;. That is still called runnable. <code>blocked</code>: the thread wants the lock of a <code>synchronized</code> block and someone else holds it. <code>waiting</code>: the thread is paused with no time limit. <code>join</code> without a timeout puts it in that state. <code>terminated</code>: <code>run</code> has finished. <code>start</code> does not happen again on the same object.</p>
-<table><thead><tr><th>State</th><th>When</th></tr></thead><tbody><tr><td>new</td><td>after <code>new Thread</code>, before <code>start</code></td></tr><tr><td>runnable</td><td>after <code>start</code>, while the work is running or can run</td></tr><tr><td>blocked</td><td>waiting to acquire a <code>synchronized</code> lock</td></tr><tr><td>waiting</td><td>a wait such as <code>join</code>, with no time limit</td></tr><tr><td>terminated</td><td>the work is finished</td></tr></tbody></table>
-<p><code>sleep</code> goes into timed waiting. That is a sixth state, waiting with a time. The sample in this chapter does not use <code>sleep</code>. The name is here so that later, if a stack trace shows <code>TIMED_WAITING</code>, you can recognize <code>sleep</code> or a timed <code>join</code>. The five names above are the table. Timed waiting is their relative that carries a time.</p>
-<p><code>Runnable</code> is an interface, with one method, <code>run</code>. The lambda <code>() -&gt; System.out.println(&quot;worker&quot;)</code> is the body of that method, because you have already studied lambdas. The <code>Thread</code> constructor takes this <code>Runnable</code>. The thread itself is what gets scheduled. <code>Runnable</code> only describes the work. Do not call them the same thing. The work is the <code>Runnable</code>. The hand that runs it is the <code>Thread</code>.</p>
-<p>Big Billion Days is a public sale name. Picturing many workers during that sale is an analogy for threads. Flipkart splits work across workers. This section does not claim a private thread model.</p>
-<h3 id="en-12-start-not-run"><a href="#en-12-start-not-run">1.2 start not run</a></h3>
-<p><code>worker.start()</code> asks the JVM for a new thread. That thread will call <code>run</code>, which reaches your lambda. After <code>start</code>, <code>main</code> can move to the next line while the worker is still running. Both can be in progress together. In this program the next line is <code>join</code>, so <code>main</code> does not print further until the worker is finished. <code>start</code> itself does not print. The lambda prints, on the new thread.</p>
-<p><code>worker.run()</code> is a direct call. No new thread is created. <code>run</code> runs on the same thread that called it, here on <code>main</code>. The screen can still show <code>worker</code> and then <code>main</code>, because the call order is that order. You cannot look at the output and say a second thread was created. This is the place where a wrong call gives the right-looking output and you learn the wrong lesson. If you want a new thread, use <code>start</code>. Use <code>run</code> when you deliberately want the work on this same thread. The sample only calls <code>start</code>.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A Thread runs a Runnable. start begins the new thread. run would run the body on the caller instead. join waits until that thread finishes. synchronized lets only one thread at a time run a block, so a shared counter does not lose updates. ThreadLocal gives each thread its own slot. set and get on one thread do not see another thread's value. remove clears the slot.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force starts a thread and prints the shared counter without waiting and without a lock. The number is sometimes short. The better step adds join so main waits, and synchronized so the increments are not lost. The optimal place for a value that must not leak across tasks on a pool is ThreadLocal, plus remove when the task ends. A pool thread is reused. A forgotten ThreadLocal value rides into the next task.</p>
+<h4 id="en-11-a-thread-is-not-a-process"><a href="#en-11-a-thread-is-not-a-process">1.1 A thread is not a process</a></h4>
+<p>. Picturing many workers during that sale is an analogy for threads.. This section does not claim a private thread model.</p>
+<h4 id="en-12-start-not-run"><a href="#en-12-start-not-run">1.2 start not run</a></h4>
 <p><code>start</code> happens once on a <code>Thread</code> object. A second time throws <code>IllegalThreadStateException</code>. If there is new work, build a new <code>Thread</code>. A terminated thread does not start again.</p>
-<p>Do not call <code>Thread.stop</code>. It is an old method, it is deprecated, and it is unsafe. It can break a thread in the middle of a line. <code>count</code> can be left half updated. A lock can be released while the data is still incomplete. Another thread will treat that incomplete number as true. If you need to stop, let the work return. Let the loop finish. In the sample the loop is a fixed 1000, and it stops by itself. There is no <code>stop</code> from outside.</p>
-<h2 id="en-2-join"><a href="#en-2-join">2. join</a></h2>
-<h3 id="en-21-wait-until-work-finishes"><a href="#en-21-wait-until-work-finishes">2.1 Wait until work finishes</a></h3>
-<p><code>worker.join()</code> says: stay on this line until the worker is terminated. The worker's lambda prints <code>worker</code>, then the method ends, then the thread is terminated. Then <code>join</code> returns. After that, <code>main</code> prints <code>main</code>. So the first line of output is <code>worker</code> and the second is <code>main</code>. That order is the promise of <code>join</code>, not luck.</p>
-<p>Without <code>join</code>, <code>main</code> might print before the worker, after the worker, or in between. On a tiny print you will often see the &quot;right&quot; order and think everything is fine. On a slow machine the order will change. The lesson's expected output would then be false. That is why the sample keeps <code>join</code>. We do not make a running program that prints without <code>join</code>, because those lines are not fixed.</p>
+<h4 id="en-21-wait-until-work-finishes"><a href="#en-21-wait-until-work-finishes">2.1 Wait until work finishes</a></h4>
 <p><code>join</code> can throw the checked <code>InterruptedException</code>. If someone interrupts the thread, the wait can break. <code>main</code> in the sample says <code>throws Exception</code>, so that exception is declared. For a lesson that is enough. <code>SafeCount</code> also says <code>throws Exception</code> because it has two <code>join</code> calls.</p>
 <p><code>main</code> is itself a thread. <code>println</code> happens on the line where you write it. Reaching the return of the method is not a promise about print order, because the worker can print before or after that. If you need an order, write <code>join</code>.</p>
 <figure class="code"><figcaption><span>JoinDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> JoinDemo {
@@ -400,22 +307,14 @@ main</code></pre></figure>
 <figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>javac JoinDemo.java
 java JoinDemo</code></pre></figure>
 <p>The lambda's <code>println</code> happens once. A second thread does not write <code>worker</code> a second time. If <code>main</code> appears first in the output, <code>join</code> has been removed or something other than <code>start</code> happened. In the sample the order is <code>start</code>, then <code>join</code>, then print.</p>
-<p>The picture of waiting for a worker during Big Billion Days is an analogy. Big Billion Days is a public sale name. Flipkart waits until a worker finishes before the main flow continues. <code>JoinDemo</code> is that lesson. It is not Flipkart's scheduler.</p>
-<h3 id="en-22-sleep-only-mentioned"><a href="#en-22-sleep-only-mentioned">2.2 sleep only mentioned</a></h3>
-<p><code>Thread.sleep</code> pauses the current thread for some number of milliseconds. That is timed waiting. It does not finish another thread's work. People use it in the hope that &quot;the other thread will have printed by now&quot;. On a fast machine the hope comes true. On a slow machine <code>main</code> wakes up and the worker is still unfinished. The order is still broken. Do not turn sleep into a bad substitute for join.</p>
-<p><code>sleep</code> is not in the samples of this chapter. Not in <code>JoinDemo</code>, and not in <code>SafeCount</code>. The right method for waiting is <code>join</code>, when you are waiting for a thread to finish. Sleep has a separate purpose when you deliberately want to pause for a short time, such as before a retry. That purpose is not here. &quot;Fixing&quot; the output with sleep makes the lesson weak, because the expected lines start to depend on time.</p>
+<p>... <code>JoinDemo</code> is that lesson..</p>
+<h4 id="en-22-sleep-only-mentioned"><a href="#en-22-sleep-only-mentioned">2.2 sleep only mentioned</a></h4>
 <p><code>sleep</code> can also throw <code>InterruptedException</code>. The sample does not use it, so there is no separate catch for that exception. The exception from <code>join</code> is covered by <code>throws Exception</code>. This is enough here: sleep is a pause, not a promise that work has finished. There is no pause in the sample.</p>
 <blockquote class="note"><p>Remember: a new thread is created by start, not by run. Wait for the finish with join. Never call Thread.stop.</p></blockquote>
-<h2 id="en-3-shared-data"><a href="#en-3-shared-data">3. Shared data</a></h2>
-<h3 id="en-31-a-race-in-words"><a href="#en-31-a-race-in-words">3.1 A race in words</a></h3>
-<p><code>count = count + 1</code> looks like one line. For the CPU it is three steps. Read the number. Add one. Write it back. Two threads can do these three steps at the same time. Both read 10. Both write 11. Two adds should have happened, and the number grew only once. One update was lost. That is called a race. The result depends on how the steps interleave this time.</p>
-<p>In <code>SafeCount</code> each thread adds 1000 times. The total should be 2000. Without a lock, several adds can be lost. The print might be 2000, or 1864, or something else on the next run. The number is not fixed, so we do not keep a running sample without <code>synchronized</code>. The expected output is written once. A race will not give that same output on every run.</p>
-<p>A race exists when both threads write the same variable. Only reading, into separate variables, is not a race. <code>JoinDemo</code> has no shared number. Both only print, and <code>println</code> writes its line whole. There the problem was order, and <code>join</code> settled it. Here the problem is a lost update. Both problems are together in <code>SafeCount</code>, so it has a lock and it has <code>join</code>.</p>
+<h4 id="en-31-a-race-in-words"><a href="#en-31-a-race-in-words">3.1 A race in words</a></h4>
 <p><code>volatile</code> does not save this lost update. It helps the latest value become visible to threads. Read, add, and write are still three steps. Two threads can still read the same 10. The cure in this program is not <code>volatile</code>. The cure is that only one thread runs <code>add</code> at a time.</p>
-<p>The shared-count picture is an analogy. Big Billion Days is a public sale name. Flipkart keeps one counter exact when many workers update it. The sample's 2000 is the lesson's arithmetic, 1000 plus 1000. It is not a Flipkart figure.</p>
-<h3 id="en-32-synchronized"><a href="#en-32-synchronized">3.2 synchronized</a></h3>
-<p><code>static synchronized void add</code> means: the body of this method is inside a lock, and the lock is the <code>SafeCount</code> class object. On a static method the lock is not <code>this</code>, because there is no instance. The lock is the class object. The thread that is inside <code>add</code> makes the other one wait at the door. Its state can be blocked until the first thread leaves the method. Then the second one enters. The read and the write are not split by the other thread in the middle. Every <code>+ 1</code> survives.</p>
-<p>Two threads call <code>add</code> 1000 times each. That is 2000 calls, one after another inside the lock. Then <code>main</code> calls <code>join</code> on both. <code>join</code> is necessary because the lock alone does not stop the print. Without <code>join</code>, <code>println(count)</code> can run while the threads are still at 400. The lock will keep those 400 correct, but the total is not 2000 yet. <code>synchronized</code> keeps the updates whole. <code>join</code> holds the print until both loops are finished. Together they produce <code>2000</code>.</p>
+<p>The shared-count picture is an analogy... The sample's 2000 is the lesson's arithmetic, 1000 plus 1000..</p>
+<h4 id="en-32-synchronized"><a href="#en-32-synchronized">3.2 synchronized</a></h4>
 <figure class="code"><figcaption><span>SafeCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SafeCount {
     <span class="tok-k">static</span> <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
 
@@ -445,15 +344,38 @@ java JoinDemo</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2000</code></pre></figure>
 <p><code>first.start()</code> and <code>second.start()</code> are both new threads. <code>run()</code> was not called directly. Both loops pass through <code>add</code>. <code>count</code> is printed only after both <code>join</code> calls. 1000 and 1000 make 2000. That number is this program's promise, not a lucky run.</p>
-<p>An instance <code>synchronized</code> method takes a different lock, the <code>this</code> of that object. A static method's lock is the class. The two locks are different. If you synchronize an instance method and leave static <code>add</code> separate, they do not stop each other. In this file only one static method takes the lock, so both threads meet on that one lock. Locking the wrong object, such as a new <code>Object</code> on every call, stops nothing. Each thread grabs its own new lock. The sample locks the class object, which is one lock for both.</p>
-<p><code>Thread.stop</code> is forbidden here too. If you break a thread in the middle, <code>count</code> can be left in a state the other thread reads. Let the loop reach 1000 by itself. Let <code>join</code> wait for that finish. The next chapter has a pool, atomic numbers, and deadlock when two locks are taken in opposite order. Today one lock and one <code>join</code> are enough.</p>
+<h3 id="en-threadlocal"><a href="#en-threadlocal">ThreadLocal</a></h3>
+<p>Each thread gets its own slot. <code>set</code> on one thread does not change <code>get</code> on another. <code>remove</code> clears the slot so a pooled thread does not keep an old value.</p>
+<figure class="code"><figcaption><span>ThreadLocalDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThreadLocalDemo {
+    <span class="tok-k">static</span> <span class="tok-k">final</span> ThreadLocal&lt;String&gt; user = <span class="tok-k">new</span> ThreadLocal&lt;&gt;();
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// the worker's value stays on the worker</span>
+        user.set(<span class="tok-s">&quot;main-user&quot;</span>);
+        Thread worker = <span class="tok-k">new</span> Thread(() -&gt; {
+            user.set(<span class="tok-s">&quot;worker-user&quot;</span>);
+            System.out.println(user.get());
+        });
+        worker.start();
+        worker.join();
+        System.out.println(user.get());
+        user.remove();
+        System.out.println(String.valueOf(user.get()));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>worker-user
+main-user
+null</code></pre></figure>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>JoinDemo prints worker. main started the thread, join waited, and the word worker was printed by the worker before main continued. SafeCount prints 2000. Two tasks added 1000 each, and the lock kept every add. ThreadLocalDemo prints worker-user, then main-user, then null. The worker set its own slot. main's slot was still main-user after join. remove made the next get null.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Calling run instead of start. No new thread begins.</li><li>A shared counter with no synchronized and no atomic, then trusting 2000.</li><li>join missing, so main prints before the worker has finished.</li><li>set on a ThreadLocal in a pool and no remove. The next task sees the old user.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Thread and Runnable.</strong> Another process does not write that memory directly.</li><li><strong>2. join.</strong> <code>worker.join()</code> says: stay on this line until the worker is terminated.</li><li><strong>3. Shared data.</strong> Two threads can do these three steps at the same time.</li><li>a new thread is created by start, not by run. Wait for the finish with join. Never call Thread.stop.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>How is a thread different from a process? Why does <code>count</code> look like one variable to two threads?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A thread is one path of execution inside a process. A process is the running program, with its own heap. Two threads of that one process share the heap, so the static <code>count</code> is one variable, not a private copy in each thread.</p>
-<p>A static field lives with the class, on the shared heap. Each thread has a private stack for locals. <code>count</code> is not a local, so both threads read the same cell.</p>
-<p>Walk the prints. <code>count</code> is set to 7 before the worker starts. The worker reads that static and prints <code>7</code>. <code>join</code> waits until the print has happened. <code>main</code> then reads the same static and prints <code>7</code> again. Nothing copied the field into the worker.</p>
 <figure class="code"><figcaption><span>ThreadShareAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThreadShareAnswer {
     <span class="tok-k">static</span> <span class="tok-k">int</span> count = <span class="tok-n">7</span>;
 
@@ -466,12 +388,9 @@ java JoinDemo</code></pre></figure>
     }
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7
-7</code></pre></figure>
-<p><strong>Edges:</strong> One extra thread still sees the single static. Zero extra threads leaves <code>main</code> as the only reader, and the value is still 7. An <code>int</code> cell has no <code>null</code>. The limit is two threads writing that one cell with no lock: they share it, and both updates can overlap.</p></div></details>
+7</code></pre></figure></div></details>
 <ol start="2"><li>When do <code>new</code>, <code>runnable</code>, <code>blocked</code>, <code>waiting</code>, and <code>terminated</code> apply in this program?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>new</code> is the <code>Thread</code> object before <code>start</code>. <code>runnable</code> means the thread is running or ready to run. <code>blocked</code> means it is waiting to enter a monitor another thread still holds. <code>waiting</code> means it is parked with no timeout, as <code>Object.wait</code> and <code>join</code> do. <code>terminated</code> means the body has returned.</p>
-<p>These are the names on <code>Thread.State</code>. The program forces each one for a moment and prints it. In a <code>join</code> demo, the worker is <code>new</code> until <code>start</code>, then runnable, <code>main</code> is waiting inside <code>join</code>, and the worker is terminated after it prints.</p>
-<p>Walk the prints. A thread that was built and not started prints <code>NEW</code>. <code>main</code> is inside this method, so its own state prints <code>RUNNABLE</code>. <code>main</code> holds <code>gate</code> and starts another thread that tries to enter <code>synchronized (gate)</code>. It cannot, so the third line is <code>BLOCKED</code>. After that lock is released, a second worker notifies and then calls <code>lock.wait()</code> with no timeout. The loop waits until the state is <code>WAITING</code>, and that word is the fourth line. <code>notifyAll</code> plus <code>join</code> lets it finish. <code>fresh</code> is started and joined, and the last line is <code>TERMINATED</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>new</code> is the <code>Thread</code> object before <code>start</code>. <code>runnable</code> means the thread is running or ready to run. <code>blocked</code> means it is waiting to enter a monitor another thread still holds. <code>waiting</code> means it is parked with no timeout, as <code>Object.wait</code> and <code>join</code> do.</p>
 <figure class="code"><figcaption><span>ThreadStateAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ThreadStateAnswer {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
         Thread fresh = <span class="tok-k">new</span> Thread(() -&gt; { });
@@ -524,12 +443,9 @@ java JoinDemo</code></pre></figure>
 RUNNABLE
 BLOCKED
 WAITING
-TERMINATED</code></pre></figure>
-<p><strong>Edges:</strong> One thread that has never been started stays <code>NEW</code>. <code>join</code> on an already terminated thread returns at once. This run does not use a <code>null</code> thread. The limit of <code>sleep</code> is a different state, <code>TIMED_WAITING</code>: a pause of the current thread, not a wait until another thread has finished.</p></div></details>
+TERMINATED</code></pre></figure></div></details>
 <ol start="3"><li>What is the difference between <code>start</code> and <code>run</code>? Why can the output still show <code>worker</code> then <code>main</code> when you call <code>run</code> directly, and still be wrong?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>start</code> asks the JVM to run the body on a new thread. <code>run</code> is an ordinary call on the current thread. Output that shows the worker line and then <code>main</code> can still be wrong when you called <code>run</code> directly, because that order is just two statements on one thread.</p>
-<p><code>start</code> schedules a second path. <code>run</code> does not. A tidy order on the screen is not proof that a second thread existed.</p>
-<p>Walk the prints. <code>direct</code> is constructed first, so the object would be named <code>Thread-0</code>, but <code>direct.run()</code> executes the lambda on <code>main</code>. The first line is <code>direct:main</code>. <code>started</code> is the second <code>Thread</code> object, so its name is <code>Thread-1</code>. <code>start</code> and <code>join</code> run the lambda there, and the second line is <code>started:Thread-1</code>. The last line is <code>main:main</code>. The lines are in a neat order, and the names show that the first body never left <code>main</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>start</code> asks the JVM to run the body on a new thread. <code>run</code> is an ordinary call on the current thread.</p>
 <figure class="code"><figcaption><span>StartVsRunAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StartVsRunAnswer {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
         Thread direct = <span class="tok-k">new</span> Thread(() -&gt; System.out.println(<span class="tok-s">&quot;direct:&quot;</span> + Thread.currentThread().getName()));
@@ -543,99 +459,16 @@ TERMINATED</code></pre></figure>
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>direct:main
 started:Thread-1
-main:main</code></pre></figure>
-<p><strong>Edges:</strong> One <code>start</code> creates one extra thread. Zero <code>start</code> calls mean the lambda rides on <code>main</code> even though a <code>Thread</code> object exists. A <code>null</code> task cannot be started. The limit is trusting line order alone: worker-before-main from a direct <code>run()</code> is the bug, not evidence that <code>start</code> was used.</p></div></details>
-<ol start="4"><li>Why are the lines of <code>JoinDemo</code> not fixed without <code>join</code>? Why is <code>sleep</code> not a substitute for that wait?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Without <code>join</code>, the lines of a start-then-print demo are not fixed, because <code>start</code> returns as soon as the worker is scheduled, not after it has printed. <code>main</code> can print first. <code>sleep</code> is not a substitute: it pauses the current thread for a length of time and does not wait until the other thread has terminated.</p>
-<p><code>join</code> blocks the caller until the target thread's state is terminated.</p>
-<p>Walk the prints. The worker is started, then <code>join</code> holds <code>main</code> on that line. The worker prints <code>worker</code> and returns. <code>join</code> returns. <code>main</code> prints <code>main</code>. The last line is <code>TERMINATED</code>, read from the worker after its body ended. The order comes from <code>join</code>, not from a pause and not from luck.</p>
-<figure class="code"><figcaption><span>JoinWaitAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> JoinWaitAnswer {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        Thread worker = <span class="tok-k">new</span> Thread(() -&gt; System.out.println(<span class="tok-s">&quot;worker&quot;</span>));
-        worker.start();
-        <span class="tok-c">// join returns only after the worker has terminated</span>
-        worker.join();
-        System.out.println(<span class="tok-s">&quot;main&quot;</span>);
-        System.out.println(worker.getState());
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>worker
-main
-TERMINATED</code></pre></figure>
-<p><strong>Edges:</strong> One worker plus <code>join</code> fixes this order. <code>join</code> on a thread that is already terminated returns immediately. This run has no <code>null</code> worker. The limit is <code>sleep</code>: a short sleep can look right on a fast machine and still let <code>main</code> win on a slow one. A worker that never returns makes <code>join</code> wait with no timeout.</p></div></details>
-<ol start="5"><li>How is an update lost on <code>count = count + 1</code>? Why does <code>volatile</code> not save it?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An update is lost on <code>count = count + 1</code> when two threads both read the old number before either writes. Both compute the same next value, the second write keeps it, and one add disappears. <code>volatile</code> does not save that, because it only makes a read see the latest stored value. The read, the add, and the write stay three separate steps.</p>
-<p><code>volatile</code> is a visibility promise on a field. It is not a lock and it is not an atomic add.</p>
-<p>Walk the prints. <code>shared</code> starts at 10. The two reads are shown as locals, both 10. Each adds 1 and gets 11. The first store sets <code>shared</code> to 11. The second store sets <code>shared</code> to 11 again. The lines are <code>10</code>, <code>11</code>, and <code>11</code>. Two adds, one surviving change. A <code>volatile int</code> still allows both reads to observe 10 when both reads happen before either write.</p>
-<figure class="code"><figcaption><span>LostUpdateAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LostUpdateAnswer {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-k">int</span> shared = <span class="tok-n">10</span>;
-        <span class="tok-k">int</span> readA = shared;
-        <span class="tok-k">int</span> readB = shared;
-        <span class="tok-k">int</span> writeA = readA + <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> writeB = readB + <span class="tok-n">1</span>;
-        shared = writeA;
-        shared = writeB;
-        <span class="tok-c">// Both reads saw 10, so the second write keeps 11 and one add is gone</span>
-        System.out.println(readA);
-        System.out.println(writeA);
-        System.out.println(shared);
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
-11
-11</code></pre></figure>
-<p><strong>Edges:</strong> One thread doing one add moves 10 to 11. Zero adds leave 10. An <code>int</code> has no <code>null</code>. The limit is two overlapping read-add-write sequences. A flag that one thread writes and other threads only read is the case <code>volatile</code> fits. A shared counter is not that case.</p></div></details>
-<ol start="6"><li>Why does <code>SafeCount</code> print 2000 when <code>synchronized</code> and both <code>join</code> calls are together? Why is <code>Thread.stop</code> forbidden?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>SafeCount</code> prints 2000 when <code>add</code> is <code>synchronized</code> and both <code>join</code> calls have returned. The lock lets each <code>count = count + 1</code> finish before the other thread starts one, so none of the 2000 adds is stored on top of a stale read. The joins put the print after both loops. <code>Thread.stop</code> is forbidden because it kills a thread at an arbitrary bytecode, which can leave <code>count</code> half updated or a lock still held.</p>
-<p><code>synchronized</code> on a static method locks the class object. Both threads share that one lock.</p>
-<p>Walk the prints. <code>count</code> starts at 0. Each of two threads calls <code>add</code> 1000 times. The class lock admits one <code>add</code> body at a time. <code>first.join()</code> and <code>second.join()</code> both return. The only line is <code>2000</code>.</p>
-<figure class="code"><figcaption><span>SafeTwoKAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SafeTwoKAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
-
-    <span class="tok-k">static</span> <span class="tok-k">synchronized</span> <span class="tok-k">void</span> add() {
-        count = count + <span class="tok-n">1</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        Thread first = <span class="tok-k">new</span> Thread(() -&gt; {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">1000</span>; i++) {
-                add();
-            }
-        });
-        Thread second = <span class="tok-k">new</span> Thread(() -&gt; {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">1000</span>; i++) {
-                add();
-            }
-        });
-        first.start();
-        second.start();
-        <span class="tok-c">// Both joins, plus one shared lock, make 2000 a promise</span>
-        first.join();
-        second.join();
-        System.out.println(count);
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2000</code></pre></figure>
-<p><strong>Edges:</strong> One thread and 1000 calls would print 1000. Zero calls would print 0. A brand-new lock object on every call would protect nothing, because each thread would lock a different object. The limit is dropping <code>synchronized</code> or dropping one <code>join</code>: the printed number stops being a promise. <code>Thread.stop</code> stays out of this program on purpose.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Build one thread that prints one word, such as <code>worker</code> or <code>done</code>. Call <code>start</code>, then <code>join</code>, then print a second word from <code>main</code>. Do not call <code>run</code> directly. Do not use <code>sleep</code>. Do not write <code>Thread.stop</code>. The first line of output should be the worker's word, and the second should be main's word. You may keep <code>throws Exception</code> on <code>main</code> because <code>join</code> can be interrupted.</p>
-<p>In a second file, keep a static <code>count</code> and a <code>static synchronized</code> method that increases it by one. Build two threads, and have each one call that method 1000 times in a loop. <code>start</code> both, <code>join</code> both, then print <code>count</code>. The number should be 2000. Do not put the lock on a new object for every call. <code>synchronized</code> on the method is enough.</p>
-<p>Bonus: in a comment, write the five state names and one line about which state main is in during <code>join</code>. If you want to run a version without the lock and look at the number, do not make that the final file, because that number will not be a stable expected output. Both final files should give the same lines on every run.</p>
-<p>The many-workers picture is an analogy. Big Billion Days is a public sale name. Flipkart keeps a shared counter exact with <code>synchronized</code> and wait with <code>join</code>. Your assignment is that lesson. It is not a Flipkart workload.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is the difference between a thread and a process?</summary><div class="qa__a prose"><p>A process is the whole program, with its own memory. Another process does not see its <code>count</code> directly. A thread is another stream of work inside that same process. The heap is shared, and the stack is separate. That is why two threads see one static <code>count</code> and can also damage it.</p>
-<p><code>main</code> also runs on a thread. <code>new Thread</code> is the preparation for a second one. <code>Runnable</code> describes the work, and <code>Thread</code> runs it. Being lighter does not mean a shared write is safe without a lock. Sharing is cheaper than a separate process, and it still needs a rule. Big Billion Days is a public sale name, and a picture of many workers there is only an analogy.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What is the difference between start and run?</summary><div class="qa__a prose"><p><code>start</code> asks for a new thread, and <code>run</code> executes on that thread. <code>main</code> can move to the next line even while the worker is still working. A direct call to <code>run</code> does the work on the same thread that called it. No new thread is created. The screen can show the same order, so the output alone is not proof.</p>
-<p><code>start</code> happens once on a thread object. A second time throws. New work needs a new <code>Thread</code>. Do not use <code>Thread.stop</code>. It breaks the work in the middle and can leave shared data incomplete. Let the work return.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does join make the output worker then main?</summary><div class="qa__a prose"><p><code>join</code> does not return until the worker is terminated. The worker prints first, then finishes. Only after that does <code>main</code> run its <code>println</code>. The order is a promise. During <code>join</code>, main is waiting. The worker goes from runnable to terminated.</p>
-<p>Without <code>join</code>, <code>main</code> can print first. A small race hides many times and shows up once. <code>sleep</code> does not make this promise. It only pauses the current thread. There is no sleep in the sample. <code>join</code> can throw on interrupt, so <code>main</code> declares throws.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is sleep absent from the samples in this chapter?</summary><div class="qa__a prose"><p><code>sleep</code> pauses the current thread for a time. That is timed waiting. It is not proof that another thread has finished. People hope that after sleep the worker will have printed. On a slow run that hope breaks. The expected output starts to depend on time.</p>
-<p>Waiting is done with <code>join</code>. Sleep can have a separate purpose, such as a retry after a short pause. That is not the purpose of this lesson. Neither running program contains <code>sleep</code>. Neither contains <code>Thread.stop</code>. A pause and a forced break are both outside this sample.</p></div></details>
-<details class="note qa" id="en-q5"><summary>How does a race condition happen on count?</summary><div class="qa__a prose"><p><code>count = count + 1</code> is read, add, write. Two threads can read the same number and both write the same next number. One of the two adds is lost. Instead of 2000 you can see a smaller number, and a different one on the next run. That is why a program without a lock is not the running sample here.</p>
-<p><code>volatile</code> shows the latest value. It does not make the three steps one step. Threads that only read do not create this race. Threads that write do, when they write the same variable. <code>JoinDemo</code> has no such number. There the only issue was print order. The shared-count picture is an analogy, and Big Billion Days is a public sale name.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why do synchronized and join together produce 2000?</summary><div class="qa__a prose"><p>The lock of a <code>static synchronized</code> method is the class object. One thread is inside <code>add</code> at a time. The other can be blocked. Every increment completes. 1000 and 1000 make 2000 calls, and no call writes in the middle of another.</p>
-<p><code>join</code> holds the print until both loops have finished. If there is only a lock and no <code>join</code>, the print can show a middle number. That number can be correct for that moment, and still not be 2000. You need both. A wrong lock, such as a new object every time, stops nothing. <code>Thread.stop</code> in the middle breaks the promise. Do not call it. Flipkart keeps one counter exact this way. The sample's 2000 is lesson arithmetic, not a private counter.</p></div></details></div>
+main:main</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between a thread and a process?</summary><div class="qa__a prose"><p>A process is the whole program, with its own memory. Another process does not see its <code>count</code> directly. A thread is another stream of work inside that same process. The heap is shared, and the stack is separate. That is why two threads see one static <code>count</code> and can also damage it.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the difference between start and run?</summary><div class="qa__a prose"><p><code>start</code> asks for a new thread, and <code>run</code> executes on that thread. <code>main</code> can move to the next line even while the worker is still working. A direct call to <code>run</code> does the work on the same thread that called it. No new thread is created.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does join make the output worker then main?</summary><div class="qa__a prose"><p><code>join</code> does not return until the worker is terminated. The worker prints first, then finishes. Only after that does <code>main</code> run its <code>println</code>. The order is a promise. During <code>join</code>, main is waiting. The worker goes from runnable to terminated. Without <code>join</code>, <code>main</code> can print first. A small race hides many times and shows up once.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is sleep absent from the samples in this chapter?</summary><div class="qa__a prose"><p><code>sleep</code> pauses the current thread for a time. That is timed waiting. It is not proof that another thread has finished. People hope that after sleep the worker will have printed. On a slow run that hope breaks. The expected output starts to depend on time. Waiting is done with <code>join</code>.</p></div></details>
+<details class="note qa" id="en-q5"><summary>How does a race condition happen on count?</summary><div class="qa__a prose"><p><code>count = count + 1</code> is read, add, write. Two threads can read the same number and both write the same next number. One of the two adds is lost. Instead of 2000 you can see a smaller number, and a different one on the next run.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for this chapter.</p>
+<ol><li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/index.html" rel="noopener noreferrer" target="_blank">Concurrency</a></li><li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/runthread.html" rel="noopener noreferrer" target="_blank">Defining and starting a thread</a></li><li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/sync.html" rel="noopener noreferrer" target="_blank">Synchronization</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ThreadLocal.html" rel="noopener noreferrer" target="_blank">ThreadLocal</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html" rel="noopener noreferrer" target="_blank">Thread</a></li><li><a href="https://docs.oracle.com/javase/tutorial/essential/concurrency/join.html" rel="noopener noreferrer" target="_blank">Join</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../file-io/"><span>Previous</span><strong>File IO</strong></a><a class="pager__next" href="../concurrency/"><span>Next</span><strong>Concurrency</strong></a></nav>
     </div>
       

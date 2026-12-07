@@ -18,17 +18,19 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Download H2 for the JDBC checks
+      - name: Download H2 and SLF4J for the Java checks
         run: |
           mkdir -p learn/tools
           curl -fsSL -o learn/tools/h2-2.3.232.jar https://repo1.maven.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232.jar
+          curl -fsSL -o learn/tools/slf4j-api-2.0.16.jar https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar
+          curl -fsSL -o learn/tools/slf4j-simple-2.0.16.jar https://repo1.maven.org/maven2/org/slf4j/slf4j-simple/2.0.16/slf4j-simple-2.0.16.jar
       - name: Install browser checks
         working-directory: learn
         run: npm ci
       - name: Install Chromium
         working-directory: learn
         run: npx playwright install --with-deps chromium
-      - name: Rebuild pages, enforce diagram, card, speak, language, and DSA template, fail if stale
+      - name: Rebuild pages, enforce diagram, card, speak, language, and course template, fail if stale
         run: |
           node learn/build.mjs
           git diff --exit-code

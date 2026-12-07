@@ -1189,8 +1189,9 @@ function codeKindOf(data) {
   return "java";
 }
 
-function validateDsaTemplate(file, blocks) {
+function validateCourseTemplate(file, blocks) {
   const errors = [];
+  const course = chapterKeyFromFile(file).split("/")[0] || "chapter";
   const h2 = blocks
     .filter((block) => block.type === "heading" && block.level === 2)
     .map((block) => block.text.trim().toLowerCase());
@@ -1206,12 +1207,12 @@ function validateDsaTemplate(file, blocks) {
     "problems",
   ];
   expect.forEach((title, index) => {
-    if (h2[index] !== title) errors.push(`DSA heading ${index + 1} must be "## ${title}"`);
+    if (h2[index] !== title) errors.push(`${course} heading ${index + 1} must be "## ${title}"`);
   });
-  if (h2.length !== expect.length) errors.push(`DSA chapter must have exactly ${expect.length} level-2 headings`);
+  if (h2.length !== expect.length) errors.push(`${course} chapter must have exactly ${expect.length} level-2 headings`);
 
   const words = wordCount(plainText(blocks.filter((block) => block.type !== "code")));
-  if (words < 1200 || words > 1800) errors.push(`DSA chapter is ${words} words; keep it between 1200 and 1800`);
+  if (words < 1200 || words > 1800) errors.push(`${course} chapter is ${words} words; keep it between 1200 and 1800`);
 
   const example = sectionBlocks(blocks, "example");
   const exampleText = example ? plainText(example) : "";
@@ -1233,8 +1234,9 @@ function validateDsaTemplate(file, blocks) {
   const slug = chapterKeyFromFile(file).split("/")[1] || "";
   const qa = sectionBlocks(blocks, "interview q&a");
   const qaCount = qa ? qa.filter((block) => block.type === "qa").length : 0;
-  if (slug === "interview-patterns") {
-    if (qaCount < 15 || qaCount > 20) errors.push(`interview-patterns needs 15 to 20 :::qa model answers, found ${qaCount}`);
+  const capstone = slug === "interview-patterns" || slug === "junit-mockito";
+  if (capstone) {
+    if (qaCount < 15 || qaCount > 20) errors.push(`${slug} needs 15 to 20 :::qa model answers, found ${qaCount}`);
   } else if (qaCount < 5 || qaCount > 8) {
     errors.push(`Interview Q&A needs 5 to 8 :::qa answers, found ${qaCount}`);
   }
@@ -1245,18 +1247,24 @@ function validateDsaTemplate(file, blocks) {
         .map((block) => block.text || (block.items || []).join("\n"))
         .join("\n")
     : "";
-  const links = problemText.match(/https:\/\/leetcode\.com\/problems\/[a-z0-9-]+\/|https:\/\/www\.geeksforgeeks\.org\/problems\/[a-z0-9-]+\/\d+\/?/gi) || [];
-  const tags = problemText.match(/\b(Easy|Medium|Hard)\b/g) || [];
-  if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 LeetCode or GFG links, found ${links.length}`);
-  if (tags.length < links.length) errors.push("every problem link needs an Easy, Medium, or Hard tag");
+  if (course === "dsa") {
+    const links = problemText.match(/https:\/\/leetcode\.com\/problems\/[a-z0-9-]+\/|https:\/\/www\.geeksforgeeks\.org\/problems\/[a-z0-9-]+\/\d+\/?/gi) || [];
+    const tags = problemText.match(/\b(Easy|Medium|Hard)\b/g) || [];
+    if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 LeetCode or GFG links, found ${links.length}`);
+    if (tags.length < links.length) errors.push("every problem link needs an Easy, Medium, or Hard tag");
+  } else {
+    const links = problemText.match(/https:\/\/docs\.oracle\.com\/\S+|https:\/\/www\.slf4j\.org\/\S+|https:\/\/junit\.org\/\S+|https:\/\/site\.mockito\.org\/\S+|https:\/\/maven\.apache\.org\/\S+|https:\/\/docs\.gradle\.org\/\S+/gi) || [];
+    if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 official doc links, found ${links.length}`);
+  }
   return errors;
 }
 
 function validateChapter(file, blocks, codeKind, lang = "hi") {
   const errors = [];
-  const isDsa = chapterKeyFromFile(file).startsWith("dsa/");
-  if (isDsa) {
-    errors.push(...validateDsaTemplate(file, blocks));
+  const courseKey = chapterKeyFromFile(file);
+  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/");
+  if (usesCourseTemplate) {
+    errors.push(...validateCourseTemplate(file, blocks));
   } else {
     const need = ["introduction", "practice questions", "assignment", "q&a"];
     for (const title of need) {
@@ -1297,7 +1305,7 @@ function validateChapter(file, blocks, codeKind, lang = "hi") {
   });
 
   const prose = plainText(blocks.filter((block) => block.type !== "code"), { skipCompanyHi: lang === "en" });
-  if (!isDsa && wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
+  if (!usesCourseTemplate && wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
   errors.push(...validateVisualPolicy(file, blocks, lang));
   errors.push(...validateSpeak(blocks, lang));
   errors.push(...validateSummary(blocks));
@@ -1404,14 +1412,23 @@ async function pool(items, limit, task) {
   return results;
 }
 
-async function ensureH2() {
-  const jar = path.join(ROOT, "tools", "h2-2.3.232.jar");
-  if (fs.existsSync(jar)) return;
-  const url = "https://repo1.maven.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232.jar";
+async function ensureJar(fileName, url) {
+  const jar = path.join(ROOT, "tools", fileName);
+  if (fs.existsSync(jar)) return jar;
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`could not download H2 from ${url} (${response.status})`);
+  if (!response.ok) throw new Error(`could not download ${fileName} from ${url} (${response.status})`);
   fs.mkdirSync(path.dirname(jar), { recursive: true });
   fs.writeFileSync(jar, Buffer.from(await response.arrayBuffer()));
+  return jar;
+}
+
+async function ensureH2() {
+  await ensureJar("h2-2.3.232.jar", "https://repo1.maven.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232.jar");
+}
+
+async function ensureSlf4j() {
+  await ensureJar("slf4j-api-2.0.16.jar", "https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar");
+  await ensureJar("slf4j-simple-2.0.16.jar", "https://repo1.maven.org/maven2/org/slf4j/slf4j-simple/2.0.16/slf4j-simple-2.0.16.jar");
 }
 
 async function checkJava(jobs) {
@@ -1426,12 +1443,21 @@ async function checkJava(jobs) {
       const filePath = path.join(folder, job.filename);
       fs.writeFileSync(filePath, job.code.endsWith("\n") ? job.code : `${job.code}\n`);
       const h2 = path.join(ROOT, "tools", "h2-2.3.232.jar");
+      const slf4j = [
+        path.join(ROOT, "tools", "slf4j-api-2.0.16.jar"),
+        path.join(ROOT, "tools", "slf4j-simple-2.0.16.jar"),
+      ];
       const needsH2 = /jdbc:h2|org\.h2/.test(job.code);
+      const needsSlf4j = /org\.slf4j/.test(job.code);
       if (needsH2 && !fs.existsSync(h2)) {
         return `${job.where} :: ${job.filename}\nmissing H2 jar at learn/tools/h2-2.3.232.jar`;
       }
-      const javacArgs = needsH2
-        ? ["--release", "21", "-cp", h2, filePath]
+      if (needsSlf4j && slf4j.some((jar) => !fs.existsSync(jar))) {
+        return `${job.where} :: ${job.filename}\nmissing SLF4J jars in learn/tools`;
+      }
+      const extraJars = [...(needsH2 ? [h2] : []), ...(needsSlf4j ? slf4j : [])];
+      const javacArgs = extraJars.length
+        ? ["--release", "21", "-cp", extraJars.join(path.delimiter), filePath]
         : ["--release", "21", filePath];
       const compiled = await runCmd("javac", javacArgs, dir, 30000);
       if (compiled.code !== 0) {
@@ -1440,7 +1466,7 @@ async function checkJava(jobs) {
       if (!job.run) return "";
       const className = job.filename.replace(/\.java$/, "");
       const main = pkg ? `${pkg}.${className}` : className;
-      const classpath = needsH2 ? `${dir}${path.delimiter}${h2}` : dir;
+      const classpath = [dir, ...extraJars].join(path.delimiter);
       const ran = await runCmd("java", ["-cp", classpath, main], dir, 15000);
       if (ran.code !== 0) {
         return `${job.where} :: ${job.filename} exited ${ran.code}\n${ran.stderr}${ran.stdout}`;
@@ -2684,6 +2710,7 @@ async function main() {
 
   if (!errors.length && !SKIP_JAVA) {
     await ensureH2();
+    await ensureSlf4j();
     const javaErrors = await checkJava(jobs);
     errors.push(...javaErrors);
     const sqlErrors = await checkSql(sqlJobs);

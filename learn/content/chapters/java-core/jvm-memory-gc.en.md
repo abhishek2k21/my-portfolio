@@ -6,7 +6,7 @@ description: Stack versus heap, garbage collection, and the errors that mean mem
 tags: [jvm, heap, gc]
 ---
 
-## Introduction
+## Why it matters
 
 A running program means the JVM is using memory. Some values live a short life inside a method. Some objects stay shared across methods. When nobody needs an object, the garbage collector can remove it. You do not write `free`. You drop the reference, and the collector does the work.
 
@@ -16,17 +16,19 @@ Both programs finish. There is no infinite recursion. No list is filled until th
 
 In a backend this difference becomes clear when a server slowly eats memory. The request has ended, but the object is still sitting in a static list. The heap fills up. On the other side, a method that calls itself without stopping fills the stack. The two errors are different. The two cures are different. Remembering the name is not enough. You have to remember the place.
 
-Flipkart keeps order objects on the heap and method calls on the stack. The samples are that lesson. They are not Flipkart's private memory layout, GC settings, or a claim about a Flipkart bug.
+## Definition
 
-## 1. Stack and heap
+A method call's local variables live in a stack frame. The frame goes away when the method returns. Objects created with new live on the heap. Garbage collection reclaims a heap object when no live reference can reach it. A static list that only adds objects keeps those objects reachable for the life of the class. That is a leak in practice: the collector cannot take them.
 
-### 1.1 Local variables
+## Example
+
+Brute force prints Runtime numbers and calls them the leak. The better picture is the stack frame versus the heap object. The optimal fix for a cache that only grows is a way out: remove, clear, or a bounded size. System.gc is a request, not a promise. The optimal habit is to drop the reference, not to beg the collector.
+
+#### 1.1 Local variables
 
 Each thread has its own stack. A method call pushes a frame. Parameters and local variables live inside the frame. When the method returns, the frame is popped. The next call brings a new frame. Picture a stack of plates. The plate on top is the method running now. When the work ends, take the plate away.
 
 `depth` shows that stack with a small count. `depth(4)` builds a frame whose `left` is `4`. It calls `depth(3)`. Then `2`, then `1`, then `0`. When `left == 0`, the method returns `0`. Each caller adds `1` to that result. Four calls together make `4`. The base case is the stop. Without a stop the stack keeps growing.
-
-Each call has its own `left`. The frame for `depth(4)` holds `4` while the frame below holds `3`. They do not share one variable. After the return, the lower frame goes away, and the upper one adds its `1` and returns itself. While you study recursion, do not think "one `left` is changing". Each frame has its own copy.
 
 Inside `main`, `String name` is also a local variable. The variable itself sits in the frame that belongs to `main`. `"Abhishek"` is a `String` object. The object lives on the heap. The variable points at that object. `println` writes `4` first, then the name. Both lines appear because the recursion stops and `main` moves forward.
 
@@ -55,59 +57,25 @@ public class StackDemo {
 Abhishek
 ```
 
-The first line is the result of the recursion. The second line is the text of the local variable. The comment in the file says this is not an infinite recursion. `left` is one smaller on every call and stops at zero. If you remove the base case, this same method will fill the stack. That version will not run here. We do not show a crash. We show the stop.
+. `StackDemo` is that picture with a small recursion and a name..
 
-The stack is small compared with the heap. It is fine for frames. It is not the place to store a thousand objects. Objects go on the heap. A local variable keeps only their address, or a primitive value, inside the frame. The value of `int left` is in the frame. The address of `name` is in the frame. The characters are in the object.
-
-Flipkart keeps a method call's frame on the stack while an order object lives on the heap. `StackDemo` is that picture with a small recursion and a name. It is not Flipkart's private memory layout.
-
-### 1.2 Objects
-
-The heap is the shared area where objects are created. `new` asks for memory there. An `ArrayList`, a `String`, and your order object all live on the heap. All threads see one heap. Each thread has its own stack. That is why one thread cannot read another thread's local variable directly, unless you store the reference in a shared place.
-
-A string literal is a little special. The JVM can reuse the same text from the string pool. The pool is still in the world of the heap. So `name` disappears when the method ends, but it is not always right to call the literal `"Abhishek"` garbage at once, because of the pool. For learning, a clear object is one you build with `new` and that no static place is holding.
+#### 1.2 Objects
 
 When `main` returns, its frame goes away. Local references go with it. If no other reference remains, the object becomes unreachable. The collector can remove it later. "Later" matters. Memory does not come back the instant the reference drops. The collector arrives on its own time. You do not control that time from business code.
 
-Two threads can see the same object on the heap. The counter in the concurrency chapter was careful for that reason. The object is shared. The stack is not. When you think "this variable is private", ask: is the variable local, or is the object in a static field or in another thread's hand? Being local and the object being private are different facts.
-
-## 2. Garbage collection
-
-### 2.1 Unreachable objects
-
-The rule of garbage collection is direct. An object the collector can remove is one that cannot be reached from a live reference. A live start comes from some roots. Local variables of a method are roots, while the frame is alive. Static fields are roots too, while the class is loaded. Objects on a chain from those roots are reachable. The rest are unreachable.
+#### 2.1 Unreachable objects
 
 You do not free an object. You remove a reference. A local variable goes away by itself at the end of the method. `remove` or `clear` on a list removes the references inside. Assigning `null` also breaks a reference. When the last reference is gone, the object is unreachable. The collector can take that memory back for later objects.
 
-`System.gc` is only a hint. You can ask the JVM to consider a collection. The JVM may accept that request or ignore it. It is not a button that brings memory back. Writing `System.gc` at the end of a business method is a bad habit. The timing can be slow, and a leak is still a leak if you are holding the reference yourself. No program in this chapter calls that hint.
+. That is the rule..
 
-A small picture: three objects are created, the method keeps them in a local list, the method ends, and the list was local. The frame is gone, the list is gone, and the three objects can be unreachable. The collector takes them when it needs space, or when its policy says so. Your `println` should not wait for the collector. The program is correct when the references are correct, not when you have called out to the collector.
-
-Flipkart drops order objects that no live reference can reach, and a collector could reclaim them later. That is the rule. It is not Flipkart's private GC setting.
-
-### 2.2 Young and old in simple words
-
-Most objects live a short life. A request arrives, a little calculation happens, the response leaves, and nobody needs the objects in between. The JVM respects that habit and thinks of the heap in generations. New objects arrive in the young area. A small cleanup there is fast, because most new objects are already dead. People call that small cleanup a minor collection.
-
-An object that is still reachable from some root after several small cleanups is promoted toward the old area. Promotion means this: the object looks long-lived, so take it out of the young room and keep it in the old room. The old area is cleaned less often. When it is cleaned, the pause can be longer, because the objects you have carefully kept live there.
-
-This picture is enough for learning. A real collector, such as today's default G1, works in regions, but the idea of young and old is still inside it. There is no rush to memorize names and flags. The rush is this: short-lived objects are cheap, and long-lived objects are your responsibility. Something you put in a static list forever does not stay in the young room. It moves toward old and sits on the heap.
-
-## 3. Leaks and errors
-
-### 3.1 A static list that only grows
-
-A leak in Java does not mean a forgotten `free` the way it does in C. Here a leak means: you are holding a reference you no longer need. The collector cannot touch the object, because your chain still reaches it. The simplest story is a `static` list that only calls `add`. A static field stays alive with the class. The class stays alive while the program runs. Every order goes into that list. There is no `remove`. The list keeps growing. The heap keeps filling.
+#### 3.1 A static list that only grows
 
 ```text
 static List<String> orders = new ArrayList<>();
 orders.add("order-1");
 orders.add("order-2");
 ```
-
-This sketch is for reading. It is not a running file. It has no `clear`. If every request puts a new id into this list, and the list is static, the objects stay reachable after the request ends. That is the leak. The server crashes when the heap cannot grow any further. We do not take it to that limit here.
-
-The program below shows the opposite habit, and it finishes. The list is local, not static. Two strings are added. The size prints as `2`. `clear` removes the references inside. The size prints as `0`. The list object itself stays reachable from `main`'s frame while the method runs. After `clear`, `"order-1"` and `"order-2"` are no longer tied to the list. At the end of the method the list can also drop, because it is local.
 
 ```java LeakSketch.java run
 import java.util.ArrayList;
@@ -133,17 +101,9 @@ public class LeakSketch {
 0
 ```
 
-The first line says two things are inside. The second line says the count is zero after `clear`. This program does not fill memory and fall over. It shows that removing a reference is in your hands. The collector can help once you have broken the chain. A static list that only grows does not break the chain. A local list that is cleared does.
+. `LeakSketch` does the opposite with a local list.. The strings `order-1` and `order-2` are lesson names.
 
-When you write a cache, ask the same question. Is there a way to take an old entry out of this map? Will the key still sit there after the request? If the answer is "always add, never remove", you are writing a leak, even if the class is named `Cache`. Memory is not released by a name. It is released by a reference.
-
-Flipkart leaks memory if a static list only adds order objects and never drops them. `LeakSketch` does the opposite with a local list. This is not a claim about a Flipkart bug. The strings `order-1` and `order-2` are lesson names.
-
-### 3.2 OutOfMemoryError versus StackOverflowError
-
-`OutOfMemoryError` arrives when the JVM cannot give out new memory. The common heap shape is this: so many objects are reachable, or one allocation is so large, that young and old together cannot make space. The message often mentions Java heap space. A static list that only grows is the story of this error, on a long run. On this page we do not fill a list to that limit. Learn the name of the error. Do not produce it on purpose.
-
-`StackOverflowError` is not a heap story. It is the story of that one thread's stack. So many frames are piled up that a new frame cannot be created. The most common cause is recursion with no base case, or so many calls that the base case is too far away. `depth` is safe on this page because it returns when `left == 0`. After four frames the pile shrinks. If that `if` were missing, this same method would go on to a stack error.
+#### 3.2 OutOfMemoryError versus StackOverflowError
 
 | Error | Place | Common cause |
 | --- | --- | --- |
@@ -152,9 +112,18 @@ Flipkart leaks memory if a static list only adds order objects and never drops t
 
 Both are `Error`s. Catching them and ignoring them is not a cure. After `OutOfMemoryError` the process is often still sick. `StackOverflowError` tells you about that thread's stack. It does not empty the heap. Read the stack trace in the log. On a heap error, ask which collection is growing. On a stack error, ask which method is calling itself.
 
-Printing a maximum heap number is not the way to learn this chapter. That number will differ on your machine, and it does not state the GC rule. The rule is this: keep a short life in a stack frame and a young object, keep a long life only when you truly need it, and give recursion a stop that is certain to arrive.
-
 > Remember: local variables live in a stack frame, and objects live on the heap. The collector can remove an unreachable object. System.gc is only a hint. OutOfMemoryError is heap trouble. StackOverflowError is stack trouble. The code on this page stops before either error.
+
+## Dry run
+
+StackDemo prints 4. A recursive or nested call built frames, and 4 is the depth or the value left when the frames returned. The frames are gone after the method returns. The printed 4 is a value that was returned, not a frame you can still touch. LeakSketch prints 2. The local list held two items. clear, or the end of the method, drops them. A static list of those same items would still be reachable.
+
+## Common mistakes
+
+- Calling a local variable a heap leak. The frame dies with the method.
+- A static collection that only adds.
+- System.gc() as a fix in application code.
+- Confusing an OutOfMemoryError with a slow collector. One means the heap could not satisfy a request. The other means the collector is working.
 
 ## Summary
 
@@ -164,16 +133,12 @@ Printing a maximum heap number is not the way to learn this chapter. That number
 - local variables live in a stack frame, and objects live on the heap. The collector can remove an unreachable object. System.gc is only a hint. OutOfMemoryError is heap trouble. StackOverflowError is stack trouble. The code on this page stops before either error.
 - Read the trace again, including the empty input and the one-item case.
 
-## Practice Questions
+## Practice
 
 1. Why does `depth(4)` return four, and why is each call's `left` separate?
 
 :::answer
 **Answer:** `depth(4)` returns 4 because each call returns 1 plus `depth(left - 1)`, and `depth(0)` returns 0. Four additions of 1 make 4. Each call's `left` is separate because each call has its own stack frame, and the parameter lives in that frame.
-
-A stack frame is the private slice of one call. It holds that call's parameters and locals. `left` is not one shared variable on the heap.
-
-Walk the prints. `depth(4)` sees 4, so it calls `depth(3)`. That frame's `left` is 3, then 2, then 1, then `depth(0)`, which returns 0 and stops. The frame with 1 returns `1 + 0`. The frame with 2 returns `1 + 1`. Then `1 + 2`, then `1 + 3`, which is 4. The first line is `4`. `depth(0)` prints `0`. `depth(1)` prints `1`.
 
 ```java StackDepthAnswer.java run
 public class StackDepthAnswer {
@@ -198,18 +163,12 @@ public class StackDepthAnswer {
 0
 1
 ```
-
-**Edges:** Zero is the stop: one frame returns 0 and makes no further call. One step, `depth(1)`, returns 1. `left` is an `int`, so a `null` argument is not possible. The limit is deleting `left == 0`. The frames never stop, and that thread's stack throws `StackOverflowError`. This program keeps the stop.
 :::
 
 2. Where does the variable `String name` live, and where does the `String` object live?
 
 :::answer
-**Answer:** The variable `String name` lives in `main`'s stack frame and holds a reference. The `String` object, the characters of `"Abhishek"`, lives on the heap.
-
-A reference is a small value that says where the object is. The frame goes away when `main` returns. The object stays while some reference can still reach it. A string literal may also be kept by the pool, which is still part of the heap's world.
-
-Walk the prints. `name` is set to `"Abhishek"`. The first line is that text. `length()` reads the heap object and prints `8`. The empty string `""` is still an object, and its length prints `0`. Then `name` is assigned `null`: the variable remains in the frame and points at no object. The last line is `true`.
+**Answer:** The variable `String name` lives in `main`'s stack frame and holds a reference. The `String` object, the characters of `"Abhishek"`, lives on the heap. A reference is a small value that says where the object is. The frame goes away when `main` returns.
 
 ```java NameHeapAnswer.java run
 public class NameHeapAnswer {
@@ -231,18 +190,12 @@ Abhishek
 0
 true
 ```
-
-**Edges:** `null` means the variable is there and the object is not, so `length` must not be called on it. An empty string is one object of length 0, not null. One character would still be a heap object with a reference in the frame. The limit is thinking the characters sit inside the local variable. Only the reference does.
 :::
 
 3. What does unreachable mean, and why does `System.gc` not turn it into a guarantee?
 
 :::answer
-**Answer:** Unreachable means no root can follow references to the object. Roots include live stack locals and static fields. `System.gc` does not turn that into a guarantee. It is a hint, and the runtime may ignore it.
-
-The collector reclaims unreachable objects later, on its own schedule. Dropping the last reference does not mean the bytes came back on the next line.
-
-Walk the prints. `new String("order-1")` allocates an object, and the local `order` is a root pointing at it. The first line is `order-1`. `order = null` drops that root. If nothing else points at the object, it is unreachable. `System.gc()` asks for a collection and does not promise one. The last line is `true` because the variable is null, whether or not a collection ran.
+**Answer:** Unreachable means no root can follow references to the object. Roots include live stack locals and static fields. `System.gc` does not turn that into a guarantee. It is a hint, and the runtime may ignore it. The collector reclaims unreachable objects later, on its own schedule.
 
 ```java UnreachableHintAnswer.java run
 public class UnreachableHintAnswer {
@@ -261,218 +214,47 @@ public class UnreachableHintAnswer {
 order-1
 true
 ```
-
-**Edges:** One extra reference, such as a list that still holds the string, keeps the object reachable. An empty local that was never assigned is just null, with no object to collect. `System.gc` on an object you still reference changes nothing about reachability. The limit is reading the call as "memory returned on this line." It did not.
 :::
 
-4. What is the difference between the young area and the old area, in simple words?
-
-:::answer
-**Answer:** The young area is where new objects are allocated, and most of them die at the next minor collection. The old area holds objects that survived several collections, and it is collected less often.
-
-A minor collection looks through young objects. Promotion moves a survivor into the old area. This program cannot print a generation number. It shows a new local next to a static root that can keep an object for a long time.
-
-Walk the prints. `new String("ticket")` is a fresh allocation, the kind that starts in the young area. The first line is `ticket`. When `main` returns, that local stops being a root. `kept` is static, so it is a root for as long as the class stays loaded. `kept.add("kept")` stores one string on that chain. The second line is `1`.
-
-```java YoungOldAnswer.java run
-import java.util.ArrayList;
-import java.util.List;
-
-public class YoungOldAnswer {
-    static List<String> kept = new ArrayList<>();
-
-    public static void main(String[] args) {
-        String ticket = new String("ticket");
-        System.out.println(ticket);
-        // A static list is a long-lived root. The local name dies with main.
-        kept.add("kept");
-        System.out.println(kept.size());
-    }
-}
-```
-
-```output
-ticket
-1
-```
-
-**Edges:** A brand-new object starts young. One static reference can keep it long enough for a later collection to promote it. An object with no root is not promoted; it can be reclaimed from young space. The limit of this printout is that `1` is a list size, not a report of which area the runtime chose. `System.gc` still does not promise a promotion.
-:::
-
-5. Why does the collector not take the objects in a static list that only calls `add`?
-
-:::answer
-**Answer:** The collector does not take those objects because the static list is a root and `add` only lengthens the chain. An object a root can reach is reachable, so it is not garbage.
-
-A leak here is not a forgotten `free`. It is a reference you still hold after the request that needed the object is over.
-
-Walk the prints. `held` is static, so it lives as long as the class is loaded. `add("order-1")` stores one string. Nothing calls `remove` or `clear`. The lines are `1` and `order-1`. The collector can see the static field, then the list, then the string. It leaves the string in place.
-
-```java StaticHoldAnswer.java run
-import java.util.ArrayList;
-import java.util.List;
-
-public class StaticHoldAnswer {
-    static List<String> held = new ArrayList<>();
-
-    public static void main(String[] args) {
-        held.add("order-1");
-        // The static list is a root, so the collector must leave the string alone
-        System.out.println(held.size());
-        System.out.println(held.get(0));
-    }
-}
-```
-
-```output
-1
-order-1
-```
-
-**Edges:** An empty static list holds no elements, and the list object itself stays reachable. One added string is enough to remain if you never remove it. Assigning the static field to `null` would drop the whole chain. The limit is a cache that only calls `add`. The class name does not make the objects unreachable.
-:::
-
-6. Why does `LeakSketch` print two numbers, `2` then `0`?
-
-:::answer
-**Answer:** `LeakSketch` prints `2` then `0` because two strings are added to a local list, the size is printed, `clear` drops the inner references, and the size is printed again.
-
-`clear` empties the list. It does not destroy the list object. The list stays reachable from `main` until `main` returns. The strings become unreachable if no other root points at them.
-
-Walk the prints. `local` is a new `ArrayList` in `main`, not a static field. Two `add` calls store `"order-1"` and `"order-2"`. The first line is `2`. `clear` removes both slots. The second line is `0`. This run does not fill the heap. It shows the inner references leaving.
-
-```java LeakClearAnswer.java run
-import java.util.ArrayList;
-import java.util.List;
-
-public class LeakClearAnswer {
-    public static void main(String[] args) {
-        List<String> local = new ArrayList<>();
-        local.add("order-1");
-        local.add("order-2");
-        System.out.println(local.size());
-        local.clear();
-        // clear drops the inner references. The list object itself is still local.
-        System.out.println(local.size());
-    }
-}
-```
-
-```output
-2
-0
-```
-
-**Edges:** One `add` then `clear` would print `1` then `0`. An empty list prints `0` and `0`. A `null` list cannot be cleared. The limit is making that list static and only calling `add`: the second number would stay above 0, and the collector would not take the strings.
-:::
-
-7. Why do `OutOfMemoryError` and `StackOverflowError` fill different places?
-
-:::answer
-**Answer:** `OutOfMemoryError` and `StackOverflowError` fill different places. The first means the heap could not satisfy an allocation, often because too many objects are still reachable or one array is huge. The second means one thread could not push another stack frame, often because recursion has no stop.
-
-The heap is the shared object area. Each thread has its own stack. Filling one does not mean the other is full. Both types are `Error`. Catching them and carrying on is not a repair.
-
-Walk the prints. `depth(4)` still stops when `left` is 0, so it returns 4 and the first line is `4`. The program then prints the two place names, `heap` and `stack`, and returns. It does not allocate until the heap fails, and it does not recurse until the stack fails.
-
-```java TwoErrorsAnswer.java run
-public class TwoErrorsAnswer {
-    static int depth(int left) {
-        if (left == 0) {
-            return 0;
-        }
-        return 1 + depth(left - 1);
-    }
-
-    public static void main(String[] args) {
-        // Stop while the stack and the heap still have room
-        System.out.println(depth(4));
-        System.out.println("heap");
-        System.out.println("stack");
-    }
-}
-```
-
-```output
-4
-heap
-stack
-```
-
-**Edges:** `depth(0)` uses one frame and returns 0. One more frame per call stays safe only while the stop can be reached. A `null` slot inside a giant list still occupies heap. The limit is producing either error on purpose. This page names the two places and returns before either one.
-:::
-
-## Assignment
-
-Write `FrameNote.java`. Give it a method `steps` that takes `int left`. If `left` is zero, return `0`. Otherwise return `1 + steps(left - 1)`. In `main`, print `steps(3)`. After that, build a local `ArrayList`, put one string `"note"` in it, print the size, call `clear`, and print the size again.
-
-Example shape:
-
-```text
-3
-1
-0
-```
-
-Rules:
-
-- Do not remove the base case. The program should finish.
-- Do not make the list static. Keep it local, and empty it with `clear`.
-- Do not write a runtime call that asks for the heap size.
-- Do not write `System.gc`. It is only a hint, and it is not part of this assignment's arithmetic.
-- The public class name must match the file name.
-- The three lines of output should match the shape above.
-
-Bonus: in a comment, write that the frame of `steps` is on the stack and the list object is on the heap. A comment does not run. It is a reminder for you.
-
-Flipkart places an order object on the heap and a method call on the stack. Your file prints `3`, then `1`, then `0`. It does not invent a Flipkart heap size.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 What is the difference between the stack and the heap?
 ---
-Each thread has its own stack. A method call keeps a frame. Parameters and local variables live in that frame. When the method returns, the frame goes away. The value of an `int` sits here. The address of a reference variable sits here too.
-
-The heap is shared. An object built with `new` lives there. All threads can see that object if they hold a reference. The stack is small and grows and shrinks with calls. The heap fills with objects. Do not call them one memory. Flipkart keeps order objects on the heap and method calls on the stack. That is the lesson, not a private layout.
+Each thread has its own stack. A method call keeps a frame. Parameters and local variables live in that frame. When the method returns, the frame goes away. The value of an `int` sits here. The address of a reference variable sits here too. The heap is shared. An object built with `new` lives there.
 :::
 
 :::qa
 When can the garbage collector remove an object?
 ---
-When the object is outside the reach of any root. Roots include local variables of a live method and static fields. The chain built from those roots is the reachable objects. Objects whose chain has broken are unreachable. The collector can reuse their memory later.
-
-You do not write `free`. You drop the reference. `clear`, `remove`, or the end of a method can all remove a reference. There is no promise that memory comes back in the same millisecond. The collector arrives on its own policy.
+When the object is outside the reach of any root. Roots include local variables of a live method and static fields. The chain built from those roots is the reachable objects. Objects whose chain has broken are unreachable. The collector can reuse their memory later. You do not write `free`. You drop the reference.
 :::
 
 :::qa
 Why should you not treat System.gc as emptying memory?
 ---
-`System.gc` gives the JVM a hint. The JVM may run that hint or skip it. It is not a button that fixes a leak. If you are holding the object in a static list, the collector cannot drop it, no matter how many times you give the hint.
-
-No program in this chapter makes this call. Keep this habit: keep references correct, and give the collector its own time. Putting a hint at the end of a production method can be both slow and useless. The cure for a leak is a dropped reference, not a hint.
+`System.gc` gives the JVM a hint. The JVM may run that hint or skip it. It is not a button that fixes a leak. If you are holding the object in a static list, the collector cannot drop it, no matter how many times you give the hint. No program in this chapter makes this call.
 :::
 
 :::qa
 What do young and old generations mean in simple words?
 ---
-New objects arrive in the young area. Most of them live a short life, so the cleanup there is fast and frequent. An object that is still tied to some root after several cleanups is promoted toward the old area.
-
-The old area is cleaned less often. The data you hold for a long time lives there. A static collection that only grows sends those objects toward old and fills the heap. A short life is cheap. A long life is your responsibility.
+New objects arrive in the young area. Most of them live a short life, so the cleanup there is fast and frequent. An object that is still tied to some root after several cleanups is promoted toward the old area. The old area is cleaned less often. The data you hold for a long time lives there.
 :::
 
 :::qa
 How can Java leak memory when there is a GC?
 ---
-The collector can remove only an unreachable object. If you keep holding the reference, the object stays reachable. A `static` list that calls `add` on every request and never calls `remove` is a direct sample of a leak. The objects stay alive after the request ends, because of the list.
-
-`LeakSketch` does not make that leak. The list is local. After two items, `clear` makes the size zero. The output is `2` then `0`. The program does not crash. The real danger is the list that grows for the whole life of the program. If you write a cache, also write the way out. Flipkart leaks in that pattern. This page does not claim that Flipkart has that bug.
+The collector can remove only an unreachable object. If you keep holding the reference, the object stays reachable. A `static` list that calls `add` on every request and never calls `remove` is a direct sample of a leak. The objects stay alive after the request ends, because of the list. `LeakSketch` does not make that leak.
 :::
 
-:::qa
-How are OutOfMemoryError and StackOverflowError different?
----
-`OutOfMemoryError` arrives when there is no heap space for an allocation. Many reachable objects, or one very large allocation, are the common causes. A static list that only grows moves toward this error on a long run. We do not run a program to that limit.
+## Problems
 
-`StackOverflowError` arrives when one thread's stack fills up. Recursion without a base case piles frames on. `StackDemo` is safe because it stops at zero and prints `4`. Do not catch either error and ignore it. On a heap error, look for a growing collection. On a stack error, look for the method that calls itself without a stop.
-:::
+Read these next. They are the official pages for this chapter.
+
+1. [Garbage collection](https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html)
+2. [The JVM](https://docs.oracle.com/javase/tutorial/getStarted/intro/definition.html)
+3. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+4. [Getting started](https://docs.oracle.com/javase/tutorial/getStarted/index.html)
+5. [Runtime](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html)
+6. [Stack and heap in the language tour](https://docs.oracle.com/javase/tutorial/java/javaOO/objects.html)

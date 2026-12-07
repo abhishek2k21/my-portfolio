@@ -71,50 +71,34 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 6 of 27</p>
       <p class="lede">Class as blueprint, objects, constructors, aur this.</p>
       <ul class="meta">
-        <li>22 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=class">class</a> <a class="tag" href="../../../search/?tag=object">object</a> <a class="tag" href="../../../search/?tag=constructor">constructor</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-class-and-object">1. Class and object</a><ol><li><a href="#hi-11-blueprint">1.1 Blueprint</a></li><li><a href="#hi-12-many-objects">1.2 Many objects</a></li></ol></li><li><a href="#hi-2-fields-and-methods">2. Fields and methods</a><ol><li><a href="#hi-21-state">2.1 State</a></li><li><a href="#hi-22-behaviour">2.2 Behaviour</a></li></ol></li><li><a href="#hi-3-constructors-and-this">3. Constructors and this</a><ol><li><a href="#hi-31-constructor">3.1 Constructor</a></li><li><a href="#hi-32-this-means-the-current-object">3.2 this means the current object</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-class-and-object">1. Class and object</a></li><li><a href="#hi-2-fields-and-methods">2. Fields and methods</a></li><li><a href="#hi-3-constructors-and-this">3. Constructors and this</a></li><li><a href="#hi-nested-classes">Nested classes</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Ab tak <code>static</code> methods ne kaam kiya, aur data <code>main</code> ke variables mein pada raha. Bank account aisa data nahi hai. Uske paas naam hai, balance hai, aur deposit jaisa kaam hai. Yeh teeno ek saath rehte hain. Class unka blueprint hai. Object us blueprint se bana hua ek asli account hai.</p>
 <p>Is chapter mein teen sawal hain. Class aur object alag kyun hain, aur do <code>new</code> do alag balance kyun banate hain? Field state kyun hai aur method behaviour kyun hai? Constructor object ko shuru kaise karta hai, aur <code>this</code> current object ko kaise pakadta hai?</p>
 <p>Do programs hain. <code>BankAccount</code> do logon ka paisa alag rakhta hai. <code>Book</code> title aur pages se ek label banata hai. Dono mein constructor hai aur <code>this</code> hai. Pehle blueprint samajh lo, phir code chalao. Output mein Riya ka balance Abhishek ke deposit se nahi badalna chahiye. Woh is chapter ka sabse zaroori check hai.</p>
 <p>Backend mein har request kisi na kisi object pe aati hai. User, order, payment. Agar do objects galti se ek hi balance share kar lein, to ek customer ka paisa doosre ke account mein dikhega. Yeh bug <code>static</code> se bhi aata hai aur reference copy se bhi. Dono ko is chapter mein alag karke dekhenge.</p>
-<h2 id="hi-1-class-and-object"><a href="#hi-1-class-and-object">1. Class and object</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Class blueprint hai. Object ek bani hui instance hai. Fields object ka data rakhti hain. Methods object ka behaviour hain. Constructor tab chalta hai jab new object banata hai. this current object hai. Static nested class ko outer object nahi chahiye. Inner class ko chahiye, aur woh outer object ke fields padh sakti hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force naam aur balance ko alag variables mein rakhta hai aur ummeed karta hai ki agla method sahi wale le. Better aur optimal shape object hai: data aur methods saath chalte hain. new plus constructor ek object banane ka optimal tarika hai. Static nested class optimal hai jab helper ko outer fields nahi chahiye. Inner class optimal hai jab use unhe padhna hai.</p>
+<h3 id="hi-1-class-and-object"><a href="#hi-1-class-and-object">1. Class and object</a></h3>
 <p>Class ek form ka design hai. Usme likha hai kaun se fields honge aur kaun se methods honge. Object ek bhara hua form hai. Design ek baar likhte ho. Form jitne log hon utne banate ho.</p>
-<h3 id="hi-11-blueprint"><a href="#hi-11-blueprint">1.1 Blueprint</a></h3>
-<p><code>BankAccount</code> class batati hai ki har account ke paas <code>String owner</code> hoga aur <code>int balance</code> hoga. Woh yeh bhi batati hai ki <code>deposit</code> balance mein amount jod dega. Class khud kisi ek insaan ka paisa nahi hai. Jab tak <code>new</code> nahi hota, koi owner aur koi balance exist nahi karta. <code>main</code> ke paas design hai, account nahi.</p>
-<p><code>new BankAccount(&quot;Abhishek&quot;, 100)</code> teen kaam karta hai. Heap pe naya object banta hai. Constructor us object ki fields set karta hai. Expression us object ka reference return karta hai. <code>first</code> woh reference pakad ke rakhta hai. <code>first</code> object nahi hai. <code>first</code> object tak pahunchne ka naam hai. Pichhle chapter wala reference yahi hai, ab apni class ke saath.</p>
-<p>Ek class ki method body ek hi hoti hai. Har object ke liye <code>deposit</code> ka code copy nahi hota. Jo copy hota hai woh data hai: owner aur balance. <code>first.deposit(40)</code> chalta hai to wahi shared body chalti hai, lekin <code>balance</code> us object ka hota hai jiske upar call hui. Data alag hai. Instructions shared hain. Yahi OOP ki kamai hai. Hazaar accounts ke liye hazaar baar method mat likho.</p>
-<h3 id="hi-12-many-objects"><a href="#hi-12-many-objects">1.2 Many objects</a></h3>
+<h4 id="hi-12-many-objects"><a href="#hi-12-many-objects">1.2 Many objects</a></h4>
 <p><code>second = new BankAccount(&quot;Riya&quot;, 50)</code> doosra object banata hai. Ab do references hain aur do objects hain. <code>first.deposit(40)</code> sirf pehle object ka balance <code>100</code> se <code>140</code> karta hai. <code>second.balance</code> <code>50</code> rehta hai. Output yahi sabit karta hai. Do logon ka paisa do objects mein hai.</p>
-<p>Share tab ho jaata hai jab aap doosra <code>new</code> bhool jaate ho. <code>BankAccount second = first;</code> constructor nahi chalaata. Yeh <code>first</code> wale reference ki copy hai. Dono naam ek hi object ko point karte hain. Phir <code>first.deposit(40)</code> usi ek balance ko <code>140</code> karega, aur <code>second.balance</code> bhi <code>140</code> dikhega. Riya ka alag account bana hi nahi. Yeh accident reference copy se aata hai. Pass by value wala rule yahin dikhta hai: copy address ki hai, object ki nahi.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>BankAccount second = first;</code></pre></figure>
-<p>Doosra accident <code>static</code> field hai. <code>static int balance</code> class pe ek hi box hota hai, har object pe nahi. Phir <code>first.deposit</code> us shared box ko badlega aur <code>second</code> wahi box padhega. Bank ke liye yeh galat hai. Is program mein <code>balance</code> ke aage <code>static</code> nahi hai, isliye yeh instance field hai. Har <code>new</code> ko apna balance milta hai. <code>owner</code> bhi instance field hai. Abhishek aur Riya alag <code>String</code> references rakhte hain.</p>
 <blockquote class="note"><p>Yaad rakho: do accounts chahiye to do baar <code>new</code> karo. <code>second = first</code> ek hi object ko do naam de deta hai, aur balance share ho jaata hai.</p></blockquote>
 <p><code>main</code> <code>static</code> hai, isliye uske paas apna <code>this</code> account nahi hai. Woh accounts banati hai aur unke upar methods call karti hai. <code>first.deposit(40)</code> padho: object <code>first</code>, method <code>deposit</code>, argument <code>40</code>. Dot batati hai kis object pe kaam hai.</p>
-<h2 id="hi-2-fields-and-methods"><a href="#hi-2-fields-and-methods">2. Fields and methods</a></h2>
+<h3 id="hi-2-fields-and-methods"><a href="#hi-2-fields-and-methods">2. Fields and methods</a></h3>
 <p>Object do cheezein lekar chalta hai. Jo woh yaad rakhta hai, woh state hai. Jo woh kar sakta hai, woh behaviour hai. Dono class mein likhe hote hain. Values object mein hoti hain.</p>
-<h3 id="hi-21-state"><a href="#hi-21-state">2.1 State</a></h3>
+<h4 id="hi-21-state"><a href="#hi-21-state">2.1 State</a></h4>
 <p><code>owner</code> aur <code>balance</code> fields hain. Yeh object ki state hai. Abhishek ke object mein owner <code>&quot;Abhishek&quot;</code> hai aur balance pehle <code>100</code>, deposit ke baad <code>140</code>. Riya ke object mein owner <code>&quot;Riya&quot;</code> hai aur balance <code>50</code>. Same field names, alag values. Naam class se aata hai. Value object se aati hai.</p>
-<p>Field ka default tab dikhta hai jab constructor use set na kare. <code>String</code> field <code>null</code> hoti hai. <code>int</code> field <code>0</code> hota hai. <code>null</code> owner pe <code>length()</code> crash karega. Isliye constructor mein dono fields ko argument se bharna better hai. Khali <code>new</code> pe bharosa mat karo jab aapne khud koi value di hi nahi.</p>
-<p>Is chapter ki fields package-visible hain. Unke aage <code>private</code> nahi likha. Isliye <code>main</code> seedha <code>first.owner</code> aur <code>first.balance</code> padh sakti hai. Baad ke chapter mein fields ko <code>private</code> karke methods ke peeche chhupayenge, taaki koi bhi balance ko seedha minus na kar de. Abhi seedha padhna seekh rahe ho. Chhupana uske baad aayega. Rule phir bhi yaad rakho: state field mein hai, random local variable mein nahi, agar woh state object ke saath jeeni hai.</p>
 <p>Do objects ki state tab mix hoti hai jab field <code>static</code> ho, ya jab dono variables ek hi reference hon. Dono cases upar aa chuke hain. State ko per object rakhna is program ka maksad hai.</p>
-<h3 id="hi-22-behaviour"><a href="#hi-22-behaviour">2.2 Behaviour</a></h3>
-<p><code>deposit</code> behaviour hai. Woh state badalta hai. <code>balance = balance + amount</code> us object ka balance badalta hai jiske upar method call hui. <code>first.deposit(40)</code> mein woh object <code>first</code> wala hai. Method <code>void</code> hai. Woh naya balance return nahi karta. Caller baad mein field padh leta hai. Yeh ek style hai. Doosra style yeh hota ki method naya balance return kare. Dono theek hain jab aap consistent raho. Yeh file field update karti hai aur <code>main</code> print karti hai.</p>
-<p><code>Book</code> ka <code>label</code> doosri tarah ka behaviour hai. Woh state nahi badalta. Woh title aur pages se naya <code>String</code> banata hai aur return karta hai. <code>&quot;Clean Code&quot;</code> plus <code>&quot; (&quot;</code> plus <code>400</code> plus <code>&quot;)&quot;</code> milkar <code>&quot;Clean Code (400)&quot;</code> banta hai. <code>+</code> yahan <code>String</code> jodta hai, kyunki kam se kam ek taraf <code>String</code> hai. <code>pages</code> number se text ban jaata hai. Method print nahi karta. <code>main</code> return value print karti hai. Hisaab aur output alag rehte hain, jaise pichhle chapter mein the.</p>
-<p>Behaviour ke andar field ka naam seedha likh sakte ho. <code>balance = balance + amount</code> ka <code>balance</code> current object ka field hai. Compiler use <code>this.balance</code> ki tarah padhta hai jab koi parameter us naam ko chhupa na raha ho. <code>deposit</code> ka parameter <code>amount</code> hai, <code>balance</code> nahi, isliye yahan <code>this</code> likhna zaroori nahi. Constructor mein zaroori hai, kyunki wahan naam takraate hain. Agle section mein wahi takraar hai.</p>
-<h2 id="hi-3-constructors-and-this"><a href="#hi-3-constructors-and-this">3. Constructors and this</a></h2>
+<h3 id="hi-3-constructors-and-this"><a href="#hi-3-constructors-and-this">3. Constructors and this</a></h3>
 <p>Object ko adhoora nahi chhodna. Constructor woh method jaisa block hai jo <code>new</code> ke waqt chalta hai aur fields ko shuru ki value deta hai. <code>this</code> us object ko kehta hai jo abhi ban raha hai, ya jispe method chal rahi hai.</p>
-<h3 id="hi-31-constructor"><a href="#hi-31-constructor">3.1 Constructor</a></h3>
-<p>Constructor ka naam class ke naam jaisa hota hai. Uske aage return type nahi hota. <code>BankAccount(String owner, int balance)</code> constructor hai. <code>void BankAccount(...)</code> constructor nahi hai. <code>void</code> lagte hi woh ordinary method ban jaata hai. <code>new</code> use nahi bulayega. Fields default pe reh jayengi: owner <code>null</code>, balance <code>0</code>. Program chal bhi sakta hai, aur pehli line <code>null</code> print karega. Yeh shant bug hai. Return type ki jagah khali chhodna yaad rakho.</p>
-<p>Constructor tab chalta hai jab <code>new</code> hota hai, usse pehle nahi. Arguments wahi hain jo <code>new</code> ke parentheses mein hain. <code>&quot;Abhishek&quot;</code> aur <code>100</code> pehle object ko milte hain. <code>&quot;Riya&quot;</code> aur <code>50</code> doosre ko. Ek constructor, do calls, do alag shuruaat. Overload yahan bhi ho sakta hai: ek constructor sirf owner le, doosra owner aur balance le. Is file mein ek hi constructor hai, taaki <code>this</code> saaf dikhe.</p>
-<p>Agar aap koi constructor nahi likhte, to Java ek khali constructor de deti hai jiske koi parameter nahi. Jaise hi aap ek constructor likh dete ho, woh khali wala nahi milta. <code>new BankAccount()</code> tab compile nahi hoga jab aapka constructor do arguments maangta hai. Yeh acchi rok hai. Account bina owner ke nahi banega.</p>
-<h3 id="hi-32-this-means-the-current-object"><a href="#hi-32-this-means-the-current-object">3.2 this means the current object</a></h3>
-<p>Constructor ke andar <code>owner</code> do cheezein ho sakta tha. Parameter bhi <code>owner</code> hai. Field bhi <code>owner</code> hai. Parameter jeet jaata hai. Sirf <code>owner</code> likhoge to parameter milega, field nahi. <code>owner = owner</code> parameter ko usi ki value de deta hai. Field <code>null</code> reh jaati hai. <code>this.owner</code> clearly field hai, kyunki <code>this</code> current object hai. Right side ka <code>owner</code> parameter hai. <code>this.owner = owner</code> field mein argument rakhta hai. Yahi line is constructor ka sabak hai.</p>
-<p><code>this.balance = balance</code> wahi kaam doosri field pe karta hai. Naam same rakhne ki yeh keemat hai. Naam same rakhte hain kyunki <code>owner</code> hi sahi word hai, parameter ke liye bhi aur field ke liye bhi. <code>this</code> unhe alag karta hai. Parameter ka naam <code>ownerName</code> rakhoge to <code>this</code> ke bina bhi chal jayega. <code>this.owner = ownerName</code> phir bhi padhne mein saaf hai. Dono style theek hain. Program wala style same naam aur <code>this</code> dikhata hai, kyunki yahi woh jagah hai jahan log <code>this</code> bhoolte hain.</p>
-<p>Method call pe <code>this</code> woh object hai jo dot ke left mein hai. <code>first.deposit(40)</code> ke dauran <code>this</code> aur <code>first</code> ek hi object hain. <code>second.deposit(10)</code> hota to <code>this</code> Riya ka object hota, aur sirf uska balance badalta. Body ek hai. <code>this</code> har call pe badalta hai. Isliye shared method alag-alag state ko chhoo sakti hai, bina mix kiye.</p>
-<p><code>Book</code> mein bhi <code>this.title</code> aur <code>this.pages</code> hain. <code>label</code> ke andar <code>title</code> seedha chal jaata hai, kyunki wahan us naam ka parameter nahi hai. <code>this.title</code> likho to bhi wahi field hai. Dono programs neeche hain. Pehle account, kyunki do objects ka balance iska main test hai. Phir book, kyunki return karta hua method state ko chhede bina kaam karta hai.</p>
+<h4 id="hi-32-this-means-the-current-object"><a href="#hi-32-this-means-the-current-object">3.2 this means the current object</a></h4>
 <figure class="code"><figcaption><span>BankAccount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BankAccount {
     String owner;
     <span class="tok-k">int</span> balance;
@@ -165,12 +149,42 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Clean Code (400)</code></pre></figure>
 <p><code>label</code> ne title ya pages nahi badle. Usne ek naya <code>String</code> diya. Print usi string ka hai. Parentheses output mein hain kyunki woh return value ka hissa hain, method call ke parentheses nahi.</p>
+<h3 id="hi-nested-classes"><a href="#hi-nested-classes">Nested classes</a></h3>
+<p>A static nested class does not need an outer object. An inner class does, and it can read the outer fields.</p>
+<figure class="code"><figcaption><span>NestedDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NestedDemo {
+    <span class="tok-k">int</span> value = <span class="tok-n">7</span>;
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Box {
+        <span class="tok-k">int</span> size = <span class="tok-n">3</span>;
+    }
+
+    <span class="tok-k">class</span> Handle {
+        <span class="tok-k">int</span> read() {
+            <span class="tok-k">return</span> value;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// static nested needs no outer instance; the inner class does</span>
+        Box box = <span class="tok-k">new</span> Box();
+        NestedDemo outer = <span class="tok-k">new</span> NestedDemo();
+        Handle handle = outer.<span class="tok-k">new</span> Handle();
+        System.out.println(box.size);
+        System.out.println(handle.read());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+7</code></pre></figure>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>BankAccount Abhishek print karta hai, woh naam jo constructor ne object pe rakha. Book Clean Code (400) print karta hai: title aur page count jo constructor ne rakhe. NestedDemo 3 print karta hai, static nested Box ka size jise outer object nahi chahiye tha, phir 7, outer value jo inner Handle ne padhi. Handle isliye maujood hai kyunki main ne pehle ek outer NestedDemo banaya.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Field ko constructor ke set karne se pehle use karna, aur default 0 ya null ko asli data samajhna.</li><li>Bina outer instance ke NestedDemo.new Handle() likhna. Inner class ko outer object chahiye.</li><li>Static main se non-static method bina object ke call karna.</li><li>Yeh sochna ki new class ko copy karta hai. new blueprint se ek object banata hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Class and object.</strong> Usme likha hai kaun se fields honge aur kaun se methods honge.</li><li><strong>3. Constructors and this.</strong> Constructor woh method jaisa block hai jo <code>new</code> ke waqt chalta hai aur fields ko shuru ki value deta hai.</li><li>do accounts chahiye to do baar <code>new</code> karo. <code>second = first</code> ek hi object ko do naam de deta hai, aur balance share ho jaata hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li><li><strong>5. Edge.</strong> <code>new</code> zero baar ho to koi account nahi, sirf class ka code. Ek hi <code>new</code> ek account banata hai. Do <code>new</code> do accounts banate hain, chahe owner ka naam same ho. Constructor arguments missing hon, jaise <code>new BankAccount()</code>, to yeh do-argument wala constructor compile pe rok deta hai. <code>null</code> owner pass kar sakte ho, tab object banta hai par naam missing rehta hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Class object kyun nahi hai? <code>BankAccount</code> likhne ke baad account kab banta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Class object nahi hai. <code>BankAccount</code> sirf plan hai ki owner aur balance honge. Account tab banta hai jab <code>new BankAccount(&quot;Abhishek&quot;, 100)</code> chalta hai.</p>
-<ol><li>Class blueprint hai. Blueprint ka matlab hai drawing: fields kaun se hain aur methods kya karenge. Drawing ke paas paisa nahi hota.</li><li><code>new</code> teen kaam karta hai. Heap pe object banta hai. Constructor fields set karta hai. Expression us object ka reference return karta hai.</li><li>Is call pe owner <code>&quot;Abhishek&quot;</code> aur balance <code>100</code> set hote hain. Usse pehle koi Abhishek account exist nahi karta.</li><li><code>first</code> woh reference pakadta hai. Class file disk pe pehle se thi. Object run time pe bana.</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Class object nahi hai. <code>BankAccount</code> sirf plan hai ki owner aur balance honge. Account tab banta hai jab <code>new BankAccount(&quot;Abhishek&quot;, 100)</code> chalta hai. 1. Class blueprint hai. Blueprint ka matlab hai drawing: fields kaun se hain aur methods kya karenge. Drawing ke paas paisa nahi hota.</p>
 <figure class="code"><figcaption><span>ClsNewAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsNewAnswer {
     <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
         String owner;
@@ -191,11 +205,9 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
-100</code></pre></figure>
-<p><strong>Edges:</strong> <code>new</code> zero baar ho to koi account nahi, sirf class ka code. Ek hi <code>new</code> ek account banata hai. Do <code>new</code> do accounts banate hain, chahe owner ka naam same ho. Constructor arguments missing hon, jaise <code>new BankAccount()</code>, to yeh do-argument wala constructor compile pe rok deta hai. <code>null</code> owner pass kar sakte ho, tab object banta hai par naam missing rehta hai.</p></div></details>
+100</code></pre></figure></div></details>
 <ol start="2"><li><code>first</code> variable object khud hai ya reference? <code>new</code> kya return karta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>first</code> object khud nahi hai. Woh reference hai, yaani object tak pahunchne wala pata. <code>new</code> wahi pata return karta hai.</p>
-<ol><li><code>new BankAccount(&quot;Abhishek&quot;, 100)</code> object ko heap pe rakhta hai. Heap ka matlab hai woh memory jahan objects rehte hain.</li><li>Expression ka result object ke bytes nahi hain. Result ek reference hai. <code>first</code> us reference ko apne box mein rakhta hai.</li><li><code>first.owner</code> us pata se object tak jaata hai aur <code>&quot;Abhishek&quot;</code> padhta hai. <code>first.balance</code> <code>100</code> padhta hai.</li><li>Box chhota hai. Object alag jagah pada hai. Dono ko ek mat samajhna.</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>first</code> object khud nahi hai. Woh reference hai, yaani object tak pahunchne wala pata. <code>new</code> wahi pata return karta hai. 1. <code>new BankAccount(&quot;Abhishek&quot;, 100)</code> object ko heap pe rakhta hai. Heap ka matlab hai woh memory jahan objects rehte hain. 2.</p>
 <figure class="code"><figcaption><span>ClsRefAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsRefAnswer {
     <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
         String owner;
@@ -216,11 +228,9 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
-100</code></pre></figure>
-<p><strong>Edges:</strong> <code>first</code> ko <code>null</code> kar doge to variable zinda rehta hai aur object tak rasta tut jaata hai. <code>first.owner</code> tab crash karega. Ek object, ek reference, yahi normal case hai. Do variables same reference pakad sakte hain, object phir bhi ek rehta hai. Owner <code>&quot;&quot;</code> ho to object hai, khali naam ke saath, <code>null</code> reference nahi.</p></div></details>
+100</code></pre></figure></div></details>
 <ol start="3"><li><code>BankAccount second = first</code> ke baad deposit dono naam pe kyun dikhta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>BankAccount second = first</code> ke baad deposit dono naam pe dikhta hai kyunki doosra <code>new</code> hua hi nahi. Dono variables ek hi object ka reference rakhte hain.</p>
-<ol><li><code>first</code> balance <code>100</code> wala object banata hai. <code>second = first</code> constructor nahi chalata. Yeh sirf pata copy karta hai.</li><li><code>first.deposit(40)</code> usi ek object pe <code>100 + 40</code> karta hai. Balance <code>140</code> ho jaata hai.</li><li><code>second.balance</code> alag box nahi padhta. Woh wahi object padhta hai, isliye <code>140</code> hi aata hai.</li><li>Riya ka alag account tab banta jab doosra <code>new</code> ho. Yahan nahi hua.</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>BankAccount second = first</code> ke baad deposit dono naam pe dikhta hai kyunki doosra <code>new</code> hua hi nahi. Dono variables ek hi object ka reference rakhte hain. 1. <code>first</code> balance <code>100</code> wala object banata hai. <code>second = first</code> constructor nahi chalata.</p>
 <figure class="code"><figcaption><span>ClsAliasAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsAliasAnswer {
     <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
         <span class="tok-k">int</span> balance;
@@ -245,189 +255,49 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>140
-140</code></pre></figure>
-<p><strong>Edges:</strong> Deposit <code>0</code> ho to dono naam <code>100</code> dikhate hain, object phir bhi ek. Ek hi variable ho aur <code>second</code> na ho to deposit sirf usi ek naam pe dikhta hai. Do alag <code>new</code> hon to ek ka <code>40</code> doosre balance ko nahi chhuta. <code>first</code> <code>null</code> ho to <code>second = first</code> bhi null hai, aur <code>deposit</code> crash karta hai.</p></div></details>
-<ol start="4"><li><code>static int balance</code> do accounts ka paisa mix kyun kar deta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>static int balance</code> do accounts ka paisa mix kar deta hai kyunki static field class pe ek hi box hota hai. Har object ki alag copy nahi banti.</p>
-<ol><li>Static ka matlab hai yeh value class ki hai, kisi ek object ki nahi.</li><li>Pehla <code>new BankAccount(100)</code> us shared box mein <code>100</code> likhta hai.</li><li>Doosra <code>new BankAccount(50)</code> naya box nahi kholta. Wohi box <code>50</code> se overwrite ho jaata hai. Abhishek ka <code>100</code> gayab.</li><li><code>first.deposit(40)</code> usi box ko <code>50 + 40 = 90</code> kar deta hai. <code>first.balance</code> aur <code>second.balance</code> dono <code>90</code> padhte hain.</li></ol>
-<figure class="code"><figcaption><span>ClsStaticAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsStaticAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
-        <span class="tok-k">static</span> <span class="tok-k">int</span> balance;
-
-        BankAccount(<span class="tok-k">int</span> opening) {
-            balance = opening;
-        }
-
-        <span class="tok-k">void</span> deposit(<span class="tok-k">int</span> amount) {
-            balance = balance + amount;
-        }
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one static box is shared, so Riya's 50 replaces Abhishek's 100</span>
-        BankAccount first = <span class="tok-k">new</span> BankAccount(<span class="tok-n">100</span>);
-        BankAccount second = <span class="tok-k">new</span> BankAccount(<span class="tok-n">50</span>);
-        first.deposit(<span class="tok-n">40</span>);
-        System.out.println(first.balance);
-        System.out.println(second.balance);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>90
-90</code></pre></figure>
-<p><strong>Edges:</strong> Sirf ek <code>new BankAccount(100)</code> ho to deposit <code>40</code> ke baad balance <code>140</code> hai, mix karne ko doosra account hai hi nahi. Doosra <code>new</code> bina deposit ke bhi pehla opening balance mita deta hai. <code>balance</code> <code>0</code> se shuru ho aur dono deposit <code>100</code> aur <code>50</code> karein to dono naam <code>150</code> dikhate hain. <code>null</code> reference is static box ko nahi mitaata. Box class pe rehta hai.</p></div></details>
-<ol start="5"><li>Constructor ke aage <code>void</code> lag jaaye to <code>new</code> use kyun nahi bulata?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Constructor ke aage <code>void</code> lagte hi woh ordinary method ban jaata hai. <code>new</code> use nahi bulata, isliye fields default pe reh jaati hain: owner <code>null</code>, balance <code>0</code>.</p>
-<ol><li>Asli constructor ka naam class jaisa hota hai aur uske aage koi return type nahi hota.</li><li><code>void BankAccount(String owner, int balance)</code> return type <code>void</code> ki wajah se method hai. <code>new</code> methods ko constructor ki tarah nahi dhoondhta.</li><li>Class mein koi asli constructor nahi hai, to Java khali constructor de deti hai. <code>new BankAccount()</code> wahi chalata hai aur fields set nahi karta.</li><li><code>String</code> field ka default <code>null</code> hai. <code>int</code> field ka default <code>0</code> hai. Print <code>null</code> aur <code>0</code> hai. Account bana, par jo arguments soche the woh lage hi nahi.</li></ol>
-<figure class="code"><figcaption><span>ClsCtorAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsCtorAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
-        String owner;
-        <span class="tok-k">int</span> balance;
-
-        <span class="tok-k">void</span> BankAccount(String owner, <span class="tok-k">int</span> balance) {
-            <span class="tok-k">this</span>.owner = owner;
-            <span class="tok-k">this</span>.balance = balance;
-        }
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the void line is an ordinary method, so new skips it</span>
-        BankAccount first = <span class="tok-k">new</span> BankAccount();
-        System.out.println(first.owner);
-        System.out.println(first.balance);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>null
-0</code></pre></figure>
-<p><strong>Edges:</strong> <code>void</code> method ko khud call karoge, <code>first.BankAccount(&quot;Abhishek&quot;, 100)</code>, tab fields set ho sakti hain. <code>new</code> yeh call khud nahi karta. Ek asli constructor aur ek <code>void</code> method same naam ke saath file mein ho sakte hain. <code>new</code> asli wale ko bulayega. Zero-argument <code>new</code> tab compile nahi hoga jab aapne parameter wala asli constructor likh diya ho aur khali wala na ho.</p></div></details>
-<ol start="6"><li><code>this.owner = owner</code> mein left side aur right side alag kyun hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>this.owner = owner</code> mein left side object ki field hai aur right side constructor ka parameter. Naam same hai, cheez alag hai.</p>
-<ol><li>Parameter <code>owner</code> woh String hai jo call ne bheji, yahan <code>&quot;Abhishek&quot;</code>.</li><li>Field <code>owner</code> object ke andar wala box hai. Bina <code>this</code> ke sirf <code>owner</code> likhoge to parameter jeet jaata hai, field nahi.</li><li><code>this</code> current object hai. <code>this.owner</code> clearly field hai. Assignment field mein parameter ki value rakhti hai.</li><li><code>owner = owner</code> likhoge to parameter ko usi ki value milti hai aur field <code>null</code> reh jaati hai. <code>this</code> wahi bhool rokta hai.</li></ol>
-<figure class="code"><figcaption><span>ClsThisAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsThisAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
-        String owner;
-
-        BankAccount(String owner) {
-            <span class="tok-c">// left side is the field on this object; right side is the parameter</span>
-            <span class="tok-k">this</span>.owner = owner;
-        }
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        BankAccount first = <span class="tok-k">new</span> BankAccount(<span class="tok-s">&quot;Abhishek&quot;</span>);
-        System.out.println(first.owner);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek</code></pre></figure>
-<p><strong>Edges:</strong> Argument <code>null</code> ho to field bhi <code>null</code> ho jaati hai, assignment phir bhi field pe hoti hai. Argument <code>&quot;&quot;</code> ho to field khali string pakadti hai, <code>null</code> nahi. Do objects banoge to har constructor call ka <code>this</code> alag object hai. Parameter ka naam <code>ownerName</code> rakhoge to <code>this</code> ke bina bhi field set ho sakti hai, kyunki naam takraate nahi.</p></div></details>
-<ol start="7"><li><code>first.deposit(40)</code> ke dauran <code>this</code> kaun sa object hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>first.deposit(40)</code> ke dauran <code>this</code> wahi object hai jise <code>first</code> point karta hai. Abhishek ka balance <code>100 + 40 = 140</code> hota hai. Riya ka <code>50</code> nahi badalta.</p>
-<ol><li>Dot ke left mein <code>first</code> hai. Method call pe <code>this</code> usi object ko kehta hai.</li><li>Body <code>this.balance = this.balance + amount</code> chalti hai. <code>amount</code> <code>40</code> hai. <code>100 + 40</code> se <code>140</code>.</li><li><code>second</code> doosra object hai, opening <code>50</code>. Is call ka <code>this</code> usse point nahi karta, isliye <code>50</code> rehta hai.</li><li>Body ek hai, objects do hain. <code>this</code> har call pe badalta hai. <code>second.deposit(10)</code> hota to <code>this</code> Riya ka object hota.</li></ol>
-<figure class="code"><figcaption><span>ClsDepAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsDepAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
-        String owner;
-        <span class="tok-k">int</span> balance;
-
-        BankAccount(String owner, <span class="tok-k">int</span> balance) {
-            <span class="tok-k">this</span>.owner = owner;
-            <span class="tok-k">this</span>.balance = balance;
-        }
-
-        <span class="tok-k">void</span> deposit(<span class="tok-k">int</span> amount) {
-            <span class="tok-c">// this is the object before the dot, so only that balance changes</span>
-            <span class="tok-k">this</span>.balance = <span class="tok-k">this</span>.balance + amount;
-        }
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        BankAccount first = <span class="tok-k">new</span> BankAccount(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-n">100</span>);
-        BankAccount second = <span class="tok-k">new</span> BankAccount(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-n">50</span>);
-        first.deposit(<span class="tok-n">40</span>);
-        System.out.println(first.balance);
-        System.out.println(second.balance);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>140
-50</code></pre></figure>
-<p><strong>Edges:</strong> <code>deposit(0)</code> pe <code>this</code> phir bhi <code>first</code> wala object hai, balance <code>100</code> rehta hai. Sirf ek account ho to <code>this</code> wahi akela object hai. <code>first</code> <code>null</code> ho to dot tak pahunchte hi crash, <code>this</code> banta hi nahi. Do baar <code>first.deposit(40)</code> usi object ko <code>180</code> kar dega. Doosra object tab bhi <code>50</code> rahega.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>Meter.java</code> likho. Class ka naam <code>Meter</code> rakho. Do fields rakho: <code>String owner</code> aur <code>int units</code>. Dono instance fields hon. <code>static</code> mat lagana.</p>
-<p>Constructor owner aur units le. Andar <code>this.owner</code> aur <code>this.units</code> set karo, kyunki parameter ke naam fields jaisi rakho. Ek method <code>topUp</code> likho jo <code>int amount</code> le aur <code>units</code> mein jod de. Ek method <code>label</code> likho jo <code>owner + &quot;: &quot; + units</code> return kare. <code>label</code> units ko badle nahi.</p>
-<p><code>main</code> mein do objects banao. Pehla owner <code>Ankit</code>, units <code>10</code>. Doosra owner <code>Neha</code>, units <code>4</code>. Sirf pehle pe <code>topUp(3)</code> call karo. Pehle ka <code>label</code> print karo. Phir doosre ke <code>units</code> print karo. Doosra number <code>4</code> hi rehna chahiye.</p>
-<p>Output is shape ka hona chahiye:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Ankit: 13
-4</code></pre></figure>
-<p>Rules:</p>
-<ul><li>Do baar <code>new</code> karo. Doosra meter <code>first = second</code> jaisi assignment se mat banana.</li><li><code>units</code> ko <code>static</code> mat banana. Woh accident is assignment ka fail test hai.</li><li>Constructor pe return type mat likhna.</li><li><code>label</code> print na kare. <code>main</code> print kare.</li></ul>
-<p>Bonus: teesra variable <code>Meter alias = first</code> banao aur alias ka <code>label</code> print karo. Woh Ankit hi dikhega. Phir notebook mein likho ki alias naya meter kyun nahi hai.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Class aur object mein farak kya hai?</summary><div class="qa__a prose"><p>Class blueprint hai. Woh fields aur methods ka design likhti hai. <code>BankAccount</code> batati hai ki owner hoga, balance hoga, aur deposit hoga. Class khud kisi ek insaan ka paisa nahi hai. Object <code>new</code> se banta hai. Uske paas apni values hoti hain.</p>
-<p><code>first</code> us object ka reference hai. Reference variable mein rehta hai. Object heap pe rehta hai. Ek class se jitne chahe objects bana sakte ho. Method ki body share hoti hai. Data har object ka apna hota hai, jab tak aap use <code>static</code> na bana do.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Do objects ka balance alag kaise rehta hai?</summary><div class="qa__a prose"><p>Har <code>new</code> naya object banata hai, apne fields ke saath. <code>first</code> Abhishek ka account hai, shuru ka balance <code>100</code>. <code>second</code> Riya ka account hai, balance <code>50</code>. <code>first.deposit(40)</code> us object pe chalti hai jo <code>first</code> point karta hai. Riya ka field us call mein aata hi nahi. Output <code>140</code> aur <code>50</code> yahi dikhata hai.</p>
-<p>Share tab hota hai jab doosra <code>new</code> na ho. <code>second = first</code> doosra naam hai, doosra object nahi. Tab deposit ek hi balance ko badalta hai aur dono naam wahi number dikhate hain. Alag paisa chahiye to alag <code>new</code> chahiye.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>static field balance ko share kyun kar deta hai?</summary><div class="qa__a prose"><p><code>static</code> field class ka hota hai, object ka nahi. Ek box hota hai, chahe aap sau baar <code>new</code> karo. <code>first.deposit</code> us box ko badlega. <code>second.balance</code> wahi box padhega. Dono customers ka paisa ek number ban jayega. Bank account ke liye yeh bug hai.</p>
-<p>Instance field har object ke andar alag box hai. Is program mein <code>owner</code> aur <code>balance</code> instance hain, kyunki unke aage <code>static</code> nahi hai. Shared chahiye tab <code>static</code> sochna, jaise koi counter jo saare accounts gine. Paisa <code>static</code> mein mat rakhna.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Constructor ordinary method se kaise alag hai?</summary><div class="qa__a prose"><p>Constructor ka naam class jaisa hota hai aur return type nahi hota. <code>new</code> usi ko bulata hai. Woh naya object return nahi karta. <code>new</code> expression reference deta hai, constructor fields set karta hai. <code>void</code> laga doge to woh ordinary method ban jayega aur <code>new</code> use nahi bulayega. Fields <code>null</code> aur <code>0</code> reh sakte hain.</p>
-<p>Jaise hi aap ek constructor likhte ho, Java ka khali wala constructor hatt jaata hai. <code>new BankAccount()</code> tab compile nahi hoga jab aap do arguments maangte ho. Account bina shuru ki value ke nahi banna chahiye. Constructor wahi rok hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>this.owner = owner kyun likhna padta hai?</summary><div class="qa__a prose"><p>Parameter aur field ka naam same hai to parameter jeet jaata hai. Andar <code>owner</code> likhoge to argument milega, field nahi. <code>owner = owner</code> parameter ko usi ki value de deta hai. Field <code>null</code> reh jaati hai. <code>this.owner</code> current object ka field hai. Right side ka <code>owner</code> parameter hai. Assignment un dono ke beech hai.</p>
-<p><code>this</code> har call pe woh object hai jispe method chal rahi hai. <code>first.deposit(40)</code> mein <code>this</code> Abhishek ka account hai. <code>second</code> pe call hoti to <code>this</code> Riya ka account hota. Body ek hai. Current object badalta hai. Isi se shared behaviour alag state ko chhoo leti hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>label() state kyun nahi badalta?</summary><div class="qa__a prose"><p><code>label</code> fields ko padhta hai aur naya <code>String</code> return karta hai. <code>title + &quot; (&quot; + pages + &quot;)&quot;</code> ek naya text hai. <code>title</code> aur <code>pages</code> usi object mein waisi hi rehte hain. Yeh behaviour sawal ka jawab hai, state ka badlav nahi. Print <code>main</code> karti hai, method nahi.</p>
-<p><code>deposit</code> ulta hai. Woh <code>void</code> hai aur <code>balance</code> ko badalta hai. Dono methods theek hain. Unka irada alag hai. Jab method ka naam <code>label</code> ho to usse field mat badalwao. Jab naam <code>deposit</code> ho to badlav expected hai. Naam aur kaam ek dusre se match karne chahiye.</p></div></details></div>
+140</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Class aur object mein farak kya hai?</summary><div class="qa__a prose"><p>Class blueprint hai. Woh fields aur methods ka design likhti hai. <code>BankAccount</code> batati hai ki owner hoga, balance hoga, aur deposit hoga. Class khud kisi ek insaan ka paisa nahi hai. Object <code>new</code> se banta hai. Uske paas apni values hoti hain. <code>first</code> us object ka reference hai. Reference variable mein rehta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Do objects ka balance alag kaise rehta hai?</summary><div class="qa__a prose"><p>Har <code>new</code> naya object banata hai, apne fields ke saath. <code>first</code> Abhishek ka account hai, shuru ka balance <code>100</code>. <code>second</code> Riya ka account hai, balance <code>50</code>. <code>first.deposit(40)</code> us object pe chalti hai jo <code>first</code> point karta hai. Riya ka field us call mein aata hi nahi. Output <code>140</code> aur <code>50</code> yahi dikhata hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>static field balance ko share kyun kar deta hai?</summary><div class="qa__a prose"><p><code>static</code> field class ka hota hai, object ka nahi. Ek box hota hai, chahe aap sau baar <code>new</code> karo. <code>first.deposit</code> us box ko badlega. <code>second.balance</code> wahi box padhega. Dono customers ka paisa ek number ban jayega. Bank account ke liye yeh bug hai. Instance field har object ke andar alag box hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Constructor ordinary method se kaise alag hai?</summary><div class="qa__a prose"><p>Constructor ka naam class jaisa hota hai aur return type nahi hota. <code>new</code> usi ko bulata hai. Woh naya object return nahi karta. <code>new</code> expression reference deta hai, constructor fields set karta hai. <code>void</code> laga doge to woh ordinary method ban jayega aur <code>new</code> use nahi bulayega. Fields <code>null</code> aur <code>0</code> reh sakte hain.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>this.owner = owner kyun likhna padta hai?</summary><div class="qa__a prose"><p>Parameter aur field ka naam same hai to parameter jeet jaata hai. Andar <code>owner</code> likhoge to argument milega, field nahi. <code>owner = owner</code> parameter ko usi ki value de deta hai. Field <code>null</code> reh jaati hai. <code>this.owner</code> current object ka field hai. Right side ka <code>owner</code> parameter hai. Assignment un dono ke beech hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh is chapter ke official pages hain.</p>
+<ol><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/classes.html" rel="noopener noreferrer" target="_blank">Classes</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/nested.html" rel="noopener noreferrer" target="_blank">Nested classes</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/constructors.html" rel="noopener noreferrer" target="_blank">Constructors</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/objects.html" rel="noopener noreferrer" target="_blank">Objects</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/thiskey.html" rel="noopener noreferrer" target="_blank">Using this</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/concepts/index.html" rel="noopener noreferrer" target="_blank">Object-oriented programming</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../methods/"><span>Pichla</span><strong>Methods</strong></a><a class="pager__next" href="../oop-inheritance-polymorphism/"><span>Agla</span><strong>OOP Inheritance &amp; Polymorphism</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 6 of 27</p>
       <p class="lede">A class as a blueprint, objects, constructors, and this.</p>
       <ul class="meta">
-        <li>24 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=class">class</a> <a class="tag" href="../../../search/?tag=object">object</a> <a class="tag" href="../../../search/?tag=constructor">constructor</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-class-and-object">1. Class and object</a><ol><li><a href="#en-11-blueprint">1.1 Blueprint</a></li><li><a href="#en-12-many-objects">1.2 Many objects</a></li></ol></li><li><a href="#en-2-fields-and-methods">2. Fields and methods</a><ol><li><a href="#en-21-state">2.1 State</a></li><li><a href="#en-22-behaviour">2.2 Behaviour</a></li></ol></li><li><a href="#en-3-constructors-and-this">3. Constructors and this</a><ol><li><a href="#en-31-constructor">3.1 Constructor</a></li><li><a href="#en-32-this-means-the-current-object">3.2 this means the current object</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-class-and-object">1. Class and object</a></li><li><a href="#en-2-fields-and-methods">2. Fields and methods</a></li><li><a href="#en-nested-classes">Nested classes</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>Until now, <code>static</code> methods did the work, and the data sat in variables inside <code>main</code>. A bank account is a different kind of data. It has a name, it has a balance, and it has work such as deposit. Those three stay together. A class is their blueprint. An object is one real account built from that blueprint.</p>
 <p>This chapter answers three questions. Why are a class and an object different, and why do two uses of <code>new</code> build two separate balances? Why is a field state, and why is a method behaviour? How does a constructor start an object, and how does <code>this</code> take hold of the current object?</p>
 <p>There are two programs. <code>BankAccount</code> keeps two people's money apart. <code>Book</code> builds a label from a title and a page count. Both have a constructor and <code>this</code>. Understand the blueprint first, then run the code. In the output, Riya's balance should stay clear of Abhishek's deposit. That is the most important check in this chapter.</p>
-<p>In backend work, every request lands on some object. A user, an order, a payment. If two objects accidentally share one balance, one customer's money shows up in another customer's account. That bug can come from <code>static</code>, and it can come from a copied reference. This chapter separates the two.</p>
-<h2 id="en-1-class-and-object"><a href="#en-1-class-and-object">1. Class and object</a></h2>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A class is the blueprint. An object is one built instance. Fields hold the object's data. Methods are the object's behaviour. A constructor runs when new creates the object. this is the current object. A static nested class does not need an outer object. An inner class does, and it can read the outer object's fields.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force keeps the name and the balance in loose variables and hopes the next method receives the right ones. The better and optimal shape is the object: the data and the methods travel together. new plus a constructor is the optimal way to build one. A static nested class is optimal when the helper does not need the outer fields. An inner class is optimal when it must read them.</p>
+<h3 id="en-1-class-and-object"><a href="#en-1-class-and-object">1. Class and object</a></h3>
 <p>A class is the design of a form. It says which fields will exist and which methods will exist. An object is a filled-in form. You write the design once. You build as many forms as there are people.</p>
-<h3 id="en-11-blueprint"><a href="#en-11-blueprint">1.1 Blueprint</a></h3>
-<p>The <code>BankAccount</code> class says that every account will have a <code>String owner</code> and an <code>int balance</code>. It also says that <code>deposit</code> will add an amount to the balance. The class itself is nobody's money. Until <code>new</code> happens, no owner and no balance exist. <code>main</code> has the design. It has an account only after <code>new</code>.</p>
-<p><code>new BankAccount(&quot;Abhishek&quot;, 100)</code> does three jobs. A new object is built on the heap. The constructor sets that object's fields. The expression returns a reference to that object. <code>first</code> holds that reference. <code>first</code> is the name you use to reach the object. The reference from the previous chapter is the same idea, now attached to your own class.</p>
-<p>A class has one method body. The code of <code>deposit</code> is not copied for every object. What gets copied is the data: owner and balance. When <code>first.deposit(40)</code> runs, that shared body runs, and <code>balance</code> belongs to the object the call was made on. The data is separate. The instructions are shared. That sharing is the payoff of OOP. Skip writing the method a thousand times for a thousand accounts.</p>
-<h3 id="en-12-many-objects"><a href="#en-12-many-objects">1.2 Many objects</a></h3>
+<h4 id="en-12-many-objects"><a href="#en-12-many-objects">1.2 Many objects</a></h4>
 <p><code>second = new BankAccount(&quot;Riya&quot;, 50)</code> builds a second object. Now there are two references and two objects. <code>first.deposit(40)</code> takes only the first object's balance from <code>100</code> to <code>140</code>. <code>second.balance</code> stays <code>50</code>. The output proves that. Two people's money lives in two objects.</p>
-<p>Sharing happens when you forget the second <code>new</code>. <code>BankAccount second = first;</code> does not run a constructor. It is a copy of the reference that <code>first</code> holds. Both names point at one object. Then <code>first.deposit(40)</code> will take that one balance to <code>140</code>, and <code>second.balance</code> will show <code>140</code> as well. Riya's separate account was never built. That accident comes from a copied reference. The pass-by-value rule shows up here: the copy is of the address, and the object stays one object.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>BankAccount second = first;</code></pre></figure>
-<p>The second accident is a <code>static</code> field. <code>static int balance</code> is one box on the class, and it is one box for every object. Then <code>first.deposit</code> would change that shared box and <code>second</code> would read the same box. For a bank, that is the wrong model. In this program <code>balance</code> has no <code>static</code> in front of it, so it is an instance field. Every <code>new</code> receives its own balance. <code>owner</code> is an instance field too. Abhishek and Riya hold separate <code>String</code> references.</p>
 <blockquote class="note"><p>Remember this: two accounts need <code>new</code> twice. <code>second = first</code> gives one object two names, and the balance is shared.</p></blockquote>
 <p><code>main</code> is <code>static</code>, so it has no <code>this</code> account of its own. It builds accounts and calls methods on them. Read <code>first.deposit(40)</code> as: object <code>first</code>, method <code>deposit</code>, argument <code>40</code>. The dot says which object the work belongs to.</p>
 <p>Paytm treats a wallet class as the blueprint and call <code>new</code> once per user. Two wallets then hold two balances. A second variable that only copies the first reference would be a second name for one wallet. The picture is two <code>new</code> calls, two boxes of money.</p>
-<h2 id="en-2-fields-and-methods"><a href="#en-2-fields-and-methods">2. Fields and methods</a></h2>
+<h3 id="en-2-fields-and-methods"><a href="#en-2-fields-and-methods">2. Fields and methods</a></h3>
 <p>An object carries two kinds of things. What it remembers is state. What it can do is behaviour. Both are written in the class. The values live in the object.</p>
-<h3 id="en-21-state"><a href="#en-21-state">2.1 State</a></h3>
-<p><code>owner</code> and <code>balance</code> are fields. They are the object's state. In Abhishek's object the owner is <code>&quot;Abhishek&quot;</code> and the balance is <code>100</code> at first, then <code>140</code> after the deposit. In Riya's object the owner is <code>&quot;Riya&quot;</code> and the balance is <code>50</code>. The field names are the same. The values differ. The name comes from the class. The value comes from the object.</p>
-<p>A field's default shows up when a constructor never sets it. A <code>String</code> field is <code>null</code>. An <code>int</code> field is <code>0</code>. Calling <code>length()</code> on a null owner will crash. Filling both fields from arguments in the constructor is the better start. A bare <code>new</code> is a weak place to put your trust when you yourself gave no value.</p>
-<p>The fields in this chapter are package-visible. <code>private</code> is not written in front of them. That is why <code>main</code> can read <code>first.owner</code> and <code>first.balance</code> directly. A later chapter will make the fields <code>private</code> and hide them behind methods, so nobody can subtract from the balance by reaching past the method. Right now you are learning to read directly. Hiding comes after that. Still, keep the rule: state that should live with the object belongs in a field, and a random local variable is the wrong home for it.</p>
+<h4 id="en-21-state"><a href="#en-21-state">2.1 State</a></h4>
 <p>The state of two objects gets mixed when a field is <code>static</code>, or when both variables hold one reference. Both cases have already appeared above. Keeping state per object is the aim of this program.</p>
-<h3 id="en-22-behaviour"><a href="#en-22-behaviour">2.2 Behaviour</a></h3>
-<p><code>deposit</code> is behaviour. It changes state. <code>balance = balance + amount</code> changes the balance of the object the method was called on. In <code>first.deposit(40)</code> that object is the one <code>first</code> points at. The method is <code>void</code>. It returns no new balance. The caller reads the field afterwards. That is one style. Another style would have the method return the new balance. Both are fine when you stay consistent. This file updates the field, and <code>main</code> prints.</p>
-<p><code>Book</code>'s <code>label</code> is a second kind of behaviour. It leaves the state as it was. It builds a new <code>String</code> from the title and the pages and returns it. <code>&quot;Clean Code&quot;</code> plus <code>&quot; (&quot;</code> plus <code>400</code> plus <code>&quot;)&quot;</code> becomes <code>&quot;Clean Code (400)&quot;</code>. <code>+</code> joins <code>String</code> here, because at least one side is a <code>String</code>. <code>pages</code> turns from a number into text. The method does not print. <code>main</code> prints the return value. Arithmetic and output stay apart, as they did in the previous chapter.</p>
-<p>Inside behaviour you can write a field's name directly. In <code>balance = balance + amount</code>, that <code>balance</code> is the current object's field. The compiler reads it as <code>this.balance</code> when no parameter is hiding that name. The parameter of <code>deposit</code> is <code>amount</code>, and it is a different name from <code>balance</code>, so writing <code>this</code> is optional here. It is required in the constructor, because the names collide there. The next section is that collision.</p>
+<h4 id="en-22-behaviour"><a href="#en-22-behaviour">2.2 Behaviour</a></h4>
 <p>Paytm keeps owner and balance as the wallet's state and let <code>deposit</code> change only the wallet the call names. A label-style method could read that state and return text, leaving the balance as it was. State is what the wallet remembers. Behaviour is what the wallet does.</p>
-<h2 id="en-3-constructors-and-this"><a href="#en-3-constructors-and-this">3. Constructors and this</a></h2>
-<p>Leave the object unfinished and the later calls have nothing solid to stand on. A constructor is a block, shaped a bit like a method, that runs at <code>new</code> and gives the fields their starting values. <code>this</code> means the object that is being built now, or the object the method is running on.</p>
-<h3 id="en-31-constructor"><a href="#en-31-constructor">3.1 Constructor</a></h3>
-<p>A constructor's name matches the class name. It has no return type in front of it. <code>BankAccount(String owner, int balance)</code> is a constructor. <code>void BankAccount(...)</code> is an ordinary method, and the <code>void</code> is what makes it ordinary. <code>new</code> will not call it. The fields stay at their defaults: owner <code>null</code>, balance <code>0</code>. The program can still run, and the first line will print <code>null</code>. That is a quiet bug. Remember to leave the return-type slot empty.</p>
-<p>A constructor runs when <code>new</code> happens, and it stays idle before that. The arguments are the ones inside the parentheses of <code>new</code>. <code>&quot;Abhishek&quot;</code> and <code>100</code> go to the first object. <code>&quot;Riya&quot;</code> and <code>50</code> go to the second. One constructor, two calls, two different starts. An overload can live here too: one constructor could take only the owner, and another could take the owner and the balance. This file has a single constructor, so <code>this</code> stays easy to see.</p>
-<p>If you write no constructor, Java gives you an empty constructor with no parameters. The moment you write one constructor, that empty one disappears. <code>new BankAccount()</code> will then fail to compile when your constructor asks for two arguments. That stop is a good stop. An account will not be built without an owner.</p>
-<h3 id="en-32-this-means-the-current-object"><a href="#en-32-this-means-the-current-object">3.2 this means the current object</a></h3>
-<p>Inside the constructor, <code>owner</code> could have been two things. There is a parameter named <code>owner</code>. There is a field named <code>owner</code>. The parameter wins. Write only <code>owner</code> and you get the parameter, while the field stays out of that bare name. <code>owner = owner</code> gives the parameter its own value again. The field stays <code>null</code>. <code>this.owner</code> is clearly the field, because <code>this</code> is the current object. The <code>owner</code> on the right is the parameter. <code>this.owner = owner</code> stores the argument in the field. That line is the lesson of this constructor.</p>
-<p><code>this.balance = balance</code> does the same job on the second field. Sharing the name has this cost. The names stay the same because <code>owner</code> is the right word for the parameter and for the field. <code>this</code> separates them. Name the parameter <code>ownerName</code> and the code can run without <code>this</code>. <code>this.owner = ownerName</code> is still clear to read. Both styles are fine. The program's style shows the same name plus <code>this</code>, because that is the place where people forget <code>this</code>.</p>
-<p>On a method call, <code>this</code> is the object to the left of the dot. During <code>first.deposit(40)</code>, <code>this</code> and <code>first</code> are one object. A call <code>second.deposit(10)</code> would make <code>this</code> Riya's object, and only her balance would change. There is one body. <code>this</code> changes on every call. That is how a shared method can touch separate state, and keep the two wallets apart.</p>
-<p><code>Book</code> also has <code>this.title</code> and <code>this.pages</code>. Inside <code>label</code>, a bare <code>title</code> works, because no parameter has that name. Write <code>this.title</code> and it is still the same field. Both programs are below. The account comes first, because the balance of two objects is the main test. The book comes next, because a method that returns a value can do its work while leaving the state as it was.</p>
+<h4 id="en-32-this-means-the-current-object"><a href="#en-32-this-means-the-current-object">3.2 this means the current object</a></h4>
 <figure class="code"><figcaption><span>BankAccount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BankAccount {
     String owner;
     <span class="tok-k">int</span> balance;
@@ -455,7 +325,6 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
 140
 50</code></pre></figure>
-<p><code>Abhishek</code> is the first object's owner. <code>140</code> is that same object's balance, <code>100 + 40</code>. <code>50</code> is the second object's balance. The deposit never touched it. If the third line came out as <code>140</code>, both variables would be looking at one object, or <code>balance</code> would be <code>static</code>. This file has neither of those mistakes.</p>
 <figure class="code"><figcaption><span>Book.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Book {
     String title;
     <span class="tok-k">int</span> pages;
@@ -479,12 +348,42 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Clean Code (400)</code></pre></figure>
 <p><code>label</code> left the title and the pages as they were. It gave a new <code>String</code>. The print is that string. The parentheses are in the output because they are part of the return value. They are the characters in the text, and they are separate from the parentheses of the method call.</p>
 <p>Paytm fills a new wallet in the constructor, with <code>this.owner</code> and <code>this.balance</code> storing the arguments on the wallet being built. Later, <code>deposit</code> would see that same wallet as <code>this</code> when the call is written on the left of the dot. One class, many wallets, and <code>this</code> always means the wallet of this call.</p>
+<h3 id="en-nested-classes"><a href="#en-nested-classes">Nested classes</a></h3>
+<p>A static nested class does not need an outer object. An inner class does, and it can read the outer fields.</p>
+<figure class="code"><figcaption><span>NestedDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NestedDemo {
+    <span class="tok-k">int</span> value = <span class="tok-n">7</span>;
+
+    <span class="tok-k">static</span> <span class="tok-k">class</span> Box {
+        <span class="tok-k">int</span> size = <span class="tok-n">3</span>;
+    }
+
+    <span class="tok-k">class</span> Handle {
+        <span class="tok-k">int</span> read() {
+            <span class="tok-k">return</span> value;
+        }
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// static nested needs no outer instance; the inner class does</span>
+        Box box = <span class="tok-k">new</span> Box();
+        NestedDemo outer = <span class="tok-k">new</span> NestedDemo();
+        Handle handle = outer.<span class="tok-k">new</span> Handle();
+        System.out.println(box.size);
+        System.out.println(handle.read());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+7</code></pre></figure>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>BankAccount prints Abhishek, the name stored on the object the constructor set. Book prints Clean Code (400): the title and the page count the constructor stored. NestedDemo prints 3, the size of a static nested Box that needed no outer object, then 7, the outer value read by an inner Handle. The Handle exists only because main built an outer NestedDemo first.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Using a field before the constructor set it, and reading the default 0 or null as if it were real data.</li><li>Writing NestedDemo.new Handle() with no outer instance. The inner class needs the outer object.</li><li>Calling a non-static method from a static main without an object.</li><li>Thinking new copies the class. new builds one object from the blueprint.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Class and object.</strong> It says which fields will exist and which methods will exist.</li><li><strong>3. Constructors and this.</strong> Leave the object unfinished and the later calls have nothing solid to stand on.</li><li>Read the trace again, including the empty input and the one-item case.</li><li><strong>4. Edge.</strong> Zero uses of <code>new</code> mean no account, only the class code. One <code>new</code> builds one account. Two <code>new</code> calls build two accounts, even when the owner name is the same. Missing constructor arguments, such as <code>new BankAccount()</code>, are rejected at compile time by this two-argument constructor. You can pass a <code>null</code> owner. The object is still built, and the name is missing.</li><li><strong>5. Edge.</strong> Setting <code>first</code> to <code>null</code> keeps the variable and cuts the path to the object. <code>first.owner</code> then crashes. One object and one reference is the ordinary case. Two variables can hold the same reference, and the object is still one object. An owner of <code>&quot;&quot;</code> is an object with a blank name, not a <code>null</code> reference.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>Why is a class different from an object? After you write <code>BankAccount</code>, when does an account actually get built?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A class is not an object. <code>BankAccount</code> is only the plan that there will be an owner and a balance. An account is built when <code>new BankAccount(&quot;Abhishek&quot;, 100)</code> runs.</p>
-<ol><li>A class is a blueprint. A blueprint is the drawing: which fields exist and what the methods will do. The drawing holds no money.</li><li><code>new</code> does three jobs. An object is created on the heap. The constructor sets the fields. The expression returns a reference to that object.</li><li>This call sets owner <code>&quot;Abhishek&quot;</code> and balance <code>100</code>. Before that call, no Abhishek account exists.</li><li><code>first</code> stores that reference. The class text was already on disk. The object was built at run time.</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A class is not an object. <code>BankAccount</code> is only the plan that there will be an owner and a balance. An account is built when <code>new BankAccount(&quot;Abhishek&quot;, 100)</code> runs. 1. A class is a blueprint.</p>
 <figure class="code"><figcaption><span>ClsNewAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsNewAnswer {
     <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
         String owner;
@@ -505,11 +404,9 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
-100</code></pre></figure>
-<p><strong>Edges:</strong> Zero uses of <code>new</code> mean no account, only the class code. One <code>new</code> builds one account. Two <code>new</code> calls build two accounts, even when the owner name is the same. Missing constructor arguments, such as <code>new BankAccount()</code>, are rejected at compile time by this two-argument constructor. You can pass a <code>null</code> owner. The object is still built, and the name is missing.</p></div></details>
+100</code></pre></figure></div></details>
 <ol start="2"><li>Is the variable <code>first</code> the object itself, or a reference? What does <code>new</code> return?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The variable <code>first</code> is not the object itself. It is a reference, the address used to reach the object. <code>new</code> returns that address.</p>
-<ol><li><code>new BankAccount(&quot;Abhishek&quot;, 100)</code> places the object on the heap. The heap is the memory where objects live.</li><li>The result of the expression is not the object's bytes. The result is a reference. <code>first</code> stores that reference in its box.</li><li><code>first.owner</code> follows the address and reads <code>&quot;Abhishek&quot;</code>. <code>first.balance</code> reads <code>100</code>.</li><li>The box is small. The object lives somewhere else. They are not the same thing.</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The variable <code>first</code> is not the object itself. It is a reference, the address used to reach the object. <code>new</code> returns that address. 1. <code>new BankAccount(&quot;Abhishek&quot;, 100)</code> places the object on the heap. The heap is the memory where objects live. 2.</p>
 <figure class="code"><figcaption><span>ClsRefAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsRefAnswer {
     <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
         String owner;
@@ -530,11 +427,9 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
-100</code></pre></figure>
-<p><strong>Edges:</strong> Setting <code>first</code> to <code>null</code> keeps the variable and cuts the path to the object. <code>first.owner</code> then crashes. One object and one reference is the ordinary case. Two variables can hold the same reference, and the object is still one object. An owner of <code>&quot;&quot;</code> is an object with a blank name, not a <code>null</code> reference.</p></div></details>
+100</code></pre></figure></div></details>
 <ol start="3"><li>After <code>BankAccount second = first</code>, why does a deposit show up under both names?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After <code>BankAccount second = first</code>, a deposit shows up under both names because there was no second <code>new</code>. Both variables hold a reference to one object.</p>
-<ol><li><code>first</code> builds an object whose balance is <code>100</code>. <code>second = first</code> does not run a constructor. It only copies the address.</li><li><code>first.deposit(40)</code> does <code>100 + 40</code> on that one object. The balance becomes <code>140</code>.</li><li><code>second.balance</code> does not read a separate box. It reads the same object, so it also shows <code>140</code>.</li><li>Riya's own account appears only with a second <code>new</code>. That did not happen here.</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After <code>BankAccount second = first</code>, a deposit shows up under both names because there was no second <code>new</code>. Both variables hold a reference to one object. 1. <code>first</code> builds an object whose balance is <code>100</code>. <code>second = first</code> does not run a constructor.</p>
 <figure class="code"><figcaption><span>ClsAliasAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsAliasAnswer {
     <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
         <span class="tok-k">int</span> balance;
@@ -559,137 +454,16 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>140
-140</code></pre></figure>
-<p><strong>Edges:</strong> A deposit of <code>0</code> makes both names show <code>100</code>, and the object is still one. With only one variable and no <code>second</code>, the deposit shows up under that single name. Two separate <code>new</code> calls keep a <code>40</code> deposit off the other balance. If <code>first</code> is <code>null</code>, then <code>second = first</code> is also null, and <code>deposit</code> crashes.</p></div></details>
-<ol start="4"><li>Why does <code>static int balance</code> mix the money of two accounts?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>static int balance</code> mixes the money of two accounts because a static field is one box on the class. Each object does not get its own copy.</p>
-<ol><li>Static means the value belongs to the class, not to one object.</li><li>The first <code>new BankAccount(100)</code> writes <code>100</code> into that shared box.</li><li>The second <code>new BankAccount(50)</code> does not open a new box. It overwrites the same box with <code>50</code>. Abhishek's <code>100</code> is gone.</li><li><code>first.deposit(40)</code> turns that box into <code>50 + 40 = 90</code>. Both <code>first.balance</code> and <code>second.balance</code> read <code>90</code>.</li></ol>
-<figure class="code"><figcaption><span>ClsStaticAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsStaticAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
-        <span class="tok-k">static</span> <span class="tok-k">int</span> balance;
-
-        BankAccount(<span class="tok-k">int</span> opening) {
-            balance = opening;
-        }
-
-        <span class="tok-k">void</span> deposit(<span class="tok-k">int</span> amount) {
-            balance = balance + amount;
-        }
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one static box is shared, so Riya's 50 replaces Abhishek's 100</span>
-        BankAccount first = <span class="tok-k">new</span> BankAccount(<span class="tok-n">100</span>);
-        BankAccount second = <span class="tok-k">new</span> BankAccount(<span class="tok-n">50</span>);
-        first.deposit(<span class="tok-n">40</span>);
-        System.out.println(first.balance);
-        System.out.println(second.balance);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>90
-90</code></pre></figure>
-<p><strong>Edges:</strong> With only <code>new BankAccount(100)</code>, a deposit of <code>40</code> leaves the balance at <code>140</code>, because there is no second account to mix. A second <code>new</code> wipes the first opening balance even before any deposit. If the box starts at <code>0</code> and the two deposits are <code>100</code> and <code>50</code>, both names show <code>150</code>. A <code>null</code> reference does not erase this static box. The box stays on the class.</p></div></details>
-<ol start="5"><li>If <code>void</code> is written in front of a constructor, why does <code>new</code> refuse to call it?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Writing <code>void</code> in front of a constructor turns it into an ordinary method. <code>new</code> does not call that method, so the fields stay at their defaults: owner <code>null</code>, balance <code>0</code>.</p>
-<ol><li>A real constructor has the class name and no return type in front of it.</li><li><code>void BankAccount(String owner, int balance)</code> is a method because of the return type <code>void</code>. <code>new</code> does not search methods as if they were constructors.</li><li>With no real constructor in the class, Java supplies an empty one. <code>new BankAccount()</code> runs that empty constructor and does not set the fields.</li><li>The default for a <code>String</code> field is <code>null</code>. The default for an <code>int</code> field is <code>0</code>. The print is <code>null</code> and <code>0</code>. An object was built, and the arguments you had in mind were never applied.</li></ol>
-<figure class="code"><figcaption><span>ClsCtorAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsCtorAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
-        String owner;
-        <span class="tok-k">int</span> balance;
-
-        <span class="tok-k">void</span> BankAccount(String owner, <span class="tok-k">int</span> balance) {
-            <span class="tok-k">this</span>.owner = owner;
-            <span class="tok-k">this</span>.balance = balance;
-        }
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the void line is an ordinary method, so new skips it</span>
-        BankAccount first = <span class="tok-k">new</span> BankAccount();
-        System.out.println(first.owner);
-        System.out.println(first.balance);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>null
-0</code></pre></figure>
-<p><strong>Edges:</strong> Calling the <code>void</code> method yourself, <code>first.BankAccount(&quot;Abhishek&quot;, 100)</code>, can set the fields. <code>new</code> does not make that call. A file can hold one real constructor and one <code>void</code> method with the same name. <code>new</code> calls the real one. A zero-argument <code>new</code> fails to compile once you have written a real constructor that requires parameters and you have not written an empty one.</p></div></details>
-<ol start="6"><li>In <code>this.owner = owner</code>, why are the left side and the right side different?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> In <code>this.owner = owner</code>, the left side is the object's field and the right side is the constructor parameter. The name is the same. The two sides are different things.</p>
-<ol><li>The parameter <code>owner</code> is the String the call passed in, here <code>&quot;Abhishek&quot;</code>.</li><li>The field <code>owner</code> is the box inside the object. A bare <code>owner</code>, with no <code>this</code>, means the parameter, not the field.</li><li><code>this</code> is the current object. <code>this.owner</code> is clearly the field. The assignment stores the parameter's value into the field.</li><li><code>owner = owner</code> gives the parameter its own value and leaves the field <code>null</code>. <code>this</code> is what blocks that mistake.</li></ol>
-<figure class="code"><figcaption><span>ClsThisAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsThisAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
-        String owner;
-
-        BankAccount(String owner) {
-            <span class="tok-c">// left side is the field on this object; right side is the parameter</span>
-            <span class="tok-k">this</span>.owner = owner;
-        }
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        BankAccount first = <span class="tok-k">new</span> BankAccount(<span class="tok-s">&quot;Abhishek&quot;</span>);
-        System.out.println(first.owner);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek</code></pre></figure>
-<p><strong>Edges:</strong> A <code>null</code> argument stores <code>null</code> in the field, and the assignment still targets the field. An argument of <code>&quot;&quot;</code> stores a blank string, not <code>null</code>. Two objects mean two constructor calls, and each call has its own <code>this</code>. If the parameter is named <code>ownerName</code>, the field can be set without <code>this</code>, because the names no longer clash.</p></div></details>
-<ol start="7"><li>During <code>first.deposit(40)</code>, which object is <code>this</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> During <code>first.deposit(40)</code>, <code>this</code> is the object that <code>first</code> points at. Abhishek's balance becomes <code>100 + 40 = 140</code>. Riya's <code>50</code> does not change.</p>
-<ol><li><code>first</code> is on the left of the dot. During a method call, <code>this</code> means that object.</li><li>The body runs <code>this.balance = this.balance + amount</code>. <code>amount</code> is <code>40</code>. <code>100 + 40</code> is <code>140</code>.</li><li><code>second</code> is a different object, opened at <code>50</code>. This call's <code>this</code> does not point there, so <code>50</code> stays.</li><li>There is one body and there are two objects. <code>this</code> changes on every call. <code>second.deposit(10)</code> would make <code>this</code> Riya's object.</li></ol>
-<figure class="code"><figcaption><span>ClsDepAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ClsDepAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> BankAccount {
-        String owner;
-        <span class="tok-k">int</span> balance;
-
-        BankAccount(String owner, <span class="tok-k">int</span> balance) {
-            <span class="tok-k">this</span>.owner = owner;
-            <span class="tok-k">this</span>.balance = balance;
-        }
-
-        <span class="tok-k">void</span> deposit(<span class="tok-k">int</span> amount) {
-            <span class="tok-c">// this is the object before the dot, so only that balance changes</span>
-            <span class="tok-k">this</span>.balance = <span class="tok-k">this</span>.balance + amount;
-        }
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        BankAccount first = <span class="tok-k">new</span> BankAccount(<span class="tok-s">&quot;Abhishek&quot;</span>, <span class="tok-n">100</span>);
-        BankAccount second = <span class="tok-k">new</span> BankAccount(<span class="tok-s">&quot;Riya&quot;</span>, <span class="tok-n">50</span>);
-        first.deposit(<span class="tok-n">40</span>);
-        System.out.println(first.balance);
-        System.out.println(second.balance);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>140
-50</code></pre></figure>
-<p><strong>Edges:</strong> On <code>deposit(0)</code>, <code>this</code> is still the object <code>first</code> points at, and the balance stays <code>100</code>. With only one account, <code>this</code> is that single object. If <code>first</code> is <code>null</code>, the crash happens at the dot, and <code>this</code> is never established. Two calls to <code>first.deposit(40)</code> take that same object to <code>180</code>. The other object stays at <code>50</code>.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>Meter.java</code>. Keep the class name as <code>Meter</code>. Keep two fields: <code>String owner</code> and <code>int units</code>. Both should be instance fields. Leave <code>static</code> off them.</p>
-<p>The constructor should take the owner and the units. Inside, set <code>this.owner</code> and <code>this.units</code>, because you will keep the parameter names lined up with the fields. Write a method <code>topUp</code> that takes <code>int amount</code> and adds it to <code>units</code>. Write a method <code>label</code> that returns <code>owner + &quot;: &quot; + units</code>. <code>label</code> should leave <code>units</code> as it was.</p>
-<p>In <code>main</code>, build two objects. The first owner is <code>Ankit</code>, with <code>10</code> units. The second owner is <code>Neha</code>, with <code>4</code> units. Call <code>topUp(3)</code> only on the first. Print the first meter's <code>label</code>. Then print the second meter's <code>units</code>. The second number should stay <code>4</code>.</p>
-<p>The output should have this shape:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Ankit: 13
-4</code></pre></figure>
-<p>Rules:</p>
-<ul><li>Call <code>new</code> twice. Build the second meter with its own <code>new</code>, and leave an assignment such as <code>first = second</code> out of that job.</li><li>Leave <code>units</code> non-static. A <code>static</code> units field is the failure this assignment is checking for.</li><li>Write no return type on the constructor.</li><li><code>label</code> should not print. <code>main</code> should print.</li></ul>
-<p>Bonus: build a third variable <code>Meter alias = first</code> and print the alias's <code>label</code>. It will show Ankit. Then write in your notebook why the alias is a second name for Ankit's meter.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is the difference between a class and an object?</summary><div class="qa__a prose"><p>A class is a blueprint. It writes the design of the fields and the methods. <code>BankAccount</code> says there will be an owner, a balance, and a deposit. The class itself is nobody's money. An object is built with <code>new</code>. It has its own values.</p>
-<p><code>first</code> is a reference to that object. The reference lives in the variable. The object lives on the heap. From one class you can build as many objects as you want. The method body is shared. Each object's data is its own, until you mark that data <code>static</code>.</p></div></details>
-<details class="note qa" id="en-q2"><summary>How do two objects keep separate balances?</summary><div class="qa__a prose"><p>Every <code>new</code> builds a new object, with its own fields. <code>first</code> is Abhishek's account, with a starting balance of <code>100</code>. <code>second</code> is Riya's account, with a balance of <code>50</code>. <code>first.deposit(40)</code> runs on the object <code>first</code> points at. Riya's field never enters that call. The output of <code>140</code> and <code>50</code> shows exactly that.</p>
-<p>Sharing happens when the second <code>new</code> is missing. <code>second = first</code> is a second name for the same object. Then a deposit changes one balance and both names show the same number. Separate money needs a separate <code>new</code>.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does a static field share the balance?</summary><div class="qa__a prose"><p>A <code>static</code> field belongs to the class, and it belongs to no single object. There is one box, however many times you call <code>new</code>. <code>first.deposit</code> would change that box. <code>second.balance</code> would read the same box. Both customers' money would become one number. For a bank account, that is a bug.</p>
-<p>An instance field is a separate box inside each object. In this program <code>owner</code> and <code>balance</code> are instance fields, because <code>static</code> is absent in front of them. Reach for <code>static</code> when the value truly should be shared, such as a counter that counts every account. Keep the money out of <code>static</code>.</p></div></details>
-<details class="note qa" id="en-q4"><summary>How is a constructor different from an ordinary method?</summary><div class="qa__a prose"><p>A constructor's name matches the class, and it has no return type. <code>new</code> calls that constructor. The constructor itself returns no new object. The <code>new</code> expression gives the reference, and the constructor sets the fields. Add <code>void</code> and it becomes an ordinary method, and <code>new</code> will not call it. The fields can stay <code>null</code> and <code>0</code>.</p>
-<p>The moment you write one constructor, Java's empty constructor goes away. <code>new BankAccount()</code> will then fail to compile when you ask for two arguments. An account should not be built without a starting value. The constructor is that stop.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why do you have to write this.owner = owner?</summary><div class="qa__a prose"><p>When the parameter and the field share a name, the parameter wins. Write <code>owner</code> inside and you get the argument, while the field stays out of that bare name. <code>owner = owner</code> gives the parameter its own value again. The field stays <code>null</code>. <code>this.owner</code> is the current object's field. The <code>owner</code> on the right is the parameter. The assignment is between those two.</p>
-<p>On every call, <code>this</code> is the object the method is running on. In <code>first.deposit(40)</code>, <code>this</code> is Abhishek's account. A call on <code>second</code> would make <code>this</code> Riya's account. There is one body. The current object changes. That is how shared behaviour can touch separate state.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why does label() leave the state unchanged?</summary><div class="qa__a prose"><p><code>label</code> reads the fields and returns a new <code>String</code>. <code>title + &quot; (&quot; + pages + &quot;)&quot;</code> is new text. <code>title</code> and <code>pages</code> stay as they were in that object. This behaviour answers a question, and it leaves the state alone. <code>main</code> prints. The method does not.</p>
-<p><code>deposit</code> is the other shape. It is <code>void</code> and it changes <code>balance</code>. Both methods are fine. Their purposes differ. When the method's name is <code>label</code>, keep it from changing a field. When the name is <code>deposit</code>, the change is expected. The name and the work should match each other.</p></div></details></div>
+140</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between a class and an object?</summary><div class="qa__a prose"><p>A class is a blueprint. It writes the design of the fields and the methods. <code>BankAccount</code> says there will be an owner, a balance, and a deposit. The class itself is nobody's money. An object is built with <code>new</code>. It has its own values. <code>first</code> is a reference to that object. The reference lives in the variable.</p></div></details>
+<details class="note qa" id="en-q2"><summary>How do two objects keep separate balances?</summary><div class="qa__a prose"><p>Every <code>new</code> builds a new object, with its own fields. <code>first</code> is Abhishek's account, with a starting balance of <code>100</code>. <code>second</code> is Riya's account, with a balance of <code>50</code>. <code>first.deposit(40)</code> runs on the object <code>first</code> points at. Riya's field never enters that call. The output of <code>140</code> and <code>50</code> shows exactly that.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does a static field share the balance?</summary><div class="qa__a prose"><p>A <code>static</code> field belongs to the class, and it belongs to no single object. There is one box, however many times you call <code>new</code>. <code>first.deposit</code> would change that box. <code>second.balance</code> would read the same box. Both customers' money would become one number. For a bank account, that is a bug.</p></div></details>
+<details class="note qa" id="en-q4"><summary>How is a constructor different from an ordinary method?</summary><div class="qa__a prose"><p>A constructor's name matches the class, and it has no return type. <code>new</code> calls that constructor. The constructor itself returns no new object. The <code>new</code> expression gives the reference, and the constructor sets the fields. Add <code>void</code> and it becomes an ordinary method, and <code>new</code> will not call it. The fields can stay <code>null</code> and <code>0</code>.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why do you have to write this.owner = owner?</summary><div class="qa__a prose"><p>When the parameter and the field share a name, the parameter wins. Write <code>owner</code> inside and you get the argument, while the field stays out of that bare name. <code>owner = owner</code> gives the parameter its own value again. The field stays <code>null</code>. <code>this.owner</code> is the current object's field. The <code>owner</code> on the right is the parameter.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for this chapter.</p>
+<ol><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/classes.html" rel="noopener noreferrer" target="_blank">Classes</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/nested.html" rel="noopener noreferrer" target="_blank">Nested classes</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/constructors.html" rel="noopener noreferrer" target="_blank">Constructors</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/objects.html" rel="noopener noreferrer" target="_blank">Objects</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/thiskey.html" rel="noopener noreferrer" target="_blank">Using this</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/concepts/index.html" rel="noopener noreferrer" target="_blank">Object-oriented programming</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../methods/"><span>Previous</span><strong>Methods</strong></a><a class="pager__next" href="../oop-inheritance-polymorphism/"><span>Next</span><strong>OOP Inheritance and Polymorphism</strong></a></nav>
     </div>
       
