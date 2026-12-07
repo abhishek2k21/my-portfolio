@@ -15,36 +15,7 @@ Same namespace mein short naam menu-api kaafi hai. Poora naam menu-api.default.s
 
 ## 1. Stable address
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: Stable address
-subtitle: Jaise Zomato Stable address dikhaye
-nodes: Port | Target | Name
-captions: front | pod | http
-pill: ok | focus
-step: 1. Port | port client ka number hai. | focus: 0
-step: 2. Target | targetPort container ka number hai. | focus: 1
-step: 3. Name | Port ka naam baad mein Ingress use kar sakta hai. | focus: 2
-:::
-
 ### 1.1 Port aur targetPort
-
-:::steps
-title: Port aur targetPort
-subtitle: Jaise Zomato aur Port aur targetPort
-nodes: Port | Target | Name
-captions: front | pod | http
-pill: ok | focus
-step: 1. Port | port client ka number hai. | focus: 0
-step: 2. Target | targetPort container ka number hai. | focus: 1
-step: 3. Name | Port ka naam baad mein Ingress use kar sakta hai. | focus: 2
-:::
 
 App 8080 sunti hai, jaise Docker chapter mein non-root. Service 80 dikhati hai taaki client ko container port yaad na rahe. Dono same bhi ho sakte hain. Alag rakhna isliye useful hai kyunki aap container port badal sakte ho bina client URL badle. targetPort number ya naam ho sakta hai. Sample number hai. Galat targetPort connection refused jaisa hota hai: Service mil gayi, pod pe koi nahi sun raha. Endpoints empty hon to selector ya readiness galat hai. Pehle endpoints dekho, phir app.
 
@@ -52,53 +23,13 @@ kubectl get endpoints menu-api pod IPs dikhata hai. Naye clusters mein EndpointS
 
 ### 1.2 DNS
 
-:::steps
-title: DNS
-subtitle: Jaise Zomato aur DNS
-nodes: Short | Full | Head
-captions: ns | fqdn | none
-pill: ok | focus
-step: 1. Short | Same namespace mein short naam chalta hai. | focus: 0
-step: 2. Full | Poora naam namespace ke saath hota hai. | focus: 1
-step: 3. Head | Headless None seedha pods ke naam deti hai. | focus: 2
-:::
-
 Ek pod se curl http://menu-api Service ke port 80 pe jaata hai, phir kisi ready pod ke 8080 pe. Aap pod IP nahi likhte. DNS cluster ke andar hai. Laptop us naam ko nahi jaanta, jab tak aap port-forward na karo. port-forward debug ke liye hai, production path nahi. kubectl port-forward svc/menu-api 8080:80 laptop ke 8080 ko Service ke 80 se jodta hai. Yeh Ingress nahi hai. Yeh aapka local tunnel hai. Band karte hi URL mar jaata hai.
 
 clusterIP: None headless hai. Koi virtual IP nahi. DNS pod IPs return karta hai. Stateful apps kabhi yeh chahti hain. Sample mein ClusterIP hai, kyunki menu API ko ek address chahiye. Dono ko mix mat karo. None likh doge to client ko ek IP ki expectation toot sakti hai. get svc mein CLUSTER-IP None dikhega. Woh bug nahi agar aapne jaan bujh kar likha. Sample mein field hi nahi, default ClusterIP hai.
 
 ## 2. Types
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: Types
-subtitle: Jaise Zomato Types dikhaye
-nodes: In | Vip | Ready
-captions: only | fake | only
-pill: ok | focus
-step: 1. In | ClusterIP sirf cluster ke andar hai. | focus: 0
-step: 2. Vip | IP virtual hai, kisi ek pod ka nahi. | focus: 1
-step: 3. Ready | Sirf ready pods ko jaata hai. | focus: 2
-:::
-
 ### 2.1 ClusterIP
-
-:::steps
-title: ClusterIP
-subtitle: Jaise Zomato aur ClusterIP
-nodes: In | Vip | Ready
-captions: only | fake | only
-pill: ok | focus
-step: 1. In | ClusterIP sirf cluster ke andar hai. | focus: 0
-step: 2. Vip | IP virtual hai, kisi ek pod ka nahi. | focus: 1
-step: 3. Ready | Sirf ready pods ko jaata hai. | focus: 2
-:::
 
 10.96.0.12 jaisa address cluster ki service range se aata hai. Woh aapka laptop ka address nahi. Ping uspe aksar fail hota hai, kyunki woh kube-proxy ka rule hai, hamesha ek real interface nahi. curl cluster ke andar se karo. Laptop se directly curl mat karo aur yeh mat kaho Service tooti hai. port-forward use karo. Sample IP example hai. Aapka cluster doosri range de sakta hai. Use company network map mat samajhna.
 
@@ -106,53 +37,13 @@ Session affinity ClientIP ek client ko ek pod pe chipka sakti hai. Default None 
 
 ### 2.2 NodePort aur LoadBalancer
 
-:::steps
-title: NodePort aur LoadBalancer
-subtitle: Jaise Zomato aur NodePort aur LoadBalancer
-nodes: Node | Lb | Pend
-captions: high | cloud | lap
-pill: ok | focus
-step: 1. Node | NodePort har node pe high port kholta hai. | focus: 0
-step: 2. Lb | LoadBalancer cloud se address maangta hai. | focus: 1
-step: 3. Pend | Bina provider ke woh Pending rehta hai. | focus: 2
-:::
-
 type: NodePort CLUSTER-IP ke saath ek nodePort 30000-32767 deta hai. Aap kisi bhi node ke us port pe ja sakte ho, aur kube-proxy pod tak pahunchata hai. Yeh dev ya bare metal pe useful hai. Security ke liye har node pe port khulna soch kar karo. Laptop pe kind mein extra setup ke bina node IP tak nahi pahunchte. Sample ClusterIP rakhta hai taaki aap pehle andar ka DNS seekho. NodePort tab jab aap bahar se bina Ingress ke test karna chaaho.
 
 type: LoadBalancer cloud controller se EXTERNAL-IP maangta hai. Minikube ya kind pe woh <pending> reh sakta hai hamesha. Woh bug nahi. Provider nahi hai. minikube tunnel jaisa extra tool IP de sakta hai. Use sample ka hissa mat banao. Interview mein bolo: LoadBalancer tab jab cluster ke bahar ka TCP chahiye aur cloud hai. HTTP host routing Ingress ka kaam hai, agla chapter. Service L4 hai. Ingress L7 hai.
 
 ## 3. Selector bugs
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: Selector bugs
-subtitle: Jaise Zomato Selector bugs dikhaye
-nodes: Lab | Ready | Ns
-captions: same | in | same
-pill: ok | focus
-step: 1. Lab | Selector aur pod label same hone chahiye. | focus: 0
-step: 2. Ready | Pod ready hona chahiye. | focus: 1
-step: 3. Ns | Namespace same hona chahiye. | focus: 2
-:::
-
 ### 3.1 Empty endpoints
-
-:::steps
-title: Empty endpoints
-subtitle: Jaise Zomato aur Empty endpoints
-nodes: Lab | Ready | Ns
-captions: same | in | same
-pill: ok | focus
-step: 1. Lab | Selector aur pod label same hone chahiye. | focus: 0
-step: 2. Ready | Pod ready hona chahiye. | focus: 1
-step: 3. Ns | Namespace same hona chahiye. | focus: 2
-:::
 
 Sabse common bug label typo hai. Service app: menu dikhe aur pod app: menu-api. Endpoints empty. get pods -l app=menu khali. get pods -l app=menu-api teen pods. Selector ko pod ke label jaisa karo, ya ulta. Deployment ke template labels bhi wahi hone chahiye, pichhle chapter se. Teen jagah ek string: template, selector of deploy, selector of service. Ek jagah galat likha to traffic nahi jaata aur pods chal rahe dikhte hain. Yeh bahut confusing lagta hai. Endpoints se pakdo.
 
@@ -160,53 +51,13 @@ Ready na ho to endpoints mein nahi aata, label sahi hone pe bhi. Readiness probe
 
 ### 3.2 Galat port
 
-:::steps
-title: Galat port
-subtitle: Jaise Zomato aur Galat port
-nodes: 80 | 8080 | Name
-captions: svc | pod | dns
-pill: ok | focus
-step: 1. 80 | Client Service port use karta hai. | focus: 0
-step: 2. 8080 | Pod targetPort sunta hai. | focus: 1
-step: 3. Name | URL mein ClusterIP mat likho. | focus: 2
-:::
-
 Client http://menu-api:8080 likhe aur Service port 80 ho to connection fail. Andar target 8080 hai, bahar 80. Docker -p wala left right yaad karo. Yahan port left jaisa hai, targetPort right jaisa. Document karo taaki team ek hi number use kare. Port ka name http Ingress ko number ke bajaye naam se jodne deta hai. Sample mein name http hai. Do ports hon to naam zaroori ho jaata hai. Ek port pe bhi naam achha hai.
 
 ExternalName Service ek bahar ke DNS naam ko cluster naam deta hai, selector ke bina. Woh CNAME jaisa hai. Sample mein nahi hai. Use tab jab aap cluster ke bahar ki service ko andar se naam dena chaaho. IP hardcode se behtar, lekin woh bhi ek dependency hai. Interview mein teen types yaad rakho: ClusterIP, NodePort, LoadBalancer, aur headless ko alag se. ExternalName chautha hai, kam use. Pehle ClusterIP pakka karo.
 
 ## 4. Daily use
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: Daily use
-subtitle: Jaise Zomato Daily use dikhaye
-nodes: File | Get | Ep
-captions: svc | ip | pods
-pill: ok | focus
-step: 1. File | service.yaml alag file hai. | focus: 0
-step: 2. Get | get svc CLUSTER-IP dikhata hai. | focus: 1
-step: 3. Ep | get endpoints pods dikhata hai. | focus: 2
-:::
-
 ### 4.1 Apply
-
-:::steps
-title: Apply
-subtitle: Jaise Zomato aur Apply
-nodes: File | Get | Ep
-captions: svc | ip | pods
-pill: ok | focus
-step: 1. File | service.yaml alag file hai. | focus: 0
-step: 2. Get | get svc CLUSTER-IP dikhata hai. | focus: 1
-step: 3. Ep | get endpoints pods dikhata hai. | focus: 2
-:::
 
 kubectl apply -f service.yaml Service banata hai chahe pods abhi na hon. Endpoints baad mein bhar jaate hain jab pods ready hon. Order: Deployment pehle ya Service pehle, dono chalenge. Empty endpoints shuru mein normal hai. Hamesha ke liye empty hai to label bug hai. get svc TYPE aur PORT dikhata hai. CLUSTER-IP None na ho. External-IP ClusterIP type pe empty hota hai. Woh missing cloud nahi hai. Type hi andar ka hai.
 
@@ -214,54 +65,15 @@ Delete service pods ko nahi maarta. Woh sirf address hatata hai. Pods chal rahe 
 
 ### 4.2 Kya nahi hai
 
-:::steps
-title: Kya nahi hai
-subtitle: Jaise Zomato aur Kya nahi hai
-nodes: Ing | Pod | Pub
-captions: later | ip | care
-pill: ok | focus
-step: 1. Ing | HTTP host routing Ingress hai. | focus: 0
-step: 2. Pod | Pod IP Service nahi hai. | focus: 1
-step: 3. Pub | Har Service ko bahar mat kholo. | focus: 2
-:::
-
 Service TCP ya UDP ko pods tak le jaati hai. Woh URL path /api ko nahi samajhti. Path Ingress ya app ka kaam hai. Isliye agla chapter Ingress hai. Service ko LoadBalancer bana dena har cheez ko internet pe khol sakta hai jab cloud ho. Andar ki API ko ClusterIP rakho. Bahar sirf woh jo sach mein bahar chahiye. Demo password wale DB ko NodePort mat do. Wahi Docker wala rule hai.
 
 kube-proxy ka exact mode iptables ya IPVS ho sakta hai. Aapko mode yaad nahi karna. Aapko result yaad karna hai: virtual address, ready pods, node pe rules. Naya dataplane bhi yahi result deta hai. Interview mein tool ka naam se zyada behavior bolo. Sample output CLUSTER-IP example hai. Apne cluster ka IP alag hoga. Use screenshot mein company network mat kaho.
 
 ## 5. Commands aur config
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Zomato config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Zomato config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 port 80 client ka hai. targetPort 8080 container ka hai. Type ClusterIP hai, bahar ka IP nahi. Selector Deployment ke label se match karta hai.
 
@@ -305,16 +117,6 @@ menu-api   10.0.0.21:8080,10.0.0.22:8080,10.0.0.23:8080
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Zomato ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

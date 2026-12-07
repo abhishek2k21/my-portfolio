@@ -20,36 +20,7 @@ Amazon keeps a pool of packers and an atomic counter for packed work. The sample
 
 ## 1. A pool of threads
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: packers ka pool rakhe, har order pe naya insaan hire kiye bina.
-en: Google Maps keeps a pool of packers and reuse them instead of hiring a new one for every order. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Packer pool
-subtitle: Like Google Maps keeping a line of packers
-nodes: Order | Pool | Packer
-captions: task | queue | reused worker
-pill: ok | reused
-step: 1. An order arrives | The task is submitted to the pool | focus: 0
-step: 2. A packer does it | The worker returns to the line when the task ends | focus: 1
-step: 3. Packer | In "Packer pool", Packer is the last stop, after Pool. The note "reused worker" is what you check on this stop: Packer means reused worker at this moment. | focus: 2
-:::
-
 ### 1.1 ExecutorService
-
-:::steps
-title: ExecutorService
-subtitle: Like a worked trace of ExecutorService
-nodes: ExecutorService | new Thread | Executors.newSingleThreadExe | newFixedThreadPool
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. ExecutorService | Hiring a new cook for every customer is expensive, and the customer waits during the hiring. | focus: 0
-step: 2. new Thread | It is better if two cooks are already standing there, and the orders form one line. | focus: 1
-step: 3. Executors.newSingleThreadExe | A thread inside the pool is already alive. | focus: 2
-step: 4. newFixedThreadPool | It picks up the task, does it, and waits for the next task. | focus: 3
-:::
 
 Picture a tea shop. Hiring a new cook for every customer is expensive, and the customer waits during the hiring. It is better if two cooks are already standing there, and the orders form one line. `ExecutorService` is that line. You submit a task. A thread inside the pool is already alive. It picks up the task, does it, and waits for the next task.
 
@@ -101,36 +72,7 @@ One more point. `get` blocks. If the task never returns, `main` stays on that sa
 
 ## 2. Atomics
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: packed orders ka shared counter AtomicInteger se badhaye.
-en: Zomato raises a shared packed-order counter with AtomicInteger so two packers do not lose an update. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Atomic counter
-subtitle: Like Zomato raising a packed count safely
-nodes: Packer | Atomic | Total
-captions: two workers | increment | exact sum
-pill: ok | no lost add
-step: 1. Both increase it | incrementAndGet writes in one step | focus: 0
-step: 2. After join | The print happens when both loops have finished | focus: 1
-step: 3. Total | In "Atomic counter", Total is the last stop, after Atomic. The note "exact sum" is what you check on this stop: Total means exact sum at this moment. | focus: 2
-:::
-
 ### 2.1 incrementAndGet
-
-:::steps
-title: incrementAndGet
-subtitle: Like a worked trace of incrementAndGet
-nodes: count++ | 10 | 11 | AtomicInteger
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. count++ | On the machine it is three steps: read the old number, add one, write the new number back. | focus: 0
-step: 2. 10 | Two threads can read at the same time. | focus: 1
-step: 3. 11 | One increment disappears. | focus: 2
-step: 4. AtomicInteger | That lost update is called a race. | focus: 3
-:::
 
 `count++` looks like one step. On the machine it is three steps: read the old number, add one, write the new number back. Two threads can read at the same time. Both see `10`. Both write `11`. One increment disappears. That lost update is called a race. The program does not crash. It quietly gives the wrong total, which is worse.
 
@@ -184,36 +126,7 @@ Amazon raises a shared packed-order counter with `AtomicInteger` so two packers 
 
 ## 3. Locks and deadlock
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: do locks ko ek hi order mein le, taaki packers ek doosre ka wait na karte rahein.
-en: Swiggy takes two locks in one shared order so packers do not wait on each other forever. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: One lock order
-subtitle: Like Swiggy keeping blue then red as one shared order
-nodes: Blue | Red | Done
-captions: first lock | second lock | no circle
-pill: warn | opposite order waits
-step: 1. Write the order | Both ask for the blue lock first | focus: 0
-step: 2. Then red | Take the second lock only after the first is held | focus: 1
-step: 3. Done | In "One lock order", Done is the last stop, after Red. The note "no circle" is what you check on this stop: Done means no circle at this moment. | focus: 2
-:::
-
 ### 3.1 Two locks in opposite order
-
-:::steps
-title: Two locks in opposite order
-subtitle: Like a worked trace of Two locks in opposite order
-nodes: synchronized | Two | locks | opposite
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. synchronized | A lock means: only one thread is inside that part at a time. | focus: 0
-step: 2. Two | A second thread that arrives on the same object waits until the first thread releases the lock. | focus: 1
-step: 3. locks | One lock is often enough. | focus: 2
-step: 4. opposite | The problem starts when one thread needs two locks, and another thread needs those same two locks in the opposite order. | focus: 3
-:::
 
 A lock means: only one thread is inside that part at a time. `synchronized` locks an object. A second thread that arrives on the same object waits until the first thread releases the lock. One lock is often enough. The problem starts when one thread needs two locks, and another thread needs those same two locks in the opposite order.
 
@@ -233,18 +146,6 @@ Each line looks correct on its own. Each friend thinks: pick up the pen that is 
 Amazon hits the same circle if two packers take two locks in opposite order. The pens are a teaching story. They are not Amazon's private lock protocol.
 
 ### 3.2 One shared order
-
-:::steps
-title: One shared order
-subtitle: Like a worked trace of One shared order
-nodes: ExecutorService | Thread | Future.get | shutdown
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. ExecutorService | The cure is to break the circle. | focus: 0
-step: 2. Thread | Write one shared order, and have both friends follow it. | focus: 1
-step: 3. Future.get | The rule is: blue pen first, then red pen. | focus: 2
-step: 4. shutdown | The first friend picks up blue, then red, signs, and puts both pens back. | focus: 3
-:::
 
 The cure is to break the circle. Write one shared order, and have both friends follow it. The rule is: blue pen first, then red pen. The first friend picks up blue, then red, signs, and puts both pens back. The second friend waits on blue. That friend does not touch red until blue has arrived. When the first friend releases both pens, the second takes blue, then red. The wait becomes a line. It does not become a circle.
 

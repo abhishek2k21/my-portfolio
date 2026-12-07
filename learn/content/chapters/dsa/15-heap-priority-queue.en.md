@@ -18,38 +18,18 @@ Both files use `java.util.PriorityQueue`. You are not writing the code that shif
 
 Ola treats the nearest driver as the smallest distance and take that driver first. Uber could use the same public idea. This chapter uses that picture for a min-heap. It is not a private Ola number, and it is not a private Uber number.
 
+:::diagram
+title: Min-heap: a parent is never larger
+caption: A parent is never larger than its child. The root is 1. The array order of this shape is 1, 3, 4, 5. 5 sits under 3 and is larger than 3.
+node: 1 | 1
+node: 3 | 3 | 1
+node: 4 | 4 | 1
+node: 5 | 5 | 3
+:::
+
 ## 1. Min-heap
 
-:::company
-name: Google Maps
-hi: Google Maps nearest driver ko sabse chhoti distance maan kar pehle nikal hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
-en: Google Maps treats the nearest driver as the smallest distance and takes that driver out first. Uber uses the same public idea. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Nearest driver
-subtitle: Like Google Maps, the smallest distance comes out first
-nodes: Drivers | Smallest | Next
-captions: add | root | poll
-pill: ok | nearest
-step: 1. Add | A new distance goes into the heap | focus: 0
-step: 2. Poll | The smallest distance comes out first | focus: 1
-step: 3. Next | In "Nearest driver", Next is the last stop, after Smallest. The note "poll" is what you check on this stop: Next means poll at this moment. | focus: 2
-:::
-
 ### 1.1 Smallest comes out first
-
-:::steps
-title: Smallest comes out first
-subtitle: Like a worked trace of Smallest comes out first
-nodes: PriorityQueue<Integer> | add | Smallest | comes
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. PriorityQueue<Integer> | A min-heap is a tree in which a parent is smaller than or equal to its children. | focus: 0
-step: 2. add | That is why the root is the smallest. | focus: 1
-step: 3. Smallest | The left child can be larger than the right child. | focus: 2
-step: 4. comes | Both children stay larger than or equal to the parent. | focus: 3
-:::
 
 A min-heap is a tree in which a parent is smaller than or equal to its children. That is why the root is the smallest. The left child can be larger than the right child. Both children stay larger than or equal to the parent. This is not the binary-search-tree rule. A binary search tree treats the whole left part as smaller. A heap keeps only the relationship between a parent and a child.
 
@@ -97,36 +77,7 @@ The first line is the first poll. The second line is the second poll. 5 stays in
 
 ## 2. Top K
 
-:::company
-name: Zomato
-hi: Zomato har driver ki lambi list ki jagah kuch hi seats rakhta hai. Nearest driver phir bhi sabse chhoti distance hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
-en: Zomato keeps a short list of drivers instead of sorting every driver. The nearest driver is still the smallest distance. Uber uses the same public idea. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Only K seats
-subtitle: Like Zomato, a short list replaces a long list of drivers
-nodes: Add | Size | Drop
-captions: new number | limit K | current smallest
-pill: ok | short list
-step: 1. Add the number | The new number goes into the heap | focus: 0
-step: 2. Past K | When the size grows past K, poll removes the current smallest | focus: 1
-step: 3. Drop | In "Only K seats", Drop is the last stop, after Size. The note "current smallest" is what you check on this stop: Drop means current smallest at this moment. | focus: 2
-:::
-
 ### 2.1 Keep only K
-
-:::steps
-title: Keep only K
-subtitle: Like a worked trace of Keep only K
-nodes: 2 | 4, 1, 7, 3 | poll | heap.add(v)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 2 | Sometimes you do not want the whole sorted list. | focus: 0
-step: 2. 4, 1, 7, 3 | You want only the K largest values. | focus: 1
-step: 3. poll | In this file K is 2, and the list is 4, 1, 7, 3. | focus: 2
-step: 4. heap.add(v) | The idea is that the heap should not hold more than K numbers. | focus: 3
-:::
 
 Sometimes you do not want the whole sorted list. You want only the K largest values. In this file K is `2`, and the list is `4, 1, 7, 3`. The idea is that the heap should not hold more than K numbers. The numbers that remain in the seats at the end are the top 2.
 
@@ -184,36 +135,7 @@ The first line is the smaller of the top 2. The second line is the larger one. `
 
 ## 3. Heap versus full sort
 
-:::company
-name: Swiggy
-hi: Swiggy agla nearest driver poori city ko sort kiye bina nikal hai, kyunki nearest sabse chhoti distance hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
-en: Swiggy takes the next nearest driver without sorting every driver in the city, because the nearest driver is the smallest distance. Uber uses the same public idea. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Next nearest, not a full sort
-subtitle: Like Swiggy, the nearest driver comes out without sorting the whole city
-nodes: Ask | Heap | Answer
-captions: next driver | smallest distance | poll
-pill: ok | few
-step: 1. Need one driver | The smallest distance is enough | focus: 0
-step: 2. Skip the full sort | A fully sorted line is for the moment when you need every number in order | focus: 1
-step: 3. Answer | In "Next nearest, not a full sort", Answer is the last stop, after Heap. The note "poll" is what you check on this stop: Answer means poll at this moment. | focus: 2
-:::
-
 ### 3.1 You need a few values
-
-:::steps
-title: You need a few values
-subtitle: Like a worked trace of You need a few values
-nodes: 4, 1, 7, 3 | 1, 3, 4, 7 | MinHeapDemo | 2
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 4, 1, 7, 3 | If you sort all of 4, 1, 7, 3, you get 1, 3, 4, 7. | focus: 0
-step: 2. 1, 3, 4, 7 | The last two numbers are the top 2, except their order looks reversed when the sort runs from small to large. | focus: 1
-step: 3. MinHeapDemo | On four numbers the difference is small. | focus: 2
-step: 4. 2 | The difference shows when the list has a huge number of values and you want the 2 largest, or the 10 largest. | focus: 3
-:::
 
 If you sort all of `4, 1, 7, 3`, you get `1, 3, 4, 7`. The last two numbers are the top 2, except their order looks reversed when the sort runs from small to large. On four numbers the difference is small. The difference shows when the list has a huge number of values and you want the 2 largest, or the 10 largest. The heap then holds only K seats. It does not build a new sorted copy of the whole list.
 
@@ -226,18 +148,6 @@ Remember this line in an interview. "I want the K largest, the heap is a min-hea
 Ola asks for the next nearest driver without sorting every driver in the city. The nearest driver is the smallest distance, so one poll on a min-heap is enough for that question. If the question is a short list of the largest scores instead, the size limit from the previous section keeps those seats and drops the current smallest. Uber could use the same public idea. Neither picture is a private fleet size.
 
 ### 3.2 The heap is not a sorted print
-
-:::steps
-title: The heap is not a sorted print
-subtitle: Like a worked trace of The heap is not a sorted print
-nodes: poll | 5, 1, 3 | [1, 5, 3] | 1
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. poll | The promise of a heap is only about the root: the next will give the smallest. | focus: 0
-step: 2. 5, 1, 3 | It does not promise that printing the object will show the whole line sorted. | focus: 1
-step: 3. [1, 5, 3] | is in the right place, at the root. | focus: 2
-step: 4. 1 | and are children, and they are not sorted against each other. | focus: 3
-:::
 
 The promise of a heap is only about the root: the next `poll` will give the smallest. It does not promise that printing the object will show the whole line sorted. After `5, 1, 3` the layout is `[1, 5, 3]`. `1` is in the right place, at the root. `5` and `3` are children, and they are not sorted against each other. `5` is on the left, `3` is on the right, and `3` is smaller. A binary search tree would break its rule with this shape. For a heap it is fine, because both children are larger than the parent `1`.
 

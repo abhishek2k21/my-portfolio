@@ -14,40 +14,11 @@ Is chapter mein char stops hain: ReentrantLock, finally, tryLock, Fairness. Har 
 
 ## 1. ReentrantLock
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: ReentrantLock
-subtitle: Jaise Paytm order 12 ka total 100 lock se dikhaye
-nodes: Lock | Add | Unlock
-captions: enter | 60 or 40 | leave
-pill: ok | focus
-step: 1. Lock | Order 12 aur amount 100 is node Lock pe rakho. lock andar jaane ki permission hai. unlock woh permission wapas karna hai. | focus: 0
-step: 2. Add | Ab Add pe jao aur sample chalao. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. | focus: 1
-step: 3. Unlock | Akhiri node Unlock pe boundary check karo. unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. ReentrantLock explicit lock hai. Aap lock call karte ho aur unlock call karte ho. synchronized jaisa automatic end nahi hota. Execution chhoti hai: order 12, amount 100. Do threads 60 aur 40 jodte hain, order 12 ka total 100 hota hai. Uske baad ReentrantLock woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. lock ke baad exception aaye aur unlock na ho to lock phansa rehta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe ReentrantLock kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 lock aur unlock
-
-:::steps
-title: lock aur unlock
-subtitle: Jaise Paytm aur lock aur unlock
-nodes: Lock | Add | Unlock
-captions: enter | 60 or 40 | leave
-pill: ok | focus
-step: 1. Lock | Order 12 aur amount 100 is node Lock pe rakho. lock andar jaane ki permission hai. unlock woh permission wapas karna hai. | focus: 0
-step: 2. Add | Ab Add pe jao aur sample chalao. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. | focus: 1
-step: 3. Unlock | Akhiri node Unlock pe boundary check karo. unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. | focus: 2
-:::
 
 lock aur unlock ka matlab yeh hai. lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -88,40 +59,11 @@ total 100 order 12
 
 ### 1.2 synchronized se farak
 
-:::steps
-title: synchronized se farak
-subtitle: Jaise Paytm aur synchronized se farak
-nodes: Explicit | Try | Fair
-captions: unlock | optional | policy
-pill: ok | focus
-step: 1. Explicit | Order 12 aur amount 100 is node Explicit pe rakho. ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta. | focus: 0
-step: 2. Try | Ab Try pe jao aur sample chalao. Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye. | focus: 1
-step: 3. Fair | Akhiri node Fair pe boundary check karo. Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye. Is walk ka naam synchronized se farak hai. ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. synchronized se farak ko edge ke bina chhodna nahi chahiye.
 
 ## 2. finally
-
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: finally
-subtitle: Jaise Paytm order 12 exception pe bhi unlock dikhaye
-nodes: Try | Throw | Finally
-captions: work | boom | unlock
-pill: ok | focus
-step: 1. Try | Order 12 aur amount 100 is node Try pe rakho. Exception lock ko khud unlock nahi karti. Aapko finally chahiye. | focus: 0
-step: 2. Throw | Ab Throw pe jao aur sample chalao. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. | focus: 1
-step: 3. Finally | Akhiri node Finally pe boundary check karo. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. finally woh block hai jo exception ho ya na ho, chalta hai. Unlock yahin likho. Hisaab ya status check zor se bolo. Order 12 ka lock do baar liya, ek unlock ke baad bhi held rehta hai, doosre unlock pe free hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Amount 100 wala yeh concrete line hi finally padhne ka matlab hai.
 
@@ -129,33 +71,11 @@ Page band karne se pehle break bina dekhe bolo. try ke bahar unlock likhoge to e
 
 ### 2.1 Exception pe bhi
 
-:::steps
-title: Exception pe bhi
-subtitle: Jaise Paytm aur Exception pe bhi
-nodes: Try | Throw | Finally
-captions: work | boom | unlock
-pill: ok | focus
-step: 1. Try | Order 12 aur amount 100 is node Try pe rakho. Exception lock ko khud unlock nahi karti. Aapko finally chahiye. | focus: 0
-step: 2. Throw | Ab Throw pe jao aur sample chalao. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. | focus: 1
-step: 3. Finally | Akhiri node Finally pe boundary check karo. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. | focus: 2
-:::
-
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi Exception pe bhi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. Amount 100 ko Exception pe bhi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Exception pe bhi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 2.2 Hold count
-
-:::steps
-title: Hold count
-subtitle: Jaise Paytm aur Hold count
-nodes: Twice | One | Free
-captions: hold 2 | still held | then free
-pill: ok | focus
-step: 1. Twice | Order 12 aur amount 100 is node Twice pe rakho. Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. | focus: 0
-step: 2. One | Ab One pe jao aur sample chalao. Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Free | Akhiri node Free pe boundary check karo. Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Is case ke saath sample order 12 aur amount 100 bhi rakho. Right side pe naam Hold count likho. Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -189,40 +109,11 @@ free false order 12
 
 ## 3. tryLock
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: tryLock
-subtitle: Jaise Paytm order 12 wait forever na kare dikhaye
-nodes: Try | False | Leave
-captions: ask | busy | other path
-pill: ok | focus
-step: 1. Try | Order 12 aur amount 100 is node Try pe rakho. tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. | focus: 0
-step: 2. False | Ab False pe jao aur sample chalao. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile. | focus: 1
-step: 3. Leave | Akhiri node Leave pe boundary check karo. False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ke liye tryLock false aaye to user ko busy bolo, hamesha wait mat karo. Is walk ka naam tryLock hai. tryLock turant ya timeout pe batata hai lock mila ya nahi. Nahi mila to aap doosra faisla le sakte ho. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Same thread pe tryLock true hota hai kyunki lock reentrant hai. Yeh doosre thread wala false nahi hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. tryLock ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Wait forever nahi
-
-:::steps
-title: Wait forever nahi
-subtitle: Jaise Paytm aur Wait forever nahi
-nodes: Try | False | Leave
-captions: ask | busy | other path
-pill: ok | focus
-step: 1. Try | Order 12 aur amount 100 is node Try pe rakho. tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. | focus: 0
-step: 2. False | Ab False pe jao aur sample chalao. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile. | focus: 1
-step: 3. Leave | Akhiri node Leave pe boundary check karo. False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. | focus: 2
-:::
 
 Reviewer poochta hai ki Wait forever nahi ek request pe kya badalta hai. tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
@@ -230,40 +121,11 @@ Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Wait forever nahi 
 
 ### 3.2 Same thread true
 
-:::steps
-title: Same thread true
-subtitle: Jaise Paytm aur Same thread true
-nodes: Hold | Try | Count
-captions: already in | true | plus one
-pill: ok | focus
-step: 1. Hold | Order 12 aur amount 100 is node Hold pe rakho. Same thread already owner ho to tryLock true hota hai aur hold count badhta hai. | focus: 0
-step: 2. Try | Ab Try pe jao aur sample chalao. Order 12 ke method ke andar dubara tryLock amount 100 ke hisaab ko rokta nahi, count badhta hai. | focus: 1
-step: 3. Count | Akhiri node Count pe boundary check karo. Har true pe ek unlock chahiye. Bhool gaye to bahar wala thread andar nahi aayega. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Same thread already owner ho to tryLock true hota hai aur hold count badhta hai. Execution chhoti hai: order 12, amount 100. Order 12 ke method ke andar dubara tryLock amount 100 ke hisaab ko rokta nahi, count badhta hai. Uske baad Same thread true woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Har true pe ek unlock chahiye. Bhool gaye to bahar wala thread andar nahi aayega. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Same thread true kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ## 4. Fairness
-
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Fairness
-subtitle: Jaise Paytm order 12 ki line ka order dikhaye
-nodes: Arrive | Queue | Enter
-captions: first | wait | oldest
-pill: ok | focus
-step: 1. Arrive | Order 12 aur amount 100 is node Arrive pe rakho. Fairness ka matlab hai jo pehle aaya woh pehle lock paye, starvation kam ho. | focus: 0
-step: 2. Queue | Ab Queue pe jao aur sample chalao. Order 12 ke waiters amount 100 ke lock ke liye line mein lagen to fair mode purane ko chunta hai. | focus: 1
-step: 3. Enter | Akhiri node Enter pe boundary check karo. Fairness business fairness nahi hai. Woh sirf lock ki line hai, payment priority nahi. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ki chhoti critical section pe unfair aksar kaafi hota hai. Right side pe naam Fairness likho. Fair lock sabse purane waiter ko pehle andar aane deta hai. Unfair lock kisi ko pehle jhaankne de sakta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -271,33 +133,11 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Fair lo
 
 ### 4.1 Line ka order
 
-:::steps
-title: Line ka order
-subtitle: Jaise Paytm aur Line ka order
-nodes: Arrive | Queue | Enter
-captions: first | wait | oldest
-pill: ok | focus
-step: 1. Arrive | Order 12 aur amount 100 is node Arrive pe rakho. Fairness ka matlab hai jo pehle aaya woh pehle lock paye, starvation kam ho. | focus: 0
-step: 2. Queue | Ab Queue pe jao aur sample chalao. Order 12 ke waiters amount 100 ke lock ke liye line mein lagen to fair mode purane ko chunta hai. | focus: 1
-step: 3. Enter | Akhiri node Enter pe boundary check karo. Fairness business fairness nahi hai. Woh sirf lock ki line hai, payment priority nahi. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Line ka order hai. Fairness ka matlab hai jo pehle aaya woh pehle lock paye, starvation kam ho. Order 12 ke waiters amount 100 ke lock ke liye line mein lagen to fair mode purane ko chunta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Fairness business fairness nahi hai. Woh sirf lock ki line hai, payment priority nahi. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Line ka order ko handle karna hai. Naam Line ka order ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 Kab unfair theek hai
-
-:::steps
-title: Kab unfair theek hai
-subtitle: Jaise Paytm aur Kab unfair theek hai
-nodes: Short | Fast | Unfair
-captions: tiny block | more throughput | default
-pill: ok | focus
-step: 1. Short | Order 12 aur amount 100 is node Short pe rakho. Unfair default isliye hota hai kyunki jo thread already CPU pe hai woh jaldi khatam karke nikal jata hai. | focus: 0
-step: 2. Fast | Ab Fast pe jao aur sample chalao. Order 12 amount 100 ka add chhota hai, isliye unfair lock theek rehta hai. | focus: 1
-step: 3. Unfair | Akhiri node Unfair pe boundary check karo. Lambi critical section aur unfair mil jayein to koi thread bhookha reh sakta hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Unfair default isliye hota hai kyunki jo thread already CPU pe hai woh jaldi khatam karke nikal jata hai. Hisaab ya status check zor se bolo. Order 12 amount 100 ka add chhota hai, isliye unfair lock theek rehta hai. Amount 100 wala yeh concrete line hi Kab unfair theek hai padhne ka matlab hai.
 

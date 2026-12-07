@@ -15,36 +15,7 @@ docker network create demo-net network banata hai. docker run --network demo-net
 
 ## 1. Bridge
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: Bridge
-subtitle: Jaise Uber Bridge dikhaye
-nodes: Default | User | Name
-captions: ip | dns | set
-pill: ok | focus
-step: 1. Default | Default bridge IP deta hai, naam DNS nahi. | focus: 0
-step: 2. User | User-defined bridge naam se resolve karta hai. | focus: 1
-step: 3. Name | --name woh DNS naam hai. | focus: 2
-:::
-
 ### 1.1 Default aur user-defined
-
-:::steps
-title: Default aur user-defined
-subtitle: Jaise Uber aur Default aur user-defined
-nodes: Default | User | Name
-captions: ip | dns | set
-pill: ok | focus
-step: 1. Default | Default bridge IP deta hai, naam DNS nahi. | focus: 0
-step: 2. User | User-defined bridge naam se resolve karta hai. | focus: 1
-step: 3. Name | --name woh DNS naam hai. | focus: 2
-:::
 
 Purane tutorials --link use karte the. Woh legacy hai. Naye code mein user-defined network use karo. docker network create demo-net ek bridge banata hai. Dono containers ko --network demo-net do. Phir web ke andar se ping ya curl api kaam karta hai, jab api sun raha ho. IP yaad mat rakho. Container recreate pe IP badal sakti hai. Naam rehta hai. Isliye config mein IP mat likho. Naam likho. docker network ls sab networks dikhata hai. bridge naam ka default alag hai demo-net se.
 
@@ -52,53 +23,13 @@ Ek container kai networks pe ho sakta hai, lekin shuru mein ek rakho. Naam uniqu
 
 ### 1.2 localhost galat hai
 
-:::steps
-title: localhost galat hai
-subtitle: Jaise Uber aur localhost galat hai
-nodes: Self | Peer | Host
-captions: local | name | port
-pill: ok | focus
-step: 1. Self | Container ka localhost wahi container hai. | focus: 0
-step: 2. Peer | Doosra container uske naam se milta hai. | focus: 1
-step: 3. Host | Host published port se milta hai. | focus: 2
-:::
-
 web ke andar curl http://localhost:8080 web ko hi poochta hai, api ko nahi. Agar api alag container hai to URL http://api:8080 hona chahiye, us port pe jo api container ke andar sunta hai. Woh port -p wala host port nahi hai. -p 8080:80 ka matlab host 8080, container 80. Container se container ko 80 pe bolna hai, 8080 pe nahi, jab 80 andar ka port ho. Yeh double confusion hai: localhost galat host hai, aur port galat side ka ho sakta hai. Dono ko alag se check karo.
 
 Host se test karte waqt curl http://127.0.0.1:8080 published mapping use karta hai. Container ke andar wahi URL galat ho sakta hai. Debug mein yeh likho ki aap kahan khade ho. docker exec web curl ... andar ka test hai. Laptop ka curl bahar ka test hai. Dono fail alag reasons se hote hain. exec tab kaam karta hai jab container mein curl ho. Nahin ho to ek debugging image se network pe temporarily chalao. Sample mein command ka shape kaafi hai.
 
 ## 2. Publish
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: Publish
-subtitle: Jaise Uber Publish dikhaye
-nodes: Map | All | One
-captions: -p | ip | loop
-pill: ok | focus
-step: 1. Map | -p host port ko container port se jodta hai. | focus: 0
-step: 2. All | Bina IP ke publish saari host interfaces pe ho sakta hai. | focus: 1
-step: 3. One | 127.0.0.1:8080:80 sirf local host ko deta hai. | focus: 2
-:::
-
 ### 2.1 Host tak rasta
-
-:::steps
-title: Host tak rasta
-subtitle: Jaise Uber aur Host tak rasta
-nodes: Map | All | One
-captions: -p | ip | loop
-pill: ok | focus
-step: 1. Map | -p host port ko container port se jodta hai. | focus: 0
-step: 2. All | Bina IP ke publish saari host interfaces pe ho sakta hai. | focus: 1
-step: 3. One | 127.0.0.1:8080:80 sirf local host ko deta hai. | focus: 2
-:::
 
 -p 8080:80 har interface pe 8080 khol sakta hai. Laptop ke doosre machines bhi aa sakte hain agar firewall na roke. -p 127.0.0.1:8080:80 sirf us machine ke loopback pe kholta hai. Demo ke liye loopback safer hai. Production mein reverse proxy aksar 80 ya 443 sunta hai aur container tak andar ke network se jaata hai, host pe app port publish kiye bina. Woh baad ka design hai. Abhi -p ko samjho: yeh DNS naam nahi hai. Yeh host ka socket hai.
 
@@ -106,53 +37,13 @@ Publish tabhi kaam karta hai jab container ke andar koi us port pe sun raha ho. 
 
 ### 2.2 host aur none
 
-:::steps
-title: host aur none
-subtitle: Jaise Uber aur host aur none
-nodes: Host | None | Bridge
-captions: share | off | default
-pill: ok | focus
-step: 1. Host | host network host ka namespace le leta hai. | focus: 0
-step: 2. None | none network hata deta hai. | focus: 1
-step: 3. Bridge | Roz ka kaam bridge pe rakho. | focus: 2
-:::
-
 --network host container ko alag IP nahi deta. Woh host ke ports share karta hai. -p ka koi matlab nahi rehta. Do containers same port nahi sun sakte. Isolation kam hai. Linux Docker Engine pe yeh sach hai. Docker Desktop ek VM ke through chalata hai, isliye host network wahan expect se alag ho sakta hai. Interview mein bolo: host network tab jab aap isolation chodna chahte ho, warna user-defined bridge. none tab jab container ko network nahi chahiye, jaise ek batch job jo sirf files padhe.
 
 Internal network, Compose mein internal: true, us network ko bahar se nahi kholta. Databases ke liye yeh useful hai: api unhe naam se dekhe, laptop seedha na dekhe. Publish sirf web pe rakho. DB pe -p mat lagao demo mein bhi, jab tak aap host se psql na chahte ho. Agar chahte ho to 127.0.0.1 pe publish karo, 0.0.0.0 pe nahi. Yeh chhota rule data ko laptop ke Wi-Fi se bachata hai. Company VPC ka diagram yahan nahi hai. Sirf Docker network types hain.
 
 ## 3. Inspect aur debug
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: Inspect aur debug
-subtitle: Jaise Uber Inspect aur debug dikhaye
-nodes: Ls | Inspect | Exec
-captions: nets | members | curl
-pill: ok | focus
-step: 1. Ls | network ls saari networks dikhata hai. | focus: 0
-step: 2. Inspect | inspect members dikhata hai. | focus: 1
-step: 3. Exec | exec se andar curl chalao. | focus: 2
-:::
-
 ### 3.1 Kaun juda hai
-
-:::steps
-title: Kaun juda hai
-subtitle: Jaise Uber aur Kaun juda hai
-nodes: Ls | Inspect | Exec
-captions: nets | members | curl
-pill: ok | focus
-step: 1. Ls | network ls saari networks dikhata hai. | focus: 0
-step: 2. Inspect | inspect members dikhata hai. | focus: 1
-step: 3. Exec | exec se andar curl chalao. | focus: 2
-:::
 
 docker network inspect demo-net ke Containers object mein naam aur IP hote hain. Agar api list mein nahi, to woh network pe nahi hai. docker network connect demo-net api baad mein jod sakta hai, recreate ke bina. Disconnect alag karta hai. Running container ko move kar sakte ho. Phir bhi naye run mein --network likhna better hai taaki compose ya script bhool na jaaye. Inspect ka IP example hai. Use config mein copy mat karna.
 
@@ -160,53 +51,13 @@ DNS fail ka message curl se Could not resolve host api hota hai. Iska matlab naa
 
 ### 3.2 Zyada networks
 
-:::steps
-title: Zyada networks
-subtitle: Jaise Uber aur Zyada networks
-nodes: One | Front | Back
-captions: start | web | db
-pill: ok | focus
-step: 1. One | Shuru mein ek network kaafi hai. | focus: 0
-step: 2. Front | Web ko publish do. | focus: 1
-step: 3. Back | Database ko sirf andar ka naam do. | focus: 2
-:::
-
 Ek simple shape: demo-net pe web aur api. Sirf web pe -p. api ko web naam se bulaye. Database ho to woh bhi demo-net pe, bina publish. api database ko db:5432 bole. Laptop db:5432 nahi bol sakta. Yeh theek hai. Aap chahte bhi yahi ho. Agar aap laptop se db chahte ho to alag se loopback publish, permanently nahi. Compose agle chapter mein yahi shape file mein likhega. Abhi do docker run commands se samajh lo.
 
 Network ko docker network rm demo-net se hatao jab koi container attached na ho. In use error aayega warna. Pehle containers hatao. Default bridge ko rm mat karna. Woh Docker ka apna hai. demo-net aapka hai. Shared machine pe doosre ka network mat hatana. Naam demo-net isliye hai taaki woh clearly tutorial lage. Production naam team deti hai. Yahan koi company subnet invent nahi hai.
 
 ## 4. Galat assumption
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: Galat assumption
-subtitle: Jaise Uber Galat assumption dikhaye
-nodes: Recreate | Name | Config
-captions: new | stay | name
-pill: ok | focus
-step: 1. Recreate | Naya container naya IP le sakta hai. | focus: 0
-step: 2. Name | Naam tab tak rehta hai jab tak aap wahi --name do. | focus: 1
-step: 3. Config | Config mein naam likho, IP nahi. | focus: 2
-:::
-
 ### 4.1 IP stable nahi
-
-:::steps
-title: IP stable nahi
-subtitle: Jaise Uber aur IP stable nahi
-nodes: Recreate | Name | Config
-captions: new | stay | name
-pill: ok | focus
-step: 1. Recreate | Naya container naya IP le sakta hai. | focus: 0
-step: 2. Name | Naam tab tak rehta hai jab tak aap wahi --name do. | focus: 1
-step: 3. Config | Config mein naam likho, IP nahi. | focus: 2
-:::
 
 Log inspect se IP copy karke application.properties mein daal dete hain. Agli deploy pe IP badal jaata hai aur app toot jaata hai. Env variable API_BASE=http://api:8080 rakho. Woh naam network ke saath chalta hai. Properties file image mein bake karke IP rakhna dono galtiyan ek saath hain: layer mein environment, aur unstable address. Runtime -e use karo. Sample mein APP jaisa naam kaafi hai. Koi real service discovery product yahan required nahi.
 
@@ -214,54 +65,15 @@ Restart policy container ko wapas la sakti hai, IP phir bhi badal sakta hai. --r
 
 ### 4.2 Security chhota sa
 
-:::steps
-title: Security chhota sa
-subtitle: Jaise Uber aur Security chhota sa
-nodes: Publish | Loop | Db
-captions: less | demo | inside
-pill: ok | focus
-step: 1. Publish | Jo port bahar nahi chahiye, use publish mat karo. | focus: 0
-step: 2. Loop | Demo publish loopback pe rakho. | focus: 1
-step: 3. Db | Database andar ke naam pe rakho. | focus: 2
-:::
-
 Har container ko -p de dena laptop ko server bana deta hai. Wi-Fi pe koi aur aapka demo DB khol sakta hai agar password demo hai aur bind 0.0.0.0 hai. Demo password ko public port pe mat rakhna. Ya to publish hatao, ya 127.0.0.1 pe rakho. Yeh local safety hai, company firewall ka claim nahi. Aap apni machine ke liye zimmedar ho. Course commands example hain. Unhe open network pe blindly mat chalao.
 
 Image ke andar se bahar ka network bhi ek faisla hai. none network us faisle ko band karta hai. Jo container sirf file convert kare, use network nahi chahiye. Kam network kam risk. Yeh perfect security nahi hai. Kernel share ab bhi hai. Phir bhi default har cheez ko publish mat karo. Interview mein ek sentence: user-defined bridge for name, publish only the edge, database unpublished. Itna kaafi hai.
 
 ## 5. Commands aur config
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Uber config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Uber config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Dono containers same user-defined network pe hain. api ka koi host publish nahi hai. IPs example nahi dikhaye gaye, kyunki woh stable nahi hote.
 
@@ -292,16 +104,6 @@ Example output, CI mein nahi chalta:
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Uber ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

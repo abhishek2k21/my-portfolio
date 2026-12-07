@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Request ke andar exception, Status mapping, Err
 
 ## 1. Request ke andar exception
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Request ke andar exception
-subtitle: Jaise Ola order 12 ki miss advice tak jaye dikhaye
-nodes: Find | Miss | Throw
-captions: lookup 12 | no row | exception
-pill: ok | focus
-step: 1. Find | Order 12 aur amount 100 is node Find pe rakho. Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. | focus: 0
-step: 2. Miss | Ab Miss pe jao aur sample chalao. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. | focus: 1
-step: 3. Throw | Akhiri node Throw pe boundary check karo. Null return karke aage badhoge to caller 200 samajh lega aur missing order chhup jayega. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Controller exception phenk sakta hai. Advice, ek alag class, use pakad kar response banati hai. Execution chhoti hai: order 12, amount 100. Order 12 missing ho to method exception phenkti hai aur advice 404 banati hai, amount 100 yahan aata hi nahi. Uske baad Request ke andar exception woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Har method mein alag try catch se body copy ho jati hai aur ek jagah format badalna mushkil ho jata hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Request ke andar exception kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Controller throw karta hai
-
-:::steps
-title: Controller throw karta hai
-subtitle: Jaise Ola aur Controller throw karta hai
-nodes: Find | Miss | Throw
-captions: lookup 12 | no row | exception
-pill: ok | focus
-step: 1. Find | Order 12 aur amount 100 is node Find pe rakho. Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. | focus: 0
-step: 2. Miss | Ab Miss pe jao aur sample chalao. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. | focus: 1
-step: 3. Throw | Akhiri node Throw pe boundary check karo. Null return karke aage badhoge to caller 200 samajh lega aur missing order chhup jayega. | focus: 2
-:::
 
 Controller throw karta hai ka matlab yeh hai. Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -55,57 +26,17 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Null return karke
 
 ### 1.2 Advice pakadti hai
 
-:::steps
-title: Advice pakadti hai
-subtitle: Jaise Ola aur Advice pakadti hai
-nodes: Throw | Advice | Body
-captions: domain error | one handler | status
-pill: ok | focus
-step: 1. Throw | Order 12 aur amount 100 is node Throw pe rakho. Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai. | focus: 0
-step: 2. Advice | Ab Advice pe jao aur sample chalao. Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Body | Akhiri node Body pe boundary check karo. Advice mein Exception ko sabse upar pakad loge to specific 404 wala handler kabhi nahi chalega. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Advice pakadti hai hai. Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Advice mein Exception ko sabse upar pakad loge to specific 404 wala handler kabhi nahi chalega. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Advice pakadti hai ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Status mapping
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Status mapping
-subtitle: Jaise Ola order 12 missing 404 ban jaye dikhaye
-nodes: Id | Miss | 404
-captions: 12 | no row | not found
-pill: ok | focus
-step: 1. Id | Order 12 aur amount 100 is node Id pe rakho. 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. | focus: 0
-step: 2. Miss | Ab Miss pe jao aur sample chalao. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. | focus: 1
-step: 3. 404 | Akhiri node 404 pe boundary check karo. 404 aur 401 ko mix mat karo. 401 ka matlab login nahi hai, row missing nahi. | focus: 2
-:::
-
 Ek hi order ki kahani rakho. Mapping yeh table hai ki kaun si exception kaun sa status banegi. Not found 404 hai, bad input 400 hai. Hisaab ya status check zor se bolo. Order 12 missing pe 404 aata hai. Amount 100 rule tootne pe 400 aata hai. Amount 100 wala yeh concrete line hi Status mapping padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. Dono ko 500 kar doge to client retry karega ya user ko galat message dikhayega. Phir success sample dobara bolo: order 12, amount 100, naam Status mapping. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Not found se 404
-
-:::steps
-title: Not found se 404
-subtitle: Jaise Ola aur Not found se 404
-nodes: Id | Miss | 404
-captions: 12 | no row | not found
-pill: ok | focus
-step: 1. Id | Order 12 aur amount 100 is node Id pe rakho. 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. | focus: 0
-step: 2. Miss | Ab Miss pe jao aur sample chalao. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. | focus: 1
-step: 3. 404 | Akhiri node 404 pe boundary check karo. 404 aur 401 ko mix mat karo. 401 ka matlab login nahi hai, row missing nahi. | focus: 2
-:::
 
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. Safe walk mein order 12 aur amount 100 hai. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. Yahi Not found se 404 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
@@ -136,40 +67,11 @@ public class MissingOrderStatus {
 
 ### 2.2 Bad input se 400
 
-:::steps
-title: Bad input se 400
-subtitle: Jaise Ola aur Bad input se 400
-nodes: Body | Rule | 400
-captions: amount bad | rejected | client fix
-pill: ok | focus
-step: 1. Body | Order 12 aur amount 100 is node Body pe rakho. 400 tab hai jab client apni body theek karke dobara bhej sakta hai. | focus: 0
-step: 2. Rule | Ab Rule pe jao aur sample chalao. Amount 100 limit se bahar ho to 400 aata hai, order 12 save nahi hota. | focus: 1
-step: 3. 400 | Akhiri node 400 pe boundary check karo. 400 pe server ko retry se koi fayda nahi, kyunki wahi body phir fail hogi. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Amount 100 limit se bahar ho to 400 aata hai, order 12 save nahi hota. Right side pe naam Bad input se 400 likho. 400 tab hai jab client apni body theek karke dobara bhej sakta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. 400 pe server ko retry se koi fayda nahi, kyunki wahi body phir fail hogi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Bad input se 400 samjha rahe ho.
 
 ## 3. Error body
-
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Error body
-subtitle: Jaise Ola order 12 ki error body chhoti ho dikhaye
-nodes: Code | Message | Id
-captions: LIMIT | short text | 12
-pill: ok | focus
-step: 1. Code | Order 12 aur amount 100 is node Code pe rakho. Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. | focus: 0
-step: 2. Message | Ab Message pe jao aur sample chalao. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake. | focus: 1
-step: 3. Id | Akhiri node Id pe boundary check karo. Message ko translate kar sakte ho, lekin code LIMIT ko sentence mat bana do. | focus: 2
-:::
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 limit pe fail ho to body code LIMIT aur amount 100 dikhati hai. Is walk ka naam Error body hai. Error body mein stable code aur short message hota hai. Stack trace, SQL, aur password nahi hote. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
@@ -177,33 +79,11 @@ Ab sample ko jaan boojh kar todo. Har exception ka alag shape ho to client ek pa
 
 ### 3.1 Code aur message
 
-:::steps
-title: Code aur message
-subtitle: Jaise Ola aur Code aur message
-nodes: Code | Message | Id
-captions: LIMIT | short text | 12
-pill: ok | focus
-step: 1. Code | Order 12 aur amount 100 is node Code pe rakho. Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. | focus: 0
-step: 2. Message | Ab Message pe jao aur sample chalao. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake. | focus: 1
-step: 3. Id | Akhiri node Id pe boundary check karo. Message ko translate kar sakte ho, lekin code LIMIT ko sentence mat bana do. | focus: 2
-:::
-
 Reviewer poochta hai ki Code aur message ek request pe kya badalta hai. Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Code aur message ka happy path hai. Phir yeh break lagao: Message ko translate kar sakte ho, lekin code LIMIT ko sentence mat bana do. Dono check boli hui answer mein hone chahiye. Naam Code aur message ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 3.2 SQL leak nahi
-
-:::steps
-title: SQL leak nahi
-subtitle: Jaise Ola aur SQL leak nahi
-nodes: Log | Client | Safe
-captions: full detail | small body | no query
-pill: ok | focus
-step: 1. Log | Order 12 aur amount 100 is node Log pe rakho. Log mein query rakh sakte ho. Client ki body mein table ka naam aur query mat bhejo. | focus: 0
-step: 2. Client | Ab Client pe jao aur sample chalao. Order 12 amount 100 fail hone pe client ko code LIMIT dikhe, poori SQL line nahi. | focus: 1
-step: 3. Safe | Akhiri node Safe pe boundary check karo. Exception ka message seedha response mein daalna aksar leak hai, kyunki driver SQL wahi message mein daalta hai. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. Log mein query rakh sakte ho. Client ki body mein table ka naam aur query mat bhejo. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 fail hone pe client ko code LIMIT dikhe, poori SQL line nahi. Uske baad SQL leak nahi woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
@@ -230,57 +110,17 @@ code LIMIT amount 100 order 12
 
 ## 4. Unexpected 500
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Unexpected 500
-subtitle: Jaise Ola order 12 ka bug 500 ban jaye dikhaye
-nodes: Bug | Catch | 500
-captions: unplanned | advice | server error
-pill: ok | focus
-step: 1. Bug | Order 12 aur amount 100 is node Bug pe rakho. 500 ka matlab server apna wada poora nahi kar paya. Yeh client ki body ki galti nahi hai. | focus: 0
-step: 2. Catch | Ab Catch pe jao aur sample chalao. Order 12 amount 100 process karte waqt unexpected exception 500 ban jati hai. | focus: 1
-step: 3. 500 | Akhiri node 500 pe boundary check karo. 500 pe client ko turant same body retry karne ko mat kaho, pehle log dekho. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ke beech null pointer aaye to client ko 500 milta hai, stack nahi. Right side pe naam Unexpected 500 likho. Jo exception aapne sochi nahi thi woh 500 hai. Client ko generic message do, detail log mein rakho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. 500 ko 200 mein wrap karna monitoring ko andha kar deta hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Unexpected 500 samjha rahe ho. Naam Unexpected 500 ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.1 500 ka matlab
 
-:::steps
-title: 500 ka matlab
-subtitle: Jaise Ola aur 500 ka matlab
-nodes: Bug | Catch | 500
-captions: unplanned | advice | server error
-pill: ok | focus
-step: 1. Bug | Order 12 aur amount 100 is node Bug pe rakho. 500 ka matlab server apna wada poora nahi kar paya. Yeh client ki body ki galti nahi hai. | focus: 0
-step: 2. Catch | Ab Catch pe jao aur sample chalao. Order 12 amount 100 process karte waqt unexpected exception 500 ban jati hai. | focus: 1
-step: 3. 500 | Akhiri node 500 pe boundary check karo. 500 pe client ko turant same body retry karne ko mat kaho, pehle log dekho. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd 500 ka matlab hai. 500 ka matlab server apna wada poora nahi kar paya. Yeh client ki body ki galti nahi hai. Order 12 amount 100 process karte waqt unexpected exception 500 ban jati hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. 500 pe client ko turant same body retry karne ko mat kaho, pehle log dekho. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo 500 ka matlab ko handle karna hai. Naam 500 ka matlab ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 Log aur response
-
-:::steps
-title: Log aur response
-subtitle: Jaise Ola aur Log aur response
-nodes: Log | Body | User
-captions: stack | generic | no secret
-pill: ok | focus
-step: 1. Log | Order 12 aur amount 100 is node Log pe rakho. Log engineer ke liye hai. Response user aur client ke liye hai. Dono mein same text mat daalo. | focus: 0
-step: 2. Body | Ab Body pe jao aur sample chalao. Order 12 ki failure ka stack log mein hai, aur client ko sirf generic 500 aur amount 100 ka reference milta hai. | focus: 1
-step: 3. User | Akhiri node User pe boundary check karo. Response mein server ka path ya library version likhoge to attacker ko map mil jata hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Log engineer ke liye hai. Response user aur client ke liye hai. Dono mein same text mat daalo. Hisaab ya status check zor se bolo. Order 12 ki failure ka stack log mein hai, aur client ko sirf generic 500 aur amount 100 ka reference milta hai. Amount 100 wala yeh concrete line hi Log aur response padhne ka matlab hai.
 

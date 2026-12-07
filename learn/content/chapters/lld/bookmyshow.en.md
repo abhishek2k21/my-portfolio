@@ -14,38 +14,9 @@ The classes: MovieSeat keeps a code and a booked flag. SmallHall keeps a map of 
 
 ## 1. One screen
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: One screen
-subtitle: Like Paytm showing two seats A1 and A2
-nodes: Free | Name | Taken
-captions: flag | Neha | second call
-pill: ok | focus
-step: 1. Free | The seat starts with booked false. | focus: 0
-step: 2. Name | After Neha, booked is true. | focus: 1
-step: 3. Taken | Ravi gets taken. | focus: 2
-:::
-
 The requirement: a user books one free seat, and a second user cannot take the same seat. The class is seat and the method is book. A screen name such as show-1 is possible, and version one has only one screen so the name is optional. This is not an event catalog from Paytm. Two seats exist so the neighbour can stay free. One seat shows a double book. It does not show the neighbour.
 
 ### 1.1 Free or booked
-
-:::steps
-title: Free or booked
-subtitle: Like Paytm and Free or booked
-nodes: Free | Name | Taken
-captions: flag | Neha | second call
-pill: ok | focus
-step: 1. Free | The seat starts with booked false. | focus: 0
-step: 2. Name | After Neha, booked is true. | focus: 1
-step: 3. Taken | Ravi gets taken. | focus: 2
-:::
 
 The state has two values, not three. Dry run: booked is false, book Neha, booked is true, book Ravi, the flag stays true. The edge is a third state named hold, which people call a lock. Version one has no hold. If you add hold with no timeout, the seat can stick forever. An app like Paytm keeps a timer. The lesson does not. Say: version one is free or booked. Hold is version two with a clock.
 
@@ -53,55 +24,15 @@ The user name is a string. The dry run uses Neha and Ravi. The edge is an empty 
 
 ### 1.2 What comes later
 
-:::steps
-title: What comes later
-subtitle: Like Paytm and What comes later
-nodes: Pay | Food | Map
-captions: version two | version two | version two
-pill: ok | focus
-step: 1. Pay | Payment is not in this trace. | focus: 0
-step: 2. Food | A food combo is not in this trace. | focus: 1
-step: 3. Map | An aisle map is not in this trace. | focus: 2
-:::
-
 The version-two list: payment, food, aisle, refund of a ticket. The dry run shows A1 booked for Neha without them. The edge is writing a payment class first and dropping the seat trace. An app like Paytm takes payment. Do not guess an amount. The seat rule is true without an amount. Prove taken first, then money.
 
 A refund in version two would free the seat. The dry run has no cancel. The edge is freeing the seat right after book with no method, by setting the flag false from outside. Encapsulation would break. A cancel method in version two would reset both the flag and the name. Right now the second booking is taken, not cancel. Say the gap in the interview.
 
 ## 2. One seat
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: One seat
-subtitle: Like Paytm showing Neha books and Ravi is taken
-nodes: Open | Book | Stop
-captions: false | Neha | taken
-pill: ok | focus
-step: 1. Open | A1 is free. | focus: 0
-step: 2. Book | Neha's name is stored. | focus: 1
-step: 3. Stop | Ravi gets taken. | focus: 2
-:::
-
 The BookSeat program prints two lines: A1 booked for Neha, then A1 taken. The flag starts false, the first call sets it true, and the second call sees the flag and does not change the name. This is not a booking id from Paytm. The user name is the proof in this lesson.
 
 ### 2.1 Neha then Ravi
-
-:::steps
-title: Neha then Ravi
-subtitle: Like Paytm and Neha then Ravi
-nodes: Open | Book | Stop
-captions: false | Neha | taken
-pill: ok | focus
-step: 1. Open | A1 is free. | focus: 0
-step: 2. Book | Neha's name is stored. | focus: 1
-step: 3. Stop | Ravi gets taken. | focus: 2
-:::
 
 Read the dry run from the output. A1 booked for Neha means the flag became true and the name is Neha. A1 taken means the second call did not change the flag. The edge is replacing the name with Ravi even on taken. Then the first user is gone and the screen shows Ravi. The program does not replace. In an interview, say both lines: success stores the name, failure leaves the name. An app like Paytm applies this rule on a large hall. Here there is one seat.
 
@@ -146,55 +77,15 @@ A1 taken
 
 ### 2.2 Flag and name
 
-:::steps
-title: Flag and name
-subtitle: Like Paytm and Flag and name
-nodes: Flag | Name | Agree
-captions: boolean | string | one truth
-pill: ok | focus
-step: 1. Flag | booked is true or false. | focus: 0
-step: 2. Name | The name can be a separate field. | focus: 1
-step: 3. Agree | The two must agree. | focus: 2
-:::
-
 In the simple seat the name lives in the return string, and the program does not print a stored name again. The dry-run lines are the proof of storage. The edge is flag true and name null if you keep two fields and forget to update one. The hall program keeps one value: free or a name. One value cannot disagree with itself. In an interview, say one field, one truth, like the parking plate. Two fields belong when you also need a booked time.
 
 The code A1 is fixed. This program's dry run does not send a second code. The edge is booking A2 through this one class. MovieSeat knows one code. A second seat is a second object. The hall program keeps those two objects in a map. Do not ask the simple class to be the whole hall. The one-seat trace comes first, then the map.
 
 ## 3. The hall
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: The hall
-subtitle: Like Paytm showing A2 free and B9 missing
-nodes: A1 | A2 | Row
-captions: Neha | free | both visible
-pill: ok | focus
-step: 1. A1 | A1 goes to Neha. | focus: 0
-step: 2. A2 | A2 stays free. | focus: 1
-step: 3. Row | One line shows both. | focus: 2
-:::
-
 OneSeat prints three lines: A1 Neha, then A1=Neha A2=free, then no seat B9. The map has only A1 and A2, and the value starts as free. B9 is not put into the map. This is not a seat map from Paytm, because the layout belongs to the lesson. Two seats are enough to show the neighbour rule, and a third seat is not required.
 
 ### 3.1 The neighbour stays free
-
-:::steps
-title: The neighbour stays free
-subtitle: Like Paytm and The neighbour stays free
-nodes: A1 | A2 | Row
-captions: Neha | free | both visible
-pill: ok | focus
-step: 1. A1 | A1 goes to Neha. | focus: 0
-step: 2. A2 | A2 stays free. | focus: 1
-step: 3. Row | One line shows both. | focus: 2
-:::
 
 Dry run: book A1 for Neha succeeds, and the row is A1=Neha A2=free. A2 was never touched. The edge is book A1 also writing Neha into A2 by mistake. Then the neighbour is gone and two seats belong to one user. The program puts only one key. The row line exists to catch that bug. If you print only A1 Neha, the state of A2 stays unseen. An app like Paytm shows a row. The lesson shows the row in one string.
 
@@ -248,72 +139,21 @@ no seat B9
 
 ### 3.2 An unknown code
 
-:::steps
-title: An unknown code
-subtitle: Like Paytm and An unknown code
-nodes: Ask | Miss | Keep
-captions: B9 | no seat | map same
-pill: ok | focus
-step: 1. Ask | Ravi asks for B9. | focus: 0
-step: 2. Miss | B9 is not in the map. | focus: 1
-step: 3. Keep | A1 and A2 stay the same. | focus: 2
-:::
-
 The third line is no seat B9. containsKey is false, and put does not run. After the dry run the map size is 2, not 3. The edge is put-if-absent behaviour that turns an unknown code into a free seat. Then a user can invent a row. Version one refuses. In an interview, say the hall does not grow on a typo. An app like Paytm keeps a fixed layout. The lesson is fixed at two codes.
 
 Taken and no seat are different words. A second book on A1 is not in this dry run. That lives in BookSeat. Here B9 is no seat. The edge is calling both taken. Then the caller will retry B9, which will never become free because it does not exist. Different words, different actions. taken means wait or pick another existing seat. no seat means fix the code.
 
 ## 4. Two people, one seat
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Two people, one seat
-subtitle: Like Paytm showing a race left for version two
-nodes: First | Second | Proof
-captions: Neha | Ravi | taken
-pill: ok | focus
-step: 1. First | Neha completes first. | focus: 0
-step: 2. Second | Ravi arrives after that. | focus: 1
-step: 3. Proof | Taken is the proof of the sequence. | focus: 2
-:::
-
 Two threads booking A1 at the same time are more than version one's flag. This chapter is a single thread. The dry run is Neha then Ravi in sequence, not a race. An app like Paytm would keep a lock. The lesson does not show synchronized code. Say the race is version two and the trace is version one. Talk of a race without the sequence is unfinished.
 
 ### 4.1 Sequence first
-
-:::steps
-title: Sequence first
-subtitle: Like Paytm and Sequence first
-nodes: First | Second | Proof
-captions: Neha | Ravi | taken
-pill: ok | focus
-step: 1. First | Neha completes first. | focus: 0
-step: 2. Second | Ravi arrives after that. | focus: 1
-step: 3. Proof | Taken is the proof of the sequence. | focus: 2
-:::
 
 Sequence dry run: call 1 is Neha, call 2 is Ravi, output is booked then taken. There is no overlap. The edge is drawing a race diagram before you show these two lines. An interviewer will ask for the sequence. Show the lines, then say two threads would both see free if the check and the write are separate. In version one the check and the write are in one method, and there is still one thread. The word lock comes later.
 
 Atomic in this lesson means both steps inside one method. The taken line in the dry run proves the second call saw the first. The edge is a check in one method and a write in another, with a second thread in between. That bug belongs to version two. Keep one method for now. An app like Paytm might use a database row lock. The lesson is an in-memory map. Say where the check and the write sit, then stop.
 
 ### 4.2 Close
-
-:::steps
-title: Close
-subtitle: Like Paytm and Close
-nodes: Lines | Edge | Later
-captions: trace | B9 | payment
-pill: ok | focus
-step: 1. Lines | Say Neha, taken, and the free neighbour. | focus: 0
-step: 2. Edge | B9 is no seat. | focus: 1
-step: 3. Later | Payment and a lock are version two. | focus: 2
-:::
 
 Close with this script. A1 booked for Neha. A1 taken. A1=Neha A2=free. no seat B9. That is the dry run. The edges are a blank name and a double book that replaces the name. Do not say a payment amount. Do not describe private inventory from Paytm. You showed one seat's state and one hall's map.
 

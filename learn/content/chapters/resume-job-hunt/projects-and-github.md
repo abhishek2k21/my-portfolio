@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise Google yeh line timeline ya flow pe dikhaye
-nodes: One | Readme | Limit | Clean
-captions: repo | run | honest | rest
-pill: ok | focus
-step: 1. One | Ek project, fifteen minute. | focus: 0
-step: 2. Readme | Kaise chalta hai. | focus: 1
-step: 3. Limit | Kya dobara nahi karoge. | focus: 2
-step: 4. Clean | Khali repo hatao. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise Google aur Muh ki line
-nodes: One | Readme | Limit | Clean
-captions: repo | run | honest | rest
-pill: ok | focus
-step: 1. One | Ek project, fifteen minute. | focus: 0
-step: 2. Readme | Kaise chalta hai. | focus: 1
-step: 3. Limit | Kya dobara nahi karoge. | focus: 2
-step: 4. Clean | Khali repo hatao. | focus: 3
-:::
 
 Pehle yeh bolo: "The README says what it does, how to run it, and what I would not do again". README batata hai kya karta hai, kaise chalta hai, aur kya dobara nahi karunga.
 
@@ -54,56 +23,13 @@ Ek project jo aap fifteen minute mein chala sako. Tutorial clone mat rakho. READ
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise Google aur Flow dekho
-nodes: One | Readme | Limit | Clean
-captions: repo | run | honest | rest
-pill: ok | focus
-step: 1. One | Ek project, fifteen minute. | focus: 0
-step: 2. Readme | Kaise chalta hai. | focus: 1
-step: 3. Limit | Kya dobara nahi karoge. | focus: 2
-step: 4. Clean | Khali repo hatao. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 One: Ek project, fifteen minute. Readme: Kaise chalta hai. Limit: Kya dobara nahi karoge. Clean: Khali repo hatao. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise Google line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise Google aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 What.
 
@@ -111,56 +37,13 @@ How to run. A screenshot or a sample output. A short note on a limit. Pin it on 
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise Google aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Empty repo aur hello-world interview mein nuksan karte hain. Unhe private kar do ya hata do. | focus: 0
-step: 2. Example | Example line: The README says what it does, how to run it, and what I would not do again | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Empty repo aur hello-world interview mein nuksan karte hain.
 
 Empty repo aur hello-world interview mein nuksan karte hain. Unhe private kar do ya hata do. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "The README says what it does, how to run it, and what I would not do again" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise Google wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: It is a refund test harness. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Clone, then npm test. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Sample output is in the README. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I would split the data next time. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise Google aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: It is a refund test harness. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Clone, then npm test. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Sample output is in the README. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I would split the data next time. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ Refund test harness. Clone, npm test. Output README mein. Agli baar data alag ka
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise Google aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Network rahe to call pe chala sakta hoon. | focus: 0
-step: 2. Street | Link resume pe hai, sirf chat pe nahi. | focus: 1
-step: 3. Home | Aaj raat khali repos hataunga. | focus: 2
-step: 4. Ask | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "I can run it on a call if the network holds." — Network rahe to call pe chala sakta hoon. Street: "The link is in the resume, not only on chat." — Link resume pe hai, sirf chat pe nahi. Home: "I will delete the empty repos tonight." — Aaj raat khali repos hataunga. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise Google galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I have many repos. Please look around | focus: 0
-step: 2. Why | Look around se interviewer kho jaata hai. Ek repo se kaam dikhta hai. | focus: 1
-step: 3. Right | Iski jagah bolo: Start with this repo. The README has the run steps. It is a refund test harness | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise Google aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I have many repos. Please look around | focus: 0
-step: 2. Why | Look around se interviewer kho jaata hai. Ek repo se kaam dikhta hai. | focus: 1
-step: 3. Right | Iski jagah bolo: Start with this repo. The README has the run steps. It is a refund test harness | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "I have many repos. Please look around" mat bolo. "Start with this repo. The README has the run steps. It is a refund test harness" bolo.
 
@@ -225,69 +65,19 @@ Look around se interviewer kho jaata hai. Ek repo se kaam dikhta hai.  Yeh chara
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise Google aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: Start with this repo. The README has the run steps. It is a refund test harness | focus: 1
-step: 3. Pattern | Phir asli line: The README says what it does, how to run it, and what I would not do again | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "The README says what it does, how to run it, and what I would not do again" bolo. Secret, token, ya company code public repo mein mat daalo.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise Google galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise Google slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "I have many repos. Please look around" bol dete hain. Aap "Start with this repo. The README has the run steps. It is a refund test harness" bolo. Look around se interviewer kho jaata hai. Ek repo se kaam dikhta hai.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise Google sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

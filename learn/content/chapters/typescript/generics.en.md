@@ -15,53 +15,13 @@ In review, hunt for this pattern first. A generic is added to every function so 
 
 ## 1. Instead of any
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles the first item of a product list and a lookup by id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Instead of any
-subtitle: Like Flipkart showing how one helper remembers the type of many lists
-nodes: List | any | Bug
-captions: items | open | later
-pill: ok | focus
-step: 1. List | The list might be strings or numbers. | focus: 0
-step: 2. any | any leaves both open. | focus: 1
-step: 3. Bug | A misuse slips out later with no mark. | focus: 2
-:::
-
 ### 1.1 The problem with any
-
-:::steps
-title: The problem with any
-subtitle: Like Flipkart and The problem with any
-nodes: List | any | Bug
-captions: items | open | later
-pill: ok | focus
-step: 1. List | The list might be strings or numbers. | focus: 0
-step: 2. any | any leaves both open. | focus: 1
-step: 3. Bug | A misuse slips out later with no mark. | focus: 2
-:::
 
 any loses the link is the idea to name first. If first is typed as returning any, a SKU string and a price number become the same unknown mush after the call. A Flipkart row that prints a SKU and a row that adds a price cannot share an any result without extra checks. Assign the result to a string variable in your head. any allows it even when the list was numbers. That is the bug any hides at compile time. No runtime exception is required for the types to be wrong. When you speak, keep a linked type separate from any.
 
 Retire this slip before it becomes a habit. The helper is annotated any because the author wanted it to accept both lists today. Acceptance was the goal, and the loss of the return type was not noticed until a later line. Use a type parameter so the return matches the item, and keep any off the helper. A catalogue helper should hand a string SKU back to a string caller and a number back to a number caller. any accepts every list and forgets the item. A generic accepts the list and remembers the item.
 
 ### 1.2 A type parameter
-
-:::steps
-title: A type parameter
-subtitle: Like Flipkart and A type parameter
-nodes: T | Return | Empty
-captions: item | same | reject
-pill: ok | focus
-step: 1. T | T is the type of the list item. | focus: 0
-step: 2. Return | The return is also T. | focus: 1
-step: 3. Empty | An empty list prints rejected. | focus: 2
-:::
 
 Give the picture a name before you touch the tools. The name is T. T stands for the item type of this call. On a string list T is string, and on a number list T is number. The Flipkart sample prints narrowed:sku-a for a string list and narrowed:2 for a number list. The empty list prints rejected, because there is no first item whose type you could return. A checker uses T at compile time. The sample uses a runtime length test so the print matches the safe branch. When you speak, keep T on this call separate from the value that prints.
 
@@ -91,36 +51,7 @@ rejected
 
 ## 2. A box
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles the first item of a product list and a lookup by id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: A box
-subtitle: Like Flipkart showing how a wrapper remembers the type inside
-nodes: In | Hold | Out
-captions: value | box | same
-pill: ok | focus
-step: 1. In | The value that goes in has type T. | focus: 0
-step: 2. Hold | The box holds that type. | focus: 1
-step: 3. Out | On the way out the type stays the same. | focus: 2
-:::
-
 ### 2.1 Wrap and read
-
-:::steps
-title: Wrap and read
-subtitle: Like Flipkart and Wrap and read
-nodes: In | Hold | Out
-captions: value | box | same
-pill: ok | focus
-step: 1. In | The value that goes in has type T. | focus: 0
-step: 2. Hold | The box holds that type. | focus: 1
-step: 3. Out | On the way out the type stays the same. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A generic box. A generic box stores T and returns T, so a string in a box does not come out as a number. A Flipkart cart line can box a SKU string, and the code that opens the box still sees a string. If the get method is typed as any, the box forgot its promise. If it is typed as T, the promise holds. This is a compile-time promise. At runtime the box is just an object holding a value. When you speak, keep the value in separate from the value out.
 
@@ -128,53 +59,13 @@ Write the wrong move down, then replace it. The box is reused to store a number 
 
 ### 2.2 A list helper
 
-:::steps
-title: A list helper
-subtitle: Like Flipkart and A list helper
-nodes: Input | Output | Link
-captions: T array | T | same
-pill: ok | focus
-step: 1. Input | The input is an array of T. | focus: 0
-step: 2. Output | The output is one T. | focus: 1
-step: 3. Link | The link between them is the generic. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is The link. The useful part of a generic helper is the link: the output type is decided by the input type of this call. A Flipkart search that maps products to ids should return an array of the id type, not a fresh any array. Cover the function body and look only at the signature. You should still know what comes out. If the signature says any, the body can still be careful and the caller remains unsafe. When you speak, keep the signature separate from the call site.
 
 In review, hunt for this pattern first. The input is T and the output is hard-coded as string, so a number list pretends to return text. The link was broken on purpose, and the parameter no longer describes the return. Return T, or return a different named parameter if the output is a transformed type. Mapping a product to its id string is a transformation. Name the input type and the output type separately if they differ. A generic earns its place when the signature shows how input and output are tied.
 
 ## 3. A constraint
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles the first item of a product list and a lookup by id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: A constraint
-subtitle: Like Flipkart showing how a helper gets a minimum shape with an id
-nodes: Need | Found | Miss
-captions: id | sku-2 | missing
-pill: ok | focus
-step: 1. Need | The helper needs at least an id. | focus: 0
-step: 2. Found | A found id prints as narrowed. | focus: 1
-step: 3. Miss | A miss prints missing. | focus: 2
-:::
-
 ### 3.1 extends a shape
-
-:::steps
-title: extends a shape
-subtitle: Like Flipkart and extends a shape
-nodes: Need | Found | Miss
-captions: id | sku-2 | missing
-pill: ok | focus
-step: 1. Need | The helper needs at least an id. | focus: 0
-step: 2. Found | A found id prints as narrowed. | focus: 1
-step: 3. Miss | A miss prints missing. | focus: 2
-:::
 
 A constraint is the idea to name first. A constraint such as extends a shape with id says T may be richer, but it must have the fields you read. The Flipkart sample finds sku-2 because that object has a matching id, and it prints narrowed:sku-2. Pass a string where an array is required. The sample prints rejected, which is the runtime form of a failed constraint. At compile time the constraint stops you from calling find on items that have no id. any would have allowed the call. When you speak, keep the minimum shape separate from a richer product.
 
@@ -207,70 +98,19 @@ rejected
 
 ### 3.2 A bad value stays out
 
-:::steps
-title: A bad value stays out
-subtitle: Like Flipkart and A bad value stays out
-nodes: Call | Guard | Id
-captions: check | runtime | narrow
-pill: ok | focus
-step: 1. Call | A bad call stops at compile time. | focus: 0
-step: 2. Guard | An outside list still needs a runtime guard. | focus: 1
-step: 3. Id | Read id only when the item is an object. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Two gates. The constraint is the compile-time gate, and a runtime guard is the second gate for data the checker never saw. FindById rejects the string nope before it loops, and it returns missing when the id is simply not in the list. Those are different results. rejected means the container was wrong. missing means the container was right and the id was absent. A generic cannot replace that second gate, because erasure removed T before the JSON arrived. When you speak, keep rejected separate from missing.
 
 Say the trap out loud so you can hear it. A missing id and a bad container both return null, so the caller cannot tell them apart. One empty result hides two causes, and the UI shows the same blank for both. Use different results, such as rejected and missing, and handle each one on the screen. A Flipkart search should say the query was malformed, or say the SKU is not in the catalogue. Those are different sentences. I keep rejected and missing apart, because a bad container and an absent id are different events.
 
 ## 4. When to write one
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles the first item of a product list and a lookup by id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: When to write one
-subtitle: Like Flipkart showing write a generic when the link is real
-nodes: Identity | First | Link
-captions: same | item | T
-pill: ok | focus
-step: 1. Identity | Identity gives the same value back. | focus: 0
-step: 2. First | first gives the first item back. | focus: 1
-step: 3. Link | In both, the output is tied to the input. | focus: 2
-:::
-
 ### 4.1 Identity and first
-
-:::steps
-title: Identity and first
-subtitle: Like Flipkart and Identity and first
-nodes: Identity | First | Link
-captions: same | item | T
-pill: ok | focus
-step: 1. Identity | Identity gives the same value back. | focus: 0
-step: 2. First | first gives the first item back. | focus: 1
-step: 3. Link | In both, the output is tied to the input. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Small generics. Identity and first are the small generics worth knowing, because each one has an obvious link from input to output. A Flipkart debug helper that echoes a SKU should return that SKU's type, which is identity in miniature. If you cannot say the link in one sentence, the generic is probably early. You will meet the same idea in array map. The callback's return becomes the output item type. When you speak, keep identity separate from first.
 
 Write the wrong move down, then replace it. A beginner copies a generic signature from a library page without a second call site. The signature is legal and unused, so it adds words without a second type to justify them. Wait until two call sites need the link. Then lift the concrete type into T. One Flipkart page that only lists SKU strings does not need a generic catalogue helper yet. I add a generic when a second type appears and the output must follow the input.
 
 ### 4.2 When not to add one
-
-:::steps
-title: When not to add one
-subtitle: Like Flipkart and When not to add one
-nodes: One | Two | Guard
-captions: type | calls | still
-pill: ok | focus
-step: 1. One | When there is one type, write it directly. | focus: 0
-step: 2. Two | Think about T when two calls bring different types. | focus: 1
-step: 3. Guard | Still write a guard for network data. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is Skip the parameter. Skip the type parameter when the function's types are concrete and stable, because the reader should see string or number directly. A Flipkart label that always formats a rupee number should say number in, string out, with no T in the signature. Read the signature aloud. If T appears once and never changes the story, delete it. Generics are a compile-time tool. They do not validate JSON, and they do not replace the empty-list check. When you speak, keep a concrete signature separate from a decorative T.
 

@@ -15,36 +15,7 @@ The columns are @timestamp, level, service, cid, and msg. Those are field names,
 
 ## 1. A page, not a number
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: A page, not a number
-subtitle: Like IRCTC showing one saved page
-nodes: Table | Chart | Filter
-captions: table | chart | filter
-pill: ok | focus
-step: 1. Table | The table is columns. | focus: 0
-step: 2. Chart | A chart comes later. | focus: 1
-step: 3. Filter | The filter is KQL. | focus: 2
-:::
-
 ### 1.1 Panels
-
-:::steps
-title: Panels
-subtitle: Like IRCTC and Panels
-nodes: Table | Chart | Filter
-captions: table | chart | filter
-pill: ok | focus
-step: 1. Table | The table is columns. | focus: 0
-step: 2. Chart | A chart comes later. | focus: 1
-step: 3. Filter | The filter is KQL. | focus: 2
-:::
 
 A table is enough at the start. Build a chart when you know which field you want to count. A chart without a question is only color. This lesson has no chart, so no number has to be invented. Read the line out loud and point at the level and the message separately, because they do different jobs.
 
@@ -52,53 +23,13 @@ You pin a panel on a dashboard so the team sees the same page. A pin does not fr
 
 ### 1.2 Columns
 
-:::steps
-title: Columns
-subtitle: Like IRCTC and Columns
-nodes: Time | Cid | Msg
-captions: time | cid | msg
-pill: ok | focus
-step: 1. Time | Time is for order. | focus: 0
-step: 2. Cid | Cid is for the request. | focus: 1
-step: 3. Msg | Msg is the event. | focus: 2
-:::
-
 From the timestamp you see order. From cid you gather one request's lines. From msg you read the event. level and service sit in the middle so ERROR and checkout show. Five columns are enough. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
 
 Do not make a card number or a body into a column. That field should not be in the log at all. A dashboard shows it to even more people. The sample has no such columns. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. Saved search JSON
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Saved search JSON
-subtitle: Like IRCTC showing columns only
-nodes: Title | Columns | Sort
-captions: title | columns | sort
-pill: ok | focus
-step: 1. Title | The title is for the lesson. | focus: 0
-step: 2. Columns | Columns are fields. | focus: 1
-step: 3. Sort | The sort is descending. | focus: 2
-:::
-
 ### 2.1 What is in the file
-
-:::steps
-title: What is in the file
-subtitle: Like IRCTC and What is in the file
-nodes: Title | Columns | Sort
-captions: title | columns | sort
-pill: ok | focus
-step: 1. Title | The title is for the lesson. | focus: 0
-step: 2. Columns | Columns are fields. | focus: 1
-step: 3. Sort | The sort is descending. | focus: 2
-:::
 
 The JSON attributes hold a title, columns, and a sort. The title says lesson filter. There are no hits, no total, and no aggregations. The example output says the same: columns only. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -106,53 +37,13 @@ This is not a full Kibana saved-object export. That file is long and has ids. We
 
 ### 2.2 Title is not a claim
 
-:::steps
-title: Title is not a claim
-subtitle: Like IRCTC and Title is not a claim
-nodes: Name | Company | Keep
-captions: name | company | keep
-pill: ok | focus
-step: 1. Name | The name is a lesson. | focus: 0
-step: 2. Company | The company is a homepage. | focus: 1
-step: 3. Keep | Keep numbers out. | focus: 2
-:::
-
 The title is Checkout errors, lesson filter. That does not mean a page of IRCTC checkout errors. The company box is only the homepage. Their incident numbers are not here. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Use your own title when you save, such as demo checkout errors. Do not put a joke title on a shared dashboard. The name should tell the question. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. How you use it
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: How you use it
-subtitle: Like IRCTC showing one question
-nodes: Ask | Columns | Stop
-captions: ask | columns | stop
-pill: ok | focus
-step: 1. Ask | Ask one question. | focus: 0
-step: 2. Columns | Columns are its fields. | focus: 1
-step: 3. Stop | Stop before an extra chart. | focus: 2
-:::
-
 ### 3.1 One question
-
-:::steps
-title: One question
-subtitle: Like IRCTC and One question
-nodes: Ask | Columns | Stop
-captions: ask | columns | stop
-pill: ok | focus
-step: 1. Ask | Ask one question. | focus: 0
-step: 2. Columns | Columns are its fields. | focus: 1
-step: 3. Stop | Stop before an extra chart. | focus: 2
-:::
 
 Write the question: what are the lines for this cid. Then keep those columns. A second question, such as how many errors per minute, is another panel, and you build it when you have data. There is no data now, so there is no second panel. Read the line out loud and point at the level and the message separately, because they do different jobs.
 
@@ -160,53 +51,13 @@ Nobody reads a dashboard with too many panels. A table of five columns first. Wh
 
 ### 3.2 Refresh
 
-:::steps
-title: Refresh
-subtitle: Like IRCTC and Refresh
-nodes: Time | Auto | Care
-captions: time | auto | care
-pill: ok | focus
-step: 1. Time | You choose the time range. | focus: 0
-step: 2. Auto | Auto refresh is optional. | focus: 1
-step: 3. Care | Leave it with care. | focus: 2
-:::
-
 Auto refresh can run the query every 5 seconds. That is load on a cluster. There is no 5 second rule in the lesson. During an incident, use a short refresh, then turn it off. There is no load number here. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
 
 The last 15 minutes is a UI choice, as in the previous chapter. Do not write it as a result of this dashboard. The sample JSON has no time range at all. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the JSON
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Read the JSON
-subtitle: Like IRCTC showing attributes
-nodes: Title | Columns | Sort
-captions: title | columns | sort
-pill: ok | focus
-step: 1. Title | Title is the name. | focus: 0
-step: 2. Columns | There are five columns. | focus: 1
-step: 3. Sort | The sort is time descending. | focus: 2
-:::
-
 ### 4.1 Three keys
-
-:::steps
-title: Three keys
-subtitle: Like IRCTC and Three keys
-nodes: Title | Columns | Sort
-captions: title | columns | sort
-pill: ok | focus
-step: 1. Title | Title is the name. | focus: 0
-step: 2. Columns | There are five columns. | focus: 1
-step: 3. Sort | The sort is time descending. | focus: 2
-:::
 
 The file is small. Three things sit inside attributes. The example output says columns only. If you see a hits key in some export, do not expect it here. We left it out. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ The sort is an array: timestamp and desc. Desc means newest first. Asc is the re
 
 ### 4.2 Later chart
 
-:::steps
-title: Later chart
-subtitle: Like IRCTC and Later chart
-nodes: Count | Your | NotHere
-captions: count | your | nothere
-pill: ok | focus
-step: 1. Count | The count will be yours. | focus: 0
-step: 2. Your | Your cluster will give it. | focus: 1
-step: 3. NotHere | NotHere means not now. | focus: 2
-:::
-
 When you build a chart, the aggregation runs on your data. Do not attach that number to this course in a screenshot. The lesson ends here: columns, sort, and a question. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Lens is Kibana's chart tool. Learn it later. First you should be able to find a cid from the table. A chart without the table is blind. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Config
-subtitle: Like IRCTC reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like IRCTC keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This saved search columns is the shape of real config. No cluster stat was invented. The output below is an example, because this site does not start Elasticsearch, Logstash, or Kibana.
 
@@ -285,16 +97,6 @@ no hit count
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like IRCTC running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

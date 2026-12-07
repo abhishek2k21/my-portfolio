@@ -14,38 +14,7 @@ A fresher treats System.out and assert as the same thing. A print always runs. A
 
 ## 1. Equals
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Equals
-subtitle: Like Swiggy showing 100 and 90
-nodes: Pass | Fail | Name | Nums
-captions: 100 | 90 | total | both
-pill: ok | focus
-step: 1. Pass | 100 expected is pass total. | focus: 0
-step: 2. Fail | 90 is the fail line. | focus: 1
-step: 3. Name | total is the behaviour. | focus: 2
-step: 4. Nums | Both numbers are in the fail. | focus: 3
-:::
-
 ### 1.1 Two calls
-
-:::steps
-title: Two calls
-subtitle: Like Swiggy and Two calls
-nodes: Pass | Fail | Name | Nums
-captions: 100 | 90 | total | both
-pill: ok | focus
-step: 1. Pass | 100 expected is pass total. | focus: 0
-step: 2. Fail | 90 is the fail line. | focus: 1
-step: 3. Name | total is the behaviour. | focus: 2
-step: 4. Nums | Both numbers are in the fail. | focus: 3
-:::
 
 The eq method takes actual, expected, and a name. If they match, pass and the name. If not, fail, the name, expected, and actual. A Swiggy total of 100 is the classroom, 25 times 4. 90 is a bad multiply. You do not see only red. You see a gap of 10. The structure chapter kept methods apart. Here the message is the new part. Together they are the assert. The name total exists so two totals can be told apart. Keep the name even when there is one total. A second will arrive tomorrow.
 
@@ -78,18 +47,6 @@ fail total expected 100 actual 90
 ```
 
 ### 1.2 A throw
-
-:::steps
-title: A throw
-subtitle: Like Swiggy and A throw
-nodes: Bad | Catch | Good | No
-captions: qty | pass | 3 | crash
-pill: ok | focus
-step: 1. Bad | bad throws. | focus: 0
-step: 2. Catch | The catch says pass threw qty. | focus: 1
-step: 3. Good | 3 is pass qty 3. | focus: 2
-step: 4. No | Without a throw, fail expected throw. | focus: 3
-:::
 
 parseQty throws IllegalArgumentException qty on bad. main catches it and says pass. 3 parses and prints pass qty 3. assertThrows wants the same thing: the exception arrives, and the wrong type does not. A negative Swiggy qty should throw. In the classroom the input is the string bad, not a negative number, so the throw shows before parse. Integer.parseInt would throw NumberFormatException on bad. We stop it first so the message is qty. The message matters. An empty catch of Exception would pass everything. We check the type. We do not catch Exception.
 
@@ -133,38 +90,7 @@ pass qty 3
 
 ## 2. The message
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: The message
-subtitle: Like Swiggy showing why it failed
-nodes: Want | Got | Gap | Fix
-captions: 100 | 90 | 10 | sign
-pill: ok | focus
-step: 1. Want | Expected is 100. | focus: 0
-step: 2. Got | Actual is 90. | focus: 1
-step: 3. Gap | The gap is 10. | focus: 2
-step: 4. Fix | The multiply sign or the number. | focus: 3
-:::
-
 ### 2.1 The numbers
-
-:::steps
-title: The numbers
-subtitle: Like Swiggy and The numbers
-nodes: Want | Got | Gap | Fix
-captions: 100 | 90 | 10 | sign
-pill: ok | focus
-step: 1. Want | Expected is 100. | focus: 0
-step: 2. Got | Actual is 90. | focus: 1
-step: 3. Gap | The gap is 10. | focus: 2
-step: 4. Fix | The multiply sign or the number. | focus: 3
-:::
 
 A gap of 10 points you at the bug. 90 is often a wrong factor, not a mystery. A Swiggy total might have used the wrong qty. You start from the message, not from the whole method. Without a message you read the method. With a message you read one line. That is why assert text is expensive. Keep it short and complete. total expected 100 actual 90 is complete. total failed is short and thin. The structure chapter gave the name. Here the numbers arrive.
 
@@ -172,56 +98,13 @@ On a string compare, show expected and actual in quotes when space matters. The 
 
 ### 2.2 A weak assert
 
-:::steps
-title: A weak assert
-subtitle: Like Swiggy and A weak assert
-nodes: Bare | True | Catch | Fix
-captions: fail | weak | wide | type
-pill: ok | focus
-step: 1. Bare | A bare fail is weak. | focus: 0
-step: 2. True | assert true can hide the gap. | focus: 1
-step: 3. Catch | catch Exception is too wide. | focus: 2
-step: 4. Fix | Write the type and the numbers. | focus: 3
-:::
-
 assertTrue of actual equals 100 only gives false on a fail. You never see 90. Old tests like Swiggy might have had that pattern. Do not learn it. eq is better. assertTrue is fine when the question really is a boolean, such as cart empty. Use equals for numbers. Use the type for a throw. Three tools, three places. One tool everywhere ruins the message. AssertThrow catches IllegalArgumentException, not Exception. If a RuntimeException also passed, you would hide the wrong bug.
 
 Do not put a secret in the message. Not expected token actual token. A Swiggy session id should not appear in an assert. Classroom 100 and 90 are safe. qty is safe too. If you assert a user's phone, it will be printed in the log. Do not do that. lesson-1 as an id is fine. A real phone is not. This is the reporting rule again. An assert is also a report. It is saved in CI. Keep it clean.
 
 ## 3. How many asserts
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: How many asserts
-subtitle: Like Swiggy showing one question
-nodes: One | Two | Ask | Split
-captions: clear | maybe | same | methods
-pill: ok | focus
-step: 1. One | One question, one assert. | focus: 0
-step: 2. Two | Two parts can be one behaviour. | focus: 1
-step: 3. Ask | Ask whether it is one question. | focus: 2
-step: 4. Split | If not, two methods. | focus: 3
-:::
-
 ### 3.1 The smell
-
-:::steps
-title: The smell
-subtitle: Like Swiggy and The smell
-nodes: One | Two | Ask | Split
-captions: clear | maybe | same | methods
-pill: ok | focus
-step: 1. One | One question, one assert. | focus: 0
-step: 2. Two | Two parts can be one behaviour. | focus: 1
-step: 3. Ask | Ask whether it is one question. | focus: 2
-step: 4. Split | If not, two methods. | focus: 3
-:::
 
 total 100 and a qty throw are not one question. Two methods. On a Swiggy checkout, total and coupon are separate asserts. Put them in one test and the first fail hides the second. JUnit can stop at the first assert. Our model prints both because they are two calls, not two asserts in one method. Know the difference. The data loop in the next chapter will print three cases and will not stop. That is a different design: one rule, many rows. Here there are two rules.
 
@@ -229,74 +112,19 @@ Two parts of one behaviour: total 100 and currency INR. Together they are one pr
 
 ### 3.2 Soft asserts
 
-:::steps
-title: Soft asserts
-subtitle: Like Swiggy and Soft asserts
-nodes: Hard | Soft | Lesson | Later
-captions: stop | collect | hard | tool
-pill: ok | focus
-step: 1. Hard | The first fail stops. | focus: 0
-step: 2. Soft | Soft collects all. | focus: 1
-step: 3. Lesson | The lesson is hard. | focus: 2
-step: 4. Later | Soft waits for many fields on one screen. | focus: 3
-:::
-
 A hard assert stops at the first fail. A soft assert writes them all and fails at the end. Soft is useful on a Swiggy form with many fields. You learn hard now because the message stays direct. DataFail in the next chapter will print every row with the loop and will not stop. That is not soft. Those are many tests in one loop. Keep the names apart. Soft is inside one test. A loop is many cases. The structure chapter said one method is one test. Here too.
 
 Assignment: a new class that prints a fail line for 80 expected 100, and prints fail expected throw when the ok string does not throw. concept-model. Do not edit AssertModel.java. Do not write a real Swiggy total. 100 is a classroom value. Two or three lines. The message has expected and actual. No bare fail.
 
 ## 4. Three cases next
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Three cases next
-subtitle: Like Swiggy showing one loop
-nodes: One | Two | Three | Mid
-captions: 100 | 0 | 10 | fail
-pill: ok | focus
-step: 1. One | case 1 pass 100. | focus: 0
-step: 2. Two | case 2 pass 0. | focus: 1
-step: 3. Three | case 3 pass 10. | focus: 2
-step: 4. Mid | The second program will fail in the middle. | focus: 3
-:::
-
 ### 4.1 What you will see
-
-:::steps
-title: What you will see
-subtitle: Like Swiggy and What you will see
-nodes: One | Two | Three | Mid
-captions: 100 | 0 | 10 | fail
-pill: ok | focus
-step: 1. One | case 1 pass 100. | focus: 0
-step: 2. Two | case 2 pass 0. | focus: 1
-step: 3. Three | case 3 pass 10. | focus: 2
-step: 4. Mid | The second program will fail in the middle. | focus: 3
-:::
 
 The next chapter's loop will print three cases. 25 times 4, 10 times 0, and 5 times 2. Three rows of totals like Swiggy. One method, many data. The assertion is this same eq, inside the loop. You already understand one assert. Then you will run it three times. A fail in the middle will show, without stopping the loop. That is a data-driven assert. The structure stays. The rows change.
 
 In an interview say for now: you write expected and actual in the fail line, you catch the exact exception type, and you do not use the JUnit jar on this page. Swiggy is the story. 100 and 90 are a classroom. Then the two AssertModel lines and the two AssertThrow lines. That is enough. Do not teach the assertTrue pattern. It hides the gap.
 
 ### 4.2 Remember
-
-:::steps
-title: Remember
-subtitle: Like Swiggy and Remember
-nodes: Nums | Type | Name | Clean
-captions: both | exact | total | no secret
-pill: ok | focus
-step: 1. Nums | Write both numbers. | focus: 0
-step: 2. Type | Write the exception type. | focus: 1
-step: 3. Name | Keep the behaviour name. | focus: 2
-step: 4. Clean | No secret in the message. | focus: 3
-:::
 
 Remember four lines. Both numbers. The exact type. The behaviour name. No secret. Swiggy is the story. No jar. Those are the assertions. The next chapter will put them in a loop with three cases. You can take one assert to three rows without a new word. The same pass and fail.
 

@@ -15,36 +15,7 @@ If you only remember a vague save button, the interview answer stays fuzzy. Say 
 
 ## 1. Three objects
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: Three objects
-subtitle: Like Google showing Three objects
-nodes: Bytes | Name | Hash
-captions: file | tree | id
-pill: ok | focus
-step: 1. Bytes | The blob holds only the bytes of the file. | focus: 0
-step: 2. Name | The file name lives in a tree, not in the blob. | focus: 1
-step: 3. Hash | The same bytes mean the same blob id. | focus: 2
-:::
-
 ### 1.1 What a blob stores
-
-:::steps
-title: What a blob stores
-subtitle: Like Google and What a blob stores
-nodes: Bytes | Name | Hash
-captions: file | tree | id
-pill: ok | focus
-step: 1. Bytes | The blob holds only the bytes of the file. | focus: 0
-step: 2. Name | The file name lives in a tree, not in the blob. | focus: 1
-step: 3. Hash | The same bytes mean the same blob id. | focus: 2
-:::
 
 A blob is the content of one file, not its name. Git compresses the blob and stores it under .git/objects. The hash is not a hash of the raw file alone. Git first builds a header, the word blob, the size, a null byte, then the bytes, and hashes that whole object. That is why git hash-object does not match a raw checksum of the file. If two files have the same bytes, they share one blob even when the names differ. A rename that does not change the bytes writes a new tree and reuses the blob.
 
@@ -52,53 +23,13 @@ Do not say in an interview that Git stores a fresh full copy of every file on ev
 
 ### 1.2 What a tree and a commit point at
 
-:::steps
-title: What a tree and a commit point at
-subtitle: Like Google and What a tree and a commit point at
-nodes: Tree | Commit | Parent
-captions: names | root | history
-pill: ok | focus
-step: 1. Tree | A tree links a name to a blob or to another tree. | focus: 0
-step: 2. Commit | A commit points at the root tree only. | focus: 1
-step: 3. Parent | The parent pointer walks history backward. | focus: 2
-:::
-
 A tree is the snapshot of one folder. Each entry has a mode, a name, and an object id. A regular file uses mode 100644, an executable uses 100755, a symlink uses 120000, and a folder uses 040000. A nested folder is a separate tree object. The root tree is the top folder of the project. A commit stores that root tree id, not a private list of every file. When you run git show, Git walks from the commit to the tree, from the tree to the blob, and then shows the bytes. Remember that chain in words.
 
 A commit object has a tree line, zero or more parent lines, an author, a committer, and a message. The first commit has no parent. A merge commit has two or more parents. The author and the committer can differ, for example after a rebase, because a replay can change the committer. The message comes after a blank line. The branch is not the name of this commit. The branch is a ref that holds this commit id. The next commit gets a new id and the branch label moves forward. The old commit id stays valid.
 
 ## 2. The object database
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: The object database
-subtitle: Like Google showing The object database
-nodes: Header | SHA | Reuse
-captions: prefix | hash | same
-pill: ok | focus
-step: 1. Header | The header is the kind, the size, and a null byte. | focus: 0
-step: 2. SHA | The id is the hash of the header plus the bytes. | focus: 1
-step: 3. Reuse | The same object is not stored twice. | focus: 2
-:::
-
 ### 2.1 Content addressing
-
-:::steps
-title: Content addressing
-subtitle: Like Google and Content addressing
-nodes: Header | SHA | Reuse
-captions: prefix | hash | same
-pill: ok | focus
-step: 1. Header | The header is the kind, the size, and a null byte. | focus: 0
-step: 2. SHA | The id is the hash of the header plus the bytes. | focus: 1
-step: 3. Reuse | The same object is not stored twice. | focus: 2
-:::
 
 Git is content-addressed storage. The id comes from the content, not from a central counter. You find an object by that id. Changing the id means changing the content. Someone cannot silently edit the stored object, because the id would no longer match. Default repositories use SHA-1. Newer repositories can use SHA-256. In an interview, name the algorithm, but do not confuse the design with the hash function. The design is that the name is derived from the content. The folder .git/objects/ab/cdef uses the first two hex digits as a directory.
 
@@ -106,53 +37,13 @@ hash-object without -w does not write the object into the database. It only prin
 
 ### 2.2 Loose objects and pack files
 
-:::steps
-title: Loose objects and pack files
-subtitle: Like Google and Loose objects and pack files
-nodes: Loose | Pack | Gc
-captions: file | bundle | clean
-pill: ok | focus
-step: 1. Loose | A new object is often its own small file. | focus: 0
-step: 2. Pack | A pack stores many objects in one file. | focus: 1
-step: 3. Gc | git gc can remove unreachable objects. | focus: 2
-:::
-
 When you commit, Git often writes a loose object first. A loose object is one small compressed file under .git/objects. Many loose objects get slow, so Git packs them into a pack file. A pack can use deltas, which means similar objects are stored as differences. git clone and git fetch send pack files, not one file per object. You do not need the binary pack format for an interview. Remember that the id stays the same while the storage shape can change.
 
 git gc runs garbage collection. An object that no ref can reach may fall out of the pack and be deleted later. The reflog can still keep that object reachable, so a mistaken commit does not vanish at once. Reachable means you can walk from a branch, a tag, or HEAD back through parents to that object. After a force push the old commit can disappear from the remote, while the local reflog may keep it for a while. Do not make a habit of running gc by hand every day. Git runs it when it needs to.
 
 ## 3. Refs and HEAD
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: Refs and HEAD
-subtitle: Like Google showing Refs and HEAD
-nodes: Commit | Branch | HEAD
-captions: object | ref | current
-pill: ok | focus
-step: 1. Commit | The commit object stays in the database. | focus: 0
-step: 2. Branch | The branch stores that commit id. | focus: 1
-step: 3. HEAD | HEAD says which branch you are on. | focus: 2
-:::
-
 ### 3.1 A branch is a label
-
-:::steps
-title: A branch is a label
-subtitle: Like Google and A branch is a label
-nodes: Commit | Branch | HEAD
-captions: object | ref | current
-pill: ok | focus
-step: 1. Commit | The commit object stays in the database. | focus: 0
-step: 2. Branch | The branch stores that commit id. | focus: 1
-step: 3. HEAD | HEAD says which branch you are on. | focus: 2
-:::
 
 refs/heads/main can be a file that contains only a commit hash, or one line in packed-refs. Creating a branch does not copy files. git switch -c feature writes a new ref that points at the current commit. main is not a special object. It is a convention. The older default name was master. Both are only refs. A tag is a ref too, but a tag usually stays on one commit while a branch moves forward. An annotated tag is also its own object. The difference between a branch and HEAD is enough for now.
 
@@ -160,53 +51,13 @@ HEAD is normally a symbolic ref, such as ref: refs/heads/main. When you commit, 
 
 ### 3.2 Detached HEAD
 
-:::steps
-title: Detached HEAD
-subtitle: Like Google and Detached HEAD
-nodes: Hash | HEAD | Branch
-captions: raw | now | save
-pill: ok | focus
-step: 1. Hash | HEAD can hold a commit hash directly. | focus: 0
-step: 2. HEAD | Then no branch is current. | focus: 1
-step: 3. Branch | git switch -c saves that commit on a branch. | focus: 2
-:::
-
 A detached HEAD is not a bad state. You use it to inspect an older commit. Making a new commit there is risky only if you never create a branch. git switch -c rescue creates a branch at the current commit, even when HEAD is detached. After that, the commit stays reachable. git checkout used to do both jobs. Today git switch and git restore are separate commands. switch changes the branch. restore changes files. In an interview the older checkout command is still understood, but name the newer split so you do not mix file restore with a branch switch.
 
 A remote-tracking ref, such as refs/remotes/origin/main, is a label too. It is not your local branch. git fetch updates that label. Your local main does not move until you merge or rebase. That is why fetch and pull are different. pull fetches and then merges or rebases. Objects are shared as long as their ids match. Two people can use the same blob from different commits. That is why Git can branch history without copying the whole directory. The new branch is another label on an existing commit.
 
 ## 4. Three trees
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: Three trees
-subtitle: Like Google showing Three trees
-nodes: Work | Index | HEAD
-captions: files | stage | last
-pill: ok | focus
-step: 1. Work | The working tree is the files you see in the editor. | focus: 0
-step: 2. Index | The index is the snapshot the next commit will record. | focus: 1
-step: 3. HEAD | HEAD is the tree of the last commit. | focus: 2
-:::
-
 ### 4.1 Working tree and index
-
-:::steps
-title: Working tree and index
-subtitle: Like Google and Working tree and index
-nodes: Work | Index | HEAD
-captions: files | stage | last
-pill: ok | focus
-step: 1. Work | The working tree is the files you see in the editor. | focus: 0
-step: 2. Index | The index is the snapshot the next commit will record. | focus: 1
-step: 3. HEAD | HEAD is the tree of the last commit. | focus: 2
-:::
 
 Remember Git's three trees, even though the word tree is also the name of an object. The working tree is your files on disk. The index, also called the staging area, is the planned snapshot of the next commit. HEAD is the commit that is current. git add updates the index. git commit builds a tree from the index, not directly from the working tree. A change you did not add does not enter the commit. git status compares the three. Staged means the index differs from HEAD. Unstaged means the working tree differs from the index.
 
@@ -214,54 +65,15 @@ git add -p lets you choose hunks, not the whole file. That helps when one file h
 
 ### 4.2 Plumbing commands
 
-:::steps
-title: Plumbing commands
-subtitle: Like Google and Plumbing commands
-nodes: hash-object | cat-file | rev-parse
-captions: id | read | resolve
-pill: ok | focus
-step: 1. hash-object | hash-object builds a blob id from bytes. | focus: 0
-step: 2. cat-file | cat-file shows the type or the pretty content. | focus: 1
-step: 3. rev-parse | rev-parse resolves a name to a commit id. | focus: 2
-:::
-
 Porcelain commands are the ones people run every day: status, commit, log, switch. Plumbing commands read objects directly: hash-object, cat-file, rev-parse, update-ref. You do not have to work only with plumbing in an interview, but the names explain the mechanism. cat-file -t prints the type, such as blob, tree, or commit. cat-file -p pretty-prints the object. A tree pretty-print shows mode, type, hash, and name. A commit pretty-print shows tree, parent, author, and message. That text is a human view, not the raw binary storage format.
 
 rev-parse HEAD prints the raw commit id. rev-parse --abbrev-ref HEAD prints the branch name, or HEAD when you are detached. HEAD^{tree} is the root tree of the current commit. That syntax resolves the commit first, then takes its tree. Hashes in the example output are demos. Do not treat them as a real object from a company. When you run the command yourself, your repository ids will differ. If cat-file says the object is missing, you are outside a repository, you forgot -w, or the id was copied wrong.
 
 ## 5. Commands and config
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: Config
-subtitle: Like Google reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Google keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 You need a repository after git init. -w saves the object. Without -w, cat-file cannot find it. The hash is the known blob id of hello plus a newline.
 
@@ -295,16 +107,6 @@ main
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Google running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

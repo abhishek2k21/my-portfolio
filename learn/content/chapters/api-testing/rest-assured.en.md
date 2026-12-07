@@ -14,38 +14,7 @@ A fresher treats given when then as magic. They are three sentences. In given yo
 
 ## 1. Three words
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Three words
-subtitle: Like Amazon showing setup, call, check
-nodes: Given | When | Then | Print
-captions: body | name | if | pass
-pill: ok | focus
-step: 1. Given | The body id=10;state=PLACED is given. | focus: 0
-step: 2. When | When is named POST, not a call. | focus: 1
-step: 3. Then | Then checks with an if. | focus: 2
-step: 4. Print | Pass is one line with both conditions. | focus: 3
-:::
-
 ### 1.1 Given when then
-
-:::steps
-title: Given when then
-subtitle: Like Amazon and Given when then
-nodes: Given | When | Then | Print
-captions: body | name | if | pass
-pill: ok | focus
-step: 1. Given | The body id=10;state=PLACED is given. | focus: 0
-step: 2. When | When is named POST, not a call. | focus: 1
-step: 3. Then | Then checks with an if. | focus: 2
-step: 4. Print | Pass is one line with both conditions. | focus: 3
-:::
 
 RestAssuredModel prints one happy path. The status is 200 and the body contains state=PLACED, so the line is pass. If either condition broke, else would print fail, and this sample does not take that branch. You can see both conditions in one if. That is not atomic. It is joined on purpose so you see that a library writes several checks in one chain. An order response like Amazon would carry a state. You keep PLACED as a classroom state. The split of fails lives in RestField, so you also see separate checks. Both programs sit in one chapter.
 
@@ -75,18 +44,6 @@ pass status 200 and state PLACED
 ```
 
 ### 1.2 Separate fails
-
-:::steps
-title: Separate fails
-subtitle: Like Amazon and Separate fails
-nodes: Created | Status | Field | Word
-captions: 201 | 200 | name | clear
-pill: ok | focus
-step: 1. Created | 201 and id is pass created id. | focus: 0
-step: 2. Status | 200 is fail status 200. | focus: 1
-step: 3. Field | name is fail missing id. | focus: 2
-step: 4. Word | Each line has its own reason. | focus: 3
-:::
 
 RestField looks at the status first. If it is not 201, the line is fail status plus the actual number. If it is 201 and the field is not id, the line is fail missing id. If both are right, pass created id. Three calls, three lines. 200 fails in this sample because the expected create is 201. The exact code can fail even after the family is success. The HTTP chapter said that. A create like Amazon might return 201. You do not lock their code. You lock lesson 201. The program is a concept model because it acts out then, not a real client.
 
@@ -125,38 +82,7 @@ fail missing id
 
 ## 2. Why not the library
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Why not the library
-subtitle: Like Amazon showing do not write the import
-nodes: Jar | Import | If | Comment
-captions: missing | break | works | mark
-pill: ok | focus
-step: 1. Jar | The REST Assured jar is absent. | focus: 0
-step: 2. Import | The import will break the compile. | focus: 1
-step: 3. If | An if runs without the jar. | focus: 2
-step: 4. Comment | concept-model is written. | focus: 3
-:::
-
 ### 2.1 The compile
-
-:::steps
-title: The compile
-subtitle: Like Amazon and The compile
-nodes: Jar | Import | If | Comment
-captions: missing | break | works | mark
-pill: ok | focus
-step: 1. Jar | The REST Assured jar is absent. | focus: 0
-step: 2. Import | The import will break the compile. | focus: 1
-step: 3. If | An if runs without the jar. | focus: 2
-step: 4. Comment | concept-model is written. | focus: 3
-:::
 
 The course CI does not start Selenium, Postman, or REST Assured. So do not write the import. Do not write the name of an internal Amazon test jar either. You write an if that prints the same decision. When you build your own Maven project, take the official dependency version from the docs. Inventing a version here is a lie. The concept-model comment tells the reader this is a model. The model output is still exact. You match it. The match is your test, not the library.
 
@@ -164,56 +90,13 @@ You can write given when then in comments above the code. Given body. When POST 
 
 ### 2.2 Chain and split
 
-:::steps
-title: Chain and split
-subtitle: Like Amazon and Chain and split
-nodes: Happy | Debug | Pick | Lock
-captions: one | three | style | sample
-pill: ok | focus
-step: 1. Happy | One line shows the happy path. | focus: 0
-step: 2. Debug | Three lines show the reason. | focus: 1
-step: 3. Pick | Keep the split when you debug. | focus: 2
-step: 4. Lock | Do not merge the sample outputs. | focus: 3
-:::
-
 You choose the style. One line for a demo. Separate fails for debug. In a review like Amazon the debug style helps faster. You claim no review of theirs. In the classroom, make RestField the everyday style. Make RestAssuredModel the whiteboard style. Do not merge them into one file in the assignment. Two questions, two classes. The old outputs stay locked. You write the new class's new output. concept-model belongs on both while you use the library's name.
 
 JUnit arrives in the next track. Then can become assertEquals there, still as a concept model, because the JUnit jar is not here unless you bring it yourself. There is no Amazon surefire report on this page. You read println as an assert. The words pass and fail do that job. When the jar arrives, keep the words and change the body. A stable name, a replaceable tool. That is the design of the whole SDET track.
 
 ## 3. The body parser is separate
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: The body parser is separate
-subtitle: Like Amazon showing key and value without a library
-nodes: Key | Value | Miss | Real
-captions: id | 10 | name | java
-pill: ok | focus
-step: 1. Key | id and state will be found. | focus: 0
-step: 2. Value | 10 and PLACED are the values. | focus: 1
-step: 3. Miss | name will be missing. | focus: 2
-step: 4. Real | That one is not a concept model. | focus: 3
-:::
-
 ### 3.1 The next program
-
-:::steps
-title: The next program
-subtitle: Like Amazon and The next program
-nodes: Key | Value | Miss | Real
-captions: id | 10 | name | java
-pill: ok | focus
-step: 1. Key | id and state will be found. | focus: 0
-step: 2. Value | 10 and PLACED are the values. | focus: 1
-step: 3. Miss | name will be missing. | focus: 2
-step: 4. Real | That one is not a concept model. | focus: 3
-:::
 
 The next chapter will read the body by key, without acting as a library. BodyCheck is not a concept model because it only splits a string. REST Assured then hides that string. First learn to split the string yourself. Amazon JSON can be long. You start with a semicolon lesson. When you bring a JSON library, the key names stay: id, state, amount. The parser will change. The keys will not. So remember the keys now.
 
@@ -221,74 +104,19 @@ StatusMatch is also in the next chapter and it is real Java too. Actual number a
 
 ### 3.2 Headers later
 
-:::steps
-title: Headers later
-subtitle: Like Amazon and Headers later
-nodes: Auth | Demo | 401 | No
-captions: name | token | missing | call
-pill: ok | focus
-step: 1. Auth | The header name will be Authorization. | focus: 0
-step: 2. Demo | The value will be demo-token. | focus: 1
-step: 3. 401 | Missing will be fail 401. | focus: 2
-step: 4. No | The request still will not go out. | focus: 3
-:::
-
 A header also belongs in given. It is not stuffed into this chapter because the secret rule wants its own chapter. There is no signed Amazon request here. You will see demo-token later. For now given means the body string. That is enough. When the header arrives, there will still be no call. Only an if on the name and the value. 401 will be a status name, not a socket's answer. Repeat this line in every API chapter. No call.
 
 Negative cases are their own chapter too. given when then can write them as well: given an empty amount, when POST, then 400. Do not put them in the happy-path chain. An order form like Amazon would hold many bad inputs. You will write three classroom negatives later. For now the happy path and the field split are enough. One chapter, one skill. You understand the chain. You understand the split. The parser is next.
 
 ## 4. Saying the truth
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Saying the truth
-subtitle: Like Amazon showing modeled, not ran
-nodes: Words | If | Jar | Story
-captions: three | check | absent | Amazon
-pill: ok | focus
-step: 1. Words | given when then are three jobs. | focus: 0
-step: 2. If | I checked with an if. | focus: 1
-step: 3. Jar | The library was not on this machine. | focus: 2
-step: 4. Story | Amazon is the story, not the API. | focus: 3
-:::
-
 ### 4.1 The interview
-
-:::steps
-title: The interview
-subtitle: Like Amazon and The interview
-nodes: Words | If | Jar | Story
-captions: three | check | absent | Amazon
-pill: ok | focus
-step: 1. Words | given when then are three jobs. | focus: 0
-step: 2. If | I checked with an if. | focus: 1
-step: 3. Jar | The library was not on this machine. | focus: 2
-step: 4. Story | Amazon is the story, not the API. | focus: 3
-:::
 
 The interview line: given is the body, when is the name of the call you did not make, and then is the assert. You printed pass when the status was 200 and the state was PLACED. You also split fails for 201 versus the wrong status and the wrong field. You did not import REST Assured. Amazon is the story. Then show the three RestField lines. That is enough. Do not write tutorial code that does not compile. It will catch you.
 
 If they ask for a project where the library really ran, say this course taught the model and the project is a separate build. An interview at Amazon can hear that too. The plan is better than a lie. You will add the Maven dependency when you can keep a test key and a local stub. A stub is also not the public network. It is a local rule. Here there is not even a stub. There is direct data. Direct data lets you see the rule. Seeing the rule comes before running the library.
 
 ### 4.2 The assignment
-
-:::steps
-title: The assignment
-subtitle: Like Amazon and The assignment
-nodes: New | Split | Comment | No
-captions: class | fails | model | import
-pill: ok | focus
-step: 1. New | Write a new class. | focus: 0
-step: 2. Split | Two separate fails, two lines. | focus: 1
-step: 3. Comment | Write concept-model. | focus: 2
-step: 4. No | No import and no URL. | focus: 3
-:::
 
 Assignment: a new class that prints fail state on 200 and state=CANCELLED, and pass on 200 and state=PLACED. Separately, status 500 prints fail status 500. Concept model. Do not edit RestAssuredModel.java. Do not invent an Amazon order id. Three lines. You will see that any state other than PLACED fails until you allow it. Keep the allow list short. Do not quietly pass UNKNOWN.
 

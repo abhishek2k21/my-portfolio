@@ -15,36 +15,7 @@ Units are part of responsive too. px is fixed. rem is a multiple of the root fon
 
 ## 1. The viewport
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber jaisa ride card chhoti screen pe ek column aur badi screen pe do columns ho sakta hai. Yeh Uber ka private screen nahi hai, sirf seekhne ka example hai.
-en: A ride card like Uber can be one column on a small screen and two columns on a large one. This is a teaching example, not a private screen from Uber.
-:::
-
-:::steps
-title: The viewport
-subtitle: Like Uber showing a phone width
-nodes: Meta | Width | Scale
-captions: head | device | 1
-pill: ok | focus
-step: 1. In the head | The viewport meta lives in the head. | focus: 0
-step: 2. Match the device | width=device-width matches layout width to the screen. | focus: 1
-step: 3. Start at scale 1 | initial-scale=1 starts zoom at 100 percent. | focus: 2
-:::
-
 ### 1.1 device-width
-
-:::steps
-title: device-width
-subtitle: Like Uber and device-width
-nodes: Meta | Width | Scale
-captions: head | device | 1
-pill: ok | focus
-step: 1. In the head | The viewport meta lives in the head. | focus: 0
-step: 2. Match the device | width=device-width matches layout width to the screen. | focus: 1
-step: 3. Start at scale 1 | initial-scale=1 starts zoom at 100 percent. | focus: 2
-:::
 
 The meta tag with name viewport and content width=device-width, initial-scale=1 belongs in the head. Without it, a mobile browser keeps a layout viewport near 980px and shrinks the page to fit. The text stops being comfortable to read. device-width matches the layout width to the device's CSS pixels. initial-scale 1 is the starting zoom. Those two values belong on almost every page. Do not put them in the body. meta is a head element, and it is void, as the first chapter said.
 
@@ -73,70 +44,19 @@ The viewport meta gives a mobile browser the device width. Without it, the brows
 
 ### 1.2 Zoom should remain
 
-:::steps
-title: Zoom should remain
-subtitle: Like Uber and Zoom should remain
-nodes: Pinch | Rem | No lock
-captions: user | font | do not block
-pill: ok | focus
-step: 1. Pinch zoom | The user should be able to pinch zoom. | focus: 0
-step: 2. Font settings | rem can follow the user's root font. | focus: 1
-step: 3. Do not lock | maximum-scale 1 locks zoom. | focus: 2
-:::
-
 Zoom is an accessibility feature, not an extra. Many people enlarge a page up to 200 percent. If you lock maximum-scale, that text does not grow. Write the layout so that, as far as you can, 200 percent does not force a horizontal scroll. That is the WCAG idea of reflow: at a width of 320 CSS pixels, the content should still be readable as one column. You do not need to memorize the number every time. One column on a small screen and more on a large one is the practical shape of that idea.
 
 A browser text-size setting can change the root font. If you write html { font-size: 16px; }, you can override that setting. It is better not to touch the root font, or to keep font-size: 100%. Then 1rem equals the user's default, often 16px when the user changed nothing. Writing spacing in rem too lets the layout breathe with both zoom and the font setting. If only the font is rem and the margin is px, the text grows and the boxes do not. That gets tight.
 
 ## 2. Media queries
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber jaisa ride card chhoti screen pe ek column aur badi screen pe do columns ho sakta hai. Yeh Uber ka private screen nahi hai, sirf seekhne ka example hai.
-en: A ride card like Uber can be one column on a small screen and two columns on a large one. This is a teaching example, not a private screen from Uber.
-:::
-
-:::steps
-title: Media queries
-subtitle: Like Uber showing one breakpoint
-nodes: Base | Query | Add
-captions: small | 40rem | columns
-pill: ok | focus
-step: 1. Small first | The base CSS is for the small screen. | focus: 0
-step: 2. The query | min-width matches when the viewport is that wide or wider. | focus: 1
-step: 3. Add columns | Inside the query you add columns. You do not rewrite the base. | focus: 2
-:::
-
 ### 2.1 min-width
-
-:::steps
-title: min-width
-subtitle: Like Uber and min-width
-nodes: Base | Query | Add
-captions: small | 40rem | columns
-pill: ok | focus
-step: 1. Small first | The base CSS is for the small screen. | focus: 0
-step: 2. The query | min-width matches when the viewport is that wide or wider. | focus: 1
-step: 3. Add columns | Inside the query you add columns. You do not rewrite the base. | focus: 2
-:::
 
 A media query is a condition. @media (min-width: 40rem) is true when the viewport is 40rem wide or wider. 40rem is 40 times the root font. If the root is 16px, that is about 640px. If the root grows, the breakpoint grows too, which is a good thing. This pattern is called mobile-first. Base rules, outside any query, are for the small screen: one column and a gap of 12px. Inside the query, the only change is what the large screen adds: two columns. Do not hide the small screen inside the query.
 
 max-width is the reverse pattern, desktop-first. You write the large screen and then undo it for the small one. That can work, but the undo gets long. min-width additions stay short. Keep queries in source order, from a smaller breakpoint toward a larger one, so a later query can beat an earlier one at the same specificity. A query does not change specificity. .stack inside the query weighs the same as .stack outside it. The one that comes later wins when both match.
 
 ### 2.2 How many breakpoints
-
-:::steps
-title: How many breakpoints
-subtitle: Like Uber and How many breakpoints
-nodes: Content | One | More
-captions: when it breaks | 40rem | only if needed
-pill: ok | focus
-step: 1. Watch the content | Add a breakpoint when the content breaks, not for a device name. | focus: 0
-step: 2. Start with one | One query is often enough. | focus: 1
-step: 3. Add only if needed | A second query waits until a third layout is truly different. | focus: 2
-:::
 
 A breakpoint is not a device name. Writing iPhone is the wrong target, because the next phone will have a different width. Watch the content. When a line in one column becomes very long, that is when a two-column breakpoint arrives. When two columns get tight, a third one arrives. The sample keeps a single query, at 40rem. That is enough for a ride card. A dashboard might need two. Each component can have its own breakpoint. Do not force one global 768px onto everything.
 
@@ -162,36 +82,7 @@ img {
 
 ## 3. Relative units
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber jaisa ride card chhoti screen pe ek column aur badi screen pe do columns ho sakta hai. Yeh Uber ka private screen nahi hai, sirf seekhne ka example hai.
-en: A ride card like Uber can be one column on a small screen and two columns on a large one. This is a teaching example, not a private screen from Uber.
-:::
-
-:::steps
-title: Relative units
-subtitle: Like Uber showing a rem gap
-nodes: rem | em | px
-captions: root | local | fixed
-pill: ok | focus
-step: 1. Root | rem multiplies the html font size. | focus: 0
-step: 2. Local | em multiplies the current element's font. | focus: 1
-step: 3. Fixed | px grows with zoom but not with the root font setting. | focus: 2
-:::
-
 ### 3.1 rem and em
-
-:::steps
-title: rem and em
-subtitle: Like Uber and rem and em
-nodes: rem | em | px
-captions: root | local | fixed
-pill: ok | focus
-step: 1. Root | rem multiplies the html font size. | focus: 0
-step: 2. Local | em multiplies the current element's font. | focus: 1
-step: 3. Fixed | px grows with zoom but not with the root font setting. | focus: 2
-:::
 
 rem is the root em. 1.25rem is 1.25 times the root font. Writing heading and paragraph font-size, and a section gap, in rem builds one scale. em multiplies the current font. Padding of 0.5em inside a button grows with that button's own font. Nested em gets hard: a parent at 1.2em and a child at 1.2em become 1.44 together. So keep spacing that belongs to the page scale in rem. Keep spacing that belongs to this component's font in em.
 
@@ -199,70 +90,19 @@ px is fine when the thing really is fixed, such as a 1px hairline border. Lockin
 
 ### 3.2 Fluid images
 
-:::steps
-title: Fluid images
-subtitle: Like Uber and Fluid images
-nodes: img | max-width | height
-captions: replaced | 100% | auto
-pill: ok | focus
-step: 1. The image | An img can display bigger than its container. | focus: 0
-step: 2. Cap the width | max-width 100 percent keeps it inside the parent. | focus: 1
-step: 3. Keep the ratio | height auto does not break the ratio. | focus: 2
-:::
-
 An image is a replaced element. Without CSS it displays at its intrinsic width, which can be bigger than the parent and can give the page a horizontal scroll. max-width: 100% stops it from growing past the parent's content box. height: auto keeps the height in ratio with the width. If you write only height 100%, the ratio can break. The sample does this. width and height attributes in HTML state the intrinsic ratio, so space is reserved before the image loads and the page does not jump. CSS makes them fluid.
 
 srcset and sizes offer different file sizes, so a phone downloads a smaller file. That is the next step for performance. One src and max-width are enough for now. A CSS background-image is less predictable as a fluid image, because it is not content and it has no alt. An image that carries information should be an img. A decorative one can be a background. Responsive is where HTML and CSS meet: the viewport meta is HTML, the columns are CSS, and the image is both.
 
 ## 4. Mobile first
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber jaisa ride card chhoti screen pe ek column aur badi screen pe do columns ho sakta hai. Yeh Uber ka private screen nahi hai, sirf seekhne ka example hai.
-en: A ride card like Uber can be one column on a small screen and two columns on a large one. This is a teaching example, not a private screen from Uber.
-:::
-
-:::steps
-title: Mobile first
-subtitle: Like Uber showing from one column to two
-nodes: One column | Readable | Then more
-captions: default | line length | query
-pill: ok | focus
-step: 1. One column | The default is one column. | focus: 0
-step: 2. Keep lines readable | Add a breakpoint before the line gets too long. | focus: 1
-step: 3. Then more | The query only adds extra columns. | focus: 2
-:::
-
 ### 4.1 The base is the small screen
-
-:::steps
-title: The base is the small screen
-subtitle: Like Uber and The base is the small screen
-nodes: One column | Readable | Then more
-captions: default | line length | query
-pill: ok | focus
-step: 1. One column | The default is one column. | focus: 0
-step: 2. Keep lines readable | Add a breakpoint before the line gets too long. | focus: 1
-step: 3. Then more | The query only adds extra columns. | focus: 2
-:::
 
 Writing mobile-first does not mean fixing the phone later. It means writing the CSS that looks right with no query first. One column, a font someone can read, buttons a finger can press. Then a min-width query uses the space a large screen gives. If you design on a desktop and then build the phone with max-width, you often hide things. Hiding with display: none can remove content from the accessibility tree. In mobile-first you add. You do not remove.
 
 When you test, start at 320 CSS pixels, then 768, then 1200. Those three widths show most bugs. Look for a horizontal scroll. If it is there, some fixed px width, some 100vw, or some image without max-width is the cause. Look for overlapping text. If it is there, a height is locked. Leave height to the content unless an animation asks for it. The sample article is a grid. On a small screen the rows stack. After 40rem there are two columns. The h1 and the image can become different cells. That is layout, not a zoom lock.
 
 ### 4.2 auto-fit without a query
-
-:::steps
-title: auto-fit without a query
-subtitle: Like Uber and auto-fit without a query
-nodes: minmax | auto-fit | Query still
-captions: 12rem | drop empty | when layout changes
-pill: ok | focus
-step: 1. A minimum | minmax of 12rem keeps the track from getting smaller than that. | focus: 0
-step: 2. Drop empty | auto-fit drops empty tracks and stretches the items. | focus: 1
-step: 3. Query still exists | A query is still needed when the kind of layout changes, not only the column count. | focus: 2
-:::
 
 repeat(auto-fit, minmax(12rem, 1fr)) builds as many columns as fit. Each column wants at least 12rem and takes leftover space as 1fr. A 30rem container gets one or two columns. A 70rem container gets more. auto-fit collapses empty tracks. auto-fill keeps them. This pattern changes the column count without a media query. It is right when every item is the same kind, such as cards. It is wrong when a large screen needs a sidebar and a small screen needs a stack. That change of kind needs a query.
 

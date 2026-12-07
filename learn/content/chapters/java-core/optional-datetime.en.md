@@ -20,36 +20,7 @@ IRCTC uses the same pair of ideas. A journey needs a date, and a city or station
 
 ## 1. Optional
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: station code se sheher dhoondhe aur missing code pe khaali Optional de.
-en: Swiggy looks up a city from a station code and return an empty Optional when the code is missing. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Station code lookup
-subtitle: Like Swiggy looking up a city from a code
-nodes: Code | Optional | City
-captions: BLR or XXX | box | name or unknown
-pill: ok | found or unknown
-step: 1. A code arrives | BLR keeps Bengaluru inside the box | focus: 0
-step: 2. A missing code | XXX yields unknown from an empty box | focus: 1
-step: 3. City | In "Station code lookup", City is the last stop, after Optional. The note "name or unknown" is what you check on this stop: City means name or unknown at this moment. | focus: 2
-:::
-
 ### 1.1 The null problem
-
-:::steps
-title: The null problem
-subtitle: Like a worked trace of The null problem
-nodes: null | .length() | String | cityOf
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. null | means the reference does not point at an object. | focus: 0
-step: 2. .length() | An empty string is a different thing. | focus: 1
-step: 3. String | An empty string is an object. | focus: 2
-step: 4. cityOf | You have already met that crash. | focus: 3
-:::
 
 `null` means the reference does not point at an object. An empty string is a different thing. An empty string is an object. Calling `.length()` on `null` crashes. You have already met that crash. The deeper problem is the return type. If a method's return type is `String`, the caller has to remember that the result might be `null`. The type does not show that memory. The signature says `String` in both cases.
 
@@ -104,36 +75,7 @@ After `orElse`, the result is an ordinary `String`. You can take its length. Bef
 
 ## 2. Do not overuse Optional
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: optional ko sirf method ke return pe rakhe, ticket ke field pe nahi.
-en: Netflix keeps Optional on a method return and keep a ticket field as a plain value. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Box on the result
-subtitle: Like Netflix showing a missing city only in the result
-nodes: Call | Return | Field
-captions: city code | Optional | plain text
-pill: warn | no box on a field
-step: 1. Box the return | The caller can see whether a city was found | focus: 0
-step: 2. Keep the field plain | A ticket city stays a String, not an Optional | focus: 1
-step: 3. Field | In "Box on the result", Field is the last stop, after Return. The note "plain text" is what you check on this stop: Field means plain text at this moment. | focus: 2
-:::
-
 ### 2.1 Not for fields
-
-:::steps
-title: Not for fields
-subtitle: Like a worked trace of Not for fields
-nodes: Optional | Optional<String> city | null | String
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Optional | was made for return types. | focus: 0
-step: 2. Optional<String> city | That is the JDK guidance. | focus: 1
-step: 3. null | Do not store it in a field. | focus: 2
-step: 4. String | If a class holds Optional<String> city, absence appears in two ways. | focus: 3
-:::
 
 `Optional` was made for return types. That is the JDK guidance. Do not store it in a field. If a class holds `Optional<String> city`, absence appears in two ways. The field itself can be `null`, and the optional inside the field can be empty. A reader has to check both. Two states for one kind of missing value is a mistake.
 
@@ -157,36 +99,7 @@ Both methods open the box. After either one you have a `String`, not an optional
 
 ## 3. java.time
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: journey date ko LocalDate pe rakhe aur do dinon ka gap Period se nikale.
-en: IRCTC stores a journey date as a LocalDate and measure the gap with Period. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Journey date gap
-subtitle: Like IRCTC measuring the gap between two journey dates
-nodes: Start | Period | Next
-captions: fixed day | one month | later day
-pill: ok | dates fixed
-step: 1. Fix the days | Both dates come from LocalDate.of | focus: 0
-step: 2. Measure the gap | The month part is 1 and the extra days are 0 | focus: 1
-step: 3. Next | In "Journey date gap", Next is the last stop, after Period. The note "later day" is what you check on this stop: Next means later day at this moment. | focus: 2
-:::
-
 ### 3.1 LocalDate
-
-:::steps
-title: LocalDate
-subtitle: Like a worked trace of LocalDate
-nodes: LocalDate | LocalDateTime | ZonedDateTime | LocalDate.of(2026, 12, 5)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. LocalDate | That is enough for an exam date, and it is enough for a journey date that is only a day. | focus: 0
-step: 2. LocalDateTime | When you need hours, use LocalDateTime. | focus: 1
-step: 3. ZonedDateTime | When you need a zone, such as an evening slot in Bangalore, use ZonedDateTime. | focus: 2
-step: 4. LocalDate.of(2026, 12, 5) | The program in this chapter stores only a day, so it uses LocalDate. | focus: 3
-:::
 
 `LocalDate` is a calendar date. Day, month, and year. It has no clock time. It has no time zone. That is enough for an exam date, and it is enough for a journey date that is only a day. When you need hours, use `LocalDateTime`. When you need a zone, such as an evening slot in Bangalore, use `ZonedDateTime`. The program in this chapter stores only a day, so it uses `LocalDate`.
 
@@ -199,18 +112,6 @@ Do not mix `java.util.Date` into code while thinking of it as `LocalDate`. If an
 IRCTC stores a journey date as a `LocalDate` created with `of`, so the day does not drift when the clock changes. The dates in the sample are fixed lesson dates. They are not a published IRCTC timetable.
 
 ### 3.2 Period and a formatter
-
-:::steps
-title: Period and a formatter
-subtitle: Like a worked trace of Period and a formatter
-nodes: Period.between(start, exam) | getMonths() | getYears() | getDays()
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Period.between(start, exam) | is the calendar gap from start to exam. | focus: 0
-step: 2. getMonths() | It is split into years, months, and days. | focus: 1
-step: 3. getYears() | From 5 December 2026 to 5 January 2027 is one full month. | focus: 2
-step: 4. getDays() | The day number is 5 on both dates, so the extra days are 0. | focus: 3
-:::
 
 `Period.between(start, exam)` is the calendar gap from start to exam. It is split into years, months, and days. From 5 December 2026 to 5 January 2027 is one full month. The day number is 5 on both dates, so the extra days are 0. `getMonths()` returns the month part of the period. It does not add the years in as extra months. `getYears()` is separate. `getDays()` is the leftover days, not the whole gap converted into days. In this sample the years are 0, the months are 1, and the days are 0. The program prints the months and the days: 1, then 0.
 

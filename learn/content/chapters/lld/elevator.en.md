@@ -14,38 +14,9 @@ Class ShaftLift keeps a floor and press checks the target. Inside 0 to 5 it prin
 
 ## 1. The range
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: The range
-subtitle: Like Google showing floors 0 through 5
-nodes: Low | High | Out
-captions: 0 | 5 | 9
-pill: ok | focus
-step: 1. Low | 0 is allowed. | focus: 0
-step: 2. High | 5 is allowed. | focus: 1
-step: 3. Out | 9 is not allowed. | focus: 2
-:::
-
 The requirement: a person presses a floor and the lift moves if that floor exists. The class is lift and the method is press. The floors are 0, 1, 2, 3, 4, and 5. This is not a floor count from a Google building. 0 is the ground in this lesson. A negative floor is a reject, and 6 is a reject too. Write the range in the requirement. Do not leave a magic number in the code without saying it.
 
 ### 1.1 0 through 5
-
-:::steps
-title: 0 through 5
-subtitle: Like Google and 0 through 5
-nodes: Low | High | Out
-captions: 0 | 5 | 9
-pill: ok | focus
-step: 1. Low | 0 is allowed. | focus: 0
-step: 2. High | 5 is allowed. | focus: 1
-step: 3. Out | 9 is not allowed. | focus: 2
-:::
 
 Dry run the boundaries. press(0) when the floor is already 0 is a move that looks like stay, from 0 to 0. press(5) would be from 0 to 5 if you start at 0. press(9) is reject. The program's first call is 3. 0 and 5 live on paper. The edge is an off-by-one. If the check says target >= 5 instead of target > 5, floor 5 is rejected, and 5 is the top of the shaft. The top should be allowed. Do not guess the real top of a campus building like one at Google. The lesson top is 5.
 
@@ -53,55 +24,15 @@ The negative dry run should be press(-1) returning reject -1, with the floor sta
 
 ### 1.2 One car
 
-:::steps
-title: One car
-subtitle: Like Google and One car
-nodes: Car | Floor | Button
-captions: one | integer | press
-pill: ok | focus
-step: 1. Car | There is one lift. | focus: 0
-step: 2. Floor | The state is one integer. | focus: 1
-step: 3. Button | press changes that integer. | focus: 2
-:::
-
 Two lifts are version two. The dry run is one floor field. The edge is building a List of cars now and forgetting the first car. An office like one at Google can have many lifts. The lesson keeps direction clear with one car. When there are two cars, each car will have its own floor. One shared floor would stand both cars in the same place, which is a lie.
 
 Door and weight are not in this trace. The dry run moves whenever the floor is allowed, with no talk of a door. The edge is adding a door-closed flag and not updating it. Then there are two truths. Version one does not know a door. Say door is version two. Get from and to right first.
 
 ## 2. Press
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Press
-subtitle: Like Google showing 0 to 3, and 9 rejected
-nodes: Start | Move | Reject
-captions: floor 0 | to 3 | 9 stays out
-pill: ok | focus
-step: 1. Start | The floor is 0. | focus: 0
-step: 2. Move | 3 is allowed and the floor becomes 3. | focus: 1
-step: 3. Reject | 9 is outside and the floor stays 3. | focus: 2
-:::
-
 PressFloor prints two lines: from 0 to 3, then reject 9. The first call sets the floor to 3. The second call does not set the floor to 9. This is not an elevator log from Google. The point of the trace is that reject does not touch state. If the floor were 9 after the second line, the check was too late.
 
 ### 2.1 3 then 9
-
-:::steps
-title: 3 then 9
-subtitle: Like Google and 3 then 9
-nodes: Start | Move | Reject
-captions: floor 0 | to 3 | 9 stays out
-pill: ok | focus
-step: 1. Start | The floor is 0. | focus: 0
-step: 2. Move | 3 is allowed and the floor becomes 3. | focus: 1
-step: 3. Reject | 9 is outside and the floor stays 3. | focus: 2
-:::
 
 Read the dry run. from 0 to 3 means the old floor 0 was saved, then the field became 3, then the string was built. reject 9 means the check failed and the field was not assigned. The edge is assign first and check second. Then the floor becomes 9 despite the reject, and the next press starts from 9, which is outside the shaft. The program checks first. In an interview, say the order: validate, then assign. A button in a building like one at Google also ignores an invalid floor. Here that idea is one if.
 
@@ -142,55 +73,15 @@ reject 9
 
 ### 2.2 The order of the check
 
-:::steps
-title: The order of the check
-subtitle: Like Google and The order of the check
-nodes: Read | Test | Write
-captions: old floor | range | new floor
-pill: ok | focus
-step: 1. Read | Save the old floor. | focus: 0
-step: 2. Test | Test whether the target is in range. | focus: 1
-step: 3. Write | Write the field only on a pass. | focus: 2
-:::
-
 Order dry run: read 0, test 3, write 3, print. Then read 3, test 9, print reject, no write. The edge is hiding a write inside the test, a method that always changes the field and sometimes returns the string reject. The output says reject and the state is wrong. Assert the test apart from the state. The way to print the floor field is the next press. After reject, press(1) should be from 3 to 1, not from 9 to 1.
 
 The return string is the proof of state in this program. The dry run is two println calls. The edge is returning a boolean and reading the floor from the side. The caller needs from and to. The boolean is only inside the if. An app like Google would show a floor number on a screen. The lesson keeps that number in the string. A separate getter can be version two. The message is enough for now.
 
 ## 3. Direction
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Direction
-subtitle: Like Google showing up, down, and stay
-nodes: Up | Down | Stay
-captions: 0 to 4 | 4 to 1 | 1 to 1
-pill: ok | focus
-step: 1. Up | 4 is greater than 0, so up. | focus: 0
-step: 2. Down | 1 is less than 4, so down. | focus: 1
-step: 3. Stay | 1 equals 1, so stay. | focus: 2
-:::
-
 LiftCall prints three lines: up 0 4, down 4 1, stay 1 1. Direction comes from comparing target and current, not from a separate enum file. This is not a dispatch algorithm from Google. Stay is when the target equals the current floor. Reject is outside the range. Stay is the same floor inside the range. Do not give both the same word.
 
 ### 3.1 Three words
-
-:::steps
-title: Three words
-subtitle: Like Google and Three words
-nodes: Up | Down | Stay
-captions: 0 to 4 | 4 to 1 | 1 to 1
-pill: ok | focus
-step: 1. Up | 4 is greater than 0, so up. | focus: 0
-step: 2. Down | 1 is less than 4, so down. | focus: 1
-step: 3. Stay | 1 equals 1, so stay. | focus: 2
-:::
 
 Dry run step by step. Start at 0. call(4): 4 > 0, direction up, floor 4, line up 0 4. call(1): 1 < 4, direction down, floor 1, line down 4 1. call(1): 1 == 1, direction stay, floor 1, line stay 1 1. The edge is calling stay a move. The floor did not change, and running an animation anyway is a lie. The program prints stay so the same button is visible. In a building like one at Google the same-floor button might light up. The lesson has no light. The word is stay.
 
@@ -234,72 +125,21 @@ stay 1 1
 
 ### 3.2 The compare
 
-:::steps
-title: The compare
-subtitle: Like Google and The compare
-nodes: Greater | Less | Equal
-captions: up | down | stay
-pill: ok | focus
-step: 1. Greater | If the target is greater, up. | focus: 0
-step: 2. Less | If the target is smaller, down. | focus: 1
-step: 3. Equal | If they are equal, stay. | focus: 2
-:::
-
 Three branches are exhaustive for integers. The dry run touches all three: greater, less, and equal. The edge is a missing branch. If you fold equal into up, using target >= floor instead of target > floor, the stay line becomes up 1 1. Calling the same floor a move is wrong. Keep all three lines in the test. If one line is missing, that branch's bug hides. An app like Google might keep analytics apart. The lesson keeps three println calls.
 
 Direction is a string, not an enum, so the output is direct. The dry run is up, down, stay. The edge is a typo such as ups. The caller's switch will break. Keep constants in one place if an enum arrives in version two. For now the three literals match the test. If you rename them, the expected result changes. Do not quietly write UP.
 
 ## 4. Two lifts later
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Two lifts later
-subtitle: Like Google showing nearest as version two
-nodes: One | Pick | Later
-captions: this car | no choice | version two
-pill: ok | focus
-step: 1. One | There is one car, so there is no choice. | focus: 0
-step: 2. Pick | The button lands on this car. | focus: 1
-step: 3. Later | Name nearest, do not code it. | focus: 2
-:::
-
 When there are two lifts, the question is which car takes the button. Version one does not ask, because there is one car. The dry run changes that car's floor. The nearest car is version two. A building like one at Google may do that. The lesson does not guess a distance. First, from, to, and reject are correct for one car.
 
 ### 4.1 Not nearest
-
-:::steps
-title: Not nearest
-subtitle: Like Google and Not nearest
-nodes: One | Pick | Later
-captions: this car | no choice | version two
-pill: ok | focus
-step: 1. One | There is one car, so there is no choice. | focus: 0
-step: 2. Pick | The button lands on this car. | focus: 1
-step: 3. Later | Name nearest, do not code it. | focus: 2
-:::
 
 On paper, picture two cars at floors 0 and 4, and a button for 3. The nearest is 4 because the absolute difference 4-3 is 1 and 0-3 is 3. The dry run does not make that choice. The edge is writing nearest now and deleting the single-car from 0 to 3. An interviewer will ask for the single trace first. Say you can name nearest later. The distance formula is version two. Absolute value is not in the test yet.
 
 A same-direction rule is version two as well. The dry run shows up and then down, with no queue. The edge is building a request list before one press is proved. One integer floor is enough. A queue belongs when several buttons wait on one car. A queue from a building like one at Google is not here. Say the queue is a list of integers inside the range, and reject still happens before enqueue.
 
 ### 4.2 Close
-
-:::steps
-title: Close
-subtitle: Like Google and Close
-nodes: Move | Reject | Stay
-captions: 0 to 3 | 9 | same floor
-pill: ok | focus
-step: 1. Move | Say from 0 to 3. | focus: 0
-step: 2. Reject | Say reject 9, and the floor did not change. | focus: 1
-step: 3. Stay | stay 1 1 is a different word. | focus: 2
-:::
 
 Close with this script. from 0 to 3. reject 9. up 0 4. down 4 1. stay 1 1. Those five lines are the dry run, in two programs. The edges are check after assign, and folding equal into up. Call door and nearest version two. Do not describe a controller from Google. You showed the state of one integer.
 

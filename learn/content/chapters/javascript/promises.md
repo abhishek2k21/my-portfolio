@@ -15,36 +15,7 @@ Promise.reject(new Error("declined")) rejected promise hai. catch us reason ko p
 
 ## 1. State
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm jaisa payment baad mein paid ya declined ho sakta hai. Yeh Paytm ka private payment state nahi hai, sirf seekhne ka example hai.
-en: A payment like Paytm can later be paid or declined. This is a teaching example, not a private payment state from Paytm.
-:::
-
-:::steps
-title: State
-subtitle: Jaise Paytm ek payment dikhaye
-nodes: pending | fulfilled | rejected
-captions: waiting | value | reason
-pill: ok | focus
-step: 1. pending | Abhi value nahi aayi. | focus: 0
-step: 2. fulfilled | Success value lock ho gayi. | focus: 1
-step: 3. rejected | Failure reason lock ho gaya. | focus: 2
-:::
-
 ### 1.1 Teen states
-
-:::steps
-title: Teen states
-subtitle: Jaise Paytm aur Teen states
-nodes: pending | fulfilled | rejected
-captions: waiting | value | reason
-pill: ok | focus
-step: 1. pending | Abhi value nahi aayi. | focus: 0
-step: 2. fulfilled | Success value lock ho gayi. | focus: 1
-step: 3. rejected | Failure reason lock ho gaya. | focus: 2
-:::
 
 Ek promise ek hi baar settle hota hai. Fulfilled ke baad reject nahi hota, aur rejected ke baad fulfill nahi hota. Promise.resolve turant fulfilled hai, phir bhi then abhi nahi chalta. Woh current function ke synchronous hisse ke baad chalta hai. Sample mein console.log("placed") then ke registration ke baad hai, phir bhi pehle print hota hai. Output placed, paid. Agar aap socho ki resolve hone se callback turant beech mein ghus aayega, sample ulta dikhati hai.
 
@@ -70,70 +41,19 @@ paid
 
 ### 1.2 Value ek baar
 
-:::steps
-title: Value ek baar
-subtitle: Jaise Paytm aur Value ek baar
-nodes: resolve | then | again
-captions: lock | read | same
-pill: ok | focus
-step: 1. resolve | resolve value lock karta hai. | focus: 0
-step: 2. then | then us value ko padhta hai. | focus: 1
-step: 3. again | Doosra then wahi value padhta hai. | focus: 2
-:::
-
 Do baar resolve karoge to doosri call ignore hoti hai. Pehli value rehti hai. then ko jitni baar chahe laga sakte ho, sab ko wahi value milegi, har baar current lines ke baad. Sample ek then rakhti hai. Aap do then laga kar paid do baar dekh sakte ho, placed ek baar, kyunki placed synchronous hai. Order: saari synchronous lines, phir callbacks us order mein jis order mein then laga. Yeh stable hai. Timer ki zarurat nahi.
 
 Promise.resolve(promise) usi promise ko adapt karta hai, naya wrap tab na kare jab value pehle se promise ho. Promise.resolve(5) number ko fulfilled promise bana deta hai. then hamesha ek argument value deta hai, error nahi, jab fulfillment ho. Error catch mein jata hai. Sample success path sirf value print karti hai. Number aur string dono valid values hain. undefined bhi valid fulfillment hai. Khali then se mat daro. Dekho value kya hai.
 
 ## 2. then aur catch
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm jaisa payment baad mein paid ya declined ho sakta hai. Yeh Paytm ka private payment state nahi hai, sirf seekhne ka example hai.
-en: A payment like Paytm can later be paid or declined. This is a teaching example, not a private payment state from Paytm.
-:::
-
-:::steps
-title: then aur catch
-subtitle: Jaise Paytm ek declined payment dikhaye
-nodes: callback | return | next
-captions: runs later | value | chain
-pill: ok | focus
-step: 1. Callback | Callback baad mein chalti hai. | focus: 0
-step: 2. Return | Callback ki return agle then ki value hai. | focus: 1
-step: 3. Next | Chain pehli ke baad dusri. | focus: 2
-:::
-
 ### 2.1 then naya promise
-
-:::steps
-title: then naya promise
-subtitle: Jaise Paytm aur then naya promise
-nodes: callback | return | next
-captions: runs later | value | chain
-pill: ok | focus
-step: 1. Callback | Callback baad mein chalti hai. | focus: 0
-step: 2. Return | Callback ki return agle then ki value hai. | focus: 1
-step: 3. Next | Chain pehli ke baad dusri. | focus: 2
-:::
 
 ready.then((value) => value + " ok") naya promise deta hai jiski value "paid ok" hogi. Pehla promise paid pe rehta hai. then mutate nahi karta. Isliye aap chain kar sakte ho bina purani value khoye. Agar callback promise return kare, agla then uske settle hone ka wait karta hai. Sample itni chain nahi karti. Ek then aur ek sync log order dikhane ke liye kaafi hain. Aap assignment mein chain karke paid ok print kar sakte ho, placed phir bhi pehle.
 
 Callback ke andar throw agle promise ko reject karta hai. catch uske baad lagao. throw new Error("bad") aur Promise.reject same chain mein reject hain. Sample alag file mein reject dikhati hai. Ek file mein then, doosri mein catch, taaki output mix na ho. Dono ko ek file mein milaoge to order phir bhi deterministic hai, lekin padhne mein do files saaf hain. Pehle success order, phir failure message.
 
 ### 2.2 catch
-
-:::steps
-title: catch
-subtitle: Jaise Paytm aur catch
-nodes: reject | catch | message
-captions: reason | handler | declined
-pill: ok | focus
-step: 1. reject | reject reason lock karta hai. | focus: 0
-step: 2. catch | catch us reason ko leta hai. | focus: 1
-step: 3. message | error.message declined hai. | focus: 2
-:::
 
 Promise.reject(new Error("declined")) reason Error object hai. catch((error) => console.log(error.message)) sirf message print karta hai, poora stack nahi. Output declined hai. Error object isliye better hai string se, kyunki message aur name hote hain. Sample new Error use karti hai. Bina catch ke Node unhandled rejection warn kar sakta hai. Hamesha catch ya agli await ke try mein reason pakdo. Sample pakadti hai, isliye warn nahi.
 
@@ -156,36 +76,7 @@ declined
 
 ## 3. Galtiyan
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm jaisa payment baad mein paid ya declined ho sakta hai. Yeh Paytm ka private payment state nahi hai, sirf seekhne ka example hai.
-en: A payment like Paytm can later be paid or declined. This is a teaching example, not a private payment state from Paytm.
-:::
-
-:::steps
-title: Galtiyan
-subtitle: Jaise Paytm ek bhoola hua catch dikhaye
-nodes: reject | no catch | warn
-captions: reason | lost | node
-pill: ok | focus
-step: 1. reject | Rejection hoti hai. | focus: 0
-step: 2. No catch | Koi catch nahi. | focus: 1
-step: 3. Warn | Node warn kar sakta hai. | focus: 2
-:::
-
 ### 3.1 Unhandled
-
-:::steps
-title: Unhandled
-subtitle: Jaise Paytm aur Unhandled
-nodes: reject | no catch | warn
-captions: reason | lost | node
-pill: ok | focus
-step: 1. reject | Rejection hoti hai. | focus: 0
-step: 2. No catch | Koi catch nahi. | focus: 1
-step: 3. Warn | Node warn kar sakta hai. | focus: 2
-:::
 
 Promise.reject bina catch ke process ko hamesha crash nahi karta, lekin warning aati hai aur baad mein future Node ise error bana sakta hai. Sample catch lagati hai. Aap experiment mein catch hataoge to stderr pe warning dikhegi aur stdout khali ho sakta hai. Course ka expected output sirf declined hai, warning nahi. Isliye catch rakho. then ka doosra argument bhi rejection pakadta hai: then(onOk, onErr). Alag catch padhne mein saaf hai. Sample alag catch rakhti hai.
 
@@ -193,70 +84,19 @@ Callback ke andar async galat tarike se throw karna alag bug hai. Abhi await nah
 
 ### 3.2 Order stable hai
 
-:::steps
-title: Order stable hai
-subtitle: Jaise Paytm aur Order stable hai
-nodes: sync | then | no timer
-captions: placed | paid | fixed
-pill: ok | focus
-step: 1. Sync | placed current lines mein hai. | focus: 0
-step: 2. then | paid callback mein hai. | focus: 1
-step: 3. No timer | setTimeout yahan nahi hai. | focus: 2
-:::
-
 Then.js ka output hamesha placed phir paid hai. Promise pehle se resolved hai, phir bhi callback baad mein hai. Yeh rule yaad rakho. Log sochte hain resolved matlab abhi. Matlab value taiyar hai, lekin callback current lines ke baad hai. Catch.js ka output sirf declined hai, kyunki koi sync log nahi. Agar aap catch se pehle console.log("start") likho, start pehle aayega, declined baad. Wahi order. Assignment mein yeh line jod kar dekho.
 
 setTimeout 0 bhi is callback se baad chalta hai. Hum use yahan nahi laate, taaki do queues mix na hon. Agle chapters await aur phir us queue ka naam denge. Abhi naam ke bina rule: sync pehle, promise callback baad. Sample files isi rule pe khadi hain. Unhe chala kar dekho, yaad se order mat bolo. paid pehle likh doge to test fail hoga. placed pehle hai.
 
 ## 4. Ek chhota design
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm jaisa payment baad mein paid ya declined ho sakta hai. Yeh Paytm ka private payment state nahi hai, sirf seekhne ka example hai.
-en: A payment like Paytm can later be paid or declined. This is a teaching example, not a private payment state from Paytm.
-:::
-
-:::steps
-title: Ek chhota design
-subtitle: Jaise Paytm ek result dikhaye
-nodes: Value | Reason | Never mix
-captions: paid | declined | two files
-pill: ok | focus
-step: 1. Value | Fulfillment value hai. | focus: 0
-step: 2. Reason | Rejection reason hai. | focus: 1
-step: 3. Never mix | Dono ko ek string mein mat ghuma do. | focus: 2
-:::
-
 ### 4.1 Success aur failure alag
-
-:::steps
-title: Success aur failure alag
-subtitle: Jaise Paytm aur Success aur failure alag
-nodes: Value | Reason | Never mix
-captions: paid | declined | two files
-pill: ok | focus
-step: 1. Value | Fulfillment value hai. | focus: 0
-step: 2. Reason | Rejection reason hai. | focus: 1
-step: 3. Never mix | Dono ko ek string mein mat ghuma do. | focus: 2
-:::
 
 paid ko string "error" mat banao. Failure Error object ho. Success data ho. then data padhe, catch error.message. Sample yahi split karti hai. Ek function jo kabhi string de aur kabhi throw kare, caller ko mushkil lagta hai. Promise mein woh split state mein hai. Aap type se nahi, state se jaante ho. typeof promise object hai. State dikhti nahi. then aur catch hi raste hain. Isliye promise ko sync value ki tarah mat padho.
 
 Promise.all kai promises ka wait karta hai aur ek reject pe reject ho jata hai. Promise.allSettled sab ka result deta hai, chahe koi reject ho. Yeh baad ke tools hain. Sample ek promise rakhti hai. Ek samajh lo, phir kai. Race pehli settle hone wali leti hai. Shuruat mein all ki zarurat nahi. Ek payment, ek result. Output do files ka alag hai. Unhe mix karke ek expected string mat banao.
 
 ### 4.2 Agle chapter ka await
-
-:::steps
-title: Agle chapter ka await
-subtitle: Jaise Paytm aur Agle chapter ka await
-nodes: then | await | same
-captions: callback | pause | value
-pill: ok | focus
-step: 1. then | Abhi callback style hai. | focus: 0
-step: 2. await | Agla chapter value seedha padhega. | focus: 1
-step: 3. same | State wahi promise hai. | focus: 2
-:::
 
 await Promise.resolve("paid") then jaisa hi value dega, function ke andar, current lines ke baad. Syntax alag hoga. State machine yahi rahegi. Is chapter ko callback se khatam karo taaki aap dekh sako callback baad mein kyun chalti hai. Await us wait ko function ke andar likhega. Dono seekho. Interview mein then ka order sawal hai: sync pehle ya callback. Jawab: sync pehle. Sample placed, paid yahi jawab hai.
 

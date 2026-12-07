@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like Swiggy showing the line a person says first
-nodes: Fact | Ask | Sorry | Check
-captions: what | one | next | fixed
-pill: ok | focus
-step: 1. Fact | What happened, with a number. | focus: 0
-step: 2. Ask | One ask. | focus: 1
-step: 3. Sorry | Sorry, then the next step. | focus: 2
-step: 4. Check | Whether it is actually fixed. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like Swiggy and The line in your mouth
-nodes: Fact | Ask | Sorry | Check
-captions: what | one | next | fixed
-pill: ok | focus
-step: 1. Fact | What happened, with a number. | focus: 0
-step: 2. Ask | One ask. | focus: 1
-step: 3. Sorry | Sorry, then the next step. | focus: 2
-step: 4. Check | Whether it is actually fixed. | focus: 3
-:::
 
 Say this first: "The order is forty minutes late. I would like a refund". The order is forty minutes late. You want a refund. Fact, then the ask.
 
@@ -54,56 +23,13 @@ Something broke, an apology, a complaint, tech, home. Two lines every time: what
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like Swiggy and Walk the flow
-nodes: Fact | Ask | Sorry | Check
-captions: what | one | next | fixed
-pill: ok | focus
-step: 1. Fact | What happened, with a number. | focus: 0
-step: 2. Ask | One ask. | focus: 1
-step: 3. Sorry | Sorry, then the next step. | focus: 2
-step: 4. Check | Whether it is actually fixed. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Fact: What happened, with a number. Ask: One ask. Sorry: Sorry, then the next step. Check: Whether it is actually fixed. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "The order is forty minutes late. I would like a refund" again.
 
 ## 2. How the line is built
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like Swiggy showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like Swiggy and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 Sorry plus the next step.
 
@@ -111,56 +37,13 @@ Refund or a replacement, one of them. Hear the case number again. Never give an 
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like Swiggy and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | An angry line does not move the work. A time and an id do. I am not angry. I need it fixed. | focus: 0
-step: 2. Example | Example line: The order is forty minutes late. I would like a refund | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 An angry line does not move the work.
 
 An angry line does not move the work. A time and an id do. I am not angry. I need it fixed. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "The order is forty minutes late. I would like a refund".
 
 ## 3. Three situations, one fact
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like Swiggy showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: The order is forty minutes late. | focus: 0
-step: 2. Line 2 | Say this line: I would like a refund. | focus: 1
-step: 3. Line 3 | Say this line: Sorry I am late. I will send the note by three. | focus: 2
-step: 4. Line 4 | Say this line: It is working now. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like Swiggy and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: The order is forty minutes late. | focus: 0
-step: 2. Line 2 | Say this line: I would like a refund. | focus: 1
-step: 3. Line 3 | Say this line: Sorry I am late. I will send the note by three. | focus: 2
-step: 4. Line 4 | Say this line: It is working now. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,74 +51,19 @@ Here is the turn: The order is forty minutes late. I would like a refund. Sorry 
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like Swiggy and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: The tests failed on the refund case. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: The rider has not arrived. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: The tap is still leaking. | focus: 2
-step: 4. Ask | Then ask a return question: What can you do today? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "The tests failed on the refund case." Street: "The rider has not arrived." Home: "The tap is still leaking." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like Swiggy showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: Please do the needful | focus: 0
-step: 2. Why | Needful does not name the action. Reset the password does. | focus: 1
-step: 3. Right | Say this instead: Please reset the password and reply here | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like Swiggy and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: Please do the needful | focus: 0
-step: 2. Why | Needful does not name the action. Reset the password does. | focus: 1
-step: 3. Right | Say this instead: Please reset the password and reply here | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "Please do the needful". Keep "Please reset the password and reply here".
 
 Needful does not name the action. Reset the password does.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
 
 ### 4.2 Repair it out loud
-
-:::steps
-title: Repair it out loud
-subtitle: Like Swiggy and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: Please reset the password and reply here | focus: 1
-step: 3. Pattern | Then the main line: The order is forty minutes late. I would like a refund | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
 
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 

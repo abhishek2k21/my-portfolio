@@ -14,38 +14,7 @@ Fresher har browser pe poora suite chalaane ka waada kar deta hai. Woh mehnga ha
 
 ## 1. Teen naam
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Teen naam
-subtitle: Jaise WhatsApp ek hi lesson teen engines dikhaye
-nodes: Chromium | Firefox | Webkit | Same
-captions: one | two | three | lesson
-pill: ok | focus
-step: 1. Chromium | Pehli line chromium pass lesson hai. | focus: 0
-step: 2. Firefox | Doosri firefox pass lesson hai. | focus: 1
-step: 3. Webkit | Teesri webkit pass lesson hai. | focus: 2
-step: 4. Same | Teenon pe lesson same hai. | focus: 3
-:::
-
 ### 1.1 Fixed order
-
-:::steps
-title: Fixed order
-subtitle: Jaise WhatsApp aur Fixed order
-nodes: Chromium | Firefox | Webkit | Same
-captions: one | two | three | lesson
-pill: ok | focus
-step: 1. Chromium | Pehli line chromium pass lesson hai. | focus: 0
-step: 2. Firefox | Doosri firefox pass lesson hai. | focus: 1
-step: 3. Webkit | Teesri webkit pass lesson hai. | focus: 2
-step: 4. Same | Teenon pe lesson same hai. | focus: 3
-:::
 
 BrowserMatrix ek array chalata hai aur har naam ke saath pass lesson print karta hai. Pass ka matlab yahan engine ne flow complete maan liya, asal click nahi. Aap is print ko report ka skeleton samjho. WhatsApp jaisi chat pe send button teen engines pe same id rakh sakta hai ya nahi, aap claim nahi karte. Aap classroom id send rakhte ho aur matrix mein sirf engine ka naam hota hai. Locator alag chapter hai. Yahan engine ka naam hai. Dono ko ek string mein mat jodo. css #send alag column hai. chromium alag column hai.
 
@@ -74,18 +43,6 @@ webkit pass lesson
 ```
 
 ### 1.2 Layout gap
-
-:::steps
-title: Layout gap
-subtitle: Jaise WhatsApp aur Layout gap
-nodes: Chrome | Gap | Clean | Split
-captions: pass | fail | pass | bug
-pill: ok | focus
-step: 1. Chrome | Chromium gap flag pe bhi pass hai. | focus: 0
-step: 2. Gap | Webkit gap true pe fail layout hai. | focus: 1
-step: 3. Clean | Webkit gap false pe pass hai. | focus: 2
-step: 4. Split | Layout bug timing bug nahi hai. | focus: 3
-:::
 
 BrowserGap teen calls karta hai. chromium aur cssGap true: pass layout, kyunki lesson gap webkit pe hai. webkit aur true: fail layout. webkit aur false: pass layout. Teen lines fixed hain. Aap dekhte ho ki browser ka naam akela fail nahi karta. Flag chahiye. WhatsApp jaisi composer pe koi CSS farq ho sakta hai. Aap us farq ko measure nahi karte. Aap flag dete ho. Real screenshot yahan nahi hai. Fail layout ka matlab report mein ek alag title: send button overlaps the text on webkit only. Timing wala title mat use karo.
 
@@ -121,38 +78,7 @@ webkit pass layout
 
 ## 2. Kitna chalana hai
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Kitna chalana hai
-subtitle: Jaise WhatsApp poora suite nahi dikhaye
-nodes: Smoke | Deep | One | Cost
-captions: all | one | first | time
-pill: ok | focus
-step: 1. Smoke | Smoke teen engines pe chal sakta hai. | focus: 0
-step: 2. Deep | Gehra suite ek engine pe. | focus: 1
-step: 3. One | Pehle chromium stable karo. | focus: 2
-step: 4. Cost | Teen guna time classroom mein socho. | focus: 3
-:::
-
 ### 2.1 Smoke pe teen
-
-:::steps
-title: Smoke pe teen
-subtitle: Jaise WhatsApp aur Smoke pe teen
-nodes: Smoke | Deep | One | Cost
-captions: all | one | first | time
-pill: ok | focus
-step: 1. Smoke | Smoke teen engines pe chal sakta hai. | focus: 0
-step: 2. Deep | Gehra suite ek engine pe. | focus: 1
-step: 3. One | Pehle chromium stable karo. | focus: 2
-step: 4. Cost | Teen guna time classroom mein socho. | focus: 3
-:::
 
 Poora regression teen browsers pe roz chalana aksar budget ke bahar hota hai. Lesson plan: smoke teen names pe, gehra suite sirf chromium pe, layout wale cases webkit pe extra. Yeh WhatsApp ki official policy nahi hai. Yeh classroom split hai. Time teen guna ho jata hai agar aap sab kuch teeno pe daal do. Flaky bhi teen guna dikhai dega agar sleep abhi bhi code mein hai. Pehle ek engine pe flaky hatao. Phir matrix. Ulta karoge to aap teen red bars dekhoge aur cause ek hoga.
 
@@ -160,56 +86,13 @@ Smoke yahan wahi chhota set hai jo pehle track mein tha: login jaisa send, ek me
 
 ### 2.2 Kya same hona chahiye
 
-:::steps
-title: Kya same hona chahiye
-subtitle: Jaise WhatsApp aur Kya same hona chahiye
-nodes: Case | Data | Expect | Name
-captions: flow | fresh | text | engine
-pill: ok | focus
-step: 1. Case | Wahi steps teen engines pe. | focus: 0
-step: 2. Data | Fresh row har engine pe. | focus: 1
-step: 3. Expect | Expected text same. | focus: 2
-step: 4. Name | Sirf engine ka naam badalta hai. | focus: 3
-:::
-
 Agar aap chromium pe expected Sent likho aur webkit pe OK, to aap do products test kar rahe ho. Lesson mein expected ek hai. Engine ka naam extra column hai. Fail tab hai jab text alag aaye. Layout fail tab hai jab text sahi ho aur position galat ho. BrowserGap position ka model hai, text ka nahi. WhatsApp ka bubble text alag assertion hai. Use mat milao. Dono fails alag bugs hain. Ek copy bug. Ek CSS bug. Developer alag hoga. Aapka report unhe alag rakhe.
 
 Same data ka matlab same leftover nahi. Fresh row har engine pe, aur engines ke beech bhi fresh. Warna firefox fail isliye hoga kyunki chromium ne coupon kha liya. Aap use webkit gap bol doge. Galat. SharedCoupon wala rule yahan bhi hai. WhatsApp jaisi media file bhi share ho sakti hai. Classroom mein file ka naam lesson.png rakho aur har run naya naam, lesson.png ko delete ki jagah unique suffix. Browser change suffix nahi banata. Aap banate ho.
 
 ## 3. Report matrix
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Report matrix
-subtitle: Jaise WhatsApp teen lines ek table dikhaye
-nodes: Engine | Flow | Layout | Note
-captions: name | pass | flag | why
-pill: ok | focus
-step: 1. Engine | Row ka naam engine hai. | focus: 0
-step: 2. Flow | Flow column pass lesson hai. | focus: 1
-step: 3. Layout | Layout column flag se aata hai. | focus: 2
-step: 4. Note | Fail pe ek reason. | focus: 3
-:::
-
 ### 3.1 Table
-
-:::steps
-title: Table
-subtitle: Jaise WhatsApp aur Table
-nodes: Engine | Flow | Layout | Note
-captions: name | pass | flag | why
-pill: ok | focus
-step: 1. Engine | Row ka naam engine hai. | focus: 0
-step: 2. Flow | Flow column pass lesson hai. | focus: 1
-step: 3. Layout | Layout column flag se aata hai. | focus: 2
-step: 4. Note | Fail pe ek reason. | focus: 3
-:::
 
 Table teen rows ki hai. chromium: flow pass, layout pass. firefox: flow pass, layout pass, kyunki program firefox ko gap nahi deta is sample mein. webkit: flow pass, layout fail jab flag true. Aap firefox ko BrowserGap mein call nahi karte. Notebook mein use pass likho jab tak koi flag na ho. WhatsApp ke teen clients ka real table nahi hai. Aapka table classroom hai. Khali cell mat chhodo. Khali cell log pass samajh lete hain. Likho pass ya not run. not run jhootha pass nahi hai.
 
@@ -217,74 +100,19 @@ not run tab likho jab aapne engine plan mein rakha aur chala nahi. Exit report m
 
 ### 3.2 Device nahi
 
-:::steps
-title: Device nahi
-subtitle: Jaise WhatsApp aur Device nahi
-nodes: Name | Flag | No | Later
-captions: engine | css | launch | real
-pill: ok | focus
-step: 1. Name | Aap engine ka naam lete ho. | focus: 0
-step: 2. Flag | Aap layout flag dete ho. | focus: 1
-step: 3. No | Aap phone nahi chalaya. | focus: 2
-step: 4. Later | Asli lab baad ka project hai. | focus: 3
-:::
-
 Yeh chapter device lab nahi hai. Koi phone, koi emulator, koi cloud grid nahi. Aap naam aur flag se sochte ho. WhatsApp Web ya mobile ka farq aap tab seekhoge jab project ho. Abhi jhooth mat bolo ki aapne teen browsers chalaye. Bolo: I modeled three names and one layout gap. Interviewer sach ko respect karta hai. Model ka output dikhao. Launch ka video mat banao. Course ka rule yahi hai. Concept-model comment isi sach ke liye hai.
 
 Jab project aaye, tab bhi yahi table kaam aayega. Engine column, flow column, layout column, reason. Tool badlega, table nahi. WhatsApp ka stack aap choose nahi kar rahe. Aap report choose kar rahe ho. Report ke bina teen browsers sirf teen mehenge buttons hain. Table ke saath woh evidence hain. BrowserMatrix aur BrowserGap aapke table ke pehle do columns ka model hain. Teesra column aap notebook mein likhte ho. Milakar ek page banega jo agle reporting chapter se jud sakta hai.
 
 ## 4. Seedha jawab
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Seedha jawab
-subtitle: Jaise WhatsApp naam pehle launch baad mein dikhaye
-nodes: Names | Order | Gap | Truth
-captions: three | fixed | webkit | model
-pill: ok | focus
-step: 1. Names | chromium firefox webkit. | focus: 0
-step: 2. Order | Print fixed order mein. | focus: 1
-step: 3. Gap | Layout fail sirf webkit flag pe. | focus: 2
-step: 4. Truth | Launch nahi hua. | focus: 3
-:::
-
 ### 4.1 Tees second
-
-:::steps
-title: Tees second
-subtitle: Jaise WhatsApp aur Tees second
-nodes: Names | Order | Gap | Truth
-captions: three | fixed | webkit | model
-pill: ok | focus
-step: 1. Names | chromium firefox webkit. | focus: 0
-step: 2. Order | Print fixed order mein. | focus: 1
-step: 3. Gap | Layout fail sirf webkit flag pe. | focus: 2
-step: 4. Truth | Launch nahi hua. | focus: 3
-:::
 
 Tees second: main teen engine names ek fixed order mein rakhta hoon taaki report hil na jaye. Smoke teeno pe, gehra suite ek pe. Layout gap alag bug hai. Is lesson mein webkit fail karta hai jab flag true ho, chromium nahi. Maine launch nahi kiya. Yeh WhatsApp ka matrix nahi hai. Phir teen lines dikhao. Itna kaafi hai. Device farm ka naam mat lo jab tak aapne use chhua na ho. Chhua nahi hai. Model chhua hai.
 
 Agar woh flaky aur browser ko milayein to bolo pehle ek engine pe do runs. Phir doosra engine. Shared data har engine pe fail hoga. Fresh data har engine pe pass hoga. Browser tab dosh do jab ek pe layout fail ho aur doosre pe pass, aur text same ho. WhatsApp bubble ka text alag case hai. Aap split bol sakte ho. Yeh split hi aapka skill hai, teen logos ka poster nahi.
 
 ### 4.2 Aage report
-
-:::steps
-title: Aage report
-subtitle: Jaise WhatsApp aur Aage report
-nodes: Line | Shot | Matrix | Join
-captions: pass | png | three | one
-pill: ok | focus
-step: 1. Line | Agle chapter mein pass fail line hai. | focus: 0
-step: 2. Shot | Fail pe file ka naam hai. | focus: 1
-step: 3. Matrix | Engine column yahin se jayega. | focus: 2
-step: 4. Join | Dono milkar ek page. | focus: 3
-:::
 
 Reporting chapter fail pe screenshot ka naam lagayega. Cross-browser us naam mein engine jod sakta hai: webkit-send-fail.png. Abhi BrowserGap sirf fail layout kehta hai. Aap assignment mein naam jod sakte ho, nayi class mein. WhatsApp ka real screenshot mat banao. Lesson file kaafi hai. Disk pe png mat likho. String print karo. Course ka rule: no browser, no image bytes, exact text. Concept-model yahi text hai.
 

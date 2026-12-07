@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise LinkedIn yeh line timeline ya flow pe dikhaye
-nodes: Intro | Status | Disagree | Story
-captions: 60s | now | polite | past
-pill: ok | focus
-step: 1. Intro | Naam, kaam, ek result. | focus: 0
-step: 2. Status | Impact, action, next update. | focus: 1
-step: 3. Disagree | I see it differently, plus one fact. | focus: 2
-step: 4. Story | 45 second, past tense, ek result. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise LinkedIn aur Muh ki line
-nodes: Intro | Status | Disagree | Story
-captions: 60s | now | polite | past
-pill: ok | focus
-step: 1. Intro | Naam, kaam, ek result. | focus: 0
-step: 2. Status | Impact, action, next update. | focus: 1
-step: 3. Disagree | I see it differently, plus one fact. | focus: 2
-step: 4. Story | 45 second, past tense, ek result. | focus: 3
-:::
 
 Pehle yeh bolo: "I am a tester in Pune. Last quarter I cut a flaky suite from forty minutes to eighteen". Pune mein tester hoon. Pichhli quarter mein flaky suite chaalees minute se atharah pe laayi.
 
@@ -54,56 +23,13 @@ Expert ka matlab yeh nahi ki aap kabhi nahi rukte. Matlab yeh hai ki aap ruk kar
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise LinkedIn aur Flow dekho
-nodes: Intro | Status | Disagree | Story
-captions: 60s | now | polite | past
-pill: ok | focus
-step: 1. Intro | Naam, kaam, ek result. | focus: 0
-step: 2. Status | Impact, action, next update. | focus: 1
-step: 3. Disagree | I see it differently, plus one fact. | focus: 2
-step: 4. Story | 45 second, past tense, ek result. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Intro: Naam, kaam, ek result. Status: Impact, action, next update. Disagree: I see it differently, plus one fact. Story: 45 second, past tense, ek result. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise LinkedIn line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise LinkedIn aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Chhe kaam: 60 second intro, status, polite disagree, email ka pehla line, 45 second story, aur ek soch ki line jab shabd na aaye.
 
@@ -111,56 +37,13 @@ Chhe kaam: 60 second intro, status, polite disagree, email ka pehla line, 45 sec
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise LinkedIn aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Model baad mein kholo. Apne numbers use karo agar woh sach hon. Nakli metric mat ghado. | focus: 0
-step: 2. Example | Example line: I am a tester in Pune. Last quarter I cut a flaky suite from forty minutes to eighteen | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Model baad mein kholo.
 
 Model baad mein kholo. Apne numbers use karo agar woh sach hon. Nakli metric mat ghado. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "I am a tester in Pune. Last quarter I cut a flaky suite from forty minutes to eighteen" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise LinkedIn wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: I am a tester in Pune. | focus: 0
-step: 2. Line 2 | Yeh line bolo: I own the checkout regression. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Last quarter I cut the nightly run. | focus: 2
-step: 4. Line 4 | Yeh line bolo: It went from forty minutes to eighteen. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise LinkedIn aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: I am a tester in Pune. | focus: 0
-step: 2. Line 2 | Yeh line bolo: I own the checkout regression. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Last quarter I cut the nightly run. | focus: 2
-step: 4. Line 4 | Yeh line bolo: It went from forty minutes to eighteen. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ Pune mein tester, checkout regression meri, nightly run chaalees se atharah minu
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise LinkedIn aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Status: impact, action, next time. | focus: 0
-step: 2. Street | Polite disagree, ek fact. | focus: 1
-step: 3. Home | Sochne ki line, phir shabd. | focus: 2
-step: 4. Ask | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "Login is down for some users. I am checking tokens. Next update at 3." — Status: impact, action, next time. Street: "I see it differently. The gate on the left is closer." — Polite disagree, ek fact. Home: "Let me think. The word I want is receipt." — Sochne ki line, phir shabd. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise LinkedIn galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I am a passionate ninja who lives and breathes quality | focus: 0
-step: 2. Why | Ninja wali line khali hai. Number wali line kaam dikhati hai. | focus: 1
-step: 3. Right | Iski jagah bolo: I am a tester. I cut a flaky suite from forty minutes to eighteen | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise LinkedIn aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I am a passionate ninja who lives and breathes quality | focus: 0
-step: 2. Why | Ninja wali line khali hai. Number wali line kaam dikhati hai. | focus: 1
-step: 3. Right | Iski jagah bolo: I am a tester. I cut a flaky suite from forty minutes to eighteen | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "I am a passionate ninja who lives and breathes quality" mat bolo. "I am a tester. I cut a flaky suite from forty minutes to eighteen" bolo.
 
@@ -225,69 +65,19 @@ Ninja wali line khali hai. Number wali line kaam dikhati hai.  Yeh character ki 
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise LinkedIn aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: I am a tester. I cut a flaky suite from forty minutes to eighteen | focus: 1
-step: 3. Pattern | Phir asli line: I am a tester in Pune. Last quarter I cut a flaky suite from forty minutes to eighteen | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "I am a tester in Pune. Last quarter I cut a flaky suite from forty minutes to eighteen" bolo. Agar number yaad na ho, number chhodo. Kaam ka naam rakho. Jhoot mat bolo.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise LinkedIn galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise LinkedIn slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "I am a passionate ninja who lives and breathes quality" bol dete hain. Aap "I am a tester. I cut a flaky suite from forty minutes to eighteen" bolo. Ninja wali line khali hai. Number wali line kaam dikhati hai.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise LinkedIn sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

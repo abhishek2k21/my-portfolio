@@ -18,39 +18,9 @@ Chhoti list pe teeno sort ek jaise tez lagenge. Farq bade `n` pe dikhta hai. Bub
 
 ## 1. Bubble sort
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: padosi prices ko swap karke badi price ko row ke end tak pahuncha hai.
-en: IRCTC swaps neighbouring prices until the larger price sits at the end of the row. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Neighbour prices
-subtitle: Jaise IRCTC padosi prices swap karke sorted tail banaye
-nodes: 4 | 1 | 3 | 2
-captions: price | price | price | price
-pill: warn | n squared
-step: 1. Do padosi | Left wali price badi ho to swap | focus: 0
-step: 2. Ek pass | Sabse badi price end pe pahunchti hai | focus: 1
-step: 3. Tail chhodo | Agla pass sorted end ko nahi chhedta | focus: 2
-step: 4. 2 | "Neighbour prices" mein 2 aakhri stop hai, 3 ke baad. Neeche likha "price" batata hai ki is stop pe kya dekhna hai: 2 ka matlab yahan price hai. | focus: 3
-:::
-
 Bubble ka rule chhota hai. Do padosi dekho. Left wala bada ho to unhe badlo. Baaki list ki chinta is `if` ko nahi hai. Loops yeh rule baar baar chalate hain.
 
 ### 1.1 Swap neighbours
-
-:::steps
-title: Swap neighbours
-subtitle: Jaise Swap neighbours ko chhote example se trace karo
-nodes: 4, 1, 3, 2 | j | j = 0 | 4 > 1
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 4, 1, 3, 2 | Pehle pass mein un pairs pe chalta hai jahan dono slots abhi tail mein nahi gire. | focus: 0
-step: 2. j | Sabse bada number, 4, aakhri slot pe pahunch gaya. | focus: 1
-step: 3. j = 0 | Woh ek-ek padosi se aage badha. | focus: 2
-step: 4. 4 > 1 | Ek hi lambi kood nahi ki. | focus: 3
-:::
 
 Array `4, 1, 3, 2` hai. Pehle pass mein `j` un pairs pe chalta hai jahan dono slots abhi tail mein nahi gire. `j = 0` pe `4 > 1`. Swap. Array `1, 4, 3, 2`. `j = 1` pe `4 > 3`. Swap. Array `1, 3, 4, 2`. `j = 2` pe `4 > 2`. Swap. Array `1, 3, 2, 4`. Sabse bada number, `4`, aakhri slot pe pahunch gaya. Woh ek-ek padosi se aage badha. Ek hi lambi kood nahi ki.
 
@@ -109,38 +79,9 @@ Shuru `4, 1, 3, 2` tha. Ant `1, 2, 3, 4` hai. Program `a[0]`, `a[1]`, aur `a[3]`
 
 ## 2. Merge sort
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: price list ko aadha kare, dono hisse sort kare, phir unhe ek sorted row mein jod de.
-en: Uber splits a price list in half, sort both parts, and join them into one sorted row. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Split then merge
-subtitle: Jaise Uber price list ko aadha karke sorted row jode
-nodes: 1,5 | 2,4 | 1,2,4,5
-captions: left | right | merged
-pill: ok | n log n
-step: 1. Aadha todo | Beech se do chhoti ranges | focus: 0
-step: 2. Chhota head | Dono sorted hisse mein se chhoti price | focus: 1
-step: 3. tmp wapas | Merged line asli array mein | focus: 2
-:::
-
 Merge sort padosi ko baar baar nahi khinchta. Woh list ko tab tak todta hai jab tak ek element na bache. Ek element pehle se sorted hai. Phir woh do sorted hisse ko milata hai.
 
 ### 2.1 Split
-
-:::steps
-title: Split
-subtitle: Jaise Split ko chhote example se trace karo
-nodes: sort | l | r | l >= r
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. sort | method range leta hai, se tak. | focus: 0
-step: 2. l | Ek index, ya khali range, todne layak nahi. | focus: 1
-step: 3. r | Recursion chapter wala rukna yahin hai. | focus: 2
-step: 4. l >= r | Bina is line ke aadha karte raho ge aur stack gir jayegi. | focus: 3
-:::
 
 `sort` method range leta hai, `l` se `r` tak. `l >= r` ho to ruk jao. Ek index, ya khali range, todne layak nahi. Yeh base case hai. Recursion chapter wala rukna yahin hai. Bina is line ke aadha karte raho ge aur stack gir jayegi.
 
@@ -214,39 +155,9 @@ public class MergeSortDemo {
 
 ## 3. The library
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: roz ki price row ke liye library sort call kare, aur bubble ko seekhne ke sample tak rakhe.
-en: Google Maps calls a library sort for an everyday price row and keep bubble sort for a learning sample. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Library sort
-subtitle: Jaise Google Maps Arrays.sort se price row seedhi kare
-nodes: 9 | 2 | 7
-captions: raw | raw | raw
-pill: ok | one call
-step: 1. Import | java.util.Arrays ke bina compile nahi | focus: 0
-step: 2. Ek call | Arrays.sort wahi array badalta hai | focus: 1
-step: 1. Order | Pehla 2, beech 7, aakhri 9 | focus: 0
-step: 3. 7 | "Library sort" mein 7 aakhri stop hai, 2 ke baad. Neeche likha "raw" batata hai ki is stop pe kya dekhna hai: 7 ka matlab yahan raw hai. | focus: 2
-:::
-
 Apna sort samajhne ke liye hai. Roz ka code library ko bulata hai. Java ke paas `Arrays.sort` hai.
 
 ### 3.1 Arrays.sort
-
-:::steps
-title: Arrays.sort
-subtitle: Jaise Arrays.sort ko chhote example se trace karo
-nodes: Arrays | java.util | System | String
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Arrays | aur se aate hain, isliye unka import nahi likhte. | focus: 0
-step: 2. java.util | Woh line file ki pehli line hai. | focus: 1
-step: 3. System | Use hataoge to class compile nahi hogi. | focus: 2
-step: 4. String | Beech mein khali line nahi hai is file mein. | focus: 3
-:::
 
 `Arrays` package `java.util` mein hai. `System` aur `String` `java.lang` se aate hain, isliye unka import nahi likhte. `Arrays` ke liye `import java.util.Arrays;` zaroori hai. Woh line file ki pehli line hai. Use hataoge to class compile nahi hogi. Beech mein khali line nahi hai is file mein. Import ke turant baad class hai. Use "saaf" karte hue khali line mat ghusa dena jab tak aap jaan ke format na kar rahe ho. Yahan program waisa hi hai jaise file mein hai.
 
@@ -290,38 +201,9 @@ Chaar numbers ka trace band karo tab hi jab beech ke chhupe slots bhi sahi hon. 
 
 ## 4. Quick sort
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: delivery time ki list ko ek pivot ke around chhote aur bade hisson mein baant hai.
-en: Zomato splits a list of delivery times around one pivot into a smaller side and a larger side. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Pivot then two sides
-subtitle: Jaise Zomato ek delivery time ke around list baante
-nodes: 5,1,4,2,8 | Pivot 8 | 1,2,4,5,8
-captions: mixed | last element | sorted
-pill: ok | average n log n
-step: 1. Mixed row | 5, 1, 4, 2, 8 abhi order mein nahi hai | focus: 0
-step: 2. Pivot | Aakhri element 8 apni final jagah pe jaata hai | focus: 1
-step: 3. Sorted | Pehla 1, beech 4, aakhri 8 | focus: 2
-:::
-
 Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai. Jo pivot se chhote ya barabar hain, woh left mein jaate hain. Jo bade hain, woh right mein rehte hain. Phir wahi kaam dono hisse pe chalta hai. Bubble har padosi ko baar baar dekhta hai. Quick sort har round mein ek pivot ko settle karta hai.
 
 ### 4.1 Partition
-
-:::steps
-title: Partition
-subtitle: Jaise Partition ko chhote example se trace karo
-nodes: 5, 1, 4, 2, 8 | 8 | i | j
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 5, 1, 4, 2, 8 | Is file ka pivot range ka aakhri element hai. | focus: 0
-step: 2. 8 | bhi left se pivot se ek pehle tak chalta hai. | focus: 1
-step: 3. i | Jab pivot se chhota ya barabar ho, use wali jagah se swap karo aur aage badhao. | focus: 2
-step: 4. j | Ant mein pivot ko pe swap karo. | focus: 3
-:::
 
 Is file ka pivot range ka aakhri element hai. Sample `5, 1, 4, 2, 8` hai. Pehli call ka pivot `8` hai. `i` left se chalta hai. `j` bhi left se pivot se ek pehle tak chalta hai. Jab `a[j]` pivot se chhota ya barabar ho, use `i` wali jagah se swap karo aur `i` aage badhao. Ant mein pivot ko `i` pe swap karo. Ab pivot ki left har value chhoti ya barabar hai, aur right har value badi hai. `8` pehle se sabse bada hai, isliye woh ant pe hi settle hota hai. Phir left hissa `5, 1, 4, 2` sort hota hai.
 
@@ -330,18 +212,6 @@ Doosri useful call left pe hoti hai. Numbers chhote padte hain aur swap hote hai
 Barabar values left mein jaati hain, kyunki condition `<=` hai. Do same numbers ka order palat sakta hai. Is sort ko stable mat kehna. Stable ka matlab barabar keys apna purana order na toden. Interview mein yeh farq bolo. `Arrays.sort` objects pe alag promise rakhta hai. Yeh haath ka quick sort woh promise nahi deta.
 
 ### 4.2 Average and the worst case
-
-:::steps
-title: Average and the worst case
-subtitle: Jaise Average and the worst case ko chhote example se trace karo
-nodes: n | log n | O(n log n) | 1, 2, 3, 4
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. n | Average case tab hai jab pivot list ko lagbhag aadha kaat de. | focus: 0
-step: 2. log n | Har level pe lagbhag comparisons hote hain, kyunki har element ek baar pivot se milta hai. | focus: 1
-step: 3. O(n log n) | Levels ke kareeb hote hain, kyunki hissa aadha hota jaata hai. | focus: 2
-step: 4. 1, 2, 3, 4 | Yahi woh number hai jo sorting card quick sort se maangta hai. | focus: 3
-:::
 
 Average case tab hai jab pivot list ko lagbhag aadha kaat de. Har level pe lagbhag `n` comparisons hote hain, kyunki har element ek baar pivot se milta hai. Levels `log n` ke kareeb hote hain, kyunki hissa aadha hota jaata hai. Time `O(n log n)` hai. Yahi woh number hai jo sorting card quick sort se maangta hai. Yeh promise har input pe nahi hai. Yeh achhe pivot ka promise hai.
 

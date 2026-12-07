@@ -12,40 +12,18 @@ Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotenc
 
 Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Inhe ek dusre mein mat jodna jab units alag hon. key ko log karna aur phir bhi har call pe amount jodna.
 
+:::diagram
+title: Key K do baar, charge ek baar
+caption: Wahi idempotency key do baar jaati hai. Charge ek baar hota hai. Doosri call rakha hua result lautati hai.
+lane: POST pay key K | charge once | 200
+lane: same POST key K | no second charge | 200 same result
+:::
+
 ## 1. Idempotency kya hai
-
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Idempotency kya hai
-subtitle: Jaise Zerodha timeout ke baad wahi key dikhaye
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Idempotency ka matlab hai request dobara karne se kaam do baar nahi hota. | focus: 0
-step: 2. Example | Example Zerodha jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi. Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi. Galat line yeh hai: key ko log karna aur phir bhi har call pe amount jodna.
 
 ### 1.1 Shabd ka matlab
-
-:::steps
-title: Shabd ka matlab
-subtitle: Jaise Zerodha aur Shabd ka matlab
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Idempotency ka matlab hai request dobara karne se kaam do baar nahi hota. | focus: 0
-step: 2. Example | Example Zerodha jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Zerodha ka dashboard dekh liya. Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi.
 
@@ -53,72 +31,21 @@ Boundary yeh hai: key ko log karna aur phir bhi har call pe amount jodna. Agar a
 
 ### 1.2 Ek request ka rasta
 
-:::steps
-title: Ek request ka rasta
-subtitle: Jaise Zerodha aur Ek request ka rasta
-nodes: Key | Store | Retry
-captions: k1 | first amount | same result
-pill: ok | focus
-step: 1. Key | Client key bhejta hai, yahan k1 ya k2. | focus: 0
-step: 2. Store | Pehli baar amount judti hai, doosri baar nahi. | focus: 1
-step: 3. Retry | Retry wahi result dekhta hai, naya charge nahi. | focus: 2
-:::
-
 Client key bhejta hai, server use ek baar insert karta hai, aur doosri call key dekh kar charge chhod deti hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. key ko log karna aur phir bhi har call pe amount jodna. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ## 2. Key ke saath kitna kata
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Key ke saath kitna kata
-subtitle: Jaise Zerodha k1 do baar aur k2 ek baar dikhaye
-nodes: Input | Step | Result
-captions: given | rule | 140
-pill: ok | focus
-step: 1. Input | Input: keys k1 k1 k2 aur amounts 100 100 40, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: Amount tabhi jodo jab key pehli baar insert ho, isliye yahi focus hai. | focus: 1
-step: 3. Result | Result 140 hai. | focus: 2
-:::
-
 Pehla program IdempotentCharge.java output 140 deta hai. Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.1 Paper pe trace
-
-:::steps
-title: Paper pe trace
-subtitle: Jaise Zerodha aur Paper pe trace
-nodes: Input | Step | Result
-captions: given | rule | 140
-pill: ok | focus
-step: 1. Input | Input: keys k1 k1 k2 aur amounts 100 100 40, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: Amount tabhi jodo jab key pehli baar insert ho, isliye yahi focus hai. | focus: 1
-step: 3. Result | Result 140 hai. | focus: 2
-:::
 
 Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Yeh trace ek key pe ek hi baar charge ka checkpoint hai. 140 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.2 Program
-
-:::steps
-title: Program
-subtitle: Jaise Zerodha aur Program
-nodes: File | Run | Stdout
-captions: IdempotentCharge.java | java | 140
-pill: ok | focus
-step: 1. File | File IdempotentCharge.java hai, public class ka naam file se milta hai. | focus: 0
-step: 2. Run | Program khud khatam hota hai, kyunki koi scanner wait nahi karta. | focus: 1
-step: 3. Stdout | Stdout 140 hona chahiye. | focus: 2
-:::
 
 Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Comment padho. Wahan lesson numbers ka matlab likha hai. Zerodha ka naam wahan claim ki tarah nahi hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
@@ -150,55 +77,15 @@ public class IdempotentCharge {
 
 ## 3. Bina key ke double
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Bina key ke double
-subtitle: Jaise Zerodha har amount phir se judna dikhaye
-nodes: Input | Rule | Out
-captions: given | step | 240
-pill: ok | focus
-step: 1. Input | Input: amounts 100 100 40, key nahi | focus: 0
-step: 2. Rule | Rule: Bina key ke har amount jodo, retry ko bhi, isliye yahi focus hai. | focus: 1
-step: 3. Out | Output 240 hai. | focus: 2
-:::
-
 Doosra program DoubleCharge.java output 240 deta hai. Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.1 Doosra trace
-
-:::steps
-title: Doosra trace
-subtitle: Jaise Zerodha aur Doosra trace
-nodes: Input | Rule | Out
-captions: given | step | 240
-pill: ok | focus
-step: 1. Input | Input: amounts 100 100 40, key nahi | focus: 0
-step: 2. Rule | Rule: Bina key ke har amount jodo, retry ko bhi, isliye yahi focus hai. | focus: 1
-step: 3. Out | Output 240 hai. | focus: 2
-:::
 
 Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Is trace ko pehle program ke output 140 se mat jodo jab tak units same na hon. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Edge: Agar har key unique ho, idempotent sum saare amounts ke sum ke barabar hai. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.2 Doosra program
-
-:::steps
-title: Doosra program
-subtitle: Jaise Zerodha aur Doosra program
-nodes: Code | Check | 240
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | DoubleCharge.java alag sawal hai, pehle file ka substitute nahi. | focus: 0
-step: 2. Check | Pehle paper, phir run, isliye yahi focus hai. | focus: 1
-step: 3. 240 | Match 240, isliye yahi focus hai. | focus: 2
-:::
 
 Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Bina key ke har amount jodo, retry ko bhi. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
@@ -226,55 +113,15 @@ public class DoubleCharge {
 
 ## 4. Interview mein kaise bolo
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Interview mein kaise bolo
-subtitle: Jaise Zerodha key ko yaad rakhte hue dikhaye
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Idempotency ka matlab hai request dobara karne se kaam do baar nahi hota. | focus: 0
-step: 2. Number | Numbers 140 aur 240 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
-
 Bolo: Idempotency ka matlab hai same key kaam ek baar kare. Key ke saath charge 140 hai. Bina key ke 240 hai. Phir 140 aur 240 ko unke units ke saath bolo. Phir ruko. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Zerodha aur Order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Idempotency ka matlab hai request dobara karne se kaam do baar nahi hota. | focus: 0
-step: 2. Number | Numbers 140 aur 240 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
 
 Idempotency ka matlab hai same key kaam ek baar kare. Key ke saath charge 140 hai. Bina key ke 240 hai. Is line mein definition aur number dono hain. Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi.
 
 Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal ek key pe ek hi baar charge ka hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.2 Assumption
-
-:::steps
-title: Assumption
-subtitle: Jaise Zerodha aur Assumption
-nodes: Lesson | Zerodha | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | Yeh lesson assumption hai, private QPS nahi. | focus: 0
-step: 2. Zerodha | Zerodha sirf misaal hai. | focus: 1
-step: 3. Method | Input badlo to method se naya number nikalo, isliye yahi focus hai. | focus: 2
-:::
 
 key ko log karna aur phir bhi har call pe amount jodna. Us galat line ko assumption se replace karo. k1 ki teesri copy amount 100 ke saath bhi keyed total 140 pe hi rehta hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 

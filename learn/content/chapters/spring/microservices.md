@@ -12,25 +12,13 @@ Microservices, Feign, WebClient, discovery woh rule hai jo backend interview mei
 
 Is chapter mein char stops hain: Business se split, HTTP client, Discovery, Data ownership. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: shared database pe dono services likhein to split jhoot ho jata hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
+:::diagram
+title: Do services, alag data
+caption: Gateway orders ko call karta hai. Orders ek event publish karta hai. Inventory woh event padhta hai. Is picture mein dono services ek database share nahi karti.
+lane: gateway | orders | topic order-placed | inventory
+:::
+
 ## 1. Business se split
-
-:::company
-name: LinkedIn
-url: https://www.linkedin.com/
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Business se split
-subtitle: Jaise LinkedIn order 12 alag, payment alag dikhaye
-nodes: Order | Pay | Call
-captions: owns row | owns charge | http
-pill: ok | focus
-step: 1. Order | Order 12 aur amount 100 is node Order pe rakho. Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai. | focus: 0
-step: 2. Pay | Ab Pay pe jao aur sample chalao. Order 12 amount 100 order service se payment ko bheja jata hai. | focus: 1
-step: 3. Call | Akhiri node Call pe boundary check karo. Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. Split business capability pe hota hai, random class pe nahi. Order aur payment alag reasons se badalte hain. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 order service mein rehta hai, charge payment service se poocha jata hai. Uske baad Business se split woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
@@ -38,33 +26,11 @@ Failure mode feature ka hissa hai. Har class ko service bana doge to network cal
 
 ### 1.1 Order aur payment
 
-:::steps
-title: Order aur payment
-subtitle: Jaise LinkedIn aur Order aur payment
-nodes: Order | Pay | Call
-captions: owns row | owns charge | http
-pill: ok | focus
-step: 1. Order | Order 12 aur amount 100 is node Order pe rakho. Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai. | focus: 0
-step: 2. Pay | Ab Pay pe jao aur sample chalao. Order 12 amount 100 order service se payment ko bheja jata hai. | focus: 1
-step: 3. Call | Akhiri node Call pe boundary check karo. Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta. | focus: 2
-:::
-
 Order aur payment ka matlab yeh hai. Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 order service se payment ko bheja jata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Order aur payment poora nahi hota.
 
 ### 1.2 Random class nahi
-
-:::steps
-title: Random class nahi
-subtitle: Jaise LinkedIn aur Random class nahi
-nodes: Capability | Team | Deploy
-captions: one job | can own it | one service
-pill: ok | focus
-step: 1. Capability | Order 12 aur amount 100 is node Capability pe rakho. Service itni badi honi chahiye ki ek team use samajh sake, aur itni chhoti ki ek reason se change ho. | focus: 0
-step: 2. Team | Ab Team pe jao aur sample chalao. Order 12 amount 100 ke tax helper ko alag service mat banao agar woh sirf ek method hai. | focus: 1
-step: 3. Deploy | Akhiri node Deploy pe boundary check karo. Bahut chhoti services network failure ko har method pe le aati hain. | focus: 2
-:::
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ke tax helper ko alag service mat banao agar woh sirf ek method hai. Is walk ka naam Random class nahi hai. Service itni badi honi chahiye ki ek team use samajh sake, aur itni chhoti ki ek reason se change ho. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
@@ -72,40 +38,11 @@ Ab sample ko jaan boojh kar todo. Bahut chhoti services network failure ko har m
 
 ## 2. HTTP client
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com/
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: HTTP client
-subtitle: Jaise LinkedIn order 12 payment ko timeout ke saath call kare dikhaye
-nodes: Name | Path | Amount
-captions: payment | charge | 100
-pill: ok | focus
-step: 1. Name | Order 12 aur amount 100 is node Name pe rakho. Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai. | focus: 0
-step: 2. Path | Ab Path pe jao aur sample chalao. Order 12 amount 100 payment service ko GET se bheja jata hai. | focus: 1
-step: 3. Amount | Akhiri node Amount pe boundary check karo. Local method ki tarah exception expect mat karo. Network pe timeout, 500, aur connection reset alag hain. | focus: 2
-:::
-
 Ek hi order ki kahani rakho. Feign aur WebClient dono HTTP clients hain. Feign interface se call dikhata hai. WebClient request ko compose karta hai. Hisaab ya status check zor se bolo. GET payment order 12 amount 100 timeout 300 milliseconds ke saath jaata hai. Amount 100 wala yeh concrete line hi HTTP client padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. Timeout na ho to ek dheema payment poore order service ko rok deta hai. Phir success sample dobara bolo: order 12, amount 100, naam HTTP client. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Client call
-
-:::steps
-title: Client call
-subtitle: Jaise LinkedIn aur Client call
-nodes: Name | Path | Amount
-captions: payment | charge | 100
-pill: ok | focus
-step: 1. Name | Order 12 aur amount 100 is node Name pe rakho. Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai. | focus: 0
-step: 2. Path | Ab Path pe jao aur sample chalao. Order 12 amount 100 payment service ko GET se bheja jata hai. | focus: 1
-step: 3. Amount | Akhiri node Amount pe boundary check karo. Local method ki tarah exception expect mat karo. Network pe timeout, 500, aur connection reset alag hain. | focus: 2
-:::
 
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 payment service ko GET se bheja jata hai. Yahi Client call hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
@@ -133,40 +70,11 @@ GET payment order 12 amount 100 timeoutMs 300
 
 ### 2.2 Timeout zaroori hai
 
-:::steps
-title: Timeout zaroori hai
-subtitle: Jaise LinkedIn aur Timeout zaroori hai
-nodes: Budget | Wait | Stop
-captions: 300 ms | not forever | fail
-pill: ok | focus
-step: 1. Budget | Order 12 aur amount 100 is node Budget pe rakho. Timeout woh upper limit hai jitni der aap doosri service ka wait karoge. | focus: 0
-step: 2. Wait | Ab Wait pe jao aur sample chalao. Order 12 amount 100 ki call 300 milliseconds se zyada nahi rukti. | focus: 1
-step: 3. Stop | Akhiri node Stop pe boundary check karo. Timeout ke baad payment ho chuki ho sakti hai. Retry se doosri charge mat kaatna. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ki call 300 milliseconds se zyada nahi rukti. Right side pe naam Timeout zaroori hai likho. Timeout woh upper limit hai jitni der aap doosri service ka wait karoge. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Timeout ke baad payment ho chuki ho sakti hai. Retry se doosri charge mat kaatna. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Timeout zaroori hai samjha rahe ho.
 
 ## 3. Discovery
-
-:::company
-name: LinkedIn
-url: https://www.linkedin.com/
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Discovery
-subtitle: Jaise LinkedIn order 12 healthy host chune dikhaye
-nodes: Name | Hosts | List
-captions: payment | pay-a pay-b | lookup
-pill: ok | focus
-step: 1. Name | Order 12 aur amount 100 is node Name pe rakho. Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho. | focus: 0
-step: 2. Hosts | Ab Hosts pe jao aur sample chalao. Order 12 payment naam se hosts dhundhta hai, amount 100 uske baad call pe jata hai. | focus: 1
-step: 3. List | Akhiri node List pe boundary check karo. Khali list pe call mat chalao. Turant fail karo, hamesha wait mat karo. | focus: 2
-:::
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. pay-a down hai, pay-b up hai, isliye order 12 pay-b se jaata hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Discovery hai. Discovery ek registry hai jisme services apna host register karti hain. Client naam se healthy instance chunta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
@@ -174,33 +82,11 @@ Ab sample ko jaan boojh kar todo. Registry purani ho to client ek dead host ko h
 
 ### 3.1 Registry
 
-:::steps
-title: Registry
-subtitle: Jaise LinkedIn aur Registry
-nodes: Name | Hosts | List
-captions: payment | pay-a pay-b | lookup
-pill: ok | focus
-step: 1. Name | Order 12 aur amount 100 is node Name pe rakho. Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho. | focus: 0
-step: 2. Hosts | Ab Hosts pe jao aur sample chalao. Order 12 payment naam se hosts dhundhta hai, amount 100 uske baad call pe jata hai. | focus: 1
-step: 3. List | Akhiri node List pe boundary check karo. Khali list pe call mat chalao. Turant fail karo, hamesha wait mat karo. | focus: 2
-:::
-
 Reviewer poochta hai ki Registry ek request pe kya badalta hai. Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho. Jawab sample se do, arrow wale diagram se nahi. Order 12 payment naam se hosts dhundhta hai, amount 100 uske baad call pe jata hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Registry ka happy path hai. Phir yeh break lagao: Khali list pe call mat chalao. Turant fail karo, hamesha wait mat karo. Dono check boli hui answer mein hone chahiye. Naam Registry ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 3.2 Healthy instance
-
-:::steps
-title: Healthy instance
-subtitle: Jaise LinkedIn aur Healthy instance
-nodes: Down | Up | Pick
-captions: pay-a | pay-b | pay-b
-pill: ok | focus
-step: 1. Down | Order 12 aur amount 100 is node Down pe rakho. Healthy ka matlab hai registry ya health check us host ko up maan raha hai. | focus: 0
-step: 2. Up | Ab Up pe jao aur sample chalao. Order 12 pay-a ko skip karta hai kyunki woh down hai, aur pay-b choosta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Pick | Akhiri node Pick pe boundary check karo. Sirf list ka pehla host lo aur health mat dekho, to down host pe request waste hogi. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. Healthy ka matlab hai registry ya health check us host ko up maan raha hai. Execution chhoti hai: order 12, amount 100. Order 12 pay-a ko skip karta hai kyunki woh down hai, aur pay-b choosta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Healthy instance woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
@@ -234,57 +120,17 @@ order 12 via pay-b
 
 ## 4. Data ownership
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com/
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Data ownership
-subtitle: Jaise LinkedIn order 12 apni table, payment apni dikhaye
-nodes: Order | Table | Pay
-captions: service | orders | other table
-pill: ok | focus
-step: 1. Order | Order 12 aur amount 100 is node Order pe rakho. Ownership ka matlab hai schema change usi team ke deploy ke saath aata hai. | focus: 0
-step: 2. Table | Ab Table pe jao aur sample chalao. Order 12 amount 100 wali column order service ke deploy se badalti hai, payment team se nahi. | focus: 1
-step: 3. Pay | Akhiri node Pay pe boundary check karo. Doosri service ko column chahiye to API do, table ka password nahi. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 order table mein hai. Payment apni charge table mein hai. Right side pe naam Data ownership likho. Har service apni tables ki malik hai. Doosri service seedha un tables mein nahi likhti. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Shared database pe direct write se transaction boundary aur deploy boundary dono toot te hain. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Data ownership samjha rahe ho.
 
 ### 4.1 Apni tables
 
-:::steps
-title: Apni tables
-subtitle: Jaise LinkedIn aur Apni tables
-nodes: Order | Table | Pay
-captions: service | orders | other table
-pill: ok | focus
-step: 1. Order | Order 12 aur amount 100 is node Order pe rakho. Ownership ka matlab hai schema change usi team ke deploy ke saath aata hai. | focus: 0
-step: 2. Table | Ab Table pe jao aur sample chalao. Order 12 amount 100 wali column order service ke deploy se badalti hai, payment team se nahi. | focus: 1
-step: 3. Pay | Akhiri node Pay pe boundary check karo. Doosri service ko column chahiye to API do, table ka password nahi. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Apni tables hai. Ownership ka matlab hai schema change usi team ke deploy ke saath aata hai. Order 12 amount 100 wali column order service ke deploy se badalti hai, payment team se nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Doosri service ko column chahiye to API do, table ka password nahi. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Apni tables ko handle karna hai. Naam Apni tables ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 Shared database mat likho
-
-:::steps
-title: Shared database mat likho
-subtitle: Jaise LinkedIn aur Shared database mat likho
-nodes: Two apps | One table | Coupling
-captions: both write | orders | stuck together
-pill: ok | focus
-step: 1. Two apps | Order 12 aur amount 100 is node Two apps pe rakho. Shared write ka matlab hai do services ek hi table pe depend karti hain aur alag deploy safe nahi rehta. | focus: 0
-step: 2. One table | Ab One table pe jao aur sample chalao. Order 12 amount 100 ko payment service seedha update kare to order service ki validation skip ho jati hai. | focus: 1
-step: 3. Coupling | Akhiri node Coupling pe boundary check karo. Read replica alag baat hai. Likhne ka raasta ek hi service ke paas rakho. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Shared write ka matlab hai do services ek hi table pe depend karti hain aur alag deploy safe nahi rehta. Hisaab ya status check zor se bolo. Order 12 amount 100 ko payment service seedha update kare to order service ki validation skip ho jati hai. Amount 100 wala yeh concrete line hi Shared database mat likho padhne ka matlab hai.
 

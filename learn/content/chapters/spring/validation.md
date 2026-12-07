@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Bean validation, Amount ke rules, Error message
 
 ## 1. Bean validation
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Bean validation
-subtitle: Jaise IRCTC order 12 ki amount rule se guzre dikhaye
-nodes: Null | Min | Pass
-captions: reject empty | at least 1 | 100 ok
-pill: ok | focus
-step: 1. Null | Order 12 aur amount 100 is node Null pe rakho. NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. | focus: 0
-step: 2. Min | Ab Min pe jao aur sample chalao. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. | focus: 1
-step: 3. Pass | Akhiri node Pass pe boundary check karo. Min 1 amount 0 ko rokta hai, lekin NotNull amount 0 ko nahi rokta, kyunki 0 null nahi hai. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Bean validation annotations field pe rules likhti hain, aur Valid lagane pe woh rules call se pehle chalte hain. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 Min 1 rule pass karta hai aur method ke andar jaata hai. Uske baad Bean validation woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Valid bhool gaye to annotations likhi rehti hain lekin kabhi chalti nahi, aur amount 0 save ho jata hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Bean validation kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 NotNull aur Min
-
-:::steps
-title: NotNull aur Min
-subtitle: Jaise IRCTC aur NotNull aur Min
-nodes: Null | Min | Pass
-captions: reject empty | at least 1 | 100 ok
-pill: ok | focus
-step: 1. Null | Order 12 aur amount 100 is node Null pe rakho. NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. | focus: 0
-step: 2. Min | Ab Min pe jao aur sample chalao. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. | focus: 1
-step: 3. Pass | Akhiri node Pass pe boundary check karo. Min 1 amount 0 ko rokta hai, lekin NotNull amount 0 ko nahi rokta, kyunki 0 null nahi hai. | focus: 2
-:::
 
 NotNull aur Min ka matlab yeh hai. NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -55,57 +26,17 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Min 1 amount 0 ko
 
 ### 1.2 Rule kab chalti hai
 
-:::steps
-title: Rule kab chalti hai
-subtitle: Jaise IRCTC aur Rule kab chalti hai
-nodes: Request | Valid | Method
-captions: body in | checks | then business
-pill: ok | focus
-step: 1. Request | Order 12 aur amount 100 is node Request pe rakho. Rule tab chalti hai jab controller parameter pe Valid ho. Bina Valid ke method seedha chalu ho jata hai. | focus: 0
-step: 2. Valid | Ab Valid pe jao aur sample chalao. Order 12 ki body amount 100 pehle validate hoti hai, phir save method ko milti hai. | focus: 1
-step: 3. Method | Akhiri node Method pe boundary check karo. Service method khud validate nahi karti jab tak aap use alag se call na karo. Controller ka Valid kaafi mat samjho har entry ke liye. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki body amount 100 pehle validate hoti hai, phir save method ko milti hai. Is walk ka naam Rule kab chalti hai hai. Rule tab chalti hai jab controller parameter pe Valid ho. Bina Valid ke method seedha chalu ho jata hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Service method khud validate nahi karti jab tak aap use alag se call na karo. Controller ka Valid kaafi mat samjho har entry ke liye. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Rule kab chalti hai ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Amount ke rules
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Amount ke rules
-subtitle: Jaise IRCTC order 12 amount 100 pass kare dikhaye
-nodes: Input | Rule | Ok
-captions: 100 | between bounds | valid
-pill: ok | focus
-step: 1. Input | Order 12 aur amount 100 is node Input pe rakho. Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. | focus: 0
-step: 2. Rule | Ab Rule pe jao aur sample chalao. Order 12 aur amount 100 dono rules pass karte hain: id positive hai aur amount 1 se 100000 ke beech hai. | focus: 1
-step: 3. Ok | Akhiri node Ok pe boundary check karo. Range ke andar hone ka matlab business rule poora ho gaya, aisa mat samjho. Fraud check alag ho sakta hai. | focus: 2
-:::
-
 Ek hi order ki kahani rakho. Amount rule batati hai kaun si sankhya legal hai. 100 legal hai, 0 nahi, negative nahi. Hisaab ya status check zor se bolo. Order 12 amount 100 valid print hota hai, amount 0 pe message aata hai ki amount kam se kam 1 ho. Amount 100 wala yeh concrete line hi Amount ke rules padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. Bahut bada amount, jaise limit se upar, bhi reject hona chahiye, sirf zero nahi. Phir success sample dobara bolo: order 12, amount 100, naam Amount ke rules. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 100 pass hota hai
-
-:::steps
-title: 100 pass hota hai
-subtitle: Jaise IRCTC aur 100 pass hota hai
-nodes: Input | Rule | Ok
-captions: 100 | between bounds | valid
-pill: ok | focus
-step: 1. Input | Order 12 aur amount 100 is node Input pe rakho. Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. | focus: 0
-step: 2. Rule | Ab Rule pe jao aur sample chalao. Order 12 aur amount 100 dono rules pass karte hain: id positive hai aur amount 1 se 100000 ke beech hai. | focus: 1
-step: 3. Ok | Akhiri node Ok pe boundary check karo. Range ke andar hone ka matlab business rule poora ho gaya, aisa mat samjho. Fraud check alag ho sakta hai. | focus: 2
-:::
 
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. Safe walk mein order 12 aur amount 100 hai. Order 12 aur amount 100 dono rules pass karte hain: id positive hai aur amount 1 se 100000 ke beech hai. Yahi 100 pass hota hai hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
@@ -133,17 +64,6 @@ valid order 12 amount 100
 
 ### 2.2 0 fail hota hai
 
-:::steps
-title: 0 fail hota hai
-subtitle: Jaise IRCTC aur 0 fail hota hai
-nodes: Zero | Rule | Stop
-captions: 0 | min 1 | no save
-pill: ok | focus
-step: 1. Zero | Order 12 aur amount 100 is node Zero pe rakho. Zero amount ka matlab hai koi payment nahi. Use valid order mat banao. | focus: 0
-step: 2. Rule | Ab Rule pe jao aur sample chalao. Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Stop | Akhiri node Stop pe boundary check karo. Client ko 200 aur error text mat do. Validation fail 400 hona chahiye. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye. Is case ke saath sample order 12 aur amount 100 bhi rakho. Right side pe naam 0 fail hota hai likho. Zero amount ka matlab hai koi payment nahi. Use valid order mat banao. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Client ko 200 aur error text mat do. Validation fail 400 hona chahiye. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap 0 fail hota hai samjha rahe ho.
@@ -169,40 +89,11 @@ order 12 amount must be >= 1
 
 ## 3. Error messages
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Error messages
-subtitle: Jaise IRCTC order 12 ki field error dikhe dikhaye
-nodes: Fail | List | Field
-captions: one or more | errors | amount
-pill: ok | focus
-step: 1. Fail | Order 12 aur amount 100 is node Fail pe rakho. Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. | focus: 0
-step: 2. List | Ab List pe jao aur sample chalao. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai. | focus: 1
-step: 3. Field | Akhiri node Field pe boundary check karo. List ko log mein poora object dump mat karo, kyunki body mein sensitive data ho sakta hai. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki body mein amount 0 ho to list mein amount ka message aata hai, id ka nahi. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Error messages hai. Field error batati hai kaun sa field fail hua aur kyun. Ek list mein kai fields ho sakti hain. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Sirf ek generic invalid request likhoge to client ko pata nahi chalega kaun sa field theek karna hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Error messages ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Field error list
-
-:::steps
-title: Field error list
-subtitle: Jaise IRCTC aur Field error list
-nodes: Fail | List | Field
-captions: one or more | errors | amount
-pill: ok | focus
-step: 1. Fail | Order 12 aur amount 100 is node Fail pe rakho. Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. | focus: 0
-step: 2. List | Ab List pe jao aur sample chalao. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai. | focus: 1
-step: 3. Field | Akhiri node Field pe boundary check karo. List ko log mein poora object dump mat karo, kyunki body mein sensitive data ho sakta hai. | focus: 2
-:::
 
 Reviewer poochta hai ki Field error list ek request pe kya badalta hai. Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
@@ -210,40 +101,11 @@ Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Field error list k
 
 ### 3.2 Client ko ek message
 
-:::steps
-title: Client ko ek message
-subtitle: Jaise IRCTC aur Client ko ek message
-nodes: Code | Field | Text
-captions: stable | amount | readable
-pill: ok | focus
-step: 1. Code | Order 12 aur amount 100 is node Code pe rakho. Client ko stable code aur insaan wali line chahiye, stack trace nahi. | focus: 0
-step: 2. Field | Ab Field pe jao aur sample chalao. Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Text | Akhiri node Text pe boundary check karo. Message mein SQL ya folder path aaye to woh leak hai, validation text nahi. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Client ko stable code aur insaan wali line chahiye, stack trace nahi. Execution chhoti hai: order 12, amount 100. Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Client ko ek message woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Message mein SQL ya folder path aaye to woh leak hai, validation text nahi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Client ko ek message kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ## 4. Nested aur groups
-
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Nested aur groups
-subtitle: Jaise IRCTC order 12 ka nested address check ho dikhaye
-nodes: Outer | Valid | Inner
-captions: order | mark both | address
-pill: ok | focus
-step: 1. Outer | Order 12 aur amount 100 is node Outer pe rakho. Nested ka matlab hai order ke andar address jaisa object. Bahar Valid hone se andar ke rules apne aap nahi chalte. | focus: 0
-step: 2. Valid | Ab Valid pe jao aur sample chalao. Order 12 amount 100 sahi ho lekin city khaali ho, to inner Valid ke saath hi city ki error aayegi. | focus: 1
-step: 3. Inner | Akhiri node Inner pe boundary check karo. Bina inner Valid ke aap sochoge validation pass hai, aur khaali city save ho jayega. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 create pe amount 100 required hai, update pe shayad sirf status badle aur amount na aaye. Right side pe naam Nested aur groups likho. Nested object tabhi validate hota hai jab us field pe bhi Valid ho. Groups batati hain kaun se rules is call pe hain. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -251,33 +113,11 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Group b
 
 ### 4.1 Nested object
 
-:::steps
-title: Nested object
-subtitle: Jaise IRCTC aur Nested object
-nodes: Outer | Valid | Inner
-captions: order | mark both | address
-pill: ok | focus
-step: 1. Outer | Order 12 aur amount 100 is node Outer pe rakho. Nested ka matlab hai order ke andar address jaisa object. Bahar Valid hone se andar ke rules apne aap nahi chalte. | focus: 0
-step: 2. Valid | Ab Valid pe jao aur sample chalao. Order 12 amount 100 sahi ho lekin city khaali ho, to inner Valid ke saath hi city ki error aayegi. | focus: 1
-step: 3. Inner | Akhiri node Inner pe boundary check karo. Bina inner Valid ke aap sochoge validation pass hai, aur khaali city save ho jayega. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Nested object hai. Nested ka matlab hai order ke andar address jaisa object. Bahar Valid hone se andar ke rules apne aap nahi chalte. Order 12 amount 100 sahi ho lekin city khaali ho, to inner Valid ke saath hi city ki error aayegi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Bina inner Valid ke aap sochoge validation pass hai, aur khaali city save ho jayega. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Nested object ko handle karna hai. Naam Nested object ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 Create pe hi validate
-
-:::steps
-title: Create pe hi validate
-subtitle: Jaise IRCTC aur Create pe hi validate
-nodes: Group | Create | Update
-captions: named set | amount required | amount optional
-pill: ok | focus
-step: 1. Group | Order 12 aur amount 100 is node Group pe rakho. Group rules ka set hai. Create group amount maangta hai, update group nahi maangta. | focus: 0
-step: 2. Create | Ab Create pe jao aur sample chalao. Create order 12 amount 100 maangta hai. Update sirf status badalta hai aur amount dubara nahi bhejta. | focus: 1
-step: 3. Update | Akhiri node Update pe boundary check karo. Galat group laga doge to amount 100 wala update bhi fail ho sakta hai, ya create bina amount ke pass ho sakta hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Group rules ka set hai. Create group amount maangta hai, update group nahi maangta. Hisaab ya status check zor se bolo. Create order 12 amount 100 maangta hai. Update sirf status badalta hai aur amount dubara nahi bhejta. Amount 100 wala yeh concrete line hi Create pe hi validate padhne ka matlab hai.
 

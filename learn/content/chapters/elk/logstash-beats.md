@@ -15,36 +15,7 @@ Sample hosts localhost:9200 hai. Yeh aapke laptop ka example address hai, produc
 
 ## 1. Ship then filter
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Ship then filter
-subtitle: Jaise Flipkart file se cluster tak dikhaye
-nodes: Read | Ship | Light
-captions: read | ship | light
-pill: ok | focus
-step: 1. Read | Read file tail karta hai. | focus: 0
-step: 2. Ship | Ship lines aage bhejta hai. | focus: 1
-step: 3. Light | Light matlab chhota agent. | focus: 2
-:::
-
 ### 1.1 Beat
-
-:::steps
-title: Beat
-subtitle: Jaise Flipkart aur Beat
-nodes: Read | Ship | Light
-captions: read | ship | light
-pill: ok | focus
-step: 1. Read | Read file tail karta hai. | focus: 0
-step: 2. Ship | Ship lines aage bhejta hai. | focus: 1
-step: 3. Light | Light matlab chhota agent. | focus: 2
-:::
 
 Filebeat poori file har baar nahi padhta. Woh yaad rakhta hai kahan tak padh chuka hai, taaki restart pe duplicate kam ho. Yeh idea registry ka hai. Sample mein registry path nahi hai. Aap default pe reh sakte ho jab tak disk na bhar jaaye. Correlation id har line pe hona chahiye, sirf error pe nahi.
 
@@ -52,53 +23,13 @@ Beat ko Logstash jitna logic mat do. Uska kaam padhna aur bhejna hai. Filter Log
 
 ### 1.2 Logstash
 
-:::steps
-title: Logstash
-subtitle: Jaise Flipkart aur Logstash
-nodes: Input | Filter | Output
-captions: input | filter | output
-pill: ok | focus
-step: 1. Input | Input beats port hai. | focus: 0
-step: 2. Filter | Filter cid dekhta hai. | focus: 1
-step: 3. Output | Output index hai. | focus: 2
-:::
-
 Logstash teen blocks mein chalta hai: input, filter, output. Sample input beats port 5044 hai. Filter kehta hai agar cid khali ho to missing likho. Output index app-logs hai. Yeh pipeline of logs hai, Jenkins pipeline nahi. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
 
 5044 common Beats port hai, aapka production port ho sakta hai alag. Use lesson number samjho. Koi events-per-second yahan nahi hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. The two files
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: The two files
-subtitle: Jaise Flipkart yaml aur conf dikhaye
-nodes: Input | Path | Host
-captions: input | path | host
-pill: ok | focus
-step: 1. Input | Input filestream hai. | focus: 0
-step: 2. Path | Path example hai. | focus: 1
-step: 3. Host | Host localhost hai. | focus: 2
-:::
-
 ### 2.1 Filebeat YAML
-
-:::steps
-title: Filebeat YAML
-subtitle: Jaise Flipkart aur Filebeat YAML
-nodes: Input | Path | Host
-captions: input | path | host
-pill: ok | focus
-step: 1. Input | Input filestream hai. | focus: 0
-step: 2. Path | Path example hai. | focus: 1
-step: 3. Host | Host localhost hai. | focus: 2
-:::
 
 filebeat.inputs mein type filestream, id app-log, enabled true, aur path hai. id placeholder hai taaki ek machine pe do inputs mix na hon. Path glob hai. Output elasticsearch hosts ek list hai. YAML do spaces ka hai, tab nahi. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
 
@@ -106,53 +37,13 @@ Agar aap Logstash ko beech mein rakhna chahte ho to output elasticsearch ki jaga
 
 ### 2.2 Empty cid filter
 
-:::steps
-title: Empty cid filter
-subtitle: Jaise Flipkart aur Empty cid filter
-nodes: If | Add | Index
-captions: if | add | index
-pill: ok | focus
-step: 1. If | If cid khali hai. | focus: 0
-step: 2. Add | Add missing karta hai. | focus: 1
-step: 3. Index | Index app-logs hai. | focus: 2
-:::
-
 Filter tabhi field add karta hai jab cid empty ho. Isse aap baad mein missing dhundh sakte ho. Yeh correlation chapter ka rule config mein aa gaya. Live count of missing nahi diya gaya. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 mutate add_field existing value ko overwrite kar sakta hai agar aap condition bhool jao. Isliye if [cid] == empty rakha hai. Bina if ke har line missing ban jaati. Condition mat hataana. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. What not to ship
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: What not to ship
-subtitle: Jaise Flipkart galat path dikhaye
-nodes: App | Secret | Home
-captions: app | secret | home
-pill: ok | focus
-step: 1. App | App log theek hai. | focus: 0
-step: 2. Secret | Secret file nahi. | focus: 1
-step: 3. Home | Home directory nahi. | focus: 2
-:::
-
 ### 3.1 Paths
-
-:::steps
-title: Paths
-subtitle: Jaise Flipkart aur Paths
-nodes: App | Secret | Home
-captions: app | secret | home
-pill: ok | focus
-step: 1. App | App log theek hai. | focus: 0
-step: 2. Secret | Secret file nahi. | focus: 1
-step: 3. Home | Home directory nahi. | focus: 2
-:::
 
 Path ko app log tak rakho. /etc ya home directory mat daalna, warna keys bhi ship ho sakti hain. Glob *.log kaafi hai jab aap jaante ho file ka naam. Sample path example hai, aapke server ka asli path nahi. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Multiline stack trace ek line mein nahi aata. Filebeat multiline setting baad ka
 
 ### 3.2 Backpressure
 
-:::steps
-title: Backpressure
-subtitle: Jaise Flipkart aur Backpressure
-nodes: Full | Retry | Disk
-captions: full | retry | disk
-pill: ok | focus
-step: 1. Full | Full cluster ruk sakta hai. | focus: 0
-step: 2. Retry | Retry Beat karta hai. | focus: 1
-step: 3. Disk | Disk registry aur queue hai. | focus: 2
-:::
-
 Agar Elasticsearch slow ho to Filebeat queue bharti hai. Queue disk pe hoti hai. Disk full ho to agent ruk sakta hai. Yeh page koi queue size number nahi deti. Default docs se padho aur apni disk dekho. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
 
 Logstash bhi persist kar sakta hai. Dono queues ko unlimited mat samajhna. Lesson mein itna kaafi hai ki shipper retry karta hai, data magic se nahi pahunchta. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read both samples
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Read both samples
-subtitle: Jaise Flipkart do files dikhaye
-nodes: Beat | Logstash | Index
-captions: beat | logstash | index
-pill: ok | focus
-step: 1. Beat | Beat file padhta hai. | focus: 0
-step: 2. Logstash | Logstash filter karta hai. | focus: 1
-step: 3. Index | Index app-logs hai. | focus: 2
-:::
-
 ### 4.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Flipkart aur Order
-nodes: Beat | Logstash | Index
-captions: beat | logstash | index
-pill: ok | focus
-step: 1. Beat | Beat file padhta hai. | focus: 0
-step: 2. Logstash | Logstash filter karta hai. | focus: 1
-step: 3. Index | Index app-logs hai. | focus: 2
-:::
 
 Pehle Filebeat YAML padho: input, path, output. Phir Logstash text: input, filter, output. Dono mein localhost ya app-logs hai. Example output dono ke liye chhota hai: shape accepted, no process started. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ YAML parser tabs aur anchors reject karta hai. Logstash file text hai, Groovy na
 
 ### 4.2 Replace later
 
-:::steps
-title: Replace later
-subtitle: Jaise Flipkart aur Replace later
-nodes: Path | Host | Keep
-captions: path | host | keep
-pill: ok | focus
-step: 1. Path | Path apna lagao. | focus: 0
-step: 2. Host | Host production alag hoga. | focus: 1
-step: 3. Keep | Keep if condition. | focus: 2
-:::
-
 Copy ke baad path aur host badalna. localhost ko production URL mat chhod dena. Password URL mein mat likhna. Agar cloud host ho to secret store use karo. Sample mein password hai hi nahi. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Company box Flipkart ka homepage hai. Unke log path ka claim nahi. /var/log/app example hai jo aap badal sakte ho. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Flipkart config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Flipkart config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh Filebeat and Logstash config asli config ka shape hai. Koi cluster stat invent nahi kiya gaya. Neeche ka output example hai, kyunki yeh site Elasticsearch, Logstash, ya Kibana start nahi karti.
 
@@ -320,16 +132,6 @@ no process started
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Flipkart ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

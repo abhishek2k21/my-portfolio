@@ -15,36 +15,7 @@ Bubbling means the signal goes from the target up through the parents. A click o
 
 ## 1. The signal
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato jaisa order button click signal sun sakta hai. Yeh Zomato ka private handler nahi hai, sirf seekhne ka example hai.
-en: An order button like Zomato can listen for a click signal. This is a teaching example, not a private handler from Zomato.
-:::
-
-:::steps
-title: The signal
-subtitle: Like Zomato showing an order click
-nodes: Signal | Type | Target
-captions: click | name | node
-pill: ok | focus
-step: 1. Signal | Something happened, and the page reported it. | focus: 0
-step: 2. Type | type is click or submit. | focus: 1
-step: 3. Target | target is the node where the signal started. | focus: 2
-:::
-
 ### 1.1 What an event is
-
-:::steps
-title: What an event is
-subtitle: Like Zomato and What an event is
-nodes: Signal | Type | Target
-captions: click | name | node
-pill: ok | focus
-step: 1. Signal | Something happened, and the page reported it. | focus: 0
-step: 2. Type | type is click or submit. | focus: 1
-step: 3. Target | target is the node where the signal started. | focus: 2
-:::
 
 The browser builds many signals. click from a mouse or a keyboard on a button. submit before a form sends. keydown on one key. input when a field changes. You can build a signal yourself, and at the start the browser's signals are enough. Each signal's type is a string. "click" and "Click" differ, because the name is case-sensitive. The sample keeps type in lowercase. The target is the element the user clicked, not its parent, until bubble arrives.
 
@@ -52,53 +23,13 @@ The event object also gives details: target, currentTarget, and sometimes key. c
 
 ### 1.2 The default action
 
-:::steps
-title: The default action
-subtitle: Like Zomato and The default action
-nodes: Browser | prevent | Form
-captions: also runs | stop default | submit
-pill: ok | focus
-step: 1. Browser also runs | After the click the browser also does its own job. | focus: 0
-step: 2. preventDefault | preventDefault stops that job. | focus: 1
-step: 3. Form | The default of submit is a page reload. | focus: 2
-:::
-
 Some events have a default action. A link's click navigates. A form's submit reloads or navigates. preventDefault() stops that default, not the listener. You can then do your own fetch or validation. The model has no default action, so there is no print of preventDefault. Remember in the prose: the listener running and the browser's default are two jobs. Stopping both takes two calls. preventDefault alone does not stop bubble.
 
 return false used to stop the default in old jQuery. In addEventListener, return false does not mean that. Write preventDefault. Do not think of the listener as async yet. It runs in the same turn the signal arrives. A long calculation makes the listener slow and the page can stall. Keep the listener small and do long work later. The sample only does two console.log calls. It finishes at once.
 
 ## 2. The listener
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato jaisa order button click signal sun sakta hai. Yeh Zomato ka private handler nahi hai, sirf seekhne ka example hai.
-en: An order button like Zomato can listen for a click signal. This is a teaching example, not a private handler from Zomato.
-:::
-
-:::steps
-title: The listener
-subtitle: Like Zomato showing a handler
-nodes: on | List | emit
-captions: register | store | run
-pill: ok | focus
-step: 1. Register | on or addEventListener stores the function. | focus: 0
-step: 2. List | Several listeners can sit on one type. | focus: 1
-step: 3. Run | emit or the browser calls them. | focus: 2
-:::
-
 ### 2.1 addEventListener
-
-:::steps
-title: addEventListener
-subtitle: Like Zomato and addEventListener
-nodes: on | List | emit
-captions: register | store | run
-pill: ok | focus
-step: 1. Register | on or addEventListener stores the function. | focus: 0
-step: 2. List | Several listeners can sit on one type. | focus: 1
-step: 3. Run | emit or the browser calls them. | focus: 2
-:::
 
 The real call is button.addEventListener("click", fn). You can write fn as an arrow or a function. In the model, on(node, type, fn) pushes { type, fn } into the listeners array. That is a small account of addEventListener. removeEventListener wants the same function reference. You cannot remove an anonymous arrow because the reference is gone. If you must remove it, keep the function in a const. The sample does not remove. One listener is enough. If there are several, they run in registration order.
 
@@ -133,53 +64,13 @@ order
 
 ### 2.2 The event object
 
-:::steps
-title: The event object
-subtitle: Like Zomato and The event object
-nodes: type | target | here
-captions: click | start | now
-pill: ok | focus
-step: 1. type | The name of the signal. | focus: 0
-step: 2. target | Where the signal started. | focus: 1
-step: 3. here | Whose listener is running now. | focus: 2
-:::
-
 The listener receives the event object as the first argument. You can name it event or e. e is short and harder to read. Keep event. The model builds { type, targetId }. In the real object, target is a node, not an id string. You can read event.target.id. The model prints targetId directly so the output stays small. Listen.js prints click and order. If you write the type wrong, "Click", no listener matches and the output is empty. Keep the name exact.
 
 Do not mix event.target and event.currentTarget. If a span sits inside a button and the click is on the span, target can be the span and currentTarget the button, when the listener is on the button. So find the button with closest, and do not trust target.tagName blindly. In the model, the child is one object and the parent is another. The bubble file prints here, which is the model of currentTarget. targetId stays buy in that file, because emit is on the child. The sample prints here so the chain shows.
 
 ## 3. Bubbling
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato jaisa order button click signal sun sakta hai. Yeh Zomato ka private handler nahi hai, sirf seekhne ka example hai.
-en: An order button like Zomato can listen for a click signal. This is a teaching example, not a private handler from Zomato.
-:::
-
-:::steps
-title: Bubbling
-subtitle: Like Zomato showing a button inside a card
-nodes: Child | Parent | Stop
-captions: buy | card | optional
-pill: ok | focus
-step: 1. Child first | The target's listener first. | focus: 0
-step: 2. Parent next | Then the parent's listener. | focus: 1
-step: 3. Stop | stopPropagation stops the chain. | focus: 2
-:::
-
 ### 3.1 The chain upward
-
-:::steps
-title: The chain upward
-subtitle: Like Zomato and The chain upward
-nodes: Child | Parent | Stop
-captions: buy | card | optional
-pill: ok | focus
-step: 1. Child first | The target's listener first. | focus: 0
-step: 2. Parent next | Then the parent's listener. | focus: 1
-step: 3. Stop | stopPropagation stops the chain. | focus: 2
-:::
 
 Bubble.js emits a click on the child. The child's listener prints buy. Then the loop goes to the parent and prints card. The output is buy, then card. In the real DOM the order is the same: after the target phase, bubble goes through the ancestors. If some node in the middle has no listener, that node is a skip. The chain does not break. The model while runs until parent is missing. The card has no parent, so there are two lines. A third wrapper would be a third line.
 
@@ -217,70 +108,19 @@ card
 
 ### 3.2 Delegation
 
-:::steps
-title: Delegation
-subtitle: Like Zomato and Delegation
-nodes: Parent | Target | One
-captions: listens | says who | handler
-pill: ok | focus
-step: 1. Parent listens | One listener on the parent. | focus: 0
-step: 2. Target says who | target says which child. | focus: 1
-step: 3. One handler | New buttons do not each need a register. | focus: 2
-:::
-
 If a list has a hundred buttons, a hundred listeners are expensive and you forget them on a new button. Keep one click listener on the parent ul. Get the button with event.target.closest("button"). closest is the upward walk from the DOM chapter. In the model, targetId is direct. Delegation breaks when something in the middle calls stopPropagation. stop is right when an inner widget must stay apart from the parent. Otherwise let the chain live. The sample lets the chain live and gives two prints.
 
 The capture phase runs from the parent down to the target first. The third argument true on addEventListener asks for capture. At the start, pass false, or skip the argument, so you get bubble. The two phases confuse people together. In an interview, say: the default is bubble, upward from the target. Capture is for when you need the parent before the target, which is rare. The model is only bubble. Do not turn it into capture unless you write why the output order changed. buy then card is bubble. card then buy would be capture.
 
 ## 4. Form and keyboard
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato jaisa order button click signal sun sakta hai. Yeh Zomato ka private handler nahi hai, sirf seekhne ka example hai.
-en: An order button like Zomato can listen for a click signal. This is a teaching example, not a private handler from Zomato.
-:::
-
-:::steps
-title: Form and keyboard
-subtitle: Like Zomato showing a submit
-nodes: submit | prevent | Read
-captions: form | no reload | values
-pill: ok | focus
-step: 1. submit | Listen for submit on the form, not on the button. | focus: 0
-step: 2. prevent | preventDefault stops the reload. | focus: 1
-step: 3. Read | Read values with FormData. | focus: 2
-:::
-
 ### 4.1 The submit event
-
-:::steps
-title: The submit event
-subtitle: Like Zomato and The submit event
-nodes: submit | prevent | Read
-captions: form | no reload | values
-pill: ok | focus
-step: 1. submit | Listen for submit on the form, not on the button. | focus: 0
-step: 2. prevent | preventDefault stops the reload. | focus: 1
-step: 3. Read | Read values with FormData. | focus: 2
-:::
 
 A form can submit from the button's click, and also from Enter. So put the listener on the form's submit, not on the button's click, when you want to stop the send. event.preventDefault() stops the reload. Then read fields with new FormData(form). That connects to the name attribute from the forms chapter. A field with no name does not appear in FormData. The model has no form. The rule lives in the prose. The click sample is separate. It shows a button action. Do not mix both events in one handler.
 
 The input event runs on every change. change sometimes runs on blur. input is right for a search box, and you should not do a heavy call on every key. Debounce is a later pattern. For now: the event type must be right. The sample is click. submit is a different type. On the wrong type the listener stays quiet. Print event.type in the console and look. The model's emit type must be the same string as in on. Listen.js keeps "click" in both places.
 
 ### 4.2 The keyboard
-
-:::steps
-title: The keyboard
-subtitle: Like Zomato and The keyboard
-nodes: Tab | Enter | key
-captions: focus | activate | name
-pill: ok | focus
-step: 1. Tab | Tab moves focus. It is not a click. | focus: 0
-step: 2. Enter | Enter activates a button. | focus: 1
-step: 3. key | event.key is the name of the key that was pressed. | focus: 2
-:::
 
 A button receives a click listener and the keyboard activates it too, because a button is focusable. If you put click on a div, Tab will not reach it. That is the button rule from the semantic chapter. The events chapter connects it to the signal. On keydown, event.key is "Enter" or "Escape". event.keyCode is an old number. Use key. The model does not run a keyboard. If you emit(button, "keydown") and the listener is on click, nothing happens. The type must match.
 

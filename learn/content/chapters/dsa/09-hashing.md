@@ -16,41 +16,20 @@ Pehla array `2, 7, 11, 15` hai aur target `9` hai. `2 + 7` hai. Unke indexes `0`
 
 Map ki key aur map ki value alag shabd hain array ki value se. Two sum mein map ki key array ka number hai, aur map ki value us number ka index hai. "Value" dono jagah hai. Padhte waqt yeh alag rakho, warna aap index ko number samajh loge aur number ko index. Programs map ko `println` nahi karte. Woh indexes ki string banate hain, ya ek character print karte hain. `HashMap` ka andar ka order har run pe wahi rahe, yeh wada nahi hai.
 
+:::diagram
+title: Do keys, ek bucket
+caption: Yeh 4-bucket teaching table hai, Java ka HashMap algorithm nahi. Bucket pehle letter ka code modulo 4 hai. java aur jar dono bucket 2 mein chain bante hain. map akela bucket 1 mein hai.
+lane: bucket 0 empty
+lane: bucket 1 | map
+lane: bucket 2 | java | jar
+lane: bucket 3 empty
+:::
+
 ## 1. Remember what you saw
-
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: restaurant id ko HashMap mein rakh kar partner id seedha poochh hai.
-en: Google Maps stores a restaurant id in a HashMap and ask whether the partner id was already seen. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Restaurant id already seen
-subtitle: Jaise Google Maps restaurant id HashMap se dhoondhe
-nodes: put 2 at 0 | need 7 | return 0,1
-captions: key 2 | lookup | indexes
-pill: ok | found
-step: 2. Pehla number | 2 index 0 pe store hota hai, need 7 map mein nahi | focus: 1
-step: 2. Partner milta hai | 7 ka need 2 hai, map purana index 0 de deta hai | focus: 1
-step: 1. put 2 at 0 | "Restaurant id already seen" mein put 2 at 0 pehla stop hai, need 7 se pehle. Neeche likha "key 2" batata hai ki is stop pe kya dekhna hai: put 2 at 0 ka matlab yahan key 2 hai. | focus: 0
-step: 3. return 0,1 | "Restaurant id already seen" mein return 0,1 aakhri stop hai, need 7 ke baad. Neeche likha "indexes" batata hai ki is stop pe kya dekhna hai: return 0,1 ka matlab yahan indexes hai. | focus: 2
-:::
 
 Two sum ka sawal yeh hai: do alag indexes dhoondo jinpe numbers ka sum target ho. Array sorted hai, yeh wada nahi hai. Isliye dono ends wale pointers yahan seedha nahi chalenge. Map original order mein yaad rakhta hai.
 
 ### 1.1 Key to index
-
-:::steps
-title: Key to index
-subtitle: Jaise Key to index ko chhote example se trace karo
-nodes: seen | Map<Integer, Integer> | 2 | 0
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. seen | Key woh number hai jo aap pehle hi dekh chuke ho. | focus: 0
-step: 2. Map<Integer, Integer> | Value us number ka index hai. | focus: 1
-step: 3. 2 | index pe hai to map mein key aur value hai. | focus: 2
-step: 4. 0 | Baad mein koi partner maange to haan kehta hai aur index de deta hai. | focus: 3
-:::
 
 `seen` ek `Map<Integer, Integer>` hai. Key woh number hai jo aap pehle hi dekh chuke ho. Value us number ka index hai. `2` index `0` pe hai to map mein key `2` aur value `0` hai. Baad mein koi partner `2` maange to `containsKey` haan kehta hai aur `get` index `0` de deta hai. Aap array ko phir se shuru se nahi chalate.
 
@@ -102,38 +81,9 @@ Pehli line indexes hain. `2` aur `7` index `0` aur `1` pe hain, aur unka sum `9`
 
 ## 2. Count then scan
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: hle har restaurant id ki ginti HashMap mein kare, phir pehli id chune jo ek baar aayi.
-en: Zomato counts each restaurant id in a HashMap, then scan in order for the first id that appears once. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: First id that appears once
-subtitle: Jaise Zomato pehle count kare phir left se scan
-nodes: a x2 | b x2 | c x1
-captions: skip | skip | first unique
-pill: ok | answer c
-step: 1. Poori ginti | a do baar, b do baar, c ek baar, pehli scan answer nahi chunti | focus: 0
-step: 2. String ka order | left se a aur b chhodo, pehla count 1 wala letter c hai | focus: 1
-step: 3. c x1 | "First id that appears once" mein c x1 aakhri stop hai, b x2 ke baad. Neeche likha "first unique" batata hai ki is stop pe kya dekhna hai: c x1 ka matlab yahan first unique hai. | focus: 2
-:::
-
 Unique character ka sawal two sum se alag hai. Yahan partner nahi dhoondh rahe. Yahan ginna hai ki har letter kitni baar aaya, phir left se woh pehla letter chunna hai jo sirf ek baar aaya.
 
 ### 2.1 Frequency
-
-:::steps
-title: Frequency
-subtitle: Jaise Frequency ko chhote example se trace karo
-nodes: count | Map<Character, Integer> | aabbc | a
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. count | Value us character ki ginti hai. | focus: 0
-step: 2. Map<Character, Integer> | se count hota hai, aur use likh deta hai. | focus: 1
-step: 3. aabbc | Ab key maujood hai, purana count hai, naya count hai. | focus: 2
-step: 4. a | Same key pe naya purani value ki jagah aa jaata hai. | focus: 3
-:::
 
 `count` ek `Map<Character, Integer>` hai. Key character hai. Value us character ki ginti hai. String `aabbc` hai. Pehla `a` aata hai. Map mein `a` nahi hai. `getOrDefault(c, 0)` missing key pe `0` deta hai. `0 + 1` se count `1` hota hai, aur `put` use likh deta hai. Doosra `a` aata hai. Ab key maujood hai, purana count `1` hai, naya count `2` hai. Same key pe naya `put` purani value ki jagah aa jaata hai. Yeh overwrite hi ginti badhati hai.
 
@@ -185,38 +135,9 @@ Ek character hai, quotes ke bina. String `aabbc` mein `a` do baar hai, `b` do ba
 
 ## 3. The trade
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hashMap se tez restaurant-id lookup le aur uske badle extra memory de.
-en: Swiggy trades extra memory for a fast restaurant-id lookup in a HashMap. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Fast lookup, extra memory
-subtitle: Jaise Swiggy ki HashMap restaurant-id lookup
-nodes: Key | HashMap | Hit
-captions: partner id | stored ids | no rescan
-pill: ok | trade
-step: 1. Key poocho | need map mein hai ya nahi, array dubara scan nahi | focus: 0
-step: 2. Extra jagah | jitne ids dekh chuke ho, unki entries map mein baith sakti hain | focus: 1
-step: 3. Hit | "Fast lookup, extra memory" mein Hit aakhri stop hai, HashMap ke baad. Neeche likha "no rescan" batata hai ki is stop pe kya dekhna hai: Hit ka matlab yahan no rescan hai. | focus: 2
-:::
-
 Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte. Us tez ke badle jagah lagti hai. Jagah aur order dono ki seema jaan lo, tab hash choose karo.
 
 ### 3.1 Fast lookup
-
-:::steps
-title: Fast lookup
-subtitle: Jaise Fast lookup ko chhote example se trace karo
-nodes: need | containsKey | get | HashMap
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. need | Two sum bina map ke bhi ban jaata hai. | focus: 0
-step: 2. containsKey | Bahar wala index ek number pakde, andar wala uske right ko dekhe, sum target se milao. | focus: 1
-step: 3. get | Char numbers pe yeh theek hai. | focus: 2
-step: 4. HashMap | Har naya number purane numbers se compare hota hai. | focus: 3
-:::
 
 Two sum bina map ke bhi ban jaata hai. Bahar wala index ek number pakde, andar wala uske right ko dekhe, sum target se milao. Char numbers pe yeh theek hai. Har naya number purane numbers se compare hota hai. Lambi array pe yahi compare tez badhte hain. Map wala tarika har index pe ek `need` poochta hai. `containsKey` aur `get` us key ko dhoondhte hain. Aap partner ko array mein khud scan nahi karte. Java `HashMap` andar hash use karta hai, phir `equals` se key confirm karta hai. Integer key pe yeh kaam class pehle se karti hai. Aapko apna hash likhne ki zaroorat is chapter mein nahi hai.
 
@@ -236,39 +157,9 @@ Map ko `System.out.println` mat dena. Order stable nahi hai. Test us line pe fai
 
 ## 4. Collisions, load factor, and resize
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek PNR ko chhote bucket number mein badal hai, aur do PNR ek hi bucket mein ja hain.
-en: Netflix turns a PNR into a small bucket number, and two PNRs can land in the same bucket. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Two keys, one bucket
-subtitle: Jaise Netflix do PNR ko ek bucket mein rakhe
-nodes: Key 1 | Key 5 | Probe 2 | Size 8
-captions: bucket 1 | same bucket | next free slot | after resize
-pill: ok | load 0.75
-step: 1. Key 1 | 1 % 4 bucket 1 hai | focus: 0
-step: 2. Key 5 and 9 | Dono bhi bucket 1 mein girte hain, chain length 3 | focus: 1
-step: 3. Open address | Slot 1 bhara hai, 5 agle khali slot 2 pe jaata hai | focus: 2
-step: 4. Resize | 4 entries se pehle capacity 4 se 8 ho jaati hai | focus: 3
-:::
-
 Hash ka wada yeh nahi hai ki har key ka bucket alag hoga. Bucket kam hain, keys zyada ho sakti hain. Jab do keys ek hi bucket maangein, use collision kehte hain. Collision error nahi hai. Use sambhalne ke do seedhe tareeke hain: chaining, aur open addressing.
 
 ### 4.1 Chaining and open addressing
-
-:::steps
-title: Chaining and open addressing
-subtitle: Jaise Chaining and open addressing ko chhote example se trace karo
-nodes: 4 | key % 4 | 1 | 5
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 4 | Chhote table ki length rakho. | focus: 0
-step: 2. key % 4 | Keys 1, 5, aur 9 sab 1 dete hain, kyunki 1 % 4, 5 % 4, aur 9 % 4 teeno 1 hain. | focus: 1
-step: 3. 1 | Teen alag keys, ek bucket. | focus: 2
-step: 4. 5 | Chaining mein bucket ek list hai, ek akela slot nahi. | focus: 3
-:::
 
 Chhote table ki length `4` rakho. Bucket number `key % 4` hai. Keys `1`, `5`, aur `9` sab `1` dete hain, kyunki `1 % 4`, `5 % 4`, aur `9 % 4` teeno `1` hain. Teen alag keys, ek bucket. Yahi collision hai.
 
@@ -281,18 +172,6 @@ Probe mein ek naya darr hai: delete. Slot ko seedha khali kar doge to baad wali 
 Chaining delete seedha hai. List mein se node hatao. Agla bucket nahi toot-ta. Extra memory list ke nodes ki hai. Open addressing extra nodes nahi banati, lekin table jaldi bharne pe probe lambi ho jaati hai. Dono average `O(1)` hain jab load control mein ho. Dono worst `O(n)` hain.
 
 ### 4.2 Load factor and how Java's HashMap resizes
-
-:::steps
-title: Load factor and how Java's HashMap resizes
-subtitle: Jaise Load factor and how Java's HashMap resizes ko chhote example se trace karo
-nodes: 3 | 4 | 3 / 4 | 0.75
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 3 | Load factor bhare hue slots aur table ki length ka ratio hai. | focus: 0
-step: 2. 4 | 3 keys aur length 4 ka load 3 / 4 hai, yaani 0.75. | focus: 1
-step: 3. 3 / 4 | Java ka default load factor bhi hai. | focus: 2
-step: 4. 0.75 | Yeh number HashMap ke public javadoc (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html) mein likha hai. | focus: 3
-:::
 
 Load factor bhare hue slots aur table ki length ka ratio hai. `3` keys aur length `4` ka load `3 / 4` hai, yaani `0.75`. Java `HashMap` ka default load factor bhi `0.75` hai. Yeh number [HashMap ke public javadoc](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html) mein likha hai. Jab entries is ratio se aage badhne wali hon, table bada ho jaata hai.
 

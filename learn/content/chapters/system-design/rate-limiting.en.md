@@ -12,40 +12,18 @@ A rate limit protects a service. In a token bucket you hold tokens, each allowed
 
 Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Do not add them together when the units differ. refilling tokens inside a program that was written with a fixed bucket and no refill.
 
+:::diagram
+title: Request 101 is rejected
+caption: The limit in this lesson is 100 requests in the window. Request 101 is rejected. The counter resets when the window ends. These are lesson numbers.
+lane: request 1 | allowed
+lane: request 101 | rejected | 429
+:::
+
 ## 1. Why a limit exists
-
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Why a limit exists
-subtitle: Like Razorpay showing one client calling again and again
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: A token bucket spends one token per allowed call. A leaky bucket lets water out at a fixed rate and spills the rest. | focus: 0
-step: 2. Example | The example is a system like Razorpay, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.  The wrong line is: refilling tokens inside a program that was written with a fixed bucket and no refill.
 
 ### 1.1 What the word means
-
-:::steps
-title: What the word means
-subtitle: Like Razorpay and What the word means
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: A token bucket spends one token per allowed call. A leaky bucket lets water out at a fixed rate and spills the rest. | focus: 0
-step: 2. Example | The example is a system like Razorpay, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota. Say this definition before the number, or the listener thinks you saw a Razorpay dashboard. 
 
@@ -53,72 +31,21 @@ The boundary is: refilling tokens inside a program that was written with a fixed
 
 ### 1.2 The path of one request
 
-:::steps
-title: The path of one request
-subtitle: Like Razorpay and The path of one request
-nodes: Call | Bucket | Decision
-captions: arrival | tokens or water | allow or spill
-pill: ok | focus
-step: 1. Call | The call arrives and does not pass before the limit. | focus: 0
-step: 2. Bucket | A token bucket spends a token. A leaky bucket checks room after the leak. | focus: 1
-step: 3. Decision | No token means reject. No room means spill. | focus: 2
-:::
-
 A call arrives, the bucket spends a token or leaks a unit, and the leftover decides allow or spill. Do not break this path into more than three boxes until the first path is clear.  This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. refilling tokens inside a program that was written with a fixed bucket and no refill. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ## 2. Token bucket
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Token bucket
-subtitle: Like Razorpay showing five tokens and seven calls
-nodes: Input | Step | Result
-captions: given | rule | 5 2
-pill: ok | focus
-step: 1. Input | Input: 5 tokens and 7 requests, no refill | focus: 0
-step: 2. Step | Rule: If tokens are greater than zero, spend one and count allowed. Otherwise count rejected. | focus: 1
-step: 3. Result | The result is 5 2. | focus: 2
-:::
-
 The first program TokenBucket.java prints 5 2. Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.1 Trace on paper
-
-:::steps
-title: Trace on paper
-subtitle: Like Razorpay and Trace on paper
-nodes: Input | Step | Result
-captions: given | rule | 5 2
-pill: ok | focus
-step: 1. Input | Input: 5 tokens and 7 requests, no refill | focus: 0
-step: 2. Step | Rule: If tokens are greater than zero, spend one and count allowed. Otherwise count rejected. | focus: 1
-step: 3. Result | The result is 5 2. | focus: 2
-:::
 
 Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 This trace is the checkpoint for a token bucket and a leaky bucket. Do not memorize 5 2. When the input changes, the result changes, and the method does not. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.2 The program
-
-:::steps
-title: The program
-subtitle: Like Razorpay and The program
-nodes: File | Run | Stdout
-captions: TokenBucket.java | java | 5 2
-pill: ok | focus
-step: 1. File | The file is TokenBucket.java, and the public class name matches the file. | focus: 0
-step: 2. Run | The program ends by itself, because nothing waits on typed input. | focus: 1
-step: 3. Stdout | Stdout should be 5 2. | focus: 2
-:::
 
 Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. Read the comment. It states what the lesson numbers mean. The name Razorpay is not a claim in that comment. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -155,55 +82,15 @@ public class TokenBucket {
 
 ## 3. Leaky bucket
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Leaky bucket
-subtitle: Like Razorpay showing arrivals of three, capacity four
-nodes: Input | Rule | Out
-captions: given | step | 3 4
-pill: ok | focus
-step: 1. Input | Input: capacity 4, leak 1, arrivals 3 3 3 | focus: 0
-step: 2. Rule | Rule: Each tick, leak one, then take min of room and arrival. Spill is arrival minus take. | focus: 1
-step: 3. Out | The output is 3 4. | focus: 2
-:::
-
 The second program LeakyBucket.java prints 3 4. Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.1 The second trace
-
-:::steps
-title: The second trace
-subtitle: Like Razorpay and The second trace
-nodes: Input | Rule | Out
-captions: given | step | 3 4
-pill: ok | focus
-step: 1. Input | Input: capacity 4, leak 1, arrivals 3 3 3 | focus: 0
-step: 2. Rule | Rule: Each tick, leak one, then take min of room and arrival. Spill is arrival minus take. | focus: 1
-step: 3. Out | The output is 3 4. | focus: 2
-:::
 
 Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Do not add this trace to the first output 5 2 unless the units match. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 Edge: If only five requests arrive, the token bucket prints 5 0, with nothing rejected. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.2 The second program
-
-:::steps
-title: The second program
-subtitle: Like Razorpay and The second program
-nodes: Code | Check | 3 4
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | LeakyBucket.java is a different question, not a substitute for the first file. | focus: 0
-step: 2. Check | Paper first, then the run. | focus: 1
-step: 3. 3 4 | Match 3 4. | focus: 2
-:::
 
 Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Each tick, leak one, then take min of room and arrival. Spill is arrival minus take. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
 
@@ -240,55 +127,15 @@ public class LeakyBucket {
 
 ## 4. How to say it
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Razorpay showing saying allowed and spilled as different counts
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | A token bucket spends one token per allowed call. A leaky bucket lets water out at a fixed rate and spills the rest. | focus: 0
-step: 2. Number | The numbers are 5 2 and 3 4. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
-
 Say: A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. Then say 5 2 and 3 4 with their units. Then stop. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.1 The order
-
-:::steps
-title: The order
-subtitle: Like Razorpay and The order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | A token bucket spends one token per allowed call. A leaky bucket lets water out at a fixed rate and spills the rest. | focus: 0
-step: 2. Number | The numbers are 5 2 and 3 4. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
 
 A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. That line has both the definition and the room for the number. A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.
 
 Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about a token bucket and a leaky bucket. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.2 The assumption
-
-:::steps
-title: The assumption
-subtitle: Like Razorpay and The assumption
-nodes: Lesson | Razorpay | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | This is a lesson assumption, not a private QPS. | focus: 0
-step: 2. Razorpay | Razorpay is only the example. | focus: 1
-step: 3. Method | When the input changes, compute a new number from the method. | focus: 2
-:::
 
 refilling tokens inside a program that was written with a fixed bucket and no refill. Replace that wrong line with the assumption. nine requests against five tokens would print 5 4. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 

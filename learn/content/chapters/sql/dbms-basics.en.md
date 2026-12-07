@@ -16,37 +16,7 @@ The SQL scripts below run on SQLite. `node learn/build.mjs` matches their output
 
 ## 1. Database and DBMS
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: train code se ek row dhoondh hai, kyunki data ek DBMS ke table mein pada hai.
-en: Swiggy looks up a train code because the data sits in a DBMS table. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Ask, do not loop
-subtitle: Like Swiggy, ask for a train code instead of scanning a file yourself
-nodes: You | SQL | DBMS | Row
-captions: question | language | engine | answer
-pill: ok | one row
-step: 1. The question | You want code 12301 | focus: 0
-step: 2. SQL | SELECT writes that question | focus: 1
-step: 3. The DBMS | The engine returns the row | focus: 2
-step: 4. Row | In "Ask, do not loop", Row is the last stop, after DBMS. The note "answer" is what you check on this stop: Row means answer at this moment. | focus: 3
-:::
-
 ### 1.1 Three words people mix up
-
-:::steps
-title: Three words people mix up
-subtitle: Like a worked trace of Three words people mix up
-nodes: 12301 | Howrah Rajdhani | Three | words
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 12301 | A database is the stored set of those facts. | focus: 0
-step: 2. Howrah Rajdhani | A DBMS is the program that looks after the database. | focus: 1
-step: 3. Three | SQLite, MySQL, and PostgreSQL are three DBMSs. | focus: 2
-step: 4. words | The file or disk blocks inside them are the database. | focus: 3
-:::
 
 Data is facts. `12301` and `Howrah Rajdhani` are data. A database is the stored set of those facts. A DBMS is the program that looks after the database. SQLite, MySQL, and PostgreSQL are three DBMSs. The file or disk blocks inside them are the database. Do not give both the same name.
 
@@ -130,37 +100,7 @@ The Java program reads those two rows from H2. The later JDBC chapter opens the 
 
 ## 2. Tables, rows, and columns
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek order ko ek row maanta hai aur restaurant id ko ek column.
-en: Netflix treats one order as one row and the restaurant id as one column. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: One order, one row
-subtitle: Like Netflix keeping one order in one row
-nodes: Row | code | name | seats
-captions: record | key | text | number
-pill: ok | degree 3
-step: 1. Row | The whole record of one train | focus: 0
-step: 2. Column | Each fact has its own slot | focus: 1
-step: 3. Cell | The cross of one row and one column | focus: 2
-step: 4. seats | In "One order, one row", seats is the last stop, after name. The note "number" is what you check on this stop: seats means number at this moment. | focus: 3
-:::
-
 ### 2.1 Words for the same idea
-
-:::steps
-title: Words for the same idea
-subtitle: Like a worked trace of Words for the same idea
-nodes: 12301 | SELECT | SELECT name, code | SELECT *
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 12301 | A table is also called a relation. | focus: 0
-step: 2. SELECT | A row is also called a tuple or a record. | focus: 1
-step: 3. SELECT name, code | A column is also called an attribute or a field. | focus: 2
-step: 4. SELECT * | A cell is the meeting point of one row and one column. | focus: 3
-:::
 
 A table is also called a relation. A row is also called a tuple or a record. A column is also called an attribute or a field. A cell is the meeting point of one row and one column. Interviews rotate these four names. The meaning is the same.
 
@@ -178,36 +118,7 @@ The header row is not data. `code|name|seats` are names. The lines under them ar
 
 ## 3. Why a file ledger breaks
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek balance ko do logon se ek saath likhwane se rok hai.
-en: IRCTC stops two writers from changing one balance at the same time. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Two clerks, one notebook
-subtitle: Like IRCTC keeping one balance safe from two writers
-nodes: Clerk A | File | Clerk B
-captions: writes 70 | torn page | writes 90
-pill: bad | lost write
-step: 1. Both read | Both see balance 100 | focus: 0
-step: 2. Both write | The last write wins | focus: 1
-step: 3. The DBMS | A transaction finishes the write or rolls it back | focus: 2
-:::
-
 ### 3.1 What a notebook cannot promise
-
-:::steps
-title: What a notebook cannot promise
-subtitle: Like a worked trace of What a notebook cannot promise
-nodes: 100 | 30 | 70 | 10
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 100 | Two clerks open one file. | focus: 0
-step: 2. 30 | The first subtracts 30 and writes 70. | focus: 1
-step: 3. 70 | The second subtracts 10 from the old 100 and writes 90. | focus: 2
-step: 4. 10 | The first subtraction vanished. | focus: 3
-:::
 
 Say the balance is `100`. Two clerks open one file. Both read `100`. The first subtracts `30` and writes `70`. The second subtracts `10` from the old `100` and writes `90`. The file keeps `90`. The first subtraction vanished. That is a lost update. The transactions chapter will catch it with locks and ACID. The problem here is that the file does not know two writes are erasing each other.
 
@@ -225,36 +136,7 @@ Concurrency means many people at once. Isolation means one person does not see a
 
 ## 4. Types and NULL
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek amount ko number rakhe aur ek pending payment ko NULL rakhe, zero nahi.
-en: Uber stores an amount as a number and a pending payment as NULL, not as zero. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Unknown is not zero
-subtitle: Like Uber refusing to store a pending amount as zero
-nodes: 512 | NULL | ''
-captions: known seats | unknown | empty text
-pill: warn | three meanings
-step: 1. 512 | The seats are known | focus: 0
-step: 2. NULL | The seats are unknown, and they are not zero | focus: 1
-step: 3. Empty text | It is text of length zero, not unknown | focus: 2
-:::
-
 ### 4.1 Common types
-
-:::steps
-title: Common types
-subtitle: Like a worked trace of Common types
-nodes: INT | INTEGER | TEXT | VARCHAR(n)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. INT | In many engines is a maximum length. | focus: 0
-step: 2. INTEGER | SQLite is loose about types, but you should still keep a firm meaning for each column. | focus: 1
-step: 3. TEXT | is a number with a point. | focus: 2
-step: 4. VARCHAR(n) | Do not store money in when you need exact paise, because a binary fraction can keep slightly crooked. | focus: 3
-:::
 
 `INT` or `INTEGER` is a whole number. `TEXT` or `VARCHAR(n)` is text. In many engines `n` is a maximum length. SQLite is loose about types, but you should still keep a firm meaning for each column. `REAL` is a number with a point. Do not store money in `REAL` when you need exact paise, because a binary fraction can keep `0.1` slightly crooked. Seats in this lesson are integers, so that problem does not open here. In production, store money as integer paise or in an exact decimal type.
 
@@ -376,37 +258,7 @@ In Java, `null == null` is true. In SQL, the same comparison is unknown. That ga
 
 ## 5. DDL, DML, DCL, and TCL
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: hle table ka shape banaye, phir orders likhe, aur permission alag rakhe.
-en: Google Maps creates the table shape first, write orders second, and keep permissions separate. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Four families of SQL
-subtitle: Like Google Maps keeping shape, rows, permission, and commit apart
-nodes: DDL | DML | DCL | TCL
-captions: shape | rows | rights | commit
-pill: ok | four jobs
-step: 1. DDL | CREATE and DROP change the shape | focus: 0
-step: 2. DML | INSERT, UPDATE, DELETE, SELECT touch rows | focus: 1
-step: 4. DCL and TCL | Rights, and COMMIT or ROLLBACK | focus: 3
-step: 3. DCL | In "Four families of SQL", DCL sits between DML and TCL. The note "rights" is what you check on this stop: DCL means rights at this moment. | focus: 2
-:::
-
 ### 5.1 What each family touches
-
-:::steps
-title: What each family touches
-subtitle: Like a worked trace of What each family touches
-nodes: CREATE TABLE | ALTER TABLE | DROP TABLE | INSERT
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. CREATE TABLE | DDL (data definition language) changes shape: CREATE TABLE, ALTER TABLE, DROP TABLE. | focus: 0
-step: 2. ALTER TABLE | DML (data manipulation language) changes or reads rows: INSERT, UPDATE, DELETE, SELECT. | focus: 1
-step: 3. DROP TABLE | Some people call its own query language. | focus: 2
-step: 4. INSERT | Day to day it is read next to DML. | focus: 3
-:::
 
 DDL (data definition language) changes shape: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) changes or reads rows: `INSERT`, `UPDATE`, `DELETE`, `SELECT`. Some people call `SELECT` its own query language. Day to day it is read next to DML. DCL (data control language) gives rights: `GRANT`, `REVOKE`. TCL (transaction control language) makes work final or cancels it: `BEGIN`, `COMMIT`, `ROLLBACK`.
 
@@ -416,18 +268,6 @@ DDL (data definition language) changes shape: `CREATE TABLE`, `ALTER TABLE`, `DR
 
 ### 5.2 Who runs which statement
 
-:::steps
-title: Who runs which statement
-subtitle: Like a worked trace of Who runs which statement
-nodes: DROP | SELECT | INSERT | = NULL
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. DROP | An application user should not receive for daily work. | focus: 0
-step: 2. SELECT | That user can have SELECT and a limited INSERT. | focus: 1
-step: 3. INSERT | That split saves production later. | focus: 2
-step: 4. = NULL | The lesson scripts run everything on one connection so the example stays small. | focus: 3
-:::
-
 An application user should not receive `DROP` for daily work. That user can have `SELECT` and a limited `INSERT`. An admin has DDL. That split saves production later. The lesson scripts run everything on one connection so the example stays small. A real service uses separate logins.
 
 The client sends SQL. The engine builds a plan, reads data, and returns a result. You do not write the loop. You write the condition. There is still a loop, but it is inside the engine. An index can make that loop smaller. The indexes chapter shows when the engine scans the whole table and when it jumps to a slot.
@@ -435,23 +275,6 @@ The client sends SQL. The engine builds a plan, reads data, and returns a result
 > Keep this: a database is data, a DBMS is software, and SQL is the language. NULL is unknown. `= NULL` returns no rows. `IS NULL` does.
 
 ## 6. MySQL and Postgres, the dialects a backend meets
-
-:::company
-name: Zomato
-hi: Zomato wahi sawal MySQL pe aur Postgres pe thode alag likhta hai. Table ka matlab same rehta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
-en: Zomato asks the same question on MySQL and on Postgres with a slightly different spelling. The table means the same thing. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Same question, two spellings
-subtitle: Like Zomato writing a limit in two dialects
-nodes: LIMIT | FETCH | IDENTITY
-captions: MySQL | Postgres | both
-pill: ok | dialect
-step: 1. LIMIT | MySQL cuts the first rows with LIMIT 2 | focus: 0
-step: 2. FETCH | Postgres also knows the standard FETCH FIRST 2 ROWS ONLY | focus: 1
-step: 3. IDENTITY | Both can fill a new id, and the keyword differs | focus: 2
-:::
 
 H2 runs the Java programs in this chapter. On a job the table is often MySQL or Postgres. The question is the same. The spelling changes a little.
 

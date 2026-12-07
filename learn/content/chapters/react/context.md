@@ -15,36 +15,7 @@ Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. App ki har value ek contex
 
 ## 1. Provider
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a theme and a signed-in name reached by distant components. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Provider
-subtitle: Jaise LinkedIn dark sirf andar kyun dikhta hai dikhaye
-nodes: Out | In | After
-captions: light | dark | light
-pill: ok | focus
-step: 1. Out | Bahar fallback light hai. | focus: 0
-step: 2. In | Provider ke andar dark hai. | focus: 1
-step: 3. After | Provider ke baad phir light hai. | focus: 2
-:::
-
 ### 1.1 Andar aur bahar
-
-:::steps
-title: Andar aur bahar
-subtitle: Jaise LinkedIn aur Andar aur bahar
-nodes: Out | In | After
-captions: light | dark | light
-pill: ok | focus
-step: 1. Out | Bahar fallback light hai. | focus: 0
-step: 2. In | Provider ke andar dark hai. | focus: 1
-step: 3. After | Provider ke baad phir light hai. | focus: 2
-:::
 
 Provide woh idea hai jiska naam pehle lena chahiye. provide child function ke liye current value set karta hai, phir pichhli value wapas laata hai taaki bahar na badle. LinkedIn theme:light print karta hai, phir provide ke andar theme:dark, phir phir se theme:light. Teesri line saboot hai ki provide leak nahi karta. Asli React provider component aur useContext use karti hai. Model function use karta hai taaki CI chala sake. Bolte waqt andar ko bahar se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -89,17 +60,6 @@ theme:light
 
 ### 1.2 Fallback
 
-:::steps
-title: Fallback
-subtitle: Jaise LinkedIn aur Fallback
-nodes: None | Name | Empty
-captions: out | Asha | object
-pill: ok | focus
-step: 1. None | Bina provider ke signed-out hai. | focus: 0
-step: 2. Name | Name Asha user:Asha hai. | focus: 1
-step: 3. Empty | Khaali object signed-out rehta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Fallback hai. createContext ka argument fallback hai jo tab use hota hai jab reader ke upar koi provider na ho. LinkedIn signed-out, phir user:Asha, phir khaali object ke liye signed-out print karta hai. Missing name signed-in user nahi hai. Badge value.name check karta hai. Fallback mein asal default user rakh kar provider mat bhoolo. Tests aur bhooli hui trees signed in dikhengi. Bolte waqt fallback ko provider value se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. createContext({ name: "Guest" }) ko har jagah signed-in user maan liya jaata hai. Woh object sirf fallback hai. Provider ko asli session deni chahiye. Fallback null rakho aur name missing ho to signed-out render karo. LinkedIn header ko visitor ko Guest nahi kehna chahiye sirf isliye ki provider bhool gaya. createContext ka argument fallback hai. Asli user provider se aata hai.
@@ -143,36 +103,7 @@ signed-out
 
 ## 2. Kab use karein
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a theme and a signed-in name reached by distant components. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Kab use karein
-subtitle: Jaise LinkedIn theme context hai aur pickup context nahi dikhaye
-nodes: Many | Middle | Context
-captions: screens | skip | fit
-pill: ok | focus
-step: 1. Many | Kai screens theme padhti hain. | focus: 0
-step: 2. Middle | Beech ke layouts use nahi padhte. | focus: 1
-step: 3. Context | Context is drill ko hata deta hai. | focus: 2
-:::
-
 ### 2.1 Door ke readers
-
-:::steps
-title: Door ke readers
-subtitle: Jaise LinkedIn aur Door ke readers
-nodes: Many | Middle | Context
-captions: screens | skip | fit
-pill: ok | focus
-step: 1. Many | Kai screens theme padhti hain. | focus: 0
-step: 2. Middle | Beech ke layouts use nahi padhte. | focus: 1
-step: 3. Context | Context is drill ko hata deta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Distant readers kya hai. Context tab fit hai jab kai door ke components same value padhein, aur beech walon ko farak na pade. LinkedIn theme buttons, cards, aur composer padhte hain, jabki layouts sirf unhe rakhte hain. Agar aap sirf do children ka naam le sako, unke parent se props behtar hain. Lifting chapter nazdeek parent wala case pehle hi cover kar chuka hai. Bolte waqt kai readers ko do children se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -180,53 +111,13 @@ Galat move likh lo, phir use badal do. Yeh isliye karo. Map aur form ka shared p
 
 ### 2.2 Alag values
 
-:::steps
-title: Alag values
-subtitle: Jaise LinkedIn aur Alag values
-nodes: Theme | User | Split
-captions: often | session | two
-pill: ok | focus
-step: 1. Theme | Theme alag se badalta hai. | focus: 0
-step: 2. User | User session alag se badalta hai. | focus: 1
-step: 3. Split | Do contexts unhe alag rakhte hain. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Split contexts hai. Jo values alag waqt badlen woh alag contexts honi chahiye, taaki theme toggle user-only UI ko dubara na kare. LinkedIn theme aur signed-in naam ko do providers mein rakh sakta hai. Agar naam ka badge har theme click pe re-render ho, to woh combined object padh raha hai. Aap providers ko compose kar sakte ho: ek doosre ko wrap kare. Bolte waqt theme ko user se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Ek context value { theme, user } hai, jo har render dubara banti hai. Har consumer ki nazar mein dono fields saath badalti hain, aur naya object hamesha naya dikhta hai. Unhe alag karo, aur har value ko stable rakho. LinkedIn avatar ko theme string badalne ki wajah se repaint nahi hona chahiye, agar use sirf naam chahiye. Main un context values ko alag karta hoon jo alag reasons se badalti hain.
 
 ## 3. Hook
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a theme and a signed-in name reached by distant components. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Hook
-subtitle: Jaise LinkedIn useContext top level pe kyun rehta hai dikhaye
-nodes: Call | If | Order
-captions: always | inside | same
-pill: ok | focus
-step: 1. Call | Hook har render call hota hai. | focus: 0
-step: 2. If | if value pe lagta hai, call pe nahi. | focus: 1
-step: 3. Order | Order baaki hooks ke saath stable rehta hai. | focus: 2
-:::
-
 ### 3.1 Top level
-
-:::steps
-title: Top level
-subtitle: Jaise LinkedIn aur Top level
-nodes: Call | If | Order
-captions: always | inside | same
-pill: ok | focus
-step: 1. Call | Hook har render call hota hai. | focus: 0
-step: 2. If | if value pe lagta hai, call pe nahi. | focus: 1
-step: 3. Order | Order baaki hooks ke saath stable rehta hai. | focus: 2
-:::
 
 useContext woh idea hai jiska naam pehle lena chahiye. useContext ek hook hai. Use top pe bina shart ke call karo, phir jo value mili uspe branch karo. LinkedIn badge hamesha user hook call karta hai, phir name missing ho to signed-out return karta hai. Hook call ko if (signedIn) mein mat lapeto. Effects chapter ke rules of hooks yahan bhi lagte hain. Bolte waqt call ko value se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -234,70 +125,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. useContext loading che
 
 ### 3.2 Update
 
-:::steps
-title: Update
-subtitle: Jaise LinkedIn aur Update
-nodes: Read | Change | Wake
-captions: value | parent | readers
-pill: ok | focus
-step: 1. Read | Consumer value padhta hai. | focus: 0
-step: 2. Change | Badlav provider ke state se aata hai. | focus: 1
-step: 3. Wake | Us value ke readers render ho sakte hain. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Updates hai. Context state ki jagah nahi leta. Provider state rakhta hai aur current value neeche deta hai. Consumers tab render hote hain jab woh value badle. LinkedIn theme button provider mein setTheme call karta hai, aur readers agli render pe dark dekhte hain. Consumer context set nahi kar sakta jab tak aapne value mein setter bhi na diya ho. theme aur setTheme dono pass karna theek hai. Us pair ko stable rakho ya setter alag karo agar updates shor hon. Bolte waqt provider state ko consumer se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Gehra button provider setter ki jagah module global likhta hai. Global render ko chhod deta hai, isliye kuch readers kabhi update nahi hote. setTheme ko provider value mein rakho ya chhote custom hook mein jo context use kare. Jo LinkedIn toggle global badle lekin badge na badle usne provider miss kiya. Main context ko provider ki state set karke update karta hoon, global likh kar nahi.
 
 ## 4. Kaise bolein
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a theme and a signed-in name reached by distant components. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise LinkedIn context aur props ka farak kaise bolein dikhaye
-nodes: Far | Near | Split
-captions: readers | props | values
-pill: ok | focus
-step: 1. Far | Kai door ke readers hon to context. | focus: 0
-step: 2. Near | Nazdeek parent ho to props. | focus: 1
-step: 3. Split | Alag badalne wali values alag rakho. | focus: 2
-:::
-
 ### 4.1 Ek sentence
-
-:::steps
-title: Ek sentence
-subtitle: Jaise LinkedIn aur Ek sentence
-nodes: Far | Near | Split
-captions: readers | props | values
-pill: ok | focus
-step: 1. Far | Kai door ke readers hon to context. | focus: 0
-step: 2. Near | Nazdeek parent ho to props. | focus: 1
-step: 3. Split | Alag badalne wali values alag rakho. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki The sentence kya hai. Context beech ko chhod kar value un kai door ke components tak pahunchata hai jo use padhein. Props tab saaf hain jab parent nazdeek ho. LinkedIn theme context ka example hai. Do Uber widgets ka pickup props ka example tha. Fallback ka zikr karo taaki use provider value se confuse na karo. Yeh bhi kaho ki useContext hook rules follow karta hai. Bolte waqt context ko props se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai context har prop pass karne ka modern tarika hai. Yeh data flow chhupata hai aur extra renders jaga deta hai. Door ke reader wala test do. LinkedIn button label ko context nahi chahiye agar uske parent ke paas pehle se text ho. Main context door ki shared values ke liye use karta hoon. Props tab use karta hoon jab parent wahin ho.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise LinkedIn aur Model
-nodes: Function | React | Comment
-captions: provide | component | model
-pill: ok | focus
-step: 1. Function | Model provide function hai. | focus: 0
-step: 2. React | Asli React provider component hai. | focus: 1
-step: 3. Comment | Comment concept-model kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in child function ke aas paas current value save aur restore karta hai. React uski jagah consumers ko dubara render karti hai. ThemeContext.js aur UserContext.js LinkedIn cases print karte hain. Is let ko asli module mein copy karke context mat kaho. Woh global ban jayega. Prints andar, bahar, fallback, aur missing name dikhate hain. Bolte waqt model ko React context se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

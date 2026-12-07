@@ -15,36 +15,7 @@ Galat move likh lo, phir use badal do. Yeh isliye karo. Har failure, bank declin
 
 ## 1. Result
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. In this lesson, it handles a payment shown as ok or as a decline. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Result
-subtitle: Jaise Razorpay ok aur decline ko data kaise banayein dikhaye
-nodes: ok | error | Bad
-captions: id | message | rejected
-pill: ok | focus
-step: 1. ok | ok true aur string id success hai. | focus: 0
-step: 2. error | ok false aur message decline hai. | focus: 1
-step: 3. Bad | id ke bina ok rejected hai. | focus: 2
-:::
-
 ### 1.1 ok aur error
-
-:::steps
-title: ok aur error
-subtitle: Jaise Razorpay aur ok aur error
-nodes: ok | error | Bad
-captions: id | message | rejected
-pill: ok | focus
-step: 1. ok | ok true aur string id success hai. | focus: 0
-step: 2. error | ok false aur message decline hai. | focus: 1
-step: 3. Bad | id ke bina ok rejected hai. | focus: 2
-:::
 
 Two shapes woh idea hai jiska naam pehle lena chahiye. Ek shape mein ok true aur id hai. Doosri mein ok false aur message hai. Value unme se sirf ek hoti hai. Razorpay sample narrowed:ok:pay_1, narrowed:error:declined print karta hai, aur rejected jab ok true ho lekin id gayab ho. id sirf tab padho jab ok true ho aur id string ho. Teesri call dikhati hai dono checks kyun matter karte hain. Yeh discriminated union hai. Checker ok pe compile time narrow kar sakta hai, aur if wahi kaam runtime pe karti hai. Bolte waqt success ko decline se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -75,53 +46,13 @@ rejected
 
 ### 1.2 Throw nahi
 
-:::steps
-title: Throw nahi
-subtitle: Jaise Razorpay aur Throw nahi
-nodes: Expect | Show | Throw
-captions: decline | message | bug
-pill: ok | focus
-step: 1. Expect | Decline expected business result hai. | focus: 0
-step: 2. Show | Message user ko dikhao. | focus: 1
-step: 3. Throw | Throw sirf tootे program ke liye rakho. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Expected failure hai. Expected failure happy design ka hissa hai. User use padh sakta hai. Throw us state ke liye hai jise aap impossible maante the. Bank message wali Razorpay decline checkout page pe honi chahiye, doosra method try karne ke button ke bagal mein. Pocho ki support isko bug kahegi ya nahi. Agar woh decline kahe, to result return karo. Sample throw nahi karta. Woh branch ka naam print karta hai, jo usi idea ki tarah hai jaise screen khadi rahe. Bolte waqt result ko exception se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Catch block bugs aur declines dono ke liye generic something went wrong dikha deta hai. Dono causes mil gaye, isliye user bank ke na ko toote page se alag nahi kar pata. Result ko button ke paas handle karo, aur unexpected throw ko asli error boundary tak jaane do. Razorpay button form ke neeche declined dikha sakta hai, jabki null crash error screen le. Main declines return karta hoon. Throw sirf tab karta hoon jab program toota ho.
 
 ## 2. Guard aur copy
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. In this lesson, it handles a payment shown as ok or as a decline. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Guard aur copy
-subtitle: Jaise Razorpay paid check aur nayi list dikhaye
-nodes: Test | Paid | Else
-captions: boolean | pay_9 | rejected
-pill: ok | focus
-step: 1. Test | Guard boolean return karti hai. | focus: 0
-step: 2. Paid | pay_9 narrowed print hota hai. | focus: 1
-step: 3. Else | Decline rejected rehta hai. | focus: 2
-:::
-
 ### 2.1 Type guard
-
-:::steps
-title: Type guard
-subtitle: Jaise Razorpay aur Type guard
-nodes: Test | Paid | Else
-captions: boolean | pay_9 | rejected
-pill: ok | focus
-step: 1. Test | Guard boolean return karti hai. | focus: 0
-step: 2. Paid | pay_9 narrowed print hota hai. | focus: 1
-step: 3. Else | Decline rejected rehta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki A type guard kya hai. Type guard aisi function hai jiska true result checker ko batata hai ki value ab chhoti shape se match karti hai. isPaid Razorpay sample mein paid object ke liye narrowed:pay_9 print karta hai aur bank decline ke liye rejected. if (isPaid(value)) block ke baad id safe hai. Us if se pehle id ho hi na. Sample mein guard runtime boolean hai. TypeScript mein usi function ko annotate kiya ja sakta hai taaki checker bhi narrow kare. Bolte waqt boolean ko chhoti shape se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -159,53 +90,13 @@ a,b
 
 ### 2.2 Nayi list
 
-:::steps
-title: Nayi list
-subtitle: Jaise Razorpay aur Nayi list
-nodes: Old | New | push
-captions: a | a,b | avoid
-pill: ok | focus
-step: 1. Old | Purani list a hi rehti hai. | focus: 0
-step: 2. New | Nayi list a,b hoti hai. | focus: 1
-step: 3. push | push purani list badal deta hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A copy hai. Copy update nayi array return karti hai aur purani array ko nahi chhedti, yahi yahan readonly ka practical matlab hai. Razorpay sample purani list ke liye a print karta hai aur concat ke baad nayi list ke liye a,b. Agar dono prints badlen, to aapne mutate kiya. Agar sirf doosri badle, to aapne copy kiya. TypeScript mein readonly push pe compile-time rok hai. concat woh runtime aadat hai jo usse milti hai. Bolte waqt purani list ko nayi list se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Code us list pe push karta hai jo receipt component ko di gayi thi. Receipt aur cart ek hi array share karte hain, isliye baad ka render surprise item dekhta hai. Agli list concat ya spread se banao, aur wahi nayi list neeche bhejo. concat se juda Razorpay line item naye total mein dikhta hai, paid snapshot ko rewrite kiye bina. Item jodte waqt main list copy karta hoon. Aisi list mein push nahi karta jo doosri screen ab bhi pakde hai.
 
 ## 3. Chhoti aadatein
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. In this lesson, it handles a payment shown as ok or as a decline. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Chhoti aadatein
-subtitle: Jaise Razorpay missing customer aur string key dikhaye
-nodes: Object | Stop | Name
-captions: maybe | undefined | after
-pill: ok | focus
-step: 1. Object | Customer missing ho sakta hai. | focus: 0
-step: 2. Stop | Chain undefined dekar rukti hai. | focus: 1
-step: 3. Name | Naam tab dikhao jab string bache. | focus: 2
-:::
-
 ### 3.1 Optional chaining
-
-:::steps
-title: Optional chaining
-subtitle: Jaise Razorpay aur Optional chaining
-nodes: Object | Stop | Name
-captions: maybe | undefined | after
-pill: ok | focus
-step: 1. Object | Customer missing ho sakta hai. | focus: 0
-step: 2. Stop | Chain undefined dekar rukti hai. | focus: 1
-step: 3. Name | Naam tab dikhao jab string bache. | focus: 2
-:::
 
 Optional chaining woh idea hai jiska naam pehle lena chahiye. Optional chaining field tab padhti hai jab object maujood ho, aur throw karne ki jagah undefined deti hai. Razorpay receipt customer ka naam tab maang sakti hai jab customer maujood ho, warna placeholder dikhaye. Agar baad mein string chahiye, to render se pehle undefined ko narrow karke hatao. customer?.name ka question mark chhote roop mein likha runtime check hai. Yeh type assertion nahi hai. Bolte waqt chhota check ko type assertion se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -213,70 +104,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Lambi chain yeh chhupa
 
 ### 3.2 Record aur literals
 
-:::steps
-title: Record aur literals
-subtitle: Jaise Razorpay aur Record aur literals
-nodes: Key | Value | Literal
-captions: string | status | exact
-pill: ok | focus
-step: 1. Key | Key string hoti hai. | focus: 0
-step: 2. Value | Value status union hoti hai. | focus: 1
-step: 3. Literal | as const exact literals rokta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A record hai. Record type key ko value se map karta hai, aur missing key ko present maan ne se pehle aap narrow karte ho. Payment id se status tak ka Razorpay map key miss kar sakta hai, aur screen ko crash ki jagah unknown kehna chahiye. paid, failed, aur pending ki list pe as const un exact strings ko rokta hai, unhe string mein widen kiye bina. List literals ka compile-time source hai. Runtime lookup phir bhi check karta hai ki key maujood hai. Bolte waqt key ko literal se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Code map[id].message padh leta hai bina lookup check ke, kyunki record total laga. String key gayab ho sakti hai. Result undefined hota hai, aur agla field read throw karta hai. Lookup ko const mein rakho, use test karo, phir message padho. Razorpay status screen nayi id ke liye unknown dikhaye, message pe throw na kare. Record har key ka promise nahi karta. Main lookup narrow karta hoon, aur status literals exact rakhta hoon.
 
 ## 4. Ek line mein
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. In this lesson, it handles a payment shown as ok or as a decline. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Ek line mein
-subtitle: Jaise Razorpay result, guard, aur copy ko kaise bolein dikhaye
-nodes: Result | Guard | Copy
-captions: data | prove | new
-pill: ok | focus
-step: 1. Result | Decline data hai. | focus: 0
-step: 2. Guard | Guard shape prove karta hai. | focus: 1
-step: 3. Copy | Copy nayi list hai. | focus: 2
-:::
-
 ### 4.1 Teen naam
-
-:::steps
-title: Teen naam
-subtitle: Jaise Razorpay aur Teen naam
-nodes: Result | Guard | Copy
-captions: data | prove | new
-pill: ok | focus
-step: 1. Result | Decline data hai. | focus: 0
-step: 2. Guard | Guard shape prove karta hai. | focus: 1
-step: 3. Copy | Copy nayi list hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three names kya hai. Interview mein aap result union, type guard, aur copy ka naam le sakte ho, aur har ek alag bug ka jawab hai. Razorpay kahani yeh hai: decline data hai, isPaid id prove karta hai, aur concat purani list rakhta hai. Agar aap sirf try catch kaho, to aapne yeh teen naam abhi nahi kahe. Samples saboot print karte hain: narrowed branches, rejected declines, aur a, phir a,b. Bolte waqt naam ko prints se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai payment ke liye any use karte hain kyunki API badalti hai. Badalti API result aur guard ki wajah hai, checker band karne ki wajah nahi. Darwaze pe unknown rakho, result union mein narrow karo, aur any ko bahar rakho. Nayi Razorpay field shape pe aane tak ignore ho sakti hai, jabki success ke liye ok aur id required rehte hain. Main expected results model karta hoon, unhe guard karta hoon, aur list update karte waqt copy karta hoon.
 
 ### 4.2 Checker aur run
-
-:::steps
-title: Checker aur run
-subtitle: Jaise Razorpay aur Checker aur run
-nodes: Check | Erase | Run
-captions: union | types | if
-pill: ok | focus
-step: 1. Check | Checker union ko compile time pe jaanta hai. | focus: 0
-step: 2. Erase | Types bundle se hat jaate hain. | focus: 1
-step: 3. Run | if runtime pe branch chunta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Both clocks hai. Roz ka TypeScript ab bhi do clocks rakhta hai: checker source narrow karta hai, aur if us value ko narrow karti hai jo sach mein aayi. Result ki annotation wala Razorpay payload sample mein phir bhi test hota hai, kyunki network checker nahi hai. Agar aap if hata kar sirf annotation pe bharosa karo, to kharab payload kuch useful print nahi karega aur baad mein throw kar sakta hai. Dono rakho. Annotation editor ki madad karti hai. Guard chalte page ki madad karta hai. Bolte waqt editor ko chalta hua page se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

@@ -14,36 +14,7 @@ The first program prints four lines, one for each shape. The second program runs
 
 ## 1. Document
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Document
-subtitle: Like Amazon showing a menu kept in one record
-nodes: Doc | Field | Shape
-captions: menu | price | flexible
-pill: ok | focus
-step: 1. Doc | The doc is the whole menu piece. | focus: 0
-step: 2. Field | Fields name and price live in that same piece. | focus: 1
-step: 3. Shape | The next document's shape can differ. | focus: 2
-:::
-
 ### 1.1 One record, many fields
-
-:::steps
-title: One record, many fields
-subtitle: Like Amazon and One record, many fields
-nodes: Doc | Field | Shape
-captions: menu | price | flexible
-pill: ok | focus
-step: 1. Doc | The doc is the whole menu piece. | focus: 0
-step: 2. Field | Fields name and price live in that same piece. | focus: 1
-step: 3. Shape | The next document's shape can differ. | focus: 2
-:::
 
 In a document store a collection is a list of documents. Each document keeps its own fields. One menu can have spice and the next one can omit it. You do not have to fill the same columns on every row the way a table does. This is called a flexible schema. The benefit is that a new field can arrive without a migration of old rows. The cost is that you cannot assume price is in every document. Code has to handle a missing field. SQL NOT NULL is not automatic here.
 
@@ -51,53 +22,13 @@ A document is a good fit when you want one screen of data in one read. A menu's 
 
 ### 1.2 A collection is not a table
 
-:::steps
-title: A collection is not a table
-subtitle: Like Amazon and A collection is not a table
-nodes: List | Id | Miss
-captions: docs | r1 | field
-pill: ok | focus
-step: 1. List | A list of documents sits under one name. | focus: 0
-step: 2. Id | An id finds one document. | focus: 1
-step: 3. Miss | If a field is missing, code must choose a default. | focus: 2
-:::
-
 People call a collection a table. It is close, and it is not the same. A table writes the column list in advance. A collection does not. An id should still exist, or you cannot find the document again. Do not make the id the business price. Price changes. An id does not. This is the same owner question as in the design chapters, now on storage. The first program's print has no id, only the shape. An id arrives in later chapters.
 
 Flexible does not mean there is no rule. You keep the check in the application: price is a number and it is above 0. The database will not run that check every time. The team has to write it down. Otherwise one document stores price as a string and another as a number, and the sum breaks. Schema-less means the schema lives in the application. Say this line in an interview. Otherwise people hear flexible and delete validation.
 
 ## 2. Key-value and column
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Key-value and column
-subtitle: Like Amazon showing a session key and separate columns
-nodes: Key | Value | Fast
-captions: session | user42 | lookup
-pill: ok | focus
-step: 1. Key | The key is session:s1. | focus: 0
-step: 2. Value | The value is user42. | focus: 1
-step: 3. Fast | It is fast because there is no search in the middle, only the key. | focus: 2
-:::
-
 ### 2.1 One key, one value
-
-:::steps
-title: One key, one value
-subtitle: Like Amazon and One key, one value
-nodes: Key | Value | Fast
-captions: session | user42 | lookup
-pill: ok | focus
-step: 1. Key | The key is session:s1. | focus: 0
-step: 2. Value | The value is user42. | focus: 1
-step: 3. Fast | It is fast because there is no search in the middle, only the key. | focus: 2
-:::
 
 A key-value store has one question: what is the value of this key? A session, a cache, and a cart id fit here. You cannot ask for a range of prices, because the value is closed inside. If you want to query a field inside, this shape is wrong. Use a document or a table. Make the key the whole question, such as session:s1. Keep the value small. A large value is copied on every get. The print key-value session:s1 to user42 is this idea.
 
@@ -105,53 +36,13 @@ A key-value store often has no secondary index. That means you cannot find the k
 
 ### 2.2 Columns apart
 
-:::steps
-title: Columns apart
-subtitle: Like Amazon and Columns apart
-nodes: Row | Col | Sparse
-captions: user42 | city | empty ok
-pill: ok | focus
-step: 1. Row | The row is user42. | focus: 0
-step: 2. Col | Columns name and city are written apart. | focus: 1
-step: 3. Sparse | Sparse means many columns may stay empty. | focus: 2
-:::
-
 A column store, in the spirit of Cassandra, keeps data as columns under a row key. You can read one column without lifting a whole wide row. If many columns are empty, they do not have to be stored. That is sparse. Time series and a large number of events sit well here. Joins are weak. If your question joins many tables, this shape is hard from the start. The print column user42 name=Asha city=Pune is a small row, not an engine.
 
 Do not mix column and document. A document brings the whole piece at once. A column brings one named part. Both can be flexible. The question differs: do you want the whole JSON of a screen, or only the city of a user? For a screen, use a document. For only the city, and for many rows, think about columns. In an interview, choose with one example, not with a definition alone. We do not have many rows here. We only have the idea.
 
 ## 3. Graph
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Graph
-subtitle: Like Amazon showing an edge run from Asha to thali
-nodes: Asha | Ordered | Thali
-captions: person | verb | item
-pill: ok | focus
-step: 1. Asha | Asha is one node. | focus: 0
-step: 2. Ordered | Ordered is the name of the edge in the middle. | focus: 1
-step: 3. Thali | Thali is the other node. | focus: 2
-:::
-
 ### 3.1 Node and edge
-
-:::steps
-title: Node and edge
-subtitle: Like Amazon and Node and edge
-nodes: Asha | Ordered | Thali
-captions: person | verb | item
-pill: ok | focus
-step: 1. Asha | Asha is one node. | focus: 0
-step: 2. Ordered | Ordered is the name of the edge in the middle. | focus: 1
-step: 3. Thali | Thali is the other node. | focus: 2
-:::
 
 A graph store keeps nodes and edges. An edge has a direction: from Asha toward thali, named ordered. A second edge goes from Kabir to idli. A lookup that starts at Asha finds thali. This fits when the question is about a relationship: what did this person eat, which people ate this item, how far is the path between two people. In a table that is many joins. In a graph it is a walk. The print shows two edges and one lookup. There is no graph server. There are arrays.
 
@@ -182,17 +73,6 @@ lookup Asha -> thali
 
 ### 3.2 The four shapes together
 
-:::steps
-title: The four shapes together
-subtitle: Like Amazon and The four shapes together
-nodes: Ask | Pick | Stop
-captions: question | shape | no server
-pill: ok | focus
-step: 1. Ask | Ask whether you need a whole record, one key, one column, or a relationship. | focus: 0
-step: 2. Pick | Pick the shape of that question. | focus: 1
-step: 3. Stop | Stop here. A server does not start. | focus: 2
-:::
-
 StoreKindsDemo prints four lines and finishes. No port opens. The concept-model comment is there so the page does not claim that Mongo or Neo4j ran. You are recognizing a shape. Implementation is a later chapter, and we will not start a server there either. In an interview, shape first, then the product name. If you start from the product name, you will say Cassandra when the question was a document.
 
 One system can keep all four for different data. A session in key-value, a menu in a document, events in columns, and friends in a graph. Stuffing all of them into one store is often wrong. Even so, do not open four databases on a new project. Start with one, the one that makes the biggest question direct. Add the rest when that question starts to hurt. The choosing chapter will return to this. For now, only the names and a one line print.
@@ -222,53 +102,13 @@ graph Asha -[ordered]-> thali
 
 ## 4. The wrong shape
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: The wrong shape
-subtitle: Like Amazon showing a range query kept off a key-value store
-nodes: Range | Key | Doc
-captions: prices | no | yes
-pill: ok | focus
-step: 1. Range | A range looks for prices from 100 to 200. | focus: 0
-step: 2. Key | A key does not open that range directly. | focus: 1
-step: 3. Doc | A document or a table can filter on that field. | focus: 2
-:::
-
 ### 4.1 The question first
-
-:::steps
-title: The question first
-subtitle: Like Amazon and The question first
-nodes: Range | Key | Doc
-captions: prices | no | yes
-pill: ok | focus
-step: 1. Range | A range looks for prices from 100 to 200. | focus: 0
-step: 2. Key | A key does not open that range directly. | focus: 1
-step: 3. Doc | A document or a table can filter on that field. | focus: 2
-:::
 
 If you ask a session store which prices sit between 100 and 200, you will read every value. That is not the job of key-value. It is the job of a document filter or SQL. The other way, looking up a session from SQL on every request, will run, but key-value keeps that one question small. Match the shape to the question. Do not match the product to a resume. This line is strong in an interview because you are willing to refuse.
 
 A sum of prices can be awkward on a graph. An edge walk is not built for a sum. That aggregation is direct on a table or a document. Every shape has one bad question. Remember it, so you do not only say the good question. The bad question for a document is a shared balance. The bad question for key-value is a query inside the value. The bad question for columns is a large number of joins. The bad question for a graph is a simple total. Four bad questions, four shapes.
 
 ### 4.2 The next chapter is a document
-
-:::steps
-title: The next chapter is a document
-subtitle: Like Amazon and The next chapter is a document
-nodes: Menu | Embed | Ref
-captions: one read | inside | city
-pill: ok | focus
-step: 1. Menu | A menu will keep items inside one document. | focus: 0
-step: 2. Embed | Embed is for a small array. | focus: 1
-step: 3. Ref | A ref is for a shared city. | focus: 2
-:::
 
 This chapter gave four names and two small prints. No port, no password, no cluster. The next chapter will show a document in the Mongo style: a collection, one restaurant, an embedded menu. That will also be a concept model. A server will not start. You will see the difference between embed and reference. Here the only point is that a document is a whole piece. What to keep inside is the next decision.
 

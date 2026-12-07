@@ -14,38 +14,7 @@ Fresher asli email bhej kar test karta hai. Woh dheela hai aur bahar ki duniya p
 
 ## 1. Counter
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Counter
-subtitle: Jaise Netflix ek aur zero dikhaye
-nodes: Send | Count | Pass | Text
-captions: once | 1 | line | saved
-pill: ok | focus
-step: 1. Send | send order saved ek baar. | focus: 0
-step: 2. Count | sends 1 ho jata hai. | focus: 1
-step: 3. Pass | pass send called 1. | focus: 2
-step: 4. Text | Text argument hai, assert nahi. | focus: 3
-:::
-
 ### 1.1 Ek call
-
-:::steps
-title: Ek call
-subtitle: Jaise Netflix aur Ek call
-nodes: Send | Count | Pass | Text
-captions: once | 1 | line | saved
-pill: ok | focus
-step: 1. Send | send order saved ek baar. | focus: 0
-step: 2. Count | sends 1 ho jata hai. | focus: 1
-step: 3. Pass | pass send called 1. | focus: 2
-step: 4. Text | Text argument hai, assert nahi. | focus: 3
-:::
 
 MockNotify sends ko 0 se shuru karta hai. send usse 1 karta hai. if 1 ke barabar ho to pass. Netflix notification ek baar jaani chahiye, do baar nahi aur zero nahi. Classroom mein do baar ka test nahi hai. Aap ek exact count maangte ho. times(1) yahi hai. Text order saved print nahi hota result mein, kyunki sawal count hai, text nahi. Text alag assert ho sakta hai. Use mat milao. Ek sawal: kitni baar. Sample ek baar hai.
 
@@ -81,18 +50,6 @@ pass send called 1
 
 ### 1.2 Miss
 
-:::steps
-title: Miss
-subtitle: Jaise Netflix aur Miss
-nodes: Save | Zero | Fail | Bug
-captions: no send | 0 | line | real
-pill: ok | focus
-step: 1. Save | save send nahi karta. | focus: 0
-step: 2. Zero | Counter 0 rehta hai. | focus: 1
-step: 3. Fail | fail send called 0. | focus: 2
-step: 4. Bug | Yeh feature bug hai. | focus: 3
-:::
-
 MockMiss save ke andar send nahi hai. Comment kehta hai no send on this path. Counter 0. Line fail send called 0. Netflix save ke baad mail na jaye to user ko pata nahi. UI success dikha sakta hai. Verify fail dikhayega. Aap dono assert rakhte ho. Sirf UI pass jhooth ho sakta hai. Sirf counter bina save ke bhi adhoora hai. Sample save call karta hai phir count dekhta hai. Order yahi hai. Pehle action, phir verify.
 
 0 ko pass mat samajho. Kabhi kabhi log kehte hain koi error nahi aaya. Error nahi aana send hona nahi hai. Netflix silent fail yahi hai. Aapka fail line usse pakadta hai. expected 1 actual 0 likh sakte ho. Sample chhota hai: fail send called 0. Number hai. Bare fail nahi. Assertions wala format yahan bhi hai. Count bhi ek actual hai.
@@ -127,38 +84,7 @@ fail send called 0
 
 ## 2. Kya mock hai
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Kya mock hai
-subtitle: Jaise Netflix fake behaviour dikhaye
-nodes: Fake | Real | Slow | Fast
-captions: counter | mail | no | yes
-pill: ok | focus
-step: 1. Fake | Counter fake notifier hai. | focus: 0
-step: 2. Real | Asli mail nahi jaati. | focus: 1
-step: 3. Slow | Asli mail dheeli hai. | focus: 2
-step: 4. Fast | Counter tez aur deterministic hai. | focus: 3
-:::
-
 ### 2.1 Asli nahi
-
-:::steps
-title: Asli nahi
-subtitle: Jaise Netflix aur Asli nahi
-nodes: Fake | Real | Slow | Fast
-captions: counter | mail | no | yes
-pill: ok | focus
-step: 1. Fake | Counter fake notifier hai. | focus: 0
-step: 2. Real | Asli mail nahi jaati. | focus: 1
-step: 3. Slow | Asli mail dheeli hai. | focus: 2
-step: 4. Fast | Counter tez aur deterministic hai. | focus: 3
-:::
 
 Mock asli collaborator ki jagah hai. Notifier asli hota to SMTP hota. Woh network hai, is course mein mana. Counter local hai. Netflix provider ka URL yahan nahi. Aap send method khud likhte ho jo sirf number badhata hai. Woh stub hai. Verify alag step hai, if. Mockito dono karta hai: stub aur verify. Aap dono ko alag dekhte ho. Stub ne send ko count kiya. Verify ne 1 maanga. Miss mein stub save hai jo count nahi karta. Verify phir bhi 1 maangta hai. Fail sahi hai.
 
@@ -166,56 +92,13 @@ Spy asli object ko wrap karta hai. Yahan spy nahi hai. Aap pura fake rakhte ho. 
 
 ### 2.2 Kitni baar
 
-:::steps
-title: Kitni baar
-subtitle: Jaise Netflix aur Kitni baar
-nodes: Zero | One | Two | Exact
-captions: miss | ok | bug | number
-pill: ok | focus
-step: 1. Zero | 0 miss hai. | focus: 0
-step: 2. One | 1 expected hai. | focus: 1
-step: 3. Two | 2 alag bug hai. | focus: 2
-step: 4. Exact | Exact count likho. | focus: 3
-:::
-
 times(1) aur times(2) alag hain. Do baar send double mail hai. Netflix user ko do mail bura lagega. Sample mein 2 nahi hai. Aap nayi class mein send do baar karke fail expected 1 actual 2 dikha sakte ho. Zero alag hai, kabhi nahi. Two alag hai, zyada. Ek hi fail shabd dono ko chhupa dega. Number likho. MockMiss 0 dikhata hai. MockNotify 1 dikhata hai. Teesra 2 hoga. Teen counts, teen meanings.
 
 Argument bhi verify hota hai. order saved versus order failed. Sample text check nahi karta. Count kaafi hai is chapter mein. Netflix template id alag assert hai. Aap use mat milao jab tak chapter yeh na ho. Ek baar count. Phir text. Nayi class mein text equals kar sakte ho. Purane programs ko text assert mat bana dena. Unka output count pe locked hai.
 
 ## 3. Kya nahi
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Kya nahi
-subtitle: Jaise Netflix network aur static share dikhaye
-nodes: Mail | Http | Sleep | Reset
-captions: no | no | no | yes
-pill: ok | focus
-step: 1. Mail | Mail nahi. | focus: 0
-step: 2. Http | HTTP nahi. | focus: 1
-step: 3. Sleep | Sleep nahi. | focus: 2
-step: 4. Reset | Do tests hon to counter 0. | focus: 3
-:::
-
 ### 3.1 Band
-
-:::steps
-title: Band
-subtitle: Jaise Netflix aur Band
-nodes: Mail | Http | Sleep | Reset
-captions: no | no | no | yes
-pill: ok | focus
-step: 1. Mail | Mail nahi. | focus: 0
-step: 2. Http | HTTP nahi. | focus: 1
-step: 3. Sleep | Sleep nahi. | focus: 2
-step: 4. Reset | Do tests hon to counter 0. | focus: 3
-:::
 
 Mockito ke bahane se bhi network mat kholo. Netflix API call yahan nahi. Counter local hai. Sleep se mail ka wait mat karo. Woh flaky hai. Aap number turant dekhte ho. Deterministic hai. Do test methods likho to pehle sends = 0. Warna doosra fail galat hoga. Sample ek main hai. Assignment mein agar do checks hon to reset dikhana. Purani file ek hi check hai. Use mat badalna.
 
@@ -223,74 +106,19 @@ Real object ko mock mat karo jo aapka hi code ho aur sasta ho. Total ka mock mat
 
 ### 3.2 Track close
 
-:::steps
-title: Track close
-subtitle: Jaise Netflix aur Track close
-nodes: Method | Assert | Rows | Verify
-captions: junit | equals | three | count
-pill: ok | focus
-step: 1. Method | Test ek method tha. | focus: 0
-step: 2. Assert | Message mein numbers the. | focus: 1
-step: 3. Rows | Teen rows ek loop. | focus: 2
-step: 4. Verify | Count ek verify. | focus: 3
-:::
-
 Framework track ka close. Aapne JUnit method dekha, assert ka message, teen data rows, parallel ka fixed join, TestNG group, aur ab mock ka counter. Netflix mail nahi gayi. Kisi ka jar nahi chala. Aap if, array, aur int se yeh sab dikha sakte ho. Agle track performance hai, code none, kyunki JMeter aur k6 yahan start nahi honge. Numbers wahan lesson assumptions honge. Yahan numbers exact hain: 1 aur 0.
 
 Assignment: nayi class jo send do baar kare aur fail expected 1 actual 2 print kare, aur ek alag check jo counter 0 pe fail send called 0 print kare. concept-model comment likho. MockNotify.java mat badalna. Mail mat bhejna aur Netflix URL mat likhna. Do lines kaafi hain. Agar dono checks ek hi static counter pe hon to beech mein sends = 0 dikhao, warna doosra check pehle ka number utha lega.
 
 ## 4. Bolna
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Bolna
-subtitle: Jaise Netflix times one dikhaye
-nodes: Fake | One | Zero | No
-captions: counter | pass | fail | mail
-pill: ok | focus
-step: 1. Fake | Counter fake hai. | focus: 0
-step: 2. One | 1 pass hai. | focus: 1
-step: 3. Zero | 0 fail hai. | focus: 2
-step: 4. No | Mail nahi gayi. | focus: 3
-:::
-
 ### 4.1 Minute
-
-:::steps
-title: Minute
-subtitle: Jaise Netflix aur Minute
-nodes: Fake | One | Zero | No
-captions: counter | pass | fail | mail
-pill: ok | focus
-step: 1. Fake | Counter fake hai. | focus: 0
-step: 2. One | 1 pass hai. | focus: 1
-step: 3. Zero | 0 fail hai. | focus: 2
-step: 4. No | Mail nahi gayi. | focus: 3
-:::
 
 Ek minute: I verify that send was called once. A miss prints fail send called 0. I do not send real mail. Netflix is the story. The jar is not here, so a counter is the mock. Phir dono lines dikhao. Itna kaafi hai. SMTP ka host mat likho. Count likho.
 
 Agar woh poochein do baar kya hoga, to bolo yeh alag bug hai, expected 1 actual 2, aur woh nayi class mein dikhega. Zero ka matlab kabhi nahi. Two ka matlab zyada. Dono fail hain, lekin reason alag hai. Netflix user ko do mail bhi bura lagta hai aur zero mail bhi. Aap exact times maangte ho, koi bhi number nahi. Yahi verify hai, aur sample abhi sirf 0 aur 1 dikhata hai.
 
 ### 4.2 Yaad
-
-:::steps
-title: Yaad
-subtitle: Jaise Netflix aur Yaad
-nodes: Count | Reset | Outside | Exact
-captions: 1 | 0 | mail | number
-pill: ok | focus
-step: 1. Count | Exact 1. | focus: 0
-step: 2. Reset | Do tests pe 0. | focus: 1
-step: 3. Outside | Bahar wale ko mock karo. | focus: 2
-step: 4. Exact | 0 aur 2 alag hain. | focus: 3
-:::
 
 Char lines yaad rakho. Exact count maango, koi bhi number nahi. Reset tab jab do tests ek counter share karen. Sirf bahar wale collaborator ko mock karo, jaise mail, apne total ko nahi. 0 aur 2 alag bugs hain. Netflix sirf story hai. Mail nahi gayi. Yahi mockito chapter hai. Framework track yahin band hota hai, bina kisi jar ke.
 

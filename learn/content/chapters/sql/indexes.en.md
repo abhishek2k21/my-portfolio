@@ -14,38 +14,16 @@ This chapter answers five questions. How does the board explain a B-tree, and wh
 
 The scripts run on SQLite. The runner prints the `EXPLAIN QUERY PLAN` detail under the heading `plan`. Ids and scores are lesson numbers. [Filtering & Sorting](../filtering-sorting/) showed `LIKE`. The plan goes deeper in [Query Optimization](../query-optimization/). Sending the query from Java is [JDBC](../jdbc/). A primary key is already a rule in [Keys & Constraints](../keys-constraints/). Here that rule is also an index.
 
+:::diagram
+title: The index points at the row
+caption: The index keeps ids in order and points at the matching row. A lookup for id 2 reads the index, then only that row. It does not read the row for id 1 first.
+lane: lookup id 2
+lane: index | row for id 2
+:::
+
 ## 1. A sorted roadside index
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: station ke naam ko sorted board pe dhoondh hai, poori list padhe bina.
-en: Google Maps looks up a station name on a sorted board without reading every line. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Jump by the first letter
-subtitle: Like Google Maps opening a station board at the first letter
-nodes: Board | Letter | Row
-captions: sorted | jump | seat
-pill: ok | search
-step: 1. Board | Towns sit by letter, not house by house | focus: 0
-step: 2. Letter | Names that start with A sit together | focus: 1
-step: 3. Row | The pointer goes straight to that row | focus: 2
-:::
-
 ### 1.1 The board, not a theorem
-
-:::steps
-title: The board, not a theorem
-subtitle: Like a worked trace of The board, not a theorem
-nodes: SEARCH | SCAN | EXPLAIN | The
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. SEARCH | The name B-tree (balanced tree) sounds heavy. | focus: 0
-step: 2. SCAN | In this chapter it means one thing. | focus: 1
-step: 3. EXPLAIN | A large board holds sorted keys. | focus: 2
-step: 4. The | Each key points at the next smaller board, or straight at a row in the table. | focus: 3
-:::
 
 The name B-tree (balanced tree) sounds heavy. In this chapter it means one thing. A large board holds sorted keys. Each key points at the next smaller board, or straight at a row in the table. You jump to the middle part you need. You do not walk from the first row to the last row. The engine keeps that idea in pages. A page here means one piece of disk, not a page of a proof. This is a road, not a proof.
 
@@ -59,27 +37,9 @@ Writing `id INT PRIMARY KEY` already builds a unique index on id. A primary key 
 
 ## 2. Composite index and the leftmost prefix
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: city aur score dono se ek row dhoondh hai, jab index left se city se shuru ho.
-en: Zomato looks up a row by city and score when the index starts with city on the left. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Left column opens the board
-subtitle: Like Zomato opening city first and score second
-nodes: city | score | row
-captions: left | inside | found
-pill: ok | prefix
-step: 1. City alone | All Delhi rows sit together | focus: 0
-step: 2. City and score | 90 is found inside Delhi | focus: 1
-step: 3. Score alone | It is not the left column, so the plan scans | focus: 2
-:::
-
 ### 2.1 What the left column can open
 
 ![A left-column index instead of many round trips](../../../assets/linkedin/n-plus-one-indexing.png)
-
 
 A composite index means more than one column together, in one order. `CREATE INDEX idx_city_score ON t(city, score)` sorts by city first, and by score inside one city. The leftmost prefix is the stretch you can use from the left without a gap. City alone is that left stretch. City plus score is the full prefix. Score alone is not the left stretch, because score is not the first column on the board.
 
@@ -186,36 +146,7 @@ scan
 
 ## 3. When an index is not used
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: naam ke prefix se sku dhoondh hai, lekin beech ka pattern poori list maangta hai.
-en: Swiggy looks up a sku by a name prefix, while a pattern in the middle asks for the whole list. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Three ways to miss the board
-subtitle: Like Swiggy giving the index a prefix and refusing a middle pattern
-nodes: A% | %ha | UPPER
-captions: range | no start | function
-pill: warn | scan
-step: 1. Prefix | Case-sensitive A% is a range, so the plan searches | focus: 0
-step: 2. Leading % | The start is hidden, so the plan scans | focus: 1
-step: 3. UPPER | The stored key is not the function, so the plan scans | focus: 2
-:::
-
 ### 3.1 A function and a leading wildcard
-
-:::steps
-title: A function and a leading wildcard
-subtitle: Like a worked trace of A function and a leading wildcard
-nodes: UPPER(name) = 'ASHA' | Asha | SCAN t | WHERE name = 'Asha'
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. UPPER(name) = 'ASHA' | An index walks the stored value in sorted order. | focus: 0
-step: 2. Asha | changes the column before the comparison. | focus: 1
-step: 3. SCAN t | The planner cannot jump on that board. | focus: 2
-step: 4. WHERE name = 'Asha' | The same reason applies to any function that changes the column first. | focus: 3
-:::
 
 An index walks the stored value in sorted order. `UPPER(name) = 'ASHA'` changes the column before the comparison. The board holds `Asha`, not `ASHA`. The planner cannot jump on that board. The plan is `SCAN t`. The same reason applies to any function that changes the column first. `WHERE name = 'Asha'` would be a different question, because that is the stored value. That query is not in this script. The `UPPER` query is, and it scans.
 
@@ -293,36 +224,7 @@ scan
 
 ## 4. Selectivity and the cost of writes
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek status column pe index bana hai, lekin jab lagbhag har row match kare to planner index chhod hai.
-en: Netflix indexes a status column, and the planner may skip that index when almost every row matches. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: A match that is almost everyone
-subtitle: Like Netflix when almost every row is the same and the board helps less
-nodes: many hits | planner | scan or search
-captions: wide | choice | plan
-pill: warn | maybe skip
-step: 1. Many matches | Read the index, then almost every row | focus: 0
-step: 2. Planner | A scan can be the cheaper road | focus: 1
-step: 3. Tiny table | Our EXPLAIN can still say SEARCH | focus: 2
-:::
-
 ### 4.1 Almost every row is a hit
-
-:::steps
-title: Almost every row is a hit
-subtitle: Like a worked trace of Almost every row is a hit
-nodes: SEARCH | SCAN | EXPLAIN | Almost
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. SEARCH | Selectivity means how many rows a filter lets through. | focus: 0
-step: 2. SCAN | If almost every row matches, a jump through the index still leaves you reading almost the whole table. | focus: 1
-step: 3. EXPLAIN | The extra read of the index can be wasted work. | focus: 2
-step: 4. Almost | The planner may then ignore the index and choose a plain scan. | focus: 3
-:::
 
 Selectivity means how many rows a filter lets through. If almost every row matches, a jump through the index still leaves you reading almost the whole table. The extra read of the index can be wasted work. The planner may then ignore the index and choose a plain scan. This is a "may". It is not a promise on every engine. The engine, the statistics, and the query decide together.
 
@@ -336,23 +238,6 @@ So do not build an index on every column. An index earns its place when a query 
 
 ## 5. Many queries beside one lookup
 
-:::company
-name: IRCTC
-hi: IRCTC har order ke liye alag query bhej hai. Index ek lookup mein madad karta hai, par queries ki ginti alag sawal hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
-en: IRCTC sends a separate query for every order. An index helps one lookup, and the count of queries is a different question. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Fix the count, then the lookup
-subtitle: Like IRCTC not sending one extra query for every order
-nodes: 1 query | N queries | index seek
-captions: parents | loop | one lookup
-pill: warn | N+1
-step: 1. Parents | The first query loads the order list | focus: 0
-step: 2. Loop | One more query goes out for each order | focus: 1
-step: 3. Index | One lookup can seek. The count is separate | focus: 2
-:::
-
 ### 5.1 What the drawing shows
 
 The drawing below is a lesson drawing. It is not a private trace from a company. In the left panel a service loops over orders. First there is one query for the orders, then a separate `SELECT` for each order id. The drawing calls the total 1 + N queries. The right panel shows a fetch in one go, or a few `IN` queries, and an index on `order_id` so the database seeks matching rows instead of scanning the table. Four habits sit along the bottom: count the queries, load what the page needs, index the columns you filter and join, and line a composite index up with `WHERE` and `ORDER BY`.
@@ -362,18 +247,6 @@ The drawing below is a lesson drawing. It is not a private trace from a company.
 One query for each parent row is the N+1 pattern. The first query loads the parents. The loop then runs one more query for each parent. An index helps that single lookup: a seek, not a scan. The index does not erase the extra queries. The drawing shows both facts together. Too many queries is one problem. The plan of one lookup is another problem. Do not fold them into one idea.
 
 ### 5.2 Where the next chapters go
-
-:::steps
-title: Where the next chapters go
-subtitle: Like a worked trace of Where the next chapters go
-nodes: EXPLAIN QUERY PLAN | % | LIKE 'A%' | SEARCH
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. EXPLAIN QUERY PLAN | says whether one query is a search or a scan, and which index it used. | focus: 0
-step: 2. % | It does not say that one request sent a hundred queries. | focus: 1
-step: 3. LIKE 'A%' | The count lives in your loop. | focus: 2
-step: 4. SEARCH | Query Optimization (../query-optimization/) reads the plan and the slow query. | focus: 3
-:::
 
 `EXPLAIN QUERY PLAN` says whether one query is a search or a scan, and which index it used. It does not say that one request sent a hundred queries. The count lives in your loop. [Query Optimization](../query-optimization/) reads the plan and the slow query. [JDBC](../jdbc/) shows how those queries leave Java. This index chapter stops here: the right column, the left prefix, and fewer queries. The caption with 50 on the drawing is the drawing's own example. Do not treat it as a company number.
 

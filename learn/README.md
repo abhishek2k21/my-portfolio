@@ -69,34 +69,23 @@ The page URL does not change. A Hinglish / English switch sits in the header. Th
 
 Copy the Java fences into the English file unchanged, including comments, so the program still compiles and prints the same output. Copy SQL fences unchanged too, so the SQLite check still matches. Translate the prose, practice questions, assignment, and Q&A into full English.
 
-Each numbered section (`## 1. ...`) in both files needs two blocks:
+A chapter has 0 to 3 static diagrams, and only where a picture shows a shape the paragraph cannot: an array and its indexes, a linked list, a tree, a graph, a stack or queue, hash buckets, a request flow, a transaction timeline, Kafka or Redis, or a system-design architecture. Do not draw a generic `start | check | result | edge` row. The old `:::steps` player, with numbered circles and a Play button, is rejected.
 
 ```markdown
-:::company
-name: Swiggy
-hi: Ek system jaise Swiggy ka restaurant id se menu dhoondh sakta hai. Yeh HashMap wala idea hai. Yeh Swiggy ka internal number nahi hai.
-en: A system like Swiggy's can look up a restaurant by id. That is the same idea as a HashMap. This is not a claim about Swiggy's private code.
+:::diagram
+title: Three nodes, then null
+caption: head names the first node, which stores 10. Each next field names the following node. The last next is null, so the walk stops there.
+lane: head | 10 | 20 | 30 | null
 :::
-
-:::steps
-title: Restaurant lookup
-subtitle: Jaise Swiggy ek id se kitchen dhundhe
-nodes: Id | Map | Menu
-captions: key | lookup | plate
-pill: ok | found
-step: 1. Id aati hai | Customer ne restaurant choose kiya | focus: 0
-step: 2. Map jawab deti hai | Id se menu milta hai | focus: 1
-step: 3. Menu dikhe | Plate wala node yahi hai | focus: 2
-:::
-
-`focus` is the node index, starting at 0. Every node must be the focus of at least one step. The build rejects a focus that is missing or out of range.
 ```
 
-In the English file, `subtitle` starts with `Like ` and names the same company. `title` and `step` lines are English. Keep `hi` and `en` in the company block in both files so the box shows both languages.
+`lane` is one row of boxes. `node: id | label | parentId` plus optional `link: from | to | label` draws a tree or a graph. The caption has to say something the boxes add, at least 40 characters. Put the same picture in both language files, with the caption translated. Technical labels such as `head`, `READ COMMITTED`, and `partition 0` stay in English.
 
-Use only these companies: Swiggy, Zomato, Flipkart, Paytm, PhonePe, IRCTC, Ola, Zerodha, Razorpay, Myntra, Google, Google Maps, Amazon, Netflix, Uber, WhatsApp, LinkedIn. Say "a system like X could". Do not invent private numbers, quotes, or internal architecture.
+A company card is optional, at most one per chapter, and only with an `https` link to a public engineering post. Do not state a company's internal implementation as fact. A marketing homepage is not a source. With no such post, explain the idea with a generic example and no company name.
 
-`node learn/build.mjs` checks that every numbered section has the company box and the visual, and it checks the English file reads as English.
+`node learn/build.mjs` rejects `:::steps`, more than three diagrams, a diagram on a chapter that does not need one, more than one company card, a card without an engineering-post link, and a card that claims an internal design. It also checks that the English file reads as English.
+
+The **Ready** badge, and the counts on the home page, include only chapters whose Java, JavaScript, or SQL the build actually runs. A file marked `// concept-model` stays out of that count and shows **Notes**.
 
 ## LinkedIn visuals
 
@@ -225,7 +214,7 @@ The line with only `---` splits the question and the answer. The answer is colla
 
 `node learn/build.mjs` fails when a Java Core chapter is missing, when a written chapter skips Introduction / Practice Questions / Assignment / Q&A, when a Java example does not compile or does not match its output, or when a checked SQL script does not match its output.
 
-A `sql` fence followed by an output fence runs on SQLite through `learn/tools/run_sql.py`. Mark a fence `sql illustrative` when it is MySQL, MongoDB shell, or Redis CLI and must not run. JDBC programs that contain `jdbc:h2` compile and run with `learn/tools/h2-2.3.232.jar` on the classpath. The build downloads that jar when it is missing. It is not committed. A Java file with a `// concept-model` comment still runs, and the page labels it Concept model. It is not counted as verified.
+A `sql` fence followed by an output fence runs on SQLite through `learn/tools/run_sql.py`. Mark a fence `sql illustrative` when it is MySQL, MongoDB shell, or Redis CLI and must not run. JDBC programs that contain `jdbc:h2` compile and run with `learn/tools/h2-2.3.232.jar` on the classpath. The build downloads that jar when it is missing. It is not committed. A Java file with a `// concept-model` comment still runs, and the page labels the sample Concept model. It is not counted as verified, and the chapter does not get the Ready badge.
 
 `node learn/build.mjs --draft` allows missing Java Core chapters while you are still writing.
 

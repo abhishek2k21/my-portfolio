@@ -14,38 +14,7 @@ A fresher treats only 200 as pass and treats 201 as fail. 201 created is still i
 
 ## 1. The status family
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: The status family
-subtitle: Like Razorpay showing the group of a number
-nodes: Success | Client | Server | Other
-captions: 2xx | 4xx | 5xx | rest
-pill: ok | focus
-step: 1. Success | 200 and 201 are success. | focus: 0
-step: 2. Client | 400, 401, and 404 are client. | focus: 1
-step: 3. Server | 500 is server. | focus: 2
-step: 4. Other | The rest are other. | focus: 3
-:::
-
 ### 1.1 Three groups
-
-:::steps
-title: Three groups
-subtitle: Like Razorpay and Three groups
-nodes: Success | Client | Server | Other
-captions: 2xx | 4xx | 5xx | rest
-pill: ok | focus
-step: 1. Success | 200 and 201 are success. | focus: 0
-step: 2. Client | 400, 401, and 404 are client. | focus: 1
-step: 3. Server | 500 is server. | focus: 2
-step: 4. Other | The rest are other. | focus: 3
-:::
 
 The family method in StatusFamily puts a number in a group. 200 through 299 is success. 400 through 499 is client. 500 through 599 is server. The rest is other. Main runs six codes. The output is those six lines. Seeing 201 as success tells you a create can still be a pass. A create order like Razorpay often returns 201. You claim no contract of theirs. In the lesson you keep 201 as success when the expected result is a create. If the expected result is 200 and 201 arrives, that is a separate case, even inside the same family. Family is the first filter. The exact code is the second.
 
@@ -91,18 +60,6 @@ public class StatusFamily {
 
 ### 1.2 Parts of a request
 
-:::steps
-title: Parts of a request
-subtitle: Like Razorpay and Parts of a request
-nodes: Method | Path | Body | Send
-captions: POST | orders | 100 | none
-pill: ok | focus
-step: 1. Method | POST is for a create. | focus: 0
-step: 2. Path | The path is /lesson/orders. | focus: 1
-step: 3. Body | The body is amount=100. | focus: 2
-step: 4. Send | Nothing is sent. | focus: 3
-:::
-
 RequestLine prints three lines: method POST, path /lesson/orders, and body amount=100. That is the classroom shape of a create. GET does not ask for a body. POST does. Match the method to the body. A GET with a body is a different lesson, not this one. A charge like Razorpay would be a POST. You do not guess their path. /lesson/orders is yours. Amount 100 is a classroom value, not real money. The program comment says nothing is sent. Opening a URL would break the rule of this chapter. Print the string. Do not open a socket.
 
 A field in the path query and a field in the body are different. amount=100 is the body. ?amount=100 would be the query. Do not mix them in one test unless the contract says so. An API like Razorpay chooses one style. In the classroom you choose the body because create data lives in the body. A query can wait for a later read. One style for now. When you join the request line to a status, the full check appears: POST this path, expect 201, body contains id. StatusFamily and RequestLine are separate programs so you can see the parts apart.
@@ -130,38 +87,7 @@ body amount=100
 
 ## 2. What pass means
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: What pass means
-subtitle: Like Razorpay showing the expected status
-nodes: Family | Exact | Case | Write
-captions: group | number | one | both
-pill: ok | focus
-step: 1. Family | Look at the group first. | focus: 0
-step: 2. Exact | Then the expected number. | focus: 1
-step: 3. Case | 201 and 200 can be separate cases. | focus: 2
-step: 4. Write | Write both in the report. | focus: 3
-:::
-
 ### 2.1 The exact code
-
-:::steps
-title: The exact code
-subtitle: Like Razorpay and The exact code
-nodes: Family | Exact | Case | Write
-captions: group | number | one | both
-pill: ok | focus
-step: 1. Family | Look at the group first. | focus: 0
-step: 2. Exact | Then the expected number. | focus: 1
-step: 3. Case | 201 and 200 can be separate cases. | focus: 2
-step: 4. Write | Write both in the report. | focus: 3
-:::
 
 Family is not the whole meaning of pass. If a create expects 201, 200 is still success and the case can still fail. Write the expected number. Family only stops you from treating 500 like 400. API docs like Razorpay write the expected code. You claim no private docs page. You write a lesson expected result: POST /lesson/orders expects 201. If 200 arrives, the fail is expected 201 actual 200. That line looks like StatusMatch later. Here you start from the family so you do not call 500 a client bug.
 
@@ -169,56 +95,13 @@ A status without the body can be unfinished. 200 with a body of error=true is a 
 
 ### 2.2 No socket
 
-:::steps
-title: No socket
-subtitle: Like Razorpay and No socket
-nodes: Data | Print | Import | Later
-captions: codes | lines | none | tool
-pill: ok | focus
-step: 1. Data | The codes live in an array. | focus: 0
-step: 2. Print | The print is the result. | focus: 1
-step: 3. Import | There is no java.net import. | focus: 2
-step: 4. Later | Postman is a model in the next chapter. | focus: 3
-:::
-
 The strict rule of this chapter: no network call. The codes in StatusFamily live in an array. There is no URL. There is no HttpURLConnection. Reaching a Razorpay server is not the job of this page. Do not poke their API from home either, unless you have a test key and permission. The classroom has no such permission. The print is enough. If the assignment contains a real host, treat that as wrong. A lesson host can be a word. It cannot be a call.
 
 The tool comes later. A Postman collection in the next chapter is a concept model because Postman will not run here. REST Assured is a model later too. Right now you can say the HTTP words without a tool. That is the real skill of a fresher. Do not show a Razorpay dashboard screenshot in an interview unless it is your own test account. Show the six lines. Say 401 is client and 500 is server. Say 201 can be success. That is enough.
 
 ## 3. The report
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: The report
-subtitle: Like Razorpay showing the code and the family
-nodes: Method | Path | Status | Body
-captions: POST | path | code | text
-pill: ok | focus
-step: 1. Method | Write the method. | focus: 0
-step: 2. Path | Write the path. | focus: 1
-step: 3. Status | Actual and expected status. | focus: 2
-step: 4. Body | The relevant part of the body. | focus: 3
-:::
-
 ### 3.1 Four facts
-
-:::steps
-title: Four facts
-subtitle: Like Razorpay and Four facts
-nodes: Method | Path | Status | Body
-captions: POST | path | code | text
-pill: ok | focus
-step: 1. Method | Write the method. | focus: 0
-step: 2. Path | Write the path. | focus: 1
-step: 3. Status | Actual and expected status. | focus: 2
-step: 4. Body | The relevant part of the body. | focus: 3
-:::
 
 An API bug line is shorter than a UI bug line and more exact. Method POST, path /lesson/orders, expected 201, actual 500, body amount=100. On a payment like Razorpay you do not put a card number in this line. The classroom amount is enough. 500 is the server family, so you check your payload first and then the server. If the payload is amount=abc, write the client case first and do not blame 500. The family gives you that order. Also write the family word in the report: actual 500 server.
 
@@ -226,74 +109,19 @@ A header enters this line when the code is 401. The header chapter is separate f
 
 ### 3.2 The word idempotent
 
-:::steps
-title: The word idempotent
-subtitle: Like Razorpay and The word idempotent
-nodes: POST | GET | Again | Care
-captions: create | read | twice | row
-pill: ok | focus
-step: 1. POST | POST twice can create two orders. | focus: 0
-step: 2. GET | GET twice is the same read. | focus: 1
-step: 3. Again | Running again depends on the method. | focus: 2
-step: 4. Care | A shared id behaves like shared data. | focus: 3
-:::
-
 Running POST twice can create two lesson orders. GET twice reads. Protect test data with that difference. Each POST should bring its own amount or its own lesson id, or the second test will read the first order. This is the same idea as the shared coupon in UI. A charge like Razorpay landing twice would be bad, so in the classroom you also refuse a second POST without a new key. There is no call here, and the habit starts now. RequestLine prints once. A loop arrives later in data-driven API work.
 
 Read GET as safe. A wrong path can still return 404. Safe means the data does not change. It does not mean the status is always 200. Write the expected result. A fetch like Razorpay can return 200 and a body id. 404 can also be a valid expected result when the resource is absent. The negative case comes later. For now remember this: the method says the side effect, the status says the result, and the body says the detail. Three columns. Do not write them in one cell.
 
 ## 4. A collection next
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: A collection next
-subtitle: Like Razorpay showing a group of requests
-nodes: Tool | Model | Names | No
-captions: postman | print | three | ui
-pill: ok | focus
-step: 1. Tool | Postman is the next chapter. | focus: 0
-step: 2. Model | It will be a concept model. | focus: 1
-step: 3. Names | Three request names will print. | focus: 2
-step: 4. No | The UI will not open. | focus: 3
-:::
-
 ### 4.1 What comes next
-
-:::steps
-title: What comes next
-subtitle: Like Razorpay and What comes next
-nodes: Tool | Model | Names | No
-captions: postman | print | three | ui
-pill: ok | focus
-step: 1. Tool | Postman is the next chapter. | focus: 0
-step: 2. Model | It will be a concept model. | focus: 1
-step: 3. Names | Three request names will print. | focus: 2
-step: 4. No | The UI will not open. | focus: 3
-:::
 
 In the next chapter you will keep requests in a collection. Login, create, and fetch. The order is fixed. Postman the product will not run. A Java array will run, with a concept-model comment. A team like Razorpay will keep a collection. You claim no file of theirs. You learn three names. The HTTP status is already yours. A collection is only a folder of those requests. Without the status, a collection is a pretty list. Family first, then the folder.
 
 In an interview, say this much for now: you group status codes into success, client, and server, then you still assert the exact code. 201 can be success. 401 is client. 500 is server. You do not call the network in this lesson. Amount 100 is a classroom value, not a Razorpay charge. Then show the six lines. If they ask for a live call, say you have no test key and you do not call without permission. That refusal is a skill too.
 
 ### 4.2 A checklist
-
-:::steps
-title: A checklist
-subtitle: Like Razorpay and A checklist
-nodes: Code | Family | Exact | Safe
-captions: number | group | expect | no call
-pill: ok | focus
-step: 1. Code | Write the actual code. | focus: 0
-step: 2. Family | Write the family. | focus: 1
-step: 3. Exact | Write the expected code. | focus: 2
-step: 4. Safe | Do not write a key or a card. | focus: 3
-:::
 
 Every API note has four things. The actual code, the family, the expected code, and the classroom part of the body. No card number. No key. Do not copy a Razorpay test card here either. Lesson amount=100 is enough. A StatusFamily line is the actual result. You write the expected result. They are different. When they match, it is a pass. That will stay the rule for later tools. The tool will change. The four things will not.
 

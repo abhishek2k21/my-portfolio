@@ -14,38 +14,9 @@ Order yeh rakho. Pehle dekho new har screen pe kyun bura hai. Phir MealDesk chal
 
 ## 1. new kahan hai
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: new kahan hai
-subtitle: Jaise Swiggy screen jo class ka naam na jaane dikhaye
-nodes: Kind | Maker | Plate
-captions: veg or egg | one class | thali
-pill: ok | focus
-step: 1. Kind | Caller veg ya egg bolta hai. | focus: 0
-step: 2. Maker | MealMaker new yahin karta hai. | focus: 1
-step: 3. Plate | Plate ka naam thali print hota hai. | focus: 2
-:::
-
 Jab har screen new VegPlate likhe, naya plate type aate hi har screen edit hoti hai. Factory ek jagah new rakhta hai. Caller sirf veg ya egg string deta hai. Yeh Swiggy ke kitchen ki live class list nahi hai. Dry run se pehle yahi sawal hai: kitni jagah class ka naam likha hai? Ek jagah theek hai. Paanch screens pe same if galat hai. Builder tab aata hai jab parts optional hon aur constructor ki lambi list mein order bhool jaye.
 
 ### 1.1 Ek jagah new
-
-:::steps
-title: Ek jagah new
-subtitle: Jaise Swiggy aur Ek jagah new
-nodes: Kind | Maker | Plate
-captions: veg or egg | one class | thali
-pill: ok | focus
-step: 1. Kind | Caller veg ya egg bolta hai. | focus: 0
-step: 2. Maker | MealMaker new yahin karta hai. | focus: 1
-step: 3. Plate | Plate ka naam thali print hota hai. | focus: 2
-:::
 
 Dry run abhi words mein hai, program agle section mein hai. Caller kind veg deta hai. Maker VegPlate banata hai. plate() veg thali return karta hai. Doosri call egg pe egg thali deti hai. Screen pe VegPlate ka naam nahi likha. Edge copy-paste if hai. Agar teen screens apna if kind egg rakhein aur ek screen update na ho, to wahan egg bhi veg thali ban jayega. Factory us drift ko ek method mein rokta hai. Swiggy jaisi app mein kitchens alag ho sakte hain, yahan sirf do kinds hain.
 
@@ -53,55 +24,15 @@ Constructor tab theek hai jab class ek ho aur parts do hon, jaise naam aur price
 
 ### 1.2 Optional parts
 
-:::steps
-title: Optional parts
-subtitle: Jaise Swiggy aur Optional parts
-nodes: List | Call | Blank
-captions: three parts | chain | none
-pill: ok | focus
-step: 1. List | Bun, patty, sauce teeno alag hain. | focus: 0
-step: 2. Call | Har part ek call hai. | focus: 1
-step: 3. Blank | Jo call na ho, woh none rehta hai. | focus: 2
-:::
-
 Builder ka idea dry run se pehle yahi hai. Burger ke teen parts hain. Aap bun sesame, patty bean, sauce mint alag se set karte ho. build() ek object deta hai jiska describe sesame bean mint hai. Sauce ki call na ho to sauce none rehta hai, null nahi. Edge constructor ki lambi list hai: new Burger(sesame, bean, mint) mein koi argument ulta ho sakta hai aur compiler string ko string se nahi rokta. Named calls yeh ulatna kam karti hain. Yeh Swiggy ke combo builder ka copy nahi hai.
 
 Default value bhi design hai. plain bun, missing patty, none sauce lesson ke defaults hain. Dry run mein hum patty ko bean set karte hain taaki missing na dikhe. Edge yeh hai ki missing patty ke saath bhi build() object de de. Kitchen ko pakka burger nahi milna chahiye. Is program mein build refuse nahi karta, woh none ya missing print karta hai taaki aap dekh sako kaun sa part chhoota. Version two mein build() missing patty pe refuse kar sakta hai. Version one dikhata hai, chhupata nahi.
 
 ## 2. Factory
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Factory
-subtitle: Jaise Swiggy veg, egg, aur refused soup dikhaye
-nodes: Veg | Egg | Soup
-captions: veg thali | egg thali | refused
-pill: ok | focus
-step: 1. Veg | make veg, plate veg thali. | focus: 0
-step: 2. Egg | make egg, plate egg thali. | focus: 1
-step: 3. Soup | make soup null hai, line refused soup. | focus: 2
-:::
-
 Factory method yahan MealMaker.make hai. String veg VegPlate deti hai, egg EggPlate deti hai, aur koi aur string null deti hai. Desk null ko refused soup print karta hai. Yeh Swiggy ka menu API nahi hai. Doosri class add karni ho to make ke andar ek branch badlega, screens nahi. O yahin dikhta hai, poora nahi, kyunki make khud edit hota hai. Zyada kinds pe map better hai. Abhi do kinds hain, isliye if theek hai.
 
 ### 2.1 Veg aur egg
-
-:::steps
-title: Veg aur egg
-subtitle: Jaise Swiggy aur Veg aur egg
-nodes: Veg | Egg | Soup
-captions: veg thali | egg thali | refused
-pill: ok | focus
-step: 1. Veg | make veg, plate veg thali. | focus: 0
-step: 2. Egg | make egg, plate egg thali. | focus: 1
-step: 3. Soup | make soup null hai, line refused soup. | focus: 2
-:::
 
 MealDesk ka dry run teen lines hai. MealMaker.make(veg).plate() veg thali print karta hai. make(egg).plate() egg thali print karta hai. make(soup) null hai, isliye desk plate() call nahi karta aur refused soup print karta hai. Null pe plate() crash hota, edge yahi hai, aur program us crash se bachta hai. Agar soup ko veg thali bana dete to output mein teesri line veg thali hoti aur bug chhup jata. Refusal line bug ko dikhati hai. Caller ko pata chalta hai kind galat hai.
 
@@ -159,55 +90,15 @@ refused soup
 
 ### 2.2 Map kab
 
-:::steps
-title: Map kab
-subtitle: Jaise Swiggy aur Map kab
-nodes: If | Map | Grow
-captions: two kinds | many kinds | one edit
-pill: ok | focus
-step: 1. If | Do kinds pe if padhne mein aasan hai. | focus: 0
-step: 2. Map | Das kinds pe map saaf rehti hai. | focus: 1
-step: 3. Grow | Nayi class ek entry hai, screens nahi. | focus: 2
-:::
-
 Do kinds ka dry run if se chal gaya: veg thali, egg thali, refused soup. Das kinds pe wahi if lambi ho jayegi aur ek branch galat plate dega. Map kind se class tak rakh sakti hai. Edge yahi growth hai. Interview mein yeh mat bolo ki if hamesha galat hai. Bolo: do pe if, zyada pe map, screens pe kabhi new nahi. Swiggy jaisi app ka menu lamba ho sakta hai. Lesson mein teen inputs hain taaki aap refusal dekh sako. Map ka code is file mein nahi, idea hai.
 
 Factory ko database mat bana dena. Dry run memory mein teen strings hai. Edge yeh hai ki kind ko SQL se padh kar class banayo aur connection fail pe veg thali de do. Woh chhupana hai. Lesson ka factory pure hai: input string, output plate ya null. Koi network nahi. Agar kal aap kinds file se padho, unknown phir bhi refused hona chahiye, default veg nahi. Refusal hi test ka expected hai. Green banana ke liye soup ko veg mat banana.
 
 ## 3. Builder
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Builder
-subtitle: Jaise Swiggy bun patty sauce alag calls dikhaye
-nodes: Bun | Patty | Sauce
-captions: sesame | bean | mint or none
-pill: ok | focus
-step: 1. Bun | bun sesame set hota hai. | focus: 0
-step: 2. Patty | patty bean set hota hai. | focus: 1
-step: 3. Sauce | sauce mint ya none hota hai. | focus: 2
-:::
-
 Builder ek object ko steps mein banata hai. BurgerMaker bun, patty, aur sauce ke methods return this karte hain, isliye calls chain ho sakti hain. build() wahi object deta hai. Poora dry run sesame bean mint hai. Adhoora dry run sesame bean none hai. Yeh Swiggy ke burger SKU ka code nahi hai. Chain isliye useful hai kyunki argument ka order method ke naam mein hai. Sauce ke bina none clear hai. null slip pe ajeeb lagega.
 
 ### 3.1 Chain aur build
-
-:::steps
-title: Chain aur build
-subtitle: Jaise Swiggy aur Chain aur build
-nodes: Bun | Patty | Sauce
-captions: sesame | bean | mint or none
-pill: ok | focus
-step: 1. Bun | bun sesame set hota hai. | focus: 0
-step: 2. Patty | patty bean set hota hai. | focus: 1
-step: 3. Sauce | sauce mint ya none hota hai. | focus: 2
-:::
 
 BurgerOrder do builders chalata hai. Pehla bun sesame, patty bean, sauce mint, build. describe() sesame bean mint print karta hai. Doosra bun sesame, patty bean, sauce skip, build. describe() sesame bean none print karta hai, kyunki default sauce none hai. Dry run ki dono lines ek saath padho. Edge yeh hai ki ek hi builder pe do baar build() karo aur beech mein sauce badlo. Wahi object dono baar milega, purani line bhi badal jayegi. Naya burger chahiye to naya BurgerMaker banao.
 
@@ -269,72 +160,21 @@ sesame bean none
 
 ### 3.2 Missing patty
 
-:::steps
-title: Missing patty
-subtitle: Jaise Swiggy aur Missing patty
-nodes: Default | See | Refuse
-captions: missing | print | later
-pill: ok | focus
-step: 1. Default | Patty shuru mein missing hai. | focus: 0
-step: 2. See | build print karta hai, chhupata nahi. | focus: 1
-step: 3. Refuse | Version two missing pe refuse kar sakti hai. | focus: 2
-:::
-
 Agar koi sirf bun sesame set kare aur build kare, describe plain nahi, sesame missing none hoga. Bun set hua, patty default missing raha, sauce default none raha. Yeh dry run program ki doosri line nahi hai, kyunki program patty set karta hai. Aap ise paper pe chala sakte ho. Edge kitchen ka hai: missing patty wala ticket cook ko nahi milna chahiye. Version one string dikhata hai taaki bug dikhe. Version two build() tab object na de jab patty missing ho. Dono version ka farq bolo.
 
 Validation builder ke andar ya caller pe, ek jagah rakho. Dry run sesame bean none caller ko sauce ki kami dikhata hai, patty ki nahi. Edge do jagah check ki hai. Maker bhi refuse kare aur desk bhi, to error do baar aayega aur message alag ho sakte hain. Ek rule choose karo. Is lesson mein maker default bharta hai aur print karta hai. Desk alag se soup ko refuse karta hai, burger ko nahi. Patterns ko ek doosre ke error se mat uljhao.
 
 ## 4. Kab plain new
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Kab plain new
-subtitle: Jaise Swiggy ek class jise factory nahi chahiye dikhaye
-nodes: Name | Price | New
-captions: idli | 40 | constructor
-pill: ok | focus
-step: 1. Name | Naam idli hai. | focus: 0
-step: 2. Price | Price 40 lesson number hai. | focus: 1
-step: 3. New | new seedha kaafi hai. | focus: 2
-:::
-
 Har object factory se nahi banta. PlateItem jaisa naam aur price seedha constructor se ban sakta hai. Factory tab hai jab subclass choose karna ho. Builder tab hai jab parts optional hon. Yeh Swiggy ke har DTO pe pattern lagane ka kehna nahi hai. Dry run idli 40 constructor se ho sakta hai, MealMaker ke bina. Edge pattern ka naam bolna bina new ki jagah dikhaye. Interviewer jagah poochega.
 
 ### 4.1 Do fields
-
-:::steps
-title: Do fields
-subtitle: Jaise Swiggy aur Do fields
-nodes: Name | Price | New
-captions: idli | 40 | constructor
-pill: ok | focus
-step: 1. Name | Naam idli hai. | focus: 0
-step: 2. Price | Price 40 lesson number hai. | focus: 1
-step: 3. New | new seedha kaafi hai. | focus: 2
-:::
 
 Dry run: new PlateItem(idli, 40). Fields do hain, subclass nahi. Factory yahan kuch choose nahi karega. Output socho order 12 idli 40, jo agle chapter ke program jaisa hai, lekin yahan point creation ka hai. Edge yeh hai ki aap IdliItem aur DosaItem alag classes bana do jab farq sirf string ka hai. Woh factory ka galat use hai. Ek class, ek name field. Alag class tab jab behaviour alag ho, jaise veg thali aur egg thali ka plate() alag text deta hai.
 
 Test bhi isi rule se chhota rehta hai. Constructor ka test: naam idli, price 40. Factory ka test: veg, egg, refused soup. Builder ka test: sesame bean mint aur sesame bean none. Teen tests teen sawal hain. Edge ek test mein teeno pattern prove karna hai. Fail pe pata nahi chalega kaun sa new galat hai. Alag rakho. Swiggy jaisi delivery app mein yeh split review mein kaam aata hai. Yahan names lesson ke hain.
 
 ### 4.2 Singleton ka caution
-
-:::steps
-title: Singleton ka caution
-subtitle: Jaise Swiggy aur Singleton ka caution
-nodes: Global | Share | Test
-captions: one maker | shared | hard to reset
-pill: ok | focus
-step: 1. Global | Ek hi MealMaker poori app ka ho. | focus: 0
-step: 2. Share | Do orders wahi state dekhte hain. | focus: 1
-step: 3. Test | Test reset karna bhool sakta hai. | focus: 2
-:::
 
 Singleton ka matlab ek hi object, global access. Dry run socho: pehla order veg thali banata hai aur maker ke andar last kind veg reh jata hai. Doosra order kind pass kiye bina last kind padh leta hai aur phir se veg thali paata hai, chahe usne egg manga ho. Edge yahi shared state hai. Is chapter ka MealMaker static method hai par last kind store nahi karta, isliye yeh singleton nahi hai. Har call apna input dekhti hai. Global tab banta hai jab aap last result rakh lo.
 

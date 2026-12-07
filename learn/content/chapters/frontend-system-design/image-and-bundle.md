@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Har product photo 1600
 
 ## 1. Size
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a product photo sent at screen size, and a checkout script kept off the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Size
-subtitle: Jaise Flipkart width file ka naam kaise chunti hai dikhaye
-nodes: Narrow | Mid | Wide
-captions: 400 | 800 | 1600
-pill: ok | focus
-step: 1. Narrow | 360 img-400 hai. | focus: 0
-step: 2. Mid | 700 img-800 hai. | focus: 1
-step: 3. Wide | 1400 img-1600 hai. | focus: 2
-:::
-
 ### 1.1 Teen files
-
-:::steps
-title: Teen files
-subtitle: Jaise Flipkart aur Teen files
-nodes: Narrow | Mid | Wide
-captions: 400 | 800 | 1600
-pill: ok | focus
-step: 1. Narrow | 360 img-400 hai. | focus: 0
-step: 2. Mid | 700 img-800 hai. | focus: 1
-step: 3. Wide | 1400 img-1600 hai. | focus: 2
-:::
 
 A sized file woh idea hai jiska naam pehle lena chahiye. Woh sabse chhoti file chuno jo us width pe sharp lage. Teen naam lesson buckets hain, kisi company ka CDN nahi. Flipkart img-400, img-800, aur img-1600 print karta hai. High density screen agla bucket chahe to theek hai. Use original camera file nahi chahiye. Kaho built file measure karoge. Byte count invent mat karo. Bolte waqt sized file ko original se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -75,53 +46,13 @@ img-1600
 
 ### 1.2 Alt
 
-:::steps
-title: Alt
-subtitle: Jaise Flipkart aur Alt
-nodes: Name | Decor | Repeat
-captions: product | empty | skip
-pill: ok | focus
-step: 1. Name | Alt product ka naam hai. | focus: 0
-step: 2. Decor | Sirf sajaawat ki image ka alt khaali ho sakta hai. | focus: 1
-step: 3. Repeat | Agar naam bagal mein hai to alt dohra nahi hota. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Alt text hai. Alt text woh naam hai jo product photo ko chahiye jab image load na ho ya padhi jaaye. Decorative art khaali ho sakti hai. Flipkart shoe photo shoe ke naam ko alt bana sakti hai. Alt mein image shabd ya file naam mat rakho. Agar visible title naam keh chuka ho, alt chhota ho sakta hai, par product photo pe missing nahi hona chahiye. Bolte waqt product photo ko decoration se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Har image ka alt file naam IMG_2048 hai. File naam woh nahi hai jo shopper kharidne aaya. Product ka naam use karo. Alt sirf sajaawat ke liye khaali chhodo. Flipkart listing ko camera file ka naam announce nahi karna chahiye. Product photos ko naam milta hai. Decorative images ko khaali alt milta hai.
 
 ## 2. Kab load karein
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a product photo sent at screen size, and a checkout script kept off the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Kab load karein
-subtitle: Jaise Flipkart hero lazy aur split alag kyun hain dikhaye
-nodes: Hero | Below | Route
-captions: eager | lazy | split
-pill: ok | focus
-step: 1. Hero | Hero eager hai. | focus: 0
-step: 2. Below | Neeche ki image lazy hai. | focus: 1
-step: 3. Route | Doosra route split hai. | focus: 2
-:::
-
 ### 2.1 Eager ya lazy
-
-:::steps
-title: Eager ya lazy
-subtitle: Jaise Flipkart aur Eager ya lazy
-nodes: Hero | Below | Route
-captions: eager | lazy | split
-pill: ok | focus
-step: 1. Hero | Hero eager hai. | focus: 0
-step: 2. Below | Neeche ki image lazy hai. | focus: 1
-step: 3. Route | Doosra route split hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Eager, lazy, split kya hai. Eager hero ko ab load karta hai. Lazy neeche ki images ka intezar karta hai. Split code ko tab tak download nahi karta jab tak woh route na khule. Flipkart eager, lazy, aur split print karta hai. Sirf ek hero eager hona chahiye. Fold ke neeche gallery lazy hai. Widget image lazy hai chahe script baad mein aaye. Bolte waqt eager ko lazy se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -153,53 +84,13 @@ split
 
 ### 2.2 Priority
 
-:::steps
-title: Priority
-subtitle: Jaise Flipkart aur Priority
-nodes: One | Rest | All
-captions: hero | wait | none
-pill: ok | focus
-step: 1. One | Ek image ko priority milti hai. | focus: 0
-step: 2. Rest | Baaki rukti hain. | focus: 1
-step: 3. All | Sab ko priority dene se kisi ko nahi milti. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition One priority hai. Priority kam hai. Pehli screen ki photo mark karo aur gallery ko chhod do. Flipkart ki pehli product image eager ho sakti hai jabki colour thumbnails lazy rahein. Banner, widget, aur har thumbnail ko bhi eager-load mat karo. Yahi idea scripts pe hai: ek critical file, baaki baad mein. Bolte waqt ek hero ko har image se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Team har image ko eager mark karti hai taaki koi slow na lage. Browser ko phir signal nahi milta ki pehle kya matter karta hai. Pehli screen ki ek photo chuno. Flipkart gallery ko main photo se compete nahi karna chahiye. Priority ek image hai. Baaki lazy hain.
 
 ## 3. Layout aur bundle
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a product photo sent at screen size, and a checkout script kept off the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Layout aur bundle
-subtitle: Jaise Flipkart jump aur extra script ko kaise rokein dikhaye
-nodes: Ratio | Text | Crop
-captions: first | still | ok
-pill: ok | focus
-step: 1. Ratio | Ratio pehle se jagah rokta hai. | focus: 0
-step: 2. Text | Text nahi kudta. | focus: 1
-step: 3. Crop | Galat ratio crop kar sakta hai, jump nahi. | focus: 2
-:::
-
 ### 3.1 Box
-
-:::steps
-title: Box
-subtitle: Jaise Flipkart aur Box
-nodes: Ratio | Text | Crop
-captions: first | still | ok
-pill: ok | focus
-step: 1. Ratio | Ratio pehle se jagah rokta hai. | focus: 0
-step: 2. Text | Text nahi kudta. | focus: 1
-step: 3. Crop | Galat ratio crop kar sakta hai, jump nahi. | focus: 2
-:::
 
 Reserved space woh idea hai jiska naam pehle lena chahiye. Image box ko width aur height, ya aspect ratio, file aane se pehle do. Phir neeche ka text apni jagah rehta hai. Flipkart price ko neeche nahi kudna chahiye jab shoe photo aaye. Bina height ke CSS width box ko baad mein badhne deti hai. Galat ratio crop kar sakta hai. Yeh buy button ko hilane se behtar hai. Bolte waqt reserved box ko jump se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -207,70 +98,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Photo ki height nahi, 
 
 ### 3.2 Split
 
-:::steps
-title: Split
-subtitle: Jaise Flipkart aur Split
-nodes: Here | Later | Share
-captions: product | checkout | small
-pill: ok | focus
-step: 1. Here | Product page apna code leti hai. | focus: 0
-step: 2. Later | Checkout ka code baad mein aata hai. | focus: 1
-step: 3. Share | Shared bundle chhota rehta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A route split hai. Route split checkout ko tab download karta hai jab checkout khule. Product page us code ka paisa shuru mein nahi deti. Flipkart product payment form ke script ke bina khulna chahiye. Agar har page payment library import kare, split kuch nahi karta. Images aur scripts dono bytes hain. Pehle use theek karo jo first paint rokta hai. Bolte waqt product page ko checkout se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Product page card form import karti hai taaki button preload kar sake, aur bundle badh jaata hai. Import ne checkout ko pehli download mein daal diya. Woh module sirf checkout route pe load karo. Flipkart product view ko card form nahi le jaana chahiye. Main checkout ko product page se split karta hoon. Shared code chhota rehta hai.
 
 ## 4. Kaise bolein
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a product photo sent at screen size, and a checkout script kept off the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Flipkart size eager aur split ko kaise bolein dikhaye
-nodes: Size | When | Code
-captions: screen | hero | split
-pill: ok | focus
-step: 1. Size | File screen ke kareeb hoti hai. | focus: 0
-step: 2. When | Sirf hero eager hota hai. | focus: 1
-step: 3. Code | Doosra route split hota hai. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise Flipkart aur Teen points
-nodes: Size | When | Code
-captions: screen | hero | split
-pill: ok | focus
-step: 1. Size | File screen ke kareeb hoti hai. | focus: 0
-step: 2. When | Sirf hero eager hota hai. | focus: 1
-step: 3. Code | Doosra route split hota hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Size ka rule kaho, eager versus lazy kaho, aur kaho kaun sa code apne route ka intezar karta hai. Agar jump poochein to reserved box ka zikr karo. Flipkart ki do files width label aur load label cover karti hain. Agar woh naam poochein to product photo ka alt jod do. Company ka byte size quote mat karo. Bolte waqt rule ko byte count se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab image formats ginata hai aur kabhi nahi kehta shopper pehle kya dekhta hai. Pehli photo aur jump hi design hain. Hero size se shuru karo, phir lazy, phir box, phir split. Flipkart shopper product photo ke liye aaya, format ke naam ke liye nahi. Hero sized aur eager hai. Baaki rukta hai. Box nahi kudta.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Flipkart aur Model
-nodes: Labels | CDN | Comment
-captions: file | real | node
-pill: ok | focus
-step: 1. Labels | Model file aur load label print karta hai. | focus: 0
-step: 2. CDN | Asli CDN alag system hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files lesson file naam aur load kind chunti hain. Yeh image upload nahi karti. ImageSrc.js aur LoadKind.js Flipkart lesson hain. img-400 label hai, asli asset nahi. App mein src ko sized URL pe point karoge aur eager sirf hero pe lagao ge. Bolte waqt label ko CDN se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

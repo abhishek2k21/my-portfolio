@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. Every product photo is the 1600 file
 
 ## 1. Size
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a product photo sent at screen size, and a checkout script kept off the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Size
-subtitle: Like Flipkart showing how width picks the file name
-nodes: Narrow | Mid | Wide
-captions: 400 | 800 | 1600
-pill: ok | focus
-step: 1. Narrow | 360 is img-400. | focus: 0
-step: 2. Mid | 700 is img-800. | focus: 1
-step: 3. Wide | 1400 is img-1600. | focus: 2
-:::
-
 ### 1.1 Three files
-
-:::steps
-title: Three files
-subtitle: Like Flipkart and Three files
-nodes: Narrow | Mid | Wide
-captions: 400 | 800 | 1600
-pill: ok | focus
-step: 1. Narrow | 360 is img-400. | focus: 0
-step: 2. Mid | 700 is img-800. | focus: 1
-step: 3. Wide | 1400 is img-1600. | focus: 2
-:::
 
 A sized file is the idea to name first. Pick the smallest file that still looks sharp at that width. The three names are lesson buckets, not a company's CDN. Flipkart prints img-400, img-800, and img-1600. A high density screen may want the next bucket. It still should not want the original camera file. Say you would measure the built file. Do not invent a byte count. When you speak, keep a sized file separate from the original.
 
@@ -75,53 +46,13 @@ img-1600
 
 ### 1.2 Alt
 
-:::steps
-title: Alt
-subtitle: Like Flipkart and Alt
-nodes: Name | Decor | Repeat
-captions: product | empty | skip
-pill: ok | focus
-step: 1. Name | Alt is the product name. | focus: 0
-step: 2. Decor | Only a decorative image may have empty alt. | focus: 1
-step: 3. Repeat | If the name is beside it, alt does not repeat a long essay. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Alt text. Alt text is the name a product photo needs when the image does not load or is read aloud. Decorative art can be empty. A Flipkart shoe photo can use the shoe name as alt. Do not put the word image or a file name in alt. If the visible title already says the name, alt can be shorter, but it should not be missing on a product photo. When you speak, keep a product photo separate from decoration.
 
 Say the trap out loud so you can hear it. Every image alt is the file name IMG_2048. A file name is not what the shopper came to buy. Use the product name. Leave alt empty only for decoration. A Flipkart listing should not announce a camera file name. Product photos get a name. Decorative images get an empty alt.
 
 ## 2. When to load
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a product photo sent at screen size, and a checkout script kept off the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: When to load
-subtitle: Like Flipkart showing why hero, lazy, and split differ
-nodes: Hero | Below | Route
-captions: eager | lazy | split
-pill: ok | focus
-step: 1. Hero | The hero is eager. | focus: 0
-step: 2. Below | An image below is lazy. | focus: 1
-step: 3. Route | Another route is split. | focus: 2
-:::
-
 ### 2.1 Eager or lazy
-
-:::steps
-title: Eager or lazy
-subtitle: Like Flipkart and Eager or lazy
-nodes: Hero | Below | Route
-captions: eager | lazy | split
-pill: ok | focus
-step: 1. Hero | The hero is eager. | focus: 0
-step: 2. Below | An image below is lazy. | focus: 1
-step: 3. Route | Another route is split. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Eager, lazy, split. Eager loads the hero now. Lazy waits for images below. Split waits to download code until that route opens. Flipkart prints eager, lazy, and split. Only one hero should be eager. A gallery under the fold is lazy. A widget image is lazy even if the script arrives later. When you speak, keep eager separate from lazy.
 
@@ -153,53 +84,13 @@ split
 
 ### 2.2 Priority
 
-:::steps
-title: Priority
-subtitle: Like Flipkart and Priority
-nodes: One | Rest | All
-captions: hero | wait | none
-pill: ok | focus
-step: 1. One | One image gets priority. | focus: 0
-step: 2. Rest | The rest wait. | focus: 1
-step: 3. All | Giving it to all gives it to none. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is One priority. Priority is scarce. Mark the first-screen photo and leave the gallery alone. Flipkart's first product image can be eager while the colour thumbnails stay lazy. Do not also eager-load a banner, a widget, and every thumbnail. The same idea applies to scripts: one critical file, the rest later. When you speak, keep one hero separate from every image.
 
 In review, hunt for this pattern first. The team marks every image eager so none of them feel slow. The browser then has no signal for what matters first. Pick the one photo on the first screen. A Flipkart gallery should not compete with the main photo. Priority is one image. The rest are lazy.
 
 ## 3. Layout and the bundle
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a product photo sent at screen size, and a checkout script kept off the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Layout and the bundle
-subtitle: Like Flipkart showing how to stop a jump and an extra script
-nodes: Ratio | Text | Crop
-captions: first | still | ok
-pill: ok | focus
-step: 1. Ratio | The ratio reserves space first. | focus: 0
-step: 2. Text | The text does not jump. | focus: 1
-step: 3. Crop | A wrong ratio can crop, not jump. | focus: 2
-:::
-
 ### 3.1 The box
-
-:::steps
-title: The box
-subtitle: Like Flipkart and The box
-nodes: Ratio | Text | Crop
-captions: first | still | ok
-pill: ok | focus
-step: 1. Ratio | The ratio reserves space first. | focus: 0
-step: 2. Text | The text does not jump. | focus: 1
-step: 3. Crop | A wrong ratio can crop, not jump. | focus: 2
-:::
 
 Reserved space is the idea to name first. Give the image box a width and a height, or an aspect ratio, before the file arrives. Then the text below stays put. A Flipkart price should not jump down when the shoe photo arrives. CSS width without a height still lets the box grow later. A wrong ratio may crop. That is better than moving the buy button. When you speak, keep a reserved box separate from a jump.
 
@@ -207,70 +98,19 @@ Retire this slip before it becomes a habit. The photo has no height, so the add 
 
 ### 3.2 The split
 
-:::steps
-title: The split
-subtitle: Like Flipkart and The split
-nodes: Here | Later | Share
-captions: product | checkout | small
-pill: ok | focus
-step: 1. Here | The product page takes its own code. | focus: 0
-step: 2. Later | Checkout code arrives later. | focus: 1
-step: 3. Share | The shared bundle stays small. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A route split. A route split downloads checkout when checkout opens. The product page does not pay for that code up front. Flipkart product should open without the payment form script. If every page imports the payment library, the split does nothing. Images and scripts are both bytes. Fix the one that blocks the first paint first. When you speak, keep the product page separate from checkout.
 
 Say the trap out loud so you can hear it. The product page imports the card form so the button can preload it, and the bundle grows. The import put checkout into the first download. Load that module on the checkout route only. A Flipkart product view should not carry the card form. I split checkout off the product page. Shared code stays small.
 
 ## 4. How to say it
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a product photo sent at screen size, and a checkout script kept off the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Flipkart showing how to say size, eager, and split
-nodes: Size | When | Code
-captions: screen | hero | split
-pill: ok | focus
-step: 1. Size | The file is near the screen. | focus: 0
-step: 2. When | Only the hero is eager. | focus: 1
-step: 3. Code | Another route is split. | focus: 2
-:::
-
 ### 4.1 Three points
-
-:::steps
-title: Three points
-subtitle: Like Flipkart and Three points
-nodes: Size | When | Code
-captions: screen | hero | split
-pill: ok | focus
-step: 1. Size | The file is near the screen. | focus: 0
-step: 2. When | Only the hero is eager. | focus: 1
-step: 3. Code | Another route is split. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Three points. Say the size rule, say eager versus lazy, and say which code waits for its route. Mention the reserved box if they ask about jump. Flipkart's two files cover the width label and the load label. Add alt for the product photo if they ask about the name. Do not quote a byte size for the company. When you speak, keep the rule separate from a byte count.
 
 Write the wrong move down, then replace it. The answer lists image formats and never says what the shopper sees first. The first photo and the jump are the design. Start with the hero size, then lazy, then the box, then the split. A Flipkart shopper came for the product photo, not for a format name. The hero is sized and eager. The rest waits. The box does not jump.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Flipkart and The model
-nodes: Labels | CDN | Comment
-captions: file | real | node
-pill: ok | focus
-step: 1. Labels | The model prints a file label and a load label. | focus: 0
-step: 2. CDN | A real CDN is a different system. | focus: 1
-step: 3. Comment | The comment says plain Node. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The model. The files pick a lesson file name and a load kind. They do not upload an image. ImageSrc.js and LoadKind.js are the Flipkart lesson. img-400 is a label, not a real asset. In the app you would point src at a sized URL and set eager only on the hero. When you speak, keep the label separate from a CDN.
 

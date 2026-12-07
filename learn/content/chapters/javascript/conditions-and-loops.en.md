@@ -15,36 +15,7 @@ A condition wants a boolean, but JavaScript treats any value as truthy or falsy.
 
 ## 1. if and else
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola jaisa fare screen amount ke hisaab se short, city, ya long branch chun sakta hai. Yeh Ola ka private rule nahi hai, sirf seekhne ka example hai.
-en: A fare screen like Ola can choose a short, city, or long branch from the amount. This is a teaching example, not a private rule from Ola.
-:::
-
-:::steps
-title: if and else
-subtitle: Like Ola showing a fare band
-nodes: if | else if | else
-captions: first test | next test | fallback
-pill: ok | focus
-step: 1. First test | The first true condition wins. | focus: 0
-step: 2. Next test | else if runs only when the one above is false. | focus: 1
-step: 3. Fallback | else runs when no test is true. | focus: 2
-:::
-
 ### 1.1 One branch
-
-:::steps
-title: One branch
-subtitle: Like Ola and One branch
-nodes: if | else if | else
-captions: first test | next test | fallback
-pill: ok | focus
-step: 1. First test | The first true condition wins. | focus: 0
-step: 2. Next test | else if runs only when the one above is false. | focus: 1
-step: 3. Fallback | else runs when no test is true. | focus: 2
-:::
 
 After if, the test sits in parentheses and the body sits in curly braces. For a fare of 120, the first test fare < 100 is false. else if fare < 200 is true, so city prints and else is skipped. Only one branch runs. Write tests from top to bottom, smaller to larger, so the first win is the right one. If you write the large test first, the small one never arrives. The sample IfElse.js shows these three bands: short, city, and long.
 
@@ -72,53 +43,13 @@ city
 
 ### 1.2 The truthy trap
 
-:::steps
-title: The truthy trap
-subtitle: Like Ola and The truthy trap
-nodes: 0 | Empty array | Compare
-captions: falsy | truthy | write the test
-pill: ok | focus
-step: 1. Zero is falsy | if (0) does not enter. | focus: 0
-step: 2. Empty array is truthy | if ([]) does enter. | focus: 1
-step: 3. Write the real test | For a number, write > 0 or === 0. | focus: 2
-:::
-
 if (value) is fine only when you really mean presence and 0 or an empty string is not valid. A fare of 0 can be a free ride. if (fare) will skip it. if (fare !== undefined) asks about presence and still lets 0 in. An empty array is truthy, so if (items) treats an empty cart as yes. Check the length: items.length > 0. An empty object is truthy too. Remember these defaults so the condition means the boolean you have in mind.
 
 NaN is falsy and it is also false in comparisons. if (NaN < 0) does not enter, and if (NaN > 0) does not either. Check Number.isFinite first. The string "0" is truthy, because it is not empty. A "0" from a form will enter if ("0") and will not become the number 0 until you call Number. Fix the type before the condition. The conversion from the operators chapter is useful here. A right test on the wrong type still decides wrong.
 
 ## 2. switch
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola jaisa fare screen amount ke hisaab se short, city, ya long branch chun sakta hai. Yeh Ola ka private rule nahi hai, sirf seekhne ka example hai.
-en: A fare screen like Ola can choose a short, city, or long branch from the amount. This is a teaching example, not a private rule from Ola.
-:::
-
-:::steps
-title: switch
-subtitle: Like Ola showing a city code
-nodes: case | break | default
-captions: match | stop | fallback
-pill: ok | focus
-step: 1. Match | case matches with ===. | focus: 0
-step: 2. Stop | break stops the fall into the next case. | focus: 1
-step: 3. Fallback | default runs when no case matches. | focus: 2
-:::
-
 ### 2.1 case and break
-
-:::steps
-title: case and break
-subtitle: Like Ola and case and break
-nodes: case | break | default
-captions: match | stop | fallback
-pill: ok | focus
-step: 1. Match | case matches with ===. | focus: 0
-step: 2. Stop | break stops the fall into the next case. | focus: 1
-step: 3. Fallback | default runs when no case matches. | focus: 2
-:::
 
 switch compares one value to several cases, with strict equality. switch (city) { case "Pune": ... break; } runs only when city is exactly "Pune". "pune" will not match. If you skip break, execution falls into the next case. Sometimes that is on purpose, when two cases share one body. Most of the time it is a bug. Write break at the end of each case unless you mark the fall-through with a comment. default comes last and is for an unknown city.
 
@@ -126,53 +57,13 @@ switch is weak for ranges. You cannot write fare < 100 as a case, because a case
 
 ### 2.2 When if is better
 
-:::steps
-title: When if is better
-subtitle: Like Ola and When if is better
-nodes: Range | List | Read
-captions: if | switch | pick
-pill: ok | focus
-step: 1. Range | Smaller and larger belong to if. | focus: 0
-step: 2. List | Fixed names belong to switch. | focus: 1
-step: 3. Pick for the reader | Pick whichever is shorter to read. | focus: 2
-:::
-
 Fare bands are if, because they are comparisons. A payment method can be a switch, because it is three strings. If the list gets long, an object lookup also works, such as methods["upi"], which the objects chapter will cover. For now if and switch are enough. Avoid five nested ifs in one function. Each if is one question. If you are writing if inside else three times, think of an else if chain or a switch. A reader follows three levels comfortably, and after that they miss a branch.
 
 The ternary fare < 100 ? "short" : "city" is an expression, not a statement. It is fine for a small two-way choice. Do not nest ternaries for three branches. if stays clearer to read. Keep a ternary in an assignment: const label = fare < 100 ? "short" : "city". Do not run it for a side effect in place of a statement. The sample uses if because there are three branches. You can try a ternary yourself on two branches and keep the same output.
 
 ## 3. Loops
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola jaisa fare screen amount ke hisaab se short, city, ya long branch chun sakta hai. Yeh Ola ka private rule nahi hai, sirf seekhne ka example hai.
-en: A fare screen like Ola can choose a short, city, or long branch from the amount. This is a teaching example, not a private rule from Ola.
-:::
-
-:::steps
-title: Loops
-subtitle: Like Ola showing a fare list
-nodes: Init | Test | Update
-captions: let i | i < length | i += 1
-pill: ok | focus
-step: 1. Init | let i = 0 runs once before the loop. | focus: 0
-step: 2. Test | i < length is checked before each iteration. | focus: 1
-step: 3. Update | i += 1 runs after the body. | focus: 2
-:::
-
 ### 3.1 for and while
-
-:::steps
-title: for and while
-subtitle: Like Ola and for and while
-nodes: Init | Test | Update
-captions: let i | i < length | i += 1
-pill: ok | focus
-step: 1. Init | let i = 0 runs once before the loop. | focus: 0
-step: 2. Test | i < length is checked before each iteration. | focus: 1
-step: 3. Update | i += 1 runs after the body. | focus: 2
-:::
 
 A for loop has three parts: init, test, and update. for (let i = 0; i < fares.length; i += 1) runs the index from 0 up to one less than length. The last index is length - 1, because arrays start at 0. The loop stops when the test is false. The update happens after the body. while keeps only the test. while (left > 0) runs until you decrease left inside. If you forget to decrease it, the loop never stops. The update slot is visible in for, so for is safer for an index loop.
 
@@ -209,70 +100,19 @@ while (left > 0) {
 
 ### 3.2 When a loop stops
 
-:::steps
-title: When a loop stops
-subtitle: Like Ola and When a loop stops
-nodes: Test | break | Infinite
-captions: false | early | bug
-pill: ok | focus
-step: 1. Test fails | The loop ends when the test is false. | focus: 0
-step: 2. break | break leaves immediately from inside. | focus: 1
-step: 3. Infinite | Forgetting the update is an infinite loop. | focus: 2
-:::
-
 A loop stops when the test is false or when it hits break. break leaves the whole loop, not only this iteration. continue skips only this iteration. The sample uses continue so 0 is not added to the total and the loop still moves on. Write break when you found the first match and looking further is useless. Keep both inside an if. A break without an if ends the loop on the first iteration. Labeled break is for nested loops. At the start, one loop and one break.
 
 An infinite loop stalls the Node process. In this course the while counter decreases, so it stops. If you write one yourself and the file does not return, kill the process and look for the update line. The for update should be i += 1, not i + 1. i + 1 calculates a value and throws it away. i does not change. That is a common bug. Write i += 1. Off-by-one is common too: i <= length walks one past the last index and reads undefined. Keep i < length.
 
 ## 4. break and continue
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola jaisa fare screen amount ke hisaab se short, city, ya long branch chun sakta hai. Yeh Ola ka private rule nahi hai, sirf seekhne ka example hai.
-en: A fare screen like Ola can choose a short, city, or long branch from the amount. This is a teaching example, not a private rule from Ola.
-:::
-
-:::steps
-title: break and continue
-subtitle: Like Ola showing a zero fare
-nodes: See 0 | Skip | Add
-captions: fare | continue | total
-pill: ok | focus
-step: 1. See zero | The loop sees 0. | focus: 0
-step: 2. Skip the body | continue does not run the rest of the body this time. | focus: 1
-step: 3. Add the rest | 40 and 15 go into the total. | focus: 2
-:::
-
 ### 4.1 continue skips
-
-:::steps
-title: continue skips
-subtitle: Like Ola and continue skips
-nodes: See 0 | Skip | Add
-captions: fare | continue | total
-pill: ok | focus
-step: 1. See zero | The loop sees 0. | focus: 0
-step: 2. Skip the body | continue does not run the rest of the body this time. | focus: 1
-step: 3. Add the rest | 40 and 15 go into the total. | focus: 2
-:::
 
 continue does not kill the loop. It jumps to the update, in a for, and the next iteration starts. In a while it goes back to the test, so forgetting the update before continue inside a while can make an infinite loop. In a for the update slot runs by itself, so continue is safe. That is why the sample keeps continue inside for. 0 is skipped, 40 and 15 are added, and the total is 55. If you write break instead of continue, the total is only 40 and 15 never appears. The difference between the two keywords is clear from the output.
 
 A filter will arrive later in the arrays chapter as array.filter, which builds a new array. A loop is for now, when you are building one number such as a total. Learn both. A loop gives more control: break, continue, and the index. filter gives selection in fewer lines. A loop is direct for a total. filter will be cleaner for selection later. For now, write the loop until you can count index, test, and update on your fingers. Then cover the sample output and predict it yourself.
 
 ### 4.2 One loop is enough
-
-:::steps
-title: One loop is enough
-subtitle: Like Ola and One loop is enough
-nodes: Read | Decide | Update
-captions: value | if | total
-pill: ok | focus
-step: 1. Read | Each iteration reads one value. | focus: 0
-step: 2. Decide | if keeps or skips that value. | focus: 1
-step: 3. Update | The total or the counter changes. | focus: 2
-:::
 
 One if inside one loop is enough at the start. A nested loop waits until you have two dimensions, such as rows and columns. A fare list is one dimension. Do not add a second loop until the first is clear. Declare total with let outside the loop, not const inside, because it changes. The index let i lives in the loop header. Inside the body, keep new names clear: fare, not x. Names say what the number is. x and temp hide bugs. The sample names fares, total, and left show that discipline.
 

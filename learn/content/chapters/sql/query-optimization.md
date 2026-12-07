@@ -16,27 +16,9 @@ Scripts SQLite pe chalti hain. Scores aur salaries lesson numbers hain. [Filteri
 
 ## 1. Read the slow query
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: slow query ka plan padh kar scan aur search alag karta hai.
-en: Google Maps reads a slow query plan and separate a scan from a search. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Read the plan
-subtitle: Jaise Google Maps plan mein scan aur search alag kare
-nodes: SCAN | SEARCH | sort
-captions: whole table | index | temp tree
-pill: ok | idx_city
-step: 1. Filter | city = Delhi index se search hai | focus: 0
-step: 2. Order | ORDER BY id temp b-tree maangta hai | focus: 1
-step: 3. Next index | (city, id) dono kaam kar sakta hai | focus: 2
-:::
-
 ### 1.1 Scan, search, and rows you throw away
 
 ![Ek indexed lookup, kai chhoti queries ke bajaye](../../../assets/linkedin/n-plus-one-indexing.png)
-
 
 Slow query padhte waqt teen cheezein dekho. Pehli, time. Doosri, kitni rows padhi gayin aur kitni rows result mein aayi. Teesri, plan: `SCAN` poori table hai, `SEARCH ... USING INDEX` index se kam rows hai. Bahut rows padhna aur thodi rows dena aksar slow ka matlab hai. Is lesson mein company ka timer nahi hai. Plan hi padhai hai.
 
@@ -83,38 +65,7 @@ SEARCH t USING COVERING INDEX idx_city_id (city=?)
 
 ## 2. The cost of SELECT *
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: screen ke liye sirf naam maange, poori salary row nahi.
-en: Zomato asks only for the name the screen needs, not every salary column. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Ask for the columns you show
-subtitle: Jaise Zomato sirf naam maange, salary nahi
-nodes: SELECT * | name | ordinal
-captions: extra columns | screen | position
-pill: warn | salary rides along
-step: 2. Star | id, name, aur salary teeno aate hain | focus: 1
-step: 2. Need | Screen ko sirf name chahiye | focus: 1
-step: 2. name | Column 2 tab tak name hai jab list na badle | focus: 1
-step: 1. SELECT * | "Ask for the columns you show" mein SELECT * pehla stop hai, name se pehle. Neeche likha "extra columns" batata hai ki is stop pe kya dekhna hai: SELECT * ka matlab yahan extra columns hai. | focus: 0
-step: 3. ordinal | "Ask for the columns you show" mein ordinal aakhri stop hai, name ke baad. Neeche likha "position" batata hai ki is stop pe kya dekhna hai: ordinal ka matlab yahan position hai. | focus: 2
-:::
-
 ### 2.1 Extra columns travel with the row
-
-:::steps
-title: Extra columns travel with the row
-subtitle: Jaise Extra columns travel with the row ko chhote example se trace karo
-nodes: SELECT * | id | name | salary
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. SELECT * | table ke saare columns laata hai. | focus: 0
-step: 2. id | Is sample mein id, name, aur salary hain. | focus: 1
-step: 3. name | Screen agar sirf naam dikhati hai, to salary phir bhi result mein aati hai. | focus: 2
-step: 4. salary | Woh network pe, memory mein, aur log mein extra hain. | focus: 3
-:::
 
 `SELECT *` table ke saare columns laata hai. Is sample mein `id`, `name`, aur `salary` hain. Screen agar sirf naam dikhati hai, to salary phir bhi result mein aati hai. `900` aur `400` lesson numbers hain. Woh network pe, memory mein, aur log mein extra hain. Chhoti table pe farak chhota hai. Lambi row aur bahut pages pe yahi star mehnga ho jaata hai, kyunki aap woh bytes padhte ho jo screen use nahi karti.
 
@@ -146,23 +97,6 @@ Rahul
 ```
 
 ## 3. N plus one round trips
-
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: teen orders ke users ek join se laa hai.
-en: Swiggy loads the users for three orders with one join. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: One join, one trip
-subtitle: Jaise Swiggy teen orders ke users ek join se laaye
-nodes: 1 list | 3 lookups | 1 join
-captions: orders | per user | together
-pill: bad | 4 trips
-step: 1. Parents | Teen orders ek query hai | focus: 0
-step: 2. Loop | Har user ki alag query teen aur hai | focus: 1
-step: 3. Join | Wahi rows ek round trip mein | focus: 2
-:::
 
 ### 3.1 Four trips, then one
 
@@ -266,36 +200,7 @@ id|name
 
 ## 4. Do not hide the indexed column
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: city column ko function mein lapet kar index chhod hai.
-en: Netflix wraps a city column in a function and miss the index. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Keep the column bare
-subtitle: Jaise Netflix function se index na chhode
-nodes: bare column | UPPER | %ha
-captions: search | scan | scan
-pill: warn | index missed
-step: 1. Equal | city = Delhi idx_city se search hai | focus: 0
-step: 2. Function | UPPER(city) poori table scan karti hai | focus: 1
-step: 3. Wildcard | Leading % index ki shuruaat chhupa deta hai | focus: 2
-:::
-
 ### 4.1 UPPER turns a search into a scan
-
-:::steps
-title: UPPER turns a search into a scan
-subtitle: Jaise UPPER turns a search into a scan ko chhote example se trace karo
-nodes: city = 'Delhi' | SEARCH t USING INDEX idx_cit | UPPER(city) = 'DELHI' | SCAN t
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. city = 'Delhi' | Index stored value pe sorted hai. | focus: 0
-step: 2. SEARCH t USING INDEX idx_cit | us value ko seedha dhoondhti hai, isliye plan hai. | focus: 1
-step: 3. UPPER(city) = 'DELHI' | har row pe function chalaati hai. | focus: 2
-step: 4. SCAN t | Stored city ab key nahi rahi. | focus: 3
-:::
 
 Index stored value pe sorted hai. `city = 'Delhi'` us value ko seedha dhoondhti hai, isliye plan `SEARCH t USING INDEX idx_city` hai. `UPPER(city) = 'DELHI'` har row pe function chalaati hai. Stored city ab key nahi rahi. Plan `SCAN t` hai. Matlab index maujood hai aur phir bhi use nahi hua. Function ko column se hatao. Value ko query side pe badlo, column ko mat lapeto.
 
@@ -364,55 +269,13 @@ id|name
 
 ## 5. Keyset pages instead of OFFSET
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: agli page ek id ke baad se shuru karta hai.
-en: IRCTC starts the next page after an id. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Start after the last id
-subtitle: Jaise IRCTC agli page id ke baad se shuru kare
-nodes: OFFSET | skip | id >
-captions: walk | thrown away | keyset
-pill: ok | ids 3 and 4
-step: 1. Offset | Pehli do rows padhi jaati hain, phir phenk di jaati hain | focus: 0
-step: 3. Keyset | id > 2 seedha agle id pe jaata hai | focus: 2
-step: 3. Page | Neha aur Kabir, id 3 phir 4 | focus: 2
-step: 2. skip | "Start after the last id" mein skip OFFSET aur id > ke beech hai. Neeche likha "thrown away" batata hai ki is stop pe kya dekhna hai: skip ka matlab yahan thrown away hai. | focus: 1
-:::
-
 ### 5.1 OFFSET still walks the skipped rows
-
-:::steps
-title: OFFSET still walks the skipped rows
-subtitle: Jaise OFFSET still walks the skipped rows ko chhote example se trace karo
-nodes: LIMIT 2 OFFSET 2 | 3 | 4 | OFFSET 2
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. LIMIT 2 OFFSET 2 | is chaar-row table pe id aur deta hai, Neha aur Kabir. | focus: 0
-step: 2. 3 | Wahi do rows keyset bhi deta hai. | focus: 1
-step: 3. 4 | pehle sorted rows banata hai, do ko chhodta hai, phir agli do rakhta hai. | focus: 2
-step: 4. OFFSET 2 | Engine chhodi hui rows phir bhi padhta hai. | focus: 3
-:::
 
 `LIMIT 2 OFFSET 2` is chaar-row table pe id `3` aur `4` deta hai, Neha aur Kabir. Wahi do rows keyset bhi deta hai. Printed result same hai. Kaam same nahi hai. `OFFSET 2` pehle sorted rows banata hai, do ko chhodta hai, phir agli do rakhta hai. Engine chhodi hui rows phir bhi padhta hai. Page jitni aage, utna pheka hua kaam. Is chhoti table pe time ka farak dikhta nahi. Shape dikhta hai.
 
 Bada offset isi wajah se dheema hota hai. `OFFSET 10000` ka matlab hai das hazaar rows sort karke phenkna, phir agli page dena. Yeh lesson number hai, kisi listing ka page size nahi. Filtering chapter ne chhota offset dikhaya tha. Yahan uska cost wala hissa hai.
 
 ### 5.2 The next page is id greater than the last one
-
-:::steps
-title: The next page is id greater than the last one
-subtitle: Jaise The next page is id greater than the last one ko chhote example se trace karo
-nodes: id > 2 | ORDER BY id | LIMIT 2 | 1
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. id > 2 | Id Asha aur id Rahul pehle page man lo. | focus: 0
-step: 2. ORDER BY id | Agli page unke baad shuru hoti hai. | focus: 1
-step: 3. LIMIT 2 | Result id Neha aur id Kabir hai. | focus: 2
-step: 4. 1 | Index primary key pe seedha us id ke baad ja sakta hai. | focus: 3
-:::
 
 Keyset kehta hai: `id > 2`, `ORDER BY id`, `LIMIT 2`. Id `1` Asha aur id `2` Rahul pehle page man lo. Agli page unke baad shuru hoti hai. Result id `3` Neha aur id `4` Kabir hai. Index primary key pe seedha us id ke baad ja sakta hai. Skipped rows ko banakar phenkna nahi padta. Yeh tab chalta hai jab order ek stable key ho. Sirf naam pe keyset hil sakta hai, kyunki do logon ka naam same ho sakta hai. Id stable hai.
 

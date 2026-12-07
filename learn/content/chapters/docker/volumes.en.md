@@ -15,36 +15,7 @@ A bind mount is different. It sticks a folder on your host directly onto a path 
 
 ## 1. The layer is not the data
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart database data ko volume mein rakh sakti hai. Yeh Flipkart ka private disk nahi hai, sirf volume ka idea hai.
-en: A team like Flipkart can keep database data in a volume. This is not a private disk from Flipkart. It is the volume idea.
-:::
-
-:::steps
-title: The layer is not the data
-subtitle: Like Flipkart showing The layer is not the data
-nodes: Write | Rm | Image
-captions: layer | gone | safe
-pill: ok | focus
-step: 1. Write | Writes go to the writable layer. | focus: 0
-step: 2. Rm | rm deletes that layer. | focus: 1
-step: 3. Image | The image itself is not deleted. | focus: 2
-:::
-
 ### 1.1 What rm takes
-
-:::steps
-title: What rm takes
-subtitle: Like Flipkart and What rm takes
-nodes: Write | Rm | Image
-captions: layer | gone | safe
-pill: ok | focus
-step: 1. Write | Writes go to the writable layer. | focus: 0
-step: 2. Rm | rm deletes that layer. | focus: 1
-step: 3. Image | The image itself is not deleted. | focus: 2
-:::
 
 If you create a table inside a postgres container and do not attach a volume, the table is in the writable layer. After docker rm the table is gone. A new container starts with an empty data directory. People understand this when demo data disappears. Before a backup, confirm the data is on a volume, not on the layer. docker inspect shows Mounts. An empty list means no volume. Inspect first, then rm. A run with --rm deletes the layer on exit. Do not put --rm on a database.
 
@@ -52,53 +23,13 @@ A file copied into the image is not a volume. It comes back in every new contain
 
 ### 1.2 Inspect mounts
 
-:::steps
-title: Inspect mounts
-subtitle: Like Flipkart and Inspect mounts
-nodes: Mounts | Dest | Name
-captions: list | path | vol
-pill: ok | focus
-step: 1. Mounts | The Mounts list shows a volume or a bind. | focus: 0
-step: 2. Dest | Destination is the path inside the container. | focus: 1
-step: 3. Name | Name belongs to a named volume. | focus: 2
-:::
-
 The JSON of docker inspect web contains a Mounts array. Type is volume or bind. Destination is the container path. Source is the real place on the host, Docker's folder for a named volume, your path for a bind. Name exists only on a named volume. The sample output is kept short. A full inspect is very long. You can extract Mounts with jq, and you can also search for the key without jq. It is enough here to look at Mounts before rm. Empty Mounts plus important data means the data is about to die.
 
 An anonymous volume has a long hash as its Name. docker volume ls shows it. It can remain after container rm. docker volume prune removes unused volumes. Run prune only after ls shows there is no name you need. A wrong prune deletes a database. Do not put prune in the assignment for this chapter. Only list and inspect. On production, prune is a reviewed change, not a habit. Name the demo volume pgdata so you can recognize it.
 
 ## 2. A named volume
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart database data ko volume mein rakh sakti hai. Yeh Flipkart ka private disk nahi hai, sirf volume ka idea hai.
-en: A team like Flipkart can keep database data in a volume. This is not a private disk from Flipkart. It is the volume idea.
-:::
-
-:::steps
-title: A named volume
-subtitle: Like Flipkart showing A named volume
-nodes: Create | Mount | Keep
-captions: name | -v | rm
-pill: ok | focus
-step: 1. Create | docker volume create makes the name. | focus: 0
-step: 2. Mount | -v joins the name and the container path. | focus: 1
-step: 3. Keep | Container rm does not delete the volume. | focus: 2
-:::
-
 ### 2.1 Create and mount
-
-:::steps
-title: Create and mount
-subtitle: Like Flipkart and Create and mount
-nodes: Create | Mount | Keep
-captions: name | -v | rm
-pill: ok | focus
-step: 1. Create | docker volume create makes the name. | focus: 0
-step: 2. Mount | -v joins the name and the container path. | focus: 1
-step: 3. Keep | Container rm does not delete the volume. | focus: 2
-:::
 
 docker volume create pgdata creates a volume on disk. docker run -v pgdata:/var/lib/postgresql/data joins the image data dir to that volume. On the first start, database files initialize inside the volume. After container rm, docker run with the same -v finds those files again. The password env POSTGRES_PASSWORD is demo. A real password comes from the environment, not from the image, and is not committed in git. The sample YAML writes demo so you can see the shape. Do not treat it as a production copy.
 
@@ -106,53 +37,13 @@ The left side is the volume name and the right side is the container path. Rever
 
 ### 2.2 The Postgres surprise
 
-:::steps
-title: The Postgres surprise
-subtitle: Like Flipkart and The Postgres surprise
-nodes: Init | Hide | Pass
-captions: once | mount | env
-pill: ok | focus
-step: 1. Init | Init happens when the data dir is empty. | focus: 0
-step: 2. Hide | A mount can hide the image files. | focus: 1
-step: 3. Pass | The password is set only on the first init. | focus: 2
-:::
-
 The official postgres image runs init when the data dir is empty and creates the user from POSTGRES_PASSWORD. If the volume already has files, init is skipped. You change the password env and think the password changed. It did not, because the old data is in the volume. For a new password, either alter it with SQL, or remove the volume and let init run empty. An empty init deletes demo data. So first understand whether the volume is full or empty. This is not a Docker bug. It is the image entrypoint rule.
 
 A version upgrade is tied to the volume too. A Postgres major version often does not read an old data dir directly. A new image can fail on the old volume. The upgrade is a separate dump and restore. In this chapter version 16 is pinned. Do not use latest, or tomorrow 17 can arrive and reject the old volume. Pinning the tag is the same idea as in the layers chapter. The data format should match the image version. A volume is portable. It does not do a magic upgrade.
 
 ## 3. A bind mount
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart database data ko volume mein rakh sakti hai. Yeh Flipkart ka private disk nahi hai, sirf volume ka idea hai.
-en: A team like Flipkart can keep database data in a volume. This is not a private disk from Flipkart. It is the volume idea.
-:::
-
-:::steps
-title: A bind mount
-subtitle: Like Flipkart showing A bind mount
-nodes: Host | Cont | Live
-captions: left | right | edit
-pill: ok | focus
-step: 1. Host | The left side is a host folder. | focus: 0
-step: 2. Cont | The right side is the container path. | focus: 1
-step: 3. Live | An edit on the host shows inside the container too. | focus: 2
-:::
-
 ### 3.1 A host path
-
-:::steps
-title: A host path
-subtitle: Like Flipkart and A host path
-nodes: Host | Cont | Live
-captions: left | right | edit
-pill: ok | focus
-step: 1. Host | The left side is a host folder. | focus: 0
-step: 2. Cont | The right side is the container path. | focus: 1
-step: 3. Live | An edit on the host shows inside the container too. | focus: 2
-:::
 
 docker run -v "$PWD/demo-notes:/data" image joins the host demo-notes folder to /data in the container. Write a file on the host and the container sees it at once. This is fine for a dev server. A production container does not get your laptop's $PWD. The path can behave differently on Linux and on Docker Desktop. A named volume hides that difference. Choose a bind when you deliberately want to show host files. Otherwise choose a named volume. Both can be written with -v. If the left side has a slash, it is a bind. If it is a name, it is a volume. Remember that rule.
 
@@ -160,53 +51,13 @@ A bind mount uses the host's permissions. If the container root creates a file, 
 
 ### 3.2 tmpfs and anonymous
 
-:::steps
-title: tmpfs and anonymous
-subtitle: Like Flipkart and tmpfs and anonymous
-nodes: Tmp | Anon | List
-captions: ram | hash | see
-pill: ok | focus
-step: 1. Tmp | tmpfs stays in memory. | focus: 0
-step: 2. Anon | An anonymous volume is named with a hash. | focus: 1
-step: 3. List | volume ls shows them. | focus: 2
-:::
-
 docker run --tmpfs /tmp image keeps /tmp in memory. That can be right for a secret scratch file, because it does not write to disk. Data goes away on restart. tmpfs is wrong for a database. An anonymous volume appears when you write -v /var/lib/postgresql/data without a name, or when the image has a VOLUME line. Docker assigns a hash name itself. You forget it. A named volume is better because the name can appear in your sentence. When you say pgdata, you know what it is.
 
 docker volume ls and docker volume rm pgdata work when no container is using it. You will get an in-use error otherwise. Stop and rm the container first, then volume rm, if you really want to delete the data. When the demo ends you can remove your own pgdata. Do not remove a volume on a shared machine. The name pgdata is a demo. A production name is a team convention. The convention here is only that the name is meaningful and the password does not show more than the word demo.
 
 ## 4. A volume in Compose
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart database data ko volume mein rakh sakti hai. Yeh Flipkart ka private disk nahi hai, sirf volume ka idea hai.
-en: A team like Flipkart can keep database data in a volume. This is not a private disk from Flipkart. It is the volume idea.
-:::
-
-:::steps
-title: A volume in Compose
-subtitle: Like Flipkart showing A volume in Compose
-nodes: Svc | Vol | Top
-captions: db | pgdata | name
-pill: ok | focus
-step: 1. Svc | The db service runs the postgres image. | focus: 0
-step: 2. Vol | Volume pgdata is joined to the data dir. | focus: 1
-step: 3. Top | The top-level volumes key declares the name. | focus: 2
-:::
-
 ### 4.1 The shape of the file
-
-:::steps
-title: The shape of the file
-subtitle: Like Flipkart and The shape of the file
-nodes: Svc | Vol | Top
-captions: db | pgdata | name
-pill: ok | focus
-step: 1. Svc | The db service runs the postgres image. | focus: 0
-step: 2. Vol | Volume pgdata is joined to the data dir. | focus: 1
-step: 3. Top | The top-level volumes key declares the name. | focus: 2
-:::
 
 In a Compose file the volumes list sits inside the service, and volumes: pgdata is declared at the bottom of the file. Compose can create the name even without the top-level declare, but declaring it is clearer in review. POSTGRES_PASSWORD in environment is demo. Replace it later from a secret manager. The file can go into git because the value is demo. Do not commit a real password. depends_on is not in this file. Only storage is being shown. Networks and depends are later chapters.
 
@@ -214,54 +65,15 @@ docker compose up db creates the volume and starts the container, if Docker is p
 
 ### 4.2 What to commit
 
-:::steps
-title: What to commit
-subtitle: Like Flipkart and What to commit
-nodes: Yaml | Pass | Data
-captions: yes | no | no
-pill: ok | focus
-step: 1. Yaml | Commit the volume name in the YAML. | focus: 0
-step: 2. Pass | Do not commit a real password. | focus: 1
-step: 3. Data | Volume data does not go into git. | focus: 2
-:::
-
 The Compose file goes into git, not the postgres data files. Data stays in a local volume and is different for each developer. So the rows I have will not be the rows you have. Run a test seed separately. A company production database is not attached by this file. Only the shape can be the same. In an interview, say: schema comes from the image or a migration, rows stay in the volume, and the secret comes from the environment. Three places, three rules.
 
 If someone commits a data folder into git, the repo bloats and secrets can come along. Put data/ in .gitignore if you are using a bind mount. A named volume stays outside git, so it is the safer default. Use a bind mount when the editor needs the files. Both can exist together: source as a bind, the database as a named volume. The sample has only a named volume. The next chapter will join containers by name on a network.
 
 ## 5. Commands and config
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart database data ko volume mein rakh sakti hai. Yeh Flipkart ka private disk nahi hai, sirf volume ka idea hai.
-en: A team like Flipkart can keep database data in a volume. This is not a private disk from Flipkart. It is the volume idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Flipkart reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Flipkart keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 The password is only demo. Do not treat it as a real secret and do not keep a real value in git. The volume can remain after the container is deleted.
 
@@ -301,16 +113,6 @@ volume pgdata /var/lib/postgresql/data
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Flipkart running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

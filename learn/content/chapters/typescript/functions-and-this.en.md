@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. this is treated as a compile-time va
 
 ## 1. The shape of a function
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a ride fare and a method that tracks kilometres. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: The shape of a function
-subtitle: Like Ola showing how kilometres and a tip meet a fare
-nodes: km | Tip | Out
-captions: number | optional | total
-pill: ok | focus
-step: 1. km | Kilometres should be a number. | focus: 0
-step: 2. Tip | The tip is optional and may be a number. | focus: 1
-step: 3. Out | The return is a narrowed total. | focus: 2
-:::
-
 ### 1.1 Parameters and return
-
-:::steps
-title: Parameters and return
-subtitle: Like Ola and Parameters and return
-nodes: km | Tip | Out
-captions: number | optional | total
-pill: ok | focus
-step: 1. km | Kilometres should be a number. | focus: 0
-step: 2. Tip | The tip is optional and may be a number. | focus: 1
-step: 3. Out | The return is a narrowed total. | focus: 2
-:::
 
 Fare signature is the idea to name first. The fare signature says kilometres is a number, the tip may be absent, and the successful return is a number. Three Ola kilometres with no tip print narrowed:30, and the same ride with a tip of 5 prints narrowed:35. Pass the text 3. The sample prints rejected, which is the branch that refused to multiply text. A checker would mark that text call if the parameter were number. The guard is what remains after erasure. When you speak, keep parameters separate from the return.
 
@@ -75,53 +46,13 @@ rejected
 
 ### 1.2 Default versus a wrong type
 
-:::steps
-title: Default versus a wrong type
-subtitle: Like Ola and Default versus a wrong type
-nodes: Absent | Number | Text
-captions: zero | add | stop
-pill: ok | focus
-step: 1. Absent | When the tip is absent, the extra is zero. | focus: 0
-step: 2. Number | A number tip is added into the total. | focus: 1
-step: 3. Text | A text tip is rejected. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A default. A default fills the missing argument. It should not quietly rewrite a present value of the wrong type. An Ola caller who omits the tip pays 10 per kilometre. A caller who passes 5 pays that extra on purpose. Compare undefined with a string. Only undefined should take the default in this lesson. That comparison is runtime. The question mark on the parameter is the compile-time way to say the argument may be absent. When you speak, keep absent separate from the wrong type.
 
 Say the trap out loud so you can hear it. Number(tip) is used on everything, so the text five becomes NaN and the total becomes NaN. A conversion that cannot fail loudly hides a bad tip inside a quiet not-a-number result. Test typeof number, or parse and reject NaN, and print rejected for the bad tip. A rider should see a clear error on a bad tip, not a fare of NaN on the Ola receipt. I default only undefined. A present value that is not a number is rejected.
 
 ## 2. this
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a ride fare and a method that tracks kilometres. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: this
-subtitle: Like Ola showing the difference between a method call and a bare call
-nodes: Call | Bare | Bind
-captions: method | throw | back
-pill: ok | focus
-step: 1. Call | ride.add() sets this to the ride. | focus: 0
-step: 2. Bare | A detached function throws in strict mode. | focus: 1
-step: 3. Bind | bind brings the object back. | focus: 2
-:::
-
 ### 2.1 A method call
-
-:::steps
-title: A method call
-subtitle: Like Ola and A method call
-nodes: Call | Bare | Bind
-captions: method | throw | back
-pill: ok | focus
-step: 1. Call | ride.add() sets this to the ride. | focus: 0
-step: 2. Bare | A detached function throws in strict mode. | focus: 1
-step: 3. Bind | bind brings the object back. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Method this. When you call a function as a method, this is the object before the dot. That is a runtime rule. The Ola ride starts at 4 km. ride.add() prints method:5 because this was the ride. Copy the function to fn and call fn(). The sample prints lost:TypeError under strict mode. bind fixes that call. The next line prints bound:6, which means this was the ride again and the kilometre increased. When you speak, keep a method call separate from a bare call.
 
@@ -164,53 +95,13 @@ arrow:6
 
 ### 2.2 An arrow
 
-:::steps
-title: An arrow
-subtitle: Like Ola and An arrow
-nodes: Outer | Move | Method
-captions: ride | same | own
-pill: ok | focus
-step: 1. Outer | The arrow captures the ride outside it. | focus: 0
-step: 2. Move | Putting it in another variable does not change the kilometres it sees. | focus: 1
-step: 3. Method | Pulling a method away breaks this. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is An arrow. An arrow does not receive this from the call. It uses the this, or the variables, of the place where it was written. The sample arrow prints arrow:6 because it reads ride.km from the outer variable after the bound call. Pass the arrow to another variable and call it. The printed kilometres stay tied to ride, not to the new variable. That is why arrows are a poor fit for object methods that need their own this, and a good fit for callbacks that need an outer ride. When you speak, keep an arrow callback separate from a method.
 
 In review, hunt for this pattern first. An object method is written as an arrow, then this.km is read and the object is not the target. The arrow closed over the outer this, which is not the ride you hoped to update. Write object methods as methods. Use arrows for callbacks that should see the outer ride variable. An Ola ride object should use add() as a method, and a button callback can be an arrow that calls ride.add(). Methods get this from the call. Arrows keep the surrounding binding.
 
 ## 3. Callbacks
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a ride fare and a method that tracks kilometres. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Callbacks
-subtitle: Like Ola showing giving a handler a number and leaving the return alone
-nodes: Arg | void | Call
-captions: number | ignore | site
-pill: ok | focus
-step: 1. Arg | The handler receives a fare number. | focus: 0
-step: 2. void | void means ignore the return. | focus: 1
-step: 3. Call | The call site does not assign the return. | focus: 2
-:::
-
 ### 3.1 A callback type
-
-:::steps
-title: A callback type
-subtitle: Like Ola and A callback type
-nodes: Arg | void | Call
-captions: number | ignore | site
-pill: ok | focus
-step: 1. Arg | The handler receives a fare number. | focus: 0
-step: 2. void | void means ignore the return. | focus: 1
-step: 3. Call | The call site does not assign the return. | focus: 2
-:::
 
 A callback type is the idea to name first. A callback type says which argument the handler will receive and whether anyone will use what it returns. An Ola pay button can pass a number fare into a handler, and the button does not need a value back. If the handler type says void, a line that stores the call's result is using a value the type told you to ignore. void does not mean the function is forbidden from returning. It means the caller must not depend on that return. When you speak, keep the argument separate from an ignored return.
 
@@ -218,70 +109,19 @@ Retire this slip before it becomes a habit. The click handler is typed as return
 
 ### 3.2 Call style
 
-:::steps
-title: Call style
-subtitle: Like Ola and Call style
-nodes: Dot | Bare | Fix
-captions: method | loose | bind
-pill: ok | focus
-step: 1. Dot | A call with a dot is method style. | focus: 0
-step: 2. Bare | A call without a dot is bare style. | focus: 1
-step: 3. Fix | bind makes a bare call behave like a method. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Call style. Call style is the runtime shape of the call: object dot method, or a bare function call, and this follows that shape. An Ola timer that stores ride.add and calls it later is a bare call unless you stored the bound function. Look for a dot at the call, not in the function's birthplace. The call site decides this. TypeScript can check a this parameter at compile time, and that check is erased before the timer runs. When you speak, keep the call site separate from the annotation.
 
 Say the trap out loud so you can hear it. The function is correct in a unit test that calls ride.add(), and it breaks in the button that passes ride.add. The test used method style. The button used bare style. The source text of add did not change. Test the bare call too, and pass ride.add.bind(ride) or a small arrow that calls ride.add(). An Ola pay button should receive a function that still updates the ride when the button calls it with no dot. I test both the method call and the bare call, because this follows the call site.
 
 ## 4. How to say it
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a ride fare and a method that tracks kilometres. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Ola showing how to put the signature and this in different sentences
-nodes: Args | This | Guard
-captions: first | second | third
-pill: ok | focus
-step: 1. Args | First say the arguments and the return. | focus: 0
-step: 2. This | Then tie this to the call style. | focus: 1
-step: 3. Guard | At the end, name the runtime guard. | focus: 2
-:::
-
 ### 4.1 Two sentences
-
-:::steps
-title: Two sentences
-subtitle: Like Ola and Two sentences
-nodes: Args | This | Guard
-captions: first | second | third
-pill: ok | focus
-step: 1. Args | First say the arguments and the return. | focus: 0
-step: 2. This | Then tie this to the call style. | focus: 1
-step: 3. Guard | At the end, name the runtime guard. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Two sentences. One sentence covers the function type. A second sentence covers this, because they fail in different places. You can say an Ola fare takes a number and returns a number, and then say a meter method needs a method call or bind. If your answer only mentions types, add the call-style sentence before you stop. The sample is the evidence: rejected for text kilometres, TypeError for a bare method, and a number after bind. When you speak, keep the function type separate from the call style.
 
 Write the wrong move down, then replace it. A single sentence says TypeScript fixes this, so the interview answer stops there. The checker can warn about a this parameter. It does not sit inside the timer at runtime. Say the checker warns, and say bind or an arrow is what the running callback needs. An Ola callback story is unfinished if you never mention how the button will call the function. Types check the arguments. The call site decides this.
 
 ### 4.2 A wrong this
-
-:::steps
-title: A wrong this
-subtitle: Like Ola and A wrong this
-nodes: Test | Button | Both
-captions: dot | bare | check
-pill: ok | focus
-step: 1. Test | A test can pass when it uses a dot. | focus: 0
-step: 2. Button | A button can fail when it has no dot. | focus: 1
-step: 3. Both | Check both call styles. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The mismatch. The common mismatch is a method that works in a direct test and fails when a button calls the same function later. An Ola pay button that receives ride.add without bind will hit the TypeError path the sample prints as lost:TypeError. Reproduce the button's call in the test: take the function off the object, then call it. Fix it before the button exists. Store the bound function, or store an arrow that calls the method with a dot. When you speak, keep the direct test separate from the button call.
 

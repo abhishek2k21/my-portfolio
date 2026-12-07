@@ -14,36 +14,7 @@ PlainCounter do baar increment karke orders_placed_total 2 print karta hai. 2 co
 
 ## 1. Library versus model
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Library versus model
-subtitle: Jaise Paytm ek counter dikhaye
-nodes: Record | Name | Scrape
-captions: record | name | scrape
-pill: ok | focus
-step: 1. Record | Record increment hai. | focus: 0
-step: 2. Name | Name metric ka hai. | focus: 1
-step: 3. Scrape | Scrape bahar se hota hai. | focus: 2
-:::
-
 ### 1.1 What the jar does
-
-:::steps
-title: What the jar does
-subtitle: Jaise Paytm aur What the jar does
-nodes: Record | Name | Scrape
-captions: record | name | scrape
-pill: ok | focus
-step: 1. Record | Record increment hai. | focus: 0
-step: 2. Name | Name metric ka hai. | focus: 1
-step: 3. Scrape | Scrape bahar se hota hai. | focus: 2
-:::
 
 Asli Micrometer mein aap Counter.builder se naam dete ho aur increment call karte ho. Registry us number ko rakhti hai. /metrics pe text nikalta hai. Yahan builder class nahi hai, isliye int variable hai. Comment kehta hai concept-model. Docs link isliye hai taaki metric type ka naam aap khud check kar sako.
 
@@ -71,53 +42,13 @@ orders_placed_total 2
 
 ### 1.2 Name the same way
 
-:::steps
-title: Name the same way
-subtitle: Jaise Paytm aur Name the same way
-nodes: Total | Unit | Prefix
-captions: total | unit | prefix
-pill: ok | focus
-step: 1. Total | Total counter suffix hai. | focus: 0
-step: 2. Unit | Unit baad mein seconds. | focus: 1
-step: 3. Prefix | Prefix demo laga sakte ho. | focus: 2
-:::
-
 Naam orders_placed_total counter ki aadat follow karta hai. Gauge ko total mat bolo. Jab jar aayega tab bhi yahi naam rakhna taaki dashboard na toote. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Label mein order id mat dena. Har order nayi series hai. Id log mein rakho, metric mein nahi. Sample mein label hai hi nahi. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Timer stand-in
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Timer stand-in
-subtitle: Jaise Paytm 40 ms sample dikhaye
-nodes: Count | Ms | Sample
-captions: count | ms | sample
-pill: ok | focus
-step: 1. Count | Count 1 hai. | focus: 0
-step: 2. Ms | Ms 40 hai. | focus: 1
-step: 3. Sample | Sample code mein hai. | focus: 2
-:::
-
 ### 2.1 Count and time
-
-:::steps
-title: Count and time
-subtitle: Jaise Paytm aur Count and time
-nodes: Count | Ms | Sample
-captions: count | ms | sample
-pill: ok | focus
-step: 1. Count | Count 1 hai. | focus: 0
-step: 2. Ms | Ms 40 hai. | focus: 1
-step: 3. Sample | Sample code mein hai. | focus: 2
-:::
 
 Asli timer count aur total time dono rakhta hai, histogram buckets ke saath. PlainTimer sirf do lines print karta hai: count 1 aur 40 ms. 40 humne choose kiya. Koi checkout time nahi napaa gaya. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -145,53 +76,13 @@ checkout_ms 40
 
 ### 2.2 Do not graph 40
 
-:::steps
-title: Do not graph 40
-subtitle: Jaise Paytm aur Do not graph 40
-nodes: Fixed | Live | Keep
-captions: fixed | live | keep
-pill: ok | focus
-step: 1. Fixed | Fixed code ki choice hai. | focus: 0
-step: 2. Live | Live aapki app degi. | focus: 1
-step: 3. Keep | Keep 40 ko p99 mat bolo. | focus: 2
-:::
-
 40 ms ko p99 ya average mat likhna. Woh ek observation bhi nahi hai jo kisi user ne ki ho. Woh literal hai. Graph pe lagate hi woh jhoot ho jaata hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Jab jar ho, timer.record ek real duration lega. Tab dashboard banao. Abhi concept kaafi hai. Paytm ke payment time ka number yahan nahi hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. Where it meets Prometheus
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Where it meets Prometheus
-subtitle: Jaise Paytm ek registry dikhaye
-nodes: App | Text | Scrape
-captions: app | text | scrape
-pill: ok | focus
-step: 1. App | App record karti hai. | focus: 0
-step: 2. Text | Text /metrics pe aata hai. | focus: 1
-step: 3. Scrape | Scrape Prometheus karta hai. | focus: 2
-:::
-
 ### 3.1 Registry
-
-:::steps
-title: Registry
-subtitle: Jaise Paytm aur Registry
-nodes: App | Text | Scrape
-captions: app | text | scrape
-pill: ok | focus
-step: 1. App | App record karti hai. | focus: 0
-step: 2. Text | Text /metrics pe aata hai. | focus: 1
-step: 3. Scrape | Scrape Prometheus karta hai. | focus: 2
-:::
 
 Micrometer registry Prometheus meter registry ho sakti hai jo text banati hai. Port aksar 9464 hota hai, jo pichle chapter ka lesson port tha. Yahan HTTP server nahi chala. Programs sirf stdout pe line dete hain. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -199,53 +90,13 @@ Binder, jaise JVM memory, extra metrics laata hai. Sample mein nahi hai. Unhe ta
 
 ### 3.2 Test the increment
 
-:::steps
-title: Test the increment
-subtitle: Jaise Paytm aur Test the increment
-nodes: Zero | Two | Assert
-captions: zero | two | assert
-pill: ok | focus
-step: 1. Zero | Zero se shuru. | focus: 0
-step: 2. Two | Two do calls. | focus: 1
-step: 3. Assert | Assert exact line. | focus: 2
-:::
-
 Test mein counter ko do baar increment karke 2 assert karo. Time assert mat karo jab tak fixed sample na ho. Yahi PlainCounter karta hai. Random sleep mat daalna. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Agar output 2 na ho to increment ki ginti dekho, library ko nahi. Yahan library hai hi nahi. Bug aapke loop mein hoga. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the programs
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Read the programs
-subtitle: Jaise Paytm do Java files dikhaye
-nodes: Int | Plus | Print
-captions: int | plus | print
-pill: ok | focus
-step: 1. Int | Int zero se start. | focus: 0
-step: 2. Plus | Plus do baar. | focus: 1
-step: 3. Print | Print total 2. | focus: 2
-:::
-
 ### 4.1 Counter file
-
-:::steps
-title: Counter file
-subtitle: Jaise Paytm aur Counter file
-nodes: Int | Plus | Print
-captions: int | plus | print
-pill: ok | focus
-step: 1. Int | Int zero se start. | focus: 0
-step: 2. Plus | Plus do baar. | focus: 1
-step: 3. Print | Print total 2. | focus: 2
-:::
 
 PlainCounter mein comment concept-model hai. Class ka naam file se match karta hai. Output ek line hai. Expected fence wahi line hai. Yeh scrape nahi hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -253,54 +104,15 @@ Do increments isliye hain taaki 1 aur 2 ka farak dikhe. Ek increment bhi counter
 
 ### 4.2 Timer file
 
-:::steps
-title: Timer file
-subtitle: Jaise Paytm aur Timer file
-nodes: Count | Forty | NotP99
-captions: count | forty | notp99
-pill: ok | focus
-step: 1. Count | Count 1 hai. | focus: 0
-step: 2. Forty | Forty code hai. | focus: 1
-step: 3. NotP99 | NotP99 matlab percentile nahi. | focus: 2
-:::
-
 PlainTimer do println karta hai. 40L Java long literal hai. Use measurement mat padhna. Example output dono lines hain, timestamps ke bina. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 Jab aap asli timer likho, record ke andar ka code wahi hoga jo aap napna chahte ho, println nahi. Abhi println kaafi hai concept ke liye. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 5. Commands aur config
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Paytm config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Paytm config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh concept note, programs are the runnable part asli config ya exposition ka shape hai. Jo number dikhe use lesson line samajhna, live dashboard nahi. Yeh site Prometheus ya Grafana start nahi karti.
 
@@ -317,16 +129,6 @@ no scrape
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Paytm ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

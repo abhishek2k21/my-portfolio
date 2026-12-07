@@ -15,36 +15,7 @@ Ek chhoti team bhi PR isliye rakhti hai kyunki diff discuss ho sake aur machine 
 
 ## 1. Git aur host
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: Ek team jaise LinkedIn ek branch ko pull request se review kar sakti hai. Yeh LinkedIn ka private tool nahi hai, sirf review flow ka idea hai.
-en: A team like LinkedIn can review a branch through a pull request. This is not a private tool from LinkedIn. It is the ordinary review flow.
-:::
-
-:::steps
-title: Git aur host
-subtitle: Jaise LinkedIn Git aur host dikhaye
-nodes: Git | Host | Remote
-captions: local | web | url
-pill: ok | focus
-step: 1. Git | Git objects aur refs aapki disk pe hain. | focus: 0
-step: 2. Host | Host review aur permissions add karta hai. | focus: 1
-step: 3. Remote | Remote sirf ek URL hai jahan aap push karte ho. | focus: 2
-:::
-
 ### 1.1 Do alag cheezein
-
-:::steps
-title: Do alag cheezein
-subtitle: Jaise LinkedIn aur Do alag cheezein
-nodes: Git | Host | Remote
-captions: local | web | url
-pill: ok | focus
-step: 1. Git | Git objects aur refs aapki disk pe hain. | focus: 0
-step: 2. Host | Host review aur permissions add karta hai. | focus: 1
-step: 3. Remote | Remote sirf ek URL hai jahan aap push karte ho. | focus: 2
-:::
 
 git remote -v origin ka URL dikhata hai. URL SSH ho sakta hai ya HTTPS. Dono sirf transport hain. Push objects aur refs bhejta hai. Woh pull request nahi kholta. PR tab banta hai jab aap host ki API ya website pe kehte ho ki head branch ko base branch se compare karo. gh pr create woh API call karta hai. Bina gh ke aap browser mein button daba sakte ho. Dono ka result host pe record hai, .git/objects mein naya object type nahi. Isliye interview mein yeh mat bolo ki PR ek Git commit type hai.
 
@@ -52,53 +23,13 @@ Fork host pe aapki alag copy hai, kisi aur ke repo se start hui. Woh bhi ek repo
 
 ### 1.2 Push aur tracking
 
-:::steps
-title: Push aur tracking
-subtitle: Jaise LinkedIn aur Push aur tracking
-nodes: Push | Upstream | Reject
-captions: refs | -u | ff
-pill: ok | focus
-step: 1. Push | git push objects ke saath ref update bhejta hai. | focus: 0
-step: 2. Upstream | -u local branch ko remote branch se jodta hai. | focus: 1
-step: 3. Reject | Non-fast-forward push tab reject hota hai jab protection ya history na mile. | focus: 2
-:::
-
 git push -u origin feature/menu pehli baar branch ko remote pe banata hai aur local branch ko track karwata hai. Agli baar git push kaafi hai, kyunki upstream set ho chuka hai. -u ka matlab set-upstream hai. Tracking se git status aapko aage ya peeche hone ka count dikha sakta hai. Woh count commits ka hai, business metric nahi. Agar remote pe koi aur push kar chuka hai, aapka push reject ho sakta hai. Pehle fetch karo, phir rebase ya merge, phir push. Force tabhi jab branch personal ho aur pichhle chapter ka lease rule yaad ho.
 
 Base branch aksar main hoti hai. Head branch aapka feature/menu hai. PR un commits ko dikhata hai jo head pe hain aur base pe nahi, aksar three-dot diff. Isliye pichhle chapter ka three-dot idea yahan wapas aata hai. Agar aap base ko update kiye bina lambi branch kholte ho, diff mein aapke alawa purane conflicts ka risk badh jaata hai. PR ko chhota rakho. Ek topic, ek branch, ek request. Do topics ek PR mein review ko mushkil banate hain, kyunki ek galat hissa poori request ko rok deta hai.
 
 ## 2. Review
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: Ek team jaise LinkedIn ek branch ko pull request se review kar sakti hai. Yeh LinkedIn ka private tool nahi hai, sirf review flow ka idea hai.
-en: A team like LinkedIn can review a branch through a pull request. This is not a private tool from LinkedIn. It is the ordinary review flow.
-:::
-
-:::steps
-title: Review
-subtitle: Jaise LinkedIn Review dikhaye
-nodes: Diff | Message | Talk
-captions: lines | why | comment
-pill: ok | focus
-step: 1. Diff | Reviewer diff ki lines padhta hai. | focus: 0
-step: 2. Message | Commit message kyun batata hai. | focus: 1
-step: 3. Talk | Comment host pe rehta hai, commit ke andar nahi. | focus: 2
-:::
-
 ### 2.1 Insaan kya dekhta hai
-
-:::steps
-title: Insaan kya dekhta hai
-subtitle: Jaise LinkedIn aur Insaan kya dekhta hai
-nodes: Diff | Message | Talk
-captions: lines | why | comment
-pill: ok | focus
-step: 1. Diff | Reviewer diff ki lines padhta hai. | focus: 0
-step: 2. Message | Commit message kyun batata hai. | focus: 1
-step: 3. Talk | Comment host pe rehta hai, commit ke andar nahi. | focus: 2
-:::
 
 Achha PR description batati hai problem kya thi, aapne kya badla, aur test kaise kiya. Description host pe rehti hai. Use commit message se replace mat samjho. Dono useful hain. Reviewer line pe comment kar sakta hai. Aap naya commit push karte ho, ya personal branch ho to rebase karke push karte ho. Purana comment us line se jud sakta hai ya outdated ho sakta hai. Host yeh track karta hai. Git sirf nayi commit jaanta hai. Review ko resolve karna host ka button hai. git commit se comment resolved nahi hota.
 
@@ -106,53 +37,13 @@ Approval ek insaan ka haan hai, machine ka nahi. Kai teams do approvals maangti 
 
 ### 2.2 Checks aur protection
 
-:::steps
-title: Checks aur protection
-subtitle: Jaise LinkedIn aur Checks aur protection
-nodes: Check | Protect | Local
-captions: ci | rule | still
-pill: ok | focus
-step: 1. Check | Check ek job ka pass ya fail hai. | focus: 0
-step: 2. Protect | Protection host pe push ya merge ko rok sakti hai. | focus: 1
-step: 3. Local | Local Git tab bhi merge kar sakta hai. | focus: 2
-:::
-
 CI continuous integration hai: har push ya PR pe ek script chalti hai. Sample YAML ek job hai jo ubuntu runner pe checkout karti hai aur echo demo chalati hai. Asli team yahan tests chalati hai. Is site ka build us workflow ko start nahi karta. Woh sirf YAML ka shape check kar sakta hai. Red check ka matlab script fail hui. Green ka matlab script pass hui. Green yeh prove nahi karta ki product sahi hai, sirf itna ki jo commands job mein thin woh pass ho gayi. Kamzor test green ho sakta hai. Review phir bhi zaroori hai.
 
 Branch protection host ki setting hai. Woh direct push to main ko band kar sakti hai, force push ko band kar sakti hai, aur merge button ko tab tak disable rakh sakti hai jab tak approval aur checks na hon. Local repo mein aap phir bhi commit kar sakte ho. Push reject hoga. Error message padho. Use --force se override karne ki koshish mat karo jab protection jaan bujh kar lagi ho. Admin override bhi team ka trust tod sakta hai. Demo repo pe protection try kar sakte ho. Kisi company ke main branch pe experiment nahi.
 
 ## 3. Host ka merge
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: Ek team jaise LinkedIn ek branch ko pull request se review kar sakti hai. Yeh LinkedIn ka private tool nahi hai, sirf review flow ka idea hai.
-en: A team like LinkedIn can review a branch through a pull request. This is not a private tool from LinkedIn. It is the ordinary review flow.
-:::
-
-:::steps
-title: Host ka merge
-subtitle: Jaise LinkedIn Host ka merge dikhaye
-nodes: Merge | Squash | Rebase
-captions: parents | one | copy
-pill: ok | focus
-step: 1. Merge | Merge commit do parents rakhti hai. | focus: 0
-step: 2. Squash | Squash base pe ek nayi commit banati hai. | focus: 1
-step: 3. Rebase | Rebase merge commits ki nayi copies base pe rakhta hai. | focus: 2
-:::
-
 ### 3.1 Teen styles
-
-:::steps
-title: Teen styles
-subtitle: Jaise LinkedIn aur Teen styles
-nodes: Merge | Squash | Rebase
-captions: parents | one | copy
-pill: ok | focus
-step: 1. Merge | Merge commit do parents rakhti hai. | focus: 0
-step: 2. Squash | Squash base pe ek nayi commit banati hai. | focus: 1
-step: 3. Rebase | Rebase merge commits ki nayi copies base pe rakhta hai. | focus: 2
-:::
 
 Host ka merge button teen styles de sakta hai. Merge commit wahi Git merge hai, do parents ke saath. History mein feature ki alag line dikhti hai. Squash saari PR commits ko ek nayi commit mein jod kar base pe rakhta hai. Feature ki chhoti commits base ki history mein nahi aati. Unki ids base pe nahi hoti. Rebase merge, ya rebase and merge, feature commits ko base ki tip pe replay karta hai, nayi ids ke saath, bina merge commit ke. Teenon ka file result aksar same hota hai. History ka shape alag hota hai. Team ek style choose karti hai.
 
@@ -160,53 +51,13 @@ Squash ke baad local feature branch ko base se fast-forward nahi kiya ja sakta, 
 
 ### 3.2 Description aur secret
 
-:::steps
-title: Description aur secret
-subtitle: Jaise LinkedIn aur Description aur secret
-nodes: Why | Link | Demo
-captions: text | ticket | data
-pill: ok | focus
-step: 1. Why | Description mein kyun likho, password nahi. | focus: 0
-step: 2. Link | Ticket id tab likho jab team use karti ho. | focus: 1
-step: 3. Demo | Demo data fake rakho. | focus: 2
-:::
-
 PR body mein token, password, customer list, ya private URL mat daalna. Host pe description logs ki tarah reh jaati hai. Galat paste ko baad mein edit karna purani copy ko hamesha mita nahi deta, kyunki email aur backups ho sakte hain. Sample mein sirf demo word hai. Agar aapko config dikhana ho to secret ko placeholder banao, jaise token: demo. Asli value local env mein rehti hai, chapter ke baad ke courses mein. Yahan itna yaad rakho ki review text public ho sakta hai team ke andar, aur kabhi repo public ho to bahar bhi.
 
 Draft pull request yeh kehti hai ki abhi merge mat karo, discussion shuru hai. Woh bhi host ka flag hai, Git ka nahi. Convert to ready hone ke baad hi required checks aur merge button normal hote hain, policy pe depend karta hai. Title chhota rakho, jaise Add dal to the demo menu. Body mein test steps likho jo koi doosra chala sake. Screenshot tab useful hai jab UI ho. Is course mein UI nahi hai. Command aur expected line kaafi hai. Example output ko asal production log mat kaho.
 
 ## 4. Agla kaam
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: Ek team jaise LinkedIn ek branch ko pull request se review kar sakti hai. Yeh LinkedIn ka private tool nahi hai, sirf review flow ka idea hai.
-en: A team like LinkedIn can review a branch through a pull request. This is not a private tool from LinkedIn. It is the ordinary review flow.
-:::
-
-:::steps
-title: Agla kaam
-subtitle: Jaise LinkedIn Agla kaam dikhaye
-nodes: Delete | New | Sync
-captions: label | base | main
-pill: ok | focus
-step: 1. Delete | Merged branch ka label hata do. | focus: 0
-step: 2. New | Agla kaam nayi branch pe shuru karo. | focus: 1
-step: 3. Sync | Pehle local main ko remote main se update karo. | focus: 2
-:::
-
 ### 4.1 Branch ko band karna
-
-:::steps
-title: Branch ko band karna
-subtitle: Jaise LinkedIn aur Branch ko band karna
-nodes: Delete | New | Sync
-captions: label | base | main
-pill: ok | focus
-step: 1. Delete | Merged branch ka label hata do. | focus: 0
-step: 2. New | Agla kaam nayi branch pe shuru karo. | focus: 1
-step: 3. Sync | Pehle local main ko remote main se update karo. | focus: 2
-:::
 
 PR merge hone ke baad git fetch origin karo. Local main ko origin/main se update karo, fast-forward se agar style merge commit ya rebase merge ho aur aapne local commits na jodi hon. Phir nayi branch us updated main se banao. Purani feature branch ko delete karo, local aur remote, jab team ka habit ho. Host aksar button deta hai delete branch. Us button se objects nahi mit-te jab tak base history unhe refer kare. Squash mein base pe nayi ek commit un files ko rakhti hai. Purani feature ids base pe nahi hoti.
 
@@ -214,54 +65,15 @@ Agar review ne changes maange, to wahi branch pe commit karke push karo. Nayi PR
 
 ### 4.2 Interview mein kaise bolo
 
-:::steps
-title: Interview mein kaise bolo
-subtitle: Jaise LinkedIn aur Interview mein kaise bolo
-nodes: Object | Diff | Style
-captions: no | three | team
-pill: ok | focus
-step: 1. Object | PR Git object nahi hai. | focus: 0
-step: 2. Diff | Diff aksar three-dot hota hai. | focus: 1
-step: 3. Style | Merge style team choose karti hai. | focus: 2
-:::
-
 Ek minute ka jawab yeh hai. Main feature branch banata hoon, commits karta hoon, push karta hoon, aur host pe pull request kholta hoon. Reviewer diff padhta hai. CI check chalti hai. Protection merge ko tab tak rokti hai jab tak approval aur green check na hon. Phir team ka style, merge commit, squash, ya rebase merge, base ko update karta hai. Main local main ko fetch karke agla kaam nayi branch pe shuru karta hoon. Is jawab mein koi fake metric nahi hai. Aap tool ke steps bol rahe ho.
 
 Agar interviewer pooche ki GitHub ke bina kya hoga, to bolo Git kaafi hai objects ke liye. Review ke liye aap mail mein patch bhej sakte ho, git format-patch aur git am, lekin team ko comment thread nahi milta. Host wahi thread aur checks jodta hai. Doosra host ho to naam badal jaata hai, idea nahi. GitLab merge request kehta hai. Bitbucket pull request kehta hai. Aapke sample commands gh use karte hain, jo GitHub CLI hai. Dusre host pe uski apni CLI hoti hai. Concepts ko CLI se mat baandho.
 
 ## 5. Commands aur config
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: Ek team jaise LinkedIn ek branch ko pull request se review kar sakti hai. Yeh LinkedIn ka private tool nahi hai, sirf review flow ka idea hai.
-en: A team like LinkedIn can review a branch through a pull request. This is not a private tool from LinkedIn. It is the ordinary review flow.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise LinkedIn config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise LinkedIn config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 gh GitHub CLI hai. URL example hai, koi live company pull request nahi. Pehle branch push ho chuki honi chahiye.
 
@@ -303,16 +115,6 @@ demo
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise LinkedIn ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

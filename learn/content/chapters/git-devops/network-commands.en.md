@@ -15,36 +15,7 @@ curl's exit code and the HTTP status are different. Without --fail, curl can tre
 
 ## 1. Address and port
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: Address and port
-subtitle: Like Uber showing Address and port
-nodes: Name | Address | Port
-captions: dns | host | app
-pill: ok | focus
-step: 1. Name | DNS turns a name into an address. | focus: 0
-step: 2. Address | The address selects an interface. | focus: 1
-step: 3. Port | The port selects the program on that address. | focus: 2
-:::
-
 ### 1.1 Name, address, port
-
-:::steps
-title: Name, address, port
-subtitle: Like Uber and Name, address, port
-nodes: Name | Address | Port
-captions: dns | host | app
-pill: ok | focus
-step: 1. Name | DNS turns a name into an address. | focus: 0
-step: 2. Address | The address selects an interface. | focus: 1
-step: 3. Port | The port selects the program on that address. | focus: 2
-:::
 
 When you type example.com/path in a browser, the name resolves first, then a connection goes to port 443 on that address, then the path goes in the HTTP request. There are three steps. A wrong name means you never reach a server. A wrong address means another machine. A wrong port means nobody is listening on the right machine, or a different program is listening. That is why connection refused and timeout are different. Refused means the packet arrived and no listener is on that port. Timeout means no answer came back. A firewall or the path ate it.
 
@@ -52,53 +23,13 @@ When you type example.com/path in a browser, the name resolves first, then a con
 
 ### 1.2 Not a file, a socket
 
-:::steps
-title: Not a file, a socket
-subtitle: Like Uber and Not a file, a socket
-nodes: Listen | Estab | Local
-captions: wait | open | bind
-pill: ok | focus
-step: 1. Listen | LISTEN means waiting for a connection. | focus: 0
-step: 2. Estab | ESTAB means the connection is open. | focus: 1
-step: 3. Local | The local address and port are the bind. | focus: 2
-:::
-
 A socket is an endpoint on the network. A program binds, then listens, then accepts. ss shows that state. LISTEN is waiting. ESTAB is an established connection. Local Address:Port is your side. Peer is the other side. On a listener the peer is often 0.0.0.0:*, because there is no client yet. Recv-Q and Send-Q are queues. You do not need the exact kernel formula for the queue in an interview. It is enough that LISTEN and ESTAB are different, and that a port together with a local address makes the socket.
 
 One listener owns a port on that address. If another program binds the same 127.0.0.1:8080, you get address already in use. Another interface or another port is fine. So if 8080 is busy you can choose 8081, or you stop the old process. kill from the process chapter belongs here, but confirm the PID with ss first. Do not try to free a port without a PID. The wrong process can stop. The sample PID 4242 is a tutorial again.
 
 ## 2. ss
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: ss
-subtitle: Like Uber showing ss
-nodes: Listen | Numeric | Tcp
-captions: -l | -n | -t
-pill: ok | focus
-step: 1. Listen | -l shows only listening sockets. | focus: 0
-step: 2. Numeric | -n does not resolve names. | focus: 1
-step: 3. Tcp | -t shows TCP and -p shows the process. | focus: 2
-:::
-
 ### 2.1 Flags
-
-:::steps
-title: Flags
-subtitle: Like Uber and Flags
-nodes: Listen | Numeric | Tcp
-captions: -l | -n | -t
-pill: ok | focus
-step: 1. Listen | -l shows only listening sockets. | focus: 0
-step: 2. Numeric | -n does not resolve names. | focus: 1
-step: 3. Tcp | -t shows TCP and -p shows the process. | focus: 2
-:::
 
 ss -lntp is the everyday command. -l is listening. -n is numeric, so there is no DNS delay. -t is TCP. -p is the process name, which often needs extra permission. Without that permission the socket still shows and the process column can stay empty. For UDP add -u, instead of or along with -t. netstat is the older command. Learn ss on current Linux. If netstat is what you have, the idea is the same: which port is listening. Exact spacing of the output can change by version. Remember the State and Local Address:Port columns.
 
@@ -106,53 +37,13 @@ ss -s gives a summary, how many TCP connections exist. That count is one moment,
 
 ### 2.2 From process to port
 
-:::steps
-title: From process to port
-subtitle: Like Uber and From process to port
-nodes: Pid | Cmd | Stop
-captions: ss | ps | term
-pill: ok | focus
-step: 1. Pid | ss -p joins a PID to a socket. | focus: 0
-step: 2. Cmd | ps confirms the CMD of that PID. | focus: 1
-step: 3. Stop | If you must stop it, use SIGTERM first. | focus: 2
-:::
-
 When a port is busy, get the process from ss -lntp. Then ps -p PID -o pid,user,cmd confirms it is the demo you think it is. Then kill -15. Then ss again. The port should be gone. If the process is gone and the port remains, another process took it, or you are looking at the wrong address. IPv6 can be a separate line. Removing only the 127.0.0.1 line can leave the :: line. Read both lines. That is why numeric output helps. The name localhost can hide both.
 
 lsof -i :8080 can also show the process for a port, where lsof is installed. ss is enough for this course. Both can look incomplete without root. Do not turn permission denied into a mystery. It says the process column will not be shown to your user. The socket can still be listed. In an interview, say: first state and port from ss, then the command from ps, then the signal. Do not invent a company's production port numbers here. 8080 is a demo.
 
 ## 3. curl
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: curl
-subtitle: Like Uber showing curl
-nodes: Transfer | Http | Fail
-captions: exit | code | flag
-pill: ok | focus
-step: 1. Transfer | curl's exit is about the transfer. | focus: 0
-step: 2. Http | The HTTP status is the code before the body. | focus: 1
-step: 3. Fail | --fail makes curl fail on 400 and above. | focus: 2
-:::
-
 ### 3.1 Status is not the exit code
-
-:::steps
-title: Status is not the exit code
-subtitle: Like Uber and Status is not the exit code
-nodes: Transfer | Http | Fail
-captions: exit | code | flag
-pill: ok | focus
-step: 1. Transfer | curl's exit is about the transfer. | focus: 0
-step: 2. Http | The HTTP status is the code before the body. | focus: 1
-step: 3. Fail | --fail makes curl fail on 400 and above. | focus: 2
-:::
 
 curl fetches the response of a URL. -s is silent, no progress bar. -S still shows errors while silent. -o /dev/null throws away the body. -w "%{http_code}" prints only the status number. You see 200, 404, or 500 without the HTML. Without --fail the exit code can be 0 when the server sent 404, because the bytes arrived. With --fail or -f, curl treats HTTP 400 and above as its own failure and exits 22. A script with set -e stops on an HTTP error only when -f is present. This is a very common interview point.
 
@@ -160,53 +51,13 @@ curl fetches the response of a URL. -s is silent, no progress bar. -S still show
 
 ### 3.2 How you ask a local app
 
-:::steps
-title: How you ask a local app
-subtitle: Like Uber and How you ask a local app
-nodes: Local | Path | Down
-captions: loop | url | refused
-pill: ok | focus
-step: 1. Local | 127.0.0.1:8080 is a local listener. | focus: 0
-step: 2. Path | The path is part of the URL, not the port. | focus: 1
-step: 3. Down | Connection refused means no listener. | focus: 2
-:::
-
 curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/health asks a local health URL. If you get connection refused, nobody is listening on that port. Run ss -lnt first. If you get a timeout, you are on the wrong address, such as another machine's private IP from your laptop. 127.0.0.1 is never remote. A health path can return 200 when the app is up, and 500 when a dependency failed. Do not treat the status as business success. It is only the HTTP code of this URL. The app itself decides when to return 200.
 
 HTTPS on localhost can produce a certificate error. curl verifies by default. -k is insecure and turns the certificate check off. Use it only on your own local demo, and do not make it a habit against a company API. The right fix is to trust the certificate, not to remove the check. HTTP is enough for the example in this chapter. TLS detail belongs to later security topics. For now, know that https:// assumes port 443 unless you write :8443. http:// assumes 80. An explicit port comes after a colon in the URL.
 
 ## 4. The limit of ping
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: The limit of ping
-subtitle: Like Uber showing The limit of ping
-nodes: Send | Reply | Block
-captions: echo | alive | silent
-pill: ok | focus
-step: 1. Send | ping sends an ICMP echo request. | focus: 0
-step: 2. Reply | A reply means the host accepted ICMP. | focus: 1
-step: 3. Block | No reply does not prove the host is down. | focus: 2
-:::
-
 ### 4.1 ICMP echo
-
-:::steps
-title: ICMP echo
-subtitle: Like Uber and ICMP echo
-nodes: Send | Reply | Block
-captions: echo | alive | silent
-pill: ok | focus
-step: 1. Send | ping sends an ICMP echo request. | focus: 0
-step: 2. Reply | A reply means the host accepted ICMP. | focus: 1
-step: 3. Block | No reply does not prove the host is down. | focus: 2
-:::
 
 ping -c 2 example.com sends two packets and stops. Without -c, ping keeps going. Stop it with Ctrl-C. The output shows an address, a sequence, a ttl, and a time. The time is the RTT of that packet, not the average of your users. TTL is a routing hint, not the focus of this course. Packet loss can be 0% in this demo and not on your network. Do not call the example output a measurement. It shows the shape. Run it yourself and expect different numbers.
 
@@ -214,54 +65,15 @@ Many production hosts block ICMP and still serve HTTPS. Ping can fail and curl c
 
 ### 4.2 The order of debug
 
-:::steps
-title: The order of debug
-subtitle: Like Uber and The order of debug
-nodes: Local | Http | Icmp
-captions: ss | curl | ping
-pill: ok | focus
-step: 1. Local | First look at the local port with ss. | focus: 0
-step: 2. Http | Then run curl against that URL. | focus: 1
-step: 3. Icmp | Ping is a last hint, not the decision. | focus: 2
-:::
-
 The app is local and the browser is failing. First use ss -lnt to see whether 8080 is listening, and on which address. If it is only on 127.0.0.1, another machine cannot open it. Then take the status with curl. 200 means the network is fine and the problem is the browser or the path. 500 means the app is running and the request is failing. Connection refused means the process is not listening. Timeout means the path or a firewall. Keep ping as step four on this list, not step one.
 
 DNS can fail on its own. curl: (6) Could not resolve host means the name did not become an address. Ping will fail on that same name. Then, instead of a company DNS story, in your demo you can try getent hosts example.com. getent uses the resolver. nslookup or dig exist too. One tool is enough. If getent returns an address and curl does not connect, the problem is not the name. It is the port or HTTP. Remember the tools by the layer of the stack, not as a bag of commands.
 
 ## 5. Commands and config
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Uber reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Uber keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 The shape of the output is an example. The process column can be empty without permission. 8080 and PID 4242 are demos.
 
@@ -289,16 +101,6 @@ Example output, not run in CI:
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Uber running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise Flipkart yeh line timeline ya flow pe dikhaye
-nodes: To do | Doing | Review | Done
-captions: wait | one | other | pass
-pill: ok | focus
-step: 1. To do | Abhi shuru nahi. | focus: 0
-step: 2. Doing | Ek card. | focus: 1
-step: 3. Review | Doosri aankh. | focus: 2
-step: 4. Done | Acceptance pass. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise Flipkart aur Muh ki line
-nodes: To do | Doing | Review | Done
-captions: wait | one | other | pass
-pill: ok | focus
-step: 1. To do | Abhi shuru nahi. | focus: 0
-step: 2. Doing | Ek card. | focus: 1
-step: 3. Review | Doosri aankh. | focus: 2
-step: 4. Done | Acceptance pass. | focus: 3
-:::
 
 Pehle yeh bolo: "To do, in progress, in review, done. One card in progress". To do, in progress, in review, done. Ek waqt pe ek card in progress.
 
@@ -54,56 +23,13 @@ Board ka naam Jira ho ya koi aur tool. Columns wahi hain. Yeh Flipkart ka privat
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise Flipkart aur Flow dekho
-nodes: To do | Doing | Review | Done
-captions: wait | one | other | pass
-pill: ok | focus
-step: 1. To do | Abhi shuru nahi. | focus: 0
-step: 2. Doing | Ek card. | focus: 1
-step: 3. Review | Doosri aankh. | focus: 2
-step: 4. Done | Acceptance pass. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 To do: Abhi shuru nahi. Doing: Ek card. Review: Doosri aankh. Done: Acceptance pass. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise Flipkart line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise Flipkart aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Card pe story id, title, owner.
 
@@ -111,56 +37,13 @@ In progress ek. Review mein tester ya doosra developer. Done tab jab acceptance 
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise Flipkart aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Done mein card tab daalo jab production ya agreed environment mein ho, jab team ne aisa decide kiya ho. Local pe chal gaya done nahi. | focus: 0
-step: 2. Example | Example line: To do, in progress, in review, done. One card in progress | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Done mein card tab daalo jab production ya agreed environment mein ho, jab team ne aisa decide kiya ho.
 
 Done mein card tab daalo jab production ya agreed environment mein ho, jab team ne aisa decide kiya ho. Local pe chal gaya done nahi. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "To do, in progress, in review, done. One card in progress" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise Flipkart wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Refund status is in progress. | focus: 0
-step: 2. Line 2 | Yeh line bolo: The receipt story is in review. | focus: 1
-step: 3. Line 3 | Yeh line bolo: The font idea is in to do. | focus: 2
-step: 4. Line 4 | Yeh line bolo: The tax fix is done. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise Flipkart aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Refund status is in progress. | focus: 0
-step: 2. Line 2 | Yeh line bolo: The receipt story is in review. | focus: 1
-step: 3. Line 3 | Yeh line bolo: The font idea is in to do. | focus: 2
-step: 4. Line 4 | Yeh line bolo: The tax fix is done. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ Refund status in progress, receipt review mein, font to do, tax fix done. Englis
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise Flipkart aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Card tab hilta hai jab kaam hile, din ke aakhir mein ek saath nahi. | focus: 0
-step: 2. Street | Ek insaan ek plate poori kare, paanch aadhi nahi. | focus: 1
-step: 3. Home | Char columns, ek asli kaam in progress. | focus: 2
-step: 4. Ask | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "I move the card when the work moves, not at the end of the day in a batch." — Card tab hilta hai jab kaam hile, din ke aakhir mein ek saath nahi. Street: "A queue with one person cooking moves faster than five half-made plates." — Ek insaan ek plate poori kare, paanch aadhi nahi. Home: "I will draw four columns and put one real task in progress." — Char columns, ek asli kaam in progress. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise Flipkart galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I have five cards in progress so I look busy | focus: 0
-step: 2. Why | Paanch cards se kuch khatam nahi hota. Ek card khatam hota hai. | focus: 1
-step: 3. Right | Iski jagah bolo: One card in progress. The others stay in to do | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise Flipkart aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I have five cards in progress so I look busy | focus: 0
-step: 2. Why | Paanch cards se kuch khatam nahi hota. Ek card khatam hota hai. | focus: 1
-step: 3. Right | Iski jagah bolo: One card in progress. The others stay in to do | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "I have five cards in progress so I look busy" mat bolo. "One card in progress. The others stay in to do" bolo.
 
@@ -225,69 +65,19 @@ Paanch cards se kuch khatam nahi hota. Ek card khatam hota hai.  Yeh character k
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise Flipkart aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: One card in progress. The others stay in to do | focus: 1
-step: 3. Pattern | Phir asli line: To do, in progress, in review, done. One card in progress | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "To do, in progress, in review, done. One card in progress" bolo. Blocked column lagao agar card in progress mein sad raha ho. Chhupao mat.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise Flipkart galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise Flipkart slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "I have five cards in progress so I look busy" bol dete hain. Aap "One card in progress. The others stay in to do" bolo. Paanch cards se kuch khatam nahi hota. Ek card khatam hota hai.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise Flipkart sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

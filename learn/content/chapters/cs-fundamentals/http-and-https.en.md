@@ -14,36 +14,7 @@ HTTPS is HTTP on top of TLS. TLS does a handshake first, then the HTTP bytes are
 
 ## 1. The request
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: The request
-subtitle: Like LinkedIn showing a GET line and a Host header
-nodes: Line | Header | Body
-captions: GET | Host | none
-pill: ok | focus
-step: 1. Line | The line is method, path, and version. | focus: 0
-step: 2. Header | The header Host is example.local. | focus: 1
-step: 3. Body | The body is empty on GET. | focus: 2
-:::
-
 ### 1.1 Three parts
-
-:::steps
-title: Three parts
-subtitle: Like LinkedIn and Three parts
-nodes: Line | Header | Body
-captions: GET | Host | none
-pill: ok | focus
-step: 1. Line | The line is method, path, and version. | focus: 0
-step: 2. Header | The header Host is example.local. | focus: 1
-step: 3. Body | The body is empty on GET. | focus: 2
-:::
 
 The method says what to do. GET reads, POST sends, PUT changes, DELETE removes. The path is the resource, /menu. The version is HTTP/1.1. The Host header says which site, because one IP can have many names. Without Host the server can pick the wrong site. HttpTraceDemo prints this line and header. No body, because GET is not sending data. POST would have a body, such as a form. Not here.
 
@@ -74,53 +45,13 @@ body idli
 
 ### 1.2 The status code
 
-:::steps
-title: The status code
-subtitle: Like LinkedIn and The status code
-nodes: 200 | 404 | 500
-captions: ok | missing | server
-pill: ok | focus
-step: 1. 200 | 200 means the work succeeded. | focus: 0
-step: 2. 404 | 404 means the resource was not found. | focus: 1
-step: 3. 500 | 500 means a fault inside the server. | focus: 2
-:::
-
 Status codes come in three families. 2xx is success, 200 OK, 201 created. 4xx is the client's fault, 400 bad request, 401 not logged in, 403 refused, 404 not found, 429 too many requests. 5xx is the server's fault. Our print is 200 because the menu was found. 404 happens when the path is wrong. 500 happens when the server hits an exception. On 500 the client may think about a retry. On 404 it should fix the path. Do not retry blindly on both.
 
 The body is the response data, here idli. The Content-Type header says whether this is text or JSON. We did not print that header, so the line stays short. In an interview, say: status first, then headers, then body. The wrong order breaks a parser. HTTP/1.1 is text. HTTP/2 is binary frames, and the idea is the same. Here the text is 1.1.
 
 ## 2. HTTPS
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: HTTPS
-subtitle: Like LinkedIn showing HTTP hidden after the TLS handshake
-nodes: Tcp | Tls | Http
-captions: connected | handshake | inside
-pill: ok | focus
-step: 1. Tcp | TCP connects first. | focus: 0
-step: 2. Tls | The TLS handshake builds keys. | focus: 1
-step: 3. Http | HTTP GET runs inside that. | focus: 2
-:::
-
 ### 2.1 TLS first
-
-:::steps
-title: TLS first
-subtitle: Like LinkedIn and TLS first
-nodes: Tcp | Tls | Http
-captions: connected | handshake | inside
-pill: ok | focus
-step: 1. Tcp | TCP connects first. | focus: 0
-step: 2. Tls | The TLS handshake builds keys. | focus: 1
-step: 3. Http | HTTP GET runs inside that. | focus: 2
-:::
 
 HttpsExtraDemo's order is: TCP connected, TLS handshake done, HTTP GET /menu inside TLS, status 200, wire shows ciphertext. Without TLS the first program shows idli. With TLS the wire does not show idli. A router in the middle cannot read the path. That was end to end in the OSI chapter. A certificate proves the server's name. There is no certificate for example.local here. There is no handshake byte either. The order is enough.
 
@@ -153,53 +84,13 @@ wire shows ciphertext
 
 ### 2.2 Cookie and cache
 
-:::steps
-title: Cookie and cache
-subtitle: Like LinkedIn and Cookie and cache
-nodes: Cookie | Cache | Care
-captions: session | 304 | private
-pill: ok | focus
-step: 1. Cookie | A cookie is a small token kept by the client. | focus: 0
-step: 2. Cache | A cache can reuse an old response. | focus: 1
-step: 3. Care | Do not leave private data in a shared cache. | focus: 2
-:::
-
 A cookie is small data from the server that the browser sends back on the next request. A session id is kept here. The HttpOnly flag stops JavaScript from reading the cookie. The Secure flag sends it only on HTTPS. We did not print a cookie. The names are enough. Do not put a session in the URL. It leaks into logs. Keep it in the cookie header.
 
 Cache-Control says how long a response may be kept. 304 Not Modified says do not send the body again. The old one is fine. This saves bandwidth. Do not put a public cache on a private page, or another user can see your menu. The Redis cache was different. It sat by the server. Here the cache is the browser. Both can be stale. Do not call them one.
 
 ## 3. The wrong status
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: The wrong status
-subtitle: Like LinkedIn showing 200 and an error kept apart
-nodes: Ok | Empty | Lie
-captions: 200 | body | error inside
-pill: ok | focus
-step: 1. Ok | Say 200 only when the work really happened. | focus: 0
-step: 2. Empty | An empty body can still be 200, but it is not an error. | focus: 1
-step: 3. Lie | A lie is an error JSON inside 200. | focus: 2
-:::
-
 ### 3.1 200 means data
-
-:::steps
-title: 200 means data
-subtitle: Like LinkedIn and 200 means data
-nodes: Ok | Empty | Lie
-captions: 200 | body | error inside
-pill: ok | focus
-step: 1. Ok | Say 200 only when the work really happened. | focus: 0
-step: 2. Empty | An empty body can still be 200, but it is not an error. | focus: 1
-step: 3. Lie | A lie is an error JSON inside 200. | focus: 2
-:::
 
 Many APIs hide an error in the body of a 200. The client thinks it succeeded, then a field is missing. Keep the status true. 4xx means the client should fix it. 5xx means the server should fix it. 200 is for when the data is like menu idli. Our body is idli, not an error. This small honesty saves a lot of debugging.
 
@@ -207,70 +98,19 @@ A redirect 301 or 302 gives another URL. The browser itself makes a new request.
 
 ### 3.2 Timeout
 
-:::steps
-title: Timeout
-subtitle: Like LinkedIn and Timeout
-nodes: Wait | Retry | Stop
-captions: slow | once | limit
-pill: ok | focus
-step: 1. Wait | Wait means the client should stop if the server does not answer. | focus: 0
-step: 2. Retry | Retry only a safe method, or an idempotent one. | focus: 1
-step: 3. Stop | Stop means unlimited retries make the server sicker. | focus: 2
-:::
-
 A timeout is how long the client waits. After that, an error. You can retry GET once. Do not retry POST unless there is an idempotency key. Otherwise two orders. If 429 arrives, do not retry immediately. Wait a little. This meets the Redis rate. Here the word is HTTP. There is no clock in this program, so a timeout did not print.
 
 Connection reuse is HTTP/1.1 keep-alive. Many requests on one TCP. The handshake cost is saved. HTTP/2 has many streams on one connection. The idea: do not open TCP again and again. We showed one request. A second request can sit on the same connection. Not in the code. The name is enough.
 
 ## 4. Next is DNS
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Next is DNS
-subtitle: Like LinkedIn showing the Host name kept before the address
-nodes: Name | Not | Next
-captions: host | a company | dns
-pill: ok | focus
-step: 1. Name | The name is in the Host header. | focus: 0
-step: 2. Not | This is not a company's site. | focus: 1
-step: 3. Next | Next, DNS will turn this name into an address. | focus: 2
-:::
-
 ### 4.1 example.local
-
-:::steps
-title: example.local
-subtitle: Like LinkedIn and example.local
-nodes: Name | Not | Next
-captions: host | a company | dns
-pill: ok | focus
-step: 1. Name | The name is in the Host header. | focus: 0
-step: 2. Not | This is not a company's site. | focus: 1
-step: 3. Next | Next, DNS will turn this name into an address. | focus: 2
-:::
 
 The account of the HTTP chapter: GET /menu HTTP/1.1, Host example.local, 200, body idli. On HTTPS the same request is inside TLS, and the wire is ciphertext. 200 means the data is real. Cookie and cache are names, not a print. We are not writing their path.
 
 The next chapter is DNS. The browser turns the Host name into an IP, then TCP. Without DNS, nobody knows which machine should receive the GET. The address of example.local in the next program will be a documentation range. Right now there is only the name. No live lookup runs in this file.
 
 ### 4.2 What is on the wire
-
-:::steps
-title: What is on the wire
-subtitle: Like LinkedIn and What is on the wire
-nodes: Plain | Cipher | Same
-captions: idli | hidden | 200
-pill: ok | focus
-step: 1. Plain | Plain HTTP shows the body idli. | focus: 0
-step: 2. Cipher | Cipher hides it on HTTPS. | focus: 1
-step: 3. Same | The same status 200 is in both. | focus: 2
-:::
 
 The only difference between the two programs is TLS. The request is the same. The status is the same. The wire is different. In an interview, show these two prints together. Then say the certificate name must match. Then say do not hide an error inside 200. Three points. A company's certificate fingerprint is not here.
 

@@ -15,36 +15,7 @@ Say the trap out loud so you can hear it. The input is controlled for value and 
 
 ## 1. Value and change
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a passenger name shown in an input from state. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Value and change
-subtitle: Like IRCTC showing how the name goes into state on each keystroke
-nodes: Change | Store | Ignore
-captions: Asha | state | submit
-pill: ok | focus
-step: 1. Change | The change event brings Asha. | focus: 0
-step: 2. Store | value becomes Asha. | focus: 1
-step: 3. Ignore | A submit type does not touch the value. | focus: 2
-:::
-
 ### 1.1 Controlled
-
-:::steps
-title: Controlled
-subtitle: Like IRCTC and Controlled
-nodes: Change | Store | Ignore
-captions: Asha | state | submit
-pill: ok | focus
-step: 1. Change | The change event brings Asha. | focus: 0
-step: 2. Store | value becomes Asha. | focus: 1
-step: 3. Ignore | A submit type does not touch the value. | focus: 2
-:::
 
 The pair is the idea to name first. value shows state. onChange receives the event, narrows the type to change, and stores event.value. IRCTC prints narrowed:Asha, then Asha, then rejected, then Asha still. The fourth line proves the rejected event did not clear the name. In JSX the handler is (event) => setName(event.target.value). The model stores event.value the same way. When you speak, keep value separate from onChange.
 
@@ -78,53 +49,13 @@ Asha
 
 ### 1.2 Uncontrolled
 
-:::steps
-title: Uncontrolled
-subtitle: Like IRCTC and Uncontrolled
-nodes: Dom | Submit | Live
-captions: holds | read | harder
-pill: ok | focus
-step: 1. Dom | The DOM holds the value itself. | focus: 0
-step: 2. Submit | Read it once on submit. | focus: 1
-step: 3. Live | Validation in the middle is harder. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Uncontrolled. An uncontrolled input does not take value from state. You read the DOM when you submit. An IRCTC form that only needs the name at the end can be uncontrolled, and the sample's controlled path is the one that updates every change. If you need an error while typing, controlled is the simpler choice. Do not set value without onChange and also expect the DOM to keep letters. That is the frozen input. When you speak, keep controlled separate from uncontrolled.
 
 Say the trap out loud so you can hear it. The input is switched from uncontrolled to controlled when the first change arrives. React warns because the source of truth changed mid-life. Choose one mode for the life of the field. An IRCTC name that starts empty in state should stay controlled, including the empty string. I pick controlled or uncontrolled and stay there. I do not switch after the first key.
 
 ## 2. Submit
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a passenger name shown in an input from state. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Submit
-subtitle: Like IRCTC showing the difference between a blank name and Asha
-nodes: Spaces | Trim | Ok
-captions: empty | Asha | name
-pill: ok | focus
-step: 1. Spaces | Spaces alone are empty. | focus: 0
-step: 2. Trim | Spaces around Asha come off. | focus: 1
-step: 3. Ok | ok:Asha is success. | focus: 2
-:::
-
 ### 2.1 Trim
-
-:::steps
-title: Trim
-subtitle: Like IRCTC and Trim
-nodes: Spaces | Trim | Ok
-captions: empty | Asha | name
-pill: ok | focus
-step: 1. Spaces | Spaces alone are empty. | focus: 0
-step: 2. Trim | Spaces around Asha come off. | focus: 1
-step: 3. Ok | ok:Asha is success. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Trim then test. Trim the string, then treat an empty result as empty. A name with side spaces is still that name. IRCTC prints empty for spaces and ok:Asha for a padded Asha. Do not send the untrimmed string to the booking call. empty here is a field error, not a network error. When you speak, keep empty separate from ok.
 
@@ -153,53 +84,13 @@ ok:Asha
 
 ### 2.2 Stop the reload
 
-:::steps
-title: Stop the reload
-subtitle: Like IRCTC and Stop the reload
-nodes: Enter | Prevent | Check
-captions: submit | first | name
-pill: ok | focus
-step: 1. Enter | Enter submits the form. | focus: 0
-step: 2. Prevent | preventDefault runs first. | focus: 1
-step: 3. Check | Then the name is checked. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is onSubmit. Handle submit on the form, call preventDefault, then run the trim check. Enter and the button both hit that handler. An IRCTC booking form should not reload the page and lose the name the user typed. If a full navigation happens, preventDefault was missing or not on the form event. The events chapter showed the same call. Here it protects the controlled state. When you speak, keep the form event separate from your check.
 
 In review, hunt for this pattern first. preventDefault is only on the button click, and Enter still reloads. Enter submits the form. It does not click the button in every browser the way you hope. Put the handler on the form's onSubmit. An IRCTC user who presses Enter should see empty or ok, not a refreshed blank page. I preventDefault on the form submit so Enter and the button share one path.
 
 ## 3. Errors
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a passenger name shown in an input from state. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Errors
-subtitle: Like IRCTC showing how a field error and a network error stay apart
-nodes: Empty | Text | Net
-captions: name | near | other
-pill: ok | focus
-step: 1. Empty | A blank name is a field error. | focus: 0
-step: 2. Text | The text shows next to the input. | focus: 1
-step: 3. Net | The network is a different message. | focus: 2
-:::
-
 ### 3.1 Next to the field
-
-:::steps
-title: Next to the field
-subtitle: Like IRCTC and Next to the field
-nodes: Empty | Text | Net
-captions: name | near | other
-pill: ok | focus
-step: 1. Empty | A blank name is a field error. | focus: 0
-step: 2. Text | The text shows next to the input. | focus: 1
-step: 3. Net | The network is a different message. | focus: 2
-:::
 
 Field error is the idea to name first. A field error is about that input. Show text next to it. Do not rely on a red border alone. IRCTC can say Enter a passenger name under the box when submit returns empty. A screen reader needs the text, not only a colour. Tie the message to the input with a label and an error id when you build the real markup. When you speak, keep text separate from colour alone.
 
@@ -207,70 +98,19 @@ Retire this slip before it becomes a habit. The only signal is a red outline, an
 
 ### 3.2 Double submit
 
-:::steps
-title: Double submit
-subtitle: Like IRCTC and Double submit
-nodes: First | Busy | Done
-captions: start | off | on
-pill: ok | focus
-step: 1. First | The first click starts the request. | focus: 0
-step: 2. Busy | The button is off while busy. | focus: 1
-step: 3. Done | After ok or error the button opens. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is One booking. Disable submit while the request runs so a second click does not create a second ticket. An IRCTC pay click should send one booking, not two because the button stayed active. Enable the button again on ok and on error, or the user is stuck. busy is a status, like the data-fetching chapter. It is not a reason to clear the name. When you speak, keep busy separate from a second ticket.
 
 Say the trap out loud so you can hear it. The button stays disabled after an error, so the user cannot retry. busy was set true and never cleared on the error branch. Clear busy in both the ok path and the error path. An IRCTC error should leave the name in the box and the button clickable. I disable submit only while the request runs, then I enable it again.
 
 ## 4. How to say it
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a passenger name shown in an input from state. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like IRCTC showing how to explain a controlled form in one paragraph
-nodes: State | Change | Submit
-captions: value | set | check
-pill: ok | focus
-step: 1. State | State holds the value. | focus: 0
-step: 2. Change | onChange writes state. | focus: 1
-step: 3. Submit | Submit trims and checks empty. | focus: 2
-:::
-
 ### 4.1 Three parts
-
-:::steps
-title: Three parts
-subtitle: Like IRCTC and Three parts
-nodes: State | Change | Submit
-captions: value | set | check
-pill: ok | focus
-step: 1. State | State holds the value. | focus: 0
-step: 2. Change | onChange writes state. | focus: 1
-step: 3. Submit | Submit trims and checks empty. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Three parts. State holds the name, onChange updates it, and submit trims and rejects empty after preventDefault. IRCTC's two samples are the change path and the submit path. Say controlled if React state is the source of truth. Mention the label and the text error if they ask about accessibility. When you speak, keep state separate from submit.
 
 Write the wrong move down, then replace it. The answer only says we use a form tag. A form tag without controlled state and without preventDefault still reloads. Name the three parts. An IRCTC form tag alone does not keep Asha in React state. Controlled means state, onChange, and a submit that trims and prevents the reload.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like IRCTC and The model
-nodes: Node | JSX | App
-captions: prints | prose | real
-pill: ok | focus
-step: 1. Node | Node prints the branches. | focus: 0
-step: 2. JSX | JSX stays inline in the prose. | focus: 1
-step: 3. App | A real app uses an input element. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in stores a string and trims a submit. It does not mount an input element. NameInput.js and NameSubmit.js are the IRCTC lesson, marked concept-model. The inline JSX value={name} is the real attribute pair. The file models the result. CI runs the prints, not a browser form. When you speak, keep the model separate from the input element.
 

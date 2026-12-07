@@ -15,38 +15,7 @@ p95 means 95 percent of the samples finished at this time or under it. If p95 is
 
 ## 1. Four kinds
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Four kinds
-subtitle: Like Flipkart showing load, stress, soak, spike
-nodes: Load | Stress | Steady | Break
-captions: 50 | past | hold | watch
-pill: ok | focus
-step: 1. Load | 50 users stay steady. | focus: 0
-step: 2. Stress | The count goes past the limit. | focus: 1
-step: 3. Steady | Load is not there to break the system. | focus: 2
-step: 4. Break | Stress looks for where it broke. | focus: 3
-:::
-
 ### 1.1 Load and stress
-
-:::steps
-title: Load and stress
-subtitle: Like Flipkart and Load and stress
-nodes: Load | Stress | Steady | Break
-captions: 50 | past | hold | watch
-pill: ok | focus
-step: 1. Load | 50 users stay steady. | focus: 0
-step: 2. Stress | The count goes past the limit. | focus: 1
-step: 3. Steady | Load is not there to break the system. | focus: 2
-step: 4. Break | Stress looks for where it broke. | focus: 3
-:::
 
 The aim of a load test is to see whether the system still does its job at a chosen count. In this lesson that count is 50. That is not a Flipkart peak. You keep 50 steady. You do not jump to 500. Stress is different. Stress walks past the limit on purpose so you can see what broke first: an error, a timeout, or a very slow reply. Do not give both the same name. In an interview, say load holds a count and stress walks past it. Always label the number as an assumption.
 
@@ -54,56 +23,13 @@ A fresher turns stress into the everyday test. The everyday test should be load,
 
 ### 1.2 Soak and spike
 
-:::steps
-title: Soak and spike
-subtitle: Like Flipkart and Soak and spike
-nodes: Soak | Spike | Leak | Jump
-captions: long | sudden | slow | fast
-pill: ok | focus
-step: 1. Soak | A long run shows a leak. | focus: 0
-step: 2. Spike | A sudden jump is a different question. | focus: 1
-step: 3. Leak | At the start everything looks fine. | focus: 2
-step: 4. Jump | A spike hides inside an average. | focus: 3
-:::
-
 A soak test runs long so you can catch a bug that does not show in the first minute. Memory can grow slowly. A connection pool can empty slowly. In this lesson you only read the idea. You do not run it for hours. A spike asks a different question. What happens if users jump from 5 to 200 at once. A story like a booking rush comes in a later chapter. Here it is only a name. You claim no flash sale at Flipkart. Do not hide either test inside an average response. An average makes a spike disappear.
 
 Remember the four kinds. Load is steady. Stress is past the limit. Soak is long. A spike is sudden. A shop like Flipkart might run several of these. You do not know their schedule. You write a classroom schedule: 50 users, p95 800 ms, and tool started false. This file can live in git. It does not start a server. When you have a project, the team will choose its own count. Until then, do not remove the assumption label.
 
 ## 2. What you measure
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: What you measure
-subtitle: Like Flipkart showing time, errors, and count
-nodes: p50 | p95 | p99 | Avg
-captions: middle | tail | far | hides
-pill: ok | focus
-step: 1. p50 | This is the middle sample. | focus: 0
-step: 2. p95 | 95 percent finished within this. | focus: 1
-step: 3. p99 | This is the farther tail. | focus: 2
-step: 4. Avg | An average hides the tail. | focus: 3
-:::
-
 ### 2.1 Time
-
-:::steps
-title: Time
-subtitle: Like Flipkart and Time
-nodes: p50 | p95 | p99 | Avg
-captions: middle | tail | far | hides
-pill: ok | focus
-step: 1. p50 | This is the middle sample. | focus: 0
-step: 2. p95 | 95 percent finished within this. | focus: 1
-step: 3. p99 | This is the farther tail. | focus: 2
-step: 4. Avg | An average hides the tail. | focus: 3
-:::
 
 Do not read only the average. An average hides a few slow users. p95 shows those slow users without letting one outlier become the whole story. In this lesson p95 is 800 ms. p99 can sit farther out, and this page does not give that number. You do not invent a Flipkart service target. You say: in this lesson, p95 is 800 ms, and that is an assumption. If a later table shows p95 rising, look at the error rate first, then at time. They are different columns.
 
@@ -111,56 +37,13 @@ Time means something only when you also write how many requests there were. p95 
 
 ### 2.2 Errors
 
-:::steps
-title: Errors
-subtitle: Like Flipkart and Errors
-nodes: Pass | Fail | Rate | Stop
-captions: 200 | timeout | share | gate
-pill: ok | focus
-step: 1. Pass | A right status is one sample. | focus: 0
-step: 2. Fail | A timeout is also a fail. | focus: 1
-step: 3. Rate | Divide fails by requests. | focus: 2
-step: 4. Stop | If the rate rises, do not push further. | focus: 3
-:::
-
 Hiding every error is wrong, and calling the site down for every error is also wrong. Error rate divides fails by total requests. This page has no rate number. A later chapter will use 1000 requests and 10 errors as a lesson assumption, which is 1 percent. Here you only have the idea. You do not know an error budget at Flipkart. Do not write a timeout as a pass. A slow 200 is a different column. A 500 is a different column. Putting both in one fail bucket makes the report cloudy.
 
 When the error rate rises, do not raise the count. Stop first and see what is failing. This is not a quality gate. A quality gate is a pipeline rule that stops a release when a chosen check fails. That idea arrives in detail in a CI chapter. Here the stop belongs to performance. Giving a Flipkart checkout more load while errors are already running is wrong even in a classroom. You see tool_started false in the plan file. That means the server never started. Read the example output. Do not call it a measured graph.
 
 ## 3. What you do not claim
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: What you do not claim
-subtitle: Like Flipkart showing assumption only
-nodes: Write | Say | Skip | Ask
-captions: assumption | lesson | secret | team
-pill: ok | focus
-step: 1. Write | Write the label on the file. | focus: 0
-step: 2. Say | Say lesson assumption. | focus: 1
-step: 3. Skip | Do not invent a private number. | focus: 2
-step: 4. Ask | The real count will come from the team. | focus: 3
-:::
-
 ### 3.1 The label
-
-:::steps
-title: The label
-subtitle: Like Flipkart and The label
-nodes: Write | Say | Skip | Ask
-captions: assumption | lesson | secret | team
-pill: ok | focus
-step: 1. Write | Write the label on the file. | focus: 0
-step: 2. Say | Say lesson assumption. | focus: 1
-step: 3. Skip | Do not invent a private number. | focus: 2
-step: 4. Ask | The real count will come from the team. | focus: 3
-:::
 
 Write a label next to every number: lesson assumption. Without the label, 50 users becomes Flipkart traffic inside the reader's head. You do not know that traffic. You also do not know their server count. So you do not write it. If an interview asks how many users you need, say you start from a lesson count and you replace it when the team gives a real target. The target is theirs. Your job is the label. In the file, users 50 and the label lesson assumption sit together.
 
@@ -168,56 +51,13 @@ A tool that does not run is also a label. The JMeter window will not open on thi
 
 ### 3.2 A bad compare
 
-:::steps
-title: A bad compare
-subtitle: Like Flipkart and A bad compare
-nodes: Shop | Bank | Ride | Own
-captions: different | different | different | lesson
-pill: ok | focus
-step: 1. Shop | A shop count is not a bank count. | focus: 0
-step: 2. Bank | Payment time is different. | focus: 1
-step: 3. Ride | A ride spike is different. | focus: 2
-step: 4. Own | Keep your own lesson number. | focus: 3
-:::
-
 Do not stick 50 users onto Flipkart, PhonePe, and IRCTC at once. The three jobs differ. One lesson number belongs to one question. When you write a peak of 200 in the scenario chapter, that will also be an assumption, not a ticket line at IRCTC. Here, 50 is part of a checkout plan. Do not compare it with another company's dashboard. A compare is fair only when both numbers come from the same system, the same day, and the same test. That day is not on this page.
 
 Assignment: write a new yaml with load_users 20, stress_users 40, the label lesson assumption, and tool_started false. Do not write a Flipkart product id. Do not invent a p95 until you have measured it, and there will be no measurement here. Keep the file in git. Do not start a server. In the example output, show both 20 and 40, and write one line that says not live traffic.
 
 ## 4. What comes next
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: What comes next
-subtitle: Like Flipkart showing tools, then numbers
-nodes: GUI | Script | Off | Read
-captions: jmeter | k6 | not started | file
-pill: ok | focus
-step: 1. GUI | JMeter shows a plan. | focus: 0
-step: 2. Script | k6 shows a script. | focus: 1
-step: 3. Off | Neither one starts. | focus: 2
-step: 4. Read | You read the file. | focus: 3
-:::
-
 ### 4.1 JMeter and k6
-
-:::steps
-title: JMeter and k6
-subtitle: Like Flipkart and JMeter and k6
-nodes: GUI | Script | Off | Read
-captions: jmeter | k6 | not started | file
-pill: ok | focus
-step: 1. GUI | JMeter shows a plan. | focus: 0
-step: 2. Script | k6 shows a script. | focus: 1
-step: 3. Off | Neither one starts. | focus: 2
-step: 4. Read | You read the file. | focus: 3
-:::
 
 The next chapter has a JMeter thread group: 20 users, a ramp of 10 seconds, a lesson assumption. After that, a k6 script idea: 10 virtual users, 30 seconds. Neither tool will start in this course. You will recognize the shape. A shop like Flipkart might use one of them. You ask. You do not assume. The shape is how many users, how long, and what label. Without those three, a plan is thin. Write those three before you memorize buttons in a window.
 
@@ -225,55 +65,15 @@ In the results chapter you will read 1000 requests, 10 errors, and a p95 of 450 
 
 ### 4.2 Remember
 
-:::steps
-title: Remember
-subtitle: Like Flipkart and Remember
-nodes: Four | p95 | Label | Off
-captions: kinds | tail | assumption | tools
-pill: ok | focus
-step: 1. Four | Load, stress, soak, spike. | focus: 0
-step: 2. p95 | 95 percent finished within this time. | focus: 1
-step: 3. Label | Every number is an assumption. | focus: 2
-step: 4. Off | The tool does not start. | focus: 3
-:::
-
 Four lines for an interview. Load is steady, stress is past the limit, soak is long, and a spike is sudden. p95 is a tail, not an average. Every number is marked lesson assumption. JMeter and k6 do not start on this page. Flipkart is only the story. 50 users is not their traffic. You can show the plan yaml. That completes the chapter.
 
 The next page is the shape of JMeter, still without the window. You can say thread group. You can say ramp. You can also say the process did not start. Those three sentences take a fresher behind the tool without a lie. You do not need a Flipkart account. The file is enough.
 
 ## 5. Commands and config
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Config
-subtitle: Like Flipkart reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Flipkart keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This is a plan file. 50 users and 800 ms are lesson assumptions. JMeter does not start.
 
@@ -297,16 +97,6 @@ not Flipkart traffic
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Flipkart running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

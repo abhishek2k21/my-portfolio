@@ -16,38 +16,7 @@ Scripts SQLite pe chalti hain. Rating aur price lesson numbers hain. [SQL CRUD](
 
 ## 1. WHERE and comparisons
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: sirf Delhi ke veg kitchens dikha hai.
-en: IRCTC shows only the veg kitchens in Delhi. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Keep the true rows
-subtitle: Jaise IRCTC Delhi aur veg dono true maange
-nodes: 4 rows | AND | id 1
-captions: start | both true | kept
-pill: ok | one row
-step: 3. City | Delhi true hai id 1 aur 2 pe | focus: 2
-step: 3. Veg | Sirf id 1 pe veg bhi 1 hai | focus: 2
-step: 3. Result | Spice gir jaati hai | focus: 2
-step: 1. 4 rows | "Keep the true rows" mein 4 rows pehla stop hai, AND se pehle. Neeche likha "start" batata hai ki is stop pe kya dekhna hai: 4 rows ka matlab yahan start hai. | focus: 0
-step: 2. AND | "Keep the true rows" mein AND 4 rows aur id 1 ke beech hai. Neeche likha "both true" batata hai ki is stop pe kya dekhna hai: AND ka matlab yahan both true hai. | focus: 1
-:::
-
 ### 1.1 Operators
-
-:::steps
-title: Operators
-subtitle: Jaise Operators ko chhote example se trace karo
-nodes: = | <> | != | <
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. = | aur dono "barabar nahi" hain. | focus: 0
-step: 2. <> | Text pe order alphabet jaisa hota hai, isliye numbers ko text mat banao warna kabhi se bada dikhta hai. | focus: 1
-step: 3. != | sirf true rows rakhta hai. | focus: 2
-step: 4. < | False aur unknown dono girte hain. | focus: 3
-:::
 
 `=` barabar hai. `<>` aur `!=` dono "barabar nahi" hain. `<`, `>`, `<=`, `>=` order hain. Text pe order alphabet jaisa hota hai, isliye numbers ko text mat banao warna `'9'` kabhi `'10'` se bada dikhta hai. `WHERE` sirf true rows rakhta hai. False aur unknown dono girte hain.
 
@@ -147,38 +116,7 @@ id
 
 ## 2. AND, OR, NOT, and three-valued logic
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.
-en: Uber keeps a kitchen only when veg is true and the closed flag is false. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Unknown is not false
-subtitle: Jaise Uber unknown rating ko true na maane
-nodes: true | unknown | false
-captions: keep | drop | drop
-pill: warn | 3 values
-step: 2. AND | Dono true chahiye, unknown poori line gira deta hai | focus: 1
-step: 2. OR | Ek true kaafi hai, unknown doosre pe depend karta hai | focus: 1
-step: 2. NOT | NOT unknown bhi unknown hai | focus: 1
-step: 1. true | "Unknown is not false" mein true pehla stop hai, unknown se pehle. Neeche likha "keep" batata hai ki is stop pe kya dekhna hai: true ka matlab yahan keep hai. | focus: 0
-step: 3. false | "Unknown is not false" mein false aakhri stop hai, unknown ke baad. Neeche likha "drop" batata hai ki is stop pe kya dekhna hai: false ka matlab yahan drop hai. | focus: 2
-:::
-
 ### 2.1 Precedence
-
-:::steps
-title: Precedence
-subtitle: Jaise Precedence ko chhote example se trace karo
-nodes: AND | OR | ka matlab hai | NOT
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. AND | se pehle banta hai, jaise gunah jod se pehle. | focus: 0
-step: 2. OR | Jo aap soch rahe ho agar brackets na hon, woh aksar ulta hota hai. | focus: 1
-step: 3. ka matlab hai | un rows ko rakhta hai jahan veg 1 nahi hai. | focus: 2
-step: 4. NOT | Is sample mein sirf id 2. | focus: 3
-:::
 
 `AND` `OR` se pehle banta hai, jaise gunah jod se pehle. `city = 'Delhi' OR city = 'Pune' AND veg = 1` ka matlab hai `city = 'Delhi' OR (city = 'Pune' AND veg = 1)`. Jo aap soch rahe ho agar brackets na hon, woh aksar ulta hota hai. Brackets likho. `NOT` sabse pehle lagta hai. `NOT veg = 1` un rows ko rakhta hai jahan veg 1 nahi hai. Is sample mein sirf id 2.
 
@@ -221,37 +159,7 @@ Doosri query mein `rating = NULL` kabhi true nahi hota. Jo rows bachi hain woh s
 
 ## 3. IN, BETWEEN, LIKE, and IS NULL
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek size range aur ek naam ke prefix se sku chun hai.
-en: Google Maps picks a sku by a size range and a name prefix. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Four filters
-subtitle: Jaise Google Maps range, list, prefix, aur unknown alag rakhe
-nodes: IN | BETWEEN | LIKE | IS NULL
-captions: list | range | pattern | unknown
-pill: ok | named tests
-step: 2. IN aur BETWEEN | List aur band range, NULL dono se bahar | focus: 1
-step: 3. LIKE | A% prefix hai, %a% beech mein hai | focus: 2
-step: 4. IS NULL | Sirf unknown, barabar wala test nahi | focus: 3
-step: 1. IN | "Four filters" mein IN pehla stop hai, BETWEEN se pehle. Neeche likha "list" batata hai ki is stop pe kya dekhna hai: IN ka matlab yahan list hai. | focus: 0
-:::
-
 ### 3.1 Lists and ranges
-
-:::steps
-title: Lists and ranges
-subtitle: Jaise Lists and ranges ko chhote example se trace karo
-nodes: city IN ('Delhi','Pune') | IN | NOT IN | rating BETWEEN 4 AND 5
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. city IN ('Delhi','Pune') | un dono mein se koi bhi ho. | focus: 0
-step: 2. IN | khali list pe alag engine alag error dete hain. | focus: 1
-step: 3. NOT IN | agle subquery chapter mein NULL ki wajah se poori query khali kar sakta hai. | focus: 2
-step: 4. rating BETWEEN 4 AND 5 | Yahan list mein NULL nahi hai. | focus: 3
-:::
 
 `city IN ('Delhi','Pune')` un dono mein se koi bhi ho. `IN` khali list pe alag engine alag error dete hain. `NOT IN` agle subquery chapter mein NULL ki wajah se poori query khali kar sakta hai. Yahan list mein NULL nahi hai. `rating BETWEEN 4 AND 5` ka matlab `rating >= 4 AND rating <= 5` hai. Range band hai: 4 aur 5 dono andar hain. NULL rating BETWEEN mein nahi aata. Coast isliye bahar hai. Spice ki 3 bhi bahar hai.
 
@@ -310,36 +218,7 @@ id
 
 ## 4. DISTINCT, ORDER BY, LIMIT, OFFSET
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.
-en: Zomato builds a unique city list and show the two highest fares. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Sort, then cut
-subtitle: Jaise Zomato pehle sort kare, phir do rows kaate
-nodes: DISTINCT | ORDER | LIMIT
-captions: unique | sequence | cut
-pill: ok | top 2
-step: 1. DISTINCT | Anand ek baar | focus: 0
-step: 2. NULLS LAST | Unknown city ant mein | focus: 1
-step: 3. LIMIT 2 | Sirf pehli do sorted rows | focus: 2
-:::
-
 ### 4.1 Unique names and NULL order
-
-:::steps
-title: Unique names and NULL order
-subtitle: Jaise Unique names and NULL order ko chhote example se trace karo
-nodes: DISTINCT name | ORDER BY name | DISTINCT | SELECT DISTINCT city, name
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. DISTINCT name | do Anand ko ek kar deta hai. | focus: 0
-step: 2. ORDER BY name | Order ke bina distinct ka order wada nahi hai. | focus: 1
-step: 3. DISTINCT | Anand, Coast, Spice deta hai. | focus: 2
-step: 4. SELECT DISTINCT city, name | poori selected row pe lagta hai. | focus: 3
-:::
 
 `DISTINCT name` do Anand ko ek kar deta hai. Order ke bina distinct ka order wada nahi hai. `ORDER BY name` Anand, Coast, Spice deta hai. `DISTINCT` poori selected row pe lagta hai. `SELECT DISTINCT city, name` tab do Anand alag rehte hain jab city alag ho. Sirf naam unique chahiye to sirf naam select karo, ya `GROUP BY` use karo jab aap count bhi maangte ho.
 
@@ -431,56 +310,13 @@ id
 
 ## 5. Logical order of a query
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hle filter kare, phir heading banaye, phir sort kare.
-en: Swiggy filters first, build the heading second, and sort third. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Written order is not run order
-subtitle: Jaise Swiggy WHERE ko SELECT se pehle chalaye
-nodes: FROM | WHERE | SELECT | ORDER | LIMIT
-captions: rows | keep | headings | sort | cut
-pill: ok | logical
-step: 2. FROM aur WHERE | Rows chunti hain, alias abhi nahi | focus: 1
-step: 3. SELECT | Heading aur expression | focus: 2
-step: 5. ORDER BY phir LIMIT | Ant mein kaatna | focus: 4
-step: 1. FROM | "Written order is not run order" mein FROM pehla stop hai, WHERE se pehle. Neeche likha "rows" batata hai ki is stop pe kya dekhna hai: FROM ka matlab yahan rows hai. | focus: 0
-step: 4. ORDER | "Written order is not run order" mein ORDER SELECT aur LIMIT ke beech hai. Neeche likha "sort" batata hai ki is stop pe kya dekhna hai: ORDER ka matlab yahan sort hai. | focus: 3
-:::
-
 ### 5.1 The sequence
-
-:::steps
-title: The sequence
-subtitle: Jaise The sequence ko chhote example se trace karo
-nodes: FROM | WHERE | GROUP BY | HAVING
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. FROM | Logical order yeh hai: FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. | focus: 0
-step: 2. WHERE | Is chapter mein group nahi hai, lekin order wahi hai. | focus: 1
-step: 3. GROUP BY | Engine se shuru karti hai. | focus: 2
-step: 4. HAVING | Isliye mein ka alias aksar nahi dikhta. | focus: 3
-:::
 
 Logical order yeh hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. Is chapter mein group nahi hai, lekin order wahi hai. Aap query `SELECT` se likhte ho. Engine `FROM` se shuru karti hai. Isliye `WHERE` mein `SELECT` ka alias aksar nahi dikhta. `ORDER BY` alias dekh sakta hai, kyunki woh `SELECT` ke baad aata hai. SQLite `ORDER BY` mein alias maan leta hai. `WHERE rupees > 3` fail ho sakta hai agar `rupees` sirf `AS` ho. Column ka asal naam `WHERE` mein likho.
 
 `DISTINCT` `ORDER BY` se pehle hota hai. Aap unique rows banate ho, phir unhe sort karte ho. `LIMIT` sabse ant mein kaatta hai. Pehle sort, phir kaato. Ulta sochoge to "koi bhi do" milenge, "sabse unche do" nahi.
 
 ### 5.2 What the optimizer may change
-
-:::steps
-title: What the optimizer may change
-subtitle: Jaise What the optimizer may change ko chhote example se trace karo
-nodes: WHERE | LIMIT | EXPLAIN | = NULL
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. WHERE | Logical order matlab hai result ka matlab kya hai. | focus: 0
-step: 2. LIMIT | Engine andar se index use karke kaam chhota kar sakti hai, jab tak result wahi rahe. | focus: 1
-step: 3. EXPLAIN | Aap ko se pehle maan ke samajhte ho. | focus: 2
-step: 4. = NULL | Planner scan chhod kar search kar sakti hai. | focus: 3
-:::
 
 Logical order matlab hai result ka matlab kya hai. Engine andar se index use karke kaam chhota kar sakti hai, jab tak result wahi rahe. Aap `WHERE` ko `LIMIT` se pehle maan ke samajhte ho. Planner scan chhod kar search kar sakti hai. Matlab nahi badalta. Plan badalta hai. `EXPLAIN` yeh plan dikhata hai. Woh indexes aur query optimization ke chapters ka tool hai.
 

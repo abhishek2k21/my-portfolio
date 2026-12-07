@@ -16,41 +16,17 @@ Examples chhote hain, taaki aap ungli pe gino. Pehla array `2, 1, 3, 4` hai. Pre
 
 Backend mein yeh ideas bill ki running total aur ek queue ke last item ko front pe laane jaisi cheezon mein dikhte hain. Pehle chaar slots pe saaf trace karo. Badi list usi rule se chalegi.
 
+:::diagram
+title: Index 0 pehli slot hai
+caption: Paanch values ek array mein hain. Slot 0 mein 4 hai. Length 5 hai, isliye aakhri legal index 4 hai. Index 5 array ke bahar hai.
+lane: [0] 4 | [1] 7 | [2] 3 | [3] 8 | [4] 5
+:::
+
 ## 1. Prefix sums
-
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: cart ki running total pehle se rakhta hai, taaki ek price range ek subtraction se nikal aaye.
-en: IRCTC stores a cart's running total so one price range comes out with a subtraction. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Cart prefix
-subtitle: Jaise IRCTC cart ke prefix total se range bill nikale
-nodes: [2] | [3] | [6] | [10]
-captions: start | so far | so far | all
-pill: ok | one subtract
-step: 1. Pehla item | Prefix seedha us item ki price | focus: 0
-step: 2. Aage jodo | Left ka total plus apni price | focus: 1
-step: 3. Range bill | Ant minus shuru se pehle wala slot | focus: 2
-step: 4. [10] | "Cart prefix" mein [10] aakhri stop hai, [6] ke baad. Neeche likha "all" batata hai ki is stop pe kya dekhna hai: [10] ka matlab yahan all hai. | focus: 3
-:::
 
 Har baar range ko shuru se jodna mehnga ho jaata hai. Prefix us jod ko pehle se rakh leta hai. Ek slot yeh yaad rakhta hai ki yahan tak ka total kya hai.
 
 ### 1.1 Build the prefix
-
-:::steps
-title: Build the prefix
-subtitle: Jaise Build the prefix ko chhote example se trace karo
-nodes: pre[i] | a[0] | a[i] | 2, 1, 3, 4
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. pre[i] | ka matlab hai se tak ka sum, dono ends samet. | focus: 0
-step: 2. a[0] | Yeh wahan tak ka jama hua hisaab hai. | focus: 1
-step: 3. a[i] | Jaise cricket mein har over ke baad scoreboard total dikhati hai, over ka alag run nahi. | focus: 2
-step: 4. 2, 1, 3, 4 | Agla sawal total se nikalta hai, shuru se ginti dobara nahi. | focus: 3
-:::
 
 `pre[i]` ka matlab hai `a[0]` se `a[i]` tak ka sum, dono ends samet. Yeh sirf `a[i]` nahi hai. Yeh wahan tak ka jama hua hisaab hai. Jaise cricket mein har over ke baad scoreboard total dikhati hai, over ka alag run nahi. Agla sawal total se nikalta hai, shuru se ginti dobara nahi.
 
@@ -101,40 +77,9 @@ Pehli line `pre[3]` hai. `2 + 1 + 3 + 4 = 10`. Doosri line `pre[3] - pre[0]` hai
 
 ## 2. Rotate
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: cart ki aakhri item ko front pe lata hai aur baaki items ko ek kadam right khiska hai.
-en: Uber moves the last cart item to the front and shift every other item one step to the right. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Right by one
-subtitle: Jaise Uber cart ka last item front pe aaye
-nodes: 4 | 1 | 2 | 3
-captions: front | shifted | shifted | end
-pill: ok | in place
-step: 1. Last bachaao | 4 ek variable mein, overwrite se pehle | focus: 0
-step: 2. End se likho | Har slot apne left neighbour ko le | focus: 1
-step: 1. Front pe | Saved 4 index 0 pe | focus: 0
-step: 3. 2 | "Right by one" mein 2 1 aur 3 ke beech hai. Neeche likha "shifted" batata hai ki is stop pe kya dekhna hai: 2 ka matlab yahan shifted hai. | focus: 2
-step: 4. 3 | "Right by one" mein 3 aakhri stop hai, 2 ke baad. Neeche likha "end" batata hai ki is stop pe kya dekhna hai: 3 ka matlab yahan end hai. | focus: 3
-:::
-
 Right rotate by one ka matlab hai har value ek index aage chali jaaye. Jo value aakhri slot pe thi, woh front pe aa jaaye. Array ki length nahi badalti. Sirf values ghoomti hain.
 
 ### 2.1 Right by one
-
-:::steps
-title: Right by one
-subtitle: Jaise Right by one ko chhote example se trace karo
-nodes: 1, 2, 3, 4 | 4, 1, 2, 3 | 4 | 3
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1, 2, 3, 4 | Right by one ke baad hum chahte hain. | focus: 0
-step: 2. 4, 1, 2, 3 | jo index pe tha, woh index pe hai. | focus: 1
-step: 3. 4 | jo index pe tha, woh index pe hai. | focus: 2
-step: 4. 3 | Koi number naya nahi bana. | focus: 3
-:::
 
 Array `1, 2, 3, 4` hai. Right by one ke baad hum `4, 1, 2, 3` chahte hain. `4` jo index `3` pe tha, woh index `0` pe hai. `1` jo index `0` pe tha, woh index `1` pe hai. `2` ek kadam right. `3` ek kadam right. Koi number naya nahi bana. Koi number delete nahi hua. Sab wahi chaar hain, bas unki jagah badli hai.
 
@@ -187,39 +132,9 @@ Shuru ki line `1, 2, 3, 4` thi. Right by one ke baad line `4, 1, 2, 3` hai. `a[0
 
 ## 3. Habits
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi.
-en: Google Maps writes a fixed cart only from index 0 through length minus one, because the next slot does not exist. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Safe slots
-subtitle: Jaise Google Maps cart ke index 0 se aakhri slot tak hi chalain
-nodes: [0] | [1] | [2] | [3]
-captions: ok | ok | ok | last
-pill: bad | no [4]
-step: 4. Length 4 | Valid indexes 0, 1, 2, aur 3 | focus: 3
-step: 2. Ek aage | Slot 4 crash karta hai | focus: 1
-step: 3. Range | Hataane wala index start se ek pehle hai | focus: 2
-step: 1. [0] | "Safe slots" mein [0] pehla stop hai, [1] se pehle. Neeche likha "ok" batata hai ki is stop pe kya dekhna hai: [0] ka matlab yahan ok hai. | focus: 0
-:::
-
 Yeh dono programs naye syntax nahi sikhate. Woh purani do galtiyan pakadte hain. Size fixed hai. Index ek se ulajh jaata hai.
 
 ### 3.1 Fixed size
-
-:::steps
-title: Fixed size
-subtitle: Jaise Fixed size ko chhote example se trace karo
-nodes: new int[a.length] | a[4] | 4 | 0, 1, 2, 3
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. new int[a.length] | utne hi slots banata hai jitne abhi hain. | focus: 0
-step: 2. a[4] | Chaar numbers pe chaar slots. | focus: 1
-step: 3. 4 | Aap nahi likh sakte jab length hai. | focus: 2
-step: 4. 0, 1, 2, 3 | Rotate paanchva slot nahi kholta. | focus: 3
-:::
 
 `new int[a.length]` utne hi slots banata hai jitne abhi hain. Chaar numbers pe chaar slots. Aap `a[4]` nahi likh sakte jab length `4` hai. Valid indexes `0, 1, 2, 3` hain. Rotate paanchva slot nahi kholta. Woh chaar slots ke andar values ghumata hai. Prefix bhi doosri tray mein utni hi length maangta hai. Lambi tray khud nahi badhti.
 
@@ -241,41 +156,9 @@ In galtiyon ko ek baar paper pe likh ke chalao. `2, 1, 3, 4` ka prefix khud bana
 
 ## 4. Kadane's algorithm
 
-:::company
-name: Zomato
-hi: Zomato roz ke trip profit ki line se sabse bada lagatar hissa nikal hai. Kadane wahi running sum rakhta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
-en: Zomato scans a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Best consecutive profit
-subtitle: Jaise Zomato roz ke profit ka sabse bada hissa chune
-nodes: -2 | 1 | 6 | -1
-captions: start | restart | best window | all negative
-pill: ok | O(n)
-step: 1. Shuru | Pehla din -2 hai, abhi yahi best hai | focus: 0
-step: 1. Restart | 1, purane -2 mein judne se behtar hai | focus: 0
-step: 4. Best window | 4, -1, 2, 1 milkar 6 banate hain | focus: 3
-step: 4. All negative | -3, -1, -2 mein sabse kam bura -1 hai | focus: 3
-step: 2. 1 | "Best consecutive profit" mein 1 -2 aur 6 ke beech hai. Neeche likha "restart" batata hai ki is stop pe kya dekhna hai: 1 ka matlab yahan restart hai. | focus: 1
-step: 3. 6 | "Best consecutive profit" mein 6 1 aur -1 ke beech hai. Neeche likha "best window" batata hai ki is stop pe kya dekhna hai: 6 ka matlab yahan best window hai. | focus: 2
-:::
-
 Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho. Lagatar ka matlab beech mein koi index chhoot nahi sakta. Poori array ka sum alag sawal hai. Yahan aap koi bhi shuru aur koi bhi ant chun sakte ho, bas beech ka hissa poora aana chahiye.
 
 ### 4.1 The running sum
-
-:::steps
-title: The running sum
-subtitle: Jaise The running sum ko chhote example se trace karo
-nodes: -2, 1, -3, 4, -1, 2, 1, -5,  | cur | best | -2
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. -2, 1, -3, 4, -1, 2, 1, -5, | abhi wale hisse ka sum hai. | focus: 0
-step: 2. cur | ab tak ka sabse bada sum hai. | focus: 1
-step: 3. best | Dono pehle element se shuru hote hain, yahan -2. | focus: 2
-step: 4. -2 | Har agle index pe ek faisla hai. | focus: 3
-:::
 
 Sample yeh hai: `-2, 1, -3, 4, -1, 2, 1, -5, 4`. Do numbers yaad rakho. `cur` abhi wale hisse ka sum hai. `best` ab tak ka sabse bada sum hai. Dono pehle element se shuru hote hain, yahan `-2`.
 
@@ -304,18 +187,6 @@ Har index ek baar dikhta hai. Nested loop har shuru aur har ant ki jodi dekhta, 
 Khali array is method ke liye allowed nahi hai. `a[0]` padhte hi program gir jaayega. Caller ko pehle length check karni chahiye. Ek element pe loop chalti hi nahi. Woh element hi best hai, chahe woh negative ho.
 
 ### 4.2 All negative, and a zero
-
-:::steps
-title: All negative, and a zero
-subtitle: Jaise All negative, and a zero ko chhote example se trace karo
-nodes: -3, -1, -2 | cur | best | -3
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. -3, -1, -2 | -3 + -1 hai -4, jo akela -1 se chhota hai. | focus: 0
-step: 2. cur | best bhi -1, kyunki -1 bada hai -3 se. | focus: 1
-step: 3. best | Akela usse chhota hai, ho jaata hai. | focus: 2
-step: 4. -3 | Yahan "sum zero se neeche gira to hissa chhod do" wala rule adhoora hai. | focus: 3
-:::
 
 Doosra sample `-3, -1, -2` hai. Pehla `cur` aur `best` `-3` hain. `-1` aata hai. `-3 + -1` hai `-4`, jo akela `-1` se chhota hai. `cur` ban ke `-1`. `best` bhi `-1`, kyunki `-1` bada hai `-3` se. `-2` aata hai. `-1 + -2` hai `-3`. Akela `-2` usse chhota hai, `cur` `-2` ho jaata hai. `best` `-1` pe rukta hai.
 

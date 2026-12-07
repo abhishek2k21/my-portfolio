@@ -12,42 +12,19 @@ Sync and async between services is a rule you should be able to say out loud in 
 
 The chapter walks four stops: A sync call, When sync is right, An async event, and Choosing. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: an event can arrive twice. The consumer should not send two mails by processing order 12 twice. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
+:::diagram
+title: The call waits until the timeout
+caption: Orders waits for payments on this call. If payments is slow, the request stays open until the timeout. The timeout is the cap on that wait.
+lane: orders | HTTP call | payments
+:::
+
 ## 1. A sync call
-
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: A sync call
-subtitle: Like Flipkart showing order 12 waiting for payment
-nodes: Call | Wait | Answer
-captions: payment | blocks | 100
-pill: ok | focus
-step: 1. Call | Waiting means the caller thread does not move on until the response arrives. | focus: 0
-step: 2. Wait | Order 12 writes paid 100 on a sync payment only when payment sends the answer. | focus: 1
-step: 3. Answer | Give the wait a timeout. Without a timeout the caller can stop forever. | focus: 2
-:::
 
 Learn the rule by executing it once. A sync call does not return until the other service sends an answer. The execution is small on purpose: order 12, amount 100. Order 12 waits for payment 100 and only then confirms. After that execution, A sync call is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. A long sync chain makes one slow service slow everyone down. If you describe only the green case, a reviewer will ask what A sync call does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 The caller waits
-
-:::steps
-title: The caller waits
-subtitle: Like Flipkart and The caller waits
-nodes: Call | Wait | Answer
-captions: payment | blocks | 100
-pill: ok | focus
-step: 1. Call | Waiting means the caller thread does not move on until the response arrives. | focus: 0
-step: 2. Wait | Order 12 writes paid 100 on a sync payment only when payment sends the answer. | focus: 1
-step: 3. Answer | Give the wait a timeout. Without a timeout the caller can stop forever. | focus: 2
-:::
 
 The caller waits means this in plain words. Waiting means the caller thread does not move on until the response arrives. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 writes paid 100 on a sync payment only when payment sends the answer. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -74,40 +51,11 @@ sync order 12 paid 100 waited true
 
 ### 1.2 The user is on the spinner
 
-:::steps
-title: The user is on the spinner
-subtitle: Like Flipkart and The user is on the spinner
-nodes: Screen | Wait | Truth
-captions: spinner | payment | then show
-pill: ok | focus
-step: 1. Screen | The spinner turns because the user is waiting for the answer the sync call will bring. | focus: 0
-step: 2. Wait | The spinner for order 12 and amount 100 stops when the truth from payment arrives. | focus: 1
-step: 3. Truth | Showing paid behind the spinner by returning 202 first becomes a lie. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The spinner for order 12 and amount 100 stops when the truth from payment arrives. Call this part The user is on the spinner. The spinner turns because the user is waiting for the answer the sync call will bring. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Showing paid behind the spinner by returning 202 first becomes a lie. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave The user is on the spinner unfinished if you skip that line.
 
 ## 2. When sync is right
-
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: When sync is right
-subtitle: Like Flipkart showing order 12 not confirmed without payment
-nodes: Pay | Then | Confirm
-captions: 100 | answer | order 12
-pill: ok | focus
-step: 1. Pay | Payment comes before confirm because an order without money is not true yet. | focus: 0
-step: 2. Then | Order 12 does not confirm without amount 100. | focus: 1
-step: 3. Confirm | Showing pending payment as confirmed creates a crowd of later cancellations. | focus: 2
-:::
 
 Hold the helper story to one order. Sync is right when the next decision depends on that answer. Do the arithmetic or the status check out loud. Order 12 is confirmed only when amount 100 has been paid. That concrete line is the whole point of studying When sync is right with amount 100.
 
@@ -115,33 +63,11 @@ Before you close the page, say the break without looking. A decision that can ch
 
 ### 2.1 Payment before confirm
 
-:::steps
-title: Payment before confirm
-subtitle: Like Flipkart and Payment before confirm
-nodes: Pay | Then | Confirm
-captions: 100 | answer | order 12
-pill: ok | focus
-step: 1. Pay | Payment comes before confirm because an order without money is not true yet. | focus: 0
-step: 2. Then | Order 12 does not confirm without amount 100. | focus: 1
-step: 3. Confirm | Showing pending payment as confirmed creates a crowd of later cancellations. | focus: 2
-:::
-
 Read this as a bug you want to prevent. Payment comes before confirm because an order without money is not true yet. The safe walk uses order 12 and amount 100. Order 12 does not confirm without amount 100. That is Payment before confirm with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Showing pending payment as confirmed creates a crowd of later cancellations. Keep amount 100 as the good input for Payment before confirm, then show the input that must not follow the same branch. That pair is the answer. Keep the name Payment before confirm tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 2.2 The amount must be known now
-
-:::steps
-title: The amount must be known now
-subtitle: Like Flipkart and The amount must be known now
-nodes: Need | 100 | Branch
-captions: decide | known | ship or not
-pill: ok | focus
-step: 1. Need | The next branch is chosen only when the amount is known. A guess is not enough. | focus: 0
-step: 2. 100 | Order 12 takes the ship branch only after amount 100 is known, not before. | focus: 1
-step: 3. Branch | Moving on with a default amount creates both the wrong stock move and the wrong bill. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Order 12 takes the ship branch only after amount 100 is known, not before. On the right write the name The amount must be known now. The next branch is chosen only when the amount is known. A guess is not enough. The two sides belong together, or the answer is only a slogan.
 
@@ -149,40 +75,11 @@ A service that only rehearses the success path will ship the bug. Moving on with
 
 ## 3. An async event
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: An async event
-subtitle: Like Flipkart showing an event for order 12 mailing later
-nodes: Commit | Event | 202
-captions: row saved | OrderPlaced | accepted
-pill: ok | focus
-step: 1. Commit | The event name should be past tense, because it reports work that already happened. | focus: 0
-step: 2. Event | After the commit for order 12, OrderPlaced goes out with id 12 and the caller receives 202. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. 202 | Do not put the whole order object in the event if amount 100 can change later. Send the id and let the consumer read the current row. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. When order 12 is placed, an OrderPlaced event goes out and the response can be 202. Keep order 12 and amount 100 as the sample beside this case. Call this part An async event. An event is a message that says something already happened. A consumer reads it later. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If you send the event before the database commit, the consumer can read a row that has been rolled back. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave An async event unfinished if you skip that line.
 
 ### 3.1 Publish OrderPlaced
-
-:::steps
-title: Publish OrderPlaced
-subtitle: Like Flipkart and Publish OrderPlaced
-nodes: Commit | Event | 202
-captions: row saved | OrderPlaced | accepted
-pill: ok | focus
-step: 1. Commit | The event name should be past tense, because it reports work that already happened. | focus: 0
-step: 2. Event | After the commit for order 12, OrderPlaced goes out with id 12 and the caller receives 202. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. 202 | Do not put the whole order object in the event if amount 100 can change later. Send the id and let the consumer read the current row. | focus: 2
-:::
 
 A reviewer asks what Publish OrderPlaced changes for a single request. The event name should be past tense, because it reports work that already happened. You answer with the sample, not with a diagram full of arrows. After the commit for order 12, OrderPlaced goes out with id 12 and the caller receives 202. Keep order 12 and amount 100 as the sample beside this case. Order 12 and amount 100 stay on the page until the result is obvious.
 
@@ -209,40 +106,11 @@ public class EventAccepted {
 
 ### 3.2 The mailer runs later
 
-:::steps
-title: The mailer runs later
-subtitle: Like Flipkart and The mailer runs later
-nodes: Event | Mailer | User
-captions: queued | reads | mail after
-pill: ok | focus
-step: 1. Event | The mailer is a consumer. It reads the event and sends mail, not on the user request thread. | focus: 0
-step: 2. Mailer | Mail for order 12 goes after amount 100 is confirmed, not before the response. | focus: 1
-step: 3. User | If the mailer is down, the event should stay in the queue. Do not fail the response. | focus: 2
-:::
-
 Learn the rule by executing it once. The mailer is a consumer. It reads the event and sends mail, not on the user request thread. The execution is small on purpose: order 12, amount 100. Mail for order 12 goes after amount 100 is confirmed, not before the response. After that execution, The mailer runs later is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If the mailer is down, the event should stay in the queue. Do not fail the response. If you describe only the green case, a reviewer will ask what The mailer runs later does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. Choosing
-
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Choosing
-subtitle: Like Flipkart showing asking one question for order 12
-nodes: Need now | Sync | Later
-captions: decision | wait | event
-pill: ok | focus
-step: 1. Need now | Asking one question makes the design clear. What is needed now is sync. What can happen later is an event. | focus: 0
-step: 2. Sync | Amount 100 for order 12 is needed now, so payment is sync. Mail can run later. | focus: 1
-step: 3. Later | Keeping both synchronous looks simple, but one slow mail then blocks payment. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Payment for order 12 is sync because confirm is wrong without amount 100. Mail is an event. On the right write the name Choosing. The question is: will the next decision be wrong without this answer? If yes, use sync. If no, use an event. The two sides belong together, or the answer is only a slogan.
 
@@ -250,33 +118,11 @@ A service that only rehearses the success path will ship the bug. A duplicate ev
 
 ### 4.1 One question to ask
 
-:::steps
-title: One question to ask
-subtitle: Like Flipkart and One question to ask
-nodes: Need now | Sync | Later
-captions: decision | wait | event
-pill: ok | focus
-step: 1. Need now | Asking one question makes the design clear. What is needed now is sync. What can happen later is an event. | focus: 0
-step: 2. Sync | Amount 100 for order 12 is needed now, so payment is sync. Mail can run later. | focus: 1
-step: 3. Later | Keeping both synchronous looks simple, but one slow mail then blocks payment. | focus: 2
-:::
-
 Separate the word from the effect. The word is One question to ask. The effect on the sample is next. Asking one question makes the design clear. What is needed now is sync. What can happen later is an event. Amount 100 for order 12 is needed now, so payment is sync. Mail can run later. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. Keeping both synchronous looks simple, but one slow mail then blocks payment. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that One question to ask must handle.
 
 ### 4.2 Duplicate delivery
-
-:::steps
-title: Duplicate delivery
-subtitle: Like Flipkart and Duplicate delivery
-nodes: Once | Again | Same
-captions: event | retry | one effect
-pill: ok | focus
-step: 1. Once | Duplicate delivery means the same event arrives twice. The consumer should be idempotent. | focus: 0
-step: 2. Again | If OrderPlaced for order 12 and amount 100 arrives twice, only one mail should go out. | focus: 1
-step: 3. Same | Dropping duplicates only in memory forgets them on restart. Store the id. | focus: 2
-:::
 
 Hold the helper story to one order. Duplicate delivery means the same event arrives twice. The consumer should be idempotent. Do the arithmetic or the status check out loud. If OrderPlaced for order 12 and amount 100 arrives twice, only one mail should go out. That concrete line is the whole point of studying Duplicate delivery with amount 100.
 

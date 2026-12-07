@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Payment token local st
 
 ## 1. Memory
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu kept in memory for a short time, and a token kept out of local storage. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Memory
-subtitle: Jaise Swiggy menu hit se stale kaise banta hai dikhaye
-nodes: Hit | Stale | Miss
-captions: idli | old | cart
-pill: ok | focus
-step: 1. Hit | Time 5 hit:idli hai. | focus: 0
-step: 2. Stale | Time 10 stale hai. | focus: 1
-step: 3. Miss | Cart miss hai. | focus: 2
-:::
-
 ### 1.1 Teen results
-
-:::steps
-title: Teen results
-subtitle: Jaise Swiggy aur Teen results
-nodes: Hit | Stale | Miss
-captions: idli | old | cart
-pill: ok | focus
-step: 1. Hit | Time 5 hit:idli hai. | focus: 0
-step: 2. Stale | Time 10 stale hai. | focus: 1
-step: 3. Miss | Cart miss hai. | focus: 2
-:::
 
 Hit, stale, miss woh idea hai jiska naam pehle lena chahiye. Hit stored body hai expires se pehle. Stale ka matlab clock expires ke baad hai. Miss ka matlab key hai hi nahi. Swiggy ka menu time 5 pe idli hai aur time 10 pe stale. Is model mein now >= expires stale hai, isliye time 10 hit nahi hai. Stale data sirf refresh ke saath dikhao, ya chhupa do agar galat price spinner se bura ho. Bolte waqt hit ko stale se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -78,53 +49,13 @@ miss
 
 ### 1.2 Key
 
-:::steps
-title: Key
-subtitle: Jaise Swiggy aur Key
-nodes: City | User | Wide
-captions: part | out | waste
-pill: ok | focus
-step: 1. City | City key ka hissa hai. | focus: 0
-step: 2. User | User id public menu key mein nahi. | focus: 1
-step: 3. Wide | Bahut alag key cache ko bekar karti hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam The cache key hai. Key mein woh facts hain jo body badalte hain, jaise city. Public menu ke liye user id nahi hoti. Do cities ka Swiggy ek menu body share nahi karna chahiye. Agar har filter daal do, lagbhag har read miss ho jaata hai. Logout un keys ko hata de jinme user ho, chahe menu key mein user na ho. Bolte waqt city ko user id se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Key sirf menu shabd hai, isliye Delhi ki list doosri city mein dikh jaati hai. Body city pe depend karti thi aur key ne use ignore kiya. City ko key mein rakho. Ek city ka Swiggy menu doosri city ka menu nahi hai. Key mein woh hai jo body badalta hai. Public menu key mein user id nahi.
 
 ## 2. Kahan rakhein
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu kept in memory for a short time, and a token kept out of local storage. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Kahan rakhein
-subtitle: Jaise Swiggy draft token aur password alag kyun hain dikhaye
-nodes: Draft | Token | Secret
-captions: local | memory | reject
-pill: ok | focus
-step: 1. Draft | Draft local hai. | focus: 0
-step: 2. Token | Token memory hai. | focus: 1
-step: 3. Secret | Password rejected hai. | focus: 2
-:::
-
 ### 2.1 Local ya memory
-
-:::steps
-title: Local ya memory
-subtitle: Jaise Swiggy aur Local ya memory
-nodes: Draft | Token | Secret
-captions: local | memory | reject
-pill: ok | focus
-step: 1. Draft | Draft local hai. | focus: 0
-step: 2. Token | Token memory hai. | focus: 1
-step: 3. Secret | Password rejected hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki The store kya hai. Local storage reload ke baad rehti hai aur origin ki koi script use padh sakti hai. Memory page ke saath jaati hai aur token ki jagah hai. Password store nahi hota. Swiggy local, memory, aur rejected print karta hai. Draft address local storage mein theek hai. Card number nahi. Session storage bhi page ki scripts padh sakti hain. Yeh secret box nahi hai. Bolte waqt local storage ko memory se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -156,53 +87,13 @@ rejected
 
 ### 2.2 Logout
 
-:::steps
-title: Logout
-subtitle: Jaise Swiggy aur Logout
-nodes: Drop | Keep | Next
-captions: user | public | empty
-pill: ok | focus
-step: 1. Drop | Logout personal keys hataata hai. | focus: 0
-step: 2. Keep | Public menu reh sakta hai. | focus: 1
-step: 3. Next | Agla user khaali cart dekhta hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Logout hai. Logout un keys ko hataata hai jo user ki hain. Public menu reh sakta hai. Agla insaan pichhla cart nahi dekhna chahiye. Swiggy city menu rakh sakta hai aur logout pe cart clear kar sakta hai. Memory tokens bhi clear karo, sirf local storage nahi. Shared computer woh case hai jo isko saaf dikhata hai. Bolte waqt cart ko public menu se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Logout sirf button chhupata hai aur cart memory mein chhod deta hai. Us tab pe agla login purani list padh sakta hai. Logout pe personal keys aur tokens delete karo. Shared phone pe agle insaan ke liye Swiggy cart khaali hona chahiye. Logout personal cache aur tokens clear karta hai. Public menu reh sakta hai.
 
 ## 3. Stale dikhana
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu kept in memory for a short time, and a token kept out of local storage. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Stale dikhana
-subtitle: Jaise Swiggy purana menu kab dikhana hai dikhaye
-nodes: Show | Fetch | Fail
-captions: old | new | keep
-pill: ok | focus
-step: 1. Show | Purana menu turant dikh sakta hai. | focus: 0
-step: 2. Fetch | Naya read saath mein chalta hai. | focus: 1
-step: 3. Fail | Fail pe purana menu label ke saath reh sakta hai. | focus: 2
-:::
-
 ### 3.1 Refresh
-
-:::steps
-title: Refresh
-subtitle: Jaise Swiggy aur Refresh
-nodes: Show | Fetch | Fail
-captions: old | new | keep
-pill: ok | focus
-step: 1. Show | Purana menu turant dikh sakta hai. | focus: 0
-step: 2. Fetch | Naya read saath mein chalta hai. | focus: 1
-step: 3. Fail | Fail pe purana menu label ke saath reh sakta hai. | focus: 2
-:::
 
 Stale while revalidate woh idea hai jiska naam pehle lena chahiye. Cached body dikhao, naya fetch karo, aur result replace ya label karo. Fail refresh ko naya mat banao. Swiggy pichhla menu dikha kar aaj ki prices swap kar sakta hai. Agar galat price nuksaan kare, stale ki jagah spinner dikhao. Jab purani price matter kare, user ko batao refresh chal raha hai. Bolte waqt purana menu ko fresh read se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -210,70 +101,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Stale price bina label
 
 ### 3.2 Writes
 
-:::steps
-title: Writes
-subtitle: Jaise Swiggy aur Writes
-nodes: Read | Post | Fake
-captions: ok | server | no
-pill: ok | focus
-step: 1. Read | Menu read cache ho sakta hai. | focus: 0
-step: 2. Post | Order post server pe jaata hai. | focus: 1
-step: 3. Fake | Cached post success nahi hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Reads and writes hai. Service worker cached read dubara de sakta hai. Order jaisa write server tak pahunchna chahiye. Cached post order nahi hai. Swiggy cached menu offline dikha sakta hai aur order ko placed mark karne se mana kar sakta hai. Agar network down ho, order pending rehta hai ya fail hota hai. Cache se success nahi banta. Purana cached shell naye API se mismatch kar sakta hai. Version plan karo. Bolte waqt cached read ko post se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Offline button kehta hai order placed hai kyunki post cache ho gaya. Kitchen ko woh mila hi nahi. Jab tak server post accept na kare, pending ya failed dikhao. Swiggy order tabhi real hai jab server kahe. Main reads cache karta hoon. Cached write ko success nahi maanta.
 
 ## 4. Kaise bolein
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu kept in memory for a short time, and a token kept out of local storage. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Swiggy hit store aur write ko kaise bolein dikhaye
-nodes: Clock | Secret | Write
-captions: stale | memory | server
-pill: ok | focus
-step: 1. Clock | Hit stale aur miss clock se aate hain. | focus: 0
-step: 2. Secret | Secret local storage mein nahi jaata. | focus: 1
-step: 3. Write | Write server tak jaata hai. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise Swiggy aur Teen points
-nodes: Clock | Secret | Write
-captions: stale | memory | server
-pill: ok | focus
-step: 1. Clock | Hit stale aur miss clock se aate hain. | focus: 0
-step: 2. Secret | Secret local storage mein nahi jaata. | focus: 1
-step: 3. Write | Write server tak jaata hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Hit versus stale versus miss kaho, kaho secret kahan nahi rehta, aur kaho write cached success nahi hai. Swiggy ki do files clock aur store dikhati hain. Agar menu city se badle to key mein city ka zikr karo. Hit rate quote mat karo. Bolte waqt read ko write se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai hum speed ke liye sab local storage mein cache karte hain. Sab mein token aur order post bhi hain. Menu, draft, aur jinhe reject karte ho unka naam lo. Swiggy answer fail hai agar token local storage mein ho. Main public reads cache karta hoon. Secrets local storage se bahar rakhta hoon. Writes server pe jaate hain.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Swiggy aur Model
-nodes: Map | Browser | Comment
-captions: clock | real | node
-pill: ok | focus
-step: 1. Map | Model Map aur clock hai. | focus: 0
-step: 2. Browser | Asli storage alag API hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files hit, stale, miss, aur value kahan reh sakti hai yeh print karti hain. Yeh browser storage API nahi hain. MenuMemory.js aur StorePlace.js Swiggy lesson hain. idli label hai, live menu nahi. App mein aap memory, local storage, ya worker use karoge, rules wahi rahenge. Bolte waqt label ko live menu se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

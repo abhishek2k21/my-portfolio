@@ -14,38 +14,7 @@ A fresher treats priority as parallel. Priority is order. Parallel is threads. O
 
 ## 1. Priority
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Priority
-subtitle: Like Myntra showing 0, 1, and 2
-nodes: Login | Search | Logout | Num
-captions: 0 | 1 | 2 | order
-pill: ok | focus
-step: 1. Login | priority 0 login pass. | focus: 0
-step: 2. Search | priority 1 search pass. | focus: 1
-step: 3. Logout | priority 2 logout pass. | focus: 2
-step: 4. Num | The smaller number comes first. | focus: 3
-:::
-
 ### 1.1 Three methods
-
-:::steps
-title: Three methods
-subtitle: Like Myntra and Three methods
-nodes: Login | Search | Logout | Num
-captions: 0 | 1 | 2 | order
-pill: ok | focus
-step: 1. Login | priority 0 login pass. | focus: 0
-step: 2. Search | priority 1 search pass. | focus: 1
-step: 3. Logout | priority 2 logout pass. | focus: 2
-step: 4. Num | The smaller number comes first. | focus: 3
-:::
 
 The TestNgOrder array is login, search, logout. The loop index is the priority. 0 comes first. In this classroom story, login should happen before a Myntra checkout. You are depending on order. That is a smell when tests share data. Here they are steps of one story, so order is fine. Do not put priority on separate features only because you want a pretty list. Do not number independent tests. Number a dependent story. The sample is a story. The comment is concept-model.
 
@@ -74,18 +43,6 @@ priority 2 logout pass
 ```
 
 ### 1.2 Groups
-
-:::steps
-title: Groups
-subtitle: Like Myntra and Groups
-nodes: Smoke | Night | Skip | Pick
-captions: login | search | other | one
-pill: ok | focus
-step: 1. Smoke | smoke is login pass. | focus: 0
-step: 2. Night | nightly is search pass. | focus: 1
-step: 3. Skip | An unknown group is skip. | focus: 2
-step: 4. Pick | One group at a time. | focus: 3
-:::
 
 The run method in TestNgGroup takes the group name. smoke is login pass. nightly is search pass. Anything else is skip. The sample makes two calls and does not take skip. In this lesson, login is enough for a Myntra smoke. Search is deeper, so it is nightly. Do not run both in one command when time is short. Smoke first. Nightly after. That is why a group exists. Not why parallel exists. The program prints the group, not a thread. You can see the words smoke and nightly in the output.
 
@@ -122,38 +79,7 @@ nightly search pass
 
 ## 2. Beside JUnit
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Beside JUnit
-subtitle: Like Myntra showing both models
-nodes: JUnit | TestNG | Same | Pick
-captions: method | group | idea | team
-pill: ok | focus
-step: 1. JUnit | JUnit is method and class. | focus: 0
-step: 2. TestNG | TestNG is group and priority. | focus: 1
-step: 3. Same | In both, a test is a method. | focus: 2
-step: 4. Pick | The team picks one. | focus: 3
-:::
-
 ### 2.1 The names
-
-:::steps
-title: The names
-subtitle: Like Myntra and The names
-nodes: JUnit | TestNG | Same | Pick
-captions: method | group | idea | team
-pill: ok | focus
-step: 1. JUnit | JUnit is method and class. | focus: 0
-step: 2. TestNG | TestNG is group and priority. | focus: 1
-step: 3. Same | In both, a test is a method. | focus: 2
-step: 4. Pick | The team picks one. | focus: 3
-:::
 
 JUnit 5 and TestNG both run a test method. The difference is the names: tags versus groups, order versus priority. Myntra would use one of them. You claim nothing. You can model both. Do not fight. In an interview say: I can name a group and a priority, and I know a JUnit method is the same idea. Both jars are missing. An if and an array are in both places. The tool will change. A test will stay a method.
 
@@ -161,56 +87,13 @@ Do not replace priority with a group. smoke is a group. priority 0 is a number. 
 
 ### 2.2 No import
 
-:::steps
-title: No import
-subtitle: Like Myntra and No import
-nodes: Anno | Xml | If | Comment
-captions: missing | none | works | model
-pill: ok | focus
-step: 1. Anno | No TestNG annotation. | focus: 0
-step: 2. Xml | No suite xml. | focus: 1
-step: 3. If | The if chooses the group. | focus: 2
-step: 4. Comment | There is concept-model. | focus: 3
-:::
-
 Do not import testng.jar. The compile will break. It would be in a Myntra pom. It is not here. Do not write suite.xml on this page either, because it will not run. You write an array and an if. When you have a project, take the xml or the annotation from the docs. Do not invent a version. The comment is true. The output matches. That is enough for a fresher. The tool will arrive later and will use these same names: smoke, nightly, and priority.
 
 TestNG has a parallel attribute. Do not treat it as on in this chapter. The thread count is zero. A Myntra suite goes parallel only when nothing is shared. Choose the group first. Then think about threads. The sample shows the group. ParallelJoin in another chapter shows the order. Read both. One config has both knobs. You understand them apart. That is the senior answer.
 
 ## 3. What runs
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: What runs
-subtitle: Like Myntra showing smoke stays small
-nodes: Day | Night | Deep | Name
-captions: smoke | nightly | later | write
-pill: ok | focus
-step: 1. Day | Smoke during the day. | focus: 0
-step: 2. Night | nightly at night. | focus: 1
-step: 3. Deep | The deep suite is separate. | focus: 2
-step: 4. Name | The name appears in the report. | focus: 3
-:::
-
 ### 3.1 The plan
-
-:::steps
-title: The plan
-subtitle: Like Myntra and The plan
-nodes: Day | Night | Deep | Name
-captions: smoke | nightly | later | write
-pill: ok | focus
-step: 1. Day | Smoke during the day. | focus: 0
-step: 2. Night | nightly at night. | focus: 1
-step: 3. Deep | The deep suite is separate. | focus: 2
-step: 4. Name | The name appears in the report. | focus: 3
-:::
 
 Keep smoke small. Login. If you put all of Myntra search into smoke, it stops being smoke. Search is fine in nightly. A deep suite can be even bigger, and it is not in this model. You start with two groups. A third waits for a question. Do not make an empty group. The program returns skip for an unknown name. Write that skip in the report if someone runs a wrong name. A wrong name did not run. It is not a pass.
 
@@ -218,74 +101,19 @@ Priority is inside the story: login, then search, then logout. The group selects
 
 ### 3.2 The report
 
-:::steps
-title: The report
-subtitle: Like Myntra and The report
-nodes: Group | Name | Result | Skip
-captions: smoke | login | pass | count
-pill: ok | focus
-step: 1. Group | Write the group name. | focus: 0
-step: 2. Name | Write the test name. | focus: 1
-step: 3. Result | pass or fail. | focus: 2
-step: 4. Skip | skip is a separate count. | focus: 3
-:::
-
 Reading smoke login pass tells you what ran. Not a bare pass. A CI log like Myntra should show the group. You claim nothing. You write the classroom line. The priority line has a number. The group line has a group. The two reports differ. Join them in one CSV when you have a project. For now, two programs and two outputs. Count: smoke 1 pass, nightly 1 pass, skip 0. Logout did not run in this group run. Do not call it skip unless you put it in a group. It is not in group. A different word.
 
 Assignment: a new class that prints cart as priority 3 pass after the three old ones, and cart pass for the group checkout. concept-model. Do not edit TestNgOrder.java. No Myntra SKU. No thread. Four priority lines or two group lines, you choose and write the expected result. You can also show skip for an unknown group. Do not write skip as pass.
 
 ## 4. Mockito next
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Mockito next
-subtitle: Like Myntra showing a counter
-nodes: Send | Count | Miss | Fake
-captions: 1 | pass | 0 | model
-pill: ok | focus
-step: 1. Send | One send is pass. | focus: 0
-step: 2. Count | The counter is 1. | focus: 1
-step: 3. Miss | save without send is fail 0. | focus: 2
-step: 4. Fake | This is a model of a mock. | focus: 3
-:::
-
 ### 4.1 What comes next
-
-:::steps
-title: What comes next
-subtitle: Like Myntra and What comes next
-nodes: Send | Count | Miss | Fake
-captions: 1 | pass | 0 | model
-pill: ok | focus
-step: 1. Send | One send is pass. | focus: 0
-step: 2. Count | The counter is 1. | focus: 1
-step: 3. Miss | save without send is fail 0. | focus: 2
-step: 4. Fake | This is a model of a mock. | focus: 3
-:::
 
 The next chapter has a counter for Mockito verify. One send is pass send called 1. save without send is fail send called 0. In a classroom, a Myntra order save should send mail after. You do not send real mail. You increment a counter. A TestNG group could keep that test in nightly. For now the group is separate and the mock is separate. Both are concept models. Neither jar is here. You verify with an if.
 
 Interview: you use a group to choose which tests run and a priority when a story has an order. smoke is login. nightly is search. You do not start threads in this lesson. Myntra is the story. Then the lines from both programs. That is enough. Do not write XML that cannot run. Show the array.
 
 ### 4.2 Remember
-
-:::steps
-title: Remember
-subtitle: Like Myntra and Remember
-nodes: Which | Number | Skip | No
-captions: group | priority | not pass | thread
-pill: ok | focus
-step: 1. Which | Group is which. | focus: 0
-step: 2. Number | Priority is the number. | focus: 1
-step: 3. Skip | Skip is not pass. | focus: 2
-step: 4. No | Thread count is zero. | focus: 3
-:::
 
 Four lines. A group is which tests. Priority is their number when there is a story. Skip is not pass. The thread count on this page is zero. Myntra is the story. No jar. That is the TestNG model. You can join it to a JUnit method. In both, a test is a method. The extra knobs differ. Do not mix them.
 

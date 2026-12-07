@@ -12,40 +12,18 @@ Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda ch
 
 User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Inhe ek dusre mein mat jodna jab units alag hon. aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai.
 
+:::diagram
+title: Id 1 aur id 2 alag shard
+caption: Har shard rows ka ek tukda rakhta hai. Is split mein id 1 aur id 2 ek shard pe nahi hain. Dono ki query ko dono shards se poochhna padta hai.
+lane: user id 1 | shard A
+lane: user id 2 | shard B
+:::
+
 ## 1. Shard aur key
-
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Shard aur key
-subtitle: Jaise PhonePe user id kaun se tukde pe jayegi dikhaye
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Shard rows ka ek tukda hai. Shard key tukda chunti hai. | focus: 0
-step: 2. Example | Example PhonePe jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai. Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune. Galat line yeh hai: aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai.
 
 ### 1.1 Shabd ka matlab
-
-:::steps
-title: Shabd ka matlab
-subtitle: Jaise PhonePe aur Shabd ka matlab
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Shard rows ka ek tukda hai. Shard key tukda chunti hai. | focus: 0
-step: 2. Example | Example PhonePe jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne PhonePe ka dashboard dekh liya. Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune.
 
@@ -53,72 +31,21 @@ Boundary yeh hai: aisi key chunna jo zyadatar rows ke liye constant ho, phir hai
 
 ### 1.2 Ek request ka rasta
 
-:::steps
-title: Ek request ka rasta
-subtitle: Jaise PhonePe aur Ek request ka rasta
-nodes: User | Modulo | Shard
-captions: id | key | slice
-pill: ok | focus
-step: 1. User | User id aati hai, isliye yahi shard key hai. | focus: 0
-step: 2. Modulo | Id ko shard count se modulo karo. | focus: 1
-step: 3. Shard | Row usi slice pe hai, doosri machine pe nahi. | focus: 2
-:::
-
 User id aati hai, modulo shard chunta hai, aur row sirf us machine pe padhi jaati hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ## 2. 42 kis shard pe hai
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: 42 kis shard pe hai
-subtitle: Jaise PhonePe 42 modulo 4 dikhaye
-nodes: Input | Step | Result
-captions: given | rule | 2
-pill: ok | focus
-step: 1. Input | Input: user 42 aur 4 shards, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: Shard index user id modulo shard count hai. | focus: 1
-step: 3. Result | Result 2 hai. | focus: 2
-:::
-
 Pehla program ShardIndex.java output 2 deta hai. User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.1 Paper pe trace
-
-:::steps
-title: Paper pe trace
-subtitle: Jaise PhonePe aur Paper pe trace
-nodes: Input | Step | Result
-captions: given | rule | 2
-pill: ok | focus
-step: 1. Input | Input: user 42 aur 4 shards, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: Shard index user id modulo shard count hai. | focus: 1
-step: 3. Result | Result 2 hai. | focus: 2
-:::
 
 User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Yeh trace rows ko shard key se baantna ka checkpoint hai. 2 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.2 Program
-
-:::steps
-title: Program
-subtitle: Jaise PhonePe aur Program
-nodes: File | Run | Stdout
-captions: ShardIndex.java | java | 2
-pill: ok | focus
-step: 1. File | File ShardIndex.java hai, public class ka naam file se milta hai. | focus: 0
-step: 2. Run | Program khud khatam hota hai, kyunki koi scanner wait nahi karta. | focus: 1
-step: 3. Stdout | Stdout 2 hona chahiye. | focus: 2
-:::
 
 User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Comment padho. Wahan lesson numbers ka matlab likha hai. PhonePe ka naam wahan claim ki tarah nahi hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
@@ -145,55 +72,15 @@ public class ShardIndex {
 
 ## 3. Garam shard
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Garam shard
-subtitle: Jaise PhonePe chhe users mein se teen ek shard pe dikhaye
-nodes: Input | Rule | Out
-captions: given | step | 3
-pill: ok | focus
-step: 1. Input | Input: users 1 2 3 4 5 9 aur 4 shards, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: Har remainder pe users gino aur sabse bada count rakho, isliye yahi focus hai. | focus: 1
-step: 3. Out | Output 3 hai. | focus: 2
-:::
-
 Doosra program HotShard.java output 3 deta hai. Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.1 Doosra trace
-
-:::steps
-title: Doosra trace
-subtitle: Jaise PhonePe aur Doosra trace
-nodes: Input | Rule | Out
-captions: given | step | 3
-pill: ok | focus
-step: 1. Input | Input: users 1 2 3 4 5 9 aur 4 shards, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: Har remainder pe users gino aur sabse bada count rakho, isliye yahi focus hai. | focus: 1
-step: 3. Out | Output 3 hai. | focus: 2
-:::
 
 Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Edge: Agar user id 0 ho, shard 0 hai. Yeh asli slice hai, error nahi. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.2 Doosra program
-
-:::steps
-title: Doosra program
-subtitle: Jaise PhonePe aur Doosra program
-nodes: Code | Check | 3
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | HotShard.java alag sawal hai, pehle file ka substitute nahi. | focus: 0
-step: 2. Check | Pehle paper, phir run, isliye yahi focus hai. | focus: 1
-step: 3. 3 | Match 3, isliye yahi focus hai. | focus: 2
-:::
 
 Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Har remainder pe users gino aur sabse bada count rakho. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao.
 
@@ -224,55 +111,15 @@ public class HotShard {
 
 ## 4. Interview mein kaise bolo
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Interview mein kaise bolo
-subtitle: Jaise PhonePe shard ko slice kehke dikhaye
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Shard rows ka ek tukda hai. Shard key tukda chunti hai. | focus: 0
-step: 2. Number | Numbers 2 aur 3 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
-
 Bolo: Shard ek tukda hai. Shard key use chunti hai. User 42 modulo 4 shard 2 hai. Hot shard woh tukda hai jisme sabse zyada keys hon. Phir 2 aur 3 ko unke units ke saath bolo. Phir ruko. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise PhonePe aur Order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Shard rows ka ek tukda hai. Shard key tukda chunti hai. | focus: 0
-step: 2. Number | Numbers 2 aur 3 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
 
 Shard ek tukda hai. Shard key use chunti hai. User 42 modulo 4 shard 2 hai. Hot shard woh tukda hai jisme sabse zyada keys hon. Is line mein definition aur number dono hain. Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai.
 
 Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal rows ko shard key se baantna ka hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.2 Assumption
-
-:::steps
-title: Assumption
-subtitle: Jaise PhonePe aur Assumption
-nodes: Lesson | PhonePe | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | Yeh lesson assumption hai, private QPS nahi. | focus: 0
-step: 2. PhonePe | PhonePe sirf misaal hai. | focus: 1
-step: 3. Method | Input badlo to method se naya number nikalo, isliye yahi focus hai. | focus: 2
-:::
 
 aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai. Us galat line ko assumption se replace karo. aath shards pe user 42, 42 modulo 8, ab bhi 2 hai, lekin hot count dobara nikalna padega. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 

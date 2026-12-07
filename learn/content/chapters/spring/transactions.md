@@ -12,42 +12,20 @@ Transactions woh rule hai jo backend interview mein zor se bolna chahiye. Transa
 
 Is chapter mein char stops hain: Commit aur rollback, Transactional boundary, Paisa wala example, Isolation ka idea. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: same class ke andar se transactional method call karoge to proxy skip ho sakti hai aur transaction start nahi hogi. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
+:::diagram
+title: Dono writes ek transaction
+caption: Order update aur stock update ek transaction hain. Commit dono rakhta hai. Commit se pehle failure dono ko rollback karta hai. Ek write akele nahi rukta.
+lane: begin | update order | update stock | commit
+lane: begin | update order | update stock | rollback
+:::
+
 ## 1. Commit aur rollback
-
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Commit aur rollback
-subtitle: Jaise Razorpay order 12 payment match kare dikhaye
-nodes: Order | Payment | Commit
-captions: 100 | 100 | both stay
-pill: ok | focus
-step: 1. Order | Order 12 aur amount 100 is node Order pe rakho. Commit tab hota hai jab dono writes ek transaction mein success ho jayein. | focus: 0
-step: 2. Payment | Ab Payment pe jao aur sample chalao. Order 12 ka amount 100 aur payment 100 barabar hain, isliye commit hota hai. | focus: 1
-step: 3. Commit | Akhiri node Commit pe boundary check karo. Ek write commit ho chuka ho aur doosra alag connection pe ho, to rollback use nahi mita payega. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. Commit ka matlab hai group ke saare changes pakke ho gaye. Rollback ka matlab hai group ke saare changes hat gaye. Execution chhoti hai: order 12, amount 100. Order amount 100 aur payment 100 hon to commit order 12 hota hai. Uske baad Commit aur rollback woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Beech mein crash ho aur commit na hua ho, to aadha write nahi rehna chahiye. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Commit aur rollback kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Dono rows commit
-
-:::steps
-title: Dono rows commit
-subtitle: Jaise Razorpay aur Dono rows commit
-nodes: Order | Payment | Commit
-captions: 100 | 100 | both stay
-pill: ok | focus
-step: 1. Order | Order 12 aur amount 100 is node Order pe rakho. Commit tab hota hai jab dono writes ek transaction mein success ho jayein. | focus: 0
-step: 2. Payment | Ab Payment pe jao aur sample chalao. Order 12 ka amount 100 aur payment 100 barabar hain, isliye commit hota hai. | focus: 1
-step: 3. Commit | Akhiri node Commit pe boundary check karo. Ek write commit ho chuka ho aur doosra alag connection pe ho, to rollback use nahi mita payega. | focus: 2
-:::
 
 Dono rows commit ka matlab yeh hai. Commit tab hota hai jab dono writes ek transaction mein success ho jayein. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ka amount 100 aur payment 100 barabar hain, isliye commit hota hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -74,17 +52,6 @@ commit order 12
 
 ### 1.2 Short payment rollback
 
-:::steps
-title: Short payment rollback
-subtitle: Jaise Razorpay aur Short payment rollback
-nodes: Order | Pay | Rollback
-captions: 100 | 90 | both gone
-pill: ok | focus
-step: 1. Order | Order 12 aur amount 100 is node Order pe rakho. Rollback tab hota hai jab group ke andar koi rule toot jaye, jaise payment amount se kam ho. | focus: 0
-step: 2. Pay | Ab Pay pe jao aur sample chalao. Order 12 amount 100 hai aur payment 90 hai, isliye rollback hota hai aur order row nahi rehti. | focus: 1
-step: 3. Rollback | Akhiri node Rollback pe boundary check karo. Sirf payment row delete kar dena rollback nahi hai agar order row pehle hi commit ho chuki ho. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 hai aur payment 90 hai, isliye rollback hota hai aur order row nahi rehti. Is walk ka naam Short payment rollback hai. Rollback tab hota hai jab group ke andar koi rule toot jaye, jaise payment amount se kam ho. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Sirf payment row delete kar dena rollback nahi hai agar order row pehle hi commit ho chuki ho. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Short payment rollback ko edge ke bina chhodna nahi chahiye.
@@ -110,40 +77,11 @@ rollback order 12
 
 ## 2. Transactional boundary
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Transactional boundary
-subtitle: Jaise Razorpay order 12 ek method mein do writes dikhaye
-nodes: Start | Write | End
-captions: open tx | order and pay | commit
-pill: ok | focus
-step: 1. Start | Order 12 aur amount 100 is node Start pe rakho. Dono writes usi method mein hon jiske upar transactional annotation ho, taaki ek hi boundary ho. | focus: 0
-step: 2. Write | Ab Write pe jao aur sample chalao. Order 12 amount 100 ki order row aur payment row usi method mein likhi jati hain. | focus: 1
-step: 3. End | Akhiri node End pe boundary check karo. Do alag methods bina shared transaction ke do commit bana deti hain. | focus: 2
-:::
-
 Ek hi order ki kahani rakho. Boundary woh method hai jiske shuru hone pe transaction khulti hai aur khatam hone pe commit ya rollback hoti hai. Hisaab ya status check zor se bolo. Order 12 ki service method order row aur payment row dono ko amount 100 ke saath ek boundary mein likhti hai. Amount 100 wala yeh concrete line hi Transactional boundary padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. Andar ki method ko bahar se nahi, this se call karoge to annotation kaam nahi karti. Phir success sample dobara bolo: order 12, amount 100, naam Transactional boundary. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Ek method do writes
-
-:::steps
-title: Ek method do writes
-subtitle: Jaise Razorpay aur Ek method do writes
-nodes: Start | Write | End
-captions: open tx | order and pay | commit
-pill: ok | focus
-step: 1. Start | Order 12 aur amount 100 is node Start pe rakho. Dono writes usi method mein hon jiske upar transactional annotation ho, taaki ek hi boundary ho. | focus: 0
-step: 2. Write | Ab Write pe jao aur sample chalao. Order 12 amount 100 ki order row aur payment row usi method mein likhi jati hain. | focus: 1
-step: 3. End | Akhiri node End pe boundary check karo. Do alag methods bina shared transaction ke do commit bana deti hain. | focus: 2
-:::
 
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Dono writes usi method mein hon jiske upar transactional annotation ho, taaki ek hi boundary ho. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ki order row aur payment row usi method mein likhi jati hain. Yahi Ek method do writes hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
@@ -151,40 +89,11 @@ Interview definition pe nahi, edge pe atakta hai. Do alag methods bina shared tr
 
 ### 2.2 Self invocation
 
-:::steps
-title: Self invocation
-subtitle: Jaise Razorpay aur Self invocation
-nodes: Outside | This | Proxy
-captions: starts tx | skips tx | no boundary
-pill: ok | focus
-step: 1. Outside | Order 12 aur amount 100 is node Outside pe rakho. Self invocation ka matlab hai class apni hi method ko this se call kare. Proxy beech mein nahi aati, isliye annotation skip ho jati hai. | focus: 0
-step: 2. This | Ab This pe jao aur sample chalao. Order 12 amount 100 wali inner method this se chali to transaction start nahi hogi aur aadha write reh sakta hai. | focus: 1
-step: 3. Proxy | Akhiri node Proxy pe boundary check karo. Is bug ko test se pakdo: exception ke baad row count 0 hona chahiye, 1 nahi. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 wali inner method this se chali to transaction start nahi hogi aur aadha write reh sakta hai. Right side pe naam Self invocation likho. Self invocation ka matlab hai class apni hi method ko this se call kare. Proxy beech mein nahi aati, isliye annotation skip ho jati hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Is bug ko test se pakdo: exception ke baad row count 0 hona chahiye, 1 nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Self invocation samjha rahe ho.
 
 ## 3. Paisa wala example
-
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Paisa wala example
-subtitle: Jaise Razorpay order 12 ka 100 aur payment 100 dikhaye
-nodes: Need | Paid | Keep
-captions: 100 | 100 | commit
-pill: ok | focus
-step: 1. Need | Order 12 aur amount 100 is node Need pe rakho. Barabar amount ka matlab hai jo order maangta hai wahi payment ne diya. Tabhi dono rows rehni chahiye. | focus: 0
-step: 2. Paid | Ab Paid pe jao aur sample chalao. Order 12 amount 100 aur payment 100 match karte hain, isliye commit order 12 hota hai. | focus: 1
-step: 3. Keep | Akhiri node Keep pe boundary check karo. Match ko float se mat karo. Paise ko integer paise mein rakho, 0.1 aur 0.2 wale error se bacho. | focus: 2
-:::
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Amount 100 aur payment 100 commit hai. Payment 90 rollback hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Paisa wala example hai. Paise wale writes ko ek transaction mein rakho. Order bina payment ke, ya payment bina order ke, galat hisaab hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
@@ -192,33 +101,11 @@ Ab sample ko jaan boojh kar todo. Rollback ke baad bhi email bhej di ho to user 
 
 ### 3.1 Barabar amount
 
-:::steps
-title: Barabar amount
-subtitle: Jaise Razorpay aur Barabar amount
-nodes: Need | Paid | Keep
-captions: 100 | 100 | commit
-pill: ok | focus
-step: 1. Need | Order 12 aur amount 100 is node Need pe rakho. Barabar amount ka matlab hai jo order maangta hai wahi payment ne diya. Tabhi dono rows rehni chahiye. | focus: 0
-step: 2. Paid | Ab Paid pe jao aur sample chalao. Order 12 amount 100 aur payment 100 match karte hain, isliye commit order 12 hota hai. | focus: 1
-step: 3. Keep | Akhiri node Keep pe boundary check karo. Match ko float se mat karo. Paise ko integer paise mein rakho, 0.1 aur 0.2 wale error se bacho. | focus: 2
-:::
-
 Reviewer poochta hai ki Barabar amount ek request pe kya badalta hai. Barabar amount ka matlab hai jo order maangta hai wahi payment ne diya. Tabhi dono rows rehni chahiye. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 aur payment 100 match karte hain, isliye commit order 12 hota hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Barabar amount ka happy path hai. Phir yeh break lagao: Match ko float se mat karo. Paise ko integer paise mein rakho, 0.1 aur 0.2 wale error se bacho. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Kam payment
-
-:::steps
-title: Kam payment
-subtitle: Jaise Razorpay aur Kam payment
-nodes: Need | Paid | Undo
-captions: 100 | 90 | rollback
-pill: ok | focus
-step: 1. Need | Order 12 aur amount 100 is node Need pe rakho. Kam payment ka matlab hai group fail. Order row ko akela commit mat chhodo. | focus: 0
-step: 2. Paid | Ab Paid pe jao aur sample chalao. Amount 100 ke against payment 90 aaye to rollback order 12 hota hai. | focus: 1
-step: 3. Undo | Akhiri node Undo pe boundary check karo. User ko pehle success screen dikha kar baad mein rollback karna jhoot hai. Pehle database, phir screen. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. Kam payment ka matlab hai group fail. Order row ko akela commit mat chhodo. Execution chhoti hai: order 12, amount 100. Amount 100 ke against payment 90 aaye to rollback order 12 hota hai. Uske baad Kam payment woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
@@ -226,57 +113,17 @@ Failure mode feature ka hissa hai. User ko pehle success screen dikha kar baad m
 
 ## 4. Isolation ka idea
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Isolation ka idea
-subtitle: Jaise Razorpay order 12 doosri transaction ka adhura na dekhe dikhaye
-nodes: Write | Other | Rollback
-captions: uncommitted 100 | reads it | value vanishes
-pill: ok | focus
-step: 1. Write | Order 12 aur amount 100 is node Write pe rakho. Dirty read tab hota hai jab doosri transaction aapka bina commit ka amount padh le. | focus: 0
-step: 2. Other | Ab Other pe jao aur sample chalao. Order 12 amount 100 abhi open transaction mein hai. Doosri request 100 padh le aur phir aap rollback kar do, to usne jhoot padha. | focus: 1
-step: 3. Rollback | Akhiri node Rollback pe boundary check karo. Reports ko dirty read pe mat chalana, kyunki total baad mein gayab ho sakta hai. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 abhi commit nahi hua, to doosri request use na padhe. Right side pe naam Isolation ka idea likho. Isolation batati hai ek transaction doosri ke adhure changes kitna dekh sakti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Dirty read ka matlab hai doosri transaction ka rollback hone wala data padh liya. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Isolation ka idea samjha rahe ho.
 
 ### 4.1 Dirty read
 
-:::steps
-title: Dirty read
-subtitle: Jaise Razorpay aur Dirty read
-nodes: Write | Other | Rollback
-captions: uncommitted 100 | reads it | value vanishes
-pill: ok | focus
-step: 1. Write | Order 12 aur amount 100 is node Write pe rakho. Dirty read tab hota hai jab doosri transaction aapka bina commit ka amount padh le. | focus: 0
-step: 2. Other | Ab Other pe jao aur sample chalao. Order 12 amount 100 abhi open transaction mein hai. Doosri request 100 padh le aur phir aap rollback kar do, to usne jhoot padha. | focus: 1
-step: 3. Rollback | Akhiri node Rollback pe boundary check karo. Reports ko dirty read pe mat chalana, kyunki total baad mein gayab ho sakta hai. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Dirty read hai. Dirty read tab hota hai jab doosri transaction aapka bina commit ka amount padh le. Order 12 amount 100 abhi open transaction mein hai. Doosri request 100 padh le aur phir aap rollback kar do, to usne jhoot padha. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Reports ko dirty read pe mat chalana, kyunki total baad mein gayab ho sakta hai. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Dirty read ko handle karna hai. Naam Dirty read ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 Read committed
-
-:::steps
-title: Read committed
-subtitle: Jaise Razorpay aur Read committed
-nodes: Commit | Reader | Stable
-captions: then visible | sees final | no dirty
-pill: ok | focus
-step: 1. Commit | Order 12 aur amount 100 is node Commit pe rakho. Read committed ka matlab hai reader sirf commit ho chuka data dekhta hai, adhura nahi. | focus: 0
-step: 2. Reader | Ab Reader pe jao aur sample chalao. Order 12 amount 100 tab doosri request ko dikhega jab commit ho chuka ho, usse pehle nahi. | focus: 1
-step: 3. Stable | Akhiri node Stable pe boundary check karo. Read committed phantoms ko poora nahi rokta. Do baar count karoge to beech mein naya row aa sakta hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Read committed ka matlab hai reader sirf commit ho chuka data dekhta hai, adhura nahi. Hisaab ya status check zor se bolo. Order 12 amount 100 tab doosri request ko dikhega jab commit ho chuka ho, usse pehle nahi. Amount 100 wala yeh concrete line hi Read committed padhne ka matlab hai.
 

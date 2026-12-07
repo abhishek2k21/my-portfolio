@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like PhonePe showing the line a person says first
-nodes: Have | Has | Meal | Not
-captions: hold | one | now | no
-pill: ok | focus
-step: 1. Have | I have a question. You hold the thing. | focus: 0
-step: 2. Has | She has the receipt. He and it also take has. | focus: 1
-step: 3. Meal | I am having lunch is only for a meal in progress. | focus: 2
-step: 4. Not | I do not have access. Do not say have not access. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like PhonePe and The line in your mouth
-nodes: Have | Has | Meal | Not
-captions: hold | one | now | no
-pill: ok | focus
-step: 1. Have | I have a question. You hold the thing. | focus: 0
-step: 2. Has | She has the receipt. He and it also take has. | focus: 1
-step: 3. Meal | I am having lunch is only for a meal in progress. | focus: 2
-step: 4. Not | I do not have access. Do not say have not access. | focus: 3
-:::
 
 Say this first: "I have two years of experience". You hold two years of experience. Do not say I am having two years.
 
@@ -54,56 +23,13 @@ Have is for possession, experience, a relation, and a question you are holding. 
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like PhonePe and Walk the flow
-nodes: Have | Has | Meal | Not
-captions: hold | one | now | no
-pill: ok | focus
-step: 1. Have | I have a question. You hold the thing. | focus: 0
-step: 2. Has | She has the receipt. He and it also take has. | focus: 1
-step: 3. Meal | I am having lunch is only for a meal in progress. | focus: 2
-step: 4. Not | I do not have access. Do not say have not access. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Have: I have a question. You hold the thing. Has: She has the receipt. He and it also take has. Meal: I am having lunch is only for a meal in progress. Not: I do not have access. Do not say have not access. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "I have two years of experience" again.
 
 ## 2. How the line is built
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like PhonePe showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like PhonePe and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 I have, you have, we have, they have.
 
@@ -111,56 +37,13 @@ He has, she has, it has. Question: Do you have the receipt? Does she have access
 
 ### 2.2 Five shapes
 
-:::steps
-title: Five shapes
-subtitle: Like PhonePe and Five shapes
-nodes: I | She | They | Question
-captions: self | one person | group | ask
-pill: ok | focus
-step: 1. I | For yourself: I have a question. | focus: 0
-step: 2. She | For one woman: She has a question. | focus: 1
-step: 3. They | For a group: They have a question. | focus: 2
-step: 4. Question | Question: Do you have a question? Negative: I do not have a question. | focus: 3
-:::
-
 Change the person, not the fact.
 
 Keep the fact and change the person. For yourself: I have a question. For she: She has a question. For they: They have a question. As a question: Do you have a question? As a negative: I do not have a question. Say all five out loud. If the she-line loses its ending, say that line two more times. That ending is the one speakers drop when they are nervous.
 
 ## 3. Three situations, one fact
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like PhonePe showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: I have two years of experience. | focus: 0
-step: 2. Line 2 | Say this line: I have a question about the refund. | focus: 1
-step: 3. Line 3 | Say this line: She has the receipt. | focus: 2
-step: 4. Line 4 | Say this line: We do not have access yet. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like PhonePe and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: I have two years of experience. | focus: 0
-step: 2. Line 2 | Say this line: I have a question about the refund. | focus: 1
-step: 3. Line 3 | Say this line: She has the receipt. | focus: 2
-step: 4. Line 4 | Say this line: We do not have access yet. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,56 +51,13 @@ Here is the turn: I have two years of experience. I have a question about the re
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like PhonePe and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: I have a blocker on the refund test. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: I have the booking on my phone. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: We have milk, but we do not have bread. | focus: 2
-step: 4. Ask | Then ask a return question: Do you have the receipt? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "I have a blocker on the refund test." Street: "I have the booking on my phone." Home: "We have milk, but we do not have bread." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like PhonePe showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I am having two years of experience | focus: 0
-step: 2. Why | Experience is something you hold. It is not a meal in progress. Have is the verb. Am having is the wrong shape. | focus: 1
-step: 3. Right | Say this instead: I have two years of experience | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like PhonePe and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I am having two years of experience | focus: 0
-step: 2. Why | Experience is something you hold. It is not a meal in progress. Have is the verb. Am having is the wrong shape. | focus: 1
-step: 3. Right | Say this instead: I have two years of experience | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "I am having two years of experience". Keep "I have two years of experience".
 
@@ -225,69 +65,19 @@ Experience is something you hold. It is not a meal in progress. Have is the verb
 
 ### 4.2 Repair it out loud
 
-:::steps
-title: Repair it out loud
-subtitle: Like PhonePe and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: I have two years of experience | focus: 1
-step: 3. Pattern | Then the main line: I have two years of experience | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
-
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 
 If you stall on the repair, say "Let me think." and then "I have two years of experience". I am having lunch is fine for the meal. For experience, a ticket, a sister, or a doubt, use have.
 
 ## 5. Mistakes to drop
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Wrong then right
-subtitle: Like PhonePe catching a wrong phrase
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | The first line is the one people say by habit. | focus: 0
-step: 2. Why | The middle line shows where a word-for-word translation stuck. | focus: 1
-step: 3. Right | The last line is the one a listener understands at once. | focus: 2
-:::
-
 Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
 
 ### 5.1 The slip and the fix
 
-:::steps
-title: Slip
-subtitle: Like PhonePe marking a slip
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | The old line is here. | focus: 0
-step: 2. Fix | The new line is here. | focus: 1
-:::
-
 People say "I am having two years of experience". Say "I have two years of experience" instead. Experience is something you hold. It is not a meal in progress. Have is the verb. Am having is the wrong shape.
 
 ### 5.2 Say the right line
-
-:::steps
-title: Say it
-subtitle: Like PhonePe hearing the right line
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Hear the right line first. | focus: 0
-step: 2. Repeat | Then say that same line yourself. | focus: 1
-:::
 
 :::speak
 voice: en-US

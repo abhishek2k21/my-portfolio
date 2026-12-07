@@ -14,36 +14,7 @@ The first program runs three frames and references 1, 2, 3, 1, and 4. FIFO, firs
 
 ## 1. Splitting an address
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Splitting an address
-subtitle: Like Netflix showing 22 cut into a page and an offset
-nodes: Addr | Page | Off
-captions: 22 | 2 | 6
-pill: ok | focus
-step: 1. Addr | Addr 22 is the virtual number. | focus: 0
-step: 2. Page | The page is 22 divided by 8, which is 2. | focus: 1
-step: 3. Off | The offset is the remainder 6, inside the page. | focus: 2
-:::
-
 ### 1.1 Page and offset
-
-:::steps
-title: Page and offset
-subtitle: Like Netflix and Page and offset
-nodes: Addr | Page | Off
-captions: 22 | 2 | 6
-pill: ok | focus
-step: 1. Addr | Addr 22 is the virtual number. | focus: 0
-step: 2. Page | The page is 22 divided by 8, which is 2. | focus: 1
-step: 3. Off | The offset is the remainder 6, inside the page. | focus: 2
-:::
 
 AddressSplitDemo prints virtual=22, page=2, offset=6. The page size is 8. Integer divide 22/8 is 2. The remainder 22%8 is 6. The offset is that remainder. The Kafka offset was a different thing, the position of a message. Here the offset is bytes inside the page. The name is the same and the meaning differs. In an interview, say which offset. Do not give both one definition.
 
@@ -79,53 +50,13 @@ physical=46
 
 ### 1.2 Frame and physical
 
-:::steps
-title: Frame and physical
-subtitle: Like Netflix and Frame and physical
-nodes: Frame | Times | Phys
-captions: 5 | 8 | 46
-pill: ok | focus
-step: 1. Frame | Frame 5 is assumed for page 2. | focus: 0
-step: 2. Times | Times 5 times 8 is the base. | focus: 1
-step: 3. Phys | Phys is the base plus the offset, 46. | focus: 2
-:::
-
 The physical address is frame times page size plus the offset. 5 times 8 plus 6 is 46. The process sees 22. RAM uses 46. The page table is the map from 2 to 5. We did not print a table. We wrote frame 5 directly. A real table has an entry for each page, with a present bit. If present is 0, that is a fault. The second program does not fault. It only splits. The first program faults.
 
 Two processes can keep the same virtual 22 and different physical addresses. Their page tables differ. This is isolation, the mechanism of the wall from the process chapter. Without a page table both would fight over one RAM place. The table separates them. A shared page is also possible, such as read-only code, one frame in two tables. We did not show sharing. One process, one map, is enough.
 
 ## 2. Page fault
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Page fault
-subtitle: Like Netflix showing FIFO run on three frames
-nodes: Fill | Hit | Replace
-captions: 1 2 3 | page 1 | 4
-pill: ok | focus
-step: 1. Fill | Fill means the first three references are faults. | focus: 0
-step: 2. Hit | Hit means page 1 is in a frame the second time. | focus: 1
-step: 3. Replace | Replace means page 4 removes the oldest frame 0. | focus: 2
-:::
-
 ### 2.1 Four faults
-
-:::steps
-title: Four faults
-subtitle: Like Netflix and Four faults
-nodes: Fill | Hit | Replace
-captions: 1 2 3 | page 1 | 4
-pill: ok | focus
-step: 1. Fill | Fill means the first three references are faults. | focus: 0
-step: 2. Hit | Hit means page 1 is in a frame the second time. | focus: 1
-step: 3. Replace | Replace means page 4 removes the oldest frame 0. | focus: 2
-:::
 
 PageFaultDemo has three frames, starting empty at -1. Reference 1 faults, frames 1,-1,-1. Then 2, then 3. Now the frames are 1, 2, 3. Reference 1 is a hit, because 1 is present. Reference 4 uses FIFO to remove frame 0, the one that arrived first, page 1. Frames become 4, 2, 3. Faults are 4. There is one hit. This trace is worth remembering. FIFO is first in first out, a name like FCFS in scheduling, and a different thing. Here it is the age of a page, not a job's burst.
 
@@ -171,53 +102,13 @@ faults=4
 
 ### 2.2 Another policy
 
-:::steps
-title: Another policy
-subtitle: Like Netflix and Another policy
-nodes: Fifo | Lru | Not
-captions: oldest | cold | same
-pill: ok | focus
-step: 1. Fifo | FIFO removes the oldest frame. | focus: 0
-step: 2. Lru | LRU removes the page used least recently. | focus: 1
-step: 3. Not | Not: there is no LRU code here, only the name. | focus: 2
-:::
-
 The LRU cache chapter was a similar idea, on keys. Here the items are pages. LRU in frames would remove the page touched longest ago. In this trace the hit on page 1 makes it recent. FIFO does not look at use, only at arrival time. So FIFO removed page 1 even though it had just hit. LRU would not remove it. We coded FIFO because the queue is direct. Say the LRU name, and write the code when someone asks.
 
 The optimal policy looks at the future, the page needed furthest ahead. It is a lower bound on an exam. An OS cannot run it because the future is unknown. Say: optimal is for comparison, not for implementation. FIFO and LRU run without the future. Our FIFO runs, and optimal stays only as a comparison.
 
 ## 3. The process does not need all of RAM
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: The process does not need all of RAM
-subtitle: Like Netflix showing only touched pages kept in frames
-nodes: Touch | Fault | Rest
-captions: now | bring | disk
-pill: ok | focus
-step: 1. Touch | Touch is the page the code is on now. | focus: 0
-step: 2. Fault | A fault brings it into a frame. | focus: 1
-step: 3. Rest | The rest can stay on disk. | focus: 2
-:::
-
 ### 3.1 Demand paging
-
-:::steps
-title: Demand paging
-subtitle: Like Netflix and Demand paging
-nodes: Touch | Fault | Rest
-captions: now | bring | disk
-pill: ok | focus
-step: 1. Touch | Touch is the page the code is on now. | focus: 0
-step: 2. Fault | A fault brings it into a frame. | focus: 1
-step: 3. Rest | The rest can stay on disk. | focus: 2
-:::
 
 Demand paging means bring a page when you touch it. Do not fill all of RAM in advance. A process can then run with a virtual space larger than RAM, as long as the pages it needs at one time fit in frames. The working set is the pages in active use now. If the working set is larger than the frames, that is thrashing. We did not count a working set. The idea: only the pages that are needed.
 
@@ -225,70 +116,19 @@ A swap file on disk holds pages that left a frame. They come back from there on 
 
 ### 3.2 Internal fragmentation
 
-:::steps
-title: Internal fragmentation
-subtitle: Like Netflix and Internal fragmentation
-nodes: Size | Waste | Page
-captions: fixed | inside | simple
-pill: ok | focus
-step: 1. Size | The size is fixed, 8. | focus: 0
-step: 2. Waste | Waste is when a little space stays empty in the last piece. | focus: 1
-step: 3. Page | A page is simpler than variable holes. | focus: 2
-:::
-
 Internal fragmentation is empty space inside a page. 10 bytes of data do not fit in a page of 8. Two pages, and 6 bytes empty in the second. That is waste. External fragmentation is empty space between variable-size holes, which paging reduces. Paging gives simple replacement. The waste is tied to the page size. A small page wastes less and needs more table entries. A large page is the opposite. 8 is not our compromise. It is a demo.
 
 The TLB, translation lookaside buffer, is a small hardware cache of the page table. It makes a repeated translation of the same page cheap. A TLB miss reads the table. We did not build a TLB. The name is enough: reading the page table from RAM on every access is expensive, so there is a cache. The LRU idea, on hardware. The detail belongs to the chip.
 
 ## 4. The account of two programs
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: The account of two programs
-subtitle: Like Netflix showing 22 and the FIFO trace kept apart
-nodes: Split | Fault | Both
-captions: 22 | four | needed
-pill: ok | focus
-step: 1. Split | Splitting cuts an address into a page and an offset. | focus: 0
-step: 2. Fault | A fault brings a page into a frame. | focus: 1
-step: 3. Both | Both are different questions in an interview. | focus: 2
-:::
-
 ### 4.1 Splitting and a fault
-
-:::steps
-title: Splitting and a fault
-subtitle: Like Netflix and Splitting and a fault
-nodes: Split | Fault | Both
-captions: 22 | four | needed
-pill: ok | focus
-step: 1. Split | Splitting cuts an address into a page and an offset. | focus: 0
-step: 2. Fault | A fault brings a page into a frame. | focus: 1
-step: 3. Both | Both are different questions in an interview. | focus: 2
-:::
 
 The first question: where is 22? Page 2 offset 6, and on frame 5 the physical address is 46. The second question: which references fault on three frames? 1, 2, 3, and 4 fault, 1 hits, and FIFO removed 1 to keep 4. Do not turn them into one number. 46 is not the fault count. 4 is not the address. If an interviewer mixes them, you separate them.
 
 The MMU, the TLB, and disk time are not in this code. There is a frame array and an integer divide. That is enough for the idea. A real OS does this with hardware. Do not write their datasheet from here. We are not writing their RAM size.
 
 ### 4.2 Next is deadlock
-
-:::steps
-title: Next is deadlock
-subtitle: Like Netflix and Next is deadlock
-nodes: Mem | Lock | Go
-captions: pages | two | trace
-pill: ok | focus
-step: 1. Mem | Memory here is addresses and frames. | focus: 0
-step: 2. Lock | The next chapter has two resources and locks. | focus: 1
-step: 3. Go | The trace will not hang. | focus: 2
-:::
 
 The account of virtual memory: page size 8, address 22, page 2, offset 6, physical 46. FIFO faults 4, a hit on page 1, and after replace the frames are 4, 2, 3. The offset here is bytes. Demand paging and thrashing are names, not times. The next chapter is deadlock. Two threads will take two locks in opposite order, in a print, without getting stuck.
 

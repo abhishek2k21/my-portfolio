@@ -15,36 +15,7 @@ Password se behtar ek key pair hai. ssh-keygen -t ed25519 private key aur .pub f
 
 ## 1. Session
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: Session
-subtitle: Jaise IRCTC Session dikhaye
-nodes: User | Host | Port
-captions: login | addr | 22
-pill: ok | focus
-step: 1. User | User woh account hai jispe aap login karte ho. | focus: 0
-step: 2. Host | Host naam ya address hai. | focus: 1
-step: 3. Port | Default port 22 hai. | focus: 2
-:::
-
 ### 1.1 User, host, port
-
-:::steps
-title: User, host, port
-subtitle: Jaise IRCTC aur User, host, port
-nodes: User | Host | Port
-captions: login | addr | 22
-pill: ok | focus
-step: 1. User | User woh account hai jispe aap login karte ho. | focus: 0
-step: 2. Host | Host naam ya address hai. | focus: 1
-step: 3. Port | Default port 22 hai. | focus: 2
-:::
 
 ssh user@host command hai. User na do to aapka local user name chala jaata hai, jo server pe exist kare yeh zaroori nahi. Hamesha user likho jab demo ho. Port badalna ho to ssh -p 2222 user@host. SCP aur dusre tools ka -P capital ho sakta hai. SSH ka chhota -p yaad rakho. Connection ke baad aapko remote shell milti hai. exit ya Ctrl-D session band karta hai. Jo command aap remote pe chalate ho, woh us machine ka process hai, aapke laptop ka nahi. ps wahan alag hoga.
 
@@ -52,53 +23,13 @@ Pehli connection pe SSH host key fingerprint dikhata hai aur poochta hai. Yes ka
 
 ### 1.2 Password aur key
 
-:::steps
-title: Password aur key
-subtitle: Jaise IRCTC aur Password aur key
-nodes: Pass | Key | Agent
-captions: once | pair | memory
-pill: ok | focus
-step: 1. Pass | Password har login pe poochha ja sakta hai. | focus: 0
-step: 2. Key | Key pair public aur private file hai. | focus: 1
-step: 3. Agent | ssh-agent passphrase ko thodi der yaad rakhta hai. | focus: 2
-:::
-
 Password server ko bheja jaata hai, encrypted channel ke andar, lekin server use check karta hai. Key authentication mein server ko private key nahi milti. Server public key rakhta hai. Aapka client private key se prove karta hai ki aap wahi ho. Private key file gayab ho to koi naya login nahi bana sakta, jab tak doosri key authorized na ho. Isliye private key ko backup encrypted rakho, aur use git mein commit mat karo. .pub file commit ho sakti hai, kyunki woh public hai. Phir bhi use company repo mein tabhi daalo jab team ka rule ho.
 
 Passphrase key file ka password hai, server ka account password nahi. Bina passphrase ke jo bhi file padh le, login kar sakta hai. ssh-agent aapko passphrase ek baar daalne deta hai aur uske baad key memory mein rakhta hai. Agent ko poore din ke liye unlocked chhodna convenient hai aur risk bhi, agar koi aapki screen use kare. Laptop lock karo. Demo key empty passphrase isliye hai taaki generator ruk na jaaye. Use demo-notes folder mein rakho, asli ~/.ssh/id_ed25519 ki jagah mat. Asli key pe passphrase lagao.
 
 ## 2. Keys
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: Keys
-subtitle: Jaise IRCTC Keys dikhaye
-nodes: Type | Pub | Priv
-captions: ed25519 | share | keep
-pill: ok | focus
-step: 1. Type | ed25519 aaj ka practical choice hai. | focus: 0
-step: 2. Pub | .pub server pe jaati hai. | focus: 1
-step: 3. Priv | Bina extension wali file private hai. | focus: 2
-:::
-
 ### 2.1 ssh-keygen
-
-:::steps
-title: ssh-keygen
-subtitle: Jaise IRCTC aur ssh-keygen
-nodes: Type | Pub | Priv
-captions: ed25519 | share | keep
-pill: ok | focus
-step: 1. Type | ed25519 aaj ka practical choice hai. | focus: 0
-step: 2. Pub | .pub server pe jaati hai. | focus: 1
-step: 3. Priv | Bina extension wali file private hai. | focus: 2
-:::
 
 ssh-keygen -t ed25519 -C "you@example.com" -f demo_key -N "" ek pair banata hai. -C comment hai, email hona zaroori nahi. -f path hai. -N passphrase hai. Empty -N sirf demo ke liye hai. Command do files banati hai: demo_key aur demo_key.pub. pub ek line hoti hai jo ssh-ed25519 se shuru hoti hai. Wahi line server ki ~/.ssh/authorized_keys mein append hoti hai. Poori private file kabhi append nahi hoti. Agar aapne private file paste kar di, to use leak maano, key hatao, aur naya pair banao. Purani public key authorized_keys se delete karo.
 
@@ -106,53 +37,13 @@ RSA ab bhi kai jagah hai. Nayi key ed25519 rakho jab server use accept kare. Pur
 
 ### 2.2 authorized_keys
 
-:::steps
-title: authorized_keys
-subtitle: Jaise IRCTC aur authorized_keys
-nodes: Line | File | Perm
-captions: one | server | strict
-pill: ok | focus
-step: 1. Line | Har public key ek line hai. | focus: 0
-step: 2. File | File server ke us user ki home mein hoti hai. | focus: 1
-step: 3. Perm | Loose mode pe SSH file ko ignore kar sakta hai. | focus: 2
-:::
-
 authorized_keys server pe rehti hai, aapke laptop pe nahi, siwaye jab aap khud us server pe ho. Path ~/.ssh/authorized_keys us user ka hai jispe login hoga. dev user ke liye /home/dev/.ssh/authorized_keys. Root ka alag home hota hai. Galat user ki file mein key daalne se login us user se nahi hoga. File ki har line ek key hai. Extra spaces ya toot gayi line key ko tod deti hai. Ek line mein poori pub rakho. Comment aakhir mein ho sakta hai. Private key ki shuruat -----BEGIN se hoti hai. Woh line authorized_keys mein nahi aani chahiye.
 
 Server sshd config PasswordAuthentication no karke passwords band kar sakta hai. Tab sirf key chalengi. Yeh team policy hai. Aap sshd_config ko is chapter mein production pe mat chhedna. Local demo pe padhna kaafi hai. AllowUsers aur PermitRootLogin bhi usi file ke ideas hain. Root login band rakhna common hardening hai. Detail yaad rakhne se zyada yahi yaad rakho ki server decide karta hai kaun si method allowed hai. Client sirf offer karta hai. Error Permission denied (publickey) ka matlab key accept nahi hui, password zaroori nahi.
 
 ## 3. Modes jo SSH maanta hai
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: Modes jo SSH maanta hai
-subtitle: Jaise IRCTC Modes jo SSH maanta hai dikhaye
-nodes: Dir | Key | Pub
-captions: 700 | 600 | 644
-pill: ok | focus
-step: 1. Dir | ~/.ssh directory 700 honi chahiye. | focus: 0
-step: 2. Key | Private key 600 honi chahiye. | focus: 1
-step: 3. Pub | Public key 644 ho sakti hai. | focus: 2
-:::
-
 ### 3.1 700 aur 600
-
-:::steps
-title: 700 aur 600
-subtitle: Jaise IRCTC aur 700 aur 600
-nodes: Dir | Key | Pub
-captions: 700 | 600 | 644
-pill: ok | focus
-step: 1. Dir | ~/.ssh directory 700 honi chahiye. | focus: 0
-step: 2. Key | Private key 600 honi chahiye. | focus: 1
-step: 3. Pub | Public key 644 ho sakti hai. | focus: 2
-:::
 
 SSH private key ko tab ignore karta hai jab group ya other use padh sakein. Warning UNPROTECTED PRIVATE KEY FILE yahi hai. Fix chmod 600 key hai. Directory ~/.ssh ko 700 karo, taaki koi aur us folder ki listing ya files na khol sake. authorized_keys bhi 600 rakho. Home directory others ke liye writable nahi honi chahiye, warna koi aapka .ssh replace kar sakta hai. Yeh checks isliye hain kyunki loose permission key ko practically public bana deti hai. chmod ke baad naya ssh try karo. Purana error tab tak rahega jab tak mode tight na ho.
 
@@ -160,53 +51,13 @@ SSH private key ko tab ignore karta hai jab group ya other use padh sakein. Warn
 
 ### 3.2 Config file
 
-:::steps
-title: Config file
-subtitle: Jaise IRCTC aur Config file
-nodes: Host | Name | File
-captions: alias | real | key
-pill: ok | focus
-step: 1. Host | Host ek short naam hai jo aap type karte ho. | focus: 0
-step: 2. Name | HostName asli address hai. | focus: 1
-step: 3. File | IdentityFile private key ka path hai. | focus: 2
-:::
-
 ~/.ssh/config text file hai. Host demo ek alias hai. Uske neeche HostName 203.0.113.10, User dev, IdentityFile, aur Port likhte ho. Phir ssh demo kaafi hai. Indent space se hota hai. Galat Host block doosre hosts ko bhi pakad sakta hai agar aap Host * upar rakh do. Specific Host blocks pehle rakho, generic baad mein. SSH pehli match use karti hai. Config ko 600 ya 644 rakho, directory 700. Yahan ka sample demo-notes mein file likhta hai, aapki asli config ko overwrite nahi karta. Use padh kar samjho, apni config mein tab jodo jab address sach ho.
 
 IdentityFile galat ho to SSH doosri keys try karta hai aur aap sochte ho password maang raha hai. ssh -v extra log dikhata hai: kaun si key offer hui, host key kya thi, auth kyun fail hua. -v debug ka pehla step hai. -vvv aur zyada hai. Log mein private key ka content nahi hona chahiye. Agar dikhe to use share mat karo. Verbose output ko ticket mein paste karne se pehle host names aur user names hatao agar woh sensitive hon. Demo address paste karna theek hai, kyunki woh documentation range hai.
 
 ## 4. Jump host
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: Jump host
-subtitle: Jaise IRCTC Jump host dikhaye
-nodes: Bastion | Jump | End
-captions: hop | -J | auth
-pill: ok | focus
-step: 1. Bastion | Bastion beech ki machine hai jahan aapka laptop seedha ja sakta hai. | focus: 0
-step: 2. Jump | -J ya ProxyJump us hop ko use karta hai. | focus: 1
-step: 3. End | Aakhir ke host pe aap phir bhi apni key se auth karte ho. | focus: 2
-:::
-
 ### 4.1 ProxyJump
-
-:::steps
-title: ProxyJump
-subtitle: Jaise IRCTC aur ProxyJump
-nodes: Bastion | Jump | End
-captions: hop | -J | auth
-pill: ok | focus
-step: 1. Bastion | Bastion beech ki machine hai jahan aapka laptop seedha ja sakta hai. | focus: 0
-step: 2. Jump | -J ya ProxyJump us hop ko use karta hai. | focus: 1
-step: 3. End | Aakhir ke host pe aap phir bhi apni key se auth karte ho. | focus: 2
-:::
 
 Kai networks mein app server ka private address laptop se seedha nahi khulta. Bastion, ya jump host, ek aisi machine hai jiska address aapke network se reachable hai. ssh -J bastion dev@10.0.0.8 pehle bastion se connect karta hai, phir uske through final host tak tunnel banata hai. ProxyJump config mein wahi kaam karta hai. Aap bastion pe bhi auth karte ho aur final host pe bhi. Final session ka encryption final host tak jaata hai. Bastion ko aapka private key mat do. Key aapke laptop pe rehti hai. Bastion sirf hop hai.
 
@@ -214,54 +65,15 @@ Kai networks mein app server ka private address laptop se seedha nahi khulta. Ba
 
 ### 4.2 Kya share nahi karna
 
-:::steps
-title: Kya share nahi karna
-subtitle: Jaise IRCTC aur Kya share nahi karna
-nodes: Priv | Pass | Host
-captions: never | phrase | ask
-pill: ok | focus
-step: 1. Priv | Private key kabhi paste nahi hoti. | focus: 0
-step: 2. Pass | Passphrase bhi share nahi hoti. | focus: 1
-step: 3. Host | Host key change ko admin se confirm karo. | focus: 2
-:::
-
 Log, screenshot, aur PR description se private key aur passphrase hatao. Public key theek hai. known_hosts ki ek line bhi host identify karti hai. Use zaroorat ke bina public mat karo. Agent forwarding, ssh -A, aapki local agent ko remote machine ko use karne deta hai. Convenient hai aur dangerous bhi, kyunki remote host aapki keys se aage connect kar sakta hai jab session khula ho. Is chapter mein -A ko default mat banao. ProxyJump ko prefer karo. Forwarding tab hi jab aap risk samajhte ho.
 
 Is poore Git aur Linux course ka practical yahi hai. Objects se history, branch se review, files se permissions, process se signal, script se quotes, network se port, aur SSH se key. Har tool ka demo number fake hai. Kisi company ka server, key, ya process list yahan nahi hai. Aap apne laptop pe commands chala sakte ho. Production pe wahi commands soch kar chalte hain: pehle read, phir write, private cheez share nahi. Agle course Docker mein image aur container aayenge. SSH se container ke andar jaana tab seekhna jab image ka matlab clear ho.
 
 ## 5. Commands aur config
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise IRCTC config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise IRCTC config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Empty passphrase sirf is demo ke liye hai taaki command sawal na pooche. Asli key pe passphrase rakho. Output mein fingerprint line alag ho sakti hai. Private file kabhi share mat karna.
 
@@ -305,16 +117,6 @@ Host demo
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise IRCTC ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

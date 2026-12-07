@@ -15,36 +15,7 @@ Illustration: suppose control converts at 10 percent and the variant at 11 perce
 
 ## 1. Control and variant
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Control and variant
-subtitle: Like Flipkart showing two options
-nodes: Split | Fair | Sticky
-captions: split | fair | sticky
-pill: ok | focus
-step: 1. Split | The split is random. | focus: 0
-step: 2. Fair | Fair means no bias. | focus: 1
-step: 3. Sticky | Sticky means the same user stays in the same arm. | focus: 2
-:::
-
 ### 1.1 Random
-
-:::steps
-title: Random
-subtitle: Like Flipkart and Random
-nodes: Split | Fair | Sticky
-captions: split | fair | sticky
-pill: ok | focus
-step: 1. Split | The split is random. | focus: 0
-step: 2. Fair | Fair means no bias. | focus: 1
-step: 3. Sticky | Sticky means the same user stays in the same arm. | focus: 2
-:::
 
 The random split exists so the two groups are similar. If you give the variant only to new users, the comparison is biased. Sticky assignment means the same user sees the same arm on every visit. Even a small difference in an A/B test needs a sample size. Do not write a winner.
 
@@ -52,53 +23,13 @@ The random split exists so the two groups are similar. If you give the variant o
 
 ### 1.2 One metric
 
-:::steps
-title: One metric
-subtitle: Like Flipkart and One metric
-nodes: Before | Pay | Guard
-captions: before | pay | guard
-pill: ok | focus
-step: 1. Before | Before the test starts. | focus: 0
-step: 2. Pay | Pay is one metric. | focus: 1
-step: 3. Guard | A guard is not a second winner. | focus: 2
-:::
-
 Write the metric first, such as pay conversion. Changing the metric after the test is like cheating. You can watch a guardrail, such as error rate, separately, but you do not pick the winner from it. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact.
 
 The funnel's pay step can be an example of this metric. Do not bring the funnel's 80 here. That was a different assumption. The experiment's own assumption is 10 and 11. The event name should come from the tracking plan. Do not invent a new name on the spot. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. 10 and 11 are not a win
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: 10 and 11 are not a win
-subtitle: Like Flipkart showing a small gap
-nodes: Ten | Eleven | Gap
-captions: ten | eleven | gap
-pill: ok | focus
-step: 1. Ten | Ten is the control assumption. | focus: 0
-step: 2. Eleven | Eleven is the variant assumption. | focus: 1
-step: 3. Gap | The gap is small. | focus: 2
-:::
-
 ### 2.1 Illustration
-
-:::steps
-title: Illustration
-subtitle: Like Flipkart and Illustration
-nodes: Ten | Eleven | Gap
-captions: ten | eleven | gap
-pill: ok | focus
-step: 1. Ten | Ten is the control assumption. | focus: 0
-step: 2. Eleven | Eleven is the variant assumption. | focus: 1
-step: 3. Gap | The gap is small. | focus: 2
-:::
 
 10 percent and 11 percent are only there to show that a small gap still needs a large sample. Do not call them measured rates. No test ran. No confidence interval is given. Do not put a personal detail in the event. A city or a count is enough when the plan says so.
 
@@ -106,53 +37,13 @@ If you see 10 and 11 on 100 people, that can be noise. How large a sample you ne
 
 ### 2.2 Do not peek
 
-:::steps
-title: Do not peek
-subtitle: Like Flipkart and Do not peek
-nodes: Stop | Early | Plan
-captions: stop | early | plan
-pill: ok | focus
-step: 1. Stop | Write the stop rule first. | focus: 0
-step: 2. Early | Do not name an early winner. | focus: 1
-step: 3. Plan | Plan the sample size. | focus: 2
-:::
-
 Declaring a winner by peeking in the middle is wrong. Sometimes the variant looks ahead only by luck. Write the stop rule first: this much sample or this much time. The sample here does not give that number. The output below is an example shape. Mixpanel or GA does not start here.
 
 Picking the best of many metrics is also like peeking. One primary metric. The rest are notes. The docs link is there so you can check the tool name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production. Before you move on, separate a placeholder from a real value.
 
 ## 3. Ship or not
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Ship or not
-subtitle: Like Flipkart showing a decision
-nodes: Enough | Guard | Ship
-captions: enough | guard | ship
-pill: ok | focus
-step: 1. Enough | After enough sample. | focus: 0
-step: 2. Guard | The guardrail is fine. | focus: 1
-step: 3. Ship | Ship or not. | focus: 2
-:::
-
 ### 3.1 After
-
-:::steps
-title: After
-subtitle: Like Flipkart and After
-nodes: Enough | Guard | Ship
-captions: enough | guard | ship
-pill: ok | focus
-step: 1. Enough | After enough sample. | focus: 0
-step: 2. Guard | The guardrail is fine. | focus: 1
-step: 3. Ship | Ship or not. | focus: 2
-:::
 
 When the sample is complete, the primary metric is better, and the guardrail did not break, then think about shipping. That condition did not become true on this page, because no test ran. There is no winner line. Even a small difference in an A/B test needs a sample size. Do not write a winner.
 
@@ -160,53 +51,13 @@ After you ship, still watch. An experiment's lift does not always stay the same 
 
 ### 3.2 Ethics
 
-:::steps
-title: Ethics
-subtitle: Like Flipkart and Ethics
-nodes: Harm | Stop | Tell
-captions: harm | stop | tell
-pill: ok | focus
-step: 1. Harm | If there is harm, stop. | focus: 0
-step: 2. Stop | Stop means turn the variant off. | focus: 1
-step: 3. Tell | Tell the team. | focus: 2
-:::
-
 If the variant increases errors, stop the test. Do not let the experiment harm the user. This is ethics, not legal advice. There is no error count in the sample. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 There is no result here from a Flipkart checkout test. 10 and 11 are a generic illustration. Run your own test on your own metric. The event name should come from the tracking plan. Do not invent a new name on the spot. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the note
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Read the note
-subtitle: Like Flipkart showing an illustration
-nodes: Control | Variant | Label
-captions: control | variant | label
-pill: ok | focus
-step: 1. Control | Control 10 is an assumption. | focus: 0
-step: 2. Variant | Variant 11 is an assumption. | focus: 1
-step: 3. Label | The label says not a result. | focus: 2
-:::
-
 ### 4.1 File
-
-:::steps
-title: File
-subtitle: Like Flipkart and File
-nodes: Control | Variant | Label
-captions: control | variant | label
-pill: ok | focus
-step: 1. Control | Control 10 is an assumption. | focus: 0
-step: 2. Variant | Variant 11 is an assumption. | focus: 1
-step: 3. Label | The label says not a result. | focus: 2
-:::
 
 The text file will keep control, variant, and a label: illustration, not a measured result, no winner. The example output says the same. There is no p-value. Do not put a personal detail in the event. A city or a count is enough when the plan says so. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ If you run your own calculator, the output is yours. Do not paste it into this l
 
 ### 4.2 Tools next
 
-:::steps
-title: Tools next
-subtitle: Like Flipkart and Tools next
-nodes: Plan | Tool | Same
-captions: plan | tool | same
-pill: ok | focus
-step: 1. Plan | The plan comes first. | focus: 0
-step: 2. Tool | The tool stores events. | focus: 1
-step: 3. Same | The same assumptions apply there too. | focus: 2
-:::
-
 The next chapter covers Mixpanel and Google Analytics as concepts. They do not prove an A/B test on this page. The experiment is still your design. The output below is an example shape. Mixpanel or GA does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Without a tracking plan, the A/B metric event might be missing. Names first, then the test. That is the order of the whole course. The docs link is there so you can check the tool name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Config
-subtitle: Like Flipkart reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Flipkart keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This A/B illustration is a lesson shape. If you see a count, treat it as an assumption, not a live Mixpanel or Google Analytics dashboard. This site does not start those tools.
 
@@ -282,16 +94,6 @@ not a Flipkart experiment
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Flipkart running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

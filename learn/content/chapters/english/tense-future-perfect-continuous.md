@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle pattern bolo
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Pehle pattern bolo
-subtitle: Jaise Zerodha yeh line timeline ya flow pe dikhaye
-nodes: Start | Duration | By June | Been
-captions: back | for | point | form
-pill: ok | focus
-step: 1. Start | Kaam June se pehle shuru hua hoga. | focus: 0
-step: 2. Duration | For a year. Kitni der. | focus: 1
-step: 3. By June | June woh future point hai. | focus: 2
-step: 4. Been | Will have been working. Been mat girao. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise Zerodha aur Muh ki line
-nodes: Start | Duration | By June | Been
-captions: back | for | point | form
-pill: ok | focus
-step: 1. Start | Kaam June se pehle shuru hua hoga. | focus: 0
-step: 2. Duration | For a year. Kitni der. | focus: 1
-step: 3. By June | June woh future point hai. | focus: 2
-step: 4. Been | Will have been working. Been mat girao. | focus: 3
-:::
 
 Pehle yeh bolo: "By June I will have been working on this service for a year". June tak is service pe ek saal ho chuka hoga, aur kaam tab bhi meri pehchan hoga.
 
@@ -54,56 +23,13 @@ Future ke ek point tak kitni der se kaam chal raha hoga. By March I will have be
 
 ### 1.2 Timeline dekho
 
-:::steps
-title: Timeline dekho
-subtitle: Jaise Zerodha aur Timeline dekho
-nodes: Start | Duration | By June | Been
-captions: back | for | point | form
-pill: ok | focus
-step: 1. Start | Kaam June se pehle shuru hua hoga. | focus: 0
-step: 2. Duration | For a year. Kitni der. | focus: 1
-step: 3. By June | June woh future point hai. | focus: 2
-step: 4. Been | Will have been working. Been mat girao. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Start: Kaam June se pehle shuru hua hoga. Duration: For a year. Kitni der. By June: June woh future point hai. Been: Will have been working. Been mat girao. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise Zerodha line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise Zerodha aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Will have been plus verb-ing.
 
@@ -111,56 +37,13 @@ I will have been working. I will have working mat bolo. Been zaroori hai. By Jun
 
 ### 2.2 Paanch roop
 
-:::steps
-title: Paanch roop
-subtitle: Jaise Zerodha aur Paanch roop
-nodes: I | She | They | Question
-captions: self | one person | group | ask
-pill: ok | focus
-step: 1. I | Khud ke liye: I will have been working here for a year. | focus: 0
-step: 2. She | Ek aurat ke liye: She will have been working here for a year. | focus: 1
-step: 3. They | Group ke liye: They will have been working here for a year. | focus: 2
-step: 4. Question | Sawal: Will you have been working here for a year? Negative: I will not have been working here for a year. | focus: 3
-:::
-
 Insaan badlo, fact mat badlo.
 
 Fact wahi rakho, insaan badlo. Khud ke liye: I will have been working here for a year. She ke liye: She will have been working here for a year. They ke liye: They will have been working here for a year. Sawal: Will you have been working here for a year? Negative: I will not have been working here for a year. Paanchon line zor se bolo. Agar she wali line ka ant gir jaye to us line ko do baar aur bolo. Nervous hone pe yahi hissa girta hai.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise Zerodha wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: By June I will have been working on this service for a year. | focus: 0
-step: 2. Line 2 | Yeh line bolo: I will have been living in Pune for three years. | focus: 1
-step: 3. Line 3 | Yeh line bolo: The duration matters. | focus: 2
-step: 4. Line 4 | Yeh line bolo: The point is June. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise Zerodha aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: By June I will have been working on this service for a year. | focus: 0
-step: 2. Line 2 | Yeh line bolo: I will have been living in Pune for three years. | focus: 1
-step: 3. Line 3 | Yeh line bolo: The duration matters. | focus: 2
-step: 4. Line 4 | Yeh line bolo: The point is June. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ June tak ek saal ho jayega is service pe, aur Pune mein teen saal ho chuke honge
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise Zerodha aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | December tak on-call chhe mahine se meri hogi. | focus: 0
-step: 2. Street | Pahunchte pahunchte chaar ghante drive ho chuka hoga. | focus: 1
-step: 3. Home | Agle mahine tak do saal se yeh rent de raha hounga. | focus: 2
-step: 4. Ask | June tak kitne time se team pe hoge, yeh poochho. | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "By December I will have been owning this on-call for six months." — December tak on-call chhe mahine se meri hogi. Street: "By the time we arrive, we will have been driving for four hours." — Pahunchte pahunchte chaar ghante drive ho chuka hoga. Home: "By next month I will have been paying this rent for two years." — Agle mahine tak do saal se yeh rent de raha hounga. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise Zerodha galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: By June I will have working on this service for a year | focus: 0
-step: 2. Why | Have aur working ke beech been chahiye. Bina been ke duration wali line tuti hai. | focus: 1
-step: 3. Right | Iski jagah bolo: By June I will have been working on this service for a year | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise Zerodha aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: By June I will have working on this service for a year | focus: 0
-step: 2. Why | Have aur working ke beech been chahiye. Bina been ke duration wali line tuti hai. | focus: 1
-step: 3. Right | Iski jagah bolo: By June I will have been working on this service for a year | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "By June I will have working on this service for a year" mat bolo. "By June I will have been working on this service for a year" bolo.
 
@@ -225,69 +65,19 @@ Have aur working ke beech been chahiye. Bina been ke duration wali line tuti hai
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise Zerodha aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: By June I will have been working on this service for a year | focus: 1
-step: 3. Pattern | Phir asli line: By June I will have been working on this service for a year | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "By June I will have been working on this service for a year" bolo. Agar sirf khatam hone ki baat hai, duration nahi, future perfect: I will have finished by June.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise Zerodha galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise Zerodha slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "By June I will have working on this service for a year" bol dete hain. Aap "By June I will have been working on this service for a year" bolo. Have aur working ke beech been chahiye. Bina been ke duration wali line tuti hai.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise Zerodha sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

@@ -18,36 +18,7 @@ You will see this every day in backend code. The rule of a filter, the change in
 
 ## 1. The problem lambdas solve
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: Google Maps writes a discount rule as a lambda, without a whole new class. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: A small discount rule
-subtitle: Like Google Maps writing a price rule as a lambda
-nodes: Price | Lambda | Answer
-captions: 150 | rule | true
-pill: ok | one method
-step: 1. The rule is small | An expression stands in for a whole new class | focus: 0
-step: 2. One abstract method | The lambda is the body of that method | focus: 1
-step: 3. Answer | In "A small discount rule", Answer is the last stop, after Lambda. The note "true" is what you check on this stop: Answer means true at this moment. | focus: 2
-:::
-
 ### 1.1 A tiny behaviour
-
-:::steps
-title: A tiny behaviour
-subtitle: Like a worked trace of A tiny behaviour
-nodes: true | false | price -> price > 100 | price -> price - 10
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. true | A behaviour is one question or one change. | focus: 0
-step: 2. false | "Is this price large?" That is one question, and the answer is true or false. | focus: 1
-step: 3. price -> price > 100 | "Take 10 off this price." That is one change, and the answer is a new number. | focus: 2
-step: 4. price -> price - 10 | "Say hello to this name." That is one change, and the answer is new text. | focus: 3
-:::
 
 A behaviour is one question or one change. "Is this price large?" That is one question, and the answer is `true` or `false`. "Take 10 off this price." That is one change, and the answer is a new number. "Say hello to this name." That is one change, and the answer is new text. You can write all three in a method. That is enough when you are the one who calls the method.
 
@@ -69,36 +40,7 @@ The old anonymous class wrote that same one method, `test` inside `new Predicate
 
 ## 2. Lambda syntax
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: Zomato writes a discount rule as a lambda, without a whole new class. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Test, then take ten off
-subtitle: Like Zomato asking whether a price is costly and then taking ten rupees off
-nodes: Costly | Arrow | Ten off
-captions: test | -> | apply
-pill: ok | typed
-step: 1. 150 is costly | test returns true | focus: 0
-step: 2. Take ten off 50 | apply returns 40 | focus: 1
-step: 3. Ten off | In "Test, then take ten off", Ten off is the last stop, after Arrow. The note "apply" is what you check on this stop: Ten off means apply at this moment. | focus: 2
-:::
-
 ### 2.1 Parameters and arrow
-
-:::steps
-title: Parameters and arrow
-subtitle: Like a worked trace of Parameters and arrow
-nodes: -> | price -> price > 100 | () -> "Hello" | (name) -> "Hello " + name
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. -> | Parameters sit on its left. | focus: 0
-step: 2. price -> price > 100 | The work sits on its right. | focus: 1
-step: 3. () -> "Hello" | When there is one parameter and the compiler already knows the type, you can drop both the brackets and the type: price -> price > 100. | focus: 2
-step: 4. (name) -> "Hello " + name | Two parameters need brackets. | focus: 3
-:::
 
 The arrow is `->`. Parameters sit on its left. The work sits on its right. When there is one parameter and the compiler already knows the type, you can drop both the brackets and the type: `price -> price > 100`. Two parameters need brackets. Zero parameters need empty brackets: `() -> "Hello"`. In the sample, the greeting lambda has brackets, `(name) -> "Hello " + name`, and brackets are also correct with one parameter. Both forms run on one parameter.
 
@@ -151,36 +93,7 @@ java DiscountRules
 
 ## 3. Method references
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: Swiggy writes a discount rule as a lambda, without a whole new class. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Greeting by method name
-subtitle: Like Swiggy joining a greeting through the name of a method
-nodes: Name | Reference | Hello
-captions: Riya | ::hello | text
-pill: ok | same shape
-step: 3. The lambda writes the greeting | Hello and the name are joined | focus: 2
-step: 2. The reference is that method | :: fits when the shapes match | focus: 1
-step: 1. Name | In "Greeting by method name", Name is the first stop, before Reference. The note "Riya" is what you check on this stop: Name means Riya at this moment. | focus: 0
-:::
-
 ### 3.1 Class::method
-
-:::steps
-title: Class::method
-subtitle: Like a worked trace of Class::method
-nodes: GreeterDemo::hello | hello | GreeterDemo | (name) -> GreeterDemo.hello(
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. GreeterDemo::hello | Sometimes a lambda only calls an existing method, and it adds nothing else. | focus: 0
-step: 2. hello | Then a method reference is shorter. | focus: 1
-step: 3. GreeterDemo | GreeterDemo::hello means: use the static method hello of the class GreeterDemo. | focus: 2
-step: 4. (name) -> GreeterDemo.hello( | The lambda does the same work. | focus: 3
-:::
 
 Sometimes a lambda only calls an existing method, and it adds nothing else. Then a method reference is shorter. `GreeterDemo::hello` means: use the static method `hello` of the class `GreeterDemo`. The lambda `(name) -> GreeterDemo.hello(name)` does the same work. The reference is the direct name of that lambda when the shapes match.
 
@@ -191,18 +104,6 @@ On a static method the class name comes first, then `::`, then the method name. 
 A method reference reads well when the method name itself tells the behaviour. `hello` is a greeting, so the reference is clear. When the lambda has a little more writing inside, such as turning `"Hello " + name` into upper case, the reference does not get shorter. Keep the lambda. Take the short form when it is clearer, and take it in the places where it earns that clarity.
 
 ### 3.2 Your own @FunctionalInterface
-
-:::steps
-title: Your own @FunctionalInterface
-subtitle: Like a worked trace of Your own @FunctionalInterface
-nodes: Greeter | greet | @FunctionalInterface | greet("Abhishek")
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Greeter | You can write your own interface. | focus: 0
-step: 2. greet | tells the compiler: this interface must keep a single abstract method. | focus: 1
-step: 3. @FunctionalInterface | Add a second abstract method tomorrow and this file will not compile. | focus: 2
-step: 4. greet("Abhishek") | Without the annotation the second method can compile, and then the lambda will stop fitting, and the error sentence will be less clear. | focus: 3
-:::
 
 You can write your own interface. `Greeter` has one method, `greet`. `@FunctionalInterface` tells the compiler: this interface must keep a single abstract method. Add a second abstract method tomorrow and this file will not compile. Without the annotation the second method can compile, and then the lambda will stop fitting, and the error sentence will be less clear. The annotation shows that mistake at once.
 

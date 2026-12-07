@@ -14,38 +14,7 @@ Do tarike sunne ko milte hain. Two-point sirf min aur max likhta hai. Three-poin
 
 ## 1. Chhe points
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Chhe points
-subtitle: Jaise Paytm range ka edge dikhaye dikhaye
-nodes: Min | Just in | Max | Out
-captions: edge | next | edge | neighbour
-pill: ok | focus
-step: 1. Min | Min included hota hai jab range closed ho. | focus: 0
-step: 2. Just in | Min plus one andar ka sample hai. | focus: 1
-step: 3. Max | Max bhi included hota hai is lesson mein. | focus: 2
-step: 4. Out | Min minus one aur max plus one excluded hain. | focus: 3
-:::
-
 ### 1.1 Andar aur bahar
-
-:::steps
-title: Andar aur bahar
-subtitle: Jaise Paytm aur Andar aur bahar
-nodes: Min | Just in | Max | Out
-captions: edge | next | edge | neighbour
-pill: ok | focus
-step: 1. Min | Min included hota hai jab range closed ho. | focus: 0
-step: 2. Just in | Min plus one andar ka sample hai. | focus: 1
-step: 3. Max | Max bhi included hota hai is lesson mein. | focus: 2
-step: 4. Out | Min minus one aur max plus one excluded hain. | focus: 3
-:::
 
 Closed range ka matlab hai dono ends shamil hain. Lesson amount 1 se 100 tak allowed hai, 1 aur 100 dono included. 0 excluded hai kyunki woh min se ek kam hai. 101 excluded hai kyunki woh max se ek zyada hai. 2 aur 99 andar hain, lekin woh edge nahi hain. Unhe isliye likhte hain taaki off-by-one sirf end pe na ho, ek kadam andar bhi sahi ho. Agar aap sirf 50 check karte ho to sign galat hone pe bhi happy path pass ho sakta hai. Bug tab nikalta hai jab user exactly 1 ya exactly 100 bhejta hai. Isliye boundary list happy path se pehle aati hai.
 
@@ -53,56 +22,13 @@ Open range alag hota hai. Agar rule kehta hai amount 100 se kam hona chahiye, to
 
 ### 1.2 Sign ka bug
 
-:::steps
-title: Sign ka bug
-subtitle: Jaise Paytm aur Sign ka bug
-nodes: Want | Code | Miss | Case
-captions: rule | sign | min | list
-pill: ok | focus
-step: 1. Want | Rule kehta hai value min se max tak hai. | focus: 0
-step: 2. Code | Code kabhi sirf greater-than likh deta hai. | focus: 1
-step: 3. Miss | Min value reject ho jati hai. | focus: 2
-step: 4. Case | Included min wala case us bug ko pakadta hai. | focus: 3
-:::
-
 Sabse common boundary bug off-by-one hota hai. Developer `value > min` likh deta hai jab rule `value >= min` tha. Min input error dega aur min+1 pass hoga. Agar aapke cases mein sirf min+1 hai to bug chhoot jayega. Isliye included min alag case hai. Max pe ulta hota hai: `value < max` max ko bahar phenk deta hai jab rule max ko andar maanta hai. Excluded neighbour yeh prove karta hai ki aapne range ko dono taraf band kiya, sirf andar nahi khola. Teen messages socho: too small, ok, too big. Har boundary value unme se ek message se judti hai.
 
 Case title mein value aur expected message dono rakho. 'amount 0 shows too small' aur 'amount 1 shows ok' alag hain. Data column mein sirf number rakho taaki kal range 1 se 200 ho jaye to aap six values dubara nikal sako. Formula yaad rakho: min-1, min, min+1, max-1, max, max+1. Invalid range jahan min max se bada ho, woh alag negative case hai, boundary list nahi. Agar field integer nahi hai to pehle type ka case likho, phir boundary. 'abc' amount boundary nahi hai. Woh invalid class hai, jo agle chapter ka topic hai. Yahan sirf number ke edge pe raho.
 
 ## 2. Program jo list print kare
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Program jo list print kare
-subtitle: Jaise Paytm included excluded print kare dikhaye
-nodes: Below | Min | Max | Above
-captions: 0 | 1 | 100 | 101
-pill: ok | focus
-step: 1. Below | 0 excluded print hota hai. | focus: 0
-step: 2. Min | 1 aur 2 included print hote hain. | focus: 1
-step: 3. Max | 99 aur 100 included print hote hain. | focus: 2
-step: 4. Above | 101 excluded print hota hai. | focus: 3
-:::
-
 ### 2.1 Amount 1 se 100
-
-:::steps
-title: Amount 1 se 100
-subtitle: Jaise Paytm aur Amount 1 se 100
-nodes: Below | Min | Max | Above
-captions: 0 | 1 | 100 | 101
-pill: ok | focus
-step: 1. Below | 0 excluded print hota hai. | focus: 0
-step: 2. Min | 1 aur 2 included print hote hain. | focus: 1
-step: 3. Max | 99 aur 100 included print hote hain. | focus: 2
-step: 4. Above | 101 excluded print hota hai. | focus: 3
-:::
 
 Pehla program BoundaryCheck ek method mark rakhta hai. Value min aur max ke beech hai, dono ends shamil, to woh included return karta hai. Warna excluded. Main chhe samples banata hai: min-1, min, min+1, max-1, max, max+1. Loop unhe fixed order mein print karta hai. Koi Scanner nahi hai, koi random nahi hai, koi socket nahi hai. Isliye output har run pe same rehta hai. Aap javac se compile karke java BoundaryCheck chala sakte ho aur neeche di gayi lines se match kar sakte ho. Yeh concept-model nahi hai. Yeh wahi comparison hai jo aap case mein likhte ho.
 
@@ -144,18 +70,6 @@ public class BoundaryCheck {
 
 ### 2.2 Password length
 
-:::steps
-title: Password length
-subtitle: Jaise Paytm aur Password length
-nodes: Short | Min | Max | Long
-captions: 7 | 8 | 16 | 17
-pill: ok | focus
-step: 1. Short | 7 excluded hai. | focus: 0
-step: 2. Min | 8 aur 9 included hain. | focus: 1
-step: 3. Max | 15 aur 16 included hain. | focus: 2
-step: 4. Long | 17 excluded hai. | focus: 3
-:::
-
 Doosra program wahi idea length pe lagata hai. Lesson rule: password length 8 se 16, dono ends included. 7 bahut chhota hai, 17 bahut lamba. 9 aur 15 yeh dikhate hain ki edge ke ek kadam andar ab bhi included hai. Program characters ka content check nahi karta, sirf length. Special character ka rule alag case hai. Use is boundary list mein mat ghusaana. Paytm jaisi app ka asli password policy yahan nahi hai. Aap 8 aur 16 ko classroom numbers ki tarah padho. Output phir se included aur excluded shabdon mein hai, taaki aap dono programs ko ek nazar mein compare kar sako.
 
 Dono programs isliye alag hain taaki aap formula ko ek hi example se na baandho. Amount aur length dono pe min, max, aur neighbours nikalte hain. Interviewer range badal de to aap formula dobara lagao, purani list ratta mat maro. Agar woh pooche two-point kaafi hai kya, to bolo three-point excluded ko dikhata hai, two-point sirf ends dikhata hai. Dono valid style hain. Is page pe three-point hai kyunki excluded value print honi chahiye. Aap khud ek chhota table banao: value, included ya excluded, message. Program ki line us table ki ek row hai.
@@ -194,38 +108,7 @@ public class PasswordLength {
 
 ## 3. Case kaise likho
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Case kaise likho
-subtitle: Jaise Paytm ek value ek row dikhaye
-nodes: Value | Expect | Message | Split
-captions: number | word | text | row
-pill: ok | focus
-step: 1. Value | Har row mein ek hi number hota hai. | focus: 0
-step: 2. Expect | Included ya excluded usi row mein hota hai. | focus: 1
-step: 3. Message | User ko dikhne wala text alag column hai. | focus: 2
-step: 4. Split | 0 aur 1 ko ek case mein mat jodo. | focus: 3
-:::
-
 ### 3.1 Ek value ek row
-
-:::steps
-title: Ek value ek row
-subtitle: Jaise Paytm aur Ek value ek row
-nodes: Value | Expect | Message | Split
-captions: number | word | text | row
-pill: ok | focus
-step: 1. Value | Har row mein ek hi number hota hai. | focus: 0
-step: 2. Expect | Included ya excluded usi row mein hota hai. | focus: 1
-step: 3. Message | User ko dikhne wala text alag column hai. | focus: 2
-step: 4. Split | 0 aur 1 ko ek case mein mat jodo. | focus: 3
-:::
 
 Boundary case tab weak hota hai jab ek step mein 'try 0, 1, and 100' likha ho. Fail yeh nahi batayega kaun sa number toota. Har number ki apni row honi chahiye, apna expected message ke saath. 0 pe too small. 1 pe ok. 100 pe ok. 101 pe too big. Preconditions mein likho ki user demo account pe hai aur field khali se shuru hoti hai. Steps mein sirf itna: amount bhara, submit dabaya. Expected mein exact message. Agar message abhi requirement mein nahi hai to analysis question khol do aur pass assume mat karo. Yeh wahi STLC habit hai jo pehle chapter mein thi.
 
@@ -233,74 +116,19 @@ Do fields ek saath boundary pe hon to combinations badh jaati hain. Amount aur n
 
 ### 3.2 Jo boundary nahi hai
 
-:::steps
-title: Jo boundary nahi hai
-subtitle: Jaise Paytm aur Jo boundary nahi hai
-nodes: Type | Empty | Middle | Class
-captions: abc | blank | 50 | set
-pill: ok | focus
-step: 1. Type | abc type ka case hai. | focus: 0
-step: 2. Empty | Khali field required ka case hai. | focus: 1
-step: 3. Middle | 50 happy path hai, edge nahi. | focus: 2
-step: 4. Class | Bahut chhote numbers ek class banate hain. | focus: 3
-:::
-
 Har galat input boundary nahi hota. abc type mismatch hai. Khali string required-field case hai. 50 valid middle hai, edge nahi. 0 boundary hai kyunki woh min ka padosi hai. -1000 bhi too small hai, lekin woh 0 ke saath same class mein hai. Aap -1000 ko tab extra chalate ho jab class ke andar koi alag rule ho, jaise overflow. Warna 0 us class ka representative kaafi hai, aur 0 boundary bhi hai. Agle chapter mein equivalence class ka matlab aur gehra hoga. Yahan itna jaan lo ki boundary class ka edge hai, class ka har member nahi.
 
 Report mein boundary fail ko aise likho: input 1, expected ok, actual too small, build id, rule text '1 to 100 inclusive, lesson'. Isse developer ko sign dikhta hai. 'Amount validation failed' kamzor hai. Aap program ka output bhi attach kar sakte ho kyunki woh same comparison print karta hai. Agar product ka message alag shabd use karta hai to expected ko product ke shabd se likho, program ke shabd se nahi. Program included aur excluded sikhata hai. Product too small aur ok dikha sakta hai. Dono ko map karo, copy mat karo bina dekhe. Yeh farq fresher ko careful banata hai.
 
 ## 4. Whiteboard habit
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Whiteboard habit
-subtitle: Jaise Paytm chhe numbers yaad se likho dikhaye
-nodes: Read | Ends | Neighbours | Say
-captions: rule | min max | plus minus | aloud
-pill: ok | focus
-step: 1. Read | Pehle inclusive ya exclusive decide karo. | focus: 0
-step: 2. Ends | Phir min aur max likho. | focus: 1
-step: 3. Neighbours | Phir char padosi nikalo. | focus: 2
-step: 4. Say | Har number ka message zor se bolo. | focus: 3
-:::
-
 ### 4.1 Formula
-
-:::steps
-title: Formula
-subtitle: Jaise Paytm aur Formula
-nodes: Read | Ends | Neighbours | Say
-captions: rule | min max | plus minus | aloud
-pill: ok | focus
-step: 1. Read | Pehle inclusive ya exclusive decide karo. | focus: 0
-step: 2. Ends | Phir min aur max likho. | focus: 1
-step: 3. Neighbours | Phir char padosi nikalo. | focus: 2
-step: 4. Say | Har number ka message zor se bolo. | focus: 3
-:::
 
 Interview whiteboard pe formula likho, phir numbers. Range poocho: inclusive hai ya nahi? Agar woh na bataye to aap assumption bol ke aage badho: I will treat both ends as included unless you say otherwise. Phir six numbers likho aur har ek ka expected. Beech ka ek number tab likho jab woh pooche happy path. Aap 50 ko boundary mat kaho. Aap yeh bhi bolo ki abc alag case hai. Is se interviewer ko pata chalta hai aap edges aur invalid types ko mix nahi karte. Paytm ki public site recharge amounts dikhati hai. Whiteboard ke numbers lesson hain, Paytm ki limit nahi.
 
 Time kam ho to kam se kam char values bolo: min-1 excluded, min included, max included, max+1 excluded. Min+1 aur max-1 tab jodo jab time ho. Char values bhi zero values se behtar hain. Sirf happy path bolna boundary testing nahi hai. Aap apne notes mein ek chhota box banao jisme formula ho, taaki kal range badle to aap panic na karo. Program wahi box hai jo machine chala sakti hai. Aap box ko haath se bhi chala sakte ho. Dono ka output match karna hi aaj ka assignment hai, ek nayi range pe.
 
 ### 4.2 Galat list
-
-:::steps
-title: Galat list
-subtitle: Jaise Paytm aur Galat list
-nodes: Only mid | Only ends | Mixed | Fix
-captions: 50 | 1 100 | abc | six
-pill: ok | focus
-step: 1. Only mid | Sirf 50 boundary list nahi hai. | focus: 0
-step: 2. Only ends | Sirf 1 aur 100 excluded ko chhupate hain. | focus: 1
-step: 3. Mixed | abc ko number list mein mat daalo. | focus: 2
-step: 4. Fix | Formula se six lines dubara likho. | focus: 3
-:::
 
 Weak list ki pehchan yeh hai ki excluded value gayab hai. Agar aapke notes mein sirf 1, 50, 100 hain to aapne bahar wala sign check nahi kiya. 0 aur 101 ko add karo. Doosri weak list woh hai jisme 1 ko excluded likha hai bina requirement ke. Closed lesson mein 1 included hai. Teesri weak list numbers aur abc ko ek table mein ek expected se jodti hai. Unhe alag karo. Aap program chala kar dekh sakte ho ki 0 excluded aur 1 included print hota hai. Agar aapka hand table isse alag hai to table galat hai, program nahi, kyunki program lesson rule ko seedha likhta hai.
 

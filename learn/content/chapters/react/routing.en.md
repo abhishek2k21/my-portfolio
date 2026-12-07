@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. The screen changes the place but the
 
 ## 1. The path
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles a place id taken from the URL to the screen. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: The path
-subtitle: Like Google Maps showing how a place id comes out of the path
-nodes: Home | Place | Miss
-captions: slash | id | not-found
-pill: ok | focus
-step: 1. Home | A bare slash is home. | focus: 0
-step: 2. Place | The id comes after place. | focus: 1
-step: 3. Miss | An unknown path is not-found. | focus: 2
-:::
-
 ### 1.1 Match
-
-:::steps
-title: Match
-subtitle: Like Google Maps and Match
-nodes: Home | Place | Miss
-captions: slash | id | not-found
-pill: ok | focus
-step: 1. Home | A bare slash is home. | focus: 0
-step: 2. Place | The id comes after place. | focus: 1
-step: 3. Miss | An unknown path is not-found. | focus: 2
-:::
 
 Path match is the idea to name first. Split the path, ignore empty pieces, and return a name for the screen plus any id you found. Google Maps turns /place/delhi into place:delhi and leaves /nope as not-found. An empty id, such as /place or /place/, should not pretend to be a place. The function is pure. The same URL always returns the same screen name. When you speak, keep the path separate from the screen name.
 
@@ -76,53 +47,13 @@ not-found
 
 ### 1.2 A param
 
-:::steps
-title: A param
-subtitle: Like Google Maps and A param
-nodes: Segment | Id | Screen
-captions: place | delhi | one
-pill: ok | focus
-step: 1. Segment | The place segment is the resource type. | focus: 0
-step: 2. Id | delhi is the id of that resource. | focus: 1
-step: 3. Screen | One component asks for data with that id. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A path param. A path param is a segment that identifies one resource, such as delhi in /place/delhi. Google Maps can fetch the place screen using delhi, not using a hidden variable. Refresh and share both work when the id is in the path. Decode the segment before you display it, so encoded characters do not show as percent codes. When you speak, keep the segment separate from the resource.
 
 Say the trap out loud so you can hear it. The id is read from a global that the previous click set, and the URL is ignored. A new tab or a refresh has no global. The URL is the memory that survives. Read the id from the match result every render. A Google Maps place page should open delhi from the link alone. The place id comes from the path on every render, not from a leftover global.
 
 ## 2. The query
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles a place id taken from the URL to the screen. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: The query
-subtitle: Like Google Maps showing how search text stays apart from the path
-nodes: None | Cafe | Space
-captions: empty | query | empty
-pill: ok | focus
-step: 1. None | With no q, the result is empty. | focus: 0
-step: 2. Cafe | cafe is query:cafe. | focus: 1
-step: 3. Space | A space alone is empty. | focus: 2
-:::
-
 ### 2.1 q
-
-:::steps
-title: q
-subtitle: Like Google Maps and q
-nodes: None | Cafe | Space
-captions: empty | query | empty
-pill: ok | focus
-step: 1. None | With no q, the result is empty. | focus: 0
-step: 2. Cafe | cafe is query:cafe. | focus: 1
-step: 3. Space | A space alone is empty. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A query. A query string holds optional filters. q is the search text. Trim it, and treat blank as empty. Google Maps prints empty, query:cafe, and empty for a space. Do not fire a search request when the trimmed query is empty. The path can stay /place/delhi while q changes. They answer different questions. When you speak, keep the path separate from the query.
 
@@ -154,53 +85,13 @@ empty
 
 ### 2.2 Filter versus id
 
-:::steps
-title: Filter versus id
-subtitle: Like Google Maps and Filter versus id
-nodes: Id | Filter | Share
-captions: path | query | both
-pill: ok | focus
-step: 1. Id | The id stays in the path. | focus: 0
-step: 2. Filter | The filter stays in the query. | focus: 1
-step: 3. Share | Together they are the full link. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Two jobs. Identity belongs in the path. Optional filters belong in the query so they can be absent. Google Maps can share /place/delhi?q=cafe as one link: which place, and which text. If removing q still opens the place, q was a filter. If removing a segment breaks the place, it was identity. Do not put the only id in a query if a missing query should be an error. Use the path. When you speak, keep identity separate from a filter.
 
 In review, hunt for this pattern first. The place id is only ?id=delhi, and an empty search page looks like a missing place. Queries are easy to drop. The path is the stable identity. Keep delhi in the path. A Google Maps share link should still name the place when the search text is cleared. The path names the place. The query holds optional search text.
 
 ## 3. History
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles a place id taken from the URL to the screen. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: History
-subtitle: Like Google Maps showing how the back button opens the previous place
-nodes: Push | Replace | Back
-captions: new | fix | pop
-pill: ok | focus
-step: 1. Push | A new place is a new history entry. | focus: 0
-step: 2. Replace | Replace when you are fixing the URL. | focus: 1
-step: 3. Back | Back opens the previous entry. | focus: 2
-:::
-
 ### 3.1 push and replace
-
-:::steps
-title: push and replace
-subtitle: Like Google Maps and push and replace
-nodes: Push | Replace | Back
-captions: new | fix | pop
-pill: ok | focus
-step: 1. Push | A new place is a new history entry. | focus: 0
-step: 2. Replace | Replace when you are fixing the URL. | focus: 1
-step: 3. Back | Back opens the previous entry. | focus: 2
-:::
 
 History entries is the idea to name first. pushState adds an entry the back button can return to. replaceState overwrites the current entry. Google Maps should push when you open delhi from home, so back returns home. If back leaves the app, you never pushed and the browser did a full load. On popstate, read the new URL and match again. Do not keep the old place in state alone. When you speak, keep push separate from replace.
 
@@ -208,70 +99,19 @@ Retire this slip before it becomes a habit. Every keystroke in search replace-pu
 
 ### 3.2 A link
 
-:::steps
-title: A link
-subtitle: Like Google Maps and A link
-nodes: Click | Url | Match
-captions: prevent | push | render
-pill: ok | focus
-step: 1. Click | preventDefault on an in-app link. | focus: 0
-step: 2. Url | Then push the URL. | focus: 1
-step: 3. Match | Render the new screen from match. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A client link. An in-app link prevents the browser navigation, updates history, and lets the same JavaScript render the next screen. Google Maps can go from home to /place/delhi without throwing away the whole page state that should survive. A normal <a href> without prevention loads a new document. External links should stay normal anchors so the browser leaves the app. When you speak, keep an in-app link separate from an external link.
 
 Say the trap out loud so you can hear it. Every anchor is prevented, including links to other sites. The user cannot leave. The click dies inside the router. Prevent only links that match your own routes. A Google Maps credit link to another site should navigate normally. I intercept in-app links. External links stay with the browser.
 
 ## 4. Render
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles a place id taken from the URL to the screen. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Render
-subtitle: Like Google Maps showing how the match result chooses a component
-nodes: Name | Place | Missing
-captions: home | id | page
-pill: ok | focus
-step: 1. Name | home is the home component. | focus: 0
-step: 2. Place | place is the component with an id. | focus: 1
-step: 3. Missing | not-found is a separate page. | focus: 2
-:::
-
 ### 4.1 The screen
-
-:::steps
-title: The screen
-subtitle: Like Google Maps and The screen
-nodes: Name | Place | Missing
-captions: home | id | page
-pill: ok | focus
-step: 1. Name | home is the home component. | focus: 0
-step: 2. Place | place is the component with an id. | focus: 1
-step: 3. Missing | not-found is a separate page. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Render from match. The render reads the match result and returns one component. It does not guess from a previous click. Google Maps shows the place screen only when the result starts with place: and has an id. not-found is a real screen with a sentence, not a blank div. The place component can then fetch that id, using the loading and error states from the data chapter. When you speak, keep the match separate from the component.
 
 Write the wrong move down, then replace it. The place component renders even when match is not-found, with an undefined id. The fetch then runs with a bad id and shows an error that looks like a network bug. Only render the place component for a place match. Google Maps should not request a place named undefined. I render the place screen only when the match includes an id.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Google Maps and The model
-nodes: Pure | Browser | Comment
-captions: fn | later | model
-pill: ok | focus
-step: 1. Pure | match is a pure function. | focus: 0
-step: 2. Browser | Browser history attaches later. | focus: 1
-step: 3. Comment | The comment says concept-model. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in is a pure match. It does not listen to popstate. A real router would. PlaceRoute.js and SearchQuery.js print the Google Maps cases without a browser. The lesson labels are not a private maps payload. In the app, call the same match on the real location and on popstate. When you speak, keep the function separate from the browser.
 

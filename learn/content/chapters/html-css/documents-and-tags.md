@@ -15,53 +15,13 @@ Browser aapki file ko picture ki tarah nahi padhta. Woh tags dhundhta hai, unka 
 
 ## 1. Page ek document hai
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy jaisa menu page HTML elements se banta hai jo browser padh sake. Yeh Swiggy ka private design nahi hai, sirf seekhne ka public example hai.
-en: A menu page like Swiggy is built from HTML elements a browser can read. This is a public teaching sketch, not a private design from Swiggy.
-:::
-
-:::steps
-title: Page ek document hai
-subtitle: Jaise Swiggy ek menu document dikhaye
-nodes: Element | Tags | Content
-captions: piece | marks | text
-pill: ok | focus
-step: 1. Name the piece | Element page ka ek tukda hota hai, jaise heading. | focus: 0
-step: 2. Mark it in the file | Tags us tukde ka start aur end likhte hain. | focus: 1
-step: 3. Keep the words inside | Content woh text hai jo visitor padhta hai. | focus: 2
-:::
-
 ### 1.1 Element kya hota hai
-
-:::steps
-title: Element kya hota hai
-subtitle: Jaise Swiggy aur Element kya hota hai
-nodes: Element | Tags | Content
-captions: piece | marks | text
-pill: ok | focus
-step: 1. Name the piece | Element page ka ek tukda hota hai, jaise heading. | focus: 0
-step: 2. Mark it in the file | Tags us tukde ka start aur end likhte hain. | focus: 1
-step: 3. Keep the words inside | Content woh text hai jo visitor padhta hai. | focus: 2
-:::
 
 Element HTML document ka ek tukda hota hai. Heading ek element hai, paragraph ek element hai, aur link bhi ek element hai. Har element ka ek type hota hai, aur woh type tag name se likha jata hai. Zyadatar elements mein start tag, content, aur end tag hota hai. Browser tags ko screen pe nahi dikhata. Woh type padhkar faisla karta hai ki yeh tukda heading hai ya paragraph, phir content dikhata hai. Jab log tag aur element ko ek hi shabd bolte hain, toh woh qareeb hain, lekin element khud tukda hai aur tags file ke nishaan hain.
 
 Ek paragraph element ka naam p hota hai. Aap likhte ho opening p tag, phir sentence, phir closing p tag. Opening tag mein naam angle brackets ke andar hota hai. Closing tag mein naam se pehle ek slash hota hai. Beech ka sentence content hai. Agar aap sirf tags likhoge aur content khali chhodoge, to element phir bhi maujood hota hai, bas visitor ko words nahi milte. Menu page pe h1 aaj ka title ho sakta hai aur p ek dish ka line ho sakta hai. Dono alag elements hain, isliye browser unhe alag treat karta hai.
 
 ### 1.2 Sabse chhota document
-
-:::steps
-title: Sabse chhota document
-subtitle: Jaise Swiggy aur Sabse chhota document
-nodes: Doctype | Head | Body
-captions: mode | facts | visible
-pill: ok | focus
-step: 1. Ask for standards mode | Doctype browser se standards mode maangta hai. | focus: 0
-step: 2. Keep facts in the head | Head mein title aur charset hote hain, jo body mein nahi dikhte. | focus: 1
-step: 3. Put visible text in the body | Body mein woh elements hain jo visitor padhta hai. | focus: 2
-:::
 
 Ek khara document doctype se shuru hota hai. `<!DOCTYPE html>` browser se kehta hai ki yeh modern HTML hai aur standards mode use karo. Standards mode ka matlab hai ki CSS ke rules woh hain jo aaj ke spec mein hain. Purana quirks mode alag guesses karta hai, isliye doctype mat bhoolna. Uske baad root element html hota hai. Uske andar do bache hote hain: head aur body. Yeh order yaad rakho, kyunki har page yahi skeleton use karta hai, chahe woh menu ho ya ticket.
 
@@ -86,36 +46,7 @@ Yeh poora chhota document hai. Doctype, html, head, aur body ek saath dekho. Lin
 
 ## 2. Tags khulte aur band hote hain
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy jaisa menu page HTML elements se banta hai jo browser padh sake. Yeh Swiggy ka private design nahi hai, sirf seekhne ka public example hai.
-en: A menu page like Swiggy is built from HTML elements a browser can read. This is a public teaching sketch, not a private design from Swiggy.
-:::
-
-:::steps
-title: Tags khulte aur band hote hain
-subtitle: Jaise Swiggy ek dish ka paragraph dikhaye
-nodes: Open | Inside | Close
-captions: start | content | end
-pill: ok | focus
-step: 1. Open the element | Start tag element ka type batata hai. | focus: 0
-step: 2. Put content inside | Content start aur end ke beech hota hai. | focus: 1
-step: 3. Close with a slash | End tag slash ke saath wahi naam dohrata hai. | focus: 2
-:::
-
 ### 2.1 Start tag aur end tag
-
-:::steps
-title: Start tag aur end tag
-subtitle: Jaise Swiggy aur Start tag aur end tag
-nodes: Open | Inside | Close
-captions: start | content | end
-pill: ok | focus
-step: 1. Open the element | Start tag element ka type batata hai. | focus: 0
-step: 2. Put content inside | Content start aur end ke beech hota hai. | focus: 1
-step: 3. Close with a slash | End tag slash ke saath wahi naam dohrata hai. | focus: 2
-:::
 
 Start tag element kholta hai. Usme tag ka naam hota hai, aur kabhi kabhi attributes bhi. End tag wahi naam slash ke saath dohrata hai aur element band karta hai. Paragraph ke liye start `<p>` hota hai aur end `</p>` hota hai. Heading ke liye `<h1>` aur `</h1>` hote hain. Naam same hona chahiye. Agar aap `<p>` kholkar `</h1>` band karoge to woh sahi paragraph nahi banta. Browser repair karne ki koshish karta hai, aur repair aapke soch se alag ho sakti hai.
 
@@ -123,53 +54,13 @@ Kuch elements void hote hain. Unka koi end tag nahi hota aur unke andar content 
 
 ### 2.2 Parent aur child
 
-:::steps
-title: Parent aur child
-subtitle: Jaise Swiggy aur Parent aur child
-nodes: Parent | Child | Order
-captions: outer | inner | close
-pill: ok | focus
-step: 1. Outer element | Parent woh element hai jo doosre ko hold karta hai. | focus: 0
-step: 2. Inner element | Child parent ke start aur end ke beech hota hai. | focus: 1
-step: 3. Close inside first | Pehle child band karo, phir parent. | focus: 2
-:::
-
 Jab ek element doosre ke andar hota hai, to bahar wala parent hota hai aur andar wala child. Body kai paragraphs ka parent ho sakta hai. Strong ek paragraph ka child ho sakta hai jab aap ek shabd ko bold meaning dena chahte ho. Nesting ka rule seedha hai: jo tag baad mein khula, woh pehle band hota hai. Sahi likhai `<p><strong>hot</strong></p>` hai. Galat likhai `<p><strong>hot</p></strong>` hai, kyunki strong abhi khula tha jab p band ho gaya. Browser is galati ko chhupane ki koshish karta hai, isliye screen theek dikh sakti hai aur tree phir bhi ajeeb hota hai.
 
 Tree sochne ka tarika hai, picture nahi. Root html hai. Uske do bacche head aur body hain. Body ke bacche h1 aur p ho sakte hain. CSS baad mein isi tree pe selectors chalati hai. Agar nesting ulti hai, to selector us element ko nahi dhundhta jise aap soch rahe the. Isliye indent se apni file ko aankh se check karo. Indent browser ke liye nahi hota, kyunki extra spaces HTML text mein collapse ho jate hain. Indent aapke liye hota hai, taaki parent aur child dikh jayein.
 
 ## 3. Attribute ek fact hai
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy jaisa menu page HTML elements se banta hai jo browser padh sake. Yeh Swiggy ka private design nahi hai, sirf seekhne ka public example hai.
-en: A menu page like Swiggy is built from HTML elements a browser can read. This is a public teaching sketch, not a private design from Swiggy.
-:::
-
-:::steps
-title: Attribute ek fact hai
-subtitle: Jaise Swiggy ek language fact dikhaye
-nodes: Name | Value | Start tag
-captions: key | fact | where
-pill: ok | focus
-step: 1. Write the name | Attribute ka naam batata hai ki fact kis baare mein hai. | focus: 0
-step: 2. Write the value | Value fact khud hai, aksar quotes mein. | focus: 1
-step: 3. Put it on the start tag | Attribute end tag pe nahi, start tag pe hota hai. | focus: 2
-:::
-
 ### 3.1 Attribute kya hota hai
-
-:::steps
-title: Attribute kya hota hai
-subtitle: Jaise Swiggy aur Attribute kya hota hai
-nodes: Name | Value | Start tag
-captions: key | fact | where
-pill: ok | focus
-step: 1. Write the name | Attribute ka naam batata hai ki fact kis baare mein hai. | focus: 0
-step: 2. Write the value | Value fact khud hai, aksar quotes mein. | focus: 1
-step: 3. Put it on the start tag | Attribute end tag pe nahi, start tag pe hota hai. | focus: 2
-:::
 
 Attribute element ke baare mein ek fact hota hai. Woh start tag ke andar likha jata hai, end tag pe nahi. Likhne ka shape `name="value"` hota hai. Naam batata hai ki fact kis cheez ke baare mein hai, aur value woh fact hai. `html` element pe `lang="en"` ka matlab hai ki page ki primary language English hai. `lang="hi"` Hindi ke liye hota hai. Yeh fact screen reader aur translation tools use karte hain. Attribute element ko naya element nahi banata. Woh usi element pe extra jaankari chipkata hai.
 
@@ -177,53 +68,13 @@ Kuch attributes boolean hote hain. Unka matlab haan ya na hota hai. `disabled` i
 
 ### 3.2 Jo attributes roz aayenge
 
-:::steps
-title: Jo attributes roz aayenge
-subtitle: Jaise Swiggy aur Jo attributes roz aayenge
-nodes: lang | href | alt
-captions: language | address | text
-pill: ok | focus
-step: 1. Language | lang page ya ek tukde ki bhasha batata hai. | focus: 0
-step: 2. Address | href link ko us address pe le jata hai. | focus: 1
-step: 3. Text replacement | alt image ka text batata hai jab image nahi dikhti. | focus: 2
-:::
-
 `lang` language batata hai. Ise `html` tag pe lagao, taaki poora page ek language mein shuru ho. Agar ek paragraph doosri language mein hai, to us `p` pe alag `lang` de sakte ho. `href` anchor ka address hota hai. Bina `href` ke `a` tag kahin nahi le jata. `src` image ya doosri file ka address hota hai. `alt` image ka text alternative hota hai. Yeh caption nahi hai. Yeh woh words hain jo image ki jagah kaam aate hain jab image load nahi hoti ya koi screen reader use karta hai. Decorative image ka `alt` khali string hota hai, missing nahi.
 
 `id` page pe ek element ka unique naam hota hai. Do elements ka same id mat do. `class` group ka naam hota hai, aur ek element pe kai classes ho sakti hain. CSS inhi attributes ko baad mein pakdegi. `rel` aur `href` link tag pe batate hain ki yeh stylesheet hai aur file ka naam kya hai. `charset` meta pe document ki encoding hai. Yeh sab attributes hain, naye elements nahi. Jab aap attribute bhoolte ho, element reh jata hai lekin fact gayab ho jata hai. Image bina alt ke element to hai, lekin uska text replacement nahi hai.
 
 ## 4. Browser ek tree banata hai
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy jaisa menu page HTML elements se banta hai jo browser padh sake. Yeh Swiggy ka private design nahi hai, sirf seekhne ka public example hai.
-en: A menu page like Swiggy is built from HTML elements a browser can read. This is a public teaching sketch, not a private design from Swiggy.
-:::
-
-:::steps
-title: Browser ek tree banata hai
-subtitle: Jaise Swiggy ek parsed menu dikhaye
-nodes: File | Parser | Tree
-captions: text | read | nodes
-pill: ok | focus
-step: 1. Start from text | File sirf text hai jab tak parse na ho. | focus: 0
-step: 2. Parser reads tags | Parser start, end, aur attributes nikalta hai. | focus: 1
-step: 3. Tree is the result | Tree woh structure hai jise CSS baad mein select karegi. | focus: 2
-:::
-
 ### 4.1 Tags se tree tak
-
-:::steps
-title: Tags se tree tak
-subtitle: Jaise Swiggy aur Tags se tree tak
-nodes: File | Parser | Tree
-captions: text | read | nodes
-pill: ok | focus
-step: 1. Start from text | File sirf text hai jab tak parse na ho. | focus: 0
-step: 2. Parser reads tags | Parser start, end, aur attributes nikalta hai. | focus: 1
-step: 3. Tree is the result | Tree woh structure hai jise CSS baad mein select karegi. | focus: 2
-:::
 
 Browser HTML ko parse karke ek tree banata hai. File ka text input hai. Tree ka har node ek element, text, ya comment ho sakta hai. Comment `<!-- note -->` hota hai. Woh visitor ko nahi dikhta aur element nahi hota. Aap comments se khud ko yaad dilate ho, jaise yeh block menu ka title hai. Parser pehle doctype dekhta hai, phir html, phir uske bacche. Jo aapne indent kiya hai woh tree nahi hai. Tree woh hai jo tags ke open aur close se banta hai. Agar indent jhooth hai aur tags sahi hain, browser indent ko ignore karta hai.
 
@@ -248,17 +99,6 @@ p {
 ```
 
 ### 4.2 Tooti nesting ka asar
-
-:::steps
-title: Tooti nesting ka asar
-subtitle: Jaise Swiggy aur Tooti nesting ka asar
-nodes: Mistake | Repair | Check
-captions: bad tags | guess | your eyes
-pill: ok | focus
-step: 1. A bad close | Galat end tag parser ko andaza karne pe majboor karta hai. | focus: 0
-step: 2. The repair moves nodes | Repair ke baad element us parent mein nahi rehta jo aapne socha tha. | focus: 1
-step: 3. Look at the tree | Screen theek ho sakti hai, isliye tags ko khud padho. | focus: 2
-:::
 
 Galat nesting ka sabse common roop hai ek tag kholna aur doosra band karna. Doosra roop hai end tag bhool jana. Browser HTML ko repair karta hai kyunki woh web pe purani tooti files bhi dikhata hai. Repair ka matlab hai ki woh tags ko apne rules se band karta hai. Aapka `strong` paragraph ke bahar nikal sakta hai. Aapka naya paragraph pehle wale ke andar ghus sakta hai. Screen pe text phir bhi dikhta hai, isliye aapko lagta hai sab theek hai. CSS jab aap parent ke through child ko select karoge, tab woh miss ho jayega.
 

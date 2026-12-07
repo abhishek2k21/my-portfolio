@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. Send is a div with a click and a pap
 
 ## 1. Three parts
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a send button given a role, a name, and an enabled state. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Three parts
-subtitle: Like WhatsApp showing how the send node is built in the tree
-nodes: Full | Blank | Div
-captions: send | name | no
-pill: ok | focus
-step: 1. Full | Role, name, and state are together. | focus: 0
-step: 2. Blank | An empty name is nameless. | focus: 1
-step: 3. Div | A div is rejected. | focus: 2
-:::
-
 ### 1.1 The node
-
-:::steps
-title: The node
-subtitle: Like WhatsApp and The node
-nodes: Full | Blank | Div
-captions: send | name | no
-pill: ok | focus
-step: 1. Full | Role, name, and state are together. | focus: 0
-step: 2. Blank | An empty name is nameless. | focus: 1
-step: 3. Div | A div is rejected. | focus: 2
-:::
 
 Role, name, state is the idea to name first. Role is what it is. Name is what to call it. State is what it is doing now, such as enabled. WhatsApp prints button:Send:enabled, nameless, and rejected. If any part is missing, the node is not ready. State is not a colour. Grey without disabled is only a style. When you speak, keep the name separate from the state.
 
@@ -75,53 +46,13 @@ rejected
 
 ### 1.2 Native
 
-:::steps
-title: Native
-subtitle: Like WhatsApp and Native
-nodes: Button | Div | Match
-captions: role | extra | text
-pill: ok | focus
-step: 1. Button | A button element brings the role. | focus: 0
-step: 2. Div | A div needs both a role and a keyboard. | focus: 1
-step: 3. Match | Visible text and the name should match. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A native control. A native button brings the role and the keyboard. A div needs both added by hand, and it is easy to forget one. WhatsApp Send should be a button whose text is Send. If you set aria-label, it can replace the visible text as the name. Keep them aligned. Do not name two different buttons Send. When you speak, keep a native button separate from a div.
 
 Say the trap out loud so you can hear it. aria-label says OK while the button text says Send. The tree name and the visible word disagree. Use one phrase in both places. WhatsApp should not call the same control OK and Send. The visible text and the accessible name match.
 
 ## 2. Who is in the tree
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a send button given a role, a name, and an enabled state. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Who is in the tree
-subtitle: Like WhatsApp showing the difference between hidden and generic nodes
-nodes: Show | Hide | Plain
-captions: role | absent | generic
-pill: ok | focus
-step: 1. Show | A visible button is present. | focus: 0
-step: 2. Hide | A hidden node is absent. | focus: 1
-step: 3. Plain | Without a role it is generic. | focus: 2
-:::
-
 ### 2.1 Present
-
-:::steps
-title: Present
-subtitle: Like WhatsApp and Present
-nodes: Show | Hide | Plain
-captions: role | absent | generic
-pill: ok | focus
-step: 1. Show | A visible button is present. | focus: 0
-step: 2. Hide | A hidden node is absent. | focus: 1
-step: 3. Plain | Without a role it is generic. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Present or absent. Hidden nodes are absent. Visible nodes with a role are present. Visible nodes with no role are generic. WhatsApp prints present:button, absent, and generic. A closed dialog should be absent, not merely moved off screen. Colour contrast does not remove a node. It is still present. When you speak, keep present separate from absent.
 
@@ -152,53 +83,13 @@ generic
 
 ### 2.2 Generic
 
-:::steps
-title: Generic
-subtitle: Like WhatsApp and Generic
-nodes: Role | None | Keys
-captions: job | text | too
-pill: ok | focus
-step: 1. Role | The role says the job. | focus: 0
-step: 2. None | Without a role the node is like text. | focus: 1
-step: 3. Keys | A role still needs a keyboard. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Generic. Generic means the tree has no useful role. A clickable div is generic unless you add a role and the keys that role expects. WhatsApp Send should not be a generic div. Adding role button without Enter and Space is incomplete. Native elements avoid this gap. When you speak, keep generic separate from a button.
 
 In review, hunt for this pattern first. The div has role button and still ignores the keyboard. The role was only a label. The behaviour was missing. Use a real button, which has both. WhatsApp Send should activate from the keyboard. A role without the keyboard is incomplete. I prefer a native button.
 
 ## 3. Two trees
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a send button given a role, a name, and an enabled state. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Two trees
-subtitle: Like WhatsApp showing why pixels and the name are different trees
-nodes: Render | Access | Both
-captions: pixels | name | dom
-pill: ok | focus
-step: 1. Render | The render tree is for pixels. | focus: 0
-step: 2. Access | The accessibility tree is for the name. | focus: 1
-step: 3. Both | Both are built from the DOM. | focus: 2
-:::
-
 ### 3.1 Pixels or the name
-
-:::steps
-title: Pixels or the name
-subtitle: Like WhatsApp and Pixels or the name
-nodes: Render | Access | Both
-captions: pixels | name | dom
-pill: ok | focus
-step: 1. Render | The render tree is for pixels. | focus: 0
-step: 2. Access | The accessibility tree is for the name. | focus: 1
-step: 3. Both | Both are built from the DOM. | focus: 2
-:::
 
 Two trees is the idea to name first. The render tree decides what is painted. The accessibility tree decides what assistive tech can name. Both start from the DOM. A WhatsApp bubble can be painted and still be nameless if the control has no name. Fixing contrast does not fix a missing name. A node can leave both trees when it is display none. When you speak, keep the render tree separate from the accessibility tree.
 
@@ -206,70 +97,19 @@ Retire this slip before it becomes a habit. The team checks the screenshot and c
 
 ### 3.2 State
 
-:::steps
-title: State
-subtitle: Like WhatsApp and State
-nodes: Now | Off | Colour
-captions: enabled | disabled | extra
-pill: ok | focus
-step: 1. Now | State is the current condition. | focus: 0
-step: 2. Off | An off button is disabled. | focus: 1
-step: 3. Colour | Colour is not a substitute for state. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is State. State tells assistive tech if the control is enabled, disabled, checked, or pressed. Colour can agree with it, not replace it. WhatsApp Send can be enabled while a message exists and disabled when the box is empty. Prefer the real disabled attribute so the control is also removed from tab order. aria-disabled alone may leave the button focusable. When you speak, keep disabled separate from a grey style.
 
 Say the trap out loud so you can hear it. The button turns grey and still accepts Enter from the keyboard. The state never became disabled in the accessibility tree. Set disabled, and show the grey colour only as an extra cue. WhatsApp should not send an empty message from a grey button. Disabled is state, not only a colour.
 
 ## 4. How to say it
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a send button given a role, a name, and an enabled state. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like WhatsApp showing how to define the tree
-nodes: Define | Hide | Native
-captions: tree | absent | button
-pill: ok | focus
-step: 1. Define | Define the tree with role, name, and state. | focus: 0
-step: 2. Hide | Hidden is absent. | focus: 1
-step: 3. Native | A native button is better than a div. | focus: 2
-:::
-
 ### 4.1 Three points
-
-:::steps
-title: Three points
-subtitle: Like WhatsApp and Three points
-nodes: Define | Hide | Native
-captions: tree | absent | button
-pill: ok | focus
-step: 1. Define | Define the tree with role, name, and state. | focus: 0
-step: 2. Hide | Hidden is absent. | focus: 1
-step: 3. Native | A native button is better than a div. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Three points. Define the accessibility tree, say hidden nodes are absent, and prefer a native control. WhatsApp's two files show the node parts and present versus absent. Mention that the render tree is for pixels if they mix the two. Do not quote an accessibility score. When you speak, keep the definition separate from a score.
 
 Write the wrong move down, then replace it. The answer says the app is accessible because it uses semantic tags somewhere. One header does not name the send button. Talk about this control's role, name, and state. A WhatsApp send button still needs its own name. I define the tree and I name the control. Tags elsewhere are not enough.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like WhatsApp and The model
-nodes: Labels | Reader | Comment
-captions: node | real | node
-pill: ok | focus
-step: 1. Labels | The model prints the node and the expose result. | focus: 0
-step: 2. Reader | A real screen reader is a different tool. | focus: 1
-step: 3. Comment | The comment says plain Node. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The model. The files label role, name, state, and whether a node is present. They do not run assistive technology. A11yNode.js and TreeExpose.js are the WhatsApp lesson. button:Send:enabled is a lesson string. In the app a real button and a real name produce the same three parts. When you speak, keep the label separate from a screen reader.
 

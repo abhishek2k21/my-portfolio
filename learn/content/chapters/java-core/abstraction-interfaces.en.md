@@ -18,37 +18,7 @@ Read each program as if you were writing it yourself. Guess the output. Then mat
 
 ## 1. Abstraction
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: charge ka naam dikha hai aur fee ka hisaab andar chhupa hai.
-en: Google Maps shows the name charge and hide the fee formula inside. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Hide the how
-subtitle: Like Google Maps showing the caller only charge
-nodes: Caller | charge | Fee
-captions: outside | method name | hidden rule
-pill: ok | abstracted
-step: 2. The caller asks for charge | The side formula stays inside | focus: 1
-step: 2. The fee changes inside | Lines that call charge stay the same | focus: 1
-step: 1. Caller | In "Hide the how", Caller is the first stop, before charge. The note "outside" is what you check on this stop: Caller means outside at this moment. | focus: 0
-step: 3. Fee | In "Hide the how", Fee is the last stop, after charge. The note "hidden rule" is what you check on this stop: Fee means hidden rule at this moment. | focus: 2
-:::
-
 ### 1.1 Hide the how
-
-:::steps
-title: Hide the how
-subtitle: Like a worked trace of Hide the how
-nodes: side * side | Square | area() | Card
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. side * side | Abstraction is a design decision. | focus: 0
-step: 2. Square | It is a thought first, and a keyword later. | focus: 1
-step: 3. area() | You decide which name the outside code will see, and which calculation will stay inside. | focus: 2
-step: 4. Card | The area of a square is side * side. | focus: 3
-:::
 
 Abstraction is a design decision. It is a thought first, and a keyword later. You decide which name the outside code will see, and which calculation will stay inside. The area of a square is `side * side`. That calculation should stay inside `Square`. Outside code should only ask for `area()`. It does not need to remember the formula for the side.
 
@@ -116,36 +86,7 @@ An abstract class can also hold ordinary fields, a constructor, and ordinary met
 
 ## 2. Interfaces in Java
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: uPI aur card ko ek Payment interface ke peeche rakhta hai.
-en: Zomato keeps UPI and card behind one Payment interface. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: One Payment contract
-subtitle: Like Zomato treating UPI and card as Payment
-nodes: Payment | UPI | Card
-captions: interface | implements | implements
-pill: ok | charged
-step: 1. Both write charge | The contract name stays the same | focus: 0
-step: 2. The object changes | UPI returns 200 and card returns 210 | focus: 1
-step: 3. Card | In "One Payment contract", Card is the last stop, after UPI. The note "implements" is what you check on this stop: Card means implements at this moment. | focus: 2
-:::
-
 ### 2.1 Interface methods
-
-:::steps
-title: Interface methods
-subtitle: Like a worked trace of Interface methods
-nodes: Payment | int charge(int amount) | public | abstract
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Payment | An interface is a contract. | focus: 0
-step: 2. int charge(int amount) | In it you write the method name, the parameters, and the return type. | focus: 1
-step: 3. public | The class that takes this contract will write the body. | focus: 2
-step: 4. abstract | is that kind of contract. | focus: 3
-:::
 
 An interface is a contract. In it you write the method name, the parameters, and the return type. The class that takes this contract will write the body. `Payment` is that kind of contract. It has one job: `int charge(int amount)`. UPI will do this job one way. A card will do it another way. Both are acceptable, and the actual contract is the same.
 
@@ -229,36 +170,7 @@ Two parent classes can have methods of the same name and different fields. The l
 
 ## 3. Inheritance in interfaces
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek payment contract ko doosre contract ke upar chadha hai.
-en: Swiggy stacks one payment contract on top of another contract. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Contract on contract
-subtitle: Like Swiggy joining a printable slip to a readable contract
-nodes: Readable | Printable | Note
-captions: parent interface | child interface | class
-pill: ok | both
-step: 2. Printable extends Readable | The read promise comes along | focus: 1
-step: 3. Note writes both methods | read and print both run | focus: 2
-step: 1. Readable | In "Contract on contract", Readable is the first stop, before Printable. The note "parent interface" is what you check on this stop: Readable means parent interface at this moment. | focus: 0
-:::
-
 ### 3.1 interface extends interface
-
-:::steps
-title: interface extends interface
-subtitle: Like a worked trace of interface extends interface
-nodes: extends | implements | Printable extends Readable | Printable
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. extends | An interface can extend another interface. | focus: 0
-step: 2. implements | Here the keyword is extends, not implements. | focus: 1
-step: 3. Printable extends Readable | Printable extends Readable means: whatever is Printable is also Readable. | focus: 2
-step: 4. Printable | The promise of read arrives automatically with Printable, and the new promise of print is added. | focus: 3
-:::
 
 An interface can extend another interface. Here the keyword is `extends`, not `implements`. `implements` is the class's job. `Printable extends Readable` means: whatever is `Printable` is also `Readable`. The promise of `read` arrives automatically with `Printable`, and the new promise of `print` is added.
 
@@ -314,18 +226,6 @@ interface Printable extends Readable, Sharable {
 You can also keep a variable on the parent interface. With `Readable page = new Note();`, `page.read()` will run. `page.print()` will not run, because `print` is not visible on the `Readable` type. The object has the method, but the variable's type hides it. Write a call only when the method exists on the type. This is the same rule that allows `area` on `Shape shape`, because `area` is written on `Shape`.
 
 ### 3.2 Abstract class versus interface
-
-:::steps
-title: Abstract class versus interface
-subtitle: Like a worked trace of Abstract class versus interface
-nodes: new | Square | Shape | extends
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. new | Neither makes a direct object with new. | focus: 0
-step: 2. Square | The difference is in their intention. | focus: 1
-step: 3. Shape | An abstract class is the parent of a family. | focus: 2
-step: 4. extends | An interface is the contract of a role. | focus: 3
-:::
 
 Both tools hide work. Neither makes a direct object with `new`. The difference is in their intention. An abstract class is the parent of a family. An interface is the contract of a role. `Square` is a `Shape`, so `extends` fits. `Upi` and `Card` are not each other's parent. Both can only charge, so `Payment` is an interface.
 

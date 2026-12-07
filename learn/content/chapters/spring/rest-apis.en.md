@@ -12,42 +12,19 @@ REST controllers is a rule you should be able to say out loud in a backend inter
 
 The chapter walks four stops: Controller and path, Status codes, Request body, and Idempotency. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: the same create request twice can make two orders unless an idempotency key is present. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
+:::diagram
+title: The request goes in, the response comes back
+caption: One request enters the dispatcher, then a controller method, then a service, then a repository. The response walks back along the same path.
+lane: client | dispatcher | controller | service | repository
+:::
+
 ## 1. Controller and path
-
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Controller and path
-subtitle: Like PhonePe showing GET choosing a method for order 12
-nodes: Verb | Path | Method
-captions: GET | /orders/12 | handler
-pill: ok | focus
-step: 1. Verb | A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. | focus: 0
-step: 2. Path | GET /orders/12 finds order 12 and returns amount 100. | focus: 1
-step: 3. Method | Two GET methods on the same path should conflict at startup, not pick a random method on the first request. | focus: 2
-:::
 
 Learn the rule by executing it once. The controller class is the door for a request. A path variable is part of the url, such as id 12. The execution is small on purpose: order 12, amount 100. GET /orders/12 gives the method id 12 and the body is amount 100. After that execution, Controller and path is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If the id is both in the path and in the query, decide which one wins instead of silently taking the first. If you describe only the green case, a reviewer will ask what Controller and path does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Request mapping
-
-:::steps
-title: Request mapping
-subtitle: Like PhonePe and Request mapping
-nodes: Verb | Path | Method
-captions: GET | /orders/12 | handler
-pill: ok | focus
-step: 1. Verb | A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. | focus: 0
-step: 2. Path | GET /orders/12 finds order 12 and returns amount 100. | focus: 1
-step: 3. Method | Two GET methods on the same path should conflict at startup, not pick a random method on the first request. | focus: 2
-:::
 
 Request mapping means this in plain words. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. GET /orders/12 finds order 12 and returns amount 100. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -75,40 +52,11 @@ GET /orders/12 -> 100
 
 ### 1.2 Path variable
 
-:::steps
-title: Path variable
-subtitle: Like PhonePe and Path variable
-nodes: Url | Id | Lookup
-captions: /orders/12 | 12 | one row
-pill: ok | focus
-step: 1. Url | A path variable is the changing part of the url between fixed parts, such as 12 after orders. | focus: 0
-step: 2. Id | The url /orders/12 yields id 12, and that row puts amount 100 in the body. | focus: 1
-step: 3. Lookup | If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The url /orders/12 yields id 12, and that row puts amount 100 in the body. Call this part Path variable. A path variable is the changing part of the url between fixed parts, such as 12 after orders. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Path variable unfinished if you skip that line.
 
 ## 2. Status codes
-
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Status codes
-subtitle: Like PhonePe showing create of order 12 returning 201
-nodes: Read | Create | Empty
-captions: 200 | 201 | 204
-pill: ok | focus
-step: 1. Read | 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. | focus: 0
-step: 2. Create | Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. | focus: 1
-step: 3. Empty | A 200 on create can make the client think no new id was born and only old data came back. | focus: 2
-:::
 
 Hold the helper story to one order. A status code tells the category of the result: success, a client mistake, or a server mistake. Do the arithmetic or the status check out loud. Creating order 12 returns 201, and amount 0 returns 400. Keep order 12 and amount 100 as the sample beside this case. That concrete line is the whole point of studying Status codes with amount 100.
 
@@ -116,33 +64,11 @@ Before you close the page, say the break without looking. Using 200 for every ca
 
 ### 2.1 200, 201, and 204
 
-:::steps
-title: 200, 201, and 204
-subtitle: Like PhonePe and 200, 201, and 204
-nodes: Read | Create | Empty
-captions: 200 | 201 | 204
-pill: ok | focus
-step: 1. Read | 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. | focus: 0
-step: 2. Create | Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. | focus: 1
-step: 3. Empty | A 200 on create can make the client think no new id was born and only old data came back. | focus: 2
-:::
-
 Read this as a bug you want to prevent. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. The safe walk uses order 12 and amount 100. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That is 200, 201, and 204 with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. A 200 on create can make the client think no new id was born and only old data came back. Keep amount 100 as the good input for 200, 201, and 204, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 400 and 404
-
-:::steps
-title: 400 and 404
-subtitle: Like PhonePe and 400 and 404
-nodes: Input | Missing | Code
-captions: bad amount | no row | 400 or 404
-pill: ok | focus
-step: 1. Input | 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. | focus: 0
-step: 2. Missing | Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Code | Do not turn both into 500. 500 means the server did not expect this case. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case. On the right write the name 400 and 404. 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. The two sides belong together, or the answer is only a slogan.
 
@@ -171,40 +97,11 @@ public class RestCreateStatus {
 
 ## 3. Request body
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Request body
-subtitle: Like PhonePe showing JSON for order 12 carrying the amount
-nodes: Json | Field | Object
-captions: text | amount | java field
-pill: ok | focus
-step: 1. Json | JSON is text. A mapper puts it into object fields when both the name and the type match. | focus: 0
-step: 2. Field | A body with amount 100 fills amount 100 on the object for order 12. | focus: 1
-step: 3. Object | Sending amount as text can fail a number field, and the response should be 400. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The body for order 12 fills the number field with amount 100. Call this part Request body. The request body is JSON that maps into an object. Field names must match. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If you ignore an unknown field quietly, a client typo never becomes visible. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Request body unfinished if you skip that line.
 
 ### 3.1 JSON into an object
-
-:::steps
-title: JSON into an object
-subtitle: Like PhonePe and JSON into an object
-nodes: Json | Field | Object
-captions: text | amount | java field
-pill: ok | focus
-step: 1. Json | JSON is text. A mapper puts it into object fields when both the name and the type match. | focus: 0
-step: 2. Field | A body with amount 100 fills amount 100 on the object for order 12. | focus: 1
-step: 3. Object | Sending amount as text can fail a number field, and the response should be 400. | focus: 2
-:::
 
 A reviewer asks what JSON into an object changes for a single request. JSON is text. A mapper puts it into object fields when both the name and the type match. You answer with the sample, not with a diagram full of arrows. A body with amount 100 fills amount 100 on the object for order 12. Order 12 and amount 100 stay on the page until the result is obvious.
 
@@ -212,40 +109,11 @@ Check the rule twice. First with amount 100 on order 12, which should pass the h
 
 ### 3.2 Unknown field
 
-:::steps
-title: Unknown field
-subtitle: Like PhonePe and Unknown field
-nodes: Extra | Policy | Result
-captions: surprise key | fail or ignore | visible choice
-pill: ok | focus
-step: 1. Extra | An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it. | focus: 0
-step: 2. Policy | If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400. | focus: 1
-step: 3. Result | In ignore mode the misspelled amount is dropped and 0 can be saved. | focus: 2
-:::
-
 Learn the rule by executing it once. An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it. The execution is small on purpose: order 12, amount 100. If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400. After that execution, Unknown field is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. In ignore mode the misspelled amount is dropped and 0 can be saved. If you describe only the green case, a reviewer will ask what Unknown field does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. Idempotency
-
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Idempotency
-subtitle: Like PhonePe showing order 12 staying single when repeated
-nodes: POST | PUT | Effect
-captions: may create | same id | once
-pill: ok | focus
-step: 1. POST | POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. | focus: 0
-step: 2. PUT | Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. | focus: 1
-step: 3. Effect | POST /orders with amount 100 twice, and no key, can create two rows. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. Creating order 12 twice with the same key should leave one row with amount 100. On the right write the name Idempotency. Idempotent means sending the same request twice causes the effect only once. The two sides belong together, or the answer is only a slogan.
 
@@ -253,33 +121,11 @@ A service that only rehearses the success path will ship the bug. POST often cre
 
 ### 4.1 PUT and POST
 
-:::steps
-title: PUT and POST
-subtitle: Like PhonePe and PUT and POST
-nodes: POST | PUT | Effect
-captions: may create | same id | once
-pill: ok | focus
-step: 1. POST | POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. | focus: 0
-step: 2. PUT | Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. | focus: 1
-step: 3. Effect | POST /orders with amount 100 twice, and no key, can create two rows. | focus: 2
-:::
-
 Separate the word from the effect. The word is PUT and POST. The effect on the sample is next. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. POST /orders with amount 100 twice, and no key, can create two rows. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that PUT and POST must handle.
 
 ### 4.2 Same key twice
-
-:::steps
-title: Same key twice
-subtitle: Like PhonePe and Same key twice
-nodes: Key | First | Second
-captions: client token | creates | returns same
-pill: ok | focus
-step: 1. Key | An idempotency key is a unique token from the client. The server does the work once and returns the same answer the second time. | focus: 0
-step: 2. First | With key abc, order 12 and amount 100 are created once, and the second call returns the same id 12. | focus: 1
-step: 3. Second | If the key lives only in memory and the process restarts, the second call creates the order again. | focus: 2
-:::
 
 Hold the helper story to one order. An idempotency key is a unique token from the client. The server does the work once and returns the same answer the second time. Do the arithmetic or the status check out loud. With key abc, order 12 and amount 100 are created once, and the second call returns the same id 12. That concrete line is the whole point of studying Same key twice with amount 100.
 

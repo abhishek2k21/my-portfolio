@@ -15,36 +15,7 @@ Roz ke kaam mein pehle yeh dekho ki aap kis branch pe ho. HEAD branch ka naam ho
 
 ## 1. Branch ek pointer hai
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: Branch ek pointer hai
-subtitle: Jaise Swiggy Branch ek pointer hai dikhaye
-nodes: Now | Label | Files
-captions: commit | ref | same
-pill: ok | focus
-step: 1. Now | Naya branch abhi wali commit pe banta hai. | focus: 0
-step: 2. Label | Sirf refs/heads ke andar ek id likhi jaati hai. | focus: 1
-step: 3. Files | Working tree ki files copy nahi hoti. | focus: 2
-:::
-
 ### 1.1 Copy nahi, label
-
-:::steps
-title: Copy nahi, label
-subtitle: Jaise Swiggy aur Copy nahi, label
-nodes: Now | Label | Files
-captions: commit | ref | same
-pill: ok | focus
-step: 1. Now | Naya branch abhi wali commit pe banta hai. | focus: 0
-step: 2. Label | Sirf refs/heads ke andar ek id likhi jaati hai. | focus: 1
-step: 3. Files | Working tree ki files copy nahi hoti. | focus: 2
-:::
 
 git branch feature/menu bhi ref bana deta hai, lekin aapko us branch pe switch nahi karta. git switch -c dono kaam ek saath karta hai: ref likhta hai aur HEAD ko us ref pe le jaata hai. Uske baad aapki nayi commits us label ko aage badhati hain. main wahi commit pe ruk jaata hai jab tak aap wapas switch na karo. Isliye do labels ek hi commit pe khade ho sakte hain. Disk pe do alag project folders nahi bante. .git/objects wahi objects share karta hai. Yahi wajah hai ki hazaron branches ek repo mein practical hain.
 
@@ -52,53 +23,13 @@ Branch ka naam team ki convention hai. feature/menu, fix/empty-cart, ya release/
 
 ### 1.2 switch aur restore
 
-:::steps
-title: switch aur restore
-subtitle: Jaise Swiggy aur switch aur restore
-nodes: Switch | Restore | Checkout
-captions: branch | file | old
-pill: ok | focus
-step: 1. Switch | switch HEAD ko doosri branch pe le jaata hai. | focus: 0
-step: 2. Restore | restore ek file ko index ya HEAD se wapas laata hai. | focus: 1
-step: 3. Checkout | Purana checkout dono kaam karta tha. | focus: 2
-:::
-
 git switch main tab kaam karta hai jab working tree saaf ho, ya jab changes us branch pe bhi apply ho sakte hon. Agar local edit conflict karegi, Git switch rok deta hai. Pehle commit karo, ya git stash se edits side mein rakho. stash ek temporary commit jaisa stack hai. Baad mein git stash pop un edits ko wapas lata hai. Stash ko backup mat samjho. Woh bhi local hai aur galat pop se conflict ho sakta hai. Interview mein switch ko branch change bolo aur restore ko file change bolo.
 
 git checkout ab bhi chalta hai, lekin woh branch switch aur file restore dono ke liye use hota tha. Isliye log galat argument se apni file overwrite kar dete the. Naya split is galti ko kam karta hai. git restore --source=HEAD -- menu.txt file ko last commit jaisa kar deta hai. Bina --source ke restore index se file likhta hai. Yeh uncommitted edit ko hata sakta hai. Command chalate waqt path ko -- ke baad likho, taaki Git use branch naam na samjhe. Purani aadat ho to checkout seekho, lekin naye naam prefer karo.
 
 ## 2. Fast-forward
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: Fast-forward
-subtitle: Jaise Swiggy Fast-forward dikhaye
-nodes: Ancestor | Move | History
-captions: behind | pointer | line
-pill: ok | focus
-step: 1. Ancestor | Target commit aapki branch ki ancestor hai. | focus: 0
-step: 2. Move | Git naya merge object nahi likhta. | focus: 1
-step: 3. History | History ek seedhi line ban kar rehti hai. | focus: 2
-:::
-
 ### 2.1 Sirf label aage badhta hai
-
-:::steps
-title: Sirf label aage badhta hai
-subtitle: Jaise Swiggy aur Sirf label aage badhta hai
-nodes: Ancestor | Move | History
-captions: behind | pointer | line
-pill: ok | focus
-step: 1. Ancestor | Target commit aapki branch ki ancestor hai. | focus: 0
-step: 2. Move | Git naya merge object nahi likhta. | focus: 1
-step: 3. History | History ek seedhi line ban kar rehti hai. | focus: 2
-:::
 
 Fast-forward tab hota hai jab main seedha feature ki history ke peeche ho. Matlab feature ne woh commits ki hain jo main ke baad aati hain, aur main pe koi nayi commit nahi hai. Git main ke pointer ko feature ki tip pe move kar deta hai. Koi merge commit nahi banti. Objects pehle se maujood hain. Sirf ref badalta hai. Yeh tab common hai jab aapne feature banaya, kisi aur ne main ko touch nahi kiya, aur aap wapas merge karte ho. Result wahi hota hai jaise aapne seedha main pe commit kiya ho, history ke shape mein.
 
@@ -106,53 +37,13 @@ git merge --ff-only yahi case allow karta hai. Agar fast-forward possible na ho 
 
 ### 2.2 Merge commit force karna
 
-:::steps
-title: Merge commit force karna
-subtitle: Jaise Swiggy aur Merge commit force karna
-nodes: Flag | Join | Topic
-captions: force | commit | group
-pill: ok | focus
-step: 1. Flag | --no-ff fast-forward ko mana kar deta hai. | focus: 0
-step: 2. Join | Git phir bhi ek merge commit likhta hai. | focus: 1
-step: 3. Topic | Us commit se feature ki commits ek group dikhti hain. | focus: 2
-:::
-
 git merge --no-ff feature/menu hamesha ek merge commit banata hai, chahe fast-forward possible ho. Pehli parent main ki purani tip hoti hai. Doosri parent feature ki tip hoti hai. Baad mein git log --first-parent sirf main line dikhata hai, aur aap dekh sakte ho ki ek feature ek commit ki tarah land hui. Yeh tab pasand kiya jaata hai jab release notes ko feature boundaries chahiye. Extra commit history ko thodi noisy banati hai. Dono choices valid hain. Policy ek honi chahiye, taaki kabhi ff aur kabhi no-ff mix na ho.
 
 Merge commit ka message Git khud suggest karta hai, jaise Merge branch feature/menu. Aap use edit kar sakte ho. Message se id badalti hai, isliye baad mein casually reword mat karna agar commit push ho chuki ho. Merge ke time Git ort strategy use karta hai. Yeh purani recursive strategy ki jagah ka modern default hai. Aapko strategy ka code yaad nahi karna. Itna kaafi hai ki Git dono sides ke diffs ko merge-base se combine karta hai. Agar same lines change hui hon to command ruk jaati hai. Woh agla chapter hai.
 
 ## 3. Three-way merge
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: Three-way merge
-subtitle: Jaise Swiggy Three-way merge dikhaye
-nodes: Base | Ours | Theirs
-captions: ancestor | here | in
-pill: ok | focus
-step: 1. Base | Base dono branches ka common ancestor hai. | focus: 0
-step: 2. Ours | Ours woh branch hai jispe aap khade ho. | focus: 1
-step: 3. Theirs | Theirs woh branch hai jise aap merge kar rahe ho. | focus: 2
-:::
-
 ### 3.1 Merge base
-
-:::steps
-title: Merge base
-subtitle: Jaise Swiggy aur Merge base
-nodes: Base | Ours | Theirs
-captions: ancestor | here | in
-pill: ok | focus
-step: 1. Base | Base dono branches ka common ancestor hai. | focus: 0
-step: 2. Ours | Ours woh branch hai jispe aap khade ho. | focus: 1
-step: 3. Theirs | Theirs woh branch hai jise aap merge kar rahe ho. | focus: 2
-:::
 
 Three-way merge teen trees use karta hai, do nahi. Pehli tree merge-base hai. Doosri ours hai, yaani current branch. Teesri theirs hai, yaani jo branch aap merge kar rahe ho. Git base se ours tak ka diff nikalta hai aur base se theirs tak ka diff. Phir dono diffs ko combine karta hai. Agar alag jagah badli hain, dono changes lag jaate hain. Agar same lines badli hain, conflict hota hai. Sirf do latest files compare karna galat hota, kyunki phir yeh pata nahi chalta ki line kisne add ki aur kisne hatayi. Base woh missing information hai.
 
@@ -160,53 +51,13 @@ Merge-base usually woh commit hai jahan se feature alag hui thi. Agar beech mein
 
 ### 3.2 Dono taraf ka kaam
 
-:::steps
-title: Dono taraf ka kaam
-subtitle: Jaise Swiggy aur Dono taraf ka kaam
-nodes: Main | Feature | Result
-captions: moved | moved | join
-pill: ok | focus
-step: 1. Main | Main pe bhi nayi commit aa chuki hai. | focus: 0
-step: 2. Feature | Feature pe alag commits hain. | focus: 1
-step: 3. Result | Result ek nayi commit hai jiske do parents hain. | focus: 2
-:::
-
 Jab fast-forward possible nahi hota, merge ek nayi commit banata hai. Uski tree combined result hai. Uski pehli parent current branch hai aur doosri parent incoming branch. Working tree us combined tree jaisa ho jaata hai agar conflict na ho. Index bhi update ho jaata hai. Aapko alag se commit command nahi deni padti, kyunki merge khud commit karta hai jab sab clean ho. Agar aap --no-commit doge to Git files jod dega aur commit aapke hawale chhod dega. Yeh tab useful hai jab aap result ko ek baar test karna chahte ho.
 
 Merge ke baad feature branch delete karna safe hai agar uski commits merge se reachable hon. git branch -d feature/menu tabhi delete karta hai jab Git ko lage ki branch merge ho chuki hai. -D bina us check ke delete karta hai. Remote branch alag hai. git push origin --delete feature/menu remote label hatata hai. Objects tab tak rehte hain jab tak koi ref unhe pakde. Merge commit unhe pakad ke rakhti hai. Isliye branch delete karne se feature ka code gayab nahi hota, jab merge commit main pe maujood ho.
 
 ## 4. Merge ke baad
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: Merge ke baad
-subtitle: Jaise Swiggy Merge ke baad dikhaye
-nodes: First | Second | Log
-captions: ours | theirs | first-parent
-pill: ok | focus
-step: 1. First | Pehli parent woh line hai jispe aap the. | focus: 0
-step: 2. Second | Doosri parent woh line hai jo aayi. | focus: 1
-step: 3. Log | --first-parent side detail chhupa deta hai. | focus: 2
-:::
-
 ### 4.1 Do parents ka matlab
-
-:::steps
-title: Do parents ka matlab
-subtitle: Jaise Swiggy aur Do parents ka matlab
-nodes: First | Second | Log
-captions: ours | theirs | first-parent
-pill: ok | focus
-step: 1. First | Pehli parent woh line hai jispe aap the. | focus: 0
-step: 2. Second | Doosri parent woh line hai jo aayi. | focus: 1
-step: 3. Log | --first-parent side detail chhupa deta hai. | focus: 2
-:::
 
 Do parents isliye matter karte hain kyunki baad ka revert aur bisect unpe depend karta hai. git revert ek merge commit pe -m 1 maangta hai, yaani pehli parent ko mainline maan kar undo karo. Galat -m history ko ulta kar sakta hai. Bisect bhi parents ko follow karta hai jab woh bug dhundhta hai. Agar aap merge ki direction ulti rakhte ho, first parent woh nahi rehti jo release line hai. Isliye feature ko main mein merge karo, aur main ko feature mein baar baar merge karke phir fast-forward karne se bachna seekho. Team rule simple rakho.
 
@@ -214,54 +65,15 @@ git log --oneline --graph merge ke baad do lines ko ek node pe milta dikhata hai
 
 ### 4.2 Branch delete karna
 
-:::steps
-title: Branch delete karna
-subtitle: Jaise Swiggy aur Branch delete karna
-nodes: Merged | Force | Remote
-captions: -d | -D | push
-pill: ok | focus
-step: 1. Merged | -d tab delete karta hai jab branch merge ho chuki ho. | focus: 0
-step: 2. Force | -D woh check chhod deta hai. | focus: 1
-step: 3. Remote | Remote label alag command se hat-ti hai. | focus: 2
-:::
-
 Local branch delete karne se commits tab tak nahi mit-ti jab tak woh kisi aur ref se reachable hon. Agar aapne merge nahi kiya aur -D use kiya, to commits reflog mein kuch time reh sakti hain aur phir unreachable ho sakti hain. Isliye -D se pehle git log us branch ka dekh lo. -d safer default hai. Git khud kehta hai ki branch fully merged nahi hai. Us warning ko ignore mat karo jab tak aap jaan boojh kar kaam na phenk rahe ho. Shared remote branch delete karna team ko affect karta hai. Pehle poochho.
 
 git status aur git branch aapko yeh batate hain ki aap kahan ho. git branch -vv upstream tracking bhi dikhata hai, jaise origin/feature/menu. Tracking ka matlab hai pull aur push ka default remote branch. Tracking ref khud remote-tracking ref hai, jo fetch update karta hai. Use apni local branch se mat uljhao. Local feature/menu tab tak nahi hilti jab tak aap merge, rebase, ya pull na karo. Yeh chapter local merge pe rukta hai. Remote review pull request chapter mein hai. Conflict markers bhi agle chapter mein khulenge.
 
 ## 5. Commands aur config
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Swiggy config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Swiggy config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Pehle feature/menu pe commit hona chahiye aur working tree saaf honi chahiye. Output tab aata hai jab merge commit banti hai. Fast-forward pe ort wali line nahi aati.
 
@@ -298,16 +110,6 @@ fatal: Not possible to fast-forward, aborting.
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Swiggy ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

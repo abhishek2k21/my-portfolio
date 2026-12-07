@@ -14,38 +14,7 @@ Fresher fixed sleep lagata hai, jaise paanch second har click se pehle. Woh suit
 
 ## 1. Teen faisle
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Teen faisle
-subtitle: Jaise Netflix play button ka state dikhaye
-nodes: Visible | Hidden | Missing | Click
-captions: go | pause | gone | now
-pill: ok | focus
-step: 1. Visible | Visible ka matlab click hai. | focus: 0
-step: 2. Hidden | Hidden ka matlab wait hai. | focus: 1
-step: 3. Missing | Missing limit ke baad timeout hai. | focus: 2
-step: 4. Click | Click tab hota hai jab state visible ho. | focus: 3
-:::
-
 ### 1.1 State se action
-
-:::steps
-title: State se action
-subtitle: Jaise Netflix aur State se action
-nodes: Visible | Hidden | Missing | Click
-captions: go | pause | gone | now
-pill: ok | focus
-step: 1. Visible | Visible ka matlab click hai. | focus: 0
-step: 2. Hidden | Hidden ka matlab wait hai. | focus: 1
-step: 3. Missing | Missing limit ke baad timeout hai. | focus: 2
-step: 4. Click | Click tab hota hai jab state visible ho. | focus: 3
-:::
 
 WaitDecision ek string leta hai aur ek action deta hai. visible click hai kyunki user button dekh sakta hai. hidden wait hai kyunki button DOM mein ho sakta hai lekin abhi animation ya overlay ke neeche ho. missing timeout hai kyunki locator ko kuch mila hi nahi. Teen lines ka output fixed hai. Aap isse yeh samajhte ho ki wait ek if hai, ek magic sleep nahi. Netflix jaisi screen pe play button late aa sakta hai. Aap unka player time claim nahi karte. Aap classroom states ka naam lete ho. Locator pehle chapter se aata hai. Galat locator missing hi rahega, chahe aap kitna bhi wait karo.
 
@@ -84,18 +53,6 @@ missing timeout
 
 ### 1.2 Limit
 
-:::steps
-title: Limit
-subtitle: Jaise Netflix aur Limit
-nodes: Early | Limit | Ready | Stop
-captions: 200 | 1000 | see | end
-pill: ok | focus
-step: 1. Early | 200 pe hidden abhi wait hai. | focus: 0
-step: 2. Limit | 1000 pe hidden timeout hai. | focus: 1
-step: 3. Ready | Visible pe click hai chahe 1000 ho. | focus: 2
-step: 4. Stop | Timeout test ko rokta hai. | focus: 3
-:::
-
 WaitTimeout teen calls karta hai. 200 aur limit 1000 aur hidden: wait, kyunki time bacha hai aur state ready nahi. 1000 aur hidden: timeout, kyunki limit poori ho gayi aur state abhi hidden hai. 1000 aur visible: click, kyunki ready state time se pehle jeetti hai. Yeh order isliye hai taaki aap dekho ki visible hamesha click hai. Sleep yahan nahi chalta. Numbers sirf data hain. Aap 1000 ko Netflix ka real timeout mat samjho. Yeh classroom millisecond hai. Apni team ka limit alag ho sakta hai. Idea yahi hai: condition pehle, clock baad mein, aur clock ka ek ant hai.
 
 Timeout ko product fail se alag likho jab reason locator ho. Title: play button still hidden after the lesson limit. Actual: state hidden at 1000. Expected: visible then click. Agar button hai hi nahi to title badlo: locator found nothing. Dono reports alag hain. Implicit wait is farq ko chhupa sakta hai kyunki har find ko ek hi delay milta hai aur aapko pata nahi chalta kaun si call ne time liya. Explicit wait ek element ka naam leti hai. Interview mein bolo: I wait for a condition on one element, and I keep a limit so the run ends. Fixed sleep meri pehli choice nahi hai.
@@ -133,38 +90,7 @@ click
 
 ## 2. Sleep kyun nahi
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Sleep kyun nahi
-subtitle: Jaise Netflix condition pe ruko dikhaye
-nodes: Five | Six | Cost | Flake
-captions: sleep | late | suite | red
-pill: ok | focus
-step: 1. Five | Paanch second har step pe suite dheeli karti hai. | focus: 0
-step: 2. Six | Chhe second ka page phir bhi fail hota hai. | focus: 1
-step: 3. Cost | Das steps ek minute waste karte hain. | focus: 2
-step: 4. Flake | Kabhi pass kabhi fail bina product change ke. | focus: 3
-:::
-
 ### 2.1 Dheela aur toota
-
-:::steps
-title: Dheela aur toota
-subtitle: Jaise Netflix aur Dheela aur toota
-nodes: Five | Six | Cost | Flake
-captions: sleep | late | suite | red
-pill: ok | focus
-step: 1. Five | Paanch second har step pe suite dheeli karti hai. | focus: 0
-step: 2. Six | Chhe second ka page phir bhi fail hota hai. | focus: 1
-step: 3. Cost | Das steps ek minute waste karte hain. | focus: 2
-step: 4. Flake | Kabhi pass kabhi fail bina product change ke. | focus: 3
-:::
 
 Fixed sleep do taraf se haarta hai. Agar page tez hai to aap bekaar ruke. Agar page slow hai to aap phir bhi jaldi click kar gaye. Dono haarte hain. Condition wait tez page pe jaldi click karta hai aur slow page pe tab tak rukta hai jab tak limit ho. Yahi WaitTimeout dikhata hai: 200 pe wait, visible pe click. Flaky ka ek bada reason timing hai. Flaky ka matlab test bina product change ke kabhi pass ho kabhi fail. Sleep timing ko chhupata hai, theek nahi karta. Netflix jaisi media app pe spinner aam hai. Aap spinner ke seconds claim nahi karte. Aap condition ka naam lete ho: visible.
 
@@ -172,56 +98,13 @@ Animation doosra reason hai. Button dikhta hai lekin abhi move kar raha hai, isl
 
 ### 2.2 Implicit aur explicit
 
-:::steps
-title: Implicit aur explicit
-subtitle: Jaise Netflix aur Implicit aur explicit
-nodes: Driver | Element | One | Name
-captions: default | one | style | say
-pill: ok | focus
-step: 1. Driver | Implicit poore driver ka default hota hai. | focus: 0
-step: 2. Element | Explicit ek element ki condition hoti hai. | focus: 1
-step: 3. One | Dono ko ek saath mix karna mushkil hota hai. | focus: 2
-step: 4. Name | Interview mein explicit ko pehle bolo. | focus: 3
-:::
-
 Implicit wait har findElement ko ek default time deta hai. Aap bhool jaate ho ki woh laga hai, aur phir explicit bhi laga dete ho. Dono milkar time ajeeb ho jata hai. Lesson rule: ek style choose karo. Yahan explicit hai, kyunki aap state ka naam lete ho. Implicit ko sirf tab rakho jab poori team ka agreement ho aur aap use document karo. Program implicit ko print nahi karta. Aap use shabd se yaad rakho. Netflix jaisi app ke tests mein team ka ek hi style hona chahiye. Aap unka style claim nahi karte. Aap classroom mein explicit chunte ho kyunki state string saaf hai.
 
 Explicit wait ka naam condition se rakho, seconds se nahi. wait until play is visible. wait 5 seconds naam kharab hai kyunki woh sleep hai. Aapka method decide ya after yahi naamkaam karta hai. Jab aap baad mein real driver lagao ge, method ka naam same rahega aur body badlegi. Concept-model ka yahi fayda hai. Aap abhi body ko if pe rakhte ho taaki output check ho sake. Real WebDriverWait is machine pe nahi hai. Use import mat karna. Compile tab tootega. Comment concept-model rakho taaki reader ko pata chale yeh natak hai.
 
 ## 3. Report mein wait
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Report mein wait
-subtitle: Jaise Netflix timeout ka reason dikhaye
-nodes: Locator | State | Limit | Shot
-captions: string | word | number | later
-pill: ok | focus
-step: 1. Locator | Kaun si string wait kar rahi thi. | focus: 0
-step: 2. State | Aakhri state kya tha. | focus: 1
-step: 3. Limit | Limit kitni thi. | focus: 2
-step: 4. Shot | Screenshot baad ke chapter mein. | focus: 3
-:::
-
 ### 3.1 Kaun si line
-
-:::steps
-title: Kaun si line
-subtitle: Jaise Netflix aur Kaun si line
-nodes: Locator | State | Limit | Shot
-captions: string | word | number | later
-pill: ok | focus
-step: 1. Locator | Kaun si string wait kar rahi thi. | focus: 0
-step: 2. State | Aakhri state kya tha. | focus: 1
-step: 3. Limit | Limit kitni thi. | focus: 2
-step: 4. Shot | Screenshot baad ke chapter mein. | focus: 3
-:::
 
 Timeout report mein teen facts likho. Locator: css #play. Last state: hidden. Limit: 1000 lesson ms. Expected: visible. Itne se developer yeh jaan sakta hai ki click hua hi nahi. Sirf timeout likhna kaafi nahi. Netflix jaisi player pe kai buttons hote hain. Bina locator ke pata nahi kaun sa. Bina state ke pata nahi missing tha ya hidden. Bina limit ke pata nahi aapne ek millisecond diya ya ek minute. Yeh teen lines aapke concept-model se seedha aati hain. Aap unhe copy karke bug banate ho jab classroom page sach mein late ho. Yahan page nahi hai, isliye bug optional hai. Facts zaroori hain.
 
@@ -229,74 +112,19 @@ Agar timeout baar baar aaye to pehle locator check karo, phir product. Absolute 
 
 ### 3.2 Click ke baad
 
-:::steps
-title: Click ke baad
-subtitle: Jaise Netflix aur Click ke baad
-nodes: Click | Next | Text | Stop
-captions: go | state | word | done
-pill: ok | focus
-step: 1. Click | Visible ke baad hi click. | focus: 0
-step: 2. Next | Agli screen ka apna wait. | focus: 1
-step: 3. Text | Expected text alag condition hai. | focus: 2
-step: 4. Stop | Ek wait ek condition. | focus: 3
-:::
-
 Click ke baad agla wait agle element ka hai. Play ke baad aap title visible ka wait lagate ho, phir se sleep nahi. Ek wait mein do conditions mat daalo. visible aur text saath hon to do waits ya ek clearly named condition. Lesson mein play visible alag hai aur title text alag hai. Dono ko ek if mein ghusaoge to fail dhundla hoga. Page object agle chapter mein in waits ko method ke andar rakhega, test ke andar nahi. Abhi aap method ka naam socho: clickPlayWhenVisible. Naam condition batata hai. Netflix jaisa flow kai screens badalta hai. Har screen ka apna wait hota hai.
 
 Data-driven rows baad mein aayengi. Har row ka wait same condition hona chahiye, alag sleep nahi. Pune aur Jaipur ke liye alag seconds rakhna flaky banata hai. Condition ek rakho, data alag. Yahi baad ke chapter ka niyam hai. Abhi yaad rakho. WaitTimeout ka limit ek hi hai teen calls mein, 1000. Aap row ke hisaab se limit mat badalna jab tak requirement na kahe ki koi screen jaan ke slow hai. Slow screen ko document karo, chhupao mat. Classroom mein sab screens ek hi limit use karti hain.
 
 ## 4. Bolne ka jawab
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Bolne ka jawab
-subtitle: Jaise Netflix condition phir limit dikhaye
-nodes: If | Limit | Sleep | Report
-captions: state | end | no | facts
-pill: ok | focus
-step: 1. If | Main state pe if lagata hoon. | focus: 0
-step: 2. Limit | Limit test ko ant deta hai. | focus: 1
-step: 3. Sleep | Fixed sleep pehli choice nahi. | focus: 2
-step: 4. Report | Timeout pe locator aur state likhta hoon. | focus: 3
-:::
-
 ### 4.1 Tees second
-
-:::steps
-title: Tees second
-subtitle: Jaise Netflix aur Tees second
-nodes: If | Limit | Sleep | Report
-captions: state | end | no | facts
-pill: ok | focus
-step: 1. If | Main state pe if lagata hoon. | focus: 0
-step: 2. Limit | Limit test ko ant deta hai. | focus: 1
-step: 3. Sleep | Fixed sleep pehli choice nahi. | focus: 2
-step: 4. Report | Timeout pe locator aur state likhta hoon. | focus: 3
-:::
 
 Interview line: I click when the element is visible, I wait while it is hidden, and I time out when the limit passes and it is still missing. I do not start with a fixed sleep. The lesson numbers are 200 and 1000, a classroom, not a Netflix player budget. Phir aap teen output lines bolo. Itna kaafi hai. Agar woh implicit poochein to bolo woh driver ka default hai aur main explicit condition prefer karta hoon taaki pata rahe kaun sa element ruk raha hai. Mix karna time ko ajeeb bana deta hai. Ek style, document karke.
 
 Agar woh flaky timing poochein to bolo teen causes baad mein detail mein hain: timing, animation, aur shared data. Wait chapter timing ko condition se pakadta hai. Animation idle agla fix hai. Shared data ka coupon alag chapter mein hai. Aap teeno ka naam abhi le sakte ho aur timing ka model abhi dikha sakte ho. Netflix ka naam sirf itna hai ki ek play button late ho sakta hai. Aap unke incident ka time nahi jaante. Aap state jaante ho. Yahi honest answer hai.
 
 ### 4.2 Apna model
-
-:::steps
-title: Apna model
-subtitle: Jaise Netflix aur Apna model
-nodes: New | Fixed | Comment | Out
-captions: class | lines | mark | match
-pill: ok | focus
-step: 1. New | Nayi class mein naya state rakho. | focus: 0
-step: 2. Fixed | Output fixed order mein rakho. | focus: 1
-step: 3. Comment | concept-model comment likho. | focus: 2
-step: 4. Out | Expected lines run se match karo. | focus: 3
-:::
 
 Assignment mein aap enabled state jod sakte ho. Visible lekin disabled ho to wait, visible aur enabled ho to click. Yeh naya if hai. Use WaitDecision mein mat ghusana. Nayi file, naya public class, concept-model comment, koi sleep nahi, koi import of WebDriver nahi. Teen ya char lines ka output khud likho. Netflix ka real control mat dhundo. Classroom names kaafi hain. Jab output match ho, aap page object chapter mein yahi faisla method ke andar rakhenge. Test sirf clickPlay bolega. Wait method ke andar chhupa rahega.
 

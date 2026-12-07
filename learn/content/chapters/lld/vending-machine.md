@@ -14,38 +14,9 @@ Do classes isliye hain kyunki do sawal hain. CoinMachine price jaanti hai aur ve
 
 ## 1. Price aur box
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Price aur box
-subtitle: Jaise IRCTC 20 ki item, 50 ke coins dikhaye
-nodes: Price | Coins | Change
-captions: 20 | 50 | 30
-pill: ok | focus
-step: 1. Price | Item 20 hai. | focus: 0
-step: 2. Coins | Box 50 tak bharta hai. | focus: 1
-step: 3. Change | 50 minus 20 = 30. | focus: 2
-:::
-
 Requirement: insert coins, then either take the item and the change, or take all the coins back. Price 20 field hai. Coins box field hai. Yeh IRCTC ka tariff nahi hai. 20 lesson price hai. Do prices ek machine mein version two hain. Abhi ek price, taaki refund ka arithmetic ek subtraction ho.
 
 ### 1.1 Ek price
-
-:::steps
-title: Ek price
-subtitle: Jaise IRCTC aur Ek price
-nodes: Price | Coins | Change
-captions: 20 | 50 | 30
-pill: ok | focus
-step: 1. Price | Item 20 hai. | focus: 0
-step: 2. Coins | Box 50 tak bharta hai. | focus: 1
-step: 3. Change | 50 minus 20 = 30. | focus: 2
-:::
 
 Dry run subtraction: inserted 50, price 20, refund 30. Box uske baad 0 hai. Edge box ko 50 pe chhod dena. Phir doosri vend bina naye coin ke phir se item de degi aur refund 30 dubara, machine nuqsan mein. Program box zero karta hai. Interview mein bolo the sale clears the box. IRCTC jaisi machine agla customer alag dekhti hai. Lesson ek sale ke baad box khali rakhta hai.
 
@@ -53,55 +24,15 @@ Price change version two hai. Dry run 20 fixed hai. Edge beech mein price 15 kar
 
 ### 1.2 Kam paise
 
-:::steps
-title: Kam paise
-subtitle: Jaise IRCTC aur Kam paise
-nodes: Have | Need | Keep
-captions: 10 | need 10 | box stays
-pill: ok | focus
-step: 1. Have | Box mein 10 hai. | focus: 0
-step: 2. Need | 20 ke liye 10 aur chahiye. | focus: 1
-step: 3. Keep | Item nahi milta, coins rehte hain. | focus: 2
-:::
-
 Paper dry run: insert 10, vend, need 10. Box 10 pe rehta hai, zero nahi. Program yeh call print nahi karta, 50 wala happy path print karta hai. Edge need pe bhi box zero kar dena. Customer ke 10 gayab, item bhi nahi. Galat. Bolo failure keeps the coins. IRCTC jaisi machine message dikhati hai. Lesson string need 10 hai. Item tabhi jab coins >= price.
 
 need ka number price minus coins hai. Dry run 20 - 10 = 10. Edge message mein sirf need likhna, number ke bina. Caller ko pata nahi kitna aur daale. Isliye number hai. Zero need tab hota jab coins price ke barabar hon. 20 insert, refund 0, item phir bhi milna chahiye. Woh exact change hai, failure nahi. Program 50 chalata hai, 20 paper pe hai.
 
 ## 2. Vend
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Vend
-subtitle: Jaise IRCTC item aur refund 30 dikhaye
-nodes: Insert | Check | Clear
-captions: 50 | >= 20 | refund 30
-pill: ok | focus
-step: 1. Insert | Box 50 ho jata hai. | focus: 0
-step: 2. Check | 50, 20 se bada hai. | focus: 1
-step: 3. Clear | Refund 30, box 0. | focus: 2
-:::
-
 VendRefund do lines print karta hai: inserted 50, phir item refund 30. Price constructor mein 20 hai. Yeh IRCTC ka bill nahi hai, kyunki 20 lesson ki price hai. Do lines sale ka poora trace hain: paise aaye, item gaya, change gaya, box khali. Isse chhoti line change ko chhupa deti hai.
 
 ### 2.1 50 se 30
-
-:::steps
-title: 50 se 30
-subtitle: Jaise IRCTC aur 50 se 30
-nodes: Insert | Check | Clear
-captions: 50 | >= 20 | refund 30
-pill: ok | focus
-step: 1. Insert | Box 50 ho jata hai. | focus: 0
-step: 2. Check | 50, 20 se bada hai. | focus: 1
-step: 3. Clear | Refund 30, box 0. | focus: 2
-:::
 
 Dry run: insert(50) coins 50 karta hai aur inserted 50 print karta hai. vend dekhta hai 50 >= 20, refund 30 nikalta hai, coins 0 karta hai, item refund 30 print karta hai. Edge check ke baad box clear karna bhoolna. Agli call phir se item degi. Program clear karta hai. Interview mein teen steps bolo: compare, compute change, zero the box. IRCTC jaisi machine yahi order rakhti hai. Lesson ek item pe yahi order dikhata hai.
 
@@ -152,55 +83,15 @@ item refund 30
 
 ### 2.2 Exact 20
 
-:::steps
-title: Exact 20
-subtitle: Jaise IRCTC aur Exact 20
-nodes: Equal | Zero | Item
-captions: coins 20 | refund 0 | still sold
-pill: ok | focus
-step: 1. Equal | Coins price ke barabar hain. | focus: 0
-step: 2. Zero | Refund 0 hai. | focus: 1
-step: 3. Item | Item phir bhi milta hai. | focus: 2
-:::
-
 Paper exact change: insert 20, vend, item refund 0. Box 0. Yeh failure nahi hai. Dry run program 50 chalata hai taaki change dikhe. Edge refund 0 ko need samajh lena aur item rok dena. Galat, kyunki >= price pass hai. Bolo zero refund is a successful sale. IRCTC jaisi machine exact note bhi leti hai. Lesson 0 ko success maanta hai jab item diya gaya ho.
 
 Do insert: 10 phir 40. Box 50, phir wahi vend. Dry run program ek insert karta hai. Edge doosra insert pehle ko bhool jaaye. 40 se vend need 20 dega aur pehle ke 10 gayab. Program coins += amount karta hai, replace nahi. Interview mein bolo insert adds. Replace customer ka paisa mitata hai. IRCTC machine accumulate karti hai. Lesson bhi.
 
 ## 3. Cancel
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Cancel
-subtitle: Jaise IRCTC 15 wapas, phir 0 dikhaye
-nodes: Coin | Back | Zero
-captions: 15 in | 15 out | box 0
-pill: ok | focus
-step: 1. Coin | Insert 15 box ko 15 karta hai. | focus: 0
-step: 2. Back | Cancel wahi 15 lautata hai. | focus: 1
-step: 3. Zero | Box 0 ho jata hai. | focus: 2
-:::
-
 CancelRefund teen lines print karta hai: coin 15, refund 15, refund 0. Item out of stock hai, isliye vend nahi, cancel hai. Yeh IRCTC ka complaint form nahi hai. Teen lines yeh dikhati hain ki pehli cancel poora box deti hai aur doosri cancel machine se extra nahi nikal sakti.
 
 ### 3.1 Poora 15
-
-:::steps
-title: Poora 15
-subtitle: Jaise IRCTC aur Poora 15
-nodes: Coin | Back | Zero
-captions: 15 in | 15 out | box 0
-pill: ok | focus
-step: 1. Coin | Insert 15 box ko 15 karta hai. | focus: 0
-step: 2. Back | Cancel wahi 15 lautata hai. | focus: 1
-step: 3. Zero | Box 0 ho jata hai. | focus: 2
-:::
 
 Dry run: insert(15) coin 15 print karta hai. cancel box ko variable mein save karta hai, box 0 karta hai, refund 15 print karta hai. Order zaroori hai: pehle save, phir zero. Edge zero pehle, phir save. Refund 0 aa jayega aur customer ka 15 box mein atak jayega, kyunki zero ke baad save 0 hai. Program save pehle karta hai. Interview mein bolo copy, then clear. IRCTC jaisi machine yahi order rakhegi. Lesson teen lines mein yahi prove karta hai.
 
@@ -245,72 +136,21 @@ refund 0
 
 ### 3.2 Vend ya cancel
 
-:::steps
-title: Vend ya cancel
-subtitle: Jaise IRCTC aur Vend ya cancel
-nodes: Stock | Path | Word
-captions: yes or no | one path | clear word
-pill: ok | focus
-step: 1. Stock | Item hai to vend. | focus: 0
-step: 2. Path | Item nahi to cancel. | focus: 1
-step: 3. Word | item refund aur refund alag hain. | focus: 2
-:::
-
 Do shabd jaan boojh kar alag hain. item refund 30 ka matlab item mila aur change mila. refund 15 ka matlab sirf coins wapas, item nahi. Dry run dono programs mein yeh farq hai. Edge dono ko refund keh dena. Caller ko nahi pata item nikla ya nahi. Interview mein bolo the word item means the sale happened. Sirf refund means the sale did not. IRCTC display bhi alag message rakhti hai. Lesson strings se wahi karta hai.
 
 Stock count version two mein vend se pehle check hoga. Dry run abhi caller choose karta hai kaun sa program chalana hai. Edge stock 0 pe bhi vend call kar dena. Phir item refund 30 jhoot hai. Bolo the caller must pick cancel when stock is 0. Machine khud yeh choose kare, yeh version two hai. Abhi do classes do choices hain. Unhe ek if mein chhupaoge to trace mushkil ho jayega.
 
 ## 4. Card baad mein
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Card baad mein
-subtitle: Jaise IRCTC coins abhi, card version two dikhaye
-nodes: Now | Card | Keep
-captions: 50 and 15 | later | no network
-pill: ok | focus
-step: 1. Now | Abhi sirf coins hain. | focus: 0
-step: 2. Card | Card ka naam version two hai. | focus: 1
-step: 3. Keep | Network call mat likho. | focus: 2
-:::
-
 Card payment version two hai. Dry run sirf coins hai, 50 aur 15. IRCTC machine card bhi le sakti hai, lekin yahan nahi. Lesson card ka network nahi kholta, kyunki trace memory mein rehta hai. Pehle coin refund sahi hai. Card aaye to alag class, coin box ko card se overwrite mat karo.
 
 ### 4.1 Coins kaafi
-
-:::steps
-title: Coins kaafi
-subtitle: Jaise IRCTC aur Coins kaafi
-nodes: Now | Card | Keep
-captions: 50 and 15 | later | no network
-pill: ok | focus
-step: 1. Now | Abhi sirf coins hain. | focus: 0
-step: 2. Card | Card ka naam version two hai. | focus: 1
-step: 3. Keep | Network call mat likho. | focus: 2
-:::
 
 Card ka dry run is chapter mein nahi. Edge Http call se 50 authorize karna. Program compile ho bhi jaye to trace network pe depend karega. Bolo no network in version one. IRCTC ka real gateway yahan nahi hai. Coin box memory mein hai. 50 aur 15 wahi se aate hain. Socket mat kholo.
 
 Note jam version two hai. Dry run assume karta hai coin box mein aa gaya. Edge jam pe bhi inserted 50 print kar dena jab coin gir gaya ho. Jhoot. Bolo a jam is a later state. Abhi insert method seedha box badalta hai. IRCTC machine jam detect kar sakti hai. Lesson nahi. Pehle refund math sahi rakho.
 
 ### 4.2 Close
-
-:::steps
-title: Close
-subtitle: Jaise IRCTC aur Close
-nodes: Sale | Back | Empty
-captions: refund 30 | refund 15 | refund 0
-pill: ok | focus
-step: 1. Sale | 50 se item aur 30. | focus: 0
-step: 2. Back | 15 poora wapas. | focus: 1
-step: 3. Empty | Doosri cancel 0. | focus: 2
-:::
 
 Close script. inserted 50. item refund 30. coin 15. refund 15. refund 0. Dry run yahi paanch lines hain, kyunki yahi proof hai. Edge box na khali karna, need pe coins mitana, aur doosri cancel pe negative. IRCTC ka price mat guess karo. Ek price 20, ek box, do sawal alag classes.
 

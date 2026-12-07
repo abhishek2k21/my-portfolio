@@ -18,36 +18,7 @@ In an interview this question often arrives as "bring every answer." Finding one
 
 ## 1. Choose, explore, undo
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: outfit box ek kapda choose karke aage dekhta hai, phir use hata kar agla try karta hai.
-en: Swiggy chooses one clothing item, look ahead, then undo that choice. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Outfit choice
-subtitle: Like Swiggy trying one piece and putting it back
-nodes: Choose | Explore | Undo
-captions: shirt | look | back
-pill: ok | ready
-step: 1. Take the piece | One shirt enters this outfit path | focus: 0
-step: 2. Put it back | The next choice starts from a clean state | focus: 1
-step: 3. Undo | In "Outfit choice", Undo is the last stop, after Explore. The note "back" is what you check on this stop: Undo means back at this moment. | focus: 2
-:::
-
 ### 1.1 Three steps
-
-:::steps
-title: Three steps
-subtitle: Like a worked trace of Three steps
-nodes: i == a.length | path.length() == a.length | StringBuilder | used[i] = false
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. i == a.length | Give the three steps names, and then the code is easier to read. | focus: 0
-step: 2. path.length() == a.length | Each step can be said in one sentence. | focus: 1
-step: 3. StringBuilder | In a subset the decision is this: does the number at this index enter the path, or do you leave that number out? | focus: 2
-step: 4. used[i] = false | In a permutation the decision is this: should this letter be placed at the end of the path now, and has this letter already been used? | focus: 3
-:::
 
 Give the three steps names, and then the code is easier to read. Each step can be said in one sentence.
 
@@ -73,36 +44,7 @@ The subset program has the same three steps. There are two calls, skip and take,
 
 ## 2. Subsets
 
-:::company
-name: Netflix
-hi: Netflix ka outfit box kuch kapde chhod kar kuch rakhta hai. Khali choice bhi ek subset hai. Yeh khule mein dikhta hai: viewer play dabata hai aur woh title stream hona shuru hota hai.
-en: Netflix skips some clothes and keep others. An empty choice is still a subset. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Skip or take
-subtitle: Like Netflix choosing pieces of an outfit
-nodes: Skip | Take | Set
-captions: drop | keep | group
-pill: ok | ready
-step: 1. Skip first | Leave this piece out of this outfit | focus: 0
-step: 2. Take next | The same piece enters on the next branch | focus: 1
-step: 3. Set | In "Skip or take", Set is the last stop, after Take. The note "group" is what you check on this stop: Set means group at this moment. | focus: 2
-:::
-
 ### 2.1 Skip then take
-
-:::steps
-title: Skip then take
-subtitle: Like a worked trace of Skip then take
-nodes: 1 | 2 | n | n = 2
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1 | A subset is a group of some numbers from the array. | focus: 0
-step: 2. 2 | Order inside the group does not matter. | focus: 1
-step: 3. n | The empty group is also a subset. | focus: 2
-step: 4. n = 2 | The two numbers 1 and 2 have four subsets: nothing, only 2, only 1, and both. | focus: 3
-:::
 
 A subset is a group of some numbers from the array. Order inside the group does not matter. The empty group is also a subset. The two numbers `1` and `2` have four subsets: nothing, only `2`, only `1`, and both. That count is `2` to the power `n`. At `n = 2` the count is `4`.
 
@@ -165,36 +107,7 @@ When a new number arrives, the subset count doubles. `{1}` has two subsets: `-` 
 
 ## 3. Permutations
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: outfit box kapdon ka order badal kar dekhta hai, aur pehna hua kapda dubara na le.
-en: IRCTC tries clothing in different orders and mark a piece already used. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Order and undo
-subtitle: Like IRCTC putting a worn piece back
-nodes: Used | Order | Free
-captions: flag | path | undo
-pill: ok | ready
-step: 1. Flag on | This piece is already in this order | focus: 0
-step: 2. Flag off | After the return, that piece is free for the next order | focus: 1
-step: 3. Free | In "Order and undo", Free is the last stop, after Order. The note "undo" is what you check on this stop: Free means undo at this moment. | focus: 2
-:::
-
 ### 3.1 A used slot
-
-:::steps
-title: A used slot
-subtitle: Like a worked trace of A used slot
-nodes: A | B | AB | BA
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. A | A permutation means every letter is used, and the order can differ. | focus: 0
-step: 2. B | In a subset you may leave something out. | focus: 1
-step: 3. AB | In a permutation leaving a letter out is not allowed. | focus: 2
-step: 4. BA | A and B have two permutations: AB and BA. | focus: 3
-:::
 
 A permutation means every letter is used, and the order can differ. In a subset you may leave something out. In a permutation leaving a letter out is not allowed. `A` and `B` have two permutations: `AB` and `BA`. With three letters the count is `3 * 2 * 1`, which is six. The count grows by factorial. With two letters there are only two pieces of the line, so the whole trace is visible.
 
@@ -207,18 +120,6 @@ Below the base case there is a `for` loop. The loop looks at each index once, as
 `path + a[i]` builds a new `String`. When `B` joins after `A`, the path becomes `"AB"`, and the old `"A"` stays with the caller. There is no line that cuts the letter back off the path. The thing that is shared is the `used` array. That is what asks for the undo.
 
 ### 3.2 Put the choice back
-
-:::steps
-title: Put the choice back
-subtitle: Like a worked trace of Put the choice back
-nodes: used[i] = false | A | B | i = 0
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. used[i] = false | As soon as the call returns, runs. | focus: 0
-step: 2. A | That is "put the choice back." The letter disappears from the path because the path was a new string and the caller still holds the old path. | focus: 1
-step: 3. B | The slot must be set to false because the array is shared. | focus: 2
-step: 4. i = 0 | Hold both facts together: the path becomes old by itself, and the flag must be made old by hand. | focus: 3
-:::
 
 As soon as the call returns, `used[i] = false` runs. That is "put the choice back." The letter disappears from the path because the path was a new string and the caller still holds the old path. The slot must be set to false because the array is shared. Hold both facts together: the path becomes old by itself, and the flag must be made old by hand.
 

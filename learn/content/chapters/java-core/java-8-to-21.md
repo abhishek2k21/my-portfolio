@@ -18,36 +18,7 @@ Backend job ka JDK aksar ek LTS hota hai. Java 17 lambi der raha. Java 21 bhi LT
 
 ## 1. Java 8 in one sitting
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: java service lambda, stream, aur Optional use kare.
-en: Google Maps uses lambdas, streams, and Optional in a Java service. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Java 8 tools
-subtitle: Jaise Google Maps ek Java service mein lambda use kare
-nodes: Lambda | Stream | Optional
-captions: small behaviour | pipeline | missing value
-pill: ok | since Java 8
-step: 1. Behaviour do | Lambda chhota function jaisa hai | focus: 0
-step: 3. Missing value | Optional box value ya khaali dikhata hai | focus: 2
-step: 2. Stream | "Java 8 tools" mein Stream Lambda aur Optional ke beech hai. Neeche likha "pipeline" batata hai ki is stop pe kya dekhna hai: Stream ka matlab yahan pipeline hai. | focus: 1
-:::
-
 ### 1.1 Lambda, stream, and Optional
-
-:::steps
-title: Lambda, stream, and Optional
-subtitle: Jaise Lambda, stream, and Optional ko chhote example se trace karo
-nodes: Optional | PoolDemo | () -> 21 | null
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Optional | Lambda, stream, aur pehle ke chapters mein hain. | focus: 0
-step: 2. PoolDemo | Yahan unhe dobara seekhna nahi hai. | focus: 1
-step: 3. () -> 21 | Sirf timeline pe unki jagah rakho. | focus: 2
-step: 4. null | Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. | focus: 3
-:::
 
 Lambda, stream, aur `Optional` pehle ke chapters mein hain. Yahan unhe dobara seekhna nahi hai. Sirf timeline pe unki jagah rakho. Java 8 se pehle ek chhota behaviour pass karne ke liye poori anonymous class likhni padti thi. Lambda ne us behaviour ko ek chhote function jaisa bana diya. `PoolDemo` mein `() -> 21` wahi shape hai. Detail us chapter mein hai jahan functional interfaces hain.
 
@@ -80,36 +51,7 @@ Default method se interface ko ek chhoti utility de sakte ho. Use ek poori class
 
 ## 2. Java 11 to 17
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: java service record se chhota data packet rakhe.
-en: Zomato uses a record for a small data packet in a Java service. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Record as data
-subtitle: Jaise Zomato ek Java service record use kare
-nodes: Fields | Record | Switch
-captions: id and total | value object | band
-pill: ok | data held
-step: 2. Record banao | Constructor components se data rakhta hai | focus: 1
-step: 3. Switch chuno | Total ek band number pe map hota hai | focus: 2
-step: 1. Fields | "Record as data" mein Fields pehla stop hai, Record se pehle. Neeche likha "id and total" batata hai ki is stop pe kya dekhna hai: Fields ka matlab yahan id and total hai. | focus: 0
-:::
-
 ### 2.1 var, text blocks, switch
-
-:::steps
-title: var, text blocks, switch
-subtitle: Jaise var, text blocks, switch ko chhote example se trace karo
-nodes: var | var city = "Bengaluru" | String | new ArrayList<String>()
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. var | Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda. | focus: 0
-step: 2. var city = "Bengaluru" | Yeh local variable ke liye hai. | focus: 1
-step: 3. String | Compiler right side dekh kar type nikaalta hai. | focus: 2
-step: 4. new ArrayList<String>() | Baad mein usi variable mein number nahi daal sakte. | focus: 3
-:::
 
 `var` Java 10 mein aaya, aur logon ne use Java 11 LTS pe pakda. Yeh local variable ke liye hai. Compiler right side dekh kar type nikaalta hai. `var city = "Bengaluru"` ek `String` hai. Baad mein usi variable mein number nahi daal sakte. `var` dynamic typing nahi hai. Java phir bhi compile time pe type jaanti hai. Sirf aapne left side pe naam do baar nahi likha.
 
@@ -222,36 +164,7 @@ Agar `strip` hata doge, to text block ke end ki newline `println` ki newline ke 
 
 ## 3. Java 21
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: java service virtual threads use kare jab kaam network ka wait kare.
-en: Swiggy uses virtual threads in a Java service when work waits on the network. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Virtual threads
-subtitle: Jaise Swiggy ek Java service virtual thread use kare
-nodes: Task | Virtual | Carrier
-captions: waiting work | light thread | platform thread
-pill: ok | for waiting work
-step: 1. Halka thread | ofVirtual ek virtual thread start karta hai | focus: 0
-step: 2. Join wait | main tab aage badhta hai jab worker print kar de | focus: 1
-step: 3. Carrier | "Virtual threads" mein Carrier aakhri stop hai, Virtual ke baad. Neeche likha "platform thread" batata hai ki is stop pe kya dekhna hai: Carrier ka matlab yahan platform thread hai. | focus: 2
-:::
-
 ### 3.1 Virtual threads
-
-:::steps
-title: Virtual threads
-subtitle: Jaise Virtual threads ko chhote example se trace karo
-nodes: Thread | main | join | virtual
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Thread | Java 21 se pehle har ek platform thread thi, operating system ke thread se judi hui. | focus: 0
-step: 2. main | Bahut saari requests jo network ka wait karti hain, utni hi OS threads maang leti hain. | focus: 1
-step: 3. join | Virtual thread JVM ka halka thread hai. | focus: 2
-step: 4. virtual | Bahut saare virtual threads kuch platform threads ke upar chalte hain. | focus: 3
-:::
 
 Java 21 se pehle har `Thread` ek platform thread thi, operating system ke thread se judi hui. Bahut saari requests jo network ka wait karti hain, utni hi OS threads maang leti hain. OS thread mehnga hai. Virtual thread JVM ka halka thread hai. Bahut saare virtual threads kuch platform threads ke upar chalte hain. Jab virtual thread network pe wait karta hai, JVM us thread ko carrier se hata kar usi carrier pe doosra kaam chala sakti hai.
 
@@ -282,18 +195,6 @@ joined
 `Executors.newVirtualThreadPerTaskExecutor()` baad mein padh lena. Har task ko ek virtual thread milta hai. Is page pe ek `start` kaafi hai. Pehle ordinary thread aur `join` samajh lo, phir virtual ko "halka thread jo wait pe carrier chhodta hai" kehna seekho. Naam se aage badhne se pehle yeh ek line explain honi chahiye.
 
 ### 3.2 What a beginner should actually use
-
-:::steps
-title: What a beginner should actually use
-subtitle: Jaise What a beginner should actually use ko chhote example se trace karo
-nodes: Order | Optional | join | var city = "Bengaluru"
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Order | LTS hai, aur is site ke programs usi pe chalte hain. | focus: 0
-step: 2. Optional | Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako. | focus: 1
-step: 3. join | - Data ke chhote packets ke liye record use karo, jaise Order. | focus: 2
-step: 4. var city = "Bengaluru" | Badi mutable entity ke liye ordinary class rakho. | focus: 3
-:::
 
 Naye project ke liye JDK Java 25 rakho. Woh September 2025 se current LTS hai. Is site ke programs Java 21 pe check hue hain, jo ab bhi LTS hai. Code mein pehle woh cheezein use karo jinhe aap whiteboard pe ek minute mein samjha sako.
 

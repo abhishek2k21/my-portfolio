@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like LinkedIn showing the line a person says first
-nodes: Intro | Story | Unknown | Pace
-captions: four | minute | find | slow
-pill: ok | focus
-step: 1. Intro | Name, role, scope, result. | focus: 0
-step: 2. Story | Past, problem, action, result. | focus: 1
-step: 3. Unknown | I do not know yet. Here is how I would find out. | focus: 2
-step: 4. Pace | Slow enough to finish the line. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like LinkedIn and The line in your mouth
-nodes: Intro | Story | Unknown | Pace
-captions: four | minute | find | slow
-pill: ok | focus
-step: 1. Intro | Name, role, scope, result. | focus: 0
-step: 2. Story | Past, problem, action, result. | focus: 1
-step: 3. Unknown | I do not know yet. Here is how I would find out. | focus: 2
-step: 4. Pace | Slow enough to finish the line. | focus: 3
-:::
 
 Say this first: "I do not know that yet. Here is how I would find out". You do not know yet. You say how you would find out. Silence is not the answer.
 
@@ -54,56 +23,13 @@ This chapter is the language. The content sits in the interview-preparation cour
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like LinkedIn and Walk the flow
-nodes: Intro | Story | Unknown | Pace
-captions: four | minute | find | slow
-pill: ok | focus
-step: 1. Intro | Name, role, scope, result. | focus: 0
-step: 2. Story | Past, problem, action, result. | focus: 1
-step: 3. Unknown | I do not know yet. Here is how I would find out. | focus: 2
-step: 4. Pace | Slow enough to finish the line. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Intro: Name, role, scope, result. Story: Past, problem, action, result. Unknown: I do not know yet. Here is how I would find out. Pace: Slow enough to finish the line. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "I do not know that yet. Here is how I would find out" again.
 
 ## 2. How the line is built
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like LinkedIn showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like LinkedIn and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 Introduction: name, role, scope, one result.
 
@@ -111,56 +37,13 @@ Story: past, problem, action, result. Unknown: I do not know that yet. Here is h
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like LinkedIn and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Do not say passionate, ninja, or rockstar. Say what you did. Say your notice period and city plainly, without a long apology. | focus: 0
-step: 2. Example | Example line: I do not know that yet. Here is how I would find out | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 Do not say passionate, ninja, or rockstar.
 
 Do not say passionate, ninja, or rockstar. Say what you did. Say your notice period and city plainly, without a long apology. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "I do not know that yet. Here is how I would find out".
 
 ## 3. Three situations, one fact
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like LinkedIn showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: I am Kabir, a tester in Pune. | focus: 0
-step: 2. Line 2 | Say this line: I own checkout regression. | focus: 1
-step: 3. Line 3 | Say this line: Last March the suite took forty minutes. | focus: 2
-step: 4. Line 4 | Say this line: I split the flaky cases and it took eighteen. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like LinkedIn and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: I am Kabir, a tester in Pune. | focus: 0
-step: 2. Line 2 | Say this line: I own checkout regression. | focus: 1
-step: 3. Line 3 | Say this line: Last March the suite took forty minutes. | focus: 2
-step: 4. Line 4 | Say this line: I split the flaky cases and it took eighteen. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,56 +51,13 @@ Here is the turn: I am Kabir, a tester in Pune. I own checkout regression. Last 
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like LinkedIn and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: My notice period is thirty days. I can join after that. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: I am more comfortable in English if we go slowly. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: I will practise one story tonight, out loud. | focus: 2
-step: 4. Ask | Then ask a return question: What does the first ninety days look like? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "My notice period is thirty days. I can join after that." Street: "I am more comfortable in English if we go slowly." Home: "I will practise one story tonight, out loud." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like LinkedIn showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I am a passionate rockstar who gives 110 percent | focus: 0
-step: 2. Why | 110 percent cannot be checked. Eighteen minutes can. | focus: 1
-step: 3. Right | Say this instead: I am a tester. I cut a flaky suite from forty minutes to eighteen | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like LinkedIn and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I am a passionate rockstar who gives 110 percent | focus: 0
-step: 2. Why | 110 percent cannot be checked. Eighteen minutes can. | focus: 1
-step: 3. Right | Say this instead: I am a tester. I cut a flaky suite from forty minutes to eighteen | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "I am a passionate rockstar who gives 110 percent". Keep "I am a tester. I cut a flaky suite from forty minutes to eighteen".
 
@@ -225,69 +65,19 @@ Do not keep "I am a passionate rockstar who gives 110 percent". Keep "I am a tes
 
 ### 4.2 Repair it out loud
 
-:::steps
-title: Repair it out loud
-subtitle: Like LinkedIn and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: I am a tester. I cut a flaky suite from forty minutes to eighteen | focus: 1
-step: 3. Pattern | Then the main line: I do not know that yet. Here is how I would find out | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
-
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 
 If you stall on the repair, say "Let me think." and then "I do not know that yet. Here is how I would find out". If the question is two questions, answer the first, then the second. Do not tangle them.
 
 ## 5. Mistakes to drop
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Wrong then right
-subtitle: Like LinkedIn catching a wrong phrase
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | The first line is the one people say by habit. | focus: 0
-step: 2. Why | The middle line shows where a word-for-word translation stuck. | focus: 1
-step: 3. Right | The last line is the one a listener understands at once. | focus: 2
-:::
-
 Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
 
 ### 5.1 The slip and the fix
 
-:::steps
-title: Slip
-subtitle: Like LinkedIn marking a slip
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | The old line is here. | focus: 0
-step: 2. Fix | The new line is here. | focus: 1
-:::
-
 People say "I am a passionate rockstar who gives 110 percent". Say "I am a tester. I cut a flaky suite from forty minutes to eighteen" instead. 110 percent cannot be checked. Eighteen minutes can.
 
 ### 5.2 Say the right line
-
-:::steps
-title: Say it
-subtitle: Like LinkedIn hearing the right line
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Hear the right line first. | focus: 0
-step: 2. Repeat | Then say that same line yourself. | focus: 1
-:::
 
 :::speak
 voice: en-US

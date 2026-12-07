@@ -24,38 +24,19 @@ The recursion and the queue from the tree come back here. The new part is the cy
 
 Ola stores city roads this way: places are nodes, and a road that runs both ways is an edge in both lists. Following one road to its end is DFS. Looking at nearby junctions before farther ones is BFS. That is a public graph idea, not a private Ola number.
 
+:::diagram
+title: BFS visits neighbors before it goes deeper
+caption: BFS from A visits neighbors B and C before D. One order is A, B, C, D. The extra edge from C to D does not jump ahead of those neighbors.
+node: A | A
+node: B | B | A
+node: C | C | A
+node: D | D | B
+link: C | D
+:::
+
 ## 1. Adjacency list
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: shehar ki sadkon ko jagah aur unke connections ki list mein rakhta hai.
-en: Swiggy stores city roads as places and the list of roads that join each place. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: City roads as lists
-subtitle: Like Swiggy, each place keeps a list of its roads
-nodes: Place | Roads | Both ways
-captions: node number | neighbours | undirected
-pill: ok | list
-step: 1. Two lists | One road is written in the list of both places | focus: 0
-step: 2. Sort | The smaller number comes first, so the walk stays the same | focus: 1
-step: 3. Both ways | In "City roads as lists", Both ways is the last stop, after Roads. The note "undirected" is what you check on this stop: Both ways means undirected at this moment. | focus: 2
-:::
-
 ### 1.1 Nodes and edges
-
-:::steps
-title: Nodes and edges
-subtitle: Like a worked trace of Nodes and edges
-nodes: 0 | 3 | 0-1 | 1
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 0 | A node here is not an object. | focus: 0
-step: 2. 3 | A node is a number, from 0 to 3. | focus: 1
-step: 3. 0-1 | An edge is a pair of two numbers. | focus: 2
-step: 4. 1 | An undirected edge is written in both directions. | focus: 3
-:::
 
 A node here is not an object. A node is a number, from `0` to `3`. An edge is a pair of two numbers. An undirected edge is written in both directions. `0-1` means `1` is in the list of `0`, and `0` is in the list of `1`. If you write only one direction, the way back will not be visible from the other side.
 
@@ -88,36 +69,7 @@ Do not mix the index and the value. `g.get(2)` means the list of node `2`. Insid
 
 ## 2. DFS
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek sadak pe gehra chal kar us path ko khatam karta hai, phir agli sadak.
-en: Netflix follows one city road until that path ends, and only then try the next road. That is DFS, not a private Netflix number. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: One road, all the way
-subtitle: Like Netflix, one road is followed until that path ends
-nodes: Start | Deep | Seen
-captions: place 0 | next road | stop the loop
-pill: ok | dfs
-step: 1. Go deep | Finish the whole lane of the first unseen neighbour | focus: 0
-step: 2. Mark seen | Do not call again around a cycle | focus: 1
-step: 3. Seen | In "One road, all the way", Seen is the last stop, after Deep. The note "stop the loop" is what you check on this stop: Seen means stop the loop at this moment. | focus: 2
-:::
-
 ### 2.1 Go deep
-
-:::steps
-title: Go deep
-subtitle: Like a worked trace of Go deep
-nodes: dfs | seen[u] = true | v | g.get(u)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. dfs | DFS is depth-first, like the preorder of a tree. | focus: 0
-step: 2. seen[u] = true | You arrive at a node, you write it, you finish the whole lane of the first unseen neighbour, and then you take the next neighbour. | focus: 1
-step: 3. v | The method does exactly that. | focus: 2
-step: 4. g.get(u) | Then the number goes into the builder. | focus: 3
-:::
 
 DFS is depth-first, like the preorder of a tree. You arrive at a node, you write it, you finish the whole lane of the first unseen neighbour, and then you take the next neighbour. The `dfs` method does exactly that. `seen[u] = true` comes first. Then the number goes into the builder. Then, for every `v` in `g.get(u)`, if `seen[v]` is false, `dfs` calls itself on `v`.
 
@@ -183,36 +135,7 @@ There is one line. The start node is `0`, and that is the call to `dfs` in `main
 
 ## 3. BFS
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle paas ke junctions ko dekhta hai, phir door ke junctions ko.
-en: IRCTC looks at nearby junctions before farther junctions. That is BFS, not a private IRCTC number. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Nearby junctions first
-subtitle: Like IRCTC, a nearby road is checked before a far road
-nodes: Start | Near | Far
-captions: queue | one road away | two roads away
-pill: ok | bfs
-step: 1. Queue | Whoever entered first leaves first | focus: 0
-step: 2. Mark on entry | A junction enters the line only once | focus: 1
-step: 3. Far | In "Nearby junctions first", Far is the last stop, after Near. The note "two roads away" is what you check on this stop: Far means two roads away at this moment. | focus: 2
-:::
-
 ### 3.1 A queue
-
-:::steps
-title: A queue
-subtitle: Like a worked trace of A queue
-nodes: ArrayDeque | add | addLast | removeFirst
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. ArrayDeque | BFS goes from near to far. | focus: 0
-step: 2. add | The queue does what it did in level order. | focus: 1
-step: 3. addLast | Whoever entered the line first leaves first. | focus: 2
-step: 4. removeFirst | At the start the queue holds 0, and seen[0] is already true, before the loop. | focus: 3
-:::
 
 BFS goes from near to far. The queue does what it did in level order. Whoever entered the line first leaves first. The queue is an `ArrayDeque`. `add` and `addLast` attach at the back. `removeFirst` takes from the front.
 
@@ -230,18 +153,6 @@ The loop runs until the queue is empty. Take `u` from the front, print it, then 
 The neighbours of `2` are `0` and `3`. Both are seen. So at the time of `2` no new number is attached. The neighbours of `3`, `1` and `2`, are also seen. The line is `0 1 2 3`.
 
 ### 3.2 Visit near nodes first
-
-:::steps
-title: Visit near nodes first
-subtitle: Like a worked trace of Visit near nodes first
-nodes: 1 | 2 | 0 | 3
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1 | Both 1 and 2 are one edge away from 0. | focus: 0
-step: 2. 2 | Both are printed before 3. | focus: 1
-step: 3. 0 | 3 is two edges away, whether the path is 0-1-3 or 0-2-3. | focus: 2
-step: 4. 3 | BFS finishes the one-edge nodes first, then the two-edge nodes. | focus: 3
-:::
 
 Both `1` and `2` are one edge away from `0`. Both are printed before `3`. `3` is two edges away, whether the path is `0-1-3` or `0-2-3`. BFS finishes the one-edge nodes first, then the two-edge nodes. DFS wrote `3` before `2`, because it had gone deep into a lane. BFS does not get stuck in a lane. It finishes the line like a level.
 

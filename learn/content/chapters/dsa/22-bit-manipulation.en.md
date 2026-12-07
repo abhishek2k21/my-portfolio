@@ -18,36 +18,7 @@ First write the bits on paper, one above the other, then run the operator. Looki
 
 ## 1. Bitwise ops
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: payment flags rakhta hai, jaise paid aur refunded.
-en: Swiggy keeps flags on a payment, such as paid and refunded. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Payment flags
-subtitle: Like Swiggy keeping paid and refunded flags
-nodes: Paid | Refunded | Result
-captions: bit | bit | combine
-pill: ok | ready
-step: 1. Both on | AND is 1 only when both flags are on in that column | focus: 0
-step: 2. A difference | XOR is 1 when one flag is on and the other is off | focus: 1
-step: 3. Result | In "Payment flags", Result is the last stop, after Refunded. The note "combine" is what you check on this stop: Result means combine at this moment. | focus: 2
-:::
-
 ### 1.1 AND OR XOR on 5 and 3
-
-:::steps
-title: AND OR XOR on 5 and 3
-subtitle: Like a worked trace of AND OR XOR on 5 and 3
-nodes: 5 | 4 + 1 = 5 | 4 | 100
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 5 | The bit value of 4 is 100, and the bit value of 1 is 001. | focus: 0
-step: 2. 4 + 1 = 5 | Written together they are 101. | focus: 1
-step: 3. 4 | The middle bit, whose value is 2, is off in 5. | focus: 2
-step: 4. 100 | The left bit, value 4, is off in 3. | focus: 3
-:::
 
 Break `5` apart. `4 + 1 = 5`. The bit value of `4` is `100`, and the bit value of `1` is `001`. Written together they are `101`. The middle bit, whose value is `2`, is off in `5`. `3` is `2 + 1`, which is `011`. The left bit, value `4`, is off in `3`.
 
@@ -102,36 +73,7 @@ If you look for a decimal `AND` of `5 & 3` on a calculator, you will get stuck. 
 
 ## 2. Count set bits
 
-:::company
-name: Netflix
-hi: Netflix ka payment kitne flags on hain, yeh ginti nikal hai. Paid aur refunded dono on hon to ginti badhti hai. Yeh khule mein dikhta hai: viewer play dabata hai aur woh title stream hona shuru hota hai.
-en: Netflix counts how many flags are on for a payment, such as paid and refunded. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Count flags that are on
-subtitle: Like Netflix counting the flags that are on
-nodes: Last | Shift | Count
-captions: bit | right | total
-pill: ok | ready
-step: 1. Last flag | n and 1 says whether this bit is on | focus: 0
-step: 2. Move on | A right shift brings the next flag into the last place | focus: 1
-step: 3. Count | In "Count flags that are on", Count is the last stop, after Shift. The note "total" is what you check on this stop: Count means total at this moment. | focus: 2
-:::
-
 ### 2.1 The last bit
-
-:::steps
-title: The last bit
-subtitle: Like a worked trace of The last bit
-nodes: 1 | 13 | 8 + 4 + 1 = 13 | 2
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1 | A set bit is a place where sits. | focus: 0
-step: 2. 13 | The part worth is not there. | focus: 1
-step: 3. 8 + 4 + 1 = 13 | From the left: is on, is on, is off, and is on. | focus: 2
-step: 4. 2 | The way to read the last bit is n & 1. | focus: 3
-:::
 
 A set bit is a place where `1` sits. Break `13` apart. `8 + 4 + 1 = 13`. The part worth `2` is not there. The bits are `1101`. From the left: `8` is on, `4` is on, `2` is off, and `1` is on. There are three `1` bits. The count should be `3`.
 
@@ -167,36 +109,7 @@ On zero the loop never runs, and the count stays `0`. Zero has no set bit. A neg
 
 ## 3. Power of two
 
-:::company
-name: IRCTC
-hi: IRCTC ka payment ek hi flag on rakhta hai, jaise sirf paid. Do flags on hon to yeh single-flag test fail hota hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
-en: IRCTC tests that only one flag is on, such as paid and not also refunded. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: One flag on
-subtitle: Like IRCTC checking a single payment flag
-nodes: Flag | Minus | Zero
-captions: one bit | n minus 1 | AND
-pill: ok | ready
-step: 1. Only paid | A single bit is 1, as in the bits 1000 of the number 8 | focus: 0
-step: 2. The test | n and (n minus 1) is zero when the shape is a single flag | focus: 1
-step: 3. Zero | In "One flag on", Zero is the last stop, after Minus. The note "AND" is what you check on this stop: Zero means AND at this moment. | focus: 2
-:::
-
 ### 3.1 One bit is on
-
-:::steps
-title: One bit is on
-subtitle: Like a worked trace of One bit is on
-nodes: 1 | 2 | 4 | 8
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1 | A power of two is a positive number you can build by doubling 1. | focus: 0
-step: 2. 2 | In bits this is easy to see. | focus: 1
-step: 3. 4 | Each time there is only one 1, and that 1 moves one place to the left. | focus: 2
-step: 4. 8 | Only the bit of value is on. | focus: 3
-:::
 
 A power of two is a positive number you can build by doubling `1`. `1`, `2`, `4`, `8`, `16`. In bits this is easy to see. `1` is `1`. `2` is `10`. `4` is `100`. `8` is `1000`. `16` is `10000`. Each time there is only one `1`, and that `1` moves one place to the left. The other bits are `0`.
 
@@ -209,18 +122,6 @@ The demo prints two calls. `powerOfTwo(8)` is true. `powerOfTwo(6)` is false. Se
 A single flag on a payment has this same shape. If only paid is on, one bit is `1`. If paid and refunded are both on, two bits are `1`, and the single-flag test fails. That is an analogy for the test. The numbers in the file are `8` and `6`.
 
 ### 3.2 n and n-1
-
-:::steps
-title: n and n-1
-subtitle: Like a worked trace of n and n-1
-nodes: 1 | n & (n - 1) | 0 | n
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1 | A small calculation that tests a single 1 is n & (n - 1). | focus: 0
-step: 2. n & (n - 1) | If the result is 0, and n is positive, the number is a power of two. | focus: 1
-step: 3. 0 | Watch how this runs on 8, column by column. | focus: 2
-step: 4. n | AND column by column: 1 and 0 give 0, then three times 0 and 1 give 0. | focus: 3
-:::
 
 A small calculation that tests a single `1` is `n & (n - 1)`. If the result is `0`, and `n` is positive, the number is a power of two. Watch how this runs on `8`, column by column.
 

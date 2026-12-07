@@ -22,38 +22,19 @@ Do poori files hain. Dono same graph banati hain. `DfsDemo` ki line `0 1 3 2` ha
 
 Tree wali recursion aur queue yahan wapas aati hain. Naya hissa cycle hai. Bina `seen` ke DFS usi square pe ghumta rahega. BFS ek node ko do baar line mein laga sakta hai, kyunki `3` ko `1` bhi jaanta hai aur `2` bhi. Graph tree se isliye alag hai. Shape mein loop allowed hai.
 
+:::diagram
+title: BFS pehle padosi, phir gehra
+caption: A se BFS pehle padosi B aur C dekhta hai, phir D. Ek order A, B, C, D hai. C se D ki extra edge is order ko pehle wale padosiyon se pehle nahi le jaati.
+node: A | A
+node: B | B | A
+node: C | C | A
+node: D | D | B
+link: C | D
+:::
+
 ## 1. Adjacency list
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: shehar ki sadkon ko jagah aur unke connections ki list mein rakhta hai.
-en: Swiggy stores city roads as places and the list of roads that join each place. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: City roads as lists
-subtitle: Jaise Swiggy har jagah ki sadkon ki list rakhe
-nodes: Place | Roads | Both ways
-captions: node number | neighbours | undirected
-pill: ok | list
-step: 1. Two lists | Ek road dono jagah ki list mein likhi jaati hai | focus: 0
-step: 2. Sort | Chhota number pehle aata hai, taaki walk same rahe | focus: 1
-step: 3. Both ways | "City roads as lists" mein Both ways aakhri stop hai, Roads ke baad. Neeche likha "undirected" batata hai ki is stop pe kya dekhna hai: Both ways ka matlab yahan undirected hai. | focus: 2
-:::
-
 ### 1.1 Nodes and edges
-
-:::steps
-title: Nodes and edges
-subtitle: Jaise Nodes and edges ko chhote example se trace karo
-nodes: 0 | 3 | 0-1 | 1
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 0 | Node yahan ek object nahi hai. | focus: 0
-step: 2. 3 | Node ek number hai, se tak. | focus: 1
-step: 3. 0-1 | Edge do numbers ka pair hai. | focus: 2
-step: 4. 1 | Undirected edge dono taraf likha jaata hai. | focus: 3
-:::
 
 Node yahan ek object nahi hai. Node ek number hai, `0` se `3` tak. Edge do numbers ka pair hai. Undirected edge dono taraf likha jaata hai. `0-1` ka matlab `0` ki list mein `1` hai aur `1` ki list mein `0` hai. Sirf ek taraf likhoge to doosri taraf se wapas nahi dikhega.
 
@@ -84,36 +65,7 @@ Index aur value ko mix mat karna. `g.get(2)` ka matlab node `2` ki list hai. Us 
 
 ## 2. DFS
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek sadak pe gehra chal kar us path ko khatam karta hai, phir agli sadak.
-en: Netflix follows one city road until that path ends, and only then try the next road. That is DFS, not a private Netflix number. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: One road, all the way
-subtitle: Jaise Netflix ek sadak ko ant tak follow kare
-nodes: Start | Deep | Seen
-captions: place 0 | next road | stop the loop
-pill: ok | dfs
-step: 1. Go deep | Pehle unseen neighbour ki poori gali | focus: 0
-step: 2. Mark seen | Cycle pe wapas call mat karo | focus: 1
-step: 3. Seen | "One road, all the way" mein Seen aakhri stop hai, Deep ke baad. Neeche likha "stop the loop" batata hai ki is stop pe kya dekhna hai: Seen ka matlab yahan stop the loop hai. | focus: 2
-:::
-
 ### 2.1 Go deep
-
-:::steps
-title: Go deep
-subtitle: Jaise Go deep ko chhote example se trace karo
-nodes: dfs | seen[u] = true | g.get(u) | v
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. dfs | DFS depth-first hai, tree ke preorder ki tarah. | focus: 0
-step: 2. seen[u] = true | Node pe aao, use likho, phir pehle unseen neighbour ki poori gali khatam karo, phir agla neighbour. | focus: 1
-step: 3. g.get(u) | Phir number ko builder mein. | focus: 2
-step: 4. v | Phir ke har pe, agar false ho to khud ko pe call karti hai. | focus: 3
-:::
 
 DFS depth-first hai, tree ke preorder ki tarah. Node pe aao, use likho, phir pehle unseen neighbour ki poori gali khatam karo, phir agla neighbour. `dfs` method yahi karti hai. `seen[u] = true` pehle. Phir number ko builder mein. Phir `g.get(u)` ke har `v` pe, agar `seen[v]` false ho to `dfs` khud ko `v` pe call karti hai.
 
@@ -177,36 +129,7 @@ Ek hi line hai. Start node `0` hai, `dfs` ki call `main` mein yahi hai. Agar sta
 
 ## 3. BFS
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle paas ke junctions ko dekhta hai, phir door ke junctions ko.
-en: IRCTC looks at nearby junctions before farther junctions. That is BFS, not a private IRCTC number. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Nearby junctions first
-subtitle: Jaise IRCTC paas ki sadak door ki sadak se pehle dekhe
-nodes: Start | Near | Far
-captions: queue | one road away | two roads away
-pill: ok | bfs
-step: 1. Queue | Jo pehle aaya, woh pehle nikalta hai | focus: 0
-step: 2. Mark on entry | Ek junction ek hi baar line mein aaye | focus: 1
-step: 3. Far | "Nearby junctions first" mein Far aakhri stop hai, Near ke baad. Neeche likha "two roads away" batata hai ki is stop pe kya dekhna hai: Far ka matlab yahan two roads away hai. | focus: 2
-:::
-
 ### 3.1 A queue
-
-:::steps
-title: A queue
-subtitle: Jaise A queue ko chhote example se trace karo
-nodes: ArrayDeque | add | addLast | removeFirst
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. ArrayDeque | BFS paas se door jaata hai. | focus: 0
-step: 2. add | Queue wahi karti hai jo level order mein ki thi. | focus: 1
-step: 3. addLast | Jo pehle line mein aaya, woh pehle nikalta hai. | focus: 2
-step: 4. removeFirst | Shuru mein queue mein hai, aur pehle se true hai, loop se pehle. | focus: 3
-:::
 
 BFS paas se door jaata hai. Queue wahi karti hai jo level order mein ki thi. Jo pehle line mein aaya, woh pehle nikalta hai. `ArrayDeque` hai. `add` aur `addLast` peeche lagate hain. `removeFirst` aage se nikalta hai.
 
@@ -224,18 +147,6 @@ Loop khaali hone tak chalta hai. Aage se `u` niklo, use print karo, phir uske ne
 `2` ke neighbours `0` aur `3` hain. Dono seen hain. Isliye `2` ke time koi naya number nahi lagta. `3` ke neighbours `1` aur `2` bhi seen hain. Line `0 1 2 3` hai.
 
 ### 3.2 Visit near nodes first
-
-:::steps
-title: Visit near nodes first
-subtitle: Jaise Visit near nodes first ko chhote example se trace karo
-nodes: 1 | 2 | 0 | 3
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1 | aur dono se ek edge door hain. | focus: 0
-step: 2. 2 | Dono se pehle print hote hain. | focus: 1
-step: 3. 0 | 3 do edges door hai, chahe raasta 0-1-3 ho ya 0-2-3. | focus: 2
-step: 4. 3 | BFS pehle ek-edge wale nodes khatam karti hai, phir do-edge wale. | focus: 3
-:::
 
 `1` aur `2` dono `0` se ek edge door hain. Dono `3` se pehle print hote hain. `3` do edges door hai, chahe raasta `0-1-3` ho ya `0-2-3`. BFS pehle ek-edge wale nodes khatam karti hai, phir do-edge wale. DFS ne `3` ko `2` se pehle likha tha, kyunki woh gali mein gehra chali gayi thi. BFS gali mein nahi phans ti. Woh line ko level ki tarah khatam karti hai.
 
@@ -1046,7 +957,6 @@ public class Dsa16Q7 {
 
 **Edges:** Ek node do baar nahi aata. `3` ka koi doosra parent na ho to ek hi print. Daalte waqt `seen[3] = true` karo to line `0 1 2 3` reh jaati hai. Cycle is bug ko aur lambi queue de sakti hai.
 :::
-
 
 ## Assignment
 

@@ -15,36 +15,7 @@ Pending is schedule or resources. ContainerCreating is pull. ImagePullBackOff is
 
 ## 1. Context
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe kubectl describe aur logs se dekh sakti hai ki pod kyun nahi chala. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use kubectl describe and logs to see why a pod did not start. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: Context
-subtitle: Like PhonePe showing Context
-nodes: Ctx | Ns | All
-captions: cluster | room | ns
-pill: ok | focus
-step: 1. Ctx | current-context is the cluster. | focus: 0
-step: 2. Ns | -n is the namespace. | focus: 1
-step: 3. All | -A is every namespace, carefully. | focus: 2
-:::
-
 ### 1.1 Where you are
-
-:::steps
-title: Where you are
-subtitle: Like PhonePe and Where you are
-nodes: Ctx | Ns | All
-captions: cluster | room | ns
-pill: ok | focus
-step: 1. Ctx | current-context is the cluster. | focus: 0
-step: 2. Ns | -n is the namespace. | focus: 1
-step: 3. All | -A is every namespace, carefully. | focus: 2
-:::
 
 kubectl config current-context tells the cluster in one line. On the wrong cluster you think the pod is missing. It is somewhere else. kubectl config set-context --current --namespace=default sets the room so you do not type -n on every command. A wrong default namespace also shows missing pods. Look at the list with get ns. Do not guess a company namespace name. Keep your local default.
 
@@ -52,53 +23,13 @@ kubectl get pods -A shows every namespace. In a long list you can read another t
 
 ### 1.2 can-i
 
-:::steps
-title: can-i
-subtitle: Like PhonePe and can-i
-nodes: Yes | No | As
-captions: ok | rbac | user
-pill: ok | focus
-step: 1. Yes | yes means the command is allowed. | focus: 0
-step: 2. No | no is RBAC, not a bug. | focus: 1
-step: 3. As | --as checks as another user. | focus: 2
-:::
-
 kubectl auth can-i create deployments returns yes or no. If you get Forbidden, run can-i first. The YAML can be fine. You were not given the verb. Ask a cluster admin for the role. Do not force the object. can-i get secrets should be no in production if you do not need the value. The sample yes is an example. It will differ for your user.
 
 The service account inside a pod is different from your kubectl user. The app's can-i checks are separate. Your kubectl can work and the app can get forbidden. That is normal. Look for an RBAC message in the app logs. Then can-i for that service account. Do not treat the two users as one.
 
 ## 2. Events and logs
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe kubectl describe aur logs se dekh sakti hai ki pod kyun nahi chala. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use kubectl describe and logs to see why a pod did not start. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: Events and logs
-subtitle: Like PhonePe showing Events and logs
-nodes: Bot | Warn | Sort
-captions: ev | first | time
-pill: ok | focus
-step: 1. Bot | Events are at the bottom. | focus: 0
-step: 2. Warn | The first warning is the reason. | focus: 1
-step: 3. Sort | Sort by time. | focus: 2
-:::
-
 ### 2.1 describe
-
-:::steps
-title: describe
-subtitle: Like PhonePe and describe
-nodes: Bot | Warn | Sort
-captions: ev | first | time
-pill: ok | focus
-step: 1. Bot | Events are at the bottom. | focus: 0
-step: 2. Warn | The first warning is the reason. | focus: 1
-step: 3. Sort | Sort by time. | focus: 2
-:::
 
 kubectl describe pod name shows events: Scheduled, Pulling, Pulled, Created, Started, or Failed. Warning Unhealthy is a probe. FailedScheduling is resources. Back-off restarting is the crash loop. Read these lines from the top. The last line can repeat and the real reason stays above. kubectl get events --sort-by=.lastTimestamp puts namespace events on a clock. If there are many events, filter with a field-selector on involvedObject.name. The sample is short.
 
@@ -106,53 +37,13 @@ Events disappear after about an hour. An old crash may not be in describe. Then 
 
 ### 2.2 logs --previous
 
-:::steps
-title: logs --previous
-subtitle: Like PhonePe and logs --previous
-nodes: Now | Prev | Empty
-captions: live | crash | why
-pill: ok | focus
-step: 1. Now | logs is the current container. | focus: 0
-step: 2. Prev | --previous is the previous instance. | focus: 1
-step: 3. Empty | If current is empty, look at previous. | focus: 2
-:::
-
 In a CrashLoop a new container starts and the old stdout is left behind. kubectl logs pod --previous is that old stdout. Without the flag you see empty logs or only the new start. A Java exception is often in previous. Add --tail 100. The container name -c is for when the pod has two containers. The wrong -c is empty logs. Take the container name from describe first.
 
 logs follow -f is for when you want to watch live. Ctrl-C stops the follow, not the pod. In production, do not walk away from follow. Terminal history fills up. One --tail is enough. If a secret is printed, do not paste that line into a ticket. Rotate it. The sample log is a demo exception.
 
 ## 3. Exec and forward
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe kubectl describe aur logs se dekh sakti hai ki pod kyun nahi chala. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use kubectl describe and logs to see why a pod did not start. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: Exec and forward
-subtitle: Like PhonePe showing Exec and forward
-nodes: Run | Sh | Tmp
-captions: only | image | fix
-pill: ok | focus
-step: 1. Run | Only a Running pod. | focus: 0
-step: 2. Sh | sh must be in the image. | focus: 1
-step: 3. Tmp | An inside edit is temporary. | focus: 2
-:::
-
 ### 3.1 exec
-
-:::steps
-title: exec
-subtitle: Like PhonePe and exec
-nodes: Run | Sh | Tmp
-captions: only | image | fix
-pill: ok | focus
-step: 1. Run | Only a Running pod. | focus: 0
-step: 2. Sh | sh must be in the image. | focus: 1
-step: 3. Tmp | An inside edit is temporary. | focus: 2
-:::
 
 kubectl exec -it pod -- sh is a shell. -- is required so flags are not read as the pod's. Distroless has no sh. Then logs and previous. For one command, kubectl exec pod -- printenv APP_MODE. Drop -it in a script. The output can contain a secret. Use printenv carefully. The sample expects APP_MODE demo. If it is empty, the ConfigMap was not mounted.
 
@@ -160,53 +51,13 @@ Editing a file with exec and thinking it is fixed is wrong. The new pod will com
 
 ### 3.2 port-forward
 
-:::steps
-title: port-forward
-subtitle: Like PhonePe and port-forward
-nodes: Tun | Svc | Not
-captions: local | or | ing
-pill: ok | focus
-step: 1. Tun | This is a local tunnel. | focus: 0
-step: 2. Svc | It can target a svc or a pod. | focus: 1
-step: 3. Not | This is not an Ingress. | focus: 2
-:::
-
 kubectl port-forward svc/menu-api 8080:80 joins the laptop's 8080 to the Service's 80. curl localhost:8080 works then. When you Ctrl-C, it stops. Another user cannot use it. It is a debug path. The production path is an Ingress or a LoadBalancer. Forward to a pod IP also works, but it breaks when the pod dies. The Service is the better target.
 
 Port already allocated means 8080 is busy on the laptop. Write another local port, 18080:80. The left of the colon is the laptop. The right is the Service. Like Docker -p. The wrong side makes curl fail. First look at get svc PORT. Then forward. Then curl. Three steps. The sample is 8080:80 because the Service port is 80 and you want 8080 locally.
 
 ## 4. One runbook
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe kubectl describe aur logs se dekh sakti hai ki pod kyun nahi chala. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use kubectl describe and logs to see why a pod did not start. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: One runbook
-subtitle: Like PhonePe showing One runbook
-nodes: Pend | Crash | Ready
-captions: desc | prev | probe
-pill: ok | focus
-step: 1. Pend | On Pending, describe scheduling. | focus: 0
-step: 2. Crash | On CrashLoop, logs previous. | focus: 1
-step: 3. Ready | On 0/1, probe events. | focus: 2
-:::
-
 ### 4.1 From status to command
-
-:::steps
-title: From status to command
-subtitle: Like PhonePe and From status to command
-nodes: Pend | Crash | Ready
-captions: desc | prev | probe
-pill: ok | focus
-step: 1. Pend | On Pending, describe scheduling. | focus: 0
-step: 2. Crash | On CrashLoop, logs previous. | focus: 1
-step: 3. Ready | On 0/1, probe events. | focus: 2
-:::
 
 Pending: describe, FailedScheduling, cpu or memory or a taint. ImagePullBackOff: the image name and imagePullSecrets. CrashLoopBackOff: logs --previous, the exception. READY 0/1 and stable RESTARTS: readiness. Rising RESTARTS: liveness. 1/1 and the client fails: endpoints, then the Ingress. Remember this table. The next command is different on each row. Do not run one command on everything.
 
@@ -214,54 +65,15 @@ kubectl diff -f file tells the gap between the cluster and the file before apply
 
 ### 4.2 What to share
 
-:::steps
-title: What to share
-subtitle: Like PhonePe and What to share
-nodes: Line | No | No
-captions: one | sec | all
-pill: ok | focus
-step: 1. Line | The status, one event, one log line. | focus: 0
-step: 2. No | Not the secret value. | focus: 1
-step: 3. No | Not the whole -o yaml. | focus: 2
-:::
-
 In a ticket: name, namespace, status, RESTARTS, one Warning event, and the last line of the exception. That is enough for someone else to start. A full describe is long and sometimes sensitive with env references. Never get secret. An IP only when the debug is network, and say it is ephemeral. The sample output shows this shape.
 
 DevOps in this course becomes practical here. From Git to an image, from an image to a pod, from a pod to a Service, from a Service to an Ingress, from a probe to a rollout, from Helm to repeat, from kubectl to the truth. Every demo number in the chapters was fake. You can run this order on a local cluster. On a company cluster, only when you have the role and you have checked the context. That is the last habit.
 
 ## 5. Commands and config
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe kubectl describe aur logs se dekh sakti hai ki pod kyun nahi chala. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use kubectl describe and logs to see why a pod did not start. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like PhonePe reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like PhonePe keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 Context first, then get, then describe. On CrashLoop use --previous. The output is an example. There is no secret value in it.
 
@@ -293,16 +105,6 @@ yes
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like PhonePe running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

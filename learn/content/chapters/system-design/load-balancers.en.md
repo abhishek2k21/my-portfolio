@@ -12,40 +12,18 @@ A load balancer is the piece that delivers a request to one machine without hand
 
 The numbers are small so you can count on your fingers. Round robin uses 10 requests and 3 servers. The counts come out 4, 3, and 3. Least connections uses open jobs of 2, 0, and 1, so the pick is server index 1, the one with 0 open jobs. Both programs are real integer logic, not a play about a cluster. You will run the same loop on paper that the code runs.
 
+:::diagram
+title: Request 1 to A, request 2 to B
+caption: Round robin sends request 1 to app A and request 2 to app B. A failed health check takes B out of the rotation.
+lane: request 1 | balancer | app A
+lane: request 2 | balancer | app B
+:::
+
 ## 1. Where the balancer sits
-
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Where the balancer sits
-subtitle: Like Swiggy showing orders being handed to machines
-nodes: Client | Balancer | App
-captions: one address | choice | work
-pill: ok | focus
-step: 1. Client | The client knows one address, so it does not have to remember a machine list. | focus: 0
-step: 2. Balancer | The balancer chooses a machine, because that is the job in this chapter. | focus: 1
-step: 3. App | The app does the real work of the request, such as validating an order. | focus: 2
-:::
 
 The user sees one address. Behind that address is the balancer, and behind the balancer are the app machines. For the balancer, the request body is usually just something to forward. It does not cook the order. It decides which machine will take this request. Without a balancer, either everything falls on one machine, or the client has to pick a machine. Leaving a machine list with the client is brittle, because machines come and go.
 
 ### 1.1 One door, many machines
-
-:::steps
-title: One door, many machines
-subtitle: Like Swiggy and One door, many machines
-nodes: Client | Balancer | App
-captions: one address | choice | work
-pill: ok | focus
-step: 1. Client | The client knows one address, so it does not have to remember a machine list. | focus: 0
-step: 2. Balancer | The balancer chooses a machine, because that is the job in this chapter. | focus: 1
-step: 3. App | The app does the real work of the request, such as validating an order. | focus: 2
-:::
 
 You will also hear this split under the names L4 and L7. L4 looks at the connection, such as IP and port, and pushes the bytes forward. L7 can look at the request path, so /orders can go to one pool and /menu to another. That is enough in an interview. Do not memorize a packet format or a vendor model number. Say what the choice is based on: only the connection, or the request path as well.
 
@@ -53,72 +31,21 @@ The balancer is itself a machine, so it can fail too. One balancer is a single p
 
 ### 1.2 What a bad split does
 
-:::steps
-title: What a bad split does
-subtitle: Like Swiggy and What a bad split does
-nodes: All to one | Idle boxes | Queue
-captions: server 0 | wasted | latency
-pill: ok | focus
-step: 1. All to one | If every request goes to server 0, the other servers have idle CPU. | focus: 0
-step: 2. Idle boxes | An idle box still costs money, but it finishes no order, so the money is wasted. | focus: 1
-step: 3. Queue | A line forms on server 0, which means latency grows even though you have more machines. | focus: 2
-:::
-
 Latency here has the same meaning as in the previous chapter: the wait for one request. If the balancer dumps everything on one machine, you bought machines and the wait still comes from that one machine's queue. Throughput, meaning the work finished in one second, also sticks at that one machine's ceiling. The other machines do not lift that ceiling. So the algorithm is not decoration. It is what makes the horizontal count true.
 
 Another bad split is sticky when you do not need stickiness. Sticky means every request from one user goes to the same machine. You want that when the session lives in local memory. If the session is in a shared store, sticky only skews the load, because one busy user fills one machine. The numbers in this chapter do not assume sticky. Round robin gives each request to the next server, without remembering the user.
 
 ## 2. Round robin
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Round robin
-subtitle: Like Swiggy showing ten requests across three servers
-nodes: Request | Index | Count
-captions: 1 to 10 | mod 3 | 4 3 3
-pill: ok | focus
-step: 1. Request | Ten requests arrive one after another, because the loop runs i from 0 through 9. | focus: 0
-step: 2. Index | The server index is i % 3, so the sequence 0, 1, 2 repeats. | focus: 1
-step: 3. Count | At the end the counts are 4, 3, 3, which is the program's one line. | focus: 2
-:::
-
 The round robin rule is one line: the next request goes to the next machine, and after the last machine you return to the first. The rule does not look at how busy a machine is. That is why it is cheap and easy to predict. In this lesson assumption there are 10 requests and 3 servers. The indexes run 0, 1, 2, 0, 1, 2, 0, 1, 2, 0. Server 0 receives request numbers 1, 4, 7, and 10, which is 4. Server 1 receives 3. Server 2 receives 3.
 
 ### 2.1 Count in order
-
-:::steps
-title: Count in order
-subtitle: Like Swiggy and Count in order
-nodes: Request | Index | Count
-captions: 1 to 10 | mod 3 | 4 3 3
-pill: ok | focus
-step: 1. Request | Ten requests arrive one after another, because the loop runs i from 0 through 9. | focus: 0
-step: 2. Index | The server index is i % 3, so the sequence 0, 1, 2 repeats. | focus: 1
-step: 3. Count | At the end the counts are 4, 3, 3, which is the program's one line. | focus: 2
-:::
 
 On paper draw three boxes, 0, 1, and 2. For each request put a tick in the next box, and after the third box return to the first. After ten ticks you should see 4, 3, 3. If you get 5, 5, 0, you alternated two servers and forgot the third. The program puts the same ticks, not with a map, with an int array. The output has spaces: 4, then 3, then 3. Do not expect an extra word.
 
 Divide 10 by 3 and you get 3 full rounds plus 1 request left over. That leftover request lands on server 0, so it reaches 4 and the others stay at 3. Thinking with the remainder sounds good in an interview, because you are explaining the loop. If there were 9 requests, all three would be at 3, remainder 0. The program runs 10. A new request count is in the practice, where you compute the remainder yourself.
 
 ### 2.2 What the program prints
-
-:::steps
-title: What the program prints
-subtitle: Like Swiggy and What the program prints
-nodes: Loop | Array | Line
-captions: i % 3 | counts | 4 3 3
-pill: ok | focus
-step: 1. Loop | The loop runs ten times, because requests are fixed at 10. | focus: 0
-step: 2. Array | Three slots of the array grow, so each server has its own count. | focus: 1
-step: 3. Line | The print is one line, 4 3 3, with no label. | focus: 2
-:::
 
 This program is not a concept model. It really does the modulo and grows an array. It opens no network socket, so it is not a stand-in for a distributed system. It is the same arithmetic you would do on a whiteboard. The comment says round robin hands the next request to the next server. The output must be exactly 4 3 3. If your paper has commas, drop them and match with spaces, because stdout has no comma.
 
@@ -147,55 +74,15 @@ public class RoundRobin {
 
 ## 3. Least connections
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Least connections
-subtitle: Like Swiggy showing the machine with the fewest open jobs
-nodes: Open 2 | Open 0 | Pick 1
-captions: server 0 | server 1 | winner
-pill: ok | focus
-step: 1. Open 2 | Server 0 has 2 jobs, so it is not the quiet one right now. | focus: 0
-step: 2. Open 0 | Server 1 has 0, because that is the minimum. | focus: 1
-step: 3. Pick 1 | Index 1 is chosen. Server 2's 1 is still greater than 0. | focus: 2
-:::
-
 Least connections chooses the machine that currently has the fewest open jobs. Round robin looks at order. This looks at load. In this lesson the open jobs on three servers are 2, 0, and 1. The smallest is 0, which sits at index 1. The program prints that index. If two servers have an equal open count, this loop keeps the earlier one, because it updates only when the new count is strictly smaller.
 
 ### 3.1 Read the open jobs
-
-:::steps
-title: Read the open jobs
-subtitle: Like Swiggy and Read the open jobs
-nodes: Open 2 | Open 0 | Pick 1
-captions: server 0 | server 1 | winner
-pill: ok | focus
-step: 1. Open 2 | Server 0 has 2 jobs, so it is not the quiet one right now. | focus: 0
-step: 2. Open 0 | Server 1 has 0, because that is the minimum. | focus: 1
-step: 3. Pick 1 | Index 1 is chosen. Server 2's 1 is still greater than 0. | focus: 2
-:::
 
 The dry run is direct. Start pick at 0, where open is 2. At i = 1, open is 0, which is smaller than 2, so pick becomes 1. At i = 2, open is 1, which is not smaller than 0, so pick stays 1. Print 1. If you printed 2, you returned the last index, not the minimum. If you printed 0, you let the first machine win every time. Both mistakes come from forgetting the loop condition.
 
 An open job here means a request that has not finished yet. The count is right only when the machine reports that number, or the balancer keeps a connection count. An old number, such as a 0 from five seconds ago, can cause a bad pick. This lesson's array is treated as current. In the interview say one line: you assume the open counts are fresh. Without that, least connections is a stale leaderboard, which can show a quiet machine as busy.
 
 ### 3.2 The index is the answer
-
-:::steps
-title: The index is the answer
-subtitle: Like Swiggy and The index is the answer
-nodes: Scan | Min | Index
-captions: left to right | strict < | 1
-pill: ok | focus
-step: 1. Scan | The loop scans from left to right, because that is the array order. | focus: 0
-step: 2. Min | An update happens only when the new open count is strictly smaller, so a tie keeps the old pick. | focus: 1
-step: 3. Index | The print is not the open count. It is index 1, and that is the output. | focus: 2
-:::
 
 People often print 0 because they remember the minimum value, not the index. The program reports the place, not the value. You need the index of the machine that should receive the request. The value 0 says how idle it is. Index 1 says where to send. Keep them apart in the sentence: the minimum is 0 open jobs, at server index 1. The output is only 1, so you do not forget the index.
 
@@ -225,55 +112,15 @@ public class LeastConn {
 
 ## 4. Health and stickiness
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Health and stickiness
-subtitle: Like Swiggy showing taking a dead machine off the list
-nodes: Probe | Fail | Skip
-captions: small call | no answer | other servers
-pill: ok | focus
-step: 1. Probe | A health check is a small call, not a real order, so it should stay cheap. | focus: 0
-step: 2. Fail | If no answer comes, remove the machine from the choice list, because it will not do the work right now. | focus: 1
-step: 3. Skip | The next request goes to the machines that remain, which means the dead index is skipped. | focus: 2
-:::
-
 An algorithm can choose the right machine only when the list contains live machines. A health check is a small request that asks whether the machine is answering. If it fails, take it out of round robin's next index, or you will send its share of requests into errors. When it comes back, put it on the list again. The interval of that check is not fixed in this lesson. The idea is that the choice list and the full fleet can differ.
 
 ### 4.1 Remove a dead machine
-
-:::steps
-title: Remove a dead machine
-subtitle: Like Swiggy and Remove a dead machine
-nodes: Probe | Fail | Skip
-captions: small call | no answer | other servers
-pill: ok | focus
-step: 1. Probe | A health check is a small call, not a real order, so it should stay cheap. | focus: 0
-step: 2. Fail | If no answer comes, remove the machine from the choice list, because it will not do the work right now. | focus: 1
-step: 3. Skip | The next request goes to the machines that remain, which means the dead index is skipped. | focus: 2
-:::
 
 Suppose index 1 of the three round robin machines is dead. Ten requests now split across 0 and 2. You might see 5 and 5, or 6 and 4, depending on how you skip the dead index inside the loop. This chapter's program does not count a dead machine, so the 4 3 3 output stays clean. You will do the skip yourself in practice. In the interview say: you remove unhealthy targets before you apply round robin. Otherwise you mix a healthy count with the full fleet count.
 
 The health check is itself load. If you send a heavy request every 10 ms, you tire the machines in the name of checking them. A light path, such as /health that only says the process is alive, is enough for this concept. That path should not scan a full database table, or the check becomes the outage. Do not invent a Swiggy health URL here. The name /health is a common pattern, not their private route.
 
 ### 4.2 When sticky is acceptable
-
-:::steps
-title: When sticky is acceptable
-subtitle: Like Swiggy and When sticky is acceptable
-nodes: Local session | Same machine | Shared store
-captions: memory | sticky | any machine
-pill: ok | focus
-step: 1. Local session | If the session lives only in that machine's memory, the next request must return there. | focus: 0
-step: 2. Same machine | Sticky keeps that user on the same machine, so the session is found. | focus: 1
-step: 3. Shared store | If the session is in a shared store, sticky is unnecessary, because any machine can read it. | focus: 2
-:::
 
 Sticky is less an algorithm and more a constraint. On top of round robin you add a rule that user U always goes to server S. While U is active, S grows with U, not with the other users. One very active user heats one machine while the others look idle. So do not make sticky the default. Name it when you have a local session and you are not spending time to move that session to a shared store.
 

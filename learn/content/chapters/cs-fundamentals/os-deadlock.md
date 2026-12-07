@@ -14,36 +14,7 @@ Pehla program A ko lock 1 deta hai, B ko lock 2, phir A lock 2 ka wait, B lock 1
 
 ## 1. Ulta order
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Ulta order
-subtitle: Jaise Uber lock 1 aur lock 2 ko ulta pakad kar dikhaye
-nodes: Hold | Wait | Stop
-captions: owns | needs | cycle
-pill: ok | focus
-step: 1. Hold | Hold A ke paas lock 1 hai aur B ke paas lock 2. | focus: 0
-step: 2. Wait | Wait A lock 2 chahta hai aur B lock 1. | focus: 1
-step: 3. Stop | Stop cycle hai, koi chhodta nahi. | focus: 2
-:::
-
 ### 1.1 A aur B
-
-:::steps
-title: A aur B
-subtitle: Jaise Uber aur A aur B
-nodes: Hold | Wait | Stop
-captions: owns | needs | cycle
-pill: ok | focus
-step: 1. Hold | Hold A ke paas lock 1 hai aur B ke paas lock 2. | focus: 0
-step: 2. Wait | Wait A lock 2 chahta hai aur B lock 1. | focus: 1
-step: 3. Stop | Stop cycle hai, koi chhodta nahi. | focus: 2
-:::
 
 DeadlockTraceDemo paanch lines print karke return karta hai. Pehli do holds hain. Agla do waits hain. Aakhri line cycle ka naam hai. Agar yeh asli synchronized hota, A lock 1 pakad kar lock 2 ka wait karta, B lock 2 pakad kar lock 1 ka wait, process kabhi return nahi karta. Test timeout par fail. Isliye humne locks ko strings se replace kiya. Aap cycle padh sakte ho. Aap hang nahi dekhte. Yeh jaan bujh kar hai.
 
@@ -76,53 +47,13 @@ deadlock: each waits for the lock the other holds
 
 ### 1.2 Teen threads bhi
 
-:::steps
-title: Teen threads bhi
-subtitle: Jaise Uber aur Teen threads bhi
-nodes: A | B | C
-captions: 1 | 2 | 3
-pill: ok | focus
-step: 1. A | A lock 1 rakh kar 2 chahe. | focus: 0
-step: 2. B | B lock 2 rakh kar 3 chahe. | focus: 1
-step: 3. C | C lock 3 rakh kar 1 chahe. | focus: 2
-:::
-
 Cycle do se badi ho sakti hai. A, B, C ek ring. Do ka example chhota hai isliye print mein wahi hai. Teen ka idea same hai: har koi agla chahta hai aur apna nahi chhodta. Detection graph mein nodes threads hain aur edge wait hai. Cycle ho to deadlock. Hamne graph code nahi likha. Do nodes kaafi hain. Bolo: cycle hi definition ka dil hai.
 
 Livelock alag hai. Dono chalte rehte hain, wait nahi, par kaam nahi hota, jaise dono side step lete rahein. Starvation alag hai, ek ko kabhi resource nahi milta jabki doosre chalte hain. Deadlock mein koi nahi chalta. Teen naam alag rakho. Hamara trace deadlock ka hai, livelock ka loop nahi, starvation ka priority nahi.
 
 ## 2. Chaar conditions
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Chaar conditions
-subtitle: Jaise Uber Coffman ki list ko true karke dikhaye
-nodes: ME | HW | NP
-captions: one owner | keep and ask | no steal
-pill: ok | focus
-step: 1. ME | ME mutual exclusion hai, ek owner. | focus: 0
-step: 2. HW | HW hold and wait hai, rakhte hue aur maango. | focus: 1
-step: 3. NP | NP no preemption hai, lock chheena nahi jaata. | focus: 2
-:::
-
 ### 2.1 Sab true
-
-:::steps
-title: Sab true
-subtitle: Jaise Uber aur Sab true
-nodes: ME | HW | NP
-captions: one owner | keep and ask | no steal
-pill: ok | focus
-step: 1. ME | ME mutual exclusion hai, ek owner. | focus: 0
-step: 2. HW | HW hold and wait hai, rakhte hue aur maango. | focus: 1
-step: 3. NP | NP no preemption hai, lock chheena nahi jaata. | focus: 2
-:::
 
 Coffman ki chaar conditions deadlock ke liye zaroori maani jaati hain. Mutual exclusion: resource ek waqt par ek thread. Hold and wait: ek lock rakhte hue doosra maango. No preemption: OS lock chheen kar doosre ko na de. Circular wait: cycle. CoffmanCheckDemo chaaron ko true karta hai aur deadlock possible=true print karta hai. Yeh AND hai. Ek false, poora false. Program boolean multiply karta hai, koi scheduler nahi.
 
@@ -160,53 +91,13 @@ deadlock possible=true
 
 ### 2.2 Ek tod do
 
-:::steps
-title: Ek tod do
-subtitle: Jaise Uber aur Ek tod do
-nodes: Order | All | Try
-captions: cycle | no hold | timeout
-pill: ok | focus
-step: 1. Order | Order cycle todta hai, lock 1 hamesha pehle. | focus: 0
-step: 2. All | All resources ek saath maango, hold and wait kam. | focus: 1
-step: 3. Try | Try timeout se wait chhod do. | focus: 2
-:::
-
 Prevention ek condition hataata hai. Lock ordering circular wait hatata hai. Saare locks ek saath lena hold and wait kam karta hai, par aap zyada locks der tak rokte ho. Try lock timeout no preemption jaisa nahi, woh wait chhodna hai. Mutual exclusion tab hatao jab resource share ho sake, jaise read-only file. Lock ko share nahi kar sakte agar likhai hai. Sabse practical ordering hai. Baaki ke costs bolo.
 
 Detection alag hai prevention se. Chalne do, graph mein cycle dhundo, phir ek ko abort karo. Database kabhi yeh karti hai. OS har lock par yeh nahi karti, mehnga hai. Hamne detector nahi likha. Bolo: ordering pehle, detection jab aap abort seh sako. Abort ka matlab us thread ka kaam hataana aur shayad dobara. Side effect, jaise email, abort se nahi mit'ti.
 
 ## 3. Banker ka naam
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Banker ka naam
-subtitle: Jaise Uber avoidance ko ordering se alag rakh kar dikhaye
-nodes: Max | Need | Safe
-captions: claim | left | path
-pill: ok | focus
-step: 1. Max | Max har thread batata hai kitna maang sakta hai. | focus: 0
-step: 2. Need | Need max minus jo abhi hai. | focus: 1
-step: 3. Safe | Safe ek aisa order hai jismein sab khatam ho sakein. | focus: 2
-:::
-
 ### 3.1 Pehle se max
-
-:::steps
-title: Pehle se max
-subtitle: Jaise Uber aur Pehle se max
-nodes: Max | Need | Safe
-captions: claim | left | path
-pill: ok | focus
-step: 1. Max | Max har thread batata hai kitna maang sakta hai. | focus: 0
-step: 2. Need | Need max minus jo abhi hai. | focus: 1
-step: 3. Safe | Safe ek aisa order hai jismein sab khatam ho sakein. | focus: 2
-:::
 
 Banker's algorithm avoidance hai. Har thread apna maximum pehle batata hai. OS tabhi lock deti hai jab koi safe sequence bache, jismein sab apna max lekar khatam ho sakein. Unsafe ka matlab abhi deadlock nahi, par aage ho sakta hai. Yeh ordering se mehnga hai aur maximum sach hona chahiye. Galat max, galat safe. Hamne numbers nahi chalaye. Naam aur farq kaafi hai. Interview mein matrix mat banao jab tak poochha na jaaye.
 
@@ -214,70 +105,19 @@ Avoidance, prevention, aur detection teen alag hain. Prevention condition todta 
 
 ### 3.2 Database bhi
 
-:::steps
-title: Database bhi
-subtitle: Jaise Uber aur Database bhi
-nodes: Row | Order | Abort
-captions: locks | same | victim
-pill: ok | focus
-step: 1. Row | Row locks bhi cycle bana sakte hain. | focus: 0
-step: 2. Order | Order tables ko ek sequence mein lock karo. | focus: 1
-step: 3. Abort | Abort database kabhi ek transaction ko victim banati hai. | focus: 2
-:::
-
 Do transactions ek doosri ki row ka wait karen to wahi deadlock hai. Database cycle dekh kar ek ko rollback karti hai. Application ko retry karna chahiye. Retry idempotent ho, delivery chapter wala pay-9. Yahan SQL nahi chala. Idea yahi hai ki OS ka lock aur DB ka row lock same cycle hai. Alag syntax, same wait.
 
 Timeout bhi ek practical tool hai. Bahut der wait, chhod do, retry. Yeh detection nahi, kyunki cycle prove nahi hui. Ho sakta hai doosra thread slow ho, deadlock na ho. Phir bhi timeout system ko zinda rakhta hai. Cost galat retry hai. Idempotent ho to cost kam. Hamne timeout code nahi likha. Trace return karta hai turant.
 
 ## 4. Hang mat chalao
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Hang mat chalao
-subtitle: Jaise Uber strings se cycle dikha kar dikhaye
-nodes: Print | Return | Real
-captions: five lines | exit | would stick
-pill: ok | focus
-step: 1. Print | Print paanch lines cycle dikhati hain. | focus: 0
-step: 2. Return | Return process khatam hota hai. | focus: 1
-step: 3. Real | Real locks hote to yeh return nahi hota. | focus: 2
-:::
-
 ### 4.1 Test zinda rahe
-
-:::steps
-title: Test zinda rahe
-subtitle: Jaise Uber aur Test zinda rahe
-nodes: Print | Return | Real
-captions: five lines | exit | would stick
-pill: ok | focus
-step: 1. Print | Print paanch lines cycle dikhati hain. | focus: 0
-step: 2. Return | Return process khatam hota hai. | focus: 1
-step: 3. Real | Real locks hote to yeh return nahi hota. | focus: 2
-:::
 
 Lesson program ko terminate hona chahiye. Deadlock ka demo jo atak jaaye, woh demo nahi, bug hai. Isliye strings. Aap figure dekh rahe ho. Jab aap khud synchronized likho, order same rakho aur ek test mein timeout mat lagane ki zarurat na pade. Agar test kabhi kabhi atke, order toot raha hai. Flaky hang ko race mat kehna. Use deadlock ki smell kehna.
 
 Nested locks kam rakho. Ek lock kaafi ho to doosra mat lo. Do chahiye to ek order likho file ke upar comment mein. Hamare trace mein order ulta hai jaan bujh kar, taaki cycle dikhe. Sahi code mein ulta mat chhodo. Comment mein sahi order likho. Yahi review ka kaam hai.
 
 ### 4.2 Agla network hai
-
-:::steps
-title: Agla network hai
-subtitle: Jaise Uber aur Agla network hai
-nodes: Locks | Layers | Go
-captions: done | osi | packets
-pill: ok | focus
-step: 1. Locks | Locks yahan cycle aur chaar conditions hain. | focus: 0
-step: 2. Layers | Layers agle chapter mein packet ki yatra hai. | focus: 1
-step: 3. Go | Go OS se network par, bina hang ke. | focus: 2
-:::
 
 Deadlock chapter ka hisaab: A lock 1, B lock 2, cross wait, program return. Chaaron conditions true, possible true. Ordering cycle todti hai. Banker avoidance hai, code nahi. Detection abort hai, code nahi. Agla chapter OSI aur TCP/IP hai, packet layers. Uber jaisa system locks rakh sakta hai. Hum unka lock tree nahi likh rahe.
 

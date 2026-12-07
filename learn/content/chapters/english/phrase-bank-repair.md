@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise Swiggy yeh line timeline ya flow pe dikhaye
-nodes: Fact | Ask | Sorry | Check
-captions: what | one | next | fixed
-pill: ok | focus
-step: 1. Fact | Kya hua, number ke saath. | focus: 0
-step: 2. Ask | Ek hi maang. | focus: 1
-step: 3. Sorry | Sorry, phir next step. | focus: 2
-step: 4. Check | Sach mein theek hua ya nahi. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise Swiggy aur Muh ki line
-nodes: Fact | Ask | Sorry | Check
-captions: what | one | next | fixed
-pill: ok | focus
-step: 1. Fact | Kya hua, number ke saath. | focus: 0
-step: 2. Ask | Ek hi maang. | focus: 1
-step: 3. Sorry | Sorry, phir next step. | focus: 2
-step: 4. Check | Sach mein theek hua ya nahi. | focus: 3
-:::
 
 Pehle yeh bolo: "The order is forty minutes late. I would like a refund". Order chaalees minute late hai. Refund chahiye. Fact, phir ask.
 
@@ -54,56 +23,13 @@ Kuch toota, maafi, complaint, tech, ghar. Har baat mein do lines: kya hua, ab ky
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise Swiggy aur Flow dekho
-nodes: Fact | Ask | Sorry | Check
-captions: what | one | next | fixed
-pill: ok | focus
-step: 1. Fact | Kya hua, number ke saath. | focus: 0
-step: 2. Ask | Ek hi maang. | focus: 1
-step: 3. Sorry | Sorry, phir next step. | focus: 2
-step: 4. Check | Sach mein theek hua ya nahi. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Fact: Kya hua, number ke saath. Ask: Ek hi maang. Sorry: Sorry, phir next step. Check: Sach mein theek hua ya nahi. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise Swiggy line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise Swiggy aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Sorry plus next step.
 
@@ -111,56 +37,13 @@ Refund ya replacement, ek. Case number dobara suno. OTP kabhi mat do. Gussa line
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise Swiggy aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Gussa line se kaam nahi chalta. Time aur id se chalta hai. Main gussa nahi hoon, theek chahiye. | focus: 0
-step: 2. Example | Example line: The order is forty minutes late. I would like a refund | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Gussa line se kaam nahi chalta.
 
 Gussa line se kaam nahi chalta. Time aur id se chalta hai. Main gussa nahi hoon, theek chahiye. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "The order is forty minutes late. I would like a refund" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise Swiggy wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: The order is forty minutes late. | focus: 0
-step: 2. Line 2 | Yeh line bolo: I would like a refund. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Sorry I am late. I will send the note by three. | focus: 2
-step: 4. Line 4 | Yeh line bolo: It is working now. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise Swiggy aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: The order is forty minutes late. | focus: 0
-step: 2. Line 2 | Yeh line bolo: I would like a refund. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Sorry I am late. I will send the note by three. | focus: 2
-step: 4. Line 4 | Yeh line bolo: It is working now. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,74 +51,19 @@ Order late, refund, sorry aur note teen baje, ab chal raha hai. English mein wah
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise Swiggy aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Refund case pe tests fail hue. | focus: 0
-step: 2. Street | Rider nahi aaya. | focus: 1
-step: 3. Home | Tap abhi bhi tapak raha hai. | focus: 2
-step: 4. Ask | Aaj aap kya kar sakte ho? | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "The tests failed on the refund case." — Refund case pe tests fail hue. Street: "The rider has not arrived." — Rider nahi aaya. Home: "The tap is still leaking." — Tap abhi bhi tapak raha hai. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise Swiggy galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: Please do the needful | focus: 0
-step: 2. Why | Needful kaam ka naam nahi leta. Reset password leta hai. | focus: 1
-step: 3. Right | Iski jagah bolo: Please reset the password and reply here | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise Swiggy aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: Please do the needful | focus: 0
-step: 2. Why | Needful kaam ka naam nahi leta. Reset password leta hai. | focus: 1
-step: 3. Right | Iski jagah bolo: Please reset the password and reply here | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "Please do the needful" mat bolo. "Please reset the password and reply here" bolo.
 
 Needful kaam ka naam nahi leta. Reset password leta hai.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.
 
 ### 4.2 Zor se repair
-
-:::steps
-title: Zor se repair
-subtitle: Jaise Swiggy aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: Please reset the password and reply here | focus: 1
-step: 3. Pattern | Phir asli line: The order is forty minutes late. I would like a refund | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
 
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 

@@ -15,36 +15,7 @@ Owner checkout-primary role hai, jo on-call chapter se milta hai. Kisi ka naam n
 
 ## 1. First check then next
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: First check then next
-subtitle: Jaise IRCTC ek page dikhaye
-nodes: Check | Next | Stop
-captions: check | next | stop
-pill: ok | focus
-step: 1. Check | Check pehle dekho. | focus: 0
-step: 2. Next | Next ek action. | focus: 1
-step: 3. Stop | Stop agar sure na ho. | focus: 2
-:::
-
 ### 1.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise IRCTC aur Order
-nodes: Check | Next | Stop
-captions: check | next | stop
-pill: ok | focus
-step: 1. Check | Check pehle dekho. | focus: 0
-step: 2. Next | Next ek action. | focus: 1
-step: 3. Stop | Stop agar sure na ho. | focus: 2
-:::
 
 Pehla check trace ya error log hai, taaki andhe rollback se bacho. Next step ek hi rakho. Das steps wali file page pe nahi padhi jaati. Sample do actions tak hai. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Agar check kuch aur dikhaye to next step mat chalao. Ruko aur incident lead ko b
 
 ### 1.2 Rollback
 
-:::steps
-title: Rollback
-subtitle: Jaise IRCTC aur Rollback
-nodes: Last | Demo | Care
-captions: last | demo | care
-pill: ok | focus
-step: 1. Last | Last change wapas. | focus: 0
-step: 2. Demo | Demo naam clearly. | focus: 1
-step: 3. Care | Care se production. | focus: 2
-:::
-
 Rollback last known good change pe wapas jaana hai. Sample last demo change kehta hai taaki koi real release na samjhe. Production rollback tab jab aapke paas artifact ho, wahi jo tests ne dekha. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Database migration ka rollback alag hota hai. Sample use chhodta hai. Pehle app change ka rollback seekho. Data loss wala step runbook mein bina warning ke mat likho. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Owner is a role
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Owner is a role
-subtitle: Jaise IRCTC checkout-primary dikhaye
-nodes: Owner | Update | Leave
-captions: owner | update | leave
-pill: ok | focus
-step: 1. Owner | Owner role hai. | focus: 0
-step: 2. Update | Update role karti hai. | focus: 1
-step: 3. Leave | Leave naam bahar. | focus: 2
-:::
-
 ### 2.1 Role
-
-:::steps
-title: Role
-subtitle: Jaise IRCTC aur Role
-nodes: Owner | Update | Leave
-captions: owner | update | leave
-pill: ok | focus
-step: 1. Owner | Owner role hai. | focus: 0
-step: 2. Update | Update role karti hai. | focus: 1
-step: 3. Leave | Leave naam bahar. | focus: 2
-:::
 
 Agar owner ek insaan ka naam ho to woh chhutti pe ho to runbook marr jaati hai. Role se koi bhi primary update kar sakti hai. Sample checkout-primary rakhta hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Runbook ko git mein rakho taaki review ho. Wiki mein chhupa page page ke waqt na
 
 ### 2.2 Severity label
 
-:::steps
-title: Severity label
-subtitle: Jaise IRCTC aur Severity label
-nodes: Sev | Label | NotCount
-captions: sev | label | notcount
-pill: ok | focus
-step: 1. Sev | Sev2 lesson label hai. | focus: 0
-step: 2. Label | Label impact nahi. | focus: 1
-step: 3. NotCount | NotCount matlab number nahi. | focus: 2
-:::
-
 sev2 ka matlab is lesson mein user impact hai lekin poori site down nahi. Yeh aapka scale ho sakta hai alag. Sample number of users nahi deta. Label sirf routing ke liye hai. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 IRCTC ke passenger count se sev mat jodo. Woh unka data hai aur yahan nahi hai. Lesson label kaafi hai. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 3. Keep it short
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Keep it short
-subtitle: Jaise IRCTC ek page padh sake dikhaye
-nodes: Short | Link | Fresh
-captions: short | link | fresh
-pill: ok | focus
-step: 1. Short | Short do steps. | focus: 0
-step: 2. Link | Link dashboard ka. | focus: 1
-step: 3. Fresh | Fresh review karo. | focus: 2
-:::
-
 ### 3.1 Length
-
-:::steps
-title: Length
-subtitle: Jaise IRCTC aur Length
-nodes: Short | Link | Fresh
-captions: short | link | fresh
-pill: ok | focus
-step: 1. Short | Short do steps. | focus: 0
-step: 2. Link | Link dashboard ka. | focus: 1
-step: 3. Fresh | Fresh review karo. | focus: 2
-:::
 
 Lambi runbook purani ho jaati hai. Har quarter role se ek baar padhwao. Sample mein date nahi hai. Aap apni date lagana, yahan se copy mat karna. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Dashboard ya trace ka link rakho, screenshot nahi. Screenshot purana number chip
 
 ### 3.2 No secrets
 
-:::steps
-title: No secrets
-subtitle: Jaise IRCTC aur No secrets
-nodes: Host | Token | Role
-captions: host | token | role
-pill: ok | focus
-step: 1. Host | Host placeholder ho. | focus: 0
-step: 2. Token | Token file mein nahi. | focus: 1
-step: 3. Role | Role kaafi hai. | focus: 2
-:::
-
 Production hostname aur token runbook mein mat likho. Woh git mein chale jayenge. Sample mein sirf action names hain. Command tab likho jab woh safe ho aur secret na maange. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Agar command chahiye to use alag private store mein rakho aur runbook mein naam do. Yahan woh command nahi hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the YAML
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Read the YAML
-subtitle: Jaise IRCTC paanch keys dikhaye
-nodes: Title | Owner | Next
-captions: title | owner | next
-pill: ok | focus
-step: 1. Title | Title checkout-5xx hai. | focus: 0
-step: 2. Owner | Owner role hai. | focus: 1
-step: 3. Next | Next rollback hai. | focus: 2
-:::
-
 ### 4.1 Keys
-
-:::steps
-title: Keys
-subtitle: Jaise IRCTC aur Keys
-nodes: Title | Owner | Next
-captions: title | owner | next
-pill: ok | focus
-step: 1. Title | Title checkout-5xx hai. | focus: 0
-step: 2. Owner | Owner role hai. | focus: 1
-step: 3. Next | Next rollback hai. | focus: 2
-:::
 
 Paanch keys: title, owner, first_check, next, severity. Example output yahi padhta hai aur kehta hai no secret, no user count. YAML do spaces. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ checkout-5xx lesson title hai. IRCTC ke 5xx ka count nahi. Apna title demo- se s
 
 ### 4.2 Use it
 
-:::steps
-title: Use it
-subtitle: Jaise IRCTC aur Use it
-nodes: Page | Open | Do
-captions: page | open | do
-pill: ok | focus
-step: 1. Page | Page aati hai. | focus: 0
-step: 2. Open | Open runbook. | focus: 1
-step: 3. Do | Do first check. | focus: 2
-:::
-
 Drill mein bina real page ke runbook padho aur first check bolo. Isse pata chalta hai link tutta hai ya nahi. Drill ka time yahan nahi diya. Aap choose karo. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Incident chapter is runbook ko severity ke saath use karega. Abhi file ka shape kaafi hai. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise IRCTC config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise IRCTC config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh runbook YAML asli shape hai. Koi trace count, outage cost, ya private phone number yahan nahi hai. Yeh site Jaeger ya collector start nahi karti.
 
@@ -283,16 +95,6 @@ no secret and no user count
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise IRCTC ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

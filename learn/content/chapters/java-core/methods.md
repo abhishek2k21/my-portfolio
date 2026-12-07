@@ -18,38 +18,9 @@ Backend mein method hi service ka chhota hissa hota hai. `share` jaise naam se r
 
 ## 1. Why methods
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: bill split ek method mein rakhta hai, taaki wahi hisaab dobara chale.
-en: IRCTC keeps a bill split inside one method so the same math can run again. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Bill ko method mein baanto
-subtitle: Jaise IRCTC bill ko method mein baante
-nodes: Total 900 | share() | Each plus tip
-captions: three people | returns 300 | add 20
-pill: ok | 320
-step: 1. share return | 900 teen logon mein 300 deta hai | focus: 0
-step: 2. addTip return | Naya number 320 hai, purana each nahi badalta | focus: 1
-step: 3. Each plus tip | "Bill ko method mein baanto" mein Each plus tip aakhri stop hai, share() ke baad. Neeche likha "add 20" batata hai ki is stop pe kya dekhna hai: Each plus tip ka matlab yahan add 20 hai. | focus: 2
-:::
-
 Method class ke andar ek named block hai. Abhi yeh `static` hain, kyunki `main` bhi `static` hai aur agla chapter object banayega. `static` ka matlab yahan itna hai: object banaye bina call kar sakte ho. `share(900, 3)` likhna kaafi hai. `BillSplit.share(900, 3)` bhi chalta hai. Same class ke andar chhota naam theek hai.
 
 ### 1.1 A named piece of work
-
-:::steps
-title: A named piece of work
-subtitle: Jaise A named piece of work ko chhote example se trace karo
-nodes: share | total / people | total | people
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. share | ka kaam ek line ka hai, phir bhi uska naam us line se better hai. | focus: 0
-step: 2. total / people | Naam batata hai ki yeh total ko logon mein baant raha hai. | focus: 1
-step: 3. total | padhoge to maths dikhegi, irada nahi. | focus: 2
-step: 4. people | Agli baar wahi baant chaahiye to naam dobara likho. | focus: 3
-:::
 
 `share` ka kaam ek line ka hai, phir bhi uska naam us line se better hai. Naam batata hai ki yeh total ko logon mein baant raha hai. `total / people` padhoge to maths dikhegi, irada nahi. Agli baar wahi baant chaahiye to naam dobara likho. Rule badle, jaise minimum ek rupaya, to ek method badlo. Paanch copy-paste jagah khud nahi sudhrenge.
 
@@ -95,38 +66,9 @@ public class BillSplit {
 
 ## 2. Overloading
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek hi naam area ek side se ya lambai aur chaudai se chalta hai.
-en: Uber offers one name, area, that takes one side or takes length and width. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Ek naam, do lists
-subtitle: Jaise Uber area ko do parameter lists de
-nodes: area(side) | Compiler | area(length, width)
-captions: one int | picks a body | two ints
-pill: ok | 16 and 20
-step: 1. Ek argument | Square wala method 16 return karta hai | focus: 0
-step: 2. Do arguments | Rectangle wala method 20 return karta hai | focus: 1
-step: 3. area(length, width) | "Ek naam, do lists" mein area(length, width) aakhri stop hai, Compiler ke baad. Neeche likha "two ints" batata hai ki is stop pe kya dekhna hai: area(length, width) ka matlab yahan two ints hai. | focus: 2
-:::
-
 Kabhi ek English naam do related kaamon pe baithta hai. Square ka area ek side se banta hai. Rectangle ka area lambai aur chaudai se. Dono ko `area` kehna padhta hai. Java yeh tab allow karti hai jab parameter list alag ho.
 
 ### 2.1 Same name different parameters
-
-:::steps
-title: Same name different parameters
-subtitle: Jaise Same name different parameters ko chhote example se trace karo
-nodes: area(int side) | int | area(int length, int width) | area(4)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. area(int side) | Overloading ka matlab hai: same class mein same method name, alag parameter list. | focus: 0
-step: 2. int | List ka matlab count, order, aur types hain. | focus: 1
-step: 3. area(int length, int width) | Compiler call dekh kar choose karta hai. | focus: 2
-step: 4. area(4) | ek argument hai, isliye square wala method. | focus: 3
-:::
 
 Overloading ka matlab hai: same class mein same method name, alag parameter list. List ka matlab count, order, aur types hain. `area(int side)` ek `int` leta hai. `area(int length, int width)` do `int` leta hai. Compiler call dekh kar choose karta hai. `area(4)` ek argument hai, isliye square wala method. `area(4, 5)` do arguments hain, isliye rectangle wala method.
 
@@ -171,38 +113,9 @@ public class OverloadDemo {
 
 ## 3. Pass by value
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: method amount ki copy leta hai, bahar wala number khud na badle.
-en: Google Maps passes a copy of an amount into a method so the caller's number stays as it was. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Copy jaati hai, box nahi
-subtitle: Jaise Google Maps amount ki copy method ko de
-nodes: Caller box 10 | Copy inside | Caller box 10
-captions: score | n becomes 11 | outside same
-pill: ok | outside unchanged
-step: 1. Copy jaati hai | Method ke andar number 11 ban sakta hai | focus: 0
-step: 2. Box bahar rehta hai | score 10 rehta hai jab tak return assign na ho | focus: 1
-step: 3. Caller box 10 | "Copy jaati hai, box nahi" mein Caller box 10 pehla stop hai, Copy inside se pehle. Neeche likha "outside same" batata hai ki is stop pe kya dekhna hai: Caller box 10 ka matlab yahan outside same hai. | focus: 2
-:::
-
 Java argument pass karte waqt value ki copy deti hai. Method ko apna variable milta hai. Woh variable caller ke variable ka doosra naam nahi hai. Yahi rule `int` pe saaf dikhta hai. Object pe bhi wahi rule hai, bas value ek reference hoti hai. Woh doosra hissa prose mein hai.
 
 ### 3.1 int does not change outside
-
-:::steps
-title: int does not change outside
-subtitle: Jaise int does not change outside ko chhote example se trace karo
-nodes: score | main | 10 | bump(score)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. score | us ki copy mein daalta hai. | focus: 0
-step: 2. main | ke andar us copy ko bana deta hai. | focus: 1
-step: 3. 10 | ka box mein pada rehta hai. | focus: 2
-step: 4. bump(score) | Use kisine assign nahi kiya. | focus: 3
-:::
 
 `score` `main` mein `10` hai. `bump(score)` us `10` ki copy `n` mein daalta hai. `bump` ke andar `n = n + 1` us copy ko `11` bana deta hai. `score` ka box `main` mein pada rehta hai. Use kisine assign nahi kiya. Method khatam hoti hai to `n` khatam ho jaata hai. `11` usi ke saath jaata hai. Print `10` hai.
 
@@ -236,18 +149,6 @@ Output `11` hone ki ummeed tod do. `11` method ke andar tha. Bahar wala `score` 
 > Yaad rakho: method ko `int` ki copy milti hai. Andar `n = n + 1` bahar wale `score` ko nahi badalta.
 
 ### 3.2 A reference copy still sees the object
-
-:::steps
-title: A reference copy still sees the object
-subtitle: Jaise A reference copy still sees the object ko chhote example se trace karo
-nodes: PassByValue.java | int | deposit | balance
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. PassByValue.java | Object ka variable reference rakhta hai. | focus: 0
-step: 2. int | Pass by value us reference ki copy banata hai. | focus: 1
-step: 3. deposit | Copy bhi usi object ko point karti hai. | focus: 2
-step: 4. balance | Method agar us object ki field badle, to caller ko bhi badlav dikhega, kyunki object ek hi hai. | focus: 3
-:::
 
 Object ka variable reference rakhta hai. Pass by value us reference ki copy banata hai. Copy bhi usi object ko point karti hai. Method agar us object ki field badle, to caller ko bhi badlav dikhega, kyunki object ek hi hai. Method agar parameter ko naye object pe set kar de, to woh sirf local copy ko modta hai. Caller ka variable purane object pe rehta hai.
 

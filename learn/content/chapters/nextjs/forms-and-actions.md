@@ -15,36 +15,7 @@ Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Payment
 
 ## 1. Server pe check
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. In this lesson, it handles a payment form validated on the server. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Server pe check
-subtitle: Jaise Razorpay naam aur amount action mein kaise reject hote hain dikhaye
-nodes: Name | Zero | Ok
-captions: empty | amount | 50
-pill: ok | focus
-step: 1. Name | Bina naam ke empty:name hai. | focus: 0
-step: 2. Zero | Amount 0 empty:amount hai. | focus: 1
-step: 3. Ok | Asha aur 50 ok hain. | focus: 2
-:::
-
 ### 1.1 Trim aur amount
-
-:::steps
-title: Trim aur amount
-subtitle: Jaise Razorpay aur Trim aur amount
-nodes: Name | Zero | Ok
-captions: empty | amount | 50
-pill: ok | focus
-step: 1. Name | Bina naam ke empty:name hai. | focus: 0
-step: 2. Zero | Amount 0 empty:amount hai. | focus: 1
-step: 3. Ok | Asha aur 50 ok hain. | focus: 2
-:::
 
 Validate again woh idea hai jiska naam pehle lena chahiye. Form fields server pe padho, strings trim karo, aur missing name ya non-positive amount reject karo. Razorpay empty:name, empty:amount, aur ok:Asha:50 print karta hai. Asha ke aas paas ki spaces ok se pehle trim hoti hain. Zero payment nahi hai. Chhota result return karo jo form dikha sake. Khaali naam pe throw mat karo. Bolte waqt empty ko ok se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -77,53 +48,13 @@ ok:Asha:50
 
 ### 1.2 Secret yahin
 
-:::steps
-title: Secret yahin
-subtitle: Jaise Razorpay aur Secret yahin
-nodes: Key | Form | Result
-captions: server | fields | small
-pill: ok | focus
-step: 1. Key | Key server action mein rehti hai. | focus: 0
-step: 2. Form | Form sirf name aur amount bhejta hai. | focus: 1
-step: 3. Result | Result chhota ok ya empty hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Keep the key hai. Action server-only key use kar sakti hai. Form fields post karta hai, key nahi. Razorpay ok:Asha:50 printed result mein secret nahi hai. Agar key client bundle mein dikhe, to action file client component ne import ki. Server-only modules mark karo taaki client import build fail kare. Bolte waqt key ko fields se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Action file convenience ke liye use client button mein import ho jaati hai. Yeh server module ko browser ki taraf kheenchta hai. Action ko server component se form ke action prop ki tarah do, ya form ko server form rehne do. Razorpay button fields submit kare, key bundle na kare. Secret server action ke andar rehta hai. Form sirf fields post karta hai.
 
 ## 2. Pending
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. In this lesson, it handles a payment form validated on the server. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Pending
-subtitle: Jaise Razorpay doosra click kaise rukta hai dikhaye
-nodes: Pending | Error | Ok
-captions: busy | retry | done
-pill: ok | focus
-step: 1. Pending | pending matlab chal raha hai. | focus: 0
-step: 2. Error | error:retry retry deta hai. | focus: 1
-step: 3. Ok | ok success hai. | focus: 2
-:::
-
 ### 2.1 Teen status
-
-:::steps
-title: Teen status
-subtitle: Jaise Razorpay aur Teen status
-nodes: Pending | Error | Ok
-captions: busy | retry | done
-pill: ok | focus
-step: 1. Pending | pending matlab chal raha hai. | focus: 0
-step: 2. Error | error:retry retry deta hai. | focus: 1
-step: 3. Ok | ok success hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Pending kya hai. Jab action chale, status pending hota hai aur submit button disabled hota hai. Error aur ok endings hain. Razorpay pending, error:retry, aur ok print karta hai. Dono endings pe pending clear karo warna button mara rehta hai. Client hook form status padh sakta hai. Action khud result return karti hai. Bolte waqt pending ko ending se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -155,53 +86,13 @@ ok
 
 ### 2.2 Receipt
 
-:::steps
-title: Receipt
-subtitle: Jaise Razorpay aur Receipt
-nodes: Ok | Get | Error
-captions: go | safe | stay
-pill: ok | focus
-step: 1. Ok | ok ke baad receipt pe jao. | focus: 0
-step: 2. Get | Receipt GET page hai. | focus: 1
-step: 3. Error | Error pe form pe raho. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Redirect after ok hai. ok ke baad receipt page pe redirect karo jo GET ho, taaki refresh payment dubara submit na kare. Razorpay ok:Asha:50 receipt URL ban sakta hai, doosra post nahi. Error pe form pe raho aur error:retry dikhao taaki user amount theek kar sake. Yeh post-redirect-get pattern hai. Action post karti hai. Receipt normal page hai. Bolte waqt post ko receipt se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Success form ko wahin chhod deta hai, aur refresh phir pay karta hai. Browser last POST dohra sakta hai. ok ke baad GET receipt pe redirect karo. Jo Razorpay user receipt refresh kare use wahi payment dikhe, nayi nahi. ok ke baad main receipt pe redirect karta hoon. error ke baad form pe rehta hoon.
 
 ## 3. Hidden id
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. In this lesson, it handles a payment form validated on the server. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Hidden id
-subtitle: Jaise Razorpay order id form ke saath kaise jaati hai dikhaye
-nodes: Hide | See | Check
-captions: ui | user | server
-pill: ok | focus
-step: 1. Hide | Hidden field UI se chhupi hai. | focus: 0
-step: 2. See | User phir bhi value dekh sakta hai. | focus: 1
-step: 3. Check | Server id ko phir check karta hai. | focus: 2
-:::
-
 ### 3.1 Field secret nahi
-
-:::steps
-title: Field secret nahi
-subtitle: Jaise Razorpay aur Field secret nahi
-nodes: Hide | See | Check
-captions: ui | user | server
-pill: ok | focus
-step: 1. Hide | Hidden field UI se chhupi hai. | focus: 0
-step: 2. See | User phir bhi value dekh sakta hai. | focus: 1
-step: 3. Check | Server id ko phir check karta hai. | focus: 2
-:::
 
 Hidden field woh idea hai jiska naam pehle lena chahiye. Hidden field woh id le jaati hai jo user ne type nahi ki. Yeh secret nahi hai. Server ko check karna hai ki yeh user us id ko pay kar sakta hai. Razorpay form amount 50 aur order id post kar sakta hai, aur action charge se pehle order dhoondhti hai. type=hidden ko authorisation mat samjho. Dikhta amount phir bhi validate hota hai. Hidden id empty checks ko skip nahi karti. Bolte waqt hidden id ko secret se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -209,70 +100,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Action hidden order id
 
 ### 3.2 Kaise bolein
 
-:::steps
-title: Kaise bolein
-subtitle: Jaise Razorpay aur Kaise bolein
-nodes: Action | Check | Pending
-captions: server | again | button
-pill: ok | focus
-step: 1. Action | Action server pe chalti hai. | focus: 0
-step: 2. Check | Validation dubara hoti hai. | focus: 1
-step: 3. Pending | pending button band karta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam The sentence hai. Form server action pe post hota hai, action validate karti hai, pending doosra click rokta hai, aur ok receipt pe redirect karta hai. Razorpay ki do files field checks aur teen statuses dikhati hain. Yeh kaho ki key server pe rehti hai. Yeh kaho ki hidden id check hoti hai, trust nahi. Bolte waqt action ko receipt se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Jawab kehta hai HTML form hi kaafi security hai. Browser ko skip kiya ja sakta hai. Action wahi check hai jo matter karti hai. Kaho server validate karta hai, phir pending, phir receipt. Bina server check ke Razorpay button ko amount 0 bhejne ke liye force kiya ja sakta hai. Main server pe validate karta hoon, pending dikhata hoon, aur ok ke baad receipt pe redirect karta hoon.
 
 ## 4. Ek hi charge
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. In this lesson, it handles a payment form validated on the server. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Ek hi charge
-subtitle: Jaise Razorpay same key do baar aaye to doosri payment kyun nahi banti dikhaye
-nodes: Key | Replay | New
-captions: once | same | other
-pill: ok | focus
-step: 1. Key | Har attempt ki ek key hoti hai. | focus: 0
-step: 2. Replay | Wahi key wahi result deti hai. | focus: 1
-step: 3. New | Nayi key naya attempt hai. | focus: 2
-:::
-
 ### 4.1 Idempotency key
-
-:::steps
-title: Idempotency key
-subtitle: Jaise Razorpay aur Idempotency key
-nodes: Key | Replay | New
-captions: once | same | other
-pill: ok | focus
-step: 1. Key | Har attempt ki ek key hoti hai. | focus: 0
-step: 2. Replay | Wahi key wahi result deti hai. | focus: 1
-step: 3. New | Nayi key naya attempt hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Idempotency kya hai. Idempotency key server ko dohraya hua post wahi payment maanne deti hai, taaki retry do baar charge na kare. ok:Asha:50 ka Razorpay retry same key ke saath pehli receipt de, doosra 50 na banaye. Key ek attempt ke liye hai. Jo nayi payment user maange use nayi key milti hai. Pending plus key akeli pending se mazboot hai, kyunki network button enable hone ke baad bhi retry kar sakta hai. Bolte waqt same key ko nayi key se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Key user ka naam hai, isliye Asha ki do alag payments ek mein gir jaati hain. Naam attempt ke liye unique nahi hai. Form khulte waqt bani random id use karo, us attempt ke saath store karo. Razorpay ko din mein baad ki doosri 50 Asha ke liye isliye mana nahi karna chahiye ki key uska naam thi. Idempotency key attempt ke liye unique hai, customer ke naam ke liye nahi.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Razorpay aur Model
-nodes: Map | Next | Comment
-captions: form | real | model
-pill: ok | focus
-step: 1. Map | Model form ko Map se padhta hai. | focus: 0
-step: 2. Next | Asli action FormData leti hai. | focus: 1
-step: 3. Comment | Comment concept-model kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in get wala Map use karta hai. Asli server action FormData leti hai. Checks wahi hain. PayAction.js aur ActionStatus.js Razorpay lesson results print karte hain. CI card charge nahi karti. Prints labels hain. App mein wahi empty aur ok strings return karo jo form render kar sake, phir ok pe redirect karo. Bolte waqt model ko live charge se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

@@ -15,38 +15,7 @@ Automation comes later. First you need to know what you expect. A manual run is 
 
 ## 1. Two ways
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Two ways
-subtitle: Like Razorpay showing a script and a session
-nodes: Ready | Run | Match | Log
-captions: written | do | expect | result
-pill: ok | focus
-step: 1. Ready | The steps are already written. | focus: 0
-step: 2. Run | You run them as written. | focus: 1
-step: 3. Match | You see whether actual matches expected. | focus: 2
-step: 4. Log | The result is pass, fail, or blocked. | focus: 3
-:::
-
 ### 1.1 A scripted case
-
-:::steps
-title: A scripted case
-subtitle: Like Razorpay and A scripted case
-nodes: Ready | Run | Match | Log
-captions: written | do | expect | result
-pill: ok | focus
-step: 1. Ready | The steps are already written. | focus: 0
-step: 2. Run | You run them as written. | focus: 1
-step: 3. Match | You see whether actual matches expected. | focus: 2
-step: 4. Log | The result is pass, fail, or blocked. | focus: 3
-:::
 
 Scripted manual testing is the straight path for regression and sanity. The case already exists. You read it and run it. The lesson case is amount 100, demo card name lesson-visa, expected status paid, and an order id that is not empty. You do not add a quiet step and then mark a pass. If a new step is required, update the case and run it again. Write the screen text as the actual result, not only a green dot. A checkout like Razorpay can hold many states. In the classroom keep paid and failed. A real card, a CVV, or an OTP will not appear on this page.
 
@@ -54,56 +23,13 @@ A scripted case is weak when the expected result says payment works. Works means
 
 ### 1.2 An exploratory mission
 
-:::steps
-title: An exploratory mission
-subtitle: Like Razorpay and An exploratory mission
-nodes: Mission | Time | Charter | Notes
-captions: why | box | focus | write
-pill: ok | focus
-step: 1. Mission | One question is the centre of the session. | focus: 0
-step: 2. Time | The box is 25 minutes. | focus: 1
-step: 3. Charter | Where you will look is written. | focus: 2
-step: 4. Notes | What you saw is written during the session. | focus: 3
-:::
-
 Write the charter of an exploratory session: the mission, the time box, and where you will not go. The lesson charter is: in 25 minutes, learn how a failed payment looks when the lesson amount is 100 and the demo card is named lesson-fail. Do not open live cards. Do not change merchant settings. The time box exists so you do not wander the whole product. After 25 minutes you stop, even if curiosity remains. The remaining curiosity is the next charter, not extra time on this one. A product like Razorpay may run such sessions. Your 25 minutes are a classroom assumption.
 
 During the session, do not write clicked around. Write: tried amount 100 with lesson-fail, saw status failed, saw no order id, saw the message declined on the lesson screen. Then one question: does the cart stay filled after decline? That question can become the next charter or a new scripted case. The output of exploratory work is a list of bugs and new case ideas. The output is not that you got tired. If you wrote nothing, the session did not happen, even if the mouse moved. The notes are the evidence.
 
 ## 2. Notes
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Notes
-subtitle: Like Razorpay showing the record of a session
-nodes: Setup | Try | Saw | Next
-captions: build | input | actual | idea
-pill: ok | focus
-step: 1. Setup | Build id and the demo card name. | focus: 0
-step: 2. Try | The input you tried, exactly. | focus: 1
-step: 3. Saw | The text the screen showed. | focus: 2
-step: 4. Next | One next question or a bug id. | focus: 3
-:::
-
 ### 2.1 What to write
-
-:::steps
-title: What to write
-subtitle: Like Razorpay and What to write
-nodes: Setup | Try | Saw | Next
-captions: build | input | actual | idea
-pill: ok | focus
-step: 1. Setup | Build id and the demo card name. | focus: 0
-step: 2. Try | The input you tried, exactly. | focus: 1
-step: 3. Saw | The text the screen showed. | focus: 2
-step: 4. Next | One next question or a bug id. | focus: 3
-:::
 
 Keep the note to four lines so you can read it later. Setup: build lesson-42, card lesson-fail. Try: amount 100, submit once. Saw: status failed, message declined, order id absent. Next: BUG-8 drafted, plus a question about the cart. You can write four lines in five minutes. Do not reconstruct a long story from memory after the session. Write in the middle. A dashboard like Razorpay may offer a screenshot. Write the text first and the screenshot name after. A screenshot alone does not replace the word declined if you never typed the message.
 
@@ -111,56 +37,13 @@ Open a bug when you already had an expected result, or when something contradict
 
 ### 2.2 The time box
 
-:::steps
-title: The time box
-subtitle: Like Razorpay and The time box
-nodes: Start | Mid | Stop | Debrief
-captions: 0 | note | 25 | five
-pill: ok | focus
-step: 1. Start | Start by reading the charter. | focus: 0
-step: 2. Mid | Keep writing notes in the middle. | focus: 1
-step: 3. Stop | Stop at 25 minutes. | focus: 2
-step: 4. Debrief | Spend five minutes choosing the next charter. | focus: 3
-:::
-
 Extending the time box is easy and it breaks the plan. Keep 25 minutes because the lesson is small. A real team might keep 60 or 90. That is their decision, not your claim. When the clock ends, you do not take one more click. You debrief: did the mission get an answer, which bug opened, which question remains. The debrief is five minutes. Without it the next step of the session disappears and tomorrow you wander the same place. On a complex screen like Razorpay this discipline matters. The classroom checkout is small, and you still keep the box so the habit forms.
 
 If the session is blocked, for example the demo card is missing, do not fill the time box with fake bugs. Write blocked, the owner, and stop. Start a second mission with the remaining minutes only when the plan allows it. Otherwise you will drift into out of scope, such as merchant settings. The do-not lines of the charter earn their place here. Manual testing still has entry criteria. If the build is missing, the session does not start. Do not look busy with the mouse. Write blocked. That is the same honesty as in the smoke test.
 
 ## 3. When manual is the right tool
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: When manual is the right tool
-subtitle: Like Razorpay showing think before the tool
-nodes: New | Learn | Write | Then
-captions: screen | session | case | script
-pill: ok | focus
-step: 1. New | A new screen wants a session first. | focus: 0
-step: 2. Learn | You write the expected result from what you see. | focus: 1
-step: 3. Write | Then a scripted case is born. | focus: 2
-step: 4. Then | Automation comes after that case. | focus: 3
-:::
-
 ### 3.1 The first time
-
-:::steps
-title: The first time
-subtitle: Like Razorpay and The first time
-nodes: New | Learn | Write | Then
-captions: screen | session | case | script
-pill: ok | focus
-step: 1. New | A new screen wants a session first. | focus: 0
-step: 2. Learn | You write the expected result from what you see. | focus: 1
-step: 3. Write | Then a scripted case is born. | focus: 2
-step: 4. Then | Automation comes after that case. | focus: 3
-:::
 
 The first time you see checkout, you do not yet have the right expected result. The session finds that expected result. You note the exact text of the decline message. The next time, that text is the expected result of a scripted case. The time after that, automation asserts the same text. Reverse the order and you will check yesterday's wrong text every day. Manual comes first because learning is still in progress. When the rule is stable and repeats daily, automation becomes the cheaper run. A product like Razorpay can change often. In the classroom you run one flow in this order: session, script, later tool.
 
@@ -168,74 +51,19 @@ Some checks stay manual. New copy, a new layout, a one-time migration. Automatin
 
 ### 3.2 Mistakes by hand
 
-:::steps
-title: Mistakes by hand
-subtitle: Like Razorpay and Mistakes by hand
-nodes: Skip | Memory | Mix | Fix
-captions: step | later | goal | note
-pill: ok | focus
-step: 1. Skip | Do not mark a pass after skipping a step. | focus: 0
-step: 2. Memory | Do not write the result later from memory. | focus: 1
-step: 3. Mix | Do not mix two missions in one session. | focus: 2
-step: 4. Fix | Come back to the four-line note. | focus: 3
-:::
-
 A common manual mistake is to skip a step and still write pass because it would have worked anyway. That pass is false. A second mistake is writing notes after the session, when you have forgotten the exact message text. A third mistake is putting two missions in one box: failed payment and refund together. When time ends, both are half done. One mission, one box. On a screen like Razorpay, refund is a separate charter. Keep it for the next 25 minutes. Today is only the decline.
 
 A test by hand still wants a build id. Without it, your note will not match the screen on another day. Write lesson-42 on every note. Write lesson-fail as the data, not a real card and not a real tax id. If you happen to see a real secret, do not copy it into the note. Stop the session and tell the owner that a secret landed in the test data. That is the security type, which was only a name in an earlier chapter. Here you do one thing: you do not copy the secret. This page is not a deep security test.
 
 ## 4. Before automation
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Before automation
-subtitle: Like Razorpay showing the tool waits for a stable case
-nodes: Stable | Repeat | Data | Words
-captions: two sprints | daily | named | exact
-pill: ok | focus
-step: 1. Stable | The message stays the same for two sprints. | focus: 0
-step: 2. Repeat | The check runs every day. | focus: 1
-step: 3. Data | The demo card name is fixed. | focus: 2
-step: 4. Words | The expected text is exact. | focus: 3
-:::
-
 ### 4.1 The ready signal
-
-:::steps
-title: The ready signal
-subtitle: Like Razorpay and The ready signal
-nodes: Stable | Repeat | Data | Words
-captions: two sprints | daily | named | exact
-pill: ok | focus
-step: 1. Stable | The message stays the same for two sprints. | focus: 0
-step: 2. Repeat | The check runs every day. | focus: 1
-step: 3. Data | The demo card name is fixed. | focus: 2
-step: 4. Words | The expected text is exact. | focus: 3
-:::
 
 The ready signal for automation is four yes answers. The message is stable. The check is needed every day. The data name is fixed, not random. The expected text is exact. If one yes is missing, keep it manual. You will not open Selenium in this chapter. The next track brings locators and waits, and those programs will be concept models because no browser daemon runs here. Today you only decide which manual case is a candidate for that track. The lesson candidate is: paid status for amount 100 with lesson-visa. Whatever is still moving, such as new decline copy, stays in a session.
 
 Give the candidate case a label: automation-later. Write the label on the risk card in the plan. Then you do not forget, and you also do not rush. The cost of early automation is that you write a locator before the text. The text changes, the suite breaks, and you tested the locator rather than the product. Manual notes capture that text. Without those notes the next track is weak. On a checkout like Razorpay, the text is the user's signal. You will make the classroom message declined a candidate only after it has looked the same twice.
 
 ### 4.2 A handoff note
-
-:::steps
-title: A handoff note
-subtitle: Like Razorpay and A handoff note
-nodes: Case | Data | Expect | Not
-captions: id | card | text | secret
-pill: ok | focus
-step: 1. Case | The case id is in the handoff. | focus: 0
-step: 2. Data | The demo card name is there. | focus: 1
-step: 3. Expect | The exact status text is there. | focus: 2
-step: 4. Not | A secret and a live URL are absent. | focus: 3
-:::
 
 When a case is automation-later, write a short handoff. Case id PAY-1. Data: amount 100, card lesson-visa. Expected: status paid, order id not empty. Build lesson-42. Out: do not use a real card, do not hit production. That is enough for the reader of the next chapter. You are not writing code yet. You are writing the contract the code will follow later. Without the contract, automation invents its own expected result. The handoff is the paper for that contract. A private Razorpay test account will not appear in this handoff.
 

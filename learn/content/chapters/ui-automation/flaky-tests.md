@@ -14,38 +14,7 @@ Fresher flaky ko product bug bol deta hai ya use ignore kar deta hai. Dono galat
 
 ## 1. Teen causes
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Teen causes
-subtitle: Jaise Swiggy coupon aur wait dikhaye
-nodes: Timing | Motion | Share | Fix
-captions: late | move | row | line
-pill: ok | focus
-step: 1. Timing | Timing ka fix wait until visible hai. | focus: 0
-step: 2. Motion | Animation ka fix wait until idle hai. | focus: 1
-step: 3. Share | Shared data ka fix fresh row hai. | focus: 2
-step: 4. Fix | Program teen lines print karta hai. | focus: 3
-:::
-
 ### 1.1 Naam aur fix
-
-:::steps
-title: Naam aur fix
-subtitle: Jaise Swiggy aur Naam aur fix
-nodes: Timing | Motion | Share | Fix
-captions: late | move | row | line
-pill: ok | focus
-step: 1. Timing | Timing ka fix wait until visible hai. | focus: 0
-step: 2. Motion | Animation ka fix wait until idle hai. | focus: 1
-step: 3. Share | Shared data ka fix fresh row hai. | focus: 2
-step: 4. Fix | Program teen lines print karta hai. | focus: 3
-:::
 
 FlakyCause teen causes ko teen fixes se jodta hai. timing wait until visible. animation wait until idle. shared-data fresh row per test. Output teen lines, fixed order. Koi random nahi, isliye yeh model khud flaky nahi hai. Asli suite flaky hoti hai jab cause code mein reh jaye. Swiggy jaisi checkout pe button spinner ke baad aata hai. Aap spinner ka second claim nahi karte. Aap cause ka naam lete ho. Sleep 5 seconds teeno lines mein nahi hai. Agar aap use fix samajh rahe ho to chapter dobara padho.
 
@@ -88,18 +57,6 @@ shared-data -> fresh row per test
 
 ### 1.2 Shared coupon
 
-:::steps
-title: Shared coupon
-subtitle: Jaise Swiggy aur Shared coupon
-nodes: Old | Fail | Fresh | Pass
-captions: SAVE10 | used | new | ok
-pill: ok | focus
-step: 1. Old | SAVE10 pehle use ho chuka hai. | focus: 0
-step: 2. Fail | Doosri baar fail print hota hai. | focus: 1
-step: 3. Fresh | SAVE10-a naya code hai. | focus: 2
-step: 4. Pass | Fresh code pass print hota hai. | focus: 3
-:::
-
 SharedCoupon dikhata hai ki same code do tests mein fail hai. fresh false pe fail SAVE10 already used. fresh true pe pass SAVE10-a applied. SAVE10 classroom coupon hai, Swiggy ka live offer nahi. Doosra test pehla test ka leftover pakad leta hai. Isliye kabhi pass kabhi fail, jis order mein suite chale. Order badla, result badla, product nahi badla. Yahi shared data flaky hai. Fix: har test apna code laye. Framework ke data folder mein row unique ho. Test ke andar constant SAVE10 mat chhupao.
 
 Parallel baad mein aayega. Shared coupon parallel mein aur tez tootega kyunki dono tests ek saath chalenge. Abhi sequential mein bhi toot sakta hai agar cleanup na ho. Cleanup ka matlab test ke baad coupon ko wapas available karna ya use delete karna. Better: delete ki jagah unique code. Cleanup bhool jaata hai. Unique code bhoolne pe bhi doosre test se nahi takrata. Swiggy jaisi kitchen queue mein shared id yahi karti hai. Aap real order id nahi banate. Aap SAVE10 aur SAVE10-a se rule seekhte ho.
@@ -132,38 +89,7 @@ pass SAVE10-a applied
 
 ## 2. Timing aur animation
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Timing aur animation
-subtitle: Jaise Swiggy late aur hilta button dikhaye
-nodes: Early | Sleep | Wait | Limit
-captions: click | bad | visible | end
-pill: ok | focus
-step: 1. Early | Jaldi click timing fail hai. | focus: 0
-step: 2. Sleep | Fixed sleep fix nahi hai. | focus: 1
-step: 3. Wait | wait until visible fix hai. | focus: 2
-step: 4. Limit | Limit ke baad timeout alag bug hai. | focus: 3
-:::
-
 ### 2.1 Late button
-
-:::steps
-title: Late button
-subtitle: Jaise Swiggy aur Late button
-nodes: Early | Sleep | Wait | Limit
-captions: click | bad | visible | end
-pill: ok | focus
-step: 1. Early | Jaldi click timing fail hai. | focus: 0
-step: 2. Sleep | Fixed sleep fix nahi hai. | focus: 1
-step: 3. Wait | wait until visible fix hai. | focus: 2
-step: 4. Limit | Limit ke baad timeout alag bug hai. | focus: 3
-:::
 
 Timing flaky tab hai jab kabhi button 200 ms mein aaye aur kabhi 800 ms mein, aur aapne 500 ms sleep rakha ho. Kabhi pass, kabhi fail. Wait until visible dono speeds pe click karta hai jab tak limit ke andar ho. Swiggy jaisi menu image kabhi slow hoti hogi. Aap 800 ko unka number nahi kehte. Aap condition kehte ho. Program FlakyCause timing line yahi print karta hai. WaitTimeout chapter ke numbers se isse jod sakte ho. Dono ek kahani hain. Sleep us kahani ka villain hai.
 
@@ -171,56 +97,13 @@ Timeout ko flaky mat kaho jab har run mein timeout ho. Woh stable fail hai. Flak
 
 ### 2.2 Hilta button
 
-:::steps
-title: Hilta button
-subtitle: Jaise Swiggy aur Hilta button
-nodes: Show | Move | Idle | Click
-captions: see | anim | stop | then
-pill: ok | focus
-step: 1. Show | Button dikhta hai. | focus: 0
-step: 2. Move | Woh abhi slide kar raha hai. | focus: 1
-step: 3. Idle | Idle ka wait us slide ka ant hai. | focus: 2
-step: 4. Click | Click idle ke baad. | focus: 3
-:::
-
 Animation flaky isliye hoti hai kyunki visible true ho jata hai jab button abhi move kar raha hai. Click galat jagah padta hai. Kabhi button pe, kabhi bagal mein. Wait until idle ka matlab motion khatam. Swiggy jaisi app pe cart drawer slide karta hoga. Aap unki animation library claim nahi karte. Aap state sochte ho: visible aur idle. Sirf visible kam hai. Program animation line yahi kehti hai. Aap pixel compare nahi karte is course mein. Aap shabd idle use karte ho. Baad mein tool us shabd ko apni API dega.
 
 Animation ko timeout se mat chhupao. Lamba timeout kabhi kabhi click ko sahi pal pe le aata hai aur kabhi nahi. Woh phir bhi flaky hai, dheela bhi. Idle ek condition hai. Timeout ek ant hai. Dono alag hain. Swiggy jaisa drawer 300 ms slide kare ya 700, idle dono ko pakdega. Fixed 400 ms sleep beech mein atakega. Aap numbers ko classroom rakho. Cause ka naam animation rakho jab screenshot mein motion dikhe. Screenshot reporting chapter mein hai. Yahan naam kaafi hai.
 
 ## 3. Shared data aur
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Shared data aur
-subtitle: Jaise Swiggy apni row dikhaye
-nodes: Coupon | User | Cart | Row
-captions: code | login | items | id
-pill: ok | focus
-step: 1. Coupon | Ek coupon do tests mein. | focus: 0
-step: 2. User | Ek demo user jise dono edit karen. | focus: 1
-step: 3. Cart | Ek cart jisme pehla item chhoot jaye. | focus: 2
-step: 4. Row | Fix har test ki apni row. | focus: 3
-:::
-
 ### 3.1 Kya share hota hai
-
-:::steps
-title: Kya share hota hai
-subtitle: Jaise Swiggy aur Kya share hota hai
-nodes: Coupon | User | Cart | Row
-captions: code | login | items | id
-pill: ok | focus
-step: 1. Coupon | Ek coupon do tests mein. | focus: 0
-step: 2. User | Ek demo user jise dono edit karen. | focus: 1
-step: 3. Cart | Ek cart jisme pehla item chhoot jaye. | focus: 2
-step: 4. Row | Fix har test ki apni row. | focus: 3
-:::
 
 Share sirf coupon nahi hota. Demo user jise pehla test address badal de, doosra test purana address expect kare, yeh bhi shared data hai. Cart jisme item reh jaye, wahi. Swiggy jaisi app pe address aur cart dono hote hain. Aap real address nahi likhte. Aap lesson row likhte ho: user demo-a, cart empty at start. Har test start pe empty ya apna item. End pe delete. Unique better than delete, jaisa coupon mein tha. Framework ka data folder yahi rows rakhta hai. Test ke andar hardcoded SAVE10 is rule ko todta hai.
 
@@ -228,74 +111,19 @@ Order of tests pe depend karna flaky ka smell hai. Aap test ko akela chalao. Pas
 
 ### 3.2 Report
 
-:::steps
-title: Report
-subtitle: Jaise Swiggy aur Report
-nodes: Build | Runs | Cause | Fix
-captions: same | two | name | line
-pill: ok | focus
-step: 1. Build | Same build id likho. | focus: 0
-step: 2. Runs | Do runs ka result likho. | focus: 1
-step: 3. Cause | Ek cause choose karo. | focus: 2
-step: 4. Fix | Us cause ka fix likho. | focus: 3
-:::
-
 Flaky report mein char lines. Build lesson-42 dono runs pe. Run 1 fail, run 2 pass. Cause shared-data. Fix fresh coupon per test. Char ke bina ticket adhoora hai. Swiggy ka incident number invent mat karo. Lesson-42 kaafi hai. Cause ek rakho. Teen causes ek ticket mein likhoge to koi fix nahi karega. Agar sure nahi to likho cause not proven, aur jo check kiya woh likho: locator stable, wait present, data shared. Honesty flake ko jaldi band karti hai.
 
 Flaky test ko retry se mat chhupao. Retry teen baar chalakar pass dikha deta hai aur cause reh jata hai. Kabhi kabhi retry CI mein hota hai. Use temporary bolo, fix nahi. Swiggy jaisi pipeline retry karti hogi ya nahi, claim nahi karte. Aap classroom mein retry ko report mein likho agar use kiya: retried 2, still not a fix. Program retry nahi karta. Woh seedha fail ya pass print karta hai. Seedha result better hai. Chhupa result suite ko dheere dheere jhootha bana deta hai.
 
 ## 4. Aadat
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Aadat
-subtitle: Jaise Swiggy teen checks pehle dikhaye
-nodes: Locator | Wait | Data | Then
-captions: id | visible | fresh | bug
-pill: ok | focus
-step: 1. Locator | Kya id stable hai? | focus: 0
-step: 2. Wait | Kya condition hai, sleep nahi? | focus: 1
-step: 3. Data | Kya row fresh hai? | focus: 2
-step: 4. Then | Phir product bug socho. | focus: 3
-:::
-
 ### 4.1 Pehle yeh
-
-:::steps
-title: Pehle yeh
-subtitle: Jaise Swiggy aur Pehle yeh
-nodes: Locator | Wait | Data | Then
-captions: id | visible | fresh | bug
-pill: ok | focus
-step: 1. Locator | Kya id stable hai? | focus: 0
-step: 2. Wait | Kya condition hai, sleep nahi? | focus: 1
-step: 3. Data | Kya row fresh hai? | focus: 2
-step: 4. Then | Phir product bug socho. | focus: 3
-:::
 
 Har flaky shak pe yahi teen sawal. Locator absolute ya random to nahi? Wait sleep to nahi? Data shared to nahi? Teen ke baad product. Swiggy jaisi food app pe aap inhe ek minute mein pooch sakte ho. Program ke fixes wahi teen jawab hain. Aap unhe yaad rakho. Interview mein example SAVE10 do. Batao fresh code pass hai. Batao numbers classroom hain. Batao aapne retry se nahi chhupaya. Yeh ek minute aapko senior lagata hai kyunki aap cause aur fix alag bolte ho.
 
 Agar teen sawal haan hain aur phir bhi fail hai to bug likho jaise normal product bug. Flaky ka label hata do. Label tab hai jab result badle. Stable fail ko flaky kehna developer ka trust todta hai. Swiggy jaisi team ko sachcha signal chahiye. Aap classroom mein bhi sachcha signal do. Program stable output deta hai taaki aap dekh sako ki model khud repeatable hai. Test bhi waisa hona chahiye. Repeatable target hai. Flaky us target ka miss hai.
 
 ### 4.2 Aage browsers
-
-:::steps
-title: Aage browsers
-subtitle: Jaise Swiggy aur Aage browsers
-nodes: One | Many | Same | Gap
-captions: now | later | data | layout
-pill: ok | focus
-step: 1. One | Abhi ek browser ka model hai. | focus: 0
-step: 2. Many | Agle chapter mein teen names hain. | focus: 1
-step: 3. Same | Data fresh har browser pe. | focus: 2
-step: 4. Gap | Layout gap alag cause ho sakta hai. | focus: 3
-:::
 
 Agle chapter mein chromium, firefox, aur webkit hain. Flaky ko browser ka bahana mat banao jab tak aapne ek browser pe do runs na dekhe hon. Swiggy jaisi site teeno pe chal sakti hai. Aap teeno ko launch nahi karoge. Aap naam print karoge. Shared coupon har browser pe fail hoga agar code same ho. Fresh code har browser pe pass hoga. Browser change data fix nahi hai. Pehle data, phir browser. Ulta karoge to aap layout dhundhte rahoge jab coupon khatam tha.
 

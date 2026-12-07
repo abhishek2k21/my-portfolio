@@ -15,36 +15,7 @@ Handoff ka matlab shift badalte waqt primary next ko bataye kya open hai. Sample
 
 ## 1. Two roles
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Two roles
-subtitle: Jaise Zerodha primary secondary dikhaye
-nodes: Page | Ack | Act
-captions: page | ack | act
-pill: ok | focus
-step: 1. Page | Page aati hai. | focus: 0
-step: 2. Ack | Ack matlab dekha. | focus: 1
-step: 3. Act | Act pehla step hai. | focus: 2
-:::
-
 ### 1.1 Primary
-
-:::steps
-title: Primary
-subtitle: Jaise Zerodha aur Primary
-nodes: Page | Ack | Act
-captions: page | ack | act
-pill: ok | focus
-step: 1. Page | Page aati hai. | focus: 0
-step: 2. Ack | Ack matlab dekha. | focus: 1
-step: 3. Act | Act pehla step hai. | focus: 2
-:::
 
 Primary page ka acknowledgement deti hai taaki doosra insaan same page pe na jaage. Ack ka matlab fix nahi hai. Fix baad mein. Pehle bolo ki tumne dekha. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Agar primary 15 minute mein ack na kare to secondary ko escalate karo. 15 minute
 
 ### 1.2 Secondary
 
-:::steps
-title: Secondary
-subtitle: Jaise Zerodha aur Secondary
-nodes: Backup | Quiet | Swap
-captions: backup | quiet | swap
-pill: ok | focus
-step: 1. Backup | Backup primary ke peeche. | focus: 0
-step: 2. Quiet | Quiet jab primary ack kare. | focus: 1
-step: 3. Swap | Swap hafte mein. | focus: 2
-:::
-
 Secondary hamesha parallel debug na kare, warna do log same cheez tod dete hain. Jab tak primary na kahe, secondary ready rahe aur docs padhe. Yeh coordination hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Swap ka matlab agle hafte roles badal jaayein taaki ek insaan hamesha raat na jaage. Sample mein hafte ka naam nahi hai. Koi public holiday claim nahi hai. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Handoff
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Handoff
-subtitle: Jaise Zerodha ek note dikhaye
-nodes: Open | Severity | Next
-captions: open | severity | next
-pill: ok | focus
-step: 1. Open | Open alerts ka naam. | focus: 0
-step: 2. Severity | Severity page ya ticket. | focus: 1
-step: 3. Next | Next step ek line. | focus: 2
-:::
-
 ### 2.1 What to say
-
-:::steps
-title: What to say
-subtitle: Jaise Zerodha aur What to say
-nodes: Open | Severity | Next
-captions: open | severity | next
-pill: ok | focus
-step: 1. Open | Open alerts ka naam. | focus: 0
-step: 2. Severity | Severity page ya ticket. | focus: 1
-step: 3. Next | Next step ek line. | focus: 2
-:::
 
 Handoff note mein alert ka naam, severity, aur ek next step likho. Customer ka phone ya order list mat likho. Sample note roles use karta hai: checkout-primary, jo runbook ke owner se milta hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Agar kuch open na ho to bhi likho: nothing open. Khali handoff se next primary s
 
 ### 2.2 Tools
 
-:::steps
-title: Tools
-subtitle: Jaise Zerodha aur Tools
-nodes: Channel | Phone | Role
-captions: channel | phone | role
-pill: ok | focus
-step: 1. Channel | Channel team ka hai. | focus: 0
-step: 2. Phone | Phone yahan nahi. | focus: 1
-step: 3. Role | Role naam hai. | focus: 2
-:::
-
 Page channel alag rakho, chat alag. Sample mein channel ka naam nahi hai kyunki woh aapka workspace hai. Private DM se incident mat chalao, warna log kho jaata hai. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Kisi ka mobile number is lesson mein paste nahi karna. Role likho. Number team ke private roster mein rehta hai, git mein nahi. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 3. Load
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Load
-subtitle: Jaise Zerodha sleep dikhaye
-nodes: Week | Rest | Follow
-captions: week | rest | follow
-pill: ok | focus
-step: 1. Week | Week ek shift hai. | focus: 0
-step: 2. Rest | Rest agle hafte. | focus: 1
-step: 3. Follow | Follow the sun baad mein. | focus: 2
-:::
-
 ### 3.1 Fair weeks
-
-:::steps
-title: Fair weeks
-subtitle: Jaise Zerodha aur Fair weeks
-nodes: Week | Rest | Follow
-captions: week | rest | follow
-pill: ok | focus
-step: 1. Week | Week ek shift hai. | focus: 0
-step: 2. Rest | Rest agle hafte. | focus: 1
-step: 3. Follow | Follow the sun baad mein. | focus: 2
-:::
 
 Ek insaan ko har hafte primary mat banao. Rotation fairness ka idea hai. Kitne log chahiye, yeh team size pe depend karta hai. Yahan headcount nahi diya gaya. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Follow-the-sun ka matlab doosre time zone ki team raat le. Yeh tab jab do teams 
 
 ### 3.2 After the page
 
-:::steps
-title: After the page
-subtitle: Jaise Zerodha aur After the page
-nodes: Sleep | Write | Review
-captions: sleep | write | review
-pill: ok | focus
-step: 1. Sleep | Sleep shift ke baad. | focus: 0
-step: 2. Write | Write chhota note. | focus: 1
-step: 3. Review | Review baad mein postmortem. | focus: 2
-:::
-
 Page ke baad primary ko rest chahiye. Agli subah turant naya feature assign mat karo. Yeh health ka idea hai, medical claim nahi. Koi hours-of-sleep number nahi hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Chhota note likho ki kya hua, taaki postmortem mein timeline ho. Number, jaise kitne users, tab likho jab measure kiya ho. Yahan measure nahi hua. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the roles
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Read the roles
-subtitle: Jaise Zerodha do naam nahi dikhaye
-nodes: Primary | Secondary | Handoff
-captions: primary | secondary | handoff
-pill: ok | focus
-step: 1. Primary | Primary pehli hai. | focus: 0
-step: 2. Secondary | Secondary backup hai. | focus: 1
-step: 3. Handoff | Handoff note hai. | focus: 2
-:::
-
 ### 4.1 Sample
-
-:::steps
-title: Sample
-subtitle: Jaise Zerodha aur Sample
-nodes: Primary | Secondary | Handoff
-captions: primary | secondary | handoff
-pill: ok | focus
-step: 1. Primary | Primary pehli hai. | focus: 0
-step: 2. Secondary | Secondary backup hai. | focus: 1
-step: 3. Handoff | Handoff note hai. | focus: 2
-:::
 
 Example output roles kehta hai: primary, secondary, no phone number. Yeh roster file nahi hai. Aap apne tool mein roles bharoge. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Example output roles kehta hai: primary, secondary, no phone number. Yeh roster 
 
 ### 4.2 Next
 
-:::steps
-title: Next
-subtitle: Jaise Zerodha aur Next
-nodes: Book | Sev | Learn
-captions: book | sev | learn
-pill: ok | focus
-step: 1. Book | Book runbook hai. | focus: 0
-step: 2. Sev | Sev incident hai. | focus: 1
-step: 3. Learn | Learn postmortem hai. | focus: 2
-:::
-
 On-call bina runbook ke page pe andha hota hai. Agle chapter mein pehla check aur next step hai. Owner role checkout-primary hai, insaan ka naam nahi. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Incident chapter severity rakhega. On-call us severity ko padhega. Abhi roles kaafi hain. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Zerodha config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Zerodha config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh on-call role note asli shape hai. Koi trace count, outage cost, ya private phone number yahan nahi hai. Yeh site Jaeger ya collector start nahi karti.
 
@@ -281,16 +93,6 @@ no phone number
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Zerodha ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Search ek div hai jism
 
 ## 1. Role aur naam
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a train search given a button name and a top-to-bottom tab order. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Role aur naam
-subtitle: Jaise IRCTC search button tree mein kaise aata hai dikhaye
-nodes: Name | Empty | Div
-captions: Search | none | reject
-pill: ok | focus
-step: 1. Name | Button ka naam Search hai. | focus: 0
-step: 2. Empty | Khaali label nameless hai. | focus: 1
-step: 3. Div | Div rejected hai. | focus: 2
-:::
-
 ### 1.1 Button
-
-:::steps
-title: Button
-subtitle: Jaise IRCTC aur Button
-nodes: Name | Empty | Div
-captions: Search | none | reject
-pill: ok | focus
-step: 1. Name | Button ka naam Search hai. | focus: 0
-step: 2. Empty | Khaali label nameless hai. | focus: 1
-step: 3. Div | Div rejected hai. | focus: 2
-:::
 
 Role and name woh idea hai jiska naam pehle lena chahiye. Role batata hai control kya hai. Naam batata hai woh kya karta hai. Search naam ke button ke paas dono hain. Div ke paas nahi. IRCTC button:Search, nameless, aur rejected print karta hai. Icon button ko bhi naam chahiye, chahe picture obvious lage. State, jaise disabled ya pressed, node ka teesra hissa hai. Bolte waqt role ko name se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -75,53 +46,13 @@ rejected
 
 ### 1.2 Label
 
-:::steps
-title: Label
-subtitle: Jaise IRCTC aur Label
-nodes: Stay | Hint | Pair
-captions: visible | gone | unique
-pill: ok | focus
-step: 1. Stay | Label type karte waqt dikhta hai. | focus: 0
-step: 2. Hint | Placeholder likhte hi gayab hota hai. | focus: 1
-step: 3. Pair | From aur To alag naam hain. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A label hai. Label field ka visible naam hai aur user ke type karte waqt rehta hai. Placeholder sirf example hai. IRCTC From aur To ko labels rakhne chahiye jab user station type kar de. Error text ko usi field se jodo, door ke banner se nahi. Do fields ek naam share nahi karte. Bolte waqt label ko placeholder se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Sirf placeholder From hint hai, isliye user type karte hi woh gayab ho jaata hai. Naam usi waqt chala gaya jab user ko check karna tha. Field ke upar label rakho. Placeholder ko sirf example ki tarah use karo. IRCTC station field ko pehle letter ke baad bhi From kehna chahiye. Label rehta hai. Placeholder naam nahi hai.
 
 ## 2. Keyboard
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a train search given a button name and a top-to-bottom tab order. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Keyboard
-subtitle: Jaise IRCTC tab hidden ko kaise chhodta hai dikhaye
-nodes: Skip | None | Path
-captions: hidden | empty | fields
-pill: ok | focus
-step: 1. Skip | Hidden tab se bahar hai. | focus: 0
-step: 2. None | Sab hidden empty hai. | focus: 1
-step: 3. Path | from,to,search order hai. | focus: 2
-:::
-
 ### 2.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise IRCTC aur Order
-nodes: Skip | None | Path
-captions: hidden | empty | fields
-pill: ok | focus
-step: 1. Skip | Hidden tab se bahar hai. | focus: 0
-step: 2. None | Sab hidden empty hai. | focus: 1
-step: 3. Path | from,to,search order hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Tab order kya hai. Tab order visible controls ki sequence hai. Hidden items skip hote hain. Sequence visual upar se neeche se milni chahiye. IRCTC from,search, empty, aur from,to,search print karta hai. Positive tab index se chaalak order mat banao. Source order theek karo. Dialog tab ko tab tak rokega jab tak woh band na ho, phir focus us button pe lautega jisne use khola. Bolte waqt visual order ko tab order se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -152,53 +83,13 @@ from,to,search
 
 ### 2.2 Ring
 
-:::steps
-title: Ring
-subtitle: Jaise IRCTC aur Ring
-nodes: See | Contrast | Return
-captions: ring | clear | back
-pill: ok | focus
-step: 1. See | Ring batati hai focus kahan hai. | focus: 0
-step: 2. Contrast | Ring background se alag dikhti hai. | focus: 1
-step: 3. Return | Dialog band hone pe focus lautti hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The focus ring hai. Focus ring keyboard focus ki visible mark hai. Use hatane se user ki position chhup jaati hai. IRCTC Search pe ring dikhni chahiye jab tab wahan rukhe. Agar custom ring banao, use button ke against contrast chahiye. Dialog band hone ke baad focus us control pe lao jisne use khola. Bolte waqt ring ko mouse se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Stylesheet outline ko none kar deti hai taaki page saaf lage. Keyboard users position ki akeli mark kho dete hain. Visible ring rakho. Style kar sakte ho, hatao mat. IRCTC button ko visual cleanup ke liye ring nahi khoni chahiye. Main focus ring rakhta hoon. Page saaf dikhane ke liye use nahi hatata.
 
 ## 3. Errors
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a train search given a button name and a top-to-bottom tab order. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Errors
-subtitle: Jaise IRCTC galat station sirf laal se kaise nahi batate dikhaye
-nodes: Say | Tie | Colour
-captions: what | field | extra
-pill: ok | focus
-step: 1. Say | Text kehta hai kya galat hai. | focus: 0
-step: 2. Tie | Text us field se juda hai. | focus: 1
-step: 3. Colour | Colour extra hai, akela nahi. | focus: 2
-:::
-
 ### 3.1 Text
-
-:::steps
-title: Text
-subtitle: Jaise IRCTC aur Text
-nodes: Say | Tie | Colour
-captions: what | field | extra
-pill: ok | focus
-step: 1. Say | Text kehta hai kya galat hai. | focus: 0
-step: 2. Tie | Text us field se juda hai. | focus: 1
-step: 3. Colour | Colour extra hai, akela nahi. | focus: 2
-:::
 
 An error message woh idea hai jiska naam pehle lena chahiye. Error message field se juda text hai. Colour use support kar sakta hai. Colour akela signal nahi ho sakta. IRCTC ko kehna chahiye station nahi mila, sirf box laal nahi karna. Focus pehli error pe lao ya use announce karo, taaki user khoje nahi. Akela message placeholder mein mat rakho. Bolte waqt text ko colour se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -206,70 +97,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Box laal ho jaata hai 
 
 ### 3.2 Keyboard pehle
 
-:::steps
-title: Keyboard pehle
-subtitle: Jaise IRCTC aur Keyboard pehle
-nodes: Reach | Press | Leave
-captions: tab | enter | esc
-pill: ok | focus
-step: 1. Reach | Har kaam tab se pahunchta hai. | focus: 0
-step: 2. Press | Button Enter se chalta hai. | focus: 1
-step: 3. Leave | Dialog se bahar nikalne ka raasta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Keyboard first hai. Flow aisa design karo ki tab, enter, aur escape use poora karein. Sirf mouse wala path adhoora hai. IRCTC search fields tak tab aur Search pe enter se chalna chahiye. Custom dropdown ko arrow keys chahiye, sirf click nahi. Screen ko done kehne se pehle keyboard se test karo. Bolte waqt keyboard ko mouse se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Date picker sirf click pe khulta hai aur user ko bina escape ke phansa deta hai. Keyboard path nahi tha aur bahar nikalne ka raasta nahi tha. Use keyboard se kholo aur escape se band karo, focus wapas lao. IRCTC date control ko keyboard nahi phansaana chahiye. Flow keyboard se chalta hai, bahar nikalne ke raaste ke saath.
 
 ## 4. Kaise bolein
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a train search given a button name and a top-to-bottom tab order. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise IRCTC tree naam aur tab ko kaise bolein dikhaye
-nodes: Tree | Order | Error
-captions: node | tab | text
-pill: ok | focus
-step: 1. Tree | Node ka role name aur state hota hai. | focus: 0
-step: 2. Order | Tab visual order follow karta hai. | focus: 1
-step: 3. Error | Error text hai, sirf colour nahi. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise IRCTC aur Teen points
-nodes: Tree | Order | Error
-captions: node | tab | text
-pill: ok | focus
-step: 1. Tree | Node ka role name aur state hota hai. | focus: 0
-step: 2. Order | Tab visual order follow karta hai. | focus: 1
-step: 3. Error | Error text hai, sirf colour nahi. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Accessibility tree define karo, tab order kaho, aur kaho errors text hain. IRCTC ki do files naam aur tab sequence dikhati hain. Agar woh poochein kya nahi hatana, to focus ring ka zikr karo. Company ka accessibility score quote mat karo. Bolte waqt tree ko score se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai page accessible hai kyunki woh framework use karti hai. Framework aapke button ka naam nahi rakhta aur tabs order nahi karta. Role, name, order, aur error text ki baat karo. IRCTC form ko modern framework mein bhi Search naam chahiye. Main control ka naam rakhta hoon, tabs order karta hoon, aur error likhta hoon.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise IRCTC aur Model
-nodes: Labels | Reader | Comment
-captions: name | real | node
-pill: ok | focus
-step: 1. Labels | Model naam aur order print karta hai. | focus: 0
-step: 2. Reader | Asli screen reader alag tool hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files naam aur tab sequence print karti hain. Yeh screen reader nahi chalate. ControlName.js aur TabOrder.js IRCTC lesson hain. button:Search role plus name ka lesson label hai. App mein asli button element role deta hai, aur label naam deta hai. Bolte waqt label ko screen reader se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

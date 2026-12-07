@@ -14,38 +14,7 @@ Without the collection this assert has no home. The home is the create request, 
 
 ## 1. The status check
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: The status check
-subtitle: Like PhonePe showing 200 and 500
-nodes: Pass | Fail | Home | Word
-captions: 200 | 500 | create | line
-pill: ok | focus
-step: 1. Pass | 200 is pass status 200. | focus: 0
-step: 2. Fail | 500 is fail status 500. | focus: 1
-step: 3. Home | This test belongs to the create request. | focus: 2
-step: 4. Word | The line includes the number. | focus: 3
-:::
-
 ### 1.1 Two numbers
-
-:::steps
-title: Two numbers
-subtitle: Like PhonePe and Two numbers
-nodes: Pass | Fail | Home | Word
-captions: 200 | 500 | create | line
-pill: ok | focus
-step: 1. Pass | 200 is pass status 200. | focus: 0
-step: 2. Fail | 500 is fail status 500. | focus: 1
-step: 3. Home | This test belongs to the create request. | focus: 2
-step: 4. Word | The line includes the number. | focus: 3
-:::
 
 PostmanCheck looks only at the status. 200 is the expected result on this happy path. If 500 arrives, the line fails and includes the actual number so you can recall the family: 500 is server. A collect like PhonePe might return 200. You claim no code of theirs. You keep 200 as the lesson expected result. If a create expects 201, this program has the wrong expected result. The sample stays locked at 200. Write 201 in a new class. Do not edit the old file. Both lines are fixed. There is no HTTP call.
 
@@ -79,18 +48,6 @@ fail status 500
 
 ### 1.2 The body check
 
-:::steps
-title: The body check
-subtitle: Like PhonePe and The body check
-nodes: Has | Miss | Key | Split
-captions: id | none | 10 | status
-pill: ok | focus
-step: 1. Has | id=10 is pass id 10. | focus: 0
-step: 2. Miss | Without id, the line is fail missing id. | focus: 1
-step: 3. Key | Only id is checked. | focus: 2
-step: 4. Split | State can be a separate check. | focus: 3
-:::
-
 PostmanBody looks for contains id=10. The first string has the id, so pass. The second has only state=PLACED, so fail missing id. A present state does not replace the id. A payment id like PhonePe is its own field. Do not make state the pass condition of this check. A separate test: body has state PLACED. Two tests, two fails. Even if one string contains two keys, two asserts are better. One assert hides two questions. The atomic rule from UI applies here too.
 
 contains can be loose. id=10 can also match inside id=100 if you only search a shorter piece. The lesson id=10 is fine because the sample is small. The real parser comes later as BodyCheck, which splits key=value. Postman tests are modeled with contains for now. Know the limit. There is no long PhonePe JSON here. You use a semicolon body so you can read it without a library. A JSON library is not this chapter's jar. A string is enough. When the key sits on a boundary, use a parser, not contains.
@@ -123,38 +80,7 @@ fail missing id
 
 ## 2. The test name
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: The test name
-subtitle: Like PhonePe showing write the behaviour
-nodes: Status | Body | Request | Folder
-captions: 200 | id | create | orders
-pill: ok | focus
-step: 1. Status | The name is status is 200. | focus: 0
-step: 2. Body | The name is body has id 10. | focus: 1
-step: 3. Request | The request is create. | focus: 2
-step: 4. Folder | The folder is orders. | focus: 3
-:::
-
 ### 2.1 A strong name
-
-:::steps
-title: A strong name
-subtitle: Like PhonePe and A strong name
-nodes: Status | Body | Request | Folder
-captions: 200 | id | create | orders
-pill: ok | focus
-step: 1. Status | The name is status is 200. | focus: 0
-step: 2. Body | The name is body has id 10. | focus: 1
-step: 3. Request | The request is create. | focus: 2
-step: 4. Folder | The folder is orders. | focus: 3
-:::
 
 The name matters when the test fails. Reading status is 200 tells you what broke. Reading test1 tells you nothing. A suite like PhonePe can hold a hundred tests. The name is the first help. The collection request name is the second help. Write both. If the folder is negative, the name should sound negative too: empty amount is 400. Do not hide a negative behind a happy-path name. The program line pass status 200 is already in that style. Make your test title the same style.
 
@@ -162,56 +88,13 @@ No secret in the name. No token value in the name. id 10 is a classroom value, s
 
 ### 2.2 Many tests on one request
 
-:::steps
-title: Many tests on one request
-subtitle: Like PhonePe and Many tests on one request
-nodes: One | Two | Order | Stop
-captions: status | body | both | enough
-pill: ok | focus
-step: 1. One | The first test is the status. | focus: 0
-step: 2. Two | The second test is the body. | focus: 1
-step: 3. Order | Status first, then the body. | focus: 2
-step: 4. Stop | Two are enough in this lesson. | focus: 3
-:::
-
 Two tests on one request are sound. Run the status first. If the status is 500, the body assert may be nonsense, and you still might run it so both show in the report. The lesson rule: if the status fails, skip the body check and write skipped because status. Do not turn skip into fail. A 500 response like PhonePe might be HTML, not JSON. The body assert would then say missing id, which is the wrong story. Status first. Then the body. The programs are separate so you can see both apart. A runner will skip later. For now, write the decision.
 
 Add a third test only when there is a third question, such as time under 800 ms. Do not stuff it into the status test. Performance is a different type, from the first track. There is no PhonePe latency number here. Do not make 800 a lesson on this page. Two asserts are enough. Too many asserts make one request like the 12-step UI case. Split them. Status is one. Body is one. Time comes later, in another chapter, with another tool.
 
 ## 3. Not a script
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Not a script
-subtitle: Like PhonePe showing the if is the test
-nodes: Editor | If | Out | Same
-captions: closed | check | lines | idea
-pill: ok | focus
-step: 1. Editor | The Postman editor is closed. | focus: 0
-step: 2. If | if status == 200 is the pass. | focus: 1
-step: 3. Out | Each program has its lines. | focus: 2
-step: 4. Same | The idea matches pm.test. | focus: 3
-:::
-
 ### 3.1 Why Java
-
-:::steps
-title: Why Java
-subtitle: Like PhonePe and Why Java
-nodes: Editor | If | Out | Same
-captions: closed | check | lines | idea
-pill: ok | focus
-step: 1. Editor | The Postman editor is closed. | focus: 0
-step: 2. If | if status == 200 is the pass. | focus: 1
-step: 3. Out | Each program has its lines. | focus: 2
-step: 4. Same | The idea matches pm.test. | focus: 3
-:::
 
 pm.test is a function where you write an expect. Here the function name is test and the expect is a println. Do not copy a script from a PhonePe workspace. You write an if. The concept-model comment says this is not Postman. The output is exact. If you paste their JavaScript into this file, it will not run as Java. Do not mix languages. A Java if is enough. When Postman is installed, write the same if in their syntax.
 
@@ -219,74 +102,19 @@ Tests are pass only when you have run them. Saving them with the collection is n
 
 ### 3.2 The data
 
-:::steps
-title: The data
-subtitle: Like PhonePe and The data
-nodes: Status | Body | Both | None
-captions: int | string | given | socket
-pill: ok | focus
-step: 1. Status | The status is an int. | focus: 0
-step: 2. Body | The body is a string. | focus: 1
-step: 3. Both | You supply both. | focus: 2
-step: 4. None | No socket opens. | focus: 3
-:::
-
 The data is in your hands. That is why the test is deterministic. A live response can change tomorrow. The lesson response does not. A PhonePe sandbox is not the target here either. You will use a sandbox when you have a key and this is not the course page. This page has an int and a string. HeaderCheck will take demo-token later. For now, status and body. Neither program contains a URL. You can look and see. There is no URL. That is the review question in the assignment too.
 
 If the body is large, assert only the part that is the rule. Equal on the whole body is brittle. One extra space fails it. In JSON like PhonePe the field order can change. contains or a key read is better. The lesson body is small, so you can see the whole string. Still keep the key habit. id is one key. state is another. Separate asserts. The next REST Assured model will show the same thing under the name given when then, without the library.
 
 ## 4. A library next
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: A library next
-subtitle: Like PhonePe showing given when then
-nodes: Given | When | Then | If
-captions: setup | call | check | model
-pill: ok | focus
-step: 1. Given | Given is the setup. | focus: 0
-step: 2. When | When is the call. | focus: 1
-step: 3. Then | Then is the check. | focus: 2
-step: 4. If | Here an if does the check. | focus: 3
-:::
-
 ### 4.1 The names
-
-:::steps
-title: The names
-subtitle: Like PhonePe and The names
-nodes: Given | When | Then | If
-captions: setup | call | check | model
-pill: ok | focus
-step: 1. Given | Given is the setup. | focus: 0
-step: 2. When | When is the call. | focus: 1
-step: 3. Then | Then is the check. | focus: 2
-step: 4. If | Here an if does the check. | focus: 3
-:::
 
 REST Assured says given, when, then. Given is headers and body. When is POST. Then is status and field. In this course when is not a call. Then is the same if you wrote in PostmanCheck. There is no PhonePe client library here. The next chapter, with Amazon as the story, will model that name. First understand that then means assert. The name is pretty. The work is still status and body. The tool will change. The work will not.
 
 Assignment: a new class that prints pass status 201 on 201 and fail status 404 on 404. A second method passes on state=PLACED and fails on an empty body. Concept model. Do not edit PostmanCheck.java. Do not write a PhonePe URL. Four lines, or two and two from two methods. When they match, you are ready for the REST Assured name, not for the library. The library will stay missing. The if will stay.
 
 ### 4.2 What you say
-
-:::steps
-title: What you say
-subtitle: Like PhonePe and What you say
-nodes: Home | Status | Body | Truth
-captions: create | 200 | id | model
-pill: ok | focus
-step: 1. Home | The test sits on the create request. | focus: 0
-step: 2. Status | 200 passes, 500 fails. | focus: 1
-step: 3. Body | id=10 passes, missing fails. | focus: 2
-step: 4. Truth | The script editor did not open. | focus: 3
-:::
 
 One minute: you put asserts on a named request. Status 200 passes and 500 fails. Body id 10 passes and a missing id fails. You did not open Postman. PhonePe is the story. The codes are a lesson. Then show the four lines from the two programs. That is enough. Do not recite pm.test syntax until the editor is open. Say the idea. The idea is one check, one question, and an exact output.
 

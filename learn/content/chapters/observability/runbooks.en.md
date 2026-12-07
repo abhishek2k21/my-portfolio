@@ -15,36 +15,7 @@ The owner is the checkout-primary role, which matches the on-call chapter. There
 
 ## 1. First check then next
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: First check then next
-subtitle: Like IRCTC showing one page
-nodes: Check | Next | Stop
-captions: check | next | stop
-pill: ok | focus
-step: 1. Check | Check means look first. | focus: 0
-step: 2. Next | Next is one action. | focus: 1
-step: 3. Stop | Stop if you are not sure. | focus: 2
-:::
-
 ### 1.1 Order
-
-:::steps
-title: Order
-subtitle: Like IRCTC and Order
-nodes: Check | Next | Stop
-captions: check | next | stop
-pill: ok | focus
-step: 1. Check | Check means look first. | focus: 0
-step: 2. Next | Next is one action. | focus: 1
-step: 3. Stop | Stop if you are not sure. | focus: 2
-:::
 
 The first check is a trace or an error log, so you avoid a blind rollback. Keep one next step. A file with ten steps is not read on a page. The sample stops at two actions. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -52,53 +23,13 @@ If the check shows something else, do not run the next step. Stop and tell the i
 
 ### 1.2 Rollback
 
-:::steps
-title: Rollback
-subtitle: Like IRCTC and Rollback
-nodes: Last | Demo | Care
-captions: last | demo | care
-pill: ok | focus
-step: 1. Last | Last change goes back. | focus: 0
-step: 2. Demo | The demo name is clear. | focus: 1
-step: 3. Care | Care on production. | focus: 2
-:::
-
 Rollback means going back to the last known good change. The sample says last demo change so nobody thinks it is a real release. A production rollback happens when you have the artifact the tests saw. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 A database migration rollback is different. The sample leaves it out. Learn an app-change rollback first. Do not write a data-loss step in the runbook without a warning. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. Owner is a role
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Owner is a role
-subtitle: Like IRCTC showing checkout-primary
-nodes: Owner | Update | Leave
-captions: owner | update | leave
-pill: ok | focus
-step: 1. Owner | The owner is a role. | focus: 0
-step: 2. Update | The role updates it. | focus: 1
-step: 3. Leave | Leave names out. | focus: 2
-:::
-
 ### 2.1 Role
-
-:::steps
-title: Role
-subtitle: Like IRCTC and Role
-nodes: Owner | Update | Leave
-captions: owner | update | leave
-pill: ok | focus
-step: 1. Owner | The owner is a role. | focus: 0
-step: 2. Update | The role updates it. | focus: 1
-step: 3. Leave | Leave names out. | focus: 2
-:::
 
 If the owner is one person's name, the runbook dies when they are away. With a role, any primary can update it. The sample keeps checkout-primary. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -106,53 +37,13 @@ Keep the runbook in git so it gets review. A hidden wiki page is not found durin
 
 ### 2.2 Severity label
 
-:::steps
-title: Severity label
-subtitle: Like IRCTC and Severity label
-nodes: Sev | Label | NotCount
-captions: sev | label | notcount
-pill: ok | focus
-step: 1. Sev | sev2 is a lesson label. | focus: 0
-step: 2. Label | The label is not impact. | focus: 1
-step: 3. NotCount | NotCount means no number. | focus: 2
-:::
-
 sev2 in this lesson means user impact but not the whole site down. Your scale can differ. The sample does not give a number of users. The label is only for routing. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Do not join sev to an IRCTC passenger count. That is their data and it is not here. The lesson label is enough. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. Keep it short
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Keep it short
-subtitle: Like IRCTC showing readable on a page
-nodes: Short | Link | Fresh
-captions: short | link | fresh
-pill: ok | focus
-step: 1. Short | Short means two steps. | focus: 0
-step: 2. Link | The link is the dashboard. | focus: 1
-step: 3. Fresh | Fresh means you review it. | focus: 2
-:::
-
 ### 3.1 Length
-
-:::steps
-title: Length
-subtitle: Like IRCTC and Length
-nodes: Short | Link | Fresh
-captions: short | link | fresh
-pill: ok | focus
-step: 1. Short | Short means two steps. | focus: 0
-step: 2. Link | The link is the dashboard. | focus: 1
-step: 3. Fresh | Fresh means you review it. | focus: 2
-:::
 
 A long runbook goes stale. Have the role read it once a quarter. The sample has no date. Put your own date on. Do not copy one from here. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -160,53 +51,13 @@ Keep a link to the dashboard or the trace, not a screenshot. A screenshot sticks
 
 ### 3.2 No secrets
 
-:::steps
-title: No secrets
-subtitle: Like IRCTC and No secrets
-nodes: Host | Token | Role
-captions: host | token | role
-pill: ok | focus
-step: 1. Host | The host should be a placeholder. | focus: 0
-step: 2. Token | The token is not in the file. | focus: 1
-step: 3. Role | The role is enough. | focus: 2
-:::
-
 Do not write a production hostname or a token in the runbook. They will enter git. The sample has only action names. Write a command when it is safe and does not ask for a secret. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 If you need a command, keep it in a separate private store and name it in the runbook. That command is not here. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the YAML
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Read the YAML
-subtitle: Like IRCTC showing five keys
-nodes: Title | Owner | Next
-captions: title | owner | next
-pill: ok | focus
-step: 1. Title | The title is checkout-5xx. | focus: 0
-step: 2. Owner | The owner is a role. | focus: 1
-step: 3. Next | Next is rollback. | focus: 2
-:::
-
 ### 4.1 Keys
-
-:::steps
-title: Keys
-subtitle: Like IRCTC and Keys
-nodes: Title | Owner | Next
-captions: title | owner | next
-pill: ok | focus
-step: 1. Title | The title is checkout-5xx. | focus: 0
-step: 2. Owner | The owner is a role. | focus: 1
-step: 3. Next | Next is rollback. | focus: 2
-:::
 
 Five keys: title, owner, first_check, next, and severity. The example output reads those and says no secret and no user count. YAML uses two spaces. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ checkout-5xx is a lesson title. It is not a count of IRCTC 5xx responses. Start 
 
 ### 4.2 Use it
 
-:::steps
-title: Use it
-subtitle: Like IRCTC and Use it
-nodes: Page | Open | Do
-captions: page | open | do
-pill: ok | focus
-step: 1. Page | The page arrives. | focus: 0
-step: 2. Open | Open the runbook. | focus: 1
-step: 3. Do | Do the first check. | focus: 2
-:::
-
 In a drill, read the runbook without a real page and say the first check. That shows whether a link is broken. No drill time is given here. You choose it. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 The incident chapter will use this runbook together with severity. The shape of the file is enough for now. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Config
-subtitle: Like IRCTC reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like IRCTC keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This runbook YAML is a real shape. There is no trace count, outage cost, or private phone number here. This site does not start Jaeger or a collector.
 
@@ -283,16 +95,6 @@ no secret and no user count
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like IRCTC running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

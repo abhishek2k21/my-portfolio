@@ -16,38 +16,18 @@ Main examples chhote rakhunga. Phone book teen baar `put` karta hai aur do keys 
 
 Backend job mein yahi table roz aata hai. User id se profile, item code se price, word se uska count. Database bhi aksar ek key se row dhoondhti hai. Yahan ki aadat seedhi hai. Pehle key socho, phir value socho. Same key pe naya `put` nayi value hai, naya dost nahi.
 
+:::diagram
+title: HashMap ka teaching bin
+caption: Yeh chhota bin picture hai, kisi product ka data nahi. Key ka teaching hash bin choose karta hai. java aur jar ek hi bin mein chain hain. map alag bin mein hai.
+lane: bin 0 empty
+lane: bin 1 | map
+lane: bin 2 | java | jar
+lane: bin 3 empty
+:::
+
 ## 1. Key and value
 
-:::company
-name: Swiggy
-hi: Swiggy restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
-en: Swiggy looks up a kitchen from a restaurant id. That is the same idea as a map. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Id to kitchen
-subtitle: Jaise Swiggy ek restaurant id se kitchen dhundhe
-nodes: Id | Map | Kitchen
-captions: key | lookup | value
-pill: ok | one pair
-step: 1. Id key hai | Customer restaurant choose karta hai | focus: 0
-step: 3. Kitchen value hai | Ek id ek kitchen rakhti hai | focus: 2
-step: 2. Map | "Id to kitchen" mein Map Id aur Kitchen ke beech hai. Neeche likha "lookup" batata hai ki is stop pe kya dekhna hai: Map ka matlab yahan lookup hai. | focus: 1
-:::
-
 ### 1.1 Not a list
-
-:::steps
-title: Not a list
-subtitle: Jaise Not a list ko chhote example se trace karo
-nodes: get(0) | "Abhishek" | "91111" | "chawal"
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. get(0) | Jagah ka number hota hai: 0, phir 1, phir 2. | focus: 0
-step: 2. "Abhishek" | Aap bolte ho to pehla item milta hai. | focus: 1
-step: 3. "91111" | Agar Riya ka number us line mein kahin hai aur aap index bhool gaye, to aapko har item dekhna padega. | focus: 2
-step: 4. "chawal" | Set mein same value do baar nahi rehti, lekin "Riya ka number kya hai" uska sawal nahi hota. | focus: 3
-:::
 
 List ek line hai. Jagah ka number hota hai: 0, phir 1, phir 2. Aap `get(0)` bolte ho to pehla item milta hai. Agar Riya ka number us line mein kahin hai aur aap index bhool gaye, to aapko har item dekhna padega. Set usse alag hai. Set mein same value do baar nahi rehti, lekin "Riya ka number kya hai" uska sawal nahi hota. Set sirf value rakhta hai.
 
@@ -75,36 +55,7 @@ Ek aur aadat: key ko map mein daalne ke baad mat badlo. String badalta nahi, woh
 
 ## 2. HashMap habits
 
-:::company
-name: Netflix
-hi: Netflix restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh khule mein dikhta hai: viewer play dabata hai aur woh title stream hona shuru hota hai.
-en: Netflix looks up a kitchen from a restaurant id. That is the same idea as a map. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Same id, new note
-subtitle: Jaise Netflix usi restaurant id pe naya kitchen note kare
-nodes: Id | Put | Kitchen
-captions: key | overwrite | last
-pill: ok | replace
-step: 1. Pehli put note karti hai | Id ke saath purana kitchen | focus: 0
-step: 2. Doosri put badal deti hai | Size nahi badhta, value nayi hai | focus: 1
-step: 3. Kitchen | "Same id, new note" mein Kitchen aakhri stop hai, Put ke baad. Neeche likha "last" batata hai ki is stop pe kya dekhna hai: Kitchen ka matlab yahan last hai. | focus: 2
-:::
-
 ### 2.1 Same key overwrites
-
-:::steps
-title: Same key overwrites
-subtitle: Jaise Same key overwrites ko chhote example se trace karo
-nodes: put | String | ArrayList.add | size()
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. put | Same key pe doosri baar karoge to purani value hatt jaati hai. | focus: 0
-step: 2. String | Phone book mein pehla Abhishek ko 90000 deta hai. | focus: 1
-step: 3. ArrayList.add | Teesra usi key pe 91111 likh deta hai. | focus: 2
-step: 4. size() | Beech mein Riya ka 80000 apni jagah rehta hai. | focus: 3
-:::
 
 Same key pe doosri baar `put` karoge to purani value hatt jaati hai. Nayi row nahi banti. Phone book mein pehla `put` Abhishek ko 90000 deta hai. Teesra `put` usi key pe 91111 likh deta hai. Beech mein Riya ka 80000 apni jagah rehta hai. Map mein Abhishek ek hi baar hai. Uske paas naya number hai. Purana number kahin save nahi hua. Agar dono numbers chahiye, to value ek list honi chahiye, ya do alag keys. Is program ki value ek `String` hai, isliye ek number jeetta hai: jo last `put` hua.
 
@@ -190,36 +141,7 @@ Pehli baar `java`: default 0, put 1. Phir `sql`: default 0, put 1. Phir `java` d
 
 ## 3. Walking the map
 
-:::company
-name: IRCTC
-hi: IRCTC restaurant id se kitchen dhoondh sake. Id key hai, kitchen value hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
-en: IRCTC looks up a kitchen from a restaurant id. That is the same idea as a map. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Walk every pair
-subtitle: Jaise IRCTC har id aur kitchen ek saath dekhe
-nodes: Entry | Id | Kitchen
-captions: entrySet | key | value
-pill: ok | walk
-step: 1. Entry pair hai | Id aur kitchen ek saath milte hain | focus: 0
-step: 2. Sorted alag choice hai | TreeMap tab jab key order chahiye | focus: 1
-step: 3. Kitchen | "Walk every pair" mein Kitchen aakhri stop hai, Id ke baad. Neeche likha "value" batata hai ki is stop pe kya dekhna hai: Kitchen ka matlab yahan value hai. | focus: 2
-:::
-
 ### 3.1 entrySet
-
-:::steps
-title: entrySet
-subtitle: Jaise entrySet ko chhote example se trace karo
-nodes: entrySet | getKey() | getValue() | main
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. entrySet | Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi. | focus: 0
-step: 2. getKey() | Woh set hai jisme har item ek entry hai. | focus: 1
-step: 3. getValue() | Entry pe naam deta hai aur uske saath wali value. | focus: 2
-step: 4. main | Phone book ho to key dost ka naam hai aur value number. | focus: 3
-:::
 
 Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi. Uske liye `entrySet` hai. Woh set hai jisme har item ek entry hai. Entry pe `getKey()` naam deta hai aur `getValue()` uske saath wali value. Phone book ho to key dost ka naam hai aur value number. Word count ho to key word hai aur value count.
 
@@ -239,18 +161,6 @@ Agar is loop ke andar `println` laga do aur map `HashMap` ho, to lines ka order 
 `values()` sirf values deta hai, keys ke bina. Phone numbers ki list chahiye aur naam nahi, tab woh kaam aata hai. Count ya pair dekhna ho to `entrySet` zyada useful hai, kyunki key batati hai yeh number kis cheez ka hai.
 
 ### 3.2 TreeMap is sorted keys
-
-:::steps
-title: TreeMap is sorted keys
-subtitle: Jaise TreeMap is sorted keys ko chhote example se trace karo
-nodes: TreeMap | Map | put | get
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. TreeMap | Farak yeh hai ki keys sorted rehti hain. | focus: 0
-step: 2. Map | String keys hon to walk A se Z ki taraf jaata hai. | focus: 1
-step: 3. put | Integer keys hon to chhota number pehle aata hai. | focus: 2
-step: 4. get | Agar phone book hota aur keys Abhishek aur Riya hoti, to walk pehle Abhishek phir Riya deta, spelling ke order mein. | focus: 3
-:::
 
 `TreeMap` bhi `Map` hai. `put` aur `get` uspe bhi hain. Farak yeh hai ki keys sorted rehti hain. String keys hon to walk A se Z ki taraf jaata hai. Integer keys hon to chhota number pehle aata hai. Agar phone book `TreeMap` hota aur keys Abhishek aur Riya hoti, to walk pehle Abhishek phir Riya deta, spelling ke order mein. `HashMap` yeh order nahi maanta.
 

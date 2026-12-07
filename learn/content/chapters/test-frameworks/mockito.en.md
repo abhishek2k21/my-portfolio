@@ -14,38 +14,7 @@ A fresher tests by sending a real email. That is slow and it depends on the outs
 
 ## 1. The counter
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: The counter
-subtitle: Like Netflix showing one and zero
-nodes: Send | Count | Pass | Text
-captions: once | 1 | line | saved
-pill: ok | focus
-step: 1. Send | send order saved once. | focus: 0
-step: 2. Count | sends becomes 1. | focus: 1
-step: 3. Pass | pass send called 1. | focus: 2
-step: 4. Text | The text is an argument, not the assert. | focus: 3
-:::
-
 ### 1.1 One call
-
-:::steps
-title: One call
-subtitle: Like Netflix and One call
-nodes: Send | Count | Pass | Text
-captions: once | 1 | line | saved
-pill: ok | focus
-step: 1. Send | send order saved once. | focus: 0
-step: 2. Count | sends becomes 1. | focus: 1
-step: 3. Pass | pass send called 1. | focus: 2
-step: 4. Text | The text is an argument, not the assert. | focus: 3
-:::
 
 MockNotify starts sends at 0. send makes it 1. If it equals 1, pass. A Netflix notification should go once, not twice and not zero. The classroom has no twice test. You ask for an exact count. times(1) is that. The text order saved is not in the result, because the question is the count, not the text. The text can be a separate assert. Do not merge them. One question: how many times. The sample is once.
 
@@ -81,18 +50,6 @@ pass send called 1
 
 ### 1.2 A miss
 
-:::steps
-title: A miss
-subtitle: Like Netflix and A miss
-nodes: Save | Zero | Fail | Bug
-captions: no send | 0 | line | real
-pill: ok | focus
-step: 1. Save | save does not call send. | focus: 0
-step: 2. Zero | The counter stays 0. | focus: 1
-step: 3. Fail | fail send called 0. | focus: 2
-step: 4. Bug | This is a feature bug. | focus: 3
-:::
-
 save inside MockMiss does not call send. The comment says no send on this path. The counter is 0. The line is fail send called 0. If mail does not go after a Netflix save, the user does not know. The UI can show success. Verify will show fail. You keep both asserts. A UI pass alone can be a lie. A counter without the save is also thin. The sample calls save and then looks at the count. That is the order. Action first, then verify.
 
 Do not treat 0 as pass. Sometimes people say no error appeared. No error is not the same as send happened. A silent fail like Netflix is exactly that. Your fail line catches it. You could write expected 1 actual 0. The sample is short: fail send called 0. There is a number. Not a bare fail. The assertions format is here too. The count is also an actual value.
@@ -127,38 +84,7 @@ fail send called 0
 
 ## 2. What a mock is
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: What a mock is
-subtitle: Like Netflix showing fake behaviour
-nodes: Fake | Real | Slow | Fast
-captions: counter | mail | no | yes
-pill: ok | focus
-step: 1. Fake | The counter is the fake notifier. | focus: 0
-step: 2. Real | Real mail does not go. | focus: 1
-step: 3. Slow | Real mail is slow. | focus: 2
-step: 4. Fast | The counter is fast and deterministic. | focus: 3
-:::
-
 ### 2.1 Not the real one
-
-:::steps
-title: Not the real one
-subtitle: Like Netflix and Not the real one
-nodes: Fake | Real | Slow | Fast
-captions: counter | mail | no | yes
-pill: ok | focus
-step: 1. Fake | The counter is the fake notifier. | focus: 0
-step: 2. Real | Real mail does not go. | focus: 1
-step: 3. Slow | Real mail is slow. | focus: 2
-step: 4. Fast | The counter is fast and deterministic. | focus: 3
-:::
 
 A mock stands in for a real collaborator. A real notifier would be SMTP. That is a network, and this course forbids it. The counter is local. There is no Netflix provider URL here. You write send yourself and it only increments a number. That is the stub. Verify is a separate step, the if. Mockito does both: stub and verify. You see them apart. The stub counted send. Verify asked for 1. In the miss, the stub is save, which does not count. Verify still asks for 1. The fail is correct.
 
@@ -166,56 +92,13 @@ A spy wraps a real object. There is no spy here. You keep a full fake. Half-real
 
 ### 2.2 How many times
 
-:::steps
-title: How many times
-subtitle: Like Netflix and How many times
-nodes: Zero | One | Two | Exact
-captions: miss | ok | bug | number
-pill: ok | focus
-step: 1. Zero | 0 is a miss. | focus: 0
-step: 2. One | 1 is expected. | focus: 1
-step: 3. Two | 2 is a different bug. | focus: 2
-step: 4. Exact | Write the exact count. | focus: 3
-:::
-
 times(1) and times(2) differ. Two sends are a double mail. A Netflix user will dislike two mails. The sample has no 2. In a new class you can call send twice and show fail expected 1 actual 2. Zero is different, never. Two is different, too many. One fail word hides both. Write the number. MockMiss shows 0. MockNotify shows 1. The third would be 2. Three counts, three meanings.
 
 The argument is verified too. order saved versus order failed. The sample does not check the text. The count is enough in this chapter. A Netflix template id is a separate assert. Do not merge it until that is the chapter. Count once. Then the text. In a new class you can equals the text. Do not turn the old programs into a text assert. Their output is locked on the count.
 
 ## 3. What you do not do
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: What you do not do
-subtitle: Like Netflix showing network and a shared static
-nodes: Mail | Http | Sleep | Reset
-captions: no | no | no | yes
-pill: ok | focus
-step: 1. Mail | No mail. | focus: 0
-step: 2. Http | No HTTP. | focus: 1
-step: 3. Sleep | No sleep. | focus: 2
-step: 4. Reset | If there are two tests, set the counter to 0. | focus: 3
-:::
-
 ### 3.1 Closed
-
-:::steps
-title: Closed
-subtitle: Like Netflix and Closed
-nodes: Mail | Http | Sleep | Reset
-captions: no | no | no | yes
-pill: ok | focus
-step: 1. Mail | No mail. | focus: 0
-step: 2. Http | No HTTP. | focus: 1
-step: 3. Sleep | No sleep. | focus: 2
-step: 4. Reset | If there are two tests, set the counter to 0. | focus: 3
-:::
 
 Do not open a network even in the name of Mockito. There is no Netflix API call here. The counter is local. Do not wait for mail with sleep. That is flaky. You see the number at once. It is deterministic. If you write two test methods, set sends = 0 first. Otherwise the second fail will be wrong. The sample is one main. In the assignment, if there are two checks, show the reset. The old file is one check. Do not change it.
 
@@ -223,74 +106,19 @@ Do not mock a real object that is your own code and is cheap. Do not mock total.
 
 ### 3.2 Close of the track
 
-:::steps
-title: Close of the track
-subtitle: Like Netflix and Close of the track
-nodes: Method | Assert | Rows | Verify
-captions: junit | equals | three | count
-pill: ok | focus
-step: 1. Method | A test was a method. | focus: 0
-step: 2. Assert | The message had numbers. | focus: 1
-step: 3. Rows | Three rows in one loop. | focus: 2
-step: 4. Verify | The count is one verify. | focus: 3
-:::
-
 The framework track closes. You saw a JUnit method, an assert message, three data rows, a fixed parallel join, a TestNG group, and now a mock counter. Netflix mail did not go out. Nobody's jar ran. You can show all of this with an if, an array, and an int. The next track is performance, code none, because JMeter and k6 will not start here. The numbers there will be lesson assumptions. Here the numbers are exact: 1 and 0.
 
 Assignment: a new class that calls send twice and prints fail expected 1 actual 2, and a separate check that prints fail send called 0 when the counter is 0. Write the concept-model comment. Do not edit MockNotify.java. Do not send mail and do not write a Netflix URL. Two lines are enough. If both checks share one static counter, show sends = 0 between them, or the second check will pick up the first number.
 
 ## 4. What you say
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: What you say
-subtitle: Like Netflix showing times one
-nodes: Fake | One | Zero | No
-captions: counter | pass | fail | mail
-pill: ok | focus
-step: 1. Fake | The counter is the fake. | focus: 0
-step: 2. One | 1 is pass. | focus: 1
-step: 3. Zero | 0 is fail. | focus: 2
-step: 4. No | Mail did not go. | focus: 3
-:::
-
 ### 4.1 One minute
-
-:::steps
-title: One minute
-subtitle: Like Netflix and One minute
-nodes: Fake | One | Zero | No
-captions: counter | pass | fail | mail
-pill: ok | focus
-step: 1. Fake | The counter is the fake. | focus: 0
-step: 2. One | 1 is pass. | focus: 1
-step: 3. Zero | 0 is fail. | focus: 2
-step: 4. No | Mail did not go. | focus: 3
-:::
 
 One minute: you verify that send was called once. A miss prints fail send called 0. You do not send real mail. Netflix is the story. The jar is not here, so a counter is the mock. Then show both lines. That is enough. Do not write an SMTP host. Write the count.
 
 If they ask what twice means, say it is a different bug, expected 1 actual 2, and it will show in a new class. Zero means never. Two means too many. Both are fails, but the reason differs. A Netflix user dislikes two mails and also dislikes zero mail. You ask for the exact times, not any number. That is verify, and the sample shows only 0 and 1 for now.
 
 ### 4.2 Remember
-
-:::steps
-title: Remember
-subtitle: Like Netflix and Remember
-nodes: Count | Reset | Outside | Exact
-captions: 1 | 0 | mail | number
-pill: ok | focus
-step: 1. Count | Exact 1. | focus: 0
-step: 2. Reset | 0 before two tests. | focus: 1
-step: 3. Outside | Mock the outside one. | focus: 2
-step: 4. Exact | 0 and 2 are different. | focus: 3
-:::
 
 Remember four lines. Ask for the exact count, not any number. Reset when two tests share one counter. Mock only the outside collaborator, such as mail, and not your own total. 0 and 2 are different bugs. Netflix is only the story. Mail did not go. That is the mockito chapter. The framework track ends here, without any jar.
 

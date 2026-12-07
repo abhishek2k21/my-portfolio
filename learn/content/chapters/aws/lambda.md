@@ -15,36 +15,7 @@ Sample function ka naam demo-order-hook hai, placeholder. Runtime nodejs20.x hai
 
 ## 1. Event in, result out
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Event in, result out
-subtitle: Jaise PhonePe ek event dikhaye
-nodes: Event | Handler | Result
-captions: event | handler | result
-pill: ok | focus
-step: 1. Event | Event input hai. | focus: 0
-step: 2. Handler | Handler function hai. | focus: 1
-step: 3. Result | Result output hai. | focus: 2
-:::
-
 ### 1.1 Handler
-
-:::steps
-title: Handler
-subtitle: Jaise PhonePe aur Handler
-nodes: Event | Handler | Result
-captions: event | handler | result
-pill: ok | focus
-step: 1. Event | Event input hai. | focus: 0
-step: 2. Handler | Handler function hai. | focus: 1
-step: 3. Result | Result output hai. | focus: 2
-:::
 
 Handler tab chalta hai jab koi event aaye, jaise ek HTTP call ya ek queue message. Sample event ka JSON nahi dikhata, taaki aap function config aur event payload ko alag rakho. Payload baad mein aapki app ka hoga. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
 
@@ -52,53 +23,13 @@ index.handler ek naming convention hai. index file hai, handler export hai. Aap 
 
 ### 1.2 No server to patch
 
-:::steps
-title: No server to patch
-subtitle: Jaise PhonePe aur No server to patch
-nodes: Runtime | Patch | Limit
-captions: runtime | patch | limit
-pill: ok | focus
-step: 1. Runtime | Runtime AWS deta hai. | focus: 0
-step: 2. Patch | Patch aapka OS kaam nahi. | focus: 1
-step: 3. Limit | Limit timeout aur memory hain. | focus: 2
-:::
-
 Aap EC2 ki tarah us machine pe SSH nahi karte. Runtime version aap choose karte ho, jaise nodejs20.x. Purana runtime baad mein hat jaata hai, isliye version ko docs se check karte rehna. Sample ek current LTS style naam dikhata hai, koi guarantee ki tarikh nahi. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
 
 Cold start ka matlab pehli call dheemi ho sakti hai jab environment naya bane. Main koi millisecond number nahi de raha, kyunki woh aapke package pe depend karta hai aur yahan measure nahi hua. Size chhota rakho. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Timeout and memory
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Timeout and memory
-subtitle: Jaise PhonePe do lesson numbers dikhaye
-nodes: Time | Memory | Choice
-captions: time | memory | choice
-pill: ok | focus
-step: 1. Time | Time 10 second hai. | focus: 0
-step: 2. Memory | Memory 256 MB hai. | focus: 1
-step: 3. Choice | Choice measured nahi. | focus: 2
-:::
-
 ### 2.1 Ten and 256
-
-:::steps
-title: Ten and 256
-subtitle: Jaise PhonePe aur Ten and 256
-nodes: Time | Memory | Choice
-captions: time | memory | choice
-pill: ok | focus
-step: 1. Time | Time 10 second hai. | focus: 0
-step: 2. Memory | Memory 256 MB hai. | focus: 1
-step: 3. Choice | Choice measured nahi. | focus: 2
-:::
 
 Timeout 10 ka matlab function ko 10 second se zyada nahi milta is sample mein. Lambi job ke liye yeh kam hai. MemorySize 256 MB bhi chhota lesson choice hai. CPU memory ke saath scale hota hai Lambda mein, lekin exact CPU percent yahan nahi likha. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
 
@@ -106,53 +37,13 @@ In numbers ko kisi production latency ka average mat banana. PhonePe ke time nah
 
 ### 2.2 Retries
 
-:::steps
-title: Retries
-subtitle: Jaise PhonePe aur Retries
-nodes: Event | Twice | Idempotent
-captions: event | twice | idempotent
-pill: ok | focus
-step: 1. Event | Event doosri baar aa sakta hai. | focus: 0
-step: 2. Twice | Twice chalna possible hai. | focus: 1
-step: 3. Idempotent | Idempotent handler safe hai. | focus: 2
-:::
-
 Kuch triggers event dubara bhejte hain agar function error de. Handler ko doosri baar safe hona chahiye, jaise same order id pe doosri baar charge na kare. Sample code yeh nahi dikhata, sirf idea hai. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
 
 Idempotent ka matlab same input pe doosri run nuksan na kare. Payment jaisi cheez mein yeh zaroori hai. Yahan koi payment call nahi hai. Demo naam hi rehne do. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
 
 ## 3. The role stays outside
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: The role stays outside
-subtitle: Jaise PhonePe bina role ARN dikhaye
-nodes: Role | ARN | Later
-captions: role | arn | later
-pill: ok | focus
-step: 1. Role | Role permission deta hai. | focus: 0
-step: 2. ARN | ARN account id rakhta hai. | focus: 1
-step: 3. Later | Later aap apna role lagate ho. | focus: 2
-:::
-
 ### 3.1 Why no Role
-
-:::steps
-title: Why no Role
-subtitle: Jaise PhonePe aur Why no Role
-nodes: Role | ARN | Later
-captions: role | arn | later
-pill: ok | focus
-step: 1. Role | Role permission deta hai. | focus: 0
-step: 2. ARN | ARN account id rakhta hai. | focus: 1
-step: 3. Later | Later aap apna role lagate ho. | focus: 2
-:::
 
 Lambda ko ek IAM role chahiye hota hai taaki woh logs likh sake ya kisi aur API ko call kare. Role ARN mein account id hoti hai. Sample Role field chhodta hai. Aap role banao, phir apna ARN lagao, yahan se copy nahi. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
 
@@ -160,53 +51,13 @@ Role ko least privilege do. Sirf logs ke liye basic execution kaafi hai jab tak 
 
 ### 3.2 Env and secrets
 
-:::steps
-title: Env and secrets
-subtitle: Jaise PhonePe aur Env and secrets
-nodes: Env | Secret | Store
-captions: env | secret | store
-pill: ok | focus
-step: 1. Env | Env config hai. | focus: 0
-step: 2. Secret | Secret value nahi. | focus: 1
-step: 3. Store | Store bahar rehta hai. | focus: 2
-:::
-
 Environment variables mein stage=demo jaisa non-secret rakh sakte ho. Token ki value mat rakhna. Sample JSON mein Environment block hai hi nahi, taaki koi placeholder secret bhi na dikhe. Secret manager ya parameter store use karo. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
 
 Logs mein event poora print mat karna agar usme personal data ho. Demo event mein fake id rakho. Real customer id se practice mat karna. Yeh page koi event bhejti nahi. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the JSON
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Read the JSON
-subtitle: Jaise PhonePe function config dikhaye
-nodes: Name | Runtime | Limit
-captions: name | runtime | limit
-pill: ok | focus
-step: 1. Name | Name placeholder hai. | focus: 0
-step: 2. Runtime | Runtime node hai. | focus: 1
-step: 3. Limit | Limit time aur memory hain. | focus: 2
-:::
-
 ### 4.1 Five fields
-
-:::steps
-title: Five fields
-subtitle: Jaise PhonePe aur Five fields
-nodes: Name | Runtime | Limit
-captions: name | runtime | limit
-pill: ok | focus
-step: 1. Name | Name placeholder hai. | focus: 0
-step: 2. Runtime | Runtime node hai. | focus: 1
-step: 3. Limit | Limit time aur memory hain. | focus: 2
-:::
 
 Fields: FunctionName, Runtime, Handler, Timeout, MemorySize. Role nahi, VPC config nahi, environment nahi. Itna isliye chhota hai taaki aap function ko event plus limits samjho. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Example output shape accepted kehta hai, role absent, numbers are lesson choices
 
 ### 4.2 What you add
 
-:::steps
-title: What you add
-subtitle: Jaise PhonePe aur What you add
-nodes: Code | Role | Event
-captions: code | role | event
-pill: ok | focus
-step: 1. Code | Code aap likhte ho. | focus: 0
-step: 2. Role | Role aap lagate ho. | focus: 1
-step: 3. Event | Event trigger baad mein. | focus: 2
-:::
-
 Pehle chhota handler likho jo event ka order id print kare, secret nahi. Phir role lagao jisme sirf logs hon. Phir trigger. VPC ke andar lambda tab daalna jab use private database chahiye, pehle din nahi. VPC config yahan nahi hai. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho.
 
 Company box PhonePe ka homepage hai. Unka function count, memory, ya latency yahan nahi hai. Sirf idea hai ki ek payments system event pe chhota function chala sakta hai. Private ARN mat banana. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
 
 ## 5. Commands aur config
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise PhonePe config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise PhonePe config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh Lambda function config asli request ka shape hai. Bucket name ho to woh placeholder hai, koi bana hua bucket nahi. Account id jaan boojh kar gayab hai. Neeche ka output example hai, kyunki yeh site AWS start nahi karti.
 
@@ -286,16 +98,6 @@ no account id
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise PhonePe ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

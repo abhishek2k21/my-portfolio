@@ -88,6 +88,7 @@ function isBlockStart(line) {
     line.trim() === ":::qa" ||
     line.trim() === ":::steps" ||
     line.trim() === ":::company" ||
+    line.trim() === ":::diagram" ||
     line.trim() === ":::speak" ||
     line.trim() === ":::answer" ||
     /^#{1,4}\s+/.test(line) ||
@@ -193,6 +194,36 @@ function parseBlocks(markdown) {
       }
       if (!linesOut.length) throw new Error("a :::speak block needs at least one line:");
       blocks.push({ type: "speak", voice, lines: linesOut });
+      continue;
+    }
+
+    if (line.trim() === ":::diagram") {
+      const buf = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== ":::") {
+        buf.push(lines[i]);
+        i += 1;
+      }
+      if (i >= lines.length) throw new Error("a :::diagram block is not closed with :::");
+      i += 1;
+      const diagram = { type: "diagram", title: "", caption: "", lanes: [], nodes: [], links: [] };
+      for (const row of buf) {
+        const match = row.match(/^(title|caption|lane|node|link):\s*(.*)$/);
+        if (!match) continue;
+        const value = match[2].trim();
+        if (match[1] === "title") diagram.title = value;
+        else if (match[1] === "caption") diagram.caption = value;
+        else if (match[1] === "lane") {
+          diagram.lanes.push(value.split("|").map((part) => part.trim()).filter(Boolean));
+        } else if (match[1] === "node") {
+          const parts = value.split("|").map((part) => part.trim());
+          diagram.nodes.push({ id: parts[0] || "", label: parts[1] || parts[0] || "", parent: parts[2] || "" });
+        } else if (match[1] === "link") {
+          const parts = value.split("|").map((part) => part.trim());
+          diagram.links.push({ from: parts[0] || "", to: parts[1] || "", label: parts[2] || "" });
+        }
+      }
+      blocks.push(diagram);
       continue;
     }
 
@@ -605,13 +636,6 @@ function renderCode(block) {
   return `<figure class="${klass}"><figcaption>${title}<button type="button" data-copy>Copy</button></figcaption><pre><code>${highlighted}</code></pre></figure>`;
 }
 
-const COMPANIES = [
-  "swiggy", "zomato", "flipkart", "paytm", "phonepe", "irctc", "ola", "zerodha",
-  "razorpay", "myntra", "google", "google maps", "amazon", "netflix", "uber", "whatsapp", "linkedin",
-];
-
-const NODE_COLORS = ["green", "blue", "purple", "amber", "red"];
-
 function renderCompany(block) {
   const url = /^https:\/\/[^\s]+$/.test(block.url || "")
     ? `<p class="company__link"><a href="${esc(block.url)}">${esc(block.url)}</a></p>`
@@ -638,21 +662,137 @@ function renderSpeak(block) {
   </div>`;
 }
 
-function renderSteps(block, lang) {
-  const prev = lang === "en" ? "Prev" : "Pichla";
-  const next = lang === "en" ? "Next" : "Aage";
-  const play = lang === "en" ? "Play" : "Chalao";
-  const pause = lang === "en" ? "Pause" : "Ruko";
-  const nodes = block.nodes
-    .map((label, index) => {
-      const caption = block.captions[index] || "";
-      const color = NODE_COLORS[index % NODE_COLORS.length];
-      return `<div class="node node--${color}" data-node="${index}"><span class="node__orb" aria-hidden="true">${index + 1}</span><strong>${esc(label)}</strong>${caption ? `<span>${esc(caption)}</span>` : ""}</div>${index < block.nodes.length - 1 ? '<span class="node__arrow" aria-hidden="true">→</span>' : ""}`;
-    })
-    .join("");
-  const pillClass = block.pillKind === "bad" ? "bad" : block.pillKind === "warn" ? "warn" : "ok";
-  const payload = JSON.stringify(block.steps).replaceAll("<", "\\u003c");
-  return `<figure class="diagram" data-steps aria-label="${esc(block.title)}"><p class="diagram__title">${esc(block.title)}</p><p class="diagram__sub">${esc(block.subtitle)}</p>${block.pill ? `<p class="diagram__pill diagram__pill--${pillClass}">${esc(block.pill)}</p>` : ""}<div class="diagram__nodes">${nodes}</div><div class="diagram__card" aria-live="polite"><strong class="diagram__step"></strong><p class="diagram__line"></p></div><div class="diagram__controls" role="group" aria-label="${esc(block.title)}"><button type="button" data-step="prev">${prev}</button><button type="button" data-step="play" data-play-label="${esc(play)}" data-pause-label="${esc(pause)}" aria-pressed="false">${play}</button><button type="button" data-step="next">${next}</button></div><script type="application/json" class="steps-data">${payload}</script></figure>`;
+function diagramLines(label) {
+  const text = String(label);
+  if (text.length <= 22) return [text];
+  const mid = Math.floor(text.length / 2);
+  let cut = text.lastIndexOf(" ", mid + 8);
+  if (cut < 6) cut = text.indexOf(" ", 6);
+  if (cut <= 0) return [text];
+  return [text.slice(0, cut), text.slice(cut + 1)];
+}
+
+function diagramBoxWidth(label) {
+  const longest = diagramLines(label).reduce((max, line) => Math.max(max, line.length), 0);
+  return Math.min(188, Math.max(72, Math.round(longest * 7.2 + 22)));
+}
+
+function renderDiagram(block) {
+  const gapX = 36;
+  const gapY = 48;
+  const pad = 8;
+  let rows = [];
+  if (block.nodes.length) {
+    const byId = new Map(block.nodes.map((node) => [node.id, node]));
+    const depthOf = new Map();
+    const depth = (id, guard = 0) => {
+      if (depthOf.has(id)) return depthOf.get(id);
+      if (guard > 24) return 0;
+      const node = byId.get(id);
+      const value = node && node.parent && byId.has(node.parent) ? depth(node.parent, guard + 1) + 1 : 0;
+      depthOf.set(id, value);
+      return value;
+    };
+    for (const node of block.nodes) depth(node.id);
+    const maxDepth = Math.max(0, ...depthOf.values());
+    rows = Array.from({ length: maxDepth + 1 }, (_, level) =>
+      block.nodes.filter((node) => depthOf.get(node.id) === level).map((node) => ({ ...node })),
+    );
+  } else {
+    rows = block.lanes.map((lane) => lane.map((label, index) => ({ id: "", label, parent: "", key: index })));
+  }
+
+  const boxH = 42;
+  const rowWidths = rows.map((row) =>
+    row.reduce((sum, node, index) => sum + diagramBoxWidth(node.label) + (index ? gapX : 0), 0),
+  );
+  const contentW = Math.max(160, ...rowWidths, 0);
+  const contentH = rows.length * boxH + Math.max(0, rows.length - 1) * gapY;
+  const placed = [];
+  rows.forEach((row, rowIndex) => {
+    const rowW = rowWidths[rowIndex] || 0;
+    let x = (contentW - rowW) / 2;
+    const y = rowIndex * (boxH + gapY);
+    for (const node of row) {
+      const w = diagramBoxWidth(node.label);
+      placed.push({ ...node, x, y, w, h: boxH });
+      if (node.id) node._box = placed[placed.length - 1];
+      x += w + gapX;
+    }
+  });
+  const byId = new Map();
+  if (block.nodes.length) {
+    let cursor = 0;
+    for (const row of rows) {
+      for (const node of row) {
+        byId.set(node.id, placed[cursor]);
+        cursor += 1;
+      }
+    }
+  }
+
+  const edges = block.nodes.length
+    ? (block.links.length
+      ? block.links
+      : block.nodes.filter((node) => node.parent).map((node) => ({ from: node.parent, to: node.id, label: "" })))
+    : [];
+
+  const drawings = [];
+  const arrow = (x1, y1, x2, y2) => {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const head = 7;
+    const hx = x2 - ux * head;
+    const hy = y2 - uy * head;
+    const px = -uy;
+    const py = ux;
+    drawings.push(`<line class="fig__edge" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" />`);
+    drawings.push(`<polygon class="fig__head" points="${x2.toFixed(1)},${y2.toFixed(1)} ${(hx + px * 4).toFixed(1)},${(hy + py * 4).toFixed(1)} ${(hx - px * 4).toFixed(1)},${(hy - py * 4).toFixed(1)}" />`);
+  };
+
+  if (!block.nodes.length) {
+    placed.forEach((box, index) => {
+      const next = placed[index + 1];
+      if (!next || next.y !== box.y) return;
+      arrow(box.x + box.w + 2, box.y + box.h / 2, next.x - 2, next.y + next.h / 2);
+    });
+  } else {
+    for (const edge of edges) {
+      const from = byId.get(edge.from);
+      const to = byId.get(edge.to);
+      if (!from || !to) continue;
+      const x1 = from.x + from.w / 2;
+      const y1 = from.y + from.h;
+      const x2 = to.x + to.w / 2;
+      const y2 = to.y;
+      arrow(x1, y1 + 2, x2, y2 - 2);
+      if (edge.label) {
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        drawings.push(`<text class="fig__note" x="${mx.toFixed(1)}" y="${(my - 4).toFixed(1)}" text-anchor="middle">${esc(edge.label)}</text>`);
+      }
+    }
+  }
+
+  for (const box of placed) {
+    const lines = diagramLines(box.label);
+    const text = lines
+      .map((line, index) => {
+        const dy = lines.length === 1 ? 0 : index === 0 ? -8 : 9;
+        return `<tspan x="${(box.x + box.w / 2).toFixed(1)}" y="${(box.y + box.h / 2 + dy).toFixed(1)}">${esc(line)}</tspan>`;
+      })
+      .join("");
+    drawings.push(`<rect class="fig__box" x="${box.x.toFixed(1)}" y="${box.y.toFixed(1)}" width="${box.w.toFixed(1)}" height="${box.h}" rx="8" />`);
+    drawings.push(`<text class="fig__label" text-anchor="middle" dominant-baseline="middle">${text}</text>`);
+  }
+
+  const svgW = Math.ceil(contentW + pad * 2);
+  const svgH = Math.ceil(contentH + pad * 2);
+  const shifted = drawings.join("");
+  return `<figure class="fig"><figcaption><strong>${esc(block.title)}</strong><span>${esc(block.caption)}</span></figcaption><svg class="fig__svg" viewBox="${-pad} ${-pad} ${svgW} ${svgH}" role="img" aria-label="${esc(block.title)}"><title>${esc(block.title)}</title>${shifted}</svg></figure>`;
 }
 
 function renderBlocks(blocks, options = {}) {
@@ -706,7 +846,8 @@ function renderBlocks(blocks, options = {}) {
       }
       if (block.type === "company") return renderCompany(block);
       if (block.type === "speak") return renderSpeak(block);
-      if (block.type === "steps") return renderSteps(block, lang);
+      if (block.type === "diagram") return renderDiagram(block);
+      if (block.type === "steps") return "";
       return "";
     })
     .join("\n");
@@ -725,6 +866,14 @@ function plainText(blocks, options = {}) {
     else if (block.type === "qa") parts.push(`${block.question} ${block.answer}`);
     else if (block.type === "answer") parts.push(block.text);
     else if (block.type === "steps") parts.push([block.title, block.subtitle, ...block.steps.map((step) => `${step.title} ${step.line}`)].join(" "));
+    else if (block.type === "diagram") {
+      const labels = [
+        ...block.lanes.flat(),
+        ...block.nodes.map((node) => node.label),
+        ...block.links.map((link) => link.label),
+      ];
+      parts.push(`${block.title} ${block.caption} ${labels.join(" ")}`);
+    }
     else if (block.type === "company") parts.push(options.skipCompanyHi ? `${block.name} ${block.en}` : `${block.name} ${block.hi} ${block.en}`);
     else if (block.type === "speak") parts.push(block.lines.map((row) => `${row.say} ${row.gloss}`).join(" "));
     else if (block.type === "table") parts.push([...block.header, ...block.rows.flat()].join(" "));
@@ -822,128 +971,150 @@ function sectionBlocks(blocks, title) {
   return out;
 }
 
-function validateVisuals(blocks) {
+const DIAGRAM_CHAPTERS = new Set([
+  "dsa/arrays", "dsa/two-pointers", "dsa/sliding-window", "dsa/binary-search", "dsa/hashing",
+  "dsa/linked-list", "dsa/stack", "dsa/queue-deque", "dsa/trees", "dsa/bst",
+  "dsa/heap-priority-queue", "dsa/graphs-bfs-dfs", "dsa/shortest-path", "dsa/tries",
+  "java-core/arrays", "java-core/collections-map",
+  "sql/indexes", "sql/transactions-acid", "sql/redis",
+  "nosql-kafka/redis-types", "nosql-kafka/redis-patterns",
+  "nosql-kafka/kafka-topics", "nosql-kafka/kafka-partitions",
+  "nosql-kafka/kafka-consumer-groups", "nosql-kafka/kafka-delivery",
+  "spring/rest-apis", "spring/transactions", "spring/microservices",
+  "spring/service-calls", "spring/spring-security-jwt",
+  "system-design/scalability", "system-design/latency-throughput", "system-design/load-balancers",
+  "system-design/caching", "system-design/cdn", "system-design/databases-replication",
+  "system-design/sharding", "system-design/cap", "system-design/consistency",
+  "system-design/queues", "system-design/rate-limiting", "system-design/api-design",
+  "system-design/idempotency", "system-design/estimation",
+  "system-design-cases/url-shortener", "system-design-cases/rate-limiter-design",
+  "system-design-cases/chat", "system-design-cases/news-feed", "system-design-cases/notifications",
+  "system-design-cases/ride-hailing", "system-design-cases/video-streaming",
+  "system-design-cases/payments", "system-design-cases/autocomplete",
+  "system-design-cases/distributed-cache", "system-design-cases/checkout",
+  "system-design-cases/file-storage",
+]);
+
+const GENERIC_BOX = /^(start|check|result|edge|shuru|trace|node|step|ok)$/i;
+
+function chapterKeyFromFile(file) {
+  const norm = String(file).replaceAll("\\", "/");
+  const match = norm.match(/chapters\/([^/]+)\/([^/]+?)(?:\.en)?\.md$/);
+  if (!match) return "";
+  return `${match[1]}/${match[2].replace(/^\d+-/, "")}`;
+}
+
+function companySourceOk(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return false;
+    const pathName = parsed.pathname.replace(/\/+$/, "");
+    if (!pathName) return false;
+    const host = parsed.hostname.replace(/^www\./, "");
+    const engineeringHost = /(^engineering\.|techblog|netflixtechblog|developer\.|blog\.)/i.test(host);
+    const engineeringPath = /\/(blog|blogs|engineering|eng|developers)\b/i.test(pathName);
+    return engineeringHost || engineeringPath;
+  } catch {
+    return false;
+  }
+}
+
+function claimsCompanyInternals(text) {
+  return /diagram yahi dikhata hai/i.test(text)
+    || /\b(HashMap|hash map)\b/i.test(text)
+    || /\b(stores|keeps|rakh\w*|counts)\b[\s\S]{0,60}\b(Redis|Kafka|database)\b/i.test(text);
+}
+
+function validateVisualPolicy(file, blocks, lang) {
   const errors = [];
-  let current = null;
-  const finish = () => {
-    if (!current || !current.numbered) return;
-    if (!current.company) errors.push(`"${current.text}" needs a :::company box`);
-    else if (!COMPANIES.includes(current.companyName.toLowerCase())) {
-      errors.push(`"${current.text}" company must be a known name, got ${current.companyName}`);
-    } else {
-      if (current.companyHi.length < 40 || current.companyEn.length < 40) {
-        errors.push(`"${current.text}" company example needs a Hinglish line and an English line`);
-      }
-      if (!current.companyHi.toLowerCase().includes(current.companyName.toLowerCase()) || !current.companyEn.toLowerCase().includes(current.companyName.toLowerCase())) {
-        errors.push(`"${current.text}" company text must mention ${current.companyName}`);
-      }
+  const key = chapterKeyFromFile(file);
+  const diagrams = blocks.filter((block) => block.type === "diagram");
+  const companies = blocks.filter((block) => block.type === "company");
+  if (blocks.some((block) => block.type === "steps")) {
+    errors.push("circle step diagrams (:::steps) are not allowed");
+  }
+  if (diagrams.length > 3) errors.push(`has ${diagrams.length} diagrams, the maximum is 3`);
+  if (diagrams.length && !DIAGRAM_CHAPTERS.has(key)) {
+    errors.push("a diagram is only allowed where the idea needs a picture (arrays, lists, trees, graphs, stacks, queues, hash buckets, request flow, transactions, Kafka, Redis, microservices, system design)");
+  }
+  for (const block of diagrams) {
+    const labels = [...block.lanes.flat(), ...block.nodes.map((node) => node.label)];
+    if (!block.title || block.caption.trim().length < 40) {
+      errors.push(`diagram "${block.title || "untitled"}" needs a title and a caption of at least 40 characters`);
     }
-    if (!current.steps) errors.push(`"${current.text}" needs a :::steps visual`);
-    else if (!current.subtitle.toLowerCase().includes((current.companyName || "").toLowerCase())) {
-      errors.push(`"${current.text}" visual subtitle must name ${current.companyName || "the company"}`);
+    if (labels.length < 2) errors.push(`diagram "${block.title || "untitled"}" needs at least 2 boxes`);
+    for (const label of labels) {
+      if (GENERIC_BOX.test(label)) errors.push(`diagram "${block.title}" uses a generic box label "${label}"`);
     }
-  };
-  for (const block of blocks) {
-    if (block.type === "heading" && block.level === 2) {
-      finish();
-      current = {
-        text: block.text.trim(),
-        numbered: /^\d+\.\s+/.test(block.text.trim()),
-        company: null,
-        companyName: "",
-        companyHi: "",
-        companyEn: "",
-        steps: null,
-        subtitle: "",
-      };
-      continue;
-    }
-    if (!current || !current.numbered) continue;
-    if (block.type === "company" && !current.company) {
-      current.company = block;
-      current.companyName = block.name.trim();
-      current.companyHi = block.hi.trim();
-      current.companyEn = block.en.trim();
-    }
-    if (block.type === "steps" && !current.steps) {
-      current.steps = block;
-      current.subtitle = block.subtitle || "";
-      if (!block.title || !block.subtitle) errors.push(`"${current.text}" visual needs title and subtitle`);
-      if (!/^(Jaise |Like )/i.test(block.subtitle || "")) {
-        errors.push(`"${current.text}" subtitle must start with "Jaise " or "Like " and a real-life example`);
-      }
-      if (!block.nodes || block.nodes.length < 2) errors.push(`"${current.text}" visual needs at least 2 nodes`);
-      if (!block.steps || block.steps.length < 2) errors.push(`"${current.text}" visual needs at least 2 steps`);
-      for (const step of block.steps || []) {
-        if (!step.title || !step.line) errors.push(`"${current.text}" has a step missing a title or a line`);
-      }
+    const genericCaption = /\b(start\s*\|\s*check\s*\|\s*result\s*\|\s*edge|shuru\s*\|\s*check\s*\|\s*result\s*\|\s*edge)\b/i;
+    if (genericCaption.test(`${block.caption} ${labels.join(" | ")}`)) {
+      errors.push(`diagram "${block.title}" uses a generic start | check | result | edge caption`);
     }
   }
-  finish();
+  if (key === "sql/transactions-acid") {
+    const blob = diagrams.map((block) => `${block.title} ${block.caption} ${block.lanes.flat().join(" ")}`).join(" ");
+    const statesFact = lang === "en"
+      ? /READ COMMITTED/i.test(blob) && /dirty read blocked|blocks a dirty read/i.test(blob)
+      : /READ COMMITTED/i.test(blob) && /dirty read (rok|blocked)/i.test(blob);
+    if (!statesFact) {
+      errors.push("transactions-acid diagram must show that READ COMMITTED blocks a dirty read");
+    }
+  }
+  if (companies.length > 1) errors.push(`has ${companies.length} company cards, the maximum is 1`);
+  for (const block of companies) {
+    if (!companySourceOk(block.url || "")) {
+      errors.push(`company card "${block.name}" needs an https link to a public engineering post, not a marketing homepage`);
+    }
+    const text = `${block.hi} ${block.en}`;
+    if (claimsCompanyInternals(text)) {
+      errors.push(`company card "${block.name}" states an internal implementation as fact`);
+    }
+    if ((block.hi || "").trim().length < 40 || (block.en || "").trim().length < 40) {
+      errors.push(`company card "${block.name}" needs a Hinglish line and an English line`);
+    }
+  }
   return errors;
 }
 
-const FILLER_CAPTION = /This node is .+\. Its role in the picture is .+\.|Yeh node .+ hai\. Picture mein iska kaam .+ hai\./;
-
-function captionLooksBroken(line) {
-  if (/\s{2,}/.test(line) || /(^|\s),/.test(line)) return true;
-  return /\s\.(?!\w)/.test(line);
-}
-
-function validateStepAgreement(blocks) {
+function duplicateCompanyCards(sections) {
+  const seen = new Map();
   const errors = [];
-  for (const block of blocks) {
-    if (block.type !== "steps") continue;
-    const label = block.title || "diagram";
-    block.steps.forEach((step, index) => {
-      const line = step.line || "";
-      if (FILLER_CAPTION.test(line)) {
-        errors.push(`"${label}" step ${index + 1} uses a filler caption`);
-      }
-      if (captionLooksBroken(line)) {
-        errors.push(`"${label}" step ${index + 1} caption looks broken: ${line.slice(0, 90)}`);
-      }
-      const num = String(step.title || "").match(/^(\d+)\.\s+\S/);
-      if (!num) {
-        errors.push(`"${label}" step ${index + 1} title must start with the focused node's number`);
-        return;
-      }
-      if (Number(num[1]) !== step.focus + 1) {
-        const node = block.nodes[step.focus] || "?";
-        errors.push(`"${label}" step "${step.title}" is numbered ${num[1]} but focuses node ${step.focus + 1} (${node})`);
-      }
-      const rest = String(step.title || "").replace(/^\d+\.\s+/, "").trim().toLowerCase();
-      const focused = (block.nodes[step.focus] || "").trim().toLowerCase();
-      if (rest !== focused) {
-        const named = block.nodes.findIndex((node) => node.trim().toLowerCase() === rest);
-        if (named !== -1 && named !== step.focus) {
-          errors.push(`"${label}" step "${step.title}" names "${block.nodes[named]}" but focuses "${block.nodes[step.focus]}"`);
+  for (const section of sections) {
+    for (const chapter of section.chapters) {
+      for (const source of [chapter.blocks, chapter.enBlocks]) {
+        if (!source) continue;
+        for (const block of source) {
+          if (block.type !== "company") continue;
+          const key = `${block.name}`.trim().toLowerCase() + "\n" + `${block.en}`.trim();
+          const where = `${section.id}/${chapter.slug}`;
+          if (seen.has(key)) errors.push(`${where}: company card repeats ${seen.get(key)}`);
+          else seen.set(key, where);
         }
       }
-    });
+    }
   }
   return errors;
 }
 
-function validateDiagramFocus(blocks) {
-  const errors = [];
-  for (const block of blocks) {
-    if (block.type !== "steps") continue;
-    const label = block.title || "diagram";
-    const count = block.nodes.length;
-    const seen = new Set();
-    block.steps.forEach((step, index) => {
-      if (!Number.isInteger(step.focus) || step.focus < 0 || step.focus >= count) {
-        errors.push(`"${label}" step ${index + 1} focus is missing or out of range`);
-      } else {
-        seen.add(step.focus);
+function hasRunnableCode(blocks) {
+  let found = false;
+  const walk = (list) => {
+    list.forEach((block, index) => {
+      if (block.type === "code" && !/\/\/\s*concept-model\b/.test(block.text)) {
+        const lang = block.lang;
+        if ((lang === "java" || lang === "junit" || lang === "js" || lang === "javascript" || lang === "ts") && /\brun\b/.test(block.meta || "")) {
+          found = true;
+        }
+        if (lang === "sql" && !/\billustrative\b/i.test(block.meta || "") && attachedOutput(list, index)) {
+          found = true;
+        }
       }
+      if (block.type === "qa" && block.answer) walk(parseBlocks(block.answer));
+      if (block.type === "answer" && block.text) walk(parseBlocks(block.text));
     });
-    block.nodes.forEach((node, index) => {
-      if (!seen.has(index)) errors.push(`"${label}" node ${index} (${node}) is never focused`);
-    });
-  }
-  return errors;
+  };
+  walk(blocks || []);
+  return found;
 }
 
 function codeKindOf(data) {
@@ -993,9 +1164,7 @@ function validateChapter(file, blocks, codeKind, lang = "hi") {
 
   const prose = plainText(blocks.filter((block) => block.type !== "code"), { skipCompanyHi: lang === "en" });
   if (wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
-  errors.push(...validateVisuals(blocks));
-  errors.push(...validateDiagramFocus(blocks));
-  errors.push(...validateStepAgreement(blocks));
+  errors.push(...validateVisualPolicy(file, blocks, lang));
 
   blocks.forEach((block, index) => {
     if (block.type !== "code" || block.lang !== "sql") return;
@@ -1532,6 +1701,33 @@ function localLinkErrors() {
   return errors;
 }
 
+function generatedVisualErrors() {
+  const errors = [];
+  const walk = (dir) => {
+    for (const name of fs.readdirSync(dir)) {
+      if (name === "node_modules" || name === "tools" || name === "content" || name === "src") continue;
+      const full = path.join(dir, name);
+      if (fs.statSync(full).isDirectory()) walk(full);
+      else if (name.endsWith(".html")) {
+        const html = fs.readFileSync(full, "utf8");
+        const rel = path.relative(ROOT, full);
+        if (/data-steps|node__orb|data-step="play"|class="diagram"/.test(html)) {
+          errors.push(`${rel}: old circle step diagram is still on the page`);
+        }
+        const cards = html.match(/class="company"/g);
+        if (cards && cards.length > 2) errors.push(`${rel}: ${cards.length} company cards, maximum is one per language`);
+        const figs = html.match(/class="fig"/g);
+        if (figs && figs.length > 6) errors.push(`${rel}: ${figs.length} diagrams, maximum is 3 per language`);
+        if (rel.endsWith("course/sql/transactions-acid/index.html") && !/dirty read blocked/.test(html)) {
+          errors.push(`${rel}: isolation diagram must say READ COMMITTED blocks a dirty read`);
+        }
+      }
+    }
+  };
+  walk(ROOT);
+  return errors;
+}
+
 function fileSlug(file) {
   return path.basename(file, ".md").replace(/^\d+-/, "");
 }
@@ -1755,7 +1951,7 @@ function sectionLinks(sections, depth, currentId) {
     .map((track) => {
       const items = track.sections
         .map((section) => {
-          const ready = section.chapters.filter((chapter) => chapter.written).length;
+          const ready = section.chapters.filter((chapter) => chapter.runnable).length;
           const current = section.id === currentId ? ' aria-current="page"' : "";
           return `<li><a href="${esc(rel(depth, `course/${section.id}/`))}"${current}>${esc(section.title)} <span class="num">${ready}/${section.chapters.length}</span></a></li>`;
         })
@@ -1810,7 +2006,7 @@ function renderHome(sections, posts) {
     .map((track) => {
       const cards = track.sections
         .map((section) => {
-          const ready = section.chapters.filter((chapter) => chapter.written).length;
+          const ready = section.chapters.filter((chapter) => chapter.runnable).length;
           const total = section.chapters.length;
           const pct = total ? Math.round((ready / total) * 100) : 0;
           return `<a class="section-card" href="course/${esc(section.id)}/">
@@ -1841,7 +2037,7 @@ function renderHome(sections, posts) {
     ${latest}
     <section class="block">
       <h2><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h2>
-      <p class="muted"><span class="lang-hi">SDE, SDET, Frontend, Production aur DevOps, aur Career. Jis chapter ki file likhi ja chuki hai, us par Ready likha hai.</span><span class="lang-en">SDE, SDET, Frontend, Production and DevOps, and Career. A chapter whose file is written says Ready.</span></p>
+      <p class="muted"><span class="lang-hi">SDE, SDET, Frontend, Production aur DevOps, aur Career. Count sirf un chapters ka hai jinme build chalne wala code hai. Concept-model is count mein nahi aata.</span><span class="lang-en">SDE, SDET, Frontend, Production and DevOps, and Career. The count includes only chapters whose code this build runs. Concept-model chapters stay out of the count.</span></p>
       ${grid}
     </section>`;
   const sidebar = sectionLinks(sections, 0, "");
@@ -1951,7 +2147,7 @@ function renderCourseIndex(sections) {
     .map((track) => {
       const cards = track.sections
         .map((section, index) => {
-          const ready = section.chapters.filter((chapter) => chapter.written).length;
+          const ready = section.chapters.filter((chapter) => chapter.runnable).length;
           return `<a class="section-card" href="${esc(section.id)}/">
         <p class="kicker">${index + 1}. ${ready} / ${section.chapters.length} ready</p>
         <h2>${esc(section.title)}</h2>
@@ -1999,7 +2195,10 @@ function renderSection(section, depth = 2) {
           if (!chapter.written) {
             return `<li><div class="row"><span class="num">${num}</span><span><strong>${esc(chapter.title)}</strong>${summary}</span><span class="badge">Coming soon</span></div></li>`;
           }
-          return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span><strong><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></strong>${summary}</span><span class="badge badge--ready">Ready</span></a></li>`;
+          const badge = chapter.runnable
+            ? `<span class="badge badge--ready">Ready</span>`
+            : `<span class="badge">Notes</span>`;
+          return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span><strong><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></strong>${summary}</span>${badge}</a></li>`;
         })
         .join("");
       const heading = group.name ? `<h2 class="level-label">${esc(group.name)}</h2>` : "";
@@ -2217,6 +2416,7 @@ async function main() {
       return {
         ...spec,
         written: true,
+        runnable: hasRunnableCode(blocks),
         title: String(loaded.data.title || spec.title),
         description: String(loaded.data.description || spec.summary),
         enTitle,
@@ -2321,6 +2521,8 @@ async function main() {
     errors.push(...checkSyntax(syntaxJobs));
   }
 
+  errors.push(...duplicateCompanyCards(sections));
+
   if (errors.length) {
     console.error(`Learn site build failed (${errors.length}):\n`);
     for (const error of errors) console.error(`- ${error}\n`);
@@ -2417,7 +2619,15 @@ async function main() {
     process.exit(1);
   }
 
+  const visualErrors = generatedVisualErrors();
+  if (visualErrors.length) {
+    console.error(`Learn site build failed (${visualErrors.length} visual policy):\n`);
+    for (const error of visualErrors) console.error(`- ${error}\n`);
+    process.exit(1);
+  }
+
   const ready = sections.reduce((sum, section) => sum + section.chapters.filter((chapter) => chapter.written).length, 0);
+  const runnableChapters = sections.reduce((sum, section) => sum + section.chapters.filter((chapter) => chapter.runnable).length, 0);
   const total = sections.reduce((sum, section) => sum + section.chapters.length, 0);
   const concept = (code) => /\/\/\s*concept-model\b/.test(code);
   const conceptJobs = jobs.filter((job) => concept(job.code));
@@ -2427,7 +2637,7 @@ async function main() {
   const jsVerified = scriptJobs.filter((job) => job.run && !concept(job.code));
   const yamlCount = syntaxJobs.filter((job) => job.kind === "yaml").length;
   const jsonCount = syntaxJobs.filter((job) => job.kind === "json").length;
-  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${jobs.length} Java files (${ran} ran), ${verifiedJobs.length} verified, ${conceptJobs.length} concept-model, ${sqlJobs.length} SQL scripts, ${scriptJobs.length} JS files (${jsVerified.length} verified, ${jsConcept.length} concept-model), ${yamlCount} YAML, ${jsonCount} JSON.`);
+  console.log(`Built learn site: ${posts.length} post(s), ${ready}/${total} chapters, ${runnableChapters} with runnable code, ${jobs.length} Java files (${ran} ran), ${verifiedJobs.length} verified, ${conceptJobs.length} concept-model, ${sqlJobs.length} SQL scripts, ${scriptJobs.length} JS files (${jsVerified.length} verified, ${jsConcept.length} concept-model), ${yamlCount} YAML, ${jsonCount} JSON.`);
 }
 
 const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;

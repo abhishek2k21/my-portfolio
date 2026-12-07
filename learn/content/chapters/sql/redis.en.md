@@ -16,38 +16,16 @@ The numbers in this chapter are lesson numbers. They are not a company's private
 
 This chapter answers five questions. Why does a cache live in RAM, and why can it be wrong or empty? What do `GET`, `SET`, `INCR`, `EXPIRE`, `TTL`, `LPUSH`, `HSET`, `SADD`, and `ZADD` do on a string, a list, a hash, a set, and a sorted set? What do `TTL` `-1` and `-2` mean, and which eviction policy removes which key when memory is full? Why do RDB and AOF differ after a crash? What does the app itself do in cache-aside, in a stampede, and in invalidation?
 
+:::diagram
+title: Cache first, table on a miss
+caption: The app asks the cache for user:7 first. On a miss it reads the users table, stores that row in the cache, and returns the row. The cache does not replace the table.
+lane: app | cache user:7 | miss
+lane: app | users table | fill cache | return row
+:::
+
 ## 1. Why a cache is a key-value store
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: dish ka naam ek chhoti key par memory mein rakhe.
-en: Swiggy stores a dish name under a short key in memory. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: A fast copy
-subtitle: Like Swiggy storing dosa under the key menu:1
-nodes: app | cache | database
-captions: read | RAM | source
-pill: ok | can be empty
-step: 1. Key | menu:1 names the value | focus: 0
-step: 2. Hit or miss | RAM can be wrong or empty | focus: 1
-step: 3. Database | The source of truth stays on disk | focus: 2
-:::
-
 ### 1.1 RAM, key, and value
-
-:::steps
-title: RAM, key, and value
-subtitle: Like a worked trace of RAM, key, and value
-nodes: menu:1 | dosa | SET | RAM
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. menu:1 | The app wants a dish name. | focus: 0
-step: 2. dosa | The database on disk is the source of truth. | focus: 1
-step: 3. SET | The source of truth is the store you trust when the cache is wrong or empty. | focus: 2
-step: 4. RAM | If every read goes to disk, the read is slow. | focus: 3
-:::
 
 The app wants a dish name. The database on disk is the source of truth. The source of truth is the store you trust when the cache is wrong or empty. If every read goes to disk, the read is slow. A cache keeps that name in RAM. The key is `menu:1`. The value is `dosa`. The next read can take `dosa` from the cache, for as long as the copy is right.
 
@@ -63,36 +41,7 @@ Edge case: Redis restarts with persistence turned off, and RAM can be empty. Eve
 
 ## 2. Data types and commands
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: views ko INCR se badhaye aur key par EXPIRE laga de.
-en: Netflix raises a view count with INCR and put an EXPIRE on the key. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Five types
-subtitle: Like Netflix counting views with INCR and setting a TTL
-nodes: string | hash | TTL
-captions: dosa | Delhi | -2
-pill: ok | dosa
-step: 1. SET and GET | menu:1 returns dosa | focus: 0
-step: 2. INCR | views goes 1, then 2 | focus: 1
-step: 3. HSET | user:1 city Delhi | focus: 2
-:::
-
 ### 2.1 String, list, hash, set, sorted set
-
-:::steps
-title: String, list, hash, set, sorted set
-subtitle: Like a worked trace of String, list, hash, set, sorted set
-nodes: SET menu:1 dosa | GET menu:1 | GET | INCR views
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. SET menu:1 dosa | On a string, writes the value. | focus: 0
-step: 2. GET menu:1 | on a missing key shows nil in the CLI, which means empty. | focus: 1
-step: 3. GET | The app should treat that empty read as a miss, not as a city named "nil". | focus: 2
-step: 4. INCR views | If the key is missing, Redis treats it as 0 and the result is 1. | focus: 3
-:::
 
 On a string, `SET menu:1 dosa` writes the value. `GET menu:1` returns dosa. `GET` on a missing key shows nil in the CLI, which means empty. The app should treat that empty read as a miss, not as a city named "nil".
 
@@ -170,36 +119,7 @@ Edge case: a hash key can exist while a field is missing. `HGET` on that field c
 
 ## 3. TTL and eviction
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: mory bharne par ek eviction policy se keys hata hai.
-en: IRCTC drops keys with an eviction policy when memory is full. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Full memory
-subtitle: Like IRCTC choosing which key to drop when memory is full
-nodes: LRU | LFU | volatile
-captions: least recent | least often | has TTL
-pill: warn | eight policies
-step: 1. -1 and -2 | no expiry, or a missing key | focus: 0
-step: 2. allkeys-lru | any key, least recently used | focus: 1
-step: 3. volatile | only keys that have a TTL | focus: 2
-:::
-
 ### 3.1 Eight policies
-
-:::steps
-title: Eight policies
-subtitle: Like a worked trace of Eight policies
-nodes: noeviction | allkeys-lru | allkeys-lfu | volatile-lru
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. noeviction | When memory is full, Redis applies an eviction policy. | focus: 0
-step: 2. allkeys-lru | Eviction means removing keys to make room. | focus: 1
-step: 3. allkeys-lfu | The operator sets the memory limit. | focus: 2
-step: 4. volatile-lru | We are not giving a company's byte count. | focus: 3
-:::
 
 When memory is full, Redis applies an eviction policy. Eviction means removing keys to make room. The operator sets the memory limit. We are not giving a company's byte count. The policy names are `noeviction`, `allkeys-lru`, `allkeys-lfu`, `volatile-lru`, `volatile-lfu`, `allkeys-random`, `volatile-random`, and `volatile-ttl`.
 
@@ -232,36 +152,7 @@ Edge case: after `EXPIRE` the key dies, `GET` is empty, and `TTL` is `-2`, even 
 
 ## 4. Persistence: RDB and AOF
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: cache ka snapshot ya write log rakhe, aur database ko source of truth maane.
-en: Uber keeps a cache snapshot or a write log, and still treat the database as the source of truth. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Snapshot or log
-subtitle: Like Uber keeping a snapshot and a write log as two different tools
-nodes: RDB | AOF | restart
-captions: snapshot | write log | replay or gap
-pill: warn | crash gap
-step: 1. RDB | A point-in-time snapshot | focus: 0
-step: 2. AOF | A log of writes | focus: 1
-step: 3. Cache only | A restart can mean an empty cache | focus: 2
-:::
-
 ### 4.1 Two ways to survive a restart
-
-:::steps
-title: Two ways to survive a restart
-subtitle: Like a worked trace of Two ways to survive a restart
-nodes: Two | ways | survive | restart
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Two | Persistence means writing data to disk so a restart can load it again. | focus: 0
-step: 2. ways | RDB is a point-in-time snapshot. | focus: 1
-step: 3. survive | Redis writes a compact dump of that moment. | focus: 2
-step: 4. restart | AOF (append-only file) is a log of writes. | focus: 3
-:::
 
 Persistence means writing data to disk so a restart can load it again. Redis has two modes. RDB is a point-in-time snapshot. Redis writes a compact dump of that moment. AOF (append-only file) is a log of writes. On restart Redis replays the log.
 
@@ -278,23 +169,6 @@ Edge case: an AOF is complete only for writes that were flushed to disk. When th
 Edge case: write-behind, which the next section only names, may not have reached the database before a crash. RDB or AOF can save the cache process. They cannot stand in for a later database write that never ran.
 
 ## 5. Cache-aside, stampede, and invalidation
-
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: hle cache padhe aur miss par database se city laaye.
-en: Google Maps reads the cache first and load the city from the database on a miss. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Check the cache first
-subtitle: Like Google Maps checking the cache before the database
-nodes: miss | database | hit
-captions: empty | Delhi | stored
-pill: bad | herd
-step: 1. Miss | The first read loads Delhi | focus: 0
-step: 2. Set | The cache stores Delhi | focus: 1
-step: 3. Lock | Three waiters, one rebuild | focus: 2
-:::
 
 ### 5.1 The picture and the two reads
 
@@ -360,7 +234,6 @@ Edge case: if the process dies after the database read and before the cache writ
 ### 5.2 Stampede, invalidation, and the other two names
 
 ![Cache-aside: on a miss read the database, then fill the cache](../../../assets/linkedin/redis-cache-aside.png)
-
 
 A cache stampede (also called a thundering herd) is when a popular key expires, many requests miss together, and each request runs the same database query. There are three mitigations. First: a lock, or single flight. One request rebuilds, and the others wait or reuse that result. The Java `1` is that case. Second: early expiry with jitter. If the life is 30 seconds, refresh a few seconds before 30, and add a random offset of a second or two, so many keys do not die on the same second. Jitter is that random offset. Third: do not let every request rebuild. If a rebuild is already running, the others should not all go to the database.
 

@@ -15,38 +15,7 @@ A fresher often hunts every bug on the screen. The screen is system level, and m
 
 ## 1. Four levels
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Four levels
-subtitle: Like Zomato showing a menu price level
-nodes: Unit | Join | Path | Agree
-captions: one | two | user | rule
-pill: ok | focus
-step: 1. Unit | A unit watches one calculation alone. | focus: 0
-step: 2. Join | Integration watches the contract between two parts. | focus: 1
-step: 3. Path | A system test walks the full user path. | focus: 2
-step: 4. Agree | Acceptance asks for a yes on the business rule. | focus: 3
-:::
-
 ### 1.1 Small to large
-
-:::steps
-title: Small to large
-subtitle: Like Zomato and Small to large
-nodes: Unit | Join | Path | Agree
-captions: one | two | user | rule
-pill: ok | focus
-step: 1. Unit | A unit watches one calculation alone. | focus: 0
-step: 2. Join | Integration watches the contract between two parts. | focus: 1
-step: 3. Path | A system test walks the full user path. | focus: 2
-step: 4. Agree | Acceptance asks for a yes on the business rule. | focus: 3
-:::
 
 Remember the four levels as four questions. Unit asks whether this function returns this number for this input. Integration asks whether this service reads the row you wrote. System asks whether a user can search, open a restaurant, and see a price. Acceptance asks whether that price is the one a partner agreed to. Each question wants different data. A unit wants neighbours left out or replaced. A system test wants a running build. Acceptance wants a written rule. If you stuff the questions into one case, the expected result becomes fuzzy and the fail points at too many layers.
 
@@ -54,56 +23,13 @@ Putting the level in the case title helps, as in 'unit: qty 4 returns 100' or 's
 
 ### 1.2 Where a bug shows up
 
-:::steps
-title: Where a bug shows up
-subtitle: Like Zomato and Where a bug shows up
-nodes: Calc | Row | Screen | Deal
-captions: math | store | ui | agree
-pill: ok | focus
-step: 1. Calc | A bad multiply is caught at unit level. | focus: 0
-step: 2. Row | A stale menu row shows up in integration. | focus: 1
-step: 3. Screen | A missing restaurant shows up on the system path. | focus: 2
-step: 4. Deal | A wrong agreed price is caught in acceptance. | focus: 3
-:::
-
 One symptom can appear at several levels. A user says the price is wrong. At unit level you see the function return 90 for 25 times 4. At integration you see a correct function reading a stale price row. At system level you see a correct API with a screen that still shows a cached value. At acceptance you see the screen, the API, and the function all disagree with the agreed sheet. Run the cheap level first. If the unit passes, move outward. That order saves debug time and lets the bug report name the layer that actually broke.
 
 Learn to write the level in the bug report. 'Price wrong on the restaurant page' is thin. 'Unit price times qty returns 90, expected 100' is strong. If you only looked at the screen, do not claim the function is wrong. Write what you observed, and write which level you have not run yet. That honesty helps the developer. A menu price in an app like Zomato can change often, and this page uses the lesson numbers 25 and 4 so the math stays small. In an interview you can tell this example in two minutes without inventing a private incident.
 
 ## 2. Unit and integration
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Unit and integration
-subtitle: Like Zomato showing a contract between two parts
-nodes: Input | Call | Output | Edge
-captions: given | run | number | zero
-pill: ok | focus
-step: 1. Input | The input is small and fixed. | focus: 0
-step: 2. Call | You call only that function. | focus: 1
-step: 3. Output | The output matches the expected number. | focus: 2
-step: 4. Edge | Zero and a negative value are separate cases. | focus: 3
-:::
-
 ### 2.1 A unit alone
-
-:::steps
-title: A unit alone
-subtitle: Like Zomato and A unit alone
-nodes: Input | Call | Output | Edge
-captions: given | run | number | zero
-pill: ok | focus
-step: 1. Input | The input is small and fixed. | focus: 0
-step: 2. Call | You call only that function. | focus: 1
-step: 3. Output | The output matches the expected number. | focus: 2
-step: 4. Edge | Zero and a negative value are separate cases. | focus: 3
-:::
 
 A unit test keeps one rule small enough that the fail reason fits on one line. A price function does not need a restaurant name, a network, or today's date. Give it a price and a quantity, and take the result. The happy path is 100 for 25 and 4. A separate case expects 0 for quantity zero when that is the rule. For a negative quantity you expect an error, not a large number pretending to be a total. Later framework chapters turn these rows into a loop. For now, write them in a table. A unit stays fast because the outside world stays still.
 
@@ -111,56 +37,13 @@ While you write a unit, keep neighbours outside. If the function reads a databas
 
 ### 2.2 Two parts together
 
-:::steps
-title: Two parts together
-subtitle: Like Zomato and Two parts together
-nodes: Write | Read | Map | Mismatch
-captions: row | service | field | stale
-pill: ok | focus
-step: 1. Write | First you write a known row. | focus: 0
-step: 2. Read | Then the service reads that row. | focus: 1
-step: 3. Map | The field name is the contract. | focus: 2
-step: 4. Mismatch | A stale value is the fail signal. | focus: 3
-:::
-
 The hero of an integration test is the contract. A menu service expects a field named price_paise from a table. If someone renames the column and the service reads null, unit tests can still pass because they never saw the table. Integration catches that miss. You insert a known row, call the service, and expect the same price back. After the test you remove the row so the next test does not collide on that id. Shared data can make a test flaky. Flaky means the test passes and fails with no product change. That topic returns later. For now the rule is simple: each integration test brings its own row and takes that row away.
 
 Do not turn an integration test into a system test. You do not need a browser, a login, and a search here. You need two parts that share one contract. In the lesson the parts are the menu service and the menu table. A third part, such as payment, stays out of this case. Adding the third part makes the fail harder to place. Keep the scope small. The expected result is one field, not a whole screen. When this level passes, the system path runs in its own suite. The split keeps your day fast and keeps the layer name in the report honest.
 
 ## 3. System and acceptance
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: System and acceptance
-subtitle: Like Zomato showing a user path and a rule
-nodes: Search | Open | Price | Stop
-captions: query | page | amount | done
-pill: ok | focus
-step: 1. Search | The user types the lesson restaurant name. | focus: 0
-step: 2. Open | The matching card opens from the list. | focus: 1
-step: 3. Price | The screen shows the lesson price. | focus: 2
-step: 4. Stop | The path stops here. Payment is a separate case. | focus: 3
-:::
-
 ### 3.1 The full path
-
-:::steps
-title: The full path
-subtitle: Like Zomato and The full path
-nodes: Search | Open | Price | Stop
-captions: query | page | amount | done
-pill: ok | focus
-step: 1. Search | The user types the lesson restaurant name. | focus: 0
-step: 2. Open | The matching card opens from the list. | focus: 1
-step: 3. Price | The screen shows the lesson price. | focus: 2
-step: 4. Stop | The path stops here. Payment is a separate case. | focus: 3
-:::
 
 A system test walks with the user's eyes. The lesson path is: type Lesson Kitchen in the search box, open the card, and see price 100. You are not proving the API by itself on this path. You are checking that the parts together show the user that result. That is why system tests stay few. Each one joins waits, data, and the screen. Keep one goal on one path. Leave search and payment in separate cases. When a case fails, you should know whether search broke or the price was wrong. A short path produces a clear bug.
 
@@ -168,74 +51,19 @@ System test data should stay stable. Lesson Kitchen is a name you created in a t
 
 ### 3.2 A yes on the rule
 
-:::steps
-title: A yes on the rule
-subtitle: Like Zomato and A yes on the rule
-nodes: Rule | Demo | Match | Sign
-captions: text | walk | sheet | done
-pill: ok | focus
-step: 1. Rule | A written rule is the base of acceptance. | focus: 0
-step: 2. Demo | You show the path, not a slide. | focus: 1
-step: 3. Match | The screen number matches the sheet. | focus: 2
-step: 4. Sign | The owner writes yes or writes the gap. | focus: 3
-:::
-
 Acceptance testing uses business language. The rule is: the listed price equals the partner sheet for that item. You give a demo, and you do not read unit-test code aloud. A product owner, or a classmate playing that role in the lesson, says yes or no. Yes means the rule showed up on this build. No means a gap, which you turn into a bug or an open question. Do not treat acceptance as a rename of automation. Automation can live at system level. Acceptance is the decision that the rule, as the business stated it, is alive on this build.
 
 When acceptance fails, skip guessing the technical layer until you have evidence. Write that the sheet says 100, the screen says 90, and name the build id. Then run unit and integration to locate the layer. Acceptance is not the layer debugger. Its job is to keep the agreement visible. A fresher can say in an interview: I use acceptance to confirm the rule, and I use lower levels to locate the defect. That line shows you know the four levels and you apply them in order on one bug. The order is the skill.
 
 ## 4. Choose a level
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Choose a level
-subtitle: Like Zomato showing choosing a level for a bug
-nodes: Rule | Unit | Widen | Stop
-captions: words | fast | out | found
-pill: ok | focus
-step: 1. Rule | Write the rule as a calculation when you can. | focus: 0
-step: 2. Unit | The unit gives a pass or fail at once. | focus: 1
-step: 3. Widen | When it passes, open the next level. | focus: 2
-step: 4. Stop | Write the report at the level that failed. | focus: 3
-:::
-
 ### 4.1 Cheap first
-
-:::steps
-title: Cheap first
-subtitle: Like Zomato and Cheap first
-nodes: Rule | Unit | Widen | Stop
-captions: words | fast | out | found
-pill: ok | focus
-step: 1. Rule | Write the rule as a calculation when you can. | focus: 0
-step: 2. Unit | The unit gives a pass or fail at once. | focus: 1
-step: 3. Widen | When it passes, open the next level. | focus: 2
-step: 4. Stop | Write the report at the level that failed. | focus: 3
-:::
 
 The rule for choosing a level is: the cheapest check that can catch this bug. Price math is a unit. A column name is integration. A screen cache is system. A partner sheet is acceptance. Start at unit when the rule lives in a function. If the unit passes and the user still sees the wrong price, move outward. The reverse order is expensive: run the whole screen first, then learn the multiply was wrong. A fresher should describe this discipline in an interview. Cheap first, and the costly level only when the cheap level cannot see the bug.
 
 Sometimes you cannot write a unit because the code is not in your hands. Then you start at system level and you write in the report that you did not run a lower level. That is still honest. The miss is calling a system fail a unit fail without looking. Your claim ends where your evidence ends. In a listing app like Zomato you can treat a partner sheet as acceptance evidence, and you do not invent a private sheet during an interview. The lesson sheet says 100. That is enough to practice the level choice.
 
 ### 4.2 The shape of the suite
-
-:::steps
-title: The shape of the suite
-subtitle: Like Zomato and The shape of the suite
-nodes: Many | Some | Few | Rare
-captions: unit | join | path | agree
-pill: ok | focus
-step: 1. Many | Unit cases are the largest group. | focus: 0
-step: 2. Some | Integration sits in the middle. | focus: 1
-step: 3. Few | System paths stay few. | focus: 2
-step: 4. Rare | Acceptance sits near release. | focus: 3
-:::
 
 The shape of the suite returns later under the name test pyramid. A test pyramid means many fast unit checks, fewer service checks, and very few slow screen checks. The plain idea now is many fast unit checks, some integration checks, few system paths, and very few acceptance demos. The fuller story waits in the CI track. Here you only join each level to its cost. If you hold 200 screen cases and 5 unit cases, the shape is upside down. Fails arrive slowly and the reason stays hidden. The lesson has no official ratio. The target is that a new rule asks for a unit home first, and a screen case only when the path needs a user.
 

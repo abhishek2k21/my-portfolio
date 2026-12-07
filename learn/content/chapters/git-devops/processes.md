@@ -15,36 +15,7 @@ Foreground command tab tak shell ko rok ke rakhti hai jab tak woh khatam na ho. 
 
 ## 1. PID aur list
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: PID aur list
-subtitle: Jaise PhonePe PID aur list dikhaye
-nodes: PID | PPID | CMD
-captions: id | parent | name
-pill: ok | focus
-step: 1. PID | PID is process ki number hai. | focus: 0
-step: 2. PPID | PPID parent ki number hai. | focus: 1
-step: 3. CMD | CMD woh command hai jo chalu hai. | focus: 2
-:::
-
 ### 1.1 ps kya dikhata hai
-
-:::steps
-title: ps kya dikhata hai
-subtitle: Jaise PhonePe aur ps kya dikhata hai
-nodes: PID | PPID | CMD
-captions: id | parent | name
-pill: ok | focus
-step: 1. PID | PID is process ki number hai. | focus: 0
-step: 2. PPID | PPID parent ki number hai. | focus: 1
-step: 3. CMD | CMD woh command hai jo chalu hai. | focus: 2
-:::
 
 ps -ef ke columns mein UID, PID, PPID, time, aur CMD hote hain. UID kaun sa user hai. TTY ? ka matlab hai process kisi terminal se juda nahi. TIME CPU time hai, wall clock nahi. CMD arguments ke saath ho sakta hai, isliye aap dekh sakte ho ki yeh demo-worker hai ya koi aur binary. ps aux percentage CPU aur memory bhi dikhata hai. Woh percentage us moment ki hai, koi company SLA nahi. top ya htop live view hai. ps ek snapshot hai. Interview mein snapshot aur live view ka farq bolo.
 
@@ -52,53 +23,13 @@ PID kabhi reuse hota hai jab purana process khatam ho chuka ho. Isliye aap numbe
 
 ### 1.2 Parent aur PID 1
 
-:::steps
-title: Parent aur PID 1
-subtitle: Jaise PhonePe aur Parent aur PID 1
-nodes: Parent | One | Tree
-captions: shell | init | pstree
-pill: ok | focus
-step: 1. Parent | Shell aksar aapki command ka parent hoti hai. | focus: 0
-step: 2. One | PID 1 machine ka pehla userspace process hai. | focus: 1
-step: 3. Tree | pstree parent child ko tree mein dikhata hai. | focus: 2
-:::
-
 Har process ka parent hota hai, PID 1 ko chhod kar. Jab child khatam hota hai, parent ko wait karna chahiye, taaki kernel uski exit status de sake. Shell yeh karti hai, isliye aapko prompt ke baad status milti hai. Agar parent wait na kare, child zombie ban sakta hai. Us par agla section hai. pstree -p numbers ke saath tree dikhata hai. Lambi tree mein aap dekh sakte ho ki kaun kisne start kiya. Yeh debug ka pehla step hai jab aap samajhna chahte ho ki process kyun zinda hai. Kisi ne start kiya, woh parent hai.
 
 PID 1 ko kill -9 se nahi hatana. Woh boot ke baad userspace ka root hai. Use maarne se machine unstable ho sakti hai ya reboot jaisa asar ho sakta hai. Is course mein PID 1 ko signal karna mana hai. Aap apne demo-worker ko signal karte ho. Container ke andar PID 1 alag kahani hai, kyunki wahan aapka app khud PID 1 ban sakta hai aur signals ko ignore kar sakta hai agar woh init ki tarah behave na kare. Woh Docker chapter ka point hai. Yahan ek normal Linux process table yaad rakho.
 
 ## 2. Foreground aur background
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: Foreground aur background
-subtitle: Jaise PhonePe Foreground aur background dikhaye
-nodes: Fore | Back | Jobs
-captions: wait | amp | list
-pill: ok | focus
-step: 1. Fore | Foreground shell ko rok ke rakhta hai. | focus: 0
-step: 2. Back | & process ko background mein chhodta hai. | focus: 1
-step: 3. Jobs | jobs shell ke tasks dikhata hai. | focus: 2
-:::
-
 ### 2.1 Ampersand aur jobs
-
-:::steps
-title: Ampersand aur jobs
-subtitle: Jaise PhonePe aur Ampersand aur jobs
-nodes: Fore | Back | Jobs
-captions: wait | amp | list
-pill: ok | focus
-step: 1. Fore | Foreground shell ko rok ke rakhta hai. | focus: 0
-step: 2. Back | & process ko background mein chhodta hai. | focus: 1
-step: 3. Jobs | jobs shell ke tasks dikhata hai. | focus: 2
-:::
 
 sleep 30 shell ko tees second rokta hai. sleep 30 & turant prompt de deta hai. Shell job control rakhti hai. jobs list mein ek number dikhta hai, jaise [1], aur state Running ya Stopped. fg %1 us job ko foreground mein lata hai. bg %1 stopped job ko background mein continue karta hai. Yeh numbers PIDs nahi hain. Yeh is shell ke job numbers hain. Doosri terminal mein jobs khali ho sakta hai, kyunki job table us shell ki hai. Process phir bhi ps mein dikhega. Job control aur process table ko alag rakho.
 
@@ -106,53 +37,13 @@ Ctrl-C foreground process ko SIGINT bhejta hai. Zyada tar programs usse exit kar
 
 ### 2.2 Kaun sa process aapka hai
 
-:::steps
-title: Kaun sa process aapka hai
-subtitle: Jaise PhonePe aur Kaun sa process aapka hai
-nodes: User | Read | One
-captions: uid | cmd | pid
-pill: ok | focus
-step: 1. User | Aap apne UID ke processes ko signal de sakte ho. | focus: 0
-step: 2. Read | Signal se pehle CMD padho. | focus: 1
-step: 3. One | Ek PID choose karo, chauda pattern nahi. | focus: 2
-:::
-
 Shared machine pe doosre user ka worker aapka nahi hai. ps mein UID dekho. Apna id command se confirm karo. Phir sirf wahi PID lo jiska CMD aap pehchante ho. Demo mein naam demo-worker hai. Agar CMD java ya node ho aur arguments mein aapka jar dikhe, tab bhi soch kar signal bhejo. Ek process kai threads rakh sakta hai. ps default mein ek line dikha sakta hai. Threads alag processes nahi hote. Unka address space same hota hai. kill process ko signal deta hai, ek thread ko randomly nahi, jab tak aap specifically tid na choose karo. Roz ke kaam mein PID kaafi hai.
 
 Background ka matlab yeh nahi ki process crash hone pe khud uth khada hoga. & sirf shell ko free karta hai. Crash pe process khatam ho jaata hai. Use dobara start karne ke liye supervisor chahiye, jaise systemd service. Yeh chapter supervisor nahi likhta. Woh baad ke production tools hain. Yahan aap process ko dekhna, rokna, aur background mein chhodna seekh rahe ho. Agar aap SSH session band karte ho aur process ko rakhna hai, nohup ya ek proper service use karo. Sirf & kaafi nahi, kyunki hangup use maar sakta hai.
 
 ## 3. Signals
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: Signals
-subtitle: Jaise PhonePe Signals dikhaye
-nodes: Term | Kill | Int
-captions: 15 | 9 | 2
-pill: ok | focus
-step: 1. Term | SIGTERM 15 process se nikaalne ko kehta hai. | focus: 0
-step: 2. Kill | SIGKILL 9 pakda nahi ja sakta. | focus: 1
-step: 3. Int | SIGINT 2 wahi hai jo Ctrl-C bhejta hai. | focus: 2
-:::
-
 ### 3.1 15 pehle, 9 baad mein
-
-:::steps
-title: 15 pehle, 9 baad mein
-subtitle: Jaise PhonePe aur 15 pehle, 9 baad mein
-nodes: Term | Kill | Int
-captions: 15 | 9 | 2
-pill: ok | focus
-step: 1. Term | SIGTERM 15 process se nikaalne ko kehta hai. | focus: 0
-step: 2. Kill | SIGKILL 9 pakda nahi ja sakta. | focus: 1
-step: 3. Int | SIGINT 2 wahi hai jo Ctrl-C bhejta hai. | focus: 2
-:::
 
 kill 4242 aur kill -15 4242 same hain. Default TERM hai. Acha program ise pakad kar files band karta hai, buffer flush karta hai, aur phir exit karta hai. kill -9 4242 kernel se kehta hai ki process ko turant hata do. Program ko chance nahi milta. Open files adhoori reh sakti hain. Lock atak sakta hai. Isliye pehle 15, kuch second ruko, ps se dekho ki PID gayab hai ya nahi, phir hi 9. kill ka success silent hota hai. Koi output nahi ka matlab signal deliver ho gaya, yeh nahi ki process ne use accept karke saaf exit kiya. Dobara ps chalao.
 
@@ -160,53 +51,13 @@ Aap sirf un signals ko bhej sakte ho jinpe aapka right hai. Doosre user ko kill 
 
 ### 3.2 Zombie kill se nahi marta
 
-:::steps
-title: Zombie kill se nahi marta
-subtitle: Jaise PhonePe aur Zombie kill se nahi marta
-nodes: Z | Wait | Reap
-captions: defunct | parent | init
-pill: ok | focus
-step: 1. Z | State Z matlab process khatam ho chuka hai. | focus: 0
-step: 2. Wait | Parent ne wait nahi kiya, isliye entry bachi hai. | focus: 1
-step: 3. Reap | Parent ke marne pe PID 1 entry hata sakta hai. | focus: 2
-:::
-
 Zombie, ps mein defunct ya state Z, ek finished process hai. Kernel exit status tab tak rakhta hai jab tak parent wait na kare. Zombie CPU ya memory almost nahi leta. Woh PID slot leta hai. kill -9 use nahi hata sakta, kyunki woh pehle se dead hai. Signal dead process ko nahi milta. Fix parent ko karna hai: parent ko theek karo taaki woh wait kare, ya parent ko band karo. Parent ke exit pe children PID 1 ko milte hain, aur PID 1 wait karke zombie ko reap kar leta hai. Parent ko 9 se maarna last option hai, aur sirf tab jab woh aapka ho aur aap side effect samajhte ho.
 
 Orphan alag hai. Orphan zinda process hai jiska parent mar chuka hai. Use PID 1 adopt kar leta hai. Orphan chal raha hota hai. Zombie nahi chal raha hota. Interview mein yeh do shabd mix mat karo. Zombie dead hai, entry bachi hai. Orphan alive hai, naya parent mil gaya hai. Dono ko kill -9 se ek hi tarah treat karna galat hai. Zombie pe 9 bekaar hai. Orphan pe 15 uski normal exit ho sakti hai, kyunki woh ab bhi code chala raha hai. ps ka STAT column yeh farq dikhata hai.
 
 ## 4. Sochi samajh kar rokna
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: Sochi samajh kar rokna
-subtitle: Jaise PhonePe Sochi samajh kar rokna dikhaye
-nodes: Cmd | User | Signal
-captions: read | own | 15
-pill: ok | focus
-step: 1. Cmd | CMD aur arguments padho. | focus: 0
-step: 2. User | UID apna hai ya nahi dekho. | focus: 1
-step: 3. Signal | Pehla signal 15 rakho. | focus: 2
-:::
-
 ### 4.1 Pehle identify
-
-:::steps
-title: Pehle identify
-subtitle: Jaise PhonePe aur Pehle identify
-nodes: Cmd | User | Signal
-captions: read | own | 15
-pill: ok | focus
-step: 1. Cmd | CMD aur arguments padho. | focus: 0
-step: 2. User | UID apna hai ya nahi dekho. | focus: 1
-step: 3. Signal | Pehla signal 15 rakho. | focus: 2
-:::
 
 Ek chhota sequence yaad rakho. ps se PID aur CMD likho. id se apna user dekho. kill -15 bhejo. do ya teen second ruko. ps -p us PID ko dubara dekho. Gayab hai to kaam khatam. Zinda hai to logs dekho, ho sake to process graceful band ho. Phir hi -9. Agar STAT Z hai to -9 mat bhejo. Parent dhoondo. Yeh sequence production mein bhi wahi hai, farq itna hai ki wahan aap pehle team ko batate ho aur sirf us process ko chhete ho jo aapka incident hai. Yahan aap demo PID pe practice karte ho.
 
@@ -214,54 +65,15 @@ nice aur renice priority badalte hain, signal nahi. High CPU process ko pehle ki
 
 ### 4.2 Job control ki seema
 
-:::steps
-title: Job control ki seema
-subtitle: Jaise PhonePe aur Job control ki seema
-nodes: Shell | Ps | Hup
-captions: local | all | logout
-pill: ok | focus
-step: 1. Shell | jobs sirf is shell ke tasks hain. | focus: 0
-step: 2. Ps | ps saare visible processes dikhata hai. | focus: 1
-step: 3. Hup | Logout background job ko maar sakta hai. | focus: 2
-:::
-
 Agar aapne do terminals kholi hain, to pehli ka jobs doosri mein nahi dikhega. ps dono mein dikhega, permissions ke hisaab se. Isliye server pe SSH karke jobs mat dhundo jab process kisi aur session ne start kiya ho. ps aur pstree use karo. tmux ya screen session ko logout ke baad bhi rakh sakte hain. Woh bhi job control se ek level upar hain. Unka naam jaan lo. Detail baad mein. Abhi itna kaafi hai ki & aapki current shell ka feature hai, machine ka service manager nahi.
 
 Practice ke liye sleep 300 & chalao, jobs dekho, ps mein PID dhoondo, kill -15 karo, aur ps se confirm karo. Phir ek zombie banana mushkil ho sakta hai bina chhote C program ke. Interview mein zombie ko words mein samjha dena kaafi hai. Use jan bujh kar production pe mat banao. Orphan ke liye parent ko band karke child ko zinda chhodna hota hai. Demo mein yeh carefully karo, PID 1 ko haath mat lagao. Company process list copy mat karo. 4242 tutorial hai.
 
 ## 5. Commands aur config
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise PhonePe config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise PhonePe config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 4242 tutorial PID hai. Pehle ps se CMD confirm karo. Aapki machine pe sleep ka PID alag hoga. Yeh company ki process list nahi hai.
 
@@ -293,16 +105,6 @@ Example output, CI mein nahi chalta:
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise PhonePe ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

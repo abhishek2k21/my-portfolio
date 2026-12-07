@@ -12,40 +12,18 @@ CAP is about a network partition, a time when some machines cannot talk. Consist
 
 Five writes arrive while partition is true and the preference is consistency. All five are refused. The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Do not add them together when the units differ. saying you picked two of three on a normal day, when the choice appears only during a partition.
 
+:::diagram
+title: One choice during a partition
+caption: During a partition, serving both sides lets the copies diverge. Refusing one side keeps the copies that still answer equal.
+lane: partition | answer both sides | copies may differ
+lane: partition | stop one side | copies stay equal
+:::
+
 ## 1. The choice during a partition
-
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: The choice during a partition
-subtitle: Like WhatsApp showing some machines unable to talk
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: During a partition you keep consistency or availability, not both. | focus: 0
-step: 2. Example | The example is a system like WhatsApp, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.  The wrong line is: saying you picked two of three on a normal day, when the choice appears only during a partition.
 
 ### 1.1 What the word means
-
-:::steps
-title: What the word means
-subtitle: Like WhatsApp and What the word means
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: During a partition you keep consistency or availability, not both. | focus: 0
-step: 2. Example | The example is a system like WhatsApp, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. Say this definition before the number, or the listener thinks you saw a WhatsApp dashboard. 
 
@@ -53,72 +31,21 @@ The boundary is: saying you picked two of three on a normal day, when the choice
 
 ### 1.2 The path of one request
 
-:::steps
-title: The path of one request
-subtitle: Like WhatsApp and The path of one request
-nodes: Write | Partition | Choice
-captions: 5 | split | CP or AP
-pill: ok | focus
-step: 1. Write | Five writes arrive. That is the lesson count. | focus: 0
-step: 2. Partition | The partition is true, so the machines cannot agree. | focus: 1
-step: 3. Choice | CP refuses. AP accepts and diverges. | focus: 2
-:::
-
 A write arrives, the partition flag is true, and the preference either refuses it or accepts a diverging copy. Do not break this path into more than three boxes until the first path is clear.  This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. saying you picked two of three on a normal day, when the choice appears only during a partition. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ## 2. How many writes stop if you choose consistency
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: How many writes stop if you choose consistency
-subtitle: Like WhatsApp showing five writes refused
-nodes: Input | Step | Result
-captions: given | rule | 5
-pill: ok | focus
-step: 1. Input | Input: partition true, prefer consistency, 5 writes | focus: 0
-step: 2. Step | Rule: If partition and prefer consistency, every write is refused. | focus: 1
-step: 3. Result | The result is 5. | focus: 2
-:::
-
 The first program CapRefuse.java prints 5. Five writes arrive while partition is true and the preference is consistency. All five are refused. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.1 Trace on paper
-
-:::steps
-title: Trace on paper
-subtitle: Like WhatsApp and Trace on paper
-nodes: Input | Step | Result
-captions: given | rule | 5
-pill: ok | focus
-step: 1. Input | Input: partition true, prefer consistency, 5 writes | focus: 0
-step: 2. Step | Rule: If partition and prefer consistency, every write is refused. | focus: 1
-step: 3. Result | The result is 5. | focus: 2
-:::
 
 Five writes arrive while partition is true and the preference is consistency. All five are refused. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 This trace is the checkpoint for a choice during a network partition. Do not memorize 5. When the input changes, the result changes, and the method does not. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.2 The program
-
-:::steps
-title: The program
-subtitle: Like WhatsApp and The program
-nodes: File | Run | Stdout
-captions: CapRefuse.java | java | 5
-pill: ok | focus
-step: 1. File | The file is CapRefuse.java, and the public class name matches the file. | focus: 0
-step: 2. Run | The program ends by itself, because nothing waits on typed input. | focus: 1
-step: 3. Stdout | Stdout should be 5. | focus: 2
-:::
 
 Five writes arrive while partition is true and the preference is consistency. All five are refused. Read the comment. It states what the lesson numbers mean. The name WhatsApp is not a claim in that comment. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -150,55 +77,15 @@ public class CapRefuse {
 
 ## 3. How much diverges if you choose availability
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: How much diverges if you choose availability
-subtitle: Like WhatsApp showing five writes on disagreeing copies
-nodes: Input | Rule | Out
-captions: given | step | 5
-pill: ok | focus
-step: 1. Input | Input: partition true, prefer availability, 5 writes | focus: 0
-step: 2. Rule | Rule: Accept every write when consistency is not preferred. Divergence equals accepted writes only while the partition is true. | focus: 1
-step: 3. Out | The output is 5. | focus: 2
-:::
-
 The second program CapDiverge.java prints 5. The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.1 The second trace
-
-:::steps
-title: The second trace
-subtitle: Like WhatsApp and The second trace
-nodes: Input | Rule | Out
-captions: given | step | 5
-pill: ok | focus
-step: 1. Input | Input: partition true, prefer availability, 5 writes | focus: 0
-step: 2. Rule | Rule: Accept every write when consistency is not preferred. Divergence equals accepted writes only while the partition is true. | focus: 1
-step: 3. Out | The output is 5. | focus: 2
-:::
 
 The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Do not add this trace to the first output 5 unless the units match. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 Edge: If the partition flag is false, a consistency preference refuses nothing, and divergence is zero. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.2 The second program
-
-:::steps
-title: The second program
-subtitle: Like WhatsApp and The second program
-nodes: Code | Check | 5
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | CapDiverge.java is a different question, not a substitute for the first file. | focus: 0
-step: 2. Check | Paper first, then the run. | focus: 1
-step: 3. 5 | Match 5. | focus: 2
-:::
 
 The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Accept every write when consistency is not preferred. Divergence equals accepted writes only while the partition is true. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
 
@@ -231,55 +118,15 @@ public class CapDiverge {
 
 ## 4. How to say it
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like WhatsApp showing CP and AP in plain words
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | During a partition you keep consistency or availability, not both. | focus: 0
-step: 2. Number | The numbers are 5 and 5. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
-
 Say: When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. Then say 5 and 5 with their units. Then stop. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.1 The order
-
-:::steps
-title: The order
-subtitle: Like WhatsApp and The order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | During a partition you keep consistency or availability, not both. | focus: 0
-step: 2. Number | The numbers are 5 and 5. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
 
 When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. That line has both the definition and the room for the number. CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.
 
 Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about a choice during a network partition. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.2 The assumption
-
-:::steps
-title: The assumption
-subtitle: Like WhatsApp and The assumption
-nodes: Lesson | WhatsApp | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | This is a lesson assumption, not a private QPS. | focus: 0
-step: 2. WhatsApp | WhatsApp is only the example. | focus: 1
-step: 3. Method | When the input changes, compute a new number from the method. | focus: 2
-:::
 
 saying you picked two of three on a normal day, when the choice appears only during a partition. Replace that wrong line with the assumption. three writes instead of five would print 3 for both programs while the partition stays true. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 

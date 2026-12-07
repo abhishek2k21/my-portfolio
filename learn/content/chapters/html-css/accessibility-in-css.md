@@ -15,36 +15,7 @@ Numbers yahan spec se aate hain, guess se nahi. Normal text ke liye contrast aim
 
 ## 1. Contrast aur rang
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn jaisa action button contrast, focus ring, aur bada target use kar sakta hai. Yeh LinkedIn ka private screen nahi hai, sirf seekhne ka example hai.
-en: An action button like LinkedIn can use contrast, a focus ring, and a large target. This is a teaching example, not a private screen from LinkedIn.
-:::
-
-:::steps
-title: Contrast aur rang
-subtitle: Jaise LinkedIn ek white on blue button dikhaye
-nodes: Text | Background | Measure
-captions: white | navy | checker
-pill: ok | focus
-step: 1. The text color | color foreground hai. | focus: 0
-step: 2. The fill | background uske peeche hai. | focus: 1
-step: 3. Measure the pair | Ratio checker se maapo, aankh se nahi. | focus: 2
-:::
-
 ### 1.1 4.5 to 1
-
-:::steps
-title: 4.5 to 1
-subtitle: Jaise LinkedIn aur 4.5 to 1
-nodes: Text | Background | Measure
-captions: white | navy | checker
-pill: ok | focus
-step: 1. The text color | color foreground hai. | focus: 0
-step: 2. The fill | background uske peeche hai. | focus: 1
-step: 3. Measure the pair | Ratio checker se maapo, aankh se nahi. | focus: 2
-:::
 
 Contrast text color aur uske peeche ke color ka farak hai. WCAG AA normal text ke liye kam se kam 4.5 to 1 maangta hai. Large text, lagbhag 24px ya bold 18.5px se upar, 3 to 1 pe chal sakta hai. UI components ke border ya icon ke liye non-text contrast bhi 3 to 1 hai. Sample button `#ffffff` text aur `#0b3d91` background use karta hai. Yeh pair aksar strong hota hai, phir bhi aap use checker mein maapo. Aankh se 'kaafi gehra hai' bolna kaafi nahi. Gradient pe sabse kamzor jagah maapo.
 
@@ -69,53 +40,13 @@ Button ka text white hai aur background gehra blue. Focus ring CSS mein hai. Yeh
 
 ### 1.2 Sirf rang nahi
 
-:::steps
-title: Sirf rang nahi
-subtitle: Jaise LinkedIn aur Sirf rang nahi
-nodes: Color | Text | Icon
-captions: one signal | words | second signal
-pill: ok | focus
-step: 1. Color is extra | Rang akela state nahi batata. | focus: 0
-step: 2. Add words | Error ka text likho. | focus: 1
-step: 3. A second signal | Icon ya underline doosra signal hai. | focus: 2
-:::
-
 Agar error sirf red border hai, to jo lal nahi dekh pata woh error nahi dekhta. Text likho: 'UPI id is missing'. Rang us text ke saath ho sakta hai. Success ke liye sirf green dot mat chhodo. 'Request sent' likho. Required field pe sirf laal star ko mat chhodo jab tak star ke matlab ka text na ho. Yeh CSS ka rule bhi hai kyunki log border-color se state batate hain. State class, jaise `.is-error`, text dikhaye, sirf color na badle.
 
 Chart ya status pill mein rang ke saath pattern ya label rakho. CSS `background` badalne se kaam khatam nahi hota. Focus ring bhi rang ka ek signal hai, lekin woh agle section ka topic hai aur uska shape outline hai, sirf color change nahi. High contrast mode, `forced-colors`, aapke colors ko badal sakta hai. `outline` aksar us mode mein bhi dikhta hai. Background image pe text mat rakho bina solid fallback ke. Image load na ho to text gayab ho jata hai.
 
 ## 2. Focus
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn jaisa action button contrast, focus ring, aur bada target use kar sakta hai. Yeh LinkedIn ka private screen nahi hai, sirf seekhne ka example hai.
-en: An action button like LinkedIn can use contrast, a focus ring, and a large target. This is a teaching example, not a private screen from LinkedIn.
-:::
-
-:::steps
-title: Focus
-subtitle: Jaise LinkedIn ek keyboard ring dikhaye
-nodes: :focus-visible | outline | offset
-captions: keyboard | ring | space
-pill: ok | focus
-step: 1. Keyboard focus | :focus-visible keyboard focus pe match karta hai. | focus: 0
-step: 2. Draw a ring | outline ring hai jo layout nahi hilata. | focus: 1
-step: 3. A small gap | outline-offset ring ko element se alag karta hai. | focus: 2
-:::
-
 ### 2.1 focus-visible
-
-:::steps
-title: focus-visible
-subtitle: Jaise LinkedIn aur focus-visible
-nodes: :focus-visible | outline | offset
-captions: keyboard | ring | space
-pill: ok | focus
-step: 1. Keyboard focus | :focus-visible keyboard focus pe match karta hai. | focus: 0
-step: 2. Draw a ring | outline ring hai jo layout nahi hilata. | focus: 1
-step: 3. A small gap | outline-offset ring ko element se alag karta hai. | focus: 2
-:::
 
 `:focus` har focus pe match karta hai, mouse click pe bhi. `:focus-visible` tab match karta hai jab browser ko ring dikhana chahiye, aksar keyboard se. Mouse user ko har click pe ring nahi chahiye. Keyboard user ko har stop pe ring chahiye. Isliye ring `:focus-visible` pe lagao. Sample `outline: 3px solid #0b57d0` aur `outline-offset: 2px` deti hai. Outline box ke bahar paint hota hai aur width ko nahi badalta. Border badalta hai, isliye focus pe border width badalne se layout hilta hai.
 
@@ -123,53 +54,13 @@ step: 3. A small gap | outline-offset ring ko element se alag karta hai. | focus
 
 ### 2.2 Focus order
 
-:::steps
-title: Focus order
-subtitle: Jaise LinkedIn aur Focus order
-nodes: Tab | DOM | Skip
-captions: keyboard | source | do not
-pill: ok | focus
-step: 1. Tab moves | Tab focus ko agle control pe le jata hai. | focus: 0
-step: 2. DOM order | Woh order HTML ka order hai. | focus: 1
-step: 3. Do not skip | tabindex positive order ko todta hai. | focus: 2
-:::
-
 Keyboard focus HTML source order mein chalta hai, flex ke order property mein nahi. CSS se visual order badalna focus ko nahi badalta. Yeh flex aur grid chapters mein tha. Yahan rule yahi hai: reading order aur visual order ko paas rakho. `tabindex="0"` element ko tab order mein daalta hai jab woh naturally focusable na ho. Button aur link pe iski zarurat nahi. `tabindex="-1"` use tab se hata kar script se focus karne deta hai. `tabindex="5"` jaise positive number order ko todte hain. Unhe mat likho.
 
 Focusable element ko `display: none` ya `hidden` attribute se hataoge to woh tab order se nikal jata hai. Yeh tab theek hai jab control sach mein available na ho. Yeh galat hai jab aap use sirf visually chhupana chahte ho aur screen reader use sunaye. Uske liye visually-hidden hai, none nahi. Overlay jo focus ko trap kare, jaise dialog, advanced pattern hai. Shuruat mein native button aur link ko unke default focus pe chhod do aur sirf ring ko visible rakho.
 
 ## 3. Reduced motion
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn jaisa action button contrast, focus ring, aur bada target use kar sakta hai. Yeh LinkedIn ka private screen nahi hai, sirf seekhne ka example hai.
-en: An action button like LinkedIn can use contrast, a focus ring, and a large target. This is a teaching example, not a private screen from LinkedIn.
-:::
-
-:::steps
-title: Reduced motion
-subtitle: Jaise LinkedIn ek calm button dikhaye
-nodes: Setting | Query | None
-captions: user | media | stop
-pill: ok | focus
-step: 1. The user setting | Operating system mein reduce motion ho sakta hai. | focus: 0
-step: 2. The query | Media query us setting ko padhti hai. | focus: 1
-step: 3. Stop the motion | transition none ya animation none likho. | focus: 2
-:::
-
 ### 3.1 prefers-reduced-motion
-
-:::steps
-title: prefers-reduced-motion
-subtitle: Jaise LinkedIn aur prefers-reduced-motion
-nodes: Setting | Query | None
-captions: user | media | stop
-pill: ok | focus
-step: 1. The user setting | Operating system mein reduce motion ho sakta hai. | focus: 0
-step: 2. The query | Media query us setting ko padhti hai. | focus: 1
-step: 3. Stop the motion | transition none ya animation none likho. | focus: 2
-:::
 
 `@media (prefers-reduced-motion: reduce)` tab match karta hai jab user ne system mein kam motion maangi ho. Vestibular disorders wali kai log parallax aur bouncy animation se bimaar mehsoos karte hain. Aap unka choice CSS se maan sakte ho. Sample button ki transition ko none kar deti hai. Agar aapne `@keyframes` se hero ko slide kiya hai, us query mein `animation: none` likho. Query ko file ke baad rakho taaki woh pehle wali animation ko same specificity pe hara sake. Yeh width query jaisa hi cascade hai.
 
@@ -177,70 +68,19 @@ Motion ko poora zero karna hamesha zaroori nahi. Kabhi ek fade jo layout na hila
 
 ### 3.2 Autoplay aur scroll
 
-:::steps
-title: Autoplay aur scroll
-subtitle: Jaise LinkedIn aur Autoplay aur scroll
-nodes: Auto | Pause | Scroll
-captions: carousels | control | no hijack
-pill: ok | focus
-step: 1. Do not autoplay | Carousel apne aap na badle. | focus: 0
-step: 2. Give a pause | Agar badle, to pause control do. | focus: 1
-step: 3. Leave scroll alone | Scroll ko smooth se hijack mat karo. | focus: 2
-:::
-
 CSS se carousel ko infinite animation dena reduced motion ke bina bhi risky hai. User padh nahi pata. Agar animation ho, to pause button do aur reduced motion mein animation none karo. `scroll-behavior: smooth` chhote jumps ke liye theek lagta hai aur lambe page pe bhi problem hai jab user ne motion kam maangi ho. Us property ko bhi isi query mein `auto` kar do. Video ka autoplay HTML ka `autoplay` attribute hai. Use muted ke bina mat chalao, aur controls chhupao mat.
 
 Hover pe bada transform, jaise card ka uthna, bhi motion hai. Chhote hover ko query mein hatao ya scale ko 1 pe rakho. Focus ring ko animation mat banao. Ring turant dikhna chahiye. Sample mein transition none hai, isliye koi hover slide nahi bachega jab setting on ho. Apne component mein socho: kya yeh motion jaankari deta hai ya sirf style hai? Style wali query mein band hoti hai. Jaankari wali, jaise loading, chhoti reh sakti hai.
 
 ## 4. Target aur hiding
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn jaisa action button contrast, focus ring, aur bada target use kar sakta hai. Yeh LinkedIn ka private screen nahi hai, sirf seekhne ka example hai.
-en: An action button like LinkedIn can use contrast, a focus ring, and a large target. This is a teaching example, not a private screen from LinkedIn.
-:::
-
-:::steps
-title: Target aur hiding
-subtitle: Jaise LinkedIn ek bada connect button dikhaye
-nodes: 24 | 44 | Hit area
-captions: minimum | kinder | padding
-pill: ok | focus
-step: 1. The minimum | AA target kam se kam 24 by 24 CSS pixels hai. | focus: 0
-step: 2. Kinder touch | 44 pixels ke qareeb touch ke liye aaram se hai. | focus: 1
-step: 3. Use padding | Padding hit area badhati hai bina text badhaye. | focus: 2
-:::
-
 ### 4.1 24 CSS pixels
-
-:::steps
-title: 24 CSS pixels
-subtitle: Jaise LinkedIn aur 24 CSS pixels
-nodes: 24 | 44 | Hit area
-captions: minimum | kinder | padding
-pill: ok | focus
-step: 1. The minimum | AA target kam se kam 24 by 24 CSS pixels hai. | focus: 0
-step: 2. Kinder touch | 44 pixels ke qareeb touch ke liye aaram se hai. | focus: 1
-step: 3. Use padding | Padding hit area badhati hai bina text badhaye. | focus: 2
-:::
 
 WCAG 2.2 ka target size minimum AA pe 24 by 24 CSS pixels hai, kuch exceptions ke saath jaise inline links ek sentence mein. Sample `min-height` aur `min-width` `2.75rem` rakhti hai. Root 16px ho to yeh 44px hai, jo touch ke liye aaramdaayak hai aur 24 se bada hai. Padding hit area ko badhati hai. Sirf font-size badhana text ko bada karta hai, button ke bahar ke click ko nahi. Icon-only button pe min-width zaroori hai, kyunki icon khud 16px ka ho sakta hai. Text wale button ki height padding se mil jati hai.
 
 Targets ke beech thodi jagah rakho. Do buttons ek doosre se chipke hon to galat wala dab jata hai. Gap yahan madad karta hai. Inline link ko 44px block mat banao, warna line height tootegi. Woh exception hai. Navbar ka link, jo alag control hai, target size follow kare. CSS se `pointer-events: none` hit area ko mar deta hai. Use tab lagao jab element decorative ho aur uske neeche ka control click lena ho. Button pe none mat lagao.
 
 ### 4.2 visually hidden
-
-:::steps
-title: visually hidden
-subtitle: Jaise LinkedIn aur visually hidden
-nodes: Screen | Tree | none
-captions: off screen | still there | removed
-pill: ok | focus
-step: 1. Off the screen | 1px aur clip text ko dikhate nahi. | focus: 0
-step: 2. Still in the tree | Screen reader use padh sakta hai. | focus: 1
-step: 3. none is different | display none tree se hata deta hai. | focus: 2
-:::
 
 Kabhi text screen pe nahi chahiye lekin screen reader ko chahiye. Jaise button ka visual text 'Connect' hai aur extra line batati hai ki yeh nayi profile nahi kholta. Sample woh extra line `.visually-hidden` mein rakhti hai. Pattern: `position: absolute` use flow se hataata hai. width aur height 1px, padding 0, margin -1px, overflow hidden, `clip-path: inset(50%)`, white-space nowrap, border 0. Yeh box ko itna chhota kar deta hai ki dikhta nahi, lekin accessibility tree mein rehta hai. Ise copy karte waqt ek property mat girao.
 

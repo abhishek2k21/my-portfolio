@@ -20,35 +20,7 @@ IRCTC picks the activity that ends first and keep that choice. Paytm tries the l
 
 ## 1. A local rule
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: woh activity chun hai jo sabse pehle khatam ho, aur us choice ko wapas na khole.
-en: Google Maps picks the activity that ends first and keep that choice. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: One choice, then move on
-subtitle: Like Google Maps, the activity that ends first is the one you take
-nodes: Choices | Rule | Keep
-captions: what is left | ends first | do not undo
-pill: ok | greedy
-step: 1. Pick now | Take the choice the rule calls best at this moment | focus: 0
-step: 2. Do not undo | The next decision happens on the room that choice left behind | focus: 1
-step: 3. Keep | In "One choice, then move on", Keep is the last stop, after Rule. The note "do not undo" is what you check on this stop: Keep means do not undo at this moment. | focus: 2
-:::
-
 ### 1.1 One choice now
-
-:::steps
-title: One choice now
-subtitle: Like a worked trace of One choice now
-nodes: One | choice | now
-captions: start | check | result
-pill: ok | trace
-step: 1. One | In greedy you do not try the whole future at once. | focus: 0
-step: 2. choice | You write a rule that gives the choice now. | focus: 1
-step: 3. now | For activities the rule is: give the room to the meeting that finishes first. | focus: 2
-:::
 
 In greedy you do not try the whole future at once. You write a rule that gives the choice now. For activities the rule is: give the room to the meeting that finishes first. For coins the rule is: take as many of the largest coin as fit in the amount. After the choice is made, you do not undo it. The next decision happens on the space that remains after that choice.
 
@@ -70,36 +42,7 @@ A small way to feel safety is this. In activities, if you choose some other firs
 
 ## 2. Activities
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: activities ko end time se dekh kar agli woh le jo pehli chuni hui ke end ke baad shuru ho.
-en: Zomato orders activities by end time and takes the next one that starts after the chosen activity ends. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Pick the early finish
-subtitle: Like Zomato, the activity that finishes earlier is taken first
-nodes: End time | Next start | Count
-captions: sort order | start >= end | taken
-pill: ok | activities
-step: 1. Earliest finish | The first activity is the one that ends first | focus: 0
-step: 2. Next start | Take it when the start is at the end or after the end | focus: 1
-step: 3. Count | In "Pick the early finish", Count is the last stop, after Next start. The note "taken" is what you check on this stop: Count means taken at this moment. | focus: 2
-:::
-
 ### 2.1 Sort by end time
-
-:::steps
-title: Sort by end time
-subtitle: Like a worked trace of Sort by end time
-nodes: a[i][0] | a[i][1] | {1, 3} | {2, 4}
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. a[i][0] | An activity is a pair: start and end. | focus: 0
-step: 2. a[i][1] | The array in the file is {1, 3}, {2, 4}, {3, 5}, {5, 7}. | focus: 1
-step: 3. {1, 3} | The end times are 3, 4, 5, and 7. | focus: 2
-step: 4. {2, 4} | They are already increasing. | focus: 3
-:::
 
 An activity is a pair: start and end. `a[i][0]` is the start. `a[i][1]` is the end. The array in the file is `{1, 3}`, `{2, 4}`, `{3, 5}`, `{5, 7}`. The end times are `3`, `4`, `5`, and `7`. They are already increasing. `ActivityPick` does not call `sort`. If you drop the pairs in a scrambled order, the loop will pick the wrong first meeting, because it treats index `0` as the one that finishes first.
 
@@ -153,36 +96,7 @@ The single line is the count. Names are not printed. Which three were chosen is 
 
 ## 3. Coins
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: amount banate waqt sabse bada coin pehle leta hai, jab yeh chapter wala set 10, 5, aur 1 ho.
-en: Swiggy makes an amount by taking the largest coin first when the set is 10, 5, and 1, as in this chapter. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Largest coin that fits
-subtitle: Like Swiggy, the larger coin is used first
-nodes: Amount | Largest | Leftover
-captions: what remains | divide | next coin
-pill: ok | coins
-step: 1. How many fit | Divide the amount by the coin | focus: 0
-step: 2. Remainder | The leftover amount moves on to the next coin | focus: 1
-step: 3. Leftover | In "Largest coin that fits", Leftover is the last stop, after Largest. The note "next coin" is what you check on this stop: Leftover means next coin at this moment. | focus: 2
-:::
-
 ### 3.1 Largest coin first
-
-:::steps
-title: Largest coin first
-subtitle: Like a worked trace of Largest coin first
-nodes: CoinGreedy | 16 | 10 | 5
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. CoinGreedy | CoinGreedy makes the amount 16 from the coins 10, 5, and 1. | focus: 0
-step: 2. 16 | The order of the array is the rule: largest first. | focus: 1
-step: 3. 10 | If you write first, the loop will fill the whole amount with first, sixteen coins, and will never get any work. | focus: 2
-step: 4. 5 | The order is written from large to small for that reason. | focus: 3
-:::
 
 `CoinGreedy` makes the amount `16` from the coins `10`, `5`, and `1`. The order of the array is the rule: largest first. The loop does not sort. If you write `1` first, the loop will fill the whole amount with `1` first, sixteen coins, and `10` will never get any work. The order is written from large to small for that reason.
 
@@ -203,18 +117,6 @@ A coin in the middle can also be used zero times. Picture the amount `23`, with 
 Paytm tries the largest coin that fits, then the next coin on whatever amount remains. In this chapter that rule is safe for `10`, `5`, and `1`. Those values are the chapter's sample. They are not a private Paytm denomination list.
 
 ### 3.2 This coin set is safe
-
-:::steps
-title: This coin set is safe
-subtitle: Like a worked trace of This coin set is safe
-nodes: 10 | 5 | 1 | 0
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 10 | On 10, 5, and 1, largest-first gives the best count. | focus: 0
-step: 2. 5 | 10 is a multiple of 5, twice. | focus: 1
-step: 3. 1 | is a multiple of five coins. | focus: 2
-step: 4. 0 | If you break a larger coin into smaller coins, the coin count grows. | focus: 3
-:::
 
 On `10`, `5`, and `1`, largest-first gives the best count. `10` is a multiple of `5`, twice. `5` is a multiple of five `1` coins. If you break a larger coin into smaller coins, the coin count grows. It does not shrink. That is why it is not better to skip a larger coin that fits now and start with smaller coins. `1` is at the end, so no positive leftover gets stuck. On this set the second line will be `0` after every non-negative amount, as long as the amount starts at `0` or above and the coins include `1`.
 

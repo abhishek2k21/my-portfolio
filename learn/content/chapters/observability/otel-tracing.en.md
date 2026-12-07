@@ -15,36 +15,7 @@ A trace id is a similar idea to a correlation id, but for spans. You can keep th
 
 ## 1. Span and trace
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Span and trace
-subtitle: Like Uber showing one request
-nodes: Start | End | Name
-captions: start | end | name
-pill: ok | focus
-step: 1. Start | Start is the beginning. | focus: 0
-step: 2. End | End is the finish. | focus: 1
-step: 3. Name | The name is the operation. | focus: 2
-:::
-
 ### 1.1 Span
-
-:::steps
-title: Span
-subtitle: Like Uber and Span
-nodes: Start | End | Name
-captions: start | end | name
-pill: ok | focus
-step: 1. Start | Start is the beginning. | focus: 0
-step: 2. End | End is the finish. | focus: 1
-step: 3. Name | The name is the operation. | focus: 2
-:::
 
 A span name should say the operation, such as GET /checkout or db query. Duration is end minus start. The sample has no duration number, because no span was recorded. Learn the name. Milliseconds come later. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -52,53 +23,13 @@ A parent span holds a child span. A checkout span can contain a payment span. Th
 
 ### 1.2 Trace
 
-:::steps
-title: Trace
-subtitle: Like Uber and Trace
-nodes: Id | Spans | Logs
-captions: id | spans | logs
-pill: ok | focus
-step: 1. Id | The id is a placeholder. | focus: 0
-step: 2. Spans | There can be many spans. | focus: 1
-step: 3. Logs | Logs can join on the same id. | focus: 2
-:::
-
 Do not treat trace-demo-1 as a real W3C trace id. A real id is long hex and comes from a capture. We kept a short name so nobody treats it as a production trace. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 If the log cid and the trace id are the same, one line opens the trace. If they differ, you join them by hand. In the lesson, the same id is better. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. What not to put in a span
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: What not to put in a span
-subtitle: Like Uber showing safe attributes
-nodes: Route | Status | NoBody
-captions: route | status | nobody
-pill: ok | focus
-step: 1. Route | A route is fine. | focus: 0
-step: 2. Status | A status code is fine. | focus: 1
-step: 3. NoBody | NoBody means no body. | focus: 2
-:::
-
 ### 2.1 Attributes
-
-:::steps
-title: Attributes
-subtitle: Like Uber and Attributes
-nodes: Route | Status | NoBody
-captions: route | status | nobody
-pill: ok | focus
-step: 1. Route | A route is fine. | focus: 0
-step: 2. Status | A status code is fine. | focus: 1
-step: 3. NoBody | NoBody means no body. | focus: 2
-:::
 
 You can keep a route and a status code in a span attribute. Do not keep a customer body, a card, or a phone. A trace stays in backups the way a log does. There is no sample of Uber rider data. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -106,53 +37,13 @@ A high cardinality attribute, such as a raw user id on every request, makes trac
 
 ### 2.2 Sampling later
 
-:::steps
-title: Sampling later
-subtitle: Like Uber and Sampling later
-nodes: All | Some | Later
-captions: all | some | later
-pill: ok | focus
-step: 1. All | All traces can be expensive. | focus: 0
-step: 2. Some | Some means sampling. | focus: 1
-step: 3. Later | Later is your decision. | focus: 2
-:::
-
 Sampling means you do not store every trace. Head and tail sampling are later topics. The sample config is a debug exporter, not a sampling percent. No 10 percent rate was invented. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.
 
 A debug exporter logs traces. It does not store them. It is for local learning. In production you will export to Jaeger or another backend. That is the next chapter. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. Collector
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Collector
-subtitle: Like Uber showing one pipeline
-nodes: OTLP | Debug | Pipe
-captions: otlp | debug | pipe
-pill: ok | focus
-step: 1. OTLP | OTLP is port 4317. | focus: 0
-step: 2. Debug | Debug is the exporter. | focus: 1
-step: 3. Pipe | The pipe is for traces. | focus: 2
-:::
-
 ### 3.1 Receive and export
-
-:::steps
-title: Receive and export
-subtitle: Like Uber and Receive and export
-nodes: OTLP | Debug | Pipe
-captions: otlp | debug | pipe
-pill: ok | focus
-step: 1. OTLP | OTLP is port 4317. | focus: 0
-step: 2. Debug | Debug is the exporter. | focus: 1
-step: 3. Pipe | The pipe is for traces. | focus: 2
-:::
 
 The collector has receivers, exporters, and pipelines. The sample listens for OTLP grpc on 0.0.0.0:4317 and sends to debug. 4317 is the common OTLP port, a lesson port. No process bound it here. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -160,53 +51,13 @@ The collector has receivers, exporters, and pipelines. The sample listens for OT
 
 ### 3.2 Not started
 
-:::steps
-title: Not started
-subtitle: Like Uber and Not started
-nodes: File | Parse | Run
-captions: file | parse | run
-pill: ok | focus
-step: 1. File | The file is YAML. | focus: 0
-step: 2. Parse | Parse is syntax. | focus: 1
-step: 3. Run | Run does not happen here. | focus: 2
-:::
-
 The YAML uses two spaces, no tabs, and no anchors. The example output says the shape was accepted and the process did not start. Run the collector on your machine when you have the binary. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 The app has to be given the collector endpoint. That endpoint is the receiver in this file. There is no app code here. Understand the pipeline first. The docs link is there so you can check the name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the file
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Read the file
-subtitle: Like Uber showing collector YAML
-nodes: Receivers | Exporters | Service
-captions: receivers | exporters | service
-pill: ok | focus
-step: 1. Receivers | Receivers are OTLP. | focus: 0
-step: 2. Exporters | Exporters are debug. | focus: 1
-step: 3. Service | Service pipeline is traces. | focus: 2
-:::
-
 ### 4.1 Three blocks
-
-:::steps
-title: Three blocks
-subtitle: Like Uber and Three blocks
-nodes: Receivers | Exporters | Service
-captions: receivers | exporters | service
-pill: ok | focus
-step: 1. Receivers | Receivers are OTLP. | focus: 0
-step: 2. Exporters | Exporters are debug. | focus: 1
-step: 3. Service | Service pipeline is traces. | focus: 2
-:::
 
 Read the three blocks. The pipeline lists receiver otlp and exporter debug. The names must match. A wrong name means the pipeline would not start, but it will not start here anyway. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ Metrics and logs pipelines can come later. The sample is traces only so span and
 
 ### 4.2 Next UI
 
-:::steps
-title: Next UI
-subtitle: Like Uber and Next UI
-nodes: Export | Jaeger | Count
-captions: export | jaeger | count
-pill: ok | focus
-step: 1. Export | Export is the backend. | focus: 0
-step: 2. Jaeger | Jaeger is the UI. | focus: 1
-step: 3. Count | A count will not appear in the next chapter either. | focus: 2
-:::
-
 The next chapter is the idea of the Jaeger UI. It shows traces. We will not say how many traces exist, because the UI did not run. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Do not try to find trace-demo-1 in Jaeger. That id was not captured. The id from your own run will be different. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Config
-subtitle: Like Uber reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Uber keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This OpenTelemetry collector config is a real shape. There is no trace count, outage cost, or private phone number here. This site does not start Jaeger or a collector.
 
@@ -293,16 +105,6 @@ trace-demo-1 is a placeholder
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Uber running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

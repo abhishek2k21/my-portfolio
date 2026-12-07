@@ -14,38 +14,7 @@ In the Selenium chapter you named the wait as its own step. In Playwright that s
 
 ## 1. Auto-wait
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Auto-wait
-subtitle: Like Google showing when the pay button is ready
-nodes: False | True | Click | Hide
-captions: wait | go | css | inside
-pill: ok | focus
-step: 1. False | Ready false prints auto-wait. | focus: 0
-step: 2. True | Ready true prints click. | focus: 1
-step: 3. Click | Both lines keep the same locator. | focus: 2
-step: 4. Hide | The wait hides inside the action. | focus: 3
-:::
-
 ### 1.1 The ready flag
-
-:::steps
-title: The ready flag
-subtitle: Like Google and The ready flag
-nodes: False | True | Click | Hide
-captions: wait | go | css | inside
-pill: ok | focus
-step: 1. False | Ready false prints auto-wait. | focus: 0
-step: 2. True | Ready true prints click. | focus: 1
-step: 3. Click | Both lines keep the same locator. | focus: 2
-step: 4. Hide | The wait hides inside the action. | focus: 3
-:::
 
 PlaywrightFlow takes one boolean. False means the button is not ready, so auto-wait. True means click. The locator css #pay is on both lines so you see that the string did not change and the decision did. This is like SeleniumFlow, with the wait word stuck to the action. On a page like Google you write fewer separate wait lines when the tool waits by itself. In the classroom you still know the wait happened. Hidden is not the same as forgotten. In the report you can write auto-wait then click. Writing only click is thin when the fail is about timing.
 
@@ -79,18 +48,6 @@ click css #pay
 
 ### 1.2 Expect visible
 
-:::steps
-title: Expect visible
-subtitle: Like Google and Expect visible
-nodes: See | Pass | Hide | Fail
-captions: state | ok | no | line
-pill: ok | focus
-step: 1. See | A visible state is a pass. | focus: 0
-step: 2. Pass | The program prints pass visible. | focus: 1
-step: 3. Hide | A hidden state is a fail. | focus: 2
-step: 4. Fail | The program prints fail not visible. | focus: 3
-:::
-
 PlaywrightReady is a check in the shape of expect. Visible prints pass visible. Hidden prints fail not visible. This is a model of an assertion, not an assertion library. The test expects these words. On a results page like Google you expect the title to be visible, not an html dump. Keep the words short. pass visible means the control showed. fail not visible means it did not. Do not merge both into the single word timeout. Timeout is the end of a wait. Expect is the result. They are different lines in the report.
 
 Read expect together with the locator. Is css #pay visible or not? A wrong locator makes expect fail every time and you will blame the product. String first, then expect. That is the order of the earlier chapters. There is no real Google result id here. The classroom id is pay. If you also want to expect text, keep a separate call: pass text Paid. Do not stuff it into this program. One expect, one question. Two questions, two lines. The atomic rule still holds.
@@ -123,38 +80,7 @@ fail not visible
 
 ## 2. Beside Selenium
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Beside Selenium
-subtitle: Like Google showing a wait beside or inside
-nodes: Sel | Pw | Same | Say
-captions: step | inside | idea | both
-pill: ok | focus
-step: 1. Sel | Selenium names the wait as its own step. | focus: 0
-step: 2. Pw | Playwright sticks the wait inside the action. | focus: 1
-step: 3. Same | Both refuse a click while hidden. | focus: 2
-step: 4. Say | Say both in an interview. | focus: 3
-:::
-
 ### 2.1 Where it is written
-
-:::steps
-title: Where it is written
-subtitle: Like Google and Where it is written
-nodes: Sel | Pw | Same | Say
-captions: step | inside | idea | both
-pill: ok | focus
-step: 1. Sel | Selenium names the wait as its own step. | focus: 0
-step: 2. Pw | Playwright sticks the wait inside the action. | focus: 1
-step: 3. Same | Both refuse a click while hidden. | focus: 2
-step: 4. Say | Say both in an interview. | focus: 3
-:::
 
 The difference is only in the writing. In SeleniumResult, step 3 wait visible is its own line. In PlaywrightFlow, auto-wait is on the same line as the click when ready is false. When ready is true, the line is click and you treat the wait as already done. Both models are sound. A team like Google will choose one tool. You claim no choice of theirs. You can read both. A fresher does not need a fight. The line to say is: you can wait explicitly or you can use auto-wait, and you still need a stable locator.
 
@@ -162,56 +88,13 @@ A weak comparison says Playwright is always fast and Selenium is always slow. Fa
 
 ### 2.2 The page method
 
-:::steps
-title: The page method
-subtitle: Like Google and The page method
-nodes: Name | Flag | Return | Test
-captions: pay | ready | word | thin
-pill: ok | focus
-step: 1. Name | The method name is pay. | focus: 0
-step: 2. Flag | The ready flag stays inside the method. | focus: 1
-step: 3. Return | The return is auto-wait or click. | focus: 2
-step: 4. Test | The test only says pay. | focus: 3
-:::
-
 The page object rule still holds. The test says pay. The method calls PlaywrightFlow.act. CSS does not appear in the test. On a search like Google the pay button text can change. The name pay stays. The string css #pay stays in a field. The ready flag comes from the test only while you are testing the model. In a real run the page builds the flag from the state. In the concept model you pass the flag so both branches print. Without the flag you would see one line and the other branch would stay dark.
 
 Expect is a separate method, not the inside of click. pay clicks. expectVisible checks. Put both in one method and the return means two things. The test will not know whether the click happened or the assert failed. A page like Google holds many expects. Keep them apart. PlaywrightReady is that separate method. The output says pass or fail, not click. From the word you recognise the layer. If the layers mix, the bug report goes bad.
 
 ## 3. When you write a fail
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: When you write a fail
-subtitle: Like Google showing pass visible is its own line
-nodes: Pass | Fail | Title | Map
-captions: see | miss | bug | text
-pill: ok | focus
-step: 1. Pass | pass visible is the happy path. | focus: 0
-step: 2. Fail | fail not visible is the actual result of a bug. | focus: 1
-step: 3. Title | The title names the locator and the state. | focus: 2
-step: 4. Map | Screen text is a separate map. | focus: 3
-:::
-
 ### 3.1 Two lines
-
-:::steps
-title: Two lines
-subtitle: Like Google and Two lines
-nodes: Pass | Fail | Title | Map
-captions: see | miss | bug | text
-pill: ok | focus
-step: 1. Pass | pass visible is the happy path. | focus: 0
-step: 2. Fail | fail not visible is the actual result of a bug. | focus: 1
-step: 3. Title | The title names the locator and the state. | focus: 2
-step: 4. Map | Screen text is a separate map. | focus: 3
-:::
 
 Write a fail when the expected result is pass visible and the actual result is fail not visible. Title: the pay control stayed hidden. Locator css #pay. Build lesson-42. Do not write a real Google build number. lesson-42 is the classroom. If the actual result is that auto-wait never finished, use a different title: pay never became ready before the lesson limit. The two bugs differ. One is an expect fail. The other is a wait timeout. PlaywrightReady prints the first. The limit case belongs to the wait chapter. Do not merge them here.
 
@@ -219,74 +102,19 @@ If the screen shows Paid, write a map: pass visible means the lesson button show
 
 ### 3.2 A flaky signal
 
-:::steps
-title: A flaky signal
-subtitle: Like Google and A flaky signal
-nodes: Once | Twice | Cause | Fix
-captions: red | green | timing | wait
-pill: ok | focus
-step: 1. Once | One fail can be timing. | focus: 0
-step: 2. Twice | If the next run passes, think flaky. | focus: 1
-step: 3. Cause | Timing, animation, or shared data. | focus: 2
-step: 4. Fix | Auto-wait catches timing. | focus: 3
-:::
-
 If the first run says fail not visible and the second says pass visible, the product may not have changed. That is a flaky signal. Flaky means the test passes and fails with no product change. Playwright auto-wait reduces timing trouble. It does not end the trouble when the cause is animation or shared data. The next chapter has a program for the three causes. Remember the names now. A page like Google can have animation. You claim no animation of theirs. You recognise the signal: same build, two results.
 
 Do not turn a flaky signal into a product bug until you have seen a second run. One fail is one fail. Two results with no code change are a flaky hypothesis. Keep the hypothesis out of the steps, as in the bug chapter. A separate line: the second run passed on the same lesson build. That line tells the developer. PlaywrightReady can print both results if you pass both states. That is what the program does, in one run, because you supply the state. In a real browser you would run twice. In the model you supply both inputs together.
 
 ## 4. One answer
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: One answer
-subtitle: Like Google showing auto-wait then expect
-nodes: Wait | Expect | Locator | Tool
-captions: ready | visible | css | either
-pill: ok | focus
-step: 1. Wait | Ready false is auto-wait. | focus: 0
-step: 2. Expect | Visible is pass. Hidden is fail. | focus: 1
-step: 3. Locator | css #pay is a stable id. | focus: 2
-step: 4. Tool | Selenium or Playwright, the order stays. | focus: 3
-:::
-
 ### 4.1 Thirty seconds
-
-:::steps
-title: Thirty seconds
-subtitle: Like Google and Thirty seconds
-nodes: Wait | Expect | Locator | Tool
-captions: ready | visible | css | either
-pill: ok | focus
-step: 1. Wait | Ready false is auto-wait. | focus: 0
-step: 2. Expect | Visible is pass. Hidden is fail. | focus: 1
-step: 3. Locator | css #pay is a stable id. | focus: 2
-step: 4. Tool | Selenium or Playwright, the order stays. | focus: 3
-:::
 
 Thirty seconds: Playwright waits inside the action. If it is not ready, auto-wait. If it is ready, click. Expect visible is a separate check. The locator is a stable css id. This is not a Google page. It is a classroom pay button. In Selenium the wait was its own step. The idea is the same. You do not fight about brands. You name the failure. Say that and show the two program lines. Do not write a long import on the whiteboard. The import would not compile here.
 
 If they ask whether you have run Playwright, tell the truth: in this course you ran a model, not the jar. You pass a ready flag and print both branches. In a real project you will take the version from the docs and keep the same method name on the page object. That honest line works in an interview at Google or anywhere else. A claim that you automated their site will not hold. Name the classroom. Show the skill.
 
 ### 4.2 Folders next
-
-:::steps
-title: Folders next
-subtitle: Like Google and Folders next
-nodes: Tests | Pages | Data | Config
-captions: calls | methods | rows | url
-pill: ok | focus
-step: 1. Tests | Tests only say pay. | focus: 0
-step: 2. Pages | Pages keep the locator and the wait. | focus: 1
-step: 3. Data | Data rows are a separate folder. | focus: 2
-step: 4. Config | The url lives in config. | focus: 3
-:::
 
 The next chapter is folders: tests, pages, data, and config. The Playwright flow will live in pages. The test folder will keep only the call. The data folder will keep cities or amounts. Config will keep a url, not a password. A large repo like Google would split this way. You claim no repo of theirs. You learn four names. The flow is still one file because the chapter is small. A folder appears when the files grow. Design first, then the folder. Reverse that and you get a jungle of empty folders.
 

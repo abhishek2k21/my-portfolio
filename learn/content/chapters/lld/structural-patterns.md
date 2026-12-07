@@ -14,38 +14,9 @@ Pehle mismatch samjho, phir RupeeAdapter chalao, phir GiftWrap chalao, phir subc
 
 ## 1. Do languages
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Do languages
-subtitle: Jaise Myntra paise aur rupees ka farq dikhaye
-nodes: Paise | Divide | Rupees
-captions: 250 or 99 | / 100 | 2 or 0
-pill: ok | focus
-step: 1. Paise | Checkout 250 ya 99 paise bhejta hai. | focus: 0
-step: 2. Divide | Adapter 100 se divide karta hai. | focus: 1
-step: 3. Rupees | Till ko 2 ya 0 milte hain. | focus: 2
-:::
-
 Purana LegacyTill collectRupees(int) rakhta hai. Naya checkout PaisePay.pay(int paise) maangta hai. Dono ko ek signature pe force karoge to purana till kharab hoga. Adapter TillAdapter PaisePay implement karta hai aur andar till.collectRupees(paise / 100) call karta hai. Yeh Myntra ke payment gateway ka code nahi hai. Dry run se pehle division likho: 250 / 100 = 2, 99 / 100 = 0. Remainder 99 is lesson mein gayab hai, kyunki int divide fraction nahi rakhta.
 
 ### 1.1 Translate
-
-:::steps
-title: Translate
-subtitle: Jaise Myntra aur Translate
-nodes: Paise | Divide | Rupees
-captions: 250 or 99 | / 100 | 2 or 0
-pill: ok | focus
-step: 1. Paise | Checkout 250 ya 99 paise bhejta hai. | focus: 0
-step: 2. Divide | Adapter 100 se divide karta hai. | focus: 1
-step: 3. Rupees | Till ko 2 ya 0 milte hain. | focus: 2
-:::
 
 Paper dry run: pay(250) andar 250 / 100 karta hai, result 2, line rupees 2. pay(99) andar 99 / 100 karta hai, result 0, line rupees 0. Caller ko LegacyTill dikhta hi nahi. Woh PaisePay rakhta hai. Edge rounding ka hai. 150 paise bhi 1 rupee banenge, 50 paise gayab. Agar business nearest rupee chahe to (paise + 50) / 100 alag rule hai. Is lesson mein rule floor hai, nearest nahi. Dono rules ek saath mat bolo.
 
@@ -53,55 +24,15 @@ Adapter ko subclass mat samajhna. TillAdapter LegacyTill ko extend nahi karta. W
 
 ### 1.2 Boundary
 
-:::steps
-title: Boundary
-subtitle: Jaise Myntra aur Boundary
-nodes: Old | Edge | New
-captions: till | adapter | checkout
-pill: ok | focus
-step: 1. Old | Till change nahi hota. | focus: 0
-step: 2. Edge | Sirf adapter ko paise aate hain. | focus: 1
-step: 3. New | Checkout rupees ka naam nahi jaanta. | focus: 2
-:::
-
 Boundary ka matlab hai conversion ek class mein. Agar checkout khud / 100 likhe aur doosri screen bhi / 100 likhe, to ek din koi 1000 se divide kar dega. Dry run ke numbers 2 aur 0 sirf adapter se aane chahiye. Edge duplicate division hai. Do jagah divide karoge to 250 paise 0 rupees ban jayenge: pehle 2, phir 2/100 = 0. Interview mein ek line kaafi hai: conversion lives in one class. Myntra jaisi retail app mein kai purane systems ho sakte hain. Yahan ek till hai.
 
 Test adapter ko till ke bina bhi soch sakta hai, lekin is lesson mein till asli chhota class hai. collectRupees wahi int lautata hai jo mila. Dry run mein koi network nahi. Edge till ka negative hai. pay(-100) is code mein rupees -1 dega, kyunki Java int division negative pe towards zero chalti hai? -100/100 = -1. Version one negative ko alag se reject nahi karta. Interview mein bolo negative paise version two ka guard hai. Pehle 250 aur 99 ke floor ko saaf rakho.
 
 ## 2. Adapter program
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Adapter program
-subtitle: Jaise Myntra rupees 2 aur rupees 0 dikhaye
-nodes: In | Math | Out
-captions: paise | divide | line
-pill: ok | focus
-step: 1. In | 250 aur 99 input hain. | focus: 0
-step: 2. Math | Dono 100 se divide hote hain. | focus: 1
-step: 3. Out | Lines rupees 2 aur rupees 0 hain. | focus: 2
-:::
-
 RupeeAdapter main do calls karta hai. Pehli pay(250) rupees 2 print karti hai. Doosri pay(99) rupees 0 print karti hai. TillAdapter ke paas LegacyTill ka field hai. Division yahin hoti hai. Yeh Myntra ka settlement file nahi hai. Output ki dono lines floor rule ko prove karti hain. Agar 99 pe rupees 1 aaye to koi nearest rule aa gaya, jo is file mein nahi hai.
 
 ### 2.1 250 aur 99
-
-:::steps
-title: 250 aur 99
-subtitle: Jaise Myntra aur 250 aur 99
-nodes: In | Math | Out
-captions: paise | divide | line
-pill: ok | focus
-step: 1. In | 250 aur 99 input hain. | focus: 0
-step: 2. Math | Dono 100 se divide hote hain. | focus: 1
-step: 3. Out | Lines rupees 2 aur rupees 0 hain. | focus: 2
-:::
 
 Program ka dry run seedha output hai. PaisePay reference TillAdapter ko pakadta hai. pay(250) collectRupees(2) tak pahunchta hai aur string rupees 2 banata hai. pay(99) collectRupees(0) tak pahunchta hai aur rupees 0 banata hai. Edge 0 ka matlab hai customer ne kuch daala aur till ne kuch nahi ginna. UI ko yeh line dikhani chahiye, chhupani nahi. Warna 99 paise silently loss ho jayenge. Lesson isliye 99 ko choose karta hai, 100 ko nahi. 100 / 100 = 1 hota, jo loss nahi dikhata.
 
@@ -152,55 +83,15 @@ rupees 0
 
 ### 2.2 Remainder
 
-:::steps
-title: Remainder
-subtitle: Jaise Myntra aur Remainder
-nodes: Floor | Left | Show
-captions: 0 rupees | 99 paise | visible
-pill: ok | focus
-step: 1. Floor | Int division neeche ki taraf kat-ti hai. | focus: 0
-step: 2. Left | 99 paise remainder jaise gayab hain. | focus: 1
-step: 3. Show | Line rupees 0 unhe dikhati hai. | focus: 2
-:::
-
 Remainder ko alag se bolo. 250 = 2 * 100 + 50, isliye 50 paise bhi is adapter mein gayab hain, output phir bhi rupees 2 hai. 99 = 0 * 100 + 99, output rupees 0. Dry run dono losses cover nahi karta, sirf 99 wala zero dikhata hai. Edge 50 ka hai jo 250 ke andar chhupa hai. Interview mein 250 ko sirf success mat bolo. Bolo floor ne 50 paise bhi chhode. Agar product un paise ko rakhna chahe to adapter ko do numbers dene chahiye: rupees aur leftover paise. Version one ek number deta hai.
 
 Unit test expected lines rupees 2 aur rupees 0 honi chahiye. Dry run wahi hai. Edge test jo sirf 250 check kare, 99 ko chhod de. Woh test floor bug ko miss karega agar koi / 100 ko hata kar amount hi bhej de: 250 galat hoga par aapne 99 dekha hi nahi. Dono inputs rakho. Myntra jaisi app ka real paise rounding alag ho sakta hai. Lesson ka expected in do lines pe lock hai.
 
 ## 3. Decorator
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Decorator
-subtitle: Jaise Myntra wrap jo 40 jodta hai dikhaye
-nodes: Shirt | Wrap | Sum
-captions: 800 | +40 | 840
-pill: ok | focus
-step: 1. Shirt | Plain price 800 hai. | focus: 0
-step: 2. Wrap | Decorator 40 jodta hai. | focus: 1
-step: 3. Sum | Label shirt+wrap aur price 840. | focus: 2
-:::
-
 Decorator object ko wrap karta hai aur same interface rakhta hai. PlainShirt price 800 aur label shirt deta hai. WrapFee andar shirt rakhta hai, price mein 40 jodta hai, label mein +wrap jodta hai. Output shirt 800 aur shirt+wrap 840. Yeh Myntra ke gift option ka live price nahi hai. 40 lesson fee hai. Shirt class mein wrap ka if nahi hai, isliye shirt ke tests nahi badalte.
 
 ### 3.1 800 aur 840
-
-:::steps
-title: 800 aur 840
-subtitle: Jaise Myntra aur 800 aur 840
-nodes: Shirt | Wrap | Sum
-captions: 800 | +40 | 840
-pill: ok | focus
-step: 1. Shirt | Plain price 800 hai. | focus: 0
-step: 2. Wrap | Decorator 40 jodta hai. | focus: 1
-step: 3. Sum | Label shirt+wrap aur price 840. | focus: 2
-:::
 
 GiftWrap ka dry run do objects hai. plain Shirt hai, gift WrapFee(plain) hai. plain.label() shirt hai aur plain.price() 800 hai. gift.label() shirt+wrap hai aur gift.price() 840 hai. Dono lines print hoti hain taaki aap dekho shirt nahi badli. Edge double wrap hai. WrapFee(WrapFee(plain)) 800 + 40 + 40 = 880 hoga aur label shirt+wrap+wrap. Program yeh doosra wrap nahi lagata. Paper pe 880 likh lo. Agar product double fee nahi chahta to decorator ko already wrapped check chahiye. Version one allow karta hai.
 
@@ -261,72 +152,21 @@ shirt+wrap 840
 
 ### 3.2 Subclass explosion
 
-:::steps
-title: Subclass explosion
-subtitle: Jaise Myntra aur Subclass explosion
-nodes: Mix | Grid | Wrap
-captions: gift | express | too many
-pill: ok | focus
-step: 1. Mix | Gift aur express dono optional hain. | focus: 0
-step: 2. Grid | Subclasses 2 x 2 ban jati hain. | focus: 1
-step: 3. Wrap | Decorators stack hote hain, grid nahi. | focus: 2
-:::
-
 Subclass wala galat dry run socho. Shirt, GiftShirt, ExpressShirt, GiftExpressShirt. Char classes, aur tax aate hi aath. Price rules copy hote hain. 800 ek jagah 800 rehta hai, doosri jagah 790 ho jata hai. Edge yahi drift hai. Decorator stack: shirt, phir express, phir wrap. Har layer apna extra jodti hai. 800 + 20 express + 40 wrap = 860 paper pe. Program sirf +40 dikhata hai. Interview mein grid ka size bolo, phir stack bolo. Structural pattern ka maksad combinations ko classes mein explode na karna hai.
 
 Order of wrap bhi matter kar sakta hai. Dry run mein sirf ek layer hai, isliye order chhupa hai. Edge percent fee hai. 10 percent wrap base pe 80 hai, 800 ka. Agar percent gift ke baad lage aur gift 40 ho, to base 840 aur fee 84. Program flat 40 hai, percent nahi, taaki order ka bug na ho. Bolo: flat fee order se free hai, percent fee order maangti hai. Myntra jaisa discount stack yahan simulate nahi ho raha. Lesson ek flat 40 hai.
 
 ## 4. Facade ek line
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Facade ek line
-subtitle: Jaise Myntra ek method jo do objects chhupaye dikhaye
-nodes: Adapt | Decorate | Hide
-captions: translate | add 40 | one call
-pill: ok | focus
-step: 1. Adapt | Paise rupees bante hain. | focus: 0
-step: 2. Decorate | 40 price pe judta hai. | focus: 1
-step: 3. Hide | Facade dono ko ek method mein rakhta hai. | focus: 2
-:::
-
 Facade ek simple method hai jo andar kai objects ko call kare. Socho checkout(250) jo adapter se rupees 2 le aur phir receipt print kare. Caller ek call dekhta hai. Yeh Myntra ka facade class nahi hai, sirf idea hai. Is chapter ke programs facade nahi hain. Adapter translate karta hai. Decorator add karta hai. Facade hide karta hai. Teeno ko ek naam mat do.
 
 ### 4.1 Teen naam
-
-:::steps
-title: Teen naam
-subtitle: Jaise Myntra aur Teen naam
-nodes: Adapt | Decorate | Hide
-captions: translate | add 40 | one call
-pill: ok | focus
-step: 1. Adapt | Paise rupees bante hain. | focus: 0
-step: 2. Decorate | 40 price pe judta hai. | focus: 1
-step: 3. Hide | Facade dono ko ek method mein rakhta hai. | focus: 2
-:::
 
 Naam ka dry run alag outputs se yaad hota hai. Adapter: rupees 2 aur rupees 0. Decorator: shirt 800 aur shirt+wrap 840. Facade ka koi third output is chapter mein nahi, kyunki hum use mix nahi kar rahe. Edge galat naam hai. Agar aap wrap ko adapter bolo to interviewer poochega purana interface kya tha. Wrap ka interface same hai, PricedItem. Adapter ka bahar wala interface naya hai, PaisePay, aur andar purana hai. Same interface decorator. Different interface adapter.
 
 Facade tab heavy hota hai jab andar ka error chhup jaye. Dry run socho checkout(99) jo rupees 0 ko success bolo. Edge yahi hai. Adapter ne 0 diya, facade ne use ok bana diya. Caller ko rupees 0 dikhna chahiye. Hide ka matlab kam methods, lost information nahi. Interview mein bolo facade may group calls, it should not swallow a zero. Myntra jaisi app ka real orchestration yahan nahi hai. Lesson ki do lines adapter ki aur do lines decorator ki kaafi hain.
 
 ### 4.2 Kya na jodna
-
-:::steps
-title: Kya na jodna
-subtitle: Jaise Myntra aur Kya na jodna
-nodes: One | Job | Stop
-captions: one pattern | one output | then stop
-pill: ok | focus
-step: 1. One | Ek class ek pattern ka naam le. | focus: 0
-step: 2. Job | Translate ya add, dono ek saath nahi. | focus: 1
-step: 3. Stop | Output do lines se prove karo. | focus: 2
-:::
 
 TillAdapter ke andar wrap fee mat jodo. Dry run rupees 2 ko 2 + 40 mat banao. Woh do sawal ek method mein ho jayenge: conversion aur gift. Edge yahi S ka tootna hai structural code mein. Adapter sirf unit badle. Decorator sirf fee jode. Agar dono chahiye to pehle adapt karo, phir decorate, alag objects. Output alag assert karo. Ek string mein rupees 2 shirt+wrap 840 jod doge to fail ka reason gayab ho jayega.
 

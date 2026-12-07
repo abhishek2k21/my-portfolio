@@ -20,36 +20,7 @@ Razorpay uses a build tool that pulls libraries and builds the classpath. The sa
 
 ## 1. Why build tools
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: build tool libraries ko coordinate se kheench kar classpath bana de.
-en: Swiggy uses a build tool that pulls libraries by coordinate and builds the classpath. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Pull a library
-subtitle: Like Swiggy letting a build tool pull a library
-nodes: Coordinate | Cache | Classpath
-captions: group artifact version | jar | ready to compile
-pill: ok | tool fetches
-step: 1. Write the address | group, artifact, and version choose one library | focus: 0
-step: 2. The tool fetches it | The jar lands on the classpath without a hand-written path | focus: 1
-step: 3. Classpath | In "Pull a library", Classpath is the last stop, after Cache. The note "ready to compile" is what you check on this stop: Classpath means ready to compile at this moment. | focus: 2
-:::
-
 ### 1.1 Classpath pain
-
-:::steps
-title: Classpath pain
-subtitle: Like a worked trace of Classpath pain
-nodes: java -cp . App | ClassNotFoundException | test | javac
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. java -cp . App | The classpath is the list of places where the JVM looks for classes. | focus: 0
-step: 2. ClassNotFoundException | With one folder, feels like enough. | focus: 1
-step: 3. test | A second library arrives and you attach its jar path. | focus: 2
-step: 4. javac | A third library asks for more jars from inside that jar. | focus: 3
-:::
 
 The classpath is the list of places where the JVM looks for classes. With one folder, `java -cp . App` feels like enough. A second library arrives and you attach its jar path. A third library asks for more jars from inside that jar. A wrong path, a wrong version, or a different separator on Windows and Linux, and you get `ClassNotFoundException`. That mistake is not in the code. That mistake is in the bag.
 
@@ -101,36 +72,7 @@ Do not slice a version number as if it were a plain number. Comparing `1.10` and
 
 ## 2. Maven
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: maven se src/main/java compile kare aur test scope ki library ko final jar se bahar rakhe.
-en: Netflix compiles src/main/java with Maven and keep a test-scoped library out of the final jar. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Maven commands
-subtitle: Like Netflix using Maven to handle a library and a jar
-nodes: Compile | Test | Package
-captions: classes | tests | jar
-pill: ok | one lifecycle
-step: 1. Compile | Class files are built from the main source | focus: 0
-step: 3. Package | A jar is built, and the test library does not go inside | focus: 2
-step: 2. Test | In "Maven commands", Test sits between Compile and Package. The note "tests" is what you check on this stop: Test means tests at this moment. | focus: 1
-:::
-
 ### 2.1 Folders src/main/java
-
-:::steps
-title: Folders src/main/java
-subtitle: Like a worked trace of Folders src/main/java
-nodes: src/main/java | src/test/java | pom.xml | App.java
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. src/main/java | Maven follows a convention. | focus: 0
-step: 2. src/test/java | lives at the project root. | focus: 1
-step: 3. pom.xml | You do not say where is, unless you step outside the convention. | focus: 2
-step: 4. App.java | The tool looks at the folder and finds the classes. | focus: 3
-:::
 
 Maven follows a convention. Source code lives in `src/main/java`. Test code lives in `src/test/java`. `pom.xml` lives at the project root. You do not say where `App.java` is, unless you step outside the convention. The tool looks at the folder and finds the classes.
 
@@ -221,36 +163,7 @@ If `mvn` is not found in the terminal, Maven is not installed or it is not on th
 
 ## 3. Gradle
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: gradle se wahi libraries kheenche, syntax alag ho par folders same hon.
-en: IRCTC pulls the same libraries with Gradle, with different syntax and the same source folders. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Same idea, other syntax
-subtitle: Like IRCTC pulling a library with Gradle too
-nodes: Script | Task | Jar
-captions: build.gradle | test | artifact
-pill: ok | same folders
-step: 1. Write the coordinate | testImplementation keeps the same three parts | focus: 0
-step: 2. Run the task | compileJava, test, and jar match Maven's names | focus: 1
-step: 3. Jar | In "Same idea, other syntax", Jar is the last stop, after Task. The note "artifact" is what you check on this stop: Jar means artifact at this moment. | focus: 2
-:::
-
 ### 3.1 build file
-
-:::steps
-title: build file
-subtitle: Like a worked trace of build file
-nodes: build.gradle | pom.xml | plugins | group
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. build.gradle | Gradle also has a build file, often build.gradle. | focus: 0
-step: 2. pom.xml | Like pom.xml, it keeps the project's address and its dependencies. | focus: 1
-step: 3. plugins | says Java support is wanted. | focus: 2
-step: 4. group | The artifact's name is not written as a separate tag in this small file. | focus: 3
-:::
 
 Gradle also has a build file, often `build.gradle`. Like `pom.xml`, it keeps the project's address and its dependencies. The syntax is not XML. It is a small script. `plugins` says Java support is wanted. `group` is `com.learn` and `version` is `1.0.0`. The artifact's name is not written as a separate tag in this small file. Gradle often treats the project folder's name, or the root name in `settings.gradle`, as the artifact. If the folder is `notes`, the coordinate can become `com.learn:notes:1.0.0`, the same three parts written directly in Maven's `pom`.
 
@@ -286,18 +199,6 @@ The folder convention is close to Maven's: `src/main/java` and `src/test/java`. 
 Razorpay pulls the same libraries with Gradle, with different syntax and the same source folders. The script above is a lesson. It is not Razorpay's private Gradle script.
 
 ### 3.2 Same idea different syntax
-
-:::steps
-title: Same idea different syntax
-subtitle: Like a worked trace of Same idea different syntax
-nodes: compile | test | package | compileJava
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. compile | Maven's lifecycle names are fixed: compile, test, package. | focus: 0
-step: 2. test | builds a jar the way package does. | focus: 1
-step: 3. package | Inside, Gradle sees that compile should happen before jar, so it builds that order itself. | focus: 2
-step: 4. compileJava | You do not have to chain all three by hand every time. | focus: 3
-:::
 
 Maven's lifecycle names are fixed: `compile`, `test`, `package`. Gradle keeps task names. `compileJava` compiles the main code. `test` runs the tests. `jar` builds a jar the way package does. You write `./gradlew test`. Inside, Gradle sees that compile should happen before `jar`, so it builds that order itself. You do not have to chain all three by hand every time.
 

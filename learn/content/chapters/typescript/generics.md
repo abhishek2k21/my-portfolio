@@ -15,53 +15,13 @@ Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Har fun
 
 ## 1. any ki jagah
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles the first item of a product list and a lookup by id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: any ki jagah
-subtitle: Jaise Flipkart ek helper kai lists ka type kaise yaad rakhta hai dikhaye
-nodes: List | any | Bug
-captions: items | open | later
-pill: ok | focus
-step: 1. List | List string ho sakti hai ya number. | focus: 0
-step: 2. any | any dono ko khula chhod deta hai. | focus: 1
-step: 3. Bug | Galat use baad mein bina mark ke nikal jaata hai. | focus: 2
-:::
-
 ### 1.1 Problem any ke saath
-
-:::steps
-title: Problem any ke saath
-subtitle: Jaise Flipkart aur Problem any ke saath
-nodes: List | any | Bug
-captions: items | open | later
-pill: ok | focus
-step: 1. List | List string ho sakti hai ya number. | focus: 0
-step: 2. any | any dono ko khula chhod deta hai. | focus: 1
-step: 3. Bug | Galat use baad mein bina mark ke nikal jaata hai. | focus: 2
-:::
 
 any loses the link woh idea hai jiska naam pehle lena chahiye. Agar first any return kare, to SKU string aur price number call ke baad ek hi unknown mush ban jaate hain. Jo Flipkart row SKU print kare aur jo price jode, woh any result bina extra checks ke share nahi kar sakte. Result ko dimagh mein string variable pe assign karo. any use allow karta hai chahe list numbers ki ho. Yahi bug any compile time pe chhupata hai. Types galat hone ke liye runtime exception zaroori nahi. Bolte waqt linked type ko any se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Helper ko any annotate kar diya jaata hai kyunki author chahta tha ki woh aaj dono lists le le. Maqsad accept karna tha, aur return type ka nuksan baad ki line tak nazar nahi aaya. Type parameter use karo taaki return item se match kare, aur helper pe any mat rakho. Catalogue helper string caller ko string SKU de aur number caller ko number, yahi sahi hai. any har list accept karta hai aur item bhool jaata hai. Generic list accept karta hai aur item yaad rakhta hai.
 
 ### 1.2 Type parameter
-
-:::steps
-title: Type parameter
-subtitle: Jaise Flipkart aur Type parameter
-nodes: T | Return | Empty
-captions: item | same | reject
-pill: ok | focus
-step: 1. T | T list ki item ka type hai. | focus: 0
-step: 2. Return | Return bhi T hota hai. | focus: 1
-step: 3. Empty | Khaali list rejected print karti hai. | focus: 2
-:::
 
 Tools se pehle picture ka naam lo. Naam T hai. T is call ki item type ke liye khada hai. String list pe T string hai, aur number list pe T number hai. Flipkart sample string list ke liye narrowed:sku-a print karta hai aur number list ke liye narrowed:2. Khaali list rejected print karti hai, kyunki pehli item hai hi nahi jiska type return ho sake. Checker T ko compile time pe use karta hai. Sample runtime length test use karta hai taaki print safe branch se mile. Bolte waqt is call ka T ko jo value print hoti hai se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -91,36 +51,7 @@ rejected
 
 ## 2. Box
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles the first item of a product list and a lookup by id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Box
-subtitle: Jaise Flipkart wrapper andar ki type kaise yaad rakhta hai dikhaye
-nodes: In | Hold | Out
-captions: value | box | same
-pill: ok | focus
-step: 1. In | Jo value andar gayi uska type T hai. | focus: 0
-step: 2. Hold | Box us type ko hold karta hai. | focus: 1
-step: 3. Out | Bahar nikalte waqt type wahi rehta hai. | focus: 2
-:::
-
 ### 2.1 Wrap aur read
-
-:::steps
-title: Wrap aur read
-subtitle: Jaise Flipkart aur Wrap aur read
-nodes: In | Hold | Out
-captions: value | box | same
-pill: ok | focus
-step: 1. In | Jo value andar gayi uska type T hai. | focus: 0
-step: 2. Hold | Box us type ko hold karta hai. | focus: 1
-step: 3. Out | Bahar nikalte waqt type wahi rehta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki A generic box kya hai. Generic box T store karta hai aur T return karta hai, isliye box ki string number bankar bahar nahi aati. Flipkart cart line SKU string ko box kar sakti hai, aur jo code box khole woh phir bhi string dekhta hai. Agar get method any ho to box apna promise bhool gaya. Agar woh T ho to promise barkarar hai. Yeh compile-time promise hai. Runtime pe box sirf ek object hai jo value pakde hai. Bolte waqt andar ki value ko bahar ki value se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -128,53 +59,13 @@ Galat move likh lo, phir use badal do. Yeh isliye karo. Box ko number store karn
 
 ### 2.2 List helper
 
-:::steps
-title: List helper
-subtitle: Jaise Flipkart aur List helper
-nodes: Input | Output | Link
-captions: T array | T | same
-pill: ok | focus
-step: 1. Input | Input T ki array hoti hai. | focus: 0
-step: 2. Output | Output ek T hota hai. | focus: 1
-step: 3. Link | Dono ka link hi generic hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The link hai. Generic helper ka useful hissa link hai: output type is call ke input type se decide hoti hai. Jo Flipkart search products ko ids mein map kare use id type ki array return karni chahiye, nayi any array nahi. Function body ko dhak kar sirf signature dekho. Aapko phir bhi pata hona chahiye ki bahar kya aayega. Agar signature any kahe, body careful ho sakti hai aur caller phir bhi unsafe rehta hai. Bolte waqt signature ko call site se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Input T hai aur output hard-coded string hai, isliye number list text return karne ka natak karti hai. Link jaan kar toot gaya, aur parameter return ko describe nahi karta. T return karo, ya alag named parameter return karo agar output transformed type ho. Product ko uski id string mein map karna transformation hai. Agar types alag hon to input type aur output type alag naam do. Generic tab apni jagah kamata hai jab signature dikhaye ki input aur output kaise jude hain.
 
 ## 3. Constraint
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles the first item of a product list and a lookup by id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Constraint
-subtitle: Jaise Flipkart id wali minimum shape helper ko kaise milti hai dikhaye
-nodes: Need | Found | Miss
-captions: id | sku-2 | missing
-pill: ok | focus
-step: 1. Need | Helper ko kam se kam id chahiye. | focus: 0
-step: 2. Found | Milti hui id narrowed print hoti hai. | focus: 1
-step: 3. Miss | Na milne pe missing print hota hai. | focus: 2
-:::
-
 ### 3.1 extends shape
-
-:::steps
-title: extends shape
-subtitle: Jaise Flipkart aur extends shape
-nodes: Need | Found | Miss
-captions: id | sku-2 | missing
-pill: ok | focus
-step: 1. Need | Helper ko kam se kam id chahiye. | focus: 0
-step: 2. Found | Milti hui id narrowed print hoti hai. | focus: 1
-step: 3. Miss | Na milne pe missing print hota hai. | focus: 2
-:::
 
 A constraint woh idea hai jiska naam pehle lena chahiye. Constraint jaise id wali shape extends, kehta hai T zyada ameer ho sakta hai, lekin jin fields ko aap padho woh honi chahiye. Flipkart sample sku-2 isliye dhundhta hai kyunki us object ki id match karti hai, aur narrowed:sku-2 print karta hai. Jahan array chahiye wahan string bhejo. Sample rejected print karta hai, jo fail hue constraint ka runtime roop hai. Compile time pe constraint aapko aise items pe find call karne se rokta hai jinpe id na ho. any call ko allow kar deta. Bolte waqt minimum shape ko ameer product se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -207,70 +98,19 @@ rejected
 
 ### 3.2 Buri value bahar
 
-:::steps
-title: Buri value bahar
-subtitle: Jaise Flipkart aur Buri value bahar
-nodes: Call | Guard | Id
-captions: check | runtime | narrow
-pill: ok | focus
-step: 1. Call | Galat call compile time pe rukti hai. | focus: 0
-step: 2. Guard | Bahar ki list ko runtime guard chahiye. | focus: 1
-step: 3. Id | id tab padho jab item object ho. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Two gates hai. Constraint compile-time gate hai, aur runtime guard doosra gate hai us data ke liye jise checker ne kabhi nahi dekha. FindById string nope ko loop se pehle reject karta hai, aur missing tab deta hai jab id list mein na ho. Yeh alag results hain. rejected ka matlab container galat tha. missing ka matlab container sahi tha aur id gayab thi. Generic us doosre gate ki jagah nahi le sakta, kyunki erasure ne T ko JSON aane se pehle hata diya. Bolte waqt rejected ko missing se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Missing id aur kharab container dono null return karte hain, isliye caller unhe alag nahi kar pata. Ek empty result do causes chhupa deta hai, aur UI dono ke liye wahi blank dikhati hai. Alag results use karo, jaise rejected aur missing, aur screen pe har ek ko handle karo. Flipkart search ko kehna chahiye ki query kharab thi, ya yeh ki SKU catalogue mein nahi hai. Yeh alag sentences hain. Main rejected aur missing ko alag rakhta hoon, kyunki kharab container aur gayab id alag events hain.
 
 ## 4. Kab likhein
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles the first item of a product list and a lookup by id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Kab likhein
-subtitle: Jaise Flipkart generic tab likho jab link sach mein ho dikhaye
-nodes: Identity | First | Link
-captions: same | item | T
-pill: ok | focus
-step: 1. Identity | Identity wahi value lautati hai. | focus: 0
-step: 2. First | first pehli item lautati hai. | focus: 1
-step: 3. Link | Dono mein output input se juda hai. | focus: 2
-:::
-
 ### 4.1 Identity aur first
-
-:::steps
-title: Identity aur first
-subtitle: Jaise Flipkart aur Identity aur first
-nodes: Identity | First | Link
-captions: same | item | T
-pill: ok | focus
-step: 1. Identity | Identity wahi value lautati hai. | focus: 0
-step: 2. First | first pehli item lautati hai. | focus: 1
-step: 3. Link | Dono mein output input se juda hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Small generics kya hai. Identity aur first woh chhote generics hain jo jaanne layak hain, kyunki dono mein input se output ka link saaf hai. Jo Flipkart debug helper SKU ko echo kare use us SKU ka type return karna chahiye, jo chhoti identity hai. Agar aap link ek sentence mein na keh sako, to generic shayad jaldi hai. Yahi idea array map mein milega. Callback ka return output item ka type ban jaata hai. Bolte waqt identity ko first se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Beginner library page se generic signature copy kar leta hai bina doosri call site ke. Signature legal hai aur unused hai, isliye woh doosri type ke bina extra shabd jodti hai. Tab tak ruko jab do call sites ko link chahiye. Phir concrete type ko T mein uthao. Ek Flipkart page jo sirf SKU strings list kare use abhi generic catalogue helper nahi chahiye. Main generic tab jodta hoon jab doosri type aaye aur output ko input ke peeche chalna ho.
 
 ### 4.2 Kab na jodein
-
-:::steps
-title: Kab na jodein
-subtitle: Jaise Flipkart aur Kab na jodein
-nodes: One | Two | Guard
-captions: type | calls | still
-pill: ok | focus
-step: 1. One | Ek type ho to use seedha likho. | focus: 0
-step: 2. Two | Do calls alag types laayein tab T socho. | focus: 1
-step: 3. Guard | Network data pe guard phir bhi likho. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Skip the parameter hai. Type parameter tab chhodo jab function ke types concrete aur stable hon, kyunki reader ko string ya number seedha dikhna chahiye. Jo Flipkart label hamesha rupee number format kare use signature mein number in aur string out hona chahiye, bina T ke. Signature zor se padho. Agar T ek baar aaye aur kahani na badle, to use hata do. Generics compile-time tool hain. Woh JSON validate nahi karte, aur empty-list check ki jagah nahi lete. Bolte waqt concrete signature ko sajawat wala T se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

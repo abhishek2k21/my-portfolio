@@ -12,40 +12,17 @@ CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek
 
 Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Inhe ek dusre mein mat jodna jab units alag hon. per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega.
 
+:::diagram
+title: Edge hit, origin sirf miss pe
+caption: Edge ke paas copy ho to origin ko request nahi dikhti. Miss origin tak jaati hai, phir edge response rakh leta hai.
+lane: browser | edge cache | origin
+:::
+
 ## 1. Edge aur origin
-
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Edge aur origin
-subtitle: Jaise Netflix file edge pe hai ya origin se aani hai dikhaye
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Edge user ke paas ki cache hai. Origin file ka source hai. | focus: 0
-step: 2. Example | Example Netflix jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai. Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi. Galat line yeh hai: per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega.
 
 ### 1.1 Shabd ka matlab
-
-:::steps
-title: Shabd ka matlab
-subtitle: Jaise Netflix aur Shabd ka matlab
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Edge user ke paas ki cache hai. Origin file ka source hai. | focus: 0
-step: 2. Example | Example Netflix jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Netflix ka dashboard dekh liya. Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi.
 
@@ -53,72 +30,21 @@ Boundary yeh hai: per-user secret ko CDN pe rakhna aur ummeed karna ki woh priva
 
 ### 1.2 Ek request ka rasta
 
-:::steps
-title: Ek request ka rasta
-subtitle: Jaise Netflix aur Ek request ka rasta
-nodes: Player | Edge | Origin
-captions: ask | hit | miss
-pill: ok | focus
-step: 1. Player | Player file maangta hai, isliye request yahin se shuru hoti hai. | focus: 0
-step: 2. Edge | Agar edge pe file hai to hit hai, origin ko nahi chhedna. | focus: 1
-step: 3. Origin | Miss origin tak jaati hai, kyunki source wahin hai. | focus: 2
-:::
-
 Player edge se maangta hai. Hit bytes de deta hai. Miss origin tak jaati hai aur edge bhar sakti hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi.
 
 Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ## 2. Origin tak gayi requests
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Origin tak gayi requests
-subtitle: Jaise Netflix paanch requests mein se do origin pe dikhaye
-nodes: Input | Step | Result
-captions: given | rule | 2
-pill: ok | focus
-step: 1. Input | Input: edge flags true, true, false, true, false, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: Request ko origin traffic tabhi gino jab edge flag false ho, isliye yahi focus hai. | focus: 1
-step: 3. Result | Result 2 hai. | focus: 2
-:::
-
 Pehla program CdnOrigin.java output 2 deta hai. Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.1 Paper pe trace
-
-:::steps
-title: Paper pe trace
-subtitle: Jaise Netflix aur Paper pe trace
-nodes: Input | Step | Result
-captions: given | rule | 2
-pill: ok | focus
-step: 1. Input | Input: edge flags true, true, false, true, false, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: Request ko origin traffic tabhi gino jab edge flag false ho, isliye yahi focus hai. | focus: 1
-step: 3. Result | Result 2 hai. | focus: 2
-:::
 
 Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Yeh trace origin ke aage ek edge cache ka checkpoint hai. 2 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.2 Program
-
-:::steps
-title: Program
-subtitle: Jaise Netflix aur Program
-nodes: File | Run | Stdout
-captions: CdnOrigin.java | java | 2
-pill: ok | focus
-step: 1. File | File CdnOrigin.java hai, public class ka naam file se milta hai. | focus: 0
-step: 2. Run | Program khud khatam hota hai, kyunki koi scanner wait nahi karta. | focus: 1
-step: 3. Stdout | Stdout 2 hona chahiye. | focus: 2
-:::
 
 Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Comment padho. Wahan lesson numbers ka matlab likha hai. Netflix ka naam wahan claim ki tarah nahi hai. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
@@ -146,55 +72,15 @@ public class CdnOrigin {
 
 ## 3. Edge ne kitne KB bachaye
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Edge ne kitne KB bachaye
-subtitle: Jaise Netflix chhe hits guṇa do sau KB dikhaye
-nodes: Input | Rule | Out
-captions: given | step | 1200
-pill: ok | focus
-step: 1. Input | Input: 200 KB file aur 6 edge hits, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: File size ko edge hits se multiply karo. Misses se mat karo. | focus: 1
-step: 3. Out | Output 1200 hai. | focus: 2
-:::
-
 Doosra program CdnSaved.java output 1200 deta hai. Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.1 Doosra trace
-
-:::steps
-title: Doosra trace
-subtitle: Jaise Netflix aur Doosra trace
-nodes: Input | Rule | Out
-captions: given | step | 1200
-pill: ok | focus
-step: 1. Input | Input: 200 KB file aur 6 edge hits, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: File size ko edge hits se multiply karo. Misses se mat karo. | focus: 1
-step: 3. Out | Output 1200 hai. | focus: 2
-:::
 
 Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Edge: Agar paanchon flags true hon, origin count 0 hai. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.2 Doosra program
-
-:::steps
-title: Doosra program
-subtitle: Jaise Netflix aur Doosra program
-nodes: Code | Check | 1200
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | CdnSaved.java alag sawal hai, pehle file ka substitute nahi. | focus: 0
-step: 2. Check | Pehle paper, phir run, isliye yahi focus hai. | focus: 1
-step: 3. 1200 | Match 1200, isliye yahi focus hai. | focus: 2
-:::
 
 Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. File size ko edge hits se multiply karo. Misses se mat karo. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao.
 
@@ -221,55 +107,15 @@ public class CdnSaved {
 
 ## 4. Interview mein kaise bolo
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Interview mein kaise bolo
-subtitle: Jaise Netflix edge hit aur origin miss alag bolte hue dikhaye
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Edge user ke paas ki cache hai. Origin file ka source hai. | focus: 0
-step: 2. Number | Numbers 2 aur 1200 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
-
 Bolo: CDN hit edge pe milta hai. Miss origin tak jaati hai. Yeh counts lesson assumption hain. Phir 2 aur 1200 ko unke units ke saath bolo. Phir ruko. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Netflix aur Order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Edge user ke paas ki cache hai. Origin file ka source hai. | focus: 0
-step: 2. Number | Numbers 2 aur 1200 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
 
 CDN hit edge pe milta hai. Miss origin tak jaati hai. Yeh counts lesson assumption hain. Is line mein definition aur number dono hain. CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai.
 
 Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal origin ke aage ek edge cache ka hai. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.2 Assumption
-
-:::steps
-title: Assumption
-subtitle: Jaise Netflix aur Assumption
-nodes: Lesson | Netflix | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | Yeh lesson assumption hai, private QPS nahi. | focus: 0
-step: 2. Netflix | Netflix sirf misaal hai. | focus: 1
-step: 3. Method | Input badlo to method se naya number nikalo, isliye yahi focus hai. | focus: 2
-:::
 
 per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega. Us galat line ko assumption se replace karo. 200 KB pe 8 edge hits 1600 KB bachayenge, 1200 nahi. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 

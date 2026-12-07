@@ -16,38 +16,18 @@ Is chapter mein teen sawal hain. Min-heap se sabse chhota pehle kyun nikalta hai
 
 Dono files `java.util.PriorityQueue` use karti hain. Aap khud nodes ko upar neeche shift karne wala code nahi likh rahe. Andar Java nodes ko aise rakhti hai ki sabse chhota root pe rahe. Aapko behaviour chahiye: kaun nikalta hai, aur top 2 wali size ki trick kyun kaam karti hai. Hospital ka chhota token pehle, yeh ordinary queue nahi hai. Ordinary queue mein jo pehle aaya woh pehle nikalta hai. Yahan number ki priority hai, aane ka time nahi.
 
+:::diagram
+title: Min-heap: parent kabhi bada nahi
+caption: Parent apne bacche se bada nahi hai. Root 1 hai. Is shape ka array order 1, 3, 4, 5 hai. 5, 3 ke neeche hai aur 3 se bada hai.
+node: 1 | 1
+node: 3 | 3 | 1
+node: 4 | 4 | 1
+node: 5 | 5 | 3
+:::
+
 ## 1. Min-heap
 
-:::company
-name: Google Maps
-hi: Google Maps nearest driver ko sabse chhoti distance maan kar pehle nikal hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
-en: Google Maps treats the nearest driver as the smallest distance and takes that driver out first. Uber uses the same public idea. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Nearest driver
-subtitle: Jaise Google Maps sabse chhoti distance pehle nikale
-nodes: Drivers | Smallest | Next
-captions: add | root | poll
-pill: ok | nearest
-step: 1. Add | Nayi distance heap mein jaati hai | focus: 0
-step: 2. Poll | Sabse chhoti distance pehle nikalati hai | focus: 1
-step: 3. Next | "Nearest driver" mein Next aakhri stop hai, Smallest ke baad. Neeche likha "poll" batata hai ki is stop pe kya dekhna hai: Next ka matlab yahan poll hai. | focus: 2
-:::
-
 ### 1.1 Smallest comes out first
-
-:::steps
-title: Smallest comes out first
-subtitle: Jaise Smallest comes out first ko chhote example se trace karo
-nodes: PriorityQueue<Integer> | add | Smallest | comes
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. PriorityQueue<Integer> | Min-heap ek tree hai jisme parent apne children se chhota ya barabar hota hai. | focus: 0
-step: 2. add | Isliye root sabse chhota hota hai. | focus: 1
-step: 3. Smallest | Left child right child se bada ho sakta hai. | focus: 2
-step: 4. comes | Dono children parent se bade ya barabar rehte hain. | focus: 3
-:::
 
 Min-heap ek tree hai jisme parent apne children se chhota ya barabar hota hai. Isliye root sabse chhota hota hai. Left child right child se bada ho sakta hai. Dono children parent se bade ya barabar rehte hain. Yeh BST ka rule nahi hai. BST poore left hissa ko chhota maanta hai. Heap sirf parent aur child ka rishta rakhta hai.
 
@@ -93,36 +73,7 @@ Pehli line pehla poll hai. Doosri line doosra poll hai. 5 program ke ant tak and
 
 ## 2. Top K
 
-:::company
-name: Zomato
-hi: Zomato har driver ki lambi list ki jagah kuch hi seats rakhta hai. Nearest driver phir bhi sabse chhoti distance hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
-en: Zomato keeps a short list of drivers instead of sorting every driver. The nearest driver is still the smallest distance. Uber uses the same public idea. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Only K seats
-subtitle: Jaise Zomato lambi list ki jagah chhoti list rakhe
-nodes: Add | Size | Drop
-captions: new number | limit K | current smallest
-pill: ok | short list
-step: 1. Add the number | Naya number heap mein jaata hai | focus: 0
-step: 2. Past K | Size K se badi ho to abhi ka sabse chhota poll hota hai | focus: 1
-step: 3. Drop | "Only K seats" mein Drop aakhri stop hai, Size ke baad. Neeche likha "current smallest" batata hai ki is stop pe kya dekhna hai: Drop ka matlab yahan current smallest hai. | focus: 2
-:::
-
 ### 2.1 Keep only K
-
-:::steps
-title: Keep only K
-subtitle: Jaise Keep only K ko chhote example se trace karo
-nodes: 2 | 4, 1, 7, 3 | poll | heap.add(v)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 2 | Kabhi aapko poori sorted list nahi chahiye. | focus: 0
-step: 2. 4, 1, 7, 3 | Aapko sirf K sabse bade chahiye. | focus: 1
-step: 3. poll | Is file mein K hai, list hai. | focus: 2
-step: 4. heap.add(v) | Idea yeh hai ki heap mein K se zyada numbers na rahein. | focus: 3
-:::
 
 Kabhi aapko poori sorted list nahi chahiye. Aapko sirf K sabse bade chahiye. Is file mein K `2` hai, list `4, 1, 7, 3` hai. Idea yeh hai ki heap mein K se zyada numbers na rahein. Jo numbers ant tak seats pe bache, wahi top 2 hain.
 
@@ -178,36 +129,7 @@ Pehli line top 2 mein se chhoti hai. Doosri line badi hai. `1` aur `3` is output
 
 ## 3. Heap versus full sort
 
-:::company
-name: Swiggy
-hi: Swiggy agla nearest driver poori city ko sort kiye bina nikal hai, kyunki nearest sabse chhoti distance hai. Uber bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
-en: Swiggy takes the next nearest driver without sorting every driver in the city, because the nearest driver is the smallest distance. Uber uses the same public idea. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Next nearest, not a full sort
-subtitle: Jaise Swiggy poori city sort kiye bina nearest driver nikale
-nodes: Ask | Heap | Answer
-captions: next driver | smallest distance | poll
-pill: ok | few
-step: 1. Need one driver | Sabse chhoti distance kaafi hai | focus: 0
-step: 2. Skip the full sort | Poori sorted line tab chahiye jab har number ka order chahiye | focus: 1
-step: 3. Answer | "Next nearest, not a full sort" mein Answer aakhri stop hai, Heap ke baad. Neeche likha "poll" batata hai ki is stop pe kya dekhna hai: Answer ka matlab yahan poll hai. | focus: 2
-:::
-
 ### 3.1 You need a few values
-
-:::steps
-title: You need a few values
-subtitle: Jaise You need a few values ko chhote example se trace karo
-nodes: 4, 1, 7, 3 | 1, 3, 4, 7 | MinHeapDemo | 2
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 4, 1, 7, 3 | ko poora sort karoge to milega. | focus: 0
-step: 2. 1, 3, 4, 7 | Ant ke do numbers top 2 hain, bas unka order ulta dikhega agar sort chhota-se-bada hai. | focus: 1
-step: 3. MinHeapDemo | Char numbers pe farak chhota hai. | focus: 2
-step: 4. 2 | Farak tab dikhta hai jab list lakh numbers ki ho aur aapko 2, ya 10, sabse bade chahiye. | focus: 3
-:::
 
 `4, 1, 7, 3` ko poora sort karoge to `1, 3, 4, 7` milega. Ant ke do numbers top 2 hain, bas unka order ulta dikhega agar sort chhota-se-bada hai. Char numbers pe farak chhota hai. Farak tab dikhta hai jab list lakh numbers ki ho aur aapko 2, ya 10, sabse bade chahiye. Heap us waqt sirf K seats pakadta hai. Poori list ka naya sorted copy nahi banata.
 
@@ -218,18 +140,6 @@ Top K wali file K ko `2` hard code karti hai. `size() > 2` wahi jagah hai. K bad
 Interview mein yeh line yaad rakho. "Sabse bade K chahiye, heap min-heap hai, size K hai, kyunki poll sabse kamzor ko hataata hai." Ulta bol doge to code bhi ulta ho jayega. Max-heap of size K sabse chhote K nikalne ke kaam aati hai, kyunki usme poll sabse bade ko hataata hai. Is chapter ka sawal largest ka hai, isliye heap min hai.
 
 ### 3.2 The heap is not a sorted print
-
-:::steps
-title: The heap is not a sorted print
-subtitle: Jaise The heap is not a sorted print ko chhote example se trace karo
-nodes: poll | 5, 1, 3 | [1, 5, 3] | 1
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. poll | Heap ka wada sirf root ka hai: agla sabse chhota dega. | focus: 0
-step: 2. 5, 1, 3 | Woh yeh wada nahi karta ki object ko print karoge to poori line sorted dikhegi. | focus: 1
-step: 3. [1, 5, 3] | aur children hain, aur woh aapas mein sorted nahi hain. | focus: 2
-step: 4. 1 | left mein hai, right mein, chhota hai. | focus: 3
-:::
 
 Heap ka wada sirf root ka hai: agla `poll` sabse chhota dega. Woh yeh wada nahi karta ki object ko print karoge to poori line sorted dikhegi. `5, 1, 3` ke baad layout `[1, 5, 3]` hai. `1` sahi jagah root pe hai. `5` aur `3` children hain, aur woh aapas mein sorted nahi hain. `5` left mein hai, `3` right mein, `3` chhota hai. BST hota to yeh shape rule todti. Heap ke liye yeh theek hai, kyunki dono children parent `1` se bade hain.
 

@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Send ek div hai jisme 
 
 ## 1. Teen hisson
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a send button given a role, a name, and an enabled state. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Teen hisson
-subtitle: Jaise WhatsApp send node tree mein kaise banta hai dikhaye
-nodes: Full | Blank | Div
-captions: send | name | no
-pill: ok | focus
-step: 1. Full | Role name aur state saath hain. | focus: 0
-step: 2. Blank | Khaali naam nameless hai. | focus: 1
-step: 3. Div | Div rejected hai. | focus: 2
-:::
-
 ### 1.1 Node
-
-:::steps
-title: Node
-subtitle: Jaise WhatsApp aur Node
-nodes: Full | Blank | Div
-captions: send | name | no
-pill: ok | focus
-step: 1. Full | Role name aur state saath hain. | focus: 0
-step: 2. Blank | Khaali naam nameless hai. | focus: 1
-step: 3. Div | Div rejected hai. | focus: 2
-:::
 
 Role, name, state woh idea hai jiska naam pehle lena chahiye. Role yeh hai ki woh kya hai. Naam yeh hai ki use kya kahen. State yeh hai ki ab woh kya kar raha hai, jaise enabled. WhatsApp button:Send:enabled, nameless, aur rejected print karta hai. Agar koi hissa gayab ho, node ready nahi hai. State colour nahi hai. Disabled ke bina grey sirf style hai. Bolte waqt name ko state se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -75,53 +46,13 @@ rejected
 
 ### 1.2 Native
 
-:::steps
-title: Native
-subtitle: Jaise WhatsApp aur Native
-nodes: Button | Div | Match
-captions: role | extra | text
-pill: ok | focus
-step: 1. Button | Button element role khud laata hai. | focus: 0
-step: 2. Div | Div ko role aur keyboard dono chahiye. | focus: 1
-step: 3. Match | Visible text aur naam same hone chahiye. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A native control hai. Native button role aur keyboard dono laata hai. Div ko dono haath se chahiye, aur ek bhoolna aasaan hai. WhatsApp Send ek button hona chahiye jiska text Send ho. Agar aria-label lagao, woh visible text ki jagah naam ban sakta hai. Dono ko milakar rakho. Do alag buttons ka naam Send mat rakho. Bolte waqt native button ko div se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. aria-label OK kehta hai jabki button text Send kehta hai. Tree ka naam aur visible shabd disagree karte hain. Dono jagah ek hi phrase use karo. WhatsApp ko same control ko OK aur Send nahi kehna chahiye. Visible text aur accessible name milte hain.
 
 ## 2. Kaun tree mein hai
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a send button given a role, a name, and an enabled state. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Kaun tree mein hai
-subtitle: Jaise WhatsApp hidden aur generic nodes ka farak dikhaye
-nodes: Show | Hide | Plain
-captions: role | absent | generic
-pill: ok | focus
-step: 1. Show | Visible button present hai. | focus: 0
-step: 2. Hide | Hidden node absent hai. | focus: 1
-step: 3. Plain | Bina role ke generic hai. | focus: 2
-:::
-
 ### 2.1 Present
-
-:::steps
-title: Present
-subtitle: Jaise WhatsApp aur Present
-nodes: Show | Hide | Plain
-captions: role | absent | generic
-pill: ok | focus
-step: 1. Show | Visible button present hai. | focus: 0
-step: 2. Hide | Hidden node absent hai. | focus: 1
-step: 3. Plain | Bina role ke generic hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Present or absent kya hai. Hidden nodes absent hain. Role wale visible nodes present hain. Bina role ke visible nodes generic hain. WhatsApp present:button, absent, aur generic print karta hai. Band dialog absent hona chahiye, sirf screen se hata hua nahi. Colour contrast node nahi hataata. Woh present rehta hai. Bolte waqt present ko absent se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -152,53 +83,13 @@ generic
 
 ### 2.2 Generic
 
-:::steps
-title: Generic
-subtitle: Jaise WhatsApp aur Generic
-nodes: Role | None | Keys
-captions: job | text | too
-pill: ok | focus
-step: 1. Role | Role kaam batata hai. | focus: 0
-step: 2. None | Bina role ke node text jaisa hai. | focus: 1
-step: 3. Keys | Role ke saath keyboard bhi chahiye. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Generic hai. Generic ka matlab tree ke paas useful role nahi. Clickable div generic hai jab tak aap role aur us role ki keys na jod dein. WhatsApp Send generic div nahi hona chahiye. role button bina Enter aur Space ke adhoora hai. Native elements yeh gap nahi chhodte. Bolte waqt generic ko button se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Div pe role button hai aur woh keyboard ko ignore karta hai. Role sirf label tha. Behaviour gayab tha. Asli button use karo, jiske paas dono hain. WhatsApp Send keyboard se activate hona chahiye. Bina keyboard ka role adhoora hai. Main native button prefer karta hoon.
 
 ## 3. Do trees
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a send button given a role, a name, and an enabled state. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Do trees
-subtitle: Jaise WhatsApp pixels aur naam alag trees kyun hain dikhaye
-nodes: Render | Access | Both
-captions: pixels | name | dom
-pill: ok | focus
-step: 1. Render | Render tree pixels ke liye hai. | focus: 0
-step: 2. Access | Accessibility tree naam ke liye hai. | focus: 1
-step: 3. Both | Dono DOM se bante hain. | focus: 2
-:::
-
 ### 3.1 Pixels ya naam
-
-:::steps
-title: Pixels ya naam
-subtitle: Jaise WhatsApp aur Pixels ya naam
-nodes: Render | Access | Both
-captions: pixels | name | dom
-pill: ok | focus
-step: 1. Render | Render tree pixels ke liye hai. | focus: 0
-step: 2. Access | Accessibility tree naam ke liye hai. | focus: 1
-step: 3. Both | Dono DOM se bante hain. | focus: 2
-:::
 
 Two trees woh idea hai jiska naam pehle lena chahiye. Render tree decide karta hai kya paint hoga. Accessibility tree decide karta hai assistive tech kya naam le sakti hai. Dono DOM se shuru hote hain. WhatsApp bubble paint ho sakti hai aur phir bhi nameless ho sakti hai agar control ka naam na ho. Contrast theek karna missing naam theek nahi karta. Node dono trees se bahar ja sakta hai jab woh display none ho. Bolte waqt render tree ko accessibility tree se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -206,70 +97,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Team screenshot check 
 
 ### 3.2 State
 
-:::steps
-title: State
-subtitle: Jaise WhatsApp aur State
-nodes: Now | Off | Colour
-captions: enabled | disabled | extra
-pill: ok | focus
-step: 1. Now | State ab ki haalat hai. | focus: 0
-step: 2. Off | Band button disabled hota hai. | focus: 1
-step: 3. Colour | Colour state ki jagah nahi hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam State hai. State assistive tech ko batata hai control enabled, disabled, checked, ya pressed hai. Colour usse agree kar sakta hai, replace nahi. WhatsApp Send tab enabled ho sakta hai jab message ho, aur disabled jab box khaali ho. Asli disabled attribute prefer karo taaki control tab order se bhi hate. Sirf aria-disabled button ko focusable chhod sakta hai. Bolte waqt disabled ko grey style se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Button grey ho jaata hai aur Enter ab bhi accept karta hai. State disabled bani hi nahi. disabled set karo, aur grey ko extra dikhao. WhatsApp ko grey button se khaali message nahi bhejna chahiye. Disabled state hai, sirf colour nahi.
 
 ## 4. Kaise bolein
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a send button given a role, a name, and an enabled state. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise WhatsApp tree ko kaise define karein dikhaye
-nodes: Define | Hide | Native
-captions: tree | absent | button
-pill: ok | focus
-step: 1. Define | Tree ko role name state se define karo. | focus: 0
-step: 2. Hide | Hidden absent hai. | focus: 1
-step: 3. Native | Native button div se behtar hai. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise WhatsApp aur Teen points
-nodes: Define | Hide | Native
-captions: tree | absent | button
-pill: ok | focus
-step: 1. Define | Tree ko role name state se define karo. | focus: 0
-step: 2. Hide | Hidden absent hai. | focus: 1
-step: 3. Native | Native button div se behtar hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Accessibility tree define karo, kaho hidden nodes absent hain, aur native control prefer karo. WhatsApp ki do files node ke hisse aur present versus absent dikhati hain. Agar woh dono milaa dein to kaho render tree pixels ke liye hai. Accessibility score quote mat karo. Bolte waqt definition ko score se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai app accessible hai kyunki kahin semantic tags hain. Ek header send button ka naam nahi rakhta. Is control ke role, name, aur state ki baat karo. WhatsApp send button ko apna naam chahiye. Main tree define karta hoon aur control ka naam rakhta hoon. Kahin aur ke tags kaafi nahi.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise WhatsApp aur Model
-nodes: Labels | Reader | Comment
-captions: node | real | node
-pill: ok | focus
-step: 1. Labels | Model node aur expose print karta hai. | focus: 0
-step: 2. Reader | Asli screen reader alag tool hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files role, name, state, aur node present hai ya nahi yeh label karti hain. Yeh assistive technology nahi chalate. A11yNode.js aur TreeExpose.js WhatsApp lesson hain. button:Send:enabled lesson string hai. App mein asli button aur asli naam wahi teen hisse banate hain. Bolte waqt label ko screen reader se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. The map and the list each keep a pic
 
 ## 1. Who holds it
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup shared between the map and the list, and a fare kept on the server. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Who holds it
-subtitle: Like Uber showing the difference between local, lifted, and context
-nodes: Local | Lifted | Context
-captions: open | pickup | theme
-pill: ok | focus
-step: 1. Local | An open panel is local. | focus: 0
-step: 2. Lifted | Pickup is lifted. | focus: 1
-step: 3. Context | Theme is context. | focus: 2
-:::
-
 ### 1.1 Three owners
-
-:::steps
-title: Three owners
-subtitle: Like Uber and Three owners
-nodes: Local | Lifted | Context
-captions: open | pickup | theme
-pill: ok | focus
-step: 1. Local | An open panel is local. | focus: 0
-step: 2. Lifted | Pickup is lifted. | focus: 1
-step: 3. Context | Theme is context. | focus: 2
-:::
 
 Where it lives is the idea to name first. Local state is read in one place. Lifted state is read by siblings. Context is for a rare value read in many places. Uber prints local, lifted, and context. Do not put pickup in context just to avoid props. Props are clearer for two screens. A value that changes on every map move is a poor context value. When you speak, keep lifted state separate from context.
 
@@ -76,53 +47,13 @@ context
 
 ### 1.2 The URL
 
-:::steps
-title: The URL
-subtitle: Like Uber and The URL
-nodes: City | Refresh | Noise
-captions: link | keep | panel
-pill: ok | focus
-step: 1. City | The city can be shared in the URL. | focus: 0
-step: 2. Refresh | A refresh brings the city back. | focus: 1
-step: 3. Noise | An open panel is not in the URL. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is URL state. URL state is for a value you want to share or keep across refresh, such as a city. It is not for a panel or a secret. An Uber city link can reopen the same area. The query is visible in history and in logs. Do not put a token there. A pickup id can be in the URL if support needs the link. The fare still comes from the server. When you speak, keep the URL separate from memory.
 
 Say the trap out loud so you can hear it. The access token is stored in the query so refresh keeps the session. The query is copied into logs, chats, and history. Keep the session in a safe cookie or memory. Put only a public city in the URL. An Uber link can name a city and must not carry a token. The URL holds shareable facts. It does not hold secrets.
 
 ## 2. Server or client
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup shared between the map and the list, and a fare kept on the server. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Server or client
-subtitle: Like Uber showing why the fare and a draft have different owners
-nodes: Fare | Draft | Secret
-captions: server | client | reject
-pill: ok | focus
-step: 1. Fare | The fare is server. | focus: 0
-step: 2. Draft | A draft is client. | focus: 1
-step: 3. Secret | A secret is rejected. | focus: 2
-:::
-
 ### 2.1 The source
-
-:::steps
-title: The source
-subtitle: Like Uber and The source
-nodes: Fare | Draft | Secret
-captions: server | client | reject
-pill: ok | focus
-step: 1. Fare | The fare is server. | focus: 0
-step: 2. Draft | A draft is client. | focus: 1
-step: 3. Secret | A secret is rejected. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Server state. Server state is a fact the server decides, such as the fare. Client state is a draft the server has not accepted. Uber prints server, client, and rejected. After the server replies, replace the client guess with that reply. A secret is not a state field you render. When you speak, keep server state separate from a draft.
 
@@ -153,53 +84,13 @@ rejected
 
 ### 2.2 Optimistic
 
-:::steps
-title: Optimistic
-subtitle: Like Uber and Optimistic
-nodes: Guess | Reply | Fail
-captions: now | true | back
-pill: ok | focus
-step: 1. Guess | The UI can show a guess immediately. | focus: 0
-step: 2. Reply | The server reply replaces that guess. | focus: 1
-step: 3. Fail | On failure the old value returns. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is An optimistic update. An optimistic update shows a guess now and corrects it when the server replies. Failure rolls back. Uber can show a selected car immediately and correct the fare when the server answers. Do not optimistic-update a payment as success. Keep the request id so a late reply does not overwrite a newer guess. When you speak, keep a guess separate from the server reply.
 
 In review, hunt for this pattern first. A late fare for the old pin overwrites the new pin. The reply was not matched to the latest request. Ignore a reply whose id is older than the current pin. An Uber map should keep the latest pin, not the late fare for the previous one. I show a guess, then I trust the matching server reply.
 
 ## 3. One owner
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup shared between the map and the list, and a fare kept on the server. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: One owner
-subtitle: Like Uber showing how two copies disagree
-nodes: One | Read | Write
-captions: owner | others | same
-pill: ok | focus
-step: 1. One | One value has one owner. | focus: 0
-step: 2. Read | Other places only read. | focus: 1
-step: 3. Write | A write goes to that owner. | focus: 2
-:::
-
 ### 3.1 Disagree
-
-:::steps
-title: Disagree
-subtitle: Like Uber and Disagree
-nodes: One | Read | Write
-captions: owner | others | same
-pill: ok | focus
-step: 1. One | One value has one owner. | focus: 0
-step: 2. Read | Other places only read. | focus: 1
-step: 3. Write | A write goes to that owner. | focus: 2
-:::
 
 One owner is the idea to name first. If two places can change a copy, they will disagree. Pick one owner and let everyone else read. Uber's map and list should both read the lifted pickup. A derived label, such as a formatted fare, is not a second owner. Compute it. When you cannot tell the owner, the design is not ready. When you speak, keep the owner separate from a copy.
 
@@ -207,70 +98,19 @@ Retire this slip before it becomes a habit. The list edits its own pickup and th
 
 ### 3.2 Derived
 
-:::steps
-title: Derived
-subtitle: Like Uber and Derived
-nodes: Store | Label | Drift
-captions: fact | compute | avoid
-pill: ok | focus
-step: 1. Store | Store only the fact. | focus: 0
-step: 2. Label | Compute the label. | focus: 1
-step: 3. Drift | A second stored label drifts. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Derived data. Store the fact, such as the fare number. Compute the label, such as the formatted string, when you render. Uber can store the fare from the server and format it in the view. If both the number and the string are stored, one of them will be stale. The same rule applies to a count of stops. Store the stops, compute the count. When you speak, keep the fact separate from the label.
 
 Say the trap out loud so you can hear it. The formatted fare is stored, then the number changes and the label stays old. Two fields described one fact. Store the number. Format it at render. An Uber price label should come from the latest server number. I store facts. I compute labels.
 
 ## 4. How to say it
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup shared between the map and the list, and a fare kept on the server. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Uber showing how to say the owner and the source
-nodes: Owner | Source | URL
-captions: one | server | share
-pill: ok | focus
-step: 1. Owner | One value has one owner. | focus: 0
-step: 2. Source | The fare belongs to the server. | focus: 1
-step: 3. URL | The URL holds only a shareable fact. | focus: 2
-:::
-
 ### 4.1 Three points
-
-:::steps
-title: Three points
-subtitle: Like Uber and Three points
-nodes: Owner | Source | URL
-captions: one | server | share
-pill: ok | focus
-step: 1. Owner | One value has one owner. | focus: 0
-step: 2. Source | The fare belongs to the server. | focus: 1
-step: 3. URL | The URL holds only a shareable fact. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Three points. Name the owner, name the server fact, and name what is allowed in the URL. Uber's two files cover the owner and the source. Say why theme is context and pickup is not. Mention a late reply if they ask about a moving pin. When you speak, keep the owner separate from the source.
 
 Write the wrong move down, then replace it. The answer names a library before it names the owner. The library does not decide who owns the pickup. Start with local, lifted, context, or server. An Uber answer can be complete without a library name. I name the owner first. A library is optional.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Uber and The model
-nodes: Labels | App | Comment
-captions: owner | real | node
-pill: ok | focus
-step: 1. Labels | The model prints the owner and the source. | focus: 0
-step: 2. App | A real screen is separate. | focus: 1
-step: 3. Comment | The comment says plain Node. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The model. The files label where a value lives. They do not render a map. StateOwner.js and StateSource.js are the Uber lesson. local is a lesson word, not a framework API call. In the app, the same choice becomes component state, a parent, context, or a server response. When you speak, keep the label separate from a map.
 

@@ -15,38 +15,7 @@ UI upar isliye kam hai kyunki woh flaky ho sakta hai. Flaky ka matlab hai test b
 
 ## 1. Teen parat
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Teen parat
-subtitle: Jaise Uber unit service ui dikhaye
-nodes: Unit | Service | Fast | Picture
-captions: many | fewer | cheap | 70 and 20
-pill: ok | focus
-step: 1. Unit | Unit bahut hote hain. | focus: 0
-step: 2. Service | Service kam hote hain. | focus: 1
-step: 3. Fast | Dono UI se tez hain. | focus: 2
-step: 4. Picture | 70 aur 20 picture hain. | focus: 3
-:::
-
 ### 1.1 Unit aur service
-
-:::steps
-title: Unit aur service
-subtitle: Jaise Uber aur Unit aur service
-nodes: Unit | Service | Fast | Picture
-captions: many | fewer | cheap | 70 and 20
-pill: ok | focus
-step: 1. Unit | Unit bahut hote hain. | focus: 0
-step: 2. Service | Service kam hote hain. | focus: 1
-step: 3. Fast | Dono UI se tez hain. | focus: 2
-step: 4. Picture | 70 aur 20 picture hain. | focus: 3
-:::
 
 Unit check ek function ya ek rule ko dekhta hai, screen ke bina. Service check ek request aur uska jawab dekhta hai, poori app ke bina. Dono pyramid ke neeche aur beech hain. 70 aur 20 lesson picture hain. Uber ke microservices itne hain, yeh sentence mana hai. Aap nahi jaante. Aap kehte ho the picture says many and fewer. Agar team baad mein 200 unit bole, tab picture badlegi aur label hatega sirf jab unka number likha ho. Abhi nahi.
 
@@ -54,56 +23,13 @@ mvn -B test is lesson mein unit command ka text tha. Woh 70 nahi chalaata. Jenki
 
 ### 1.2 UI upar
 
-:::steps
-title: UI upar
-subtitle: Jaise Uber aur UI upar
-nodes: Few | Slow | Flaky | Ten
-captions: ui | time | no product change | picture
-pill: ok | focus
-step: 1. Few | UI bahut kam hote hain. | focus: 0
-step: 2. Slow | UI dheema hota hai. | focus: 1
-step: 3. Flaky | Bina change ke pass aur fail. | focus: 2
-step: 4. Ten | 10 picture hai. | focus: 3
-:::
-
 10 UI checks picture hain, Uber ki automation job nahi. Kam isliye kyunki har UI check mehnga hai aur flaky ho sakta hai. Timing, animation, shared data. In teen ko unit test mein laana mushkil hai, isliye UI ko chhota rakhte hain, zero nahi. Kuch flows screen pe hi dikhte hain. Uber ka map screen aisa flow ho sakta hai. Aap unka test count nahi likhte. Aap 10 ko picture kehte ho aur not a live suite likhte ho.
 
 Agar picture ulta ho, 10 unit aur 70 UI, to use inverted kehte hain. Woh smell hai. Pipeline dheeli padegi aur flaky failures badhenge. Uber aisa karta hai ya nahi, aap nahi kehte. Aap smell pehchante ho. Is yaml mein unit many hai, ui few hai, isliye inverted nahi hai. Numbers 70 aur 10 usi baat ko picture banate hain. Unhe measure mat kaho.
 
 ## 2. Picture
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Picture
-subtitle: Jaise Uber 70 20 10 dikhaye
-nodes: Many | Fewer | Few | Flag
-captions: unit | service | ui | not live
-pill: ok | focus
-step: 1. Many | unit many likha hai. | focus: 0
-step: 2. Fewer | service fewer hai. | focus: 1
-step: 3. Few | ui few hai. | focus: 2
-step: 4. Flag | not a live suite true hai. | focus: 3
-:::
-
 ### 2.1 Label
-
-:::steps
-title: Label
-subtitle: Jaise Uber aur Label
-nodes: Many | Fewer | Few | Flag
-captions: unit | service | ui | not live
-pill: ok | focus
-step: 1. Many | unit many likha hai. | focus: 0
-step: 2. Fewer | service fewer hai. | focus: 1
-step: 3. Few | ui few hai. | focus: 2
-step: 4. Flag | not a live suite true hai. | focus: 3
-:::
 
 YAML mein shabd many, fewer, few hain, aur saath mein picture_unit 70, picture_service 20, picture_ui 10. Shabd shape hain. Numbers picture hain. Dono lesson hain. Uber ke dashboard se mat milao. Agar koi flag ko false kar de, aap true wapas karte ho. Example output mein 70, 20, 10 aur not a live suite dono hone chahiye. Report ke 12 ko is list mein mat daalo.
 
@@ -111,56 +37,13 @@ Assignment: nayi yaml jismein picture_unit 40, picture_service 8, picture_ui 2 h
 
 ### 2.2 Galat use
 
-:::steps
-title: Galat use
-subtitle: Jaise Uber aur Galat use
-nodes: Live | Mix | Zero | Gate
-captions: no | 12 | no | later
-pill: ok | focus
-step: 1. Live | Live suite nahi. | focus: 0
-step: 2. Mix | 12 ko 70 mein mat jodo. | focus: 1
-step: 3. Zero | UI zero mat karo. | focus: 2
-step: 4. Gate | Yeh gate nahi hai. | focus: 3
-:::
-
 Teen galtiyan. 70 ko Uber ka coverage kehna. 12 failed-report ko is picture mein jodna. UI ko zero karke kehna ki UI test bekaar hai. UI kam hai, gayab nahi. Coverage percent is file mein nahi hai. Use invent mat karo. Quality gate alag hai. Gate pipeline ka rule hai jo release rokta hai jab chuna hua check fail ho. Pyramid shape hai, rukna nahi. Uber release is yaml se nahi rukti.
 
 Interview mein shape pehle bolo, numbers baad mein, aur turant label. I keep many fast unit checks, fewer service checks, and very few slow UI checks. The 70, 20, 10 picture is a lesson, not Uber's suite. Flaky UI is why the top stays small. Itna kaafi hai. City aur ride id mat jodo. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 ## 3. Gate se alag
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Gate se alag
-subtitle: Jaise Uber shape versus stop dikhaye
-nodes: Shape | Rule | Stop | File
-captions: pyramid | gate | release | different
-pill: ok | focus
-step: 1. Shape | Pyramid shape hai. | focus: 0
-step: 2. Rule | Gate rule hai. | focus: 1
-step: 3. Stop | Gate release rokta hai. | focus: 2
-step: 4. File | Dono files alag hain. | focus: 3
-:::
-
 ### 3.1 Do shabd
-
-:::steps
-title: Do shabd
-subtitle: Jaise Uber aur Do shabd
-nodes: Shape | Rule | Stop | File
-captions: pyramid | gate | release | different
-pill: ok | focus
-step: 1. Shape | Pyramid shape hai. | focus: 0
-step: 2. Rule | Gate rule hai. | focus: 1
-step: 3. Stop | Gate release rokta hai. | focus: 2
-step: 4. File | Dono files alag hain. | focus: 3
-:::
 
 Pyramid yeh batata hai kitne checks kis layer pe hon. Gate yeh batata hai fail pe release ruke ya nahi. Uber dono rakh sakti hai. Aap unka mix claim nahi karte. Is chapter mein sirf shape hai. Agle chapter mein rule hoga: unit aur no_critical_bug, fail_stops_release true, classroom rule. 70 us rule ka input nahi hai. Use wahan mat le jaana.
 
@@ -168,56 +51,13 @@ Agar UI flaky ho aur gate UI pe ho, to release bina product badle rukegi. Isliye
 
 ### 3.2 Yaad
 
-:::steps
-title: Yaad
-subtitle: Jaise Uber aur Yaad
-nodes: Three | Picture | Flaky | Apart
-captions: layers | 70 20 10 | why small | gate
-pill: ok | focus
-step: 1. Three | Unit, service, UI. | focus: 0
-step: 2. Picture | 70, 20, 10. | focus: 1
-step: 3. Flaky | UI isliye chhota hai. | focus: 2
-step: 4. Apart | 12 aur gate alag hain. | focus: 3
-:::
-
 Char lines. Pyramid: many fast unit, fewer service, very few slow UI. Picture 70, 20, 10, lesson, not Uber. UI chhota hai kyunki flaky ho sakta hai. Report ka 12 is picture mein nahi. Gate alag chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 Agla page rule hai. Aap shape yahin khatam karte ho. Flag true rehna chahiye. Ride id nahi. Coverage percent nahi. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 ## 4. Bolna
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Bolna
-subtitle: Jaise Uber shape then label dikhaye
-nodes: Shape | Why | Picture | No
-captions: three layers | flaky | 70 20 10 | suite
-pill: ok | focus
-step: 1. Shape | Teen layers bolo. | focus: 0
-step: 2. Why | UI chhota kyunki flaky. | focus: 1
-step: 3. Picture | 70 20 10 lesson hai. | focus: 2
-step: 4. No | Uber suite nahi. | focus: 3
-:::
-
 ### 4.1 Minute
-
-:::steps
-title: Minute
-subtitle: Jaise Uber aur Minute
-nodes: Shape | Why | Picture | No
-captions: three layers | flaky | 70 20 10 | suite
-pill: ok | focus
-step: 1. Shape | Teen layers bolo. | focus: 0
-step: 2. Why | UI chhota kyunki flaky. | focus: 1
-step: 3. Picture | 70 20 10 lesson hai. | focus: 2
-step: 4. No | Uber suite nahi. | focus: 3
-:::
 
 Ek minute: test pyramid many fast unit checks, fewer service checks, very few slow UI checks hai. UI flaky ho sakta hai, isliye upar chhota hai. 70, 20, 10 lesson picture hai, Uber ka suite nahi. Tool start nahi hota. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
@@ -225,55 +65,15 @@ Agar woh coverage poochein, bolo not in file. Agar ride count poochein, bolo not
 
 ### 4.2 Band
 
-:::steps
-title: Band
-subtitle: Jaise Uber aur Band
-nodes: Flag | Mix | Next | Stop
-captions: true | no 12 | gate | not this
-pill: ok | focus
-step: 1. Flag | not a live suite true hai. | focus: 0
-step: 2. Mix | 12 alag file hai. | focus: 1
-step: 3. Next | Gate agla hai. | focus: 2
-step: 4. Stop | Pyramid rukta nahi. | focus: 3
-:::
-
 Pyramid release nahi rokta. Woh shape hai. Rukna gate ka kaam hai. Uber story hai, source yaml hai. Aap dono shabd alag rakhte ho. Chapter yahin band hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 Aage quality gate hai. Chuna hua check fail ho to release rukta hai. Unit aur no critical bug classroom checks honge. Paytm ki policy nahi hogi. Aap shape ke baad rule padhoge. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 ## 5. Commands aur config
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Uber config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Uber config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh pyramid ki lesson picture hai. 70, 20, 10 Uber ka suite nahi. Tool start nahi hota.
 
@@ -303,16 +103,6 @@ not an Uber suite
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Uber ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

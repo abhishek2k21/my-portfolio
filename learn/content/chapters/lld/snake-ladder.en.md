@@ -14,38 +14,9 @@ The board class keeps a map from a square to the next square. land only looks at
 
 ## 1. The board
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: The board
-subtitle: Like WhatsApp showing a last square of 20
-nodes: From | To | Only
-captions: 14 | 7 | one map
-pill: ok | focus
-step: 1. From | The head is 14. | focus: 0
-step: 2. To | The tail is 7. | focus: 1
-step: 3. Only | That square has one next. | focus: 2
-:::
-
 The requirement: a token moves by a roll, a snake sends it back, and it cannot pass the last square. The class is board, and the methods are snake or link, plus land or step. The last square 20 belongs to the lesson. This is not a level design from WhatsApp. A classic board of 100 squares is not here, so the trace stays small. The rule can stay the same if the last square changes later.
 
 ### 1.1 One jump
-
-:::steps
-title: One jump
-subtitle: Like WhatsApp and One jump
-nodes: From | To | Only
-captions: 14 | 7 | one map
-pill: ok | focus
-step: 1. From | The head is 14. | focus: 0
-step: 2. To | The tail is 7. | focus: 1
-step: 3. Only | That square has one next. | focus: 2
-:::
 
 Dry run the map: key 14, value 7. land(14) returns 7. land(8) finds no key and returns 8. The edge is a second put from 14 to 20. Then the snake disappears and 14 becomes a ladder. Version one lets the last write win. It does not chain both. In an interview, say one square, one destination. A chat game like one on WhatsApp might change rules. The lesson locks one destination until you put again.
 
@@ -53,55 +24,15 @@ A chain would be a different rule. The dry run goes from 14 to 7 and stops at 7.
 
 ### 1.2 There is one token
 
-:::steps
-title: There is one token
-subtitle: Like WhatsApp and There is one token
-nodes: One | Two | Later
-captions: single | not yet | version two
-pill: ok | focus
-step: 1. One | One token has a square. | focus: 0
-step: 2. Two | A second player is version two. | focus: 1
-step: 3. Later | Turn order is not here yet. | focus: 2
-:::
-
 There is no two-player dry run yet. One token sits at 10, the roll is 4, and the snake runs. The edge is putting a second token on the same square and sending both to 7. Version two might have a rule about whether the same square is allowed. Version one does not ask, because there is one token. A group game like one on WhatsApp can keep many people. The lesson keeps the jump clear with one token.
 
 A dice animation is version two. The dry run passes the roll number straight into the method. It is not random. The edge is drawing 1 to 6 from Math.random. The output will change every run and will not match the expected lines. Say the roll is an argument. Animation comes later. The fixed rolls in this chapter are 4, 2, and 5.
 
 ## 2. The snake
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: The snake
-subtitle: Like WhatsApp showing 14 back to 7
-nodes: Head | Tail | Plain
-captions: 14 | 7 | 8 stays
-pill: ok | focus
-step: 1. Head | There is a snake on 14. | focus: 0
-step: 2. Tail | It returns 7. | focus: 1
-step: 3. Plain | Nothing is on 8, so it stays 8. | focus: 2
-:::
-
 SnakeSlide prints two lines: 14 arrow 7, and 8 arrow 8. Only one snake is in the map. This is not a sticker board from WhatsApp, because the numbers belong to the lesson. The two lines prove that a jump happens only when the key exists. Otherwise the square keeps its own number. A missing key must not crash.
 
 ### 2.1 14 and 8
-
-:::steps
-title: 14 and 8
-subtitle: Like WhatsApp and 14 and 8
-nodes: Head | Tail | Plain
-captions: 14 | 7 | 8 stays
-pill: ok | focus
-step: 1. Head | There is a snake on 14. | focus: 0
-step: 2. Tail | It returns 7. | focus: 1
-step: 3. Plain | Nothing is on 8, so it stays 8. | focus: 2
-:::
 
 Dry run: snake(14, 7) puts into the map. land(14) prints 7, and the line is 14 arrow 7. land(8) sees a null next and prints 8. The edge is leaving 14 as 14, which means you forgot the put. Then both lines look like same-square and the snake is gone. The program does the put. In an interview, call the first line a move back, because 7 is less than 14. A game like one on WhatsApp might show direction with animation. The lesson shows direction with the number.
 
@@ -146,55 +77,15 @@ public class SnakeSlide {
 
 ### 2.2 Backward
 
-:::steps
-title: Backward
-subtitle: Like WhatsApp and Backward
-nodes: Big | Small | Name
-captions: 14 | 7 | snake
-pill: ok | focus
-step: 1. Big | The head is the larger number. | focus: 0
-step: 2. Small | The tail is the smaller number. | focus: 1
-step: 3. Name | That is why it is called a snake. | focus: 2
-:::
-
 The name comes from the direction, not from the class name. The dry run from 14 to 7 is backward, a snake. If it is 3 to 11, that is forward, a ladder. The same map can hold both. The edge is the wrong name: calling 14 to 20 a snake. That is forward. In an interview, compare the numbers, then say the name. There is no icon from WhatsApp here. Going back to a smaller number is the snake in this lesson.
 
 For a snake, the tail should not be ahead of the head. The dry run has 7 < 14. The edge is writing tail 14 and head 7, then the token runs from 7 to 14 if you put them backwards. The program puts head to tail, snake(14, 7). Say the first argument is where the token stands and the second is where it goes. A reversed argument becomes a ladder. A check can be version two: if to >= from, refuse a snake.
 
 ## 3. The roll
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: The roll
-subtitle: Like WhatsApp showing the jump after the roll
-nodes: Snake | Ladder | Stop
-captions: to 7 | to 11 | stay 18
-pill: ok | focus
-step: 1. Snake | 10+4=14, then 7. | focus: 0
-step: 2. Ladder | 1+2=3, then 11. | focus: 1
-step: 3. Stop | 18+5=23, and the token stays at 18. | focus: 2
-:::
-
 TokenMove prints three lines: token 7, token 11, and token 18. The first roll is 10+4=14, then the snake to 7. The second is 1+2=3, then the ladder to 11. The third is 18+5=23, which is past 20, so the token stays at 18. This is not a dice service from WhatsApp. The three lines are three rules: snake, ladder, and the last square.
 
 ### 3.1 Three rolls
-
-:::steps
-title: Three rolls
-subtitle: Like WhatsApp and Three rolls
-nodes: Snake | Ladder | Stop
-captions: to 7 | to 11 | stay 18
-pill: ok | focus
-step: 1. Snake | 10+4=14, then 7. | focus: 0
-step: 2. Ladder | 1+2=3, then 11. | focus: 1
-step: 3. Stop | 18+5=23, and the token stays at 18. | focus: 2
-:::
 
 Dry run in order. step(10, 4): raw 14, map 14 to 7, return 7. step(1, 2): raw 3, map 3 to 11, return 11. step(18, 5): raw 23, 23 > 20, return 18, and the map is not consulted. The edge is consulting the map at 23. If someone links 23 to 2, the token jumps from outside the board. The program checks the range first. In an interview, say overshoot stays, it does not wrap. A game like one on WhatsApp might have a wrap rule. The lesson does not wrap.
 
@@ -246,72 +137,21 @@ token 18
 
 ### 3.2 The ladder
 
-:::steps
-title: The ladder
-subtitle: Like WhatsApp and The ladder
-nodes: Low | High | Land
-captions: 3 | 11 | forward
-pill: ok | focus
-step: 1. Low | The token at 1 rolls 2. | focus: 0
-step: 2. High | The ladder runs from 3 to 11. | focus: 1
-step: 3. Land | The result is 11, not 3. | focus: 2
-:::
-
 The ladder dry run is token 11. Raw 3 is in the map, so 3 does not print. The edge is ignoring the ladder and leaving 3. Then the line would be token 3 and the rule is unfinished. The program does link(3, 11). 11 is greater than 3, so the name is ladder. A game like one on WhatsApp might keep both icons. The lesson keeps one map and takes the name from the compare.
 
 A roll of 0 on paper is the same square, and the jump runs only if that square is in the map, because we look up the raw square. The dry run does not use roll 0. The edge is also running the jump of the square you left when the roll is 0. That is wrong. The jump belongs to the square you land on, not the square you left. In an interview, say the jump is on the destination of the roll. A snake on the start square runs on roll 0 only if that raw square is the key. Version one treats roll 0 as a destination, which is the same square.
 
 ## 4. The win
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: The win
-subtitle: Like WhatsApp showing not past 20
-nodes: Raw | Past | Same
-captions: 23 | greater than 20 | 18
-pill: ok | focus
-step: 1. Raw | 18+5=23. | focus: 0
-step: 2. Past | 23 is past the last square. | focus: 1
-step: 3. Same | The token stays at 18. | focus: 2
-:::
-
 A win is the exact last square, not a bounce. The dry run of 18 + 5 keeps the token at 18. It does not carry it to 20, and it does not reduce it to 15. This is not a win screen from WhatsApp. Overshoot means stay. Some boards bounce. The lesson does not bounce.
 
 ### 4.1 Stay, not bounce
-
-:::steps
-title: Stay, not bounce
-subtitle: Like WhatsApp and Stay, not bounce
-nodes: Raw | Past | Same
-captions: 23 | greater than 20 | 18
-pill: ok | focus
-step: 1. Raw | 18+5=23. | focus: 0
-step: 2. Past | 23 is past the last square. | focus: 1
-step: 3. Same | The token stays at 18. | focus: 2
-:::
 
 A bounce would be 23 - 20 = 3, and the token would go to 20 - 3 = 17. The dry run does not do that. It returns 18. The edge is quietly adding a bounce. The output would become token 17 and the expected result would break. Say version one stays. Bounce is version two and must be written separately. A game like one on WhatsApp might show a rule card. The lesson rule card is this line: if raw > 20, return token.
 
 Exactly 20 is the win, and there is no extra turn. The dry run never lands on 20, so a win line does not print. The edge is allowing another roll after 20. Then win means nothing. Say the game stops at 20. Version one the method only returns the next square. It does not return a winner flag. A flag is version two when you write a loop. Three calls are enough for now.
 
 ### 4.2 Close
-
-:::steps
-title: Close
-subtitle: Like WhatsApp and Close
-nodes: Back | Forward | Stop
-captions: 7 | 11 | 18
-pill: ok | focus
-step: 1. Back | 14 to 7 is the snake. | focus: 0
-step: 2. Forward | 3 to 11 is the ladder. | focus: 1
-step: 3. Stop | At 23 the token stays at 18. | focus: 2
-:::
 
 Close with this script. 14 arrow 7. 8 arrow 8. token 7. token 11. token 18. That is the dry run. The edges are the last write on one square, a bounce, and a random dice. Do not describe a board from WhatsApp. One map, one token, fixed rolls. Two players come later.
 

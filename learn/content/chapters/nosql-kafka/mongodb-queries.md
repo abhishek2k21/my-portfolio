@@ -14,53 +14,13 @@ Filter galat ho to aap Kabir ka 40 bhi jod loge aur sum 290 ho jaayega. Projecti
 
 ## 1. Filter
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Filter
-subtitle: Jaise Swiggy sirf Asha ki rows rakh kar dikhaye
-nodes: All | Match | Skip
-captions: three | Asha | Kabir
-pill: ok | focus
-step: 1. All | All teen orders hain. | focus: 0
-step: 2. Match | Match Asha ki o1 aur o3 hain. | focus: 1
-step: 3. Skip | Skip Kabir ki o2 hai. | focus: 2
-:::
-
 ### 1.1 Kaun si row
-
-:::steps
-title: Kaun si row
-subtitle: Jaise Swiggy aur Kaun si row
-nodes: All | Match | Skip
-captions: three | Asha | Kabir
-pill: ok | focus
-step: 1. All | All teen orders hain. | focus: 0
-step: 2. Match | Match Asha ki o1 aur o3 hain. | focus: 1
-step: 3. Skip | Skip Kabir ki o2 hai. | focus: 2
-:::
 
 Filter ek condition hai jo har document par lagti hai. Yahan condition user equals Asha hai. o1 pass, o2 fail, o3 pass. Fail wali row sum mein nahi jaati. Yeh SQL ke WHERE jaisa hai, table ke bina. Print match o1 amount=180 aur match o3 amount=70 isi condition ka natija hai. Kabir ki line print nahi hoti. Agar aap condition bhool jao, teenon ka sum 290 hai, jo galat sawal ka jawab hai. Sahi sawal Asha ka total hai.
 
 Condition ko string compare par rakho jab tak type same ho. Asha aur asha alag ho sakte hain agar case alag ho. Is data mein spelling same hai. Interview mein bolo: equality tabhi sach hai jab type aur case match karein. Number 180 string 180 nahi hai. Hamare amounts strings hain file mein aur parse int se number bante hain. Woh jaan bujh kar hai taaki aap dekh sako ki document se aaya hua text number nahi hota jab tak aap use na badlo.
 
 ### 1.2 Count aur sum
-
-:::steps
-title: Count aur sum
-subtitle: Jaise Swiggy aur Count aur sum
-nodes: Count | Sum | Check
-captions: 2 | 250 | both
-pill: ok | focus
-step: 1. Count | Count match hui rows 2 hai. | focus: 0
-step: 2. Sum | Sum 180 plus 70 hai, 250. | focus: 1
-step: 3. Check | Check dono ek saath dekho, sirf sum nahi. | focus: 2
-:::
 
 FindOrderDemo aakhri line count=2 sum=250 print karta hai. Count yeh pakadta hai ki do orders the, ek nahi. Sum yeh pakadta hai ki amounts sahi jude. Sirf sum 250 ho aur count 1 ho to shayad ek order 250 ka aa gaya, jo data nahi hai. Sirf count 2 ho aur sum 0 ho to amounts parse nahi hue. Dono asserts rakho. Yeh test ka shape hai. Aggregation ka naam yahin se aata hai: kai documents se ek number. Mongo mein yeh aggregate pipeline hoti. Yahan loop hai.
 
@@ -97,36 +57,7 @@ count=2 sum=250
 
 ## 2. Projection
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Projection
-subtitle: Jaise Swiggy chef aur spice hata kar dikhaye
-nodes: Full | Keep | Drop
-captions: four | two | hidden
-pill: ok | focus
-step: 1. Full | Full document mein name, price, chef, aur spice hain. | focus: 0
-step: 2. Keep | Keep sirf name aur price rakhta hai. | focus: 1
-step: 3. Drop | Drop chef aur spice client tak nahi jaate. | focus: 2
-:::
-
 ### 2.1 Kaun se fields
-
-:::steps
-title: Kaun se fields
-subtitle: Jaise Swiggy aur Kaun se fields
-nodes: Full | Keep | Drop
-captions: four | two | hidden
-pill: ok | focus
-step: 1. Full | Full document mein name, price, chef, aur spice hain. | focus: 0
-step: 2. Keep | Keep sirf name aur price rakhta hai. | focus: 1
-step: 3. Drop | Drop chef aur spice client tak nahi jaate. | focus: 2
-:::
 
 Projection field list hai jo response mein rahegi. Full line name=idli price=40 chef=hidden spice=mild hai. Project line name=idli price=40 hai. Chef isliye hidden shabd hai kyunki hum use secret nahi bata rahe, sirf yeh ki client ko nahi chahiye. Spice mild screen par nahi hai. Bhejoge to extra bytes aur extra jaankari. Kabhi chef ka naam private hota hai. Projection use rok sakti hai. Yeh security ka poora tarika nahi, kyunki koi aur query chef maang sakti hai. Phir bhi default response chhota rakho.
 
@@ -153,53 +84,13 @@ project name=idli price=40
 
 ### 2.2 Client ko kam bhejo
 
-:::steps
-title: Client ko kam bhejo
-subtitle: Jaise Swiggy aur Client ko kam bhejo
-nodes: Screen | Wire | Ask
-captions: name price | small | need
-pill: ok | focus
-step: 1. Screen | Screen ko name aur price chahiye. | focus: 0
-step: 2. Wire | Wire par wahi do fields jaayein. | focus: 1
-step: 3. Ask | Ask extra field tab lo jab koi screen use dikhaye. | focus: 2
-:::
-
 Bade document ka projection isliye hai kyunki embed poora menu uthati hai. Aap dosa ka naam aur price chahte ho, chef nahi. Projection uthi hui cheez ko kaatati hai, disk se kam padhti hai yeh har engine par sach nahi. Kuch engines phir bhi poora document padhte hain aur baad mein fields hataate hain. Cost alag ho sakti hai. Interview mein mat kehna ki projection hamesha disk kam padhti hai. Kehna: response chhota hota hai. Disk wala hissa engine par depend karta hai.
 
 Include aur exclude do styles hain. Include: sirf name aur price. Exclude: sab bhejo par chef hatao. Include safer hai jab document mein naye fields aate rahen. Naya secret field exclude list mein nahi hoga aur leak ho jaayega. Isliye default include rakho, jo chahiye wahi likho. Hamara print include hai. Exclude ka code nahi hai. Naam bolo taaki aap style choose kar sako.
 
 ## 3. Index ka zikr
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Index ka zikr
-subtitle: Jaise Swiggy har document padhne ki cost bol kar dikhaye
-nodes: Scan | Match | Grow
-captions: all rows | Asha | slow later
-pill: ok | focus
-step: 1. Scan | Scan teen rows par chhota hai. | focus: 0
-step: 2. Match | Match condition har row dekhti hai. | focus: 1
-step: 3. Grow | Grow hazaar rows par yahi scan bhaari ho jaati hai. | focus: 2
-:::
-
 ### 3.1 Bina index
-
-:::steps
-title: Bina index
-subtitle: Jaise Swiggy aur Bina index
-nodes: Scan | Match | Grow
-captions: all rows | Asha | slow later
-pill: ok | focus
-step: 1. Scan | Scan teen rows par chhota hai. | focus: 0
-step: 2. Match | Match condition har row dekhti hai. | focus: 1
-step: 3. Grow | Grow hazaar rows par yahi scan bhaari ho jaati hai. | focus: 2
-:::
 
 Hamara loop teen documents padhta hai. Yeh theek hai. Wahi loop das lakh documents par har query mein das lakh padhega. Index ek alag structure hai jo user Asha se seedha o1 aur o3 tak pahunchata hai, baaki rows chhode bina. Hum index nahi bana rahe, kyunki server nahi hai aur teen rows par fayda dikhega nahi. Interview mein yeh farq bolo: correctness filter se aati hai, speed index se aa sakti hai. Index galat filter ko sahi nahi banata. Woh sirf tez karta hai.
 
@@ -207,70 +98,19 @@ Galat field par index bekaar hai. Agar aap name par index banao aur query user p
 
 ### 3.2 Sort aur limit
 
-:::steps
-title: Sort aur limit
-subtitle: Jaise Swiggy aur Sort aur limit
-nodes: Sort | Limit | After
-captions: amount | top | filter
-pill: ok | focus
-step: 1. Sort | Sort amount ke hisaab se order karta hai. | focus: 0
-step: 2. Limit | Limit sirf pehli kai rows rakhta hai. | focus: 1
-step: 3. After | After ka matlab hai pehle filter, phir sort. | focus: 2
-:::
-
 Is program mein sort nahi hai. Idea yeh hai. Asha ki rows 180 aur 70 hain. Sort descending 180 pehle dikhayega. Limit 1 sirf 180 rakhega. Limit filter se pehle lagaoge to Kabir ki row aa sakti hai, jo sawal nahi tha. Order: filter, phir sort, phir limit. SQL bhi yahi sochta hai, chahe likhne ka order alag dikhe. Mongo pipeline mein order wahi hai jo aap likhte ho. Galat order galat top hai. Numbers chhote hain, galti badi hai.
 
 Skip aur limit paging ke liye hain. Page 2 ke liye skip 2 limit 2, agar page size 2 ho. Badi skip mehngi hoti hai kyunki engine phir bhi chhode hue documents ginta hai. Is chapter mein paging nahi hai. Naam itna hai ki aap filter ke baad socho. Pehle sahi rows, phir unka page. Page pehle aur filter baad mein ulta hai.
 
 ## 4. Loop hi query hai
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Loop hi query hai
-subtitle: Jaise Swiggy server ke bina filter chala kar dikhaye
-nodes: Data | Loop | Out
-captions: three rows | if | 250
-pill: ok | focus
-step: 1. Data | Data teen string arrays hain. | focus: 0
-step: 2. Loop | Loop if se Asha chunta hai. | focus: 1
-step: 3. Out | Out count aur sum hai. | focus: 2
-:::
-
 ### 4.1 Concept model phir se
-
-:::steps
-title: Concept model phir se
-subtitle: Jaise Swiggy aur Concept model phir se
-nodes: Data | Loop | Out
-captions: three rows | if | 250
-pill: ok | focus
-step: 1. Data | Data teen string arrays hain. | focus: 0
-step: 2. Loop | Loop if se Asha chunta hai. | focus: 1
-step: 3. Out | Out count aur sum hai. | focus: 2
-:::
 
 FindOrderDemo Mongo driver nahi hai. Arrays hain. Comment concept-model hai. Aap condition aur jodna seekh rahe ho. Jab aap asli shell chalaoge, find ka filter wahi condition hogi aur project wahi field list. Syntax badlega, sawal nahi. Syntax ratne se pehle sawal bolo: kaun si rows, kaun se fields, kaun sa number. Phir syntax. Ulta order mein aap query likh doge jo compile ho aur Kabir ko jod le.
 
 Injection jaisa bug tab aata hai jab aap user ki string ko query mein jod do bina alag kiye. Asha theek hai. Agar user aisa text bheje jo condition tod de, filter galat ho jaati hai. Is loop mein woh text sirf equals se compare hota hai, joda nahi jaata. Yeh safe chhota model hai. Asli driver mein bhi filter ko object rakho, string join mat karo. Itna bolna kaafi hai. Poora injection chapter nahi.
 
 ### 4.2 Agla Redis hai
-
-:::steps
-title: Agla Redis hai
-subtitle: Jaise Swiggy aur Agla Redis hai
-nodes: Done | Next | Keep
-captions: 250 | types | two words
-pill: ok | focus
-step: 1. Done | Done Asha ka sum 250 hai aur idli ki projection name price hai. | focus: 0
-step: 2. Next | Next Redis ke types hain. | focus: 1
-step: 3. Keep | Keep filter aur projection alag shabd. | focus: 2
-:::
 
 Query chapter ka hisaab: teen orders, Asha ki do, sum 250, Kabir bahar. Projection idli se chef aur spice hatati hai. Index speed hai, correctness nahi. Sort filter ke baad. Yeh Mongo server nahi tha. Agla chapter Redis hai: string, list, hash, set, sorted set. Woh bhi concept-model hoga. Key-value wahan detail mein aayega. Yahan document ka filter tha.
 

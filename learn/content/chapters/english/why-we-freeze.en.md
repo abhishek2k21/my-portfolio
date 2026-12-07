@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like WhatsApp showing the line a person says first
-nodes: Translate | Fear | Perfect | Fact
-captions: loop | laugh | wait | out
-pill: ok | focus
-step: 1. Translate | A full Hindi line gets translated. | focus: 0
-step: 2. Fear | Fear of a wrong line. | focus: 1
-step: 3. Perfect | Waiting for a perfect line. | focus: 2
-step: 4. Fact | A small fact comes out. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like WhatsApp and The line in your mouth
-nodes: Translate | Fear | Perfect | Fact
-captions: loop | laugh | wait | out
-pill: ok | focus
-step: 1. Translate | A full Hindi line gets translated. | focus: 0
-step: 2. Fear | Fear of a wrong line. | focus: 1
-step: 3. Perfect | Waiting for a perfect line. | focus: 2
-step: 4. Fact | A small fact comes out. | focus: 3
-:::
 
 Say this first: "Let me think. The point is the refund test". A thinking line, then the point. The cure for a freeze is not silence.
 
@@ -54,56 +23,13 @@ A freeze happens when you translate a full Hindi sentence, check the grammar, an
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like WhatsApp and Walk the flow
-nodes: Translate | Fear | Perfect | Fact
-captions: loop | laugh | wait | out
-pill: ok | focus
-step: 1. Translate | A full Hindi line gets translated. | focus: 0
-step: 2. Fear | Fear of a wrong line. | focus: 1
-step: 3. Perfect | Waiting for a perfect line. | focus: 2
-step: 4. Fact | A small fact comes out. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Translate: A full Hindi line gets translated. Fear: Fear of a wrong line. Perfect: Waiting for a perfect line. Fact: A small fact comes out. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "Let me think. The point is the refund test" again.
 
 ## 2. How the line is built
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like WhatsApp showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like WhatsApp and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 Say one fact first, even a small one.
 
@@ -111,56 +37,13 @@ The refund test is red. Grammar comes after. If the fact does not come, say Let 
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like WhatsApp and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Fear says people will laugh at a wrong line. At work they are listening for the fact. The laugh is louder in your head than in the room. | focus: 0
-step: 2. Example | Example line: Let me think. The point is the refund test | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 Fear says people will laugh at a wrong line.
 
 Fear says people will laugh at a wrong line. At work they are listening for the fact. The laugh is louder in your head than in the room. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "Let me think. The point is the refund test".
 
 ## 3. Three situations, one fact
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like WhatsApp showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: The refund test is red. | focus: 0
-step: 2. Line 2 | Say this line: Let me think. | focus: 1
-step: 3. Line 3 | Say this line: I would not ship today. | focus: 2
-step: 4. Line 4 | Say this line: I can say more after lunch. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like WhatsApp and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: The refund test is red. | focus: 0
-step: 2. Line 2 | Say this line: Let me think. | focus: 1
-step: 3. Line 3 | Say this line: I would not ship today. | focus: 2
-step: 4. Line 4 | Say this line: I can say more after lunch. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,56 +51,13 @@ Here is the turn: The refund test is red. Let me think. I would not ship today. 
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like WhatsApp and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: I need a second. The blocker is access. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: One moment. The gate is on the left. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: Let me think. Dinner is at 8. | focus: 2
-step: 4. Ask | Then ask a return question: Do you want the short version? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "I need a second. The blocker is access." Street: "One moment. The gate is on the left." Home: "Let me think. Dinner is at 8." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like WhatsApp showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I will stay quiet until the perfect sentence arrives | focus: 0
-step: 2. Why | The perfect sentence does not arrive in time. A small fact does. | focus: 1
-step: 3. Right | Say this instead: Let me think. The point is the refund test | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like WhatsApp and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I will stay quiet until the perfect sentence arrives | focus: 0
-step: 2. Why | The perfect sentence does not arrive in time. A small fact does. | focus: 1
-step: 3. Right | Say this instead: Let me think. The point is the refund test | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "I will stay quiet until the perfect sentence arrives". Keep "Let me think. The point is the refund test".
 
@@ -225,69 +65,19 @@ The perfect sentence does not arrive in time. A small fact does.  The line comes
 
 ### 4.2 Repair it out loud
 
-:::steps
-title: Repair it out loud
-subtitle: Like WhatsApp and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: Let me think. The point is the refund test | focus: 1
-step: 3. Pattern | Then the main line: Let me think. The point is the refund test | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
-
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 
 If you stall on the repair, say "Let me think." and then "Let me think. The point is the refund test". Do not turn a freeze into a personality. It is a habit, and a habit can change.
 
 ## 5. Mistakes to drop
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Wrong then right
-subtitle: Like WhatsApp catching a wrong phrase
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | The first line is the one people say by habit. | focus: 0
-step: 2. Why | The middle line shows where a word-for-word translation stuck. | focus: 1
-step: 3. Right | The last line is the one a listener understands at once. | focus: 2
-:::
-
 Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
 
 ### 5.1 The slip and the fix
 
-:::steps
-title: Slip
-subtitle: Like WhatsApp marking a slip
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | The old line is here. | focus: 0
-step: 2. Fix | The new line is here. | focus: 1
-:::
-
 People say "I will stay quiet until the perfect sentence arrives". Say "Let me think. The point is the refund test" instead. The perfect sentence does not arrive in time. A small fact does.
 
 ### 5.2 Say the right line
-
-:::steps
-title: Say it
-subtitle: Like WhatsApp hearing the right line
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Hear the right line first. | focus: 0
-step: 2. Repeat | Then say that same line yourself. | focus: 1
-:::
 
 :::speak
 voice: en-US

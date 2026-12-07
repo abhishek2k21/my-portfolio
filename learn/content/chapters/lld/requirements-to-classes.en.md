@@ -14,38 +14,9 @@ Keep this order. First cut the sentence into nouns and verbs. Then read the prog
 
 ## 1. Cutting the sentence
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Cutting the sentence
-subtitle: Like Zomato showing one line about an order
-nodes: Noun | Verb | Skip
-captions: customer | place | quickly
-pill: ok | focus
-step: 1. Noun | Customer, order, dish, and restaurant can be classes. | focus: 0
-step: 2. Verb | Place can be a method. | focus: 1
-step: 3. Skip | Quickly does not become a class. | focus: 2
-:::
-
 Do not paste a whole paragraph on the design board. Keep one sentence that shows the work. A customer places an order for one dish at a restaurant. That line has four nouns and one verb. This is not a copy of a product document from Zomato. You will treat the sentence as the lesson requirement and pull classes from it. If the sentence has two jobs, such as place and cancel, there are two methods, not two systems.
 
 ### 1.1 Noun and verb
-
-:::steps
-title: Noun and verb
-subtitle: Like Zomato and Noun and verb
-nodes: Noun | Verb | Skip
-captions: customer | place | quickly
-pill: ok | focus
-step: 1. Noun | Customer, order, dish, and restaurant can be classes. | focus: 0
-step: 2. Verb | Place can be a method. | focus: 1
-step: 3. Skip | Quickly does not become a class. | focus: 2
-:::
 
 Dry run on the sentence: underline customer, order, dish, and restaurant. Circle places. Cross out quickly. An underline goes toward a class. A circle goes toward a method. A cross is a skip. The edge is treating order as both a verb and a noun. In this sentence order is a noun and places is the verb. If you create an Order() method and an Order class, the names collide. Keep the class Order and the method place. In an app like Zomato, order is a noun. The lesson does the same.
 
@@ -53,55 +24,15 @@ A noun does not always become a class. Restaurant is in the sentence, and in ver
 
 ### 1.2 One job
 
-:::steps
-title: One job
-subtitle: Like Zomato and One job
-nodes: Line | Job | Stop
-captions: one sentence | place | no map
-pill: ok | focus
-step: 1. Line | Keep a single sentence. | focus: 0
-step: 2. Job | Place is the first job. | focus: 1
-step: 3. Stop | Map and payment are not in this line. | focus: 2
-:::
-
 If the requirement has both pay and place, write two sentences. The dry run in this chapter is one sentence about place only. The edge is one long line that contains place, pay, rate, and track. Pull classes from that and everything lands in version one, and you finish nothing. An app like Zomato does all of those. The lesson stops at one ticket. Name the rest on a version-two list. Do not make the classes yet.
 
 Write the actor too. The customer places. The restaurant in this sentence is a location, not an actor, until it accepts. In the dry run the actor is the customer and the method place belongs to that story. The edge is turning the system into the actor: System places the order. Then a class named System appears and does everything. Refuse that. An actor is someone with a goal. The customer wants an idli. The system has no goal. It is the machine.
 
 ## 2. The list program
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: The list program
-subtitle: Like Zomato showing lines that say class, method, or skip
-nodes: Customer | Place | Quickly
-captions: class | method | skip
-pill: ok | focus
-step: 1. Customer | customer class prints. | focus: 0
-step: 2. Place | place method prints. | focus: 1
-step: 3. Quickly | quickly skip prints, then order class. | focus: 2
-:::
-
 NounPick prints four words: customer class, place method, quickly skip, order class. This is a small dictionary, not a tool that understands a whole language. It is not NLP from Zomato. You check your rule against the expected lines. A new noun means adding a name to the if. An unknown word stays a skip.
 
 ### 2.1 Four lines
-
-:::steps
-title: Four lines
-subtitle: Like Zomato and Four lines
-nodes: Customer | Place | Quickly
-captions: class | method | skip
-pill: ok | focus
-step: 1. Customer | customer class prints. | focus: 0
-step: 2. Place | place method prints. | focus: 1
-step: 3. Quickly | quickly skip prints, then order class. | focus: 2
-:::
 
 The program dry run is a fixed array: customer, place, quickly, order. kind() calls customer and order a class, place a method, and quickly a skip. The output is four lines in that order. The edge is capital Customer. equals is case sensitive, so Customer would become a skip. The lesson inputs are lower case. In an interview, say normalise case before the lookup, or the same noun becomes a skip. Version one does not normalise, so the edge stays visible.
 
@@ -142,55 +73,15 @@ order class
 
 ### 2.2 What skip means
 
-:::steps
-title: What skip means
-subtitle: Like Zomato and What skip means
-nodes: Word | Rule | Later
-captions: adverb | no class | maybe later
-pill: ok | focus
-step: 1. Word | Quickly is a quality, not a thing. | focus: 0
-step: 2. Rule | So skip prints. | focus: 1
-step: 3. Later | Later it might become a field, not a class. | focus: 2
-:::
-
 Skip does not mean the word is useless. The dry run does not turn quickly into a class. The edge is speed becoming a number in version two, such as minutes 20. That can be a field on Restaurant or Order, not a separate class named Fast. If you build a Fast class, one order has two objects and no link. Skip first, and if you need it later, make a field. An app like Zomato shows an ETA. The lesson does not keep an ETA yet.
 
 A method candidate can also wait if it is not version one's job. Cancel is not in the sentence. The dry run calls place a method and does not put cancel in the array at all. The edge is turning cancel into a class now. Cancel is a verb. If it arrives later, it will be Order.cancel(), not a Cancel class. In an interview, say verbs become methods on the noun they change. Place changes the order. So the method lives on the order, not on a separate system.
 
 ## 3. The first ticket
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: The first ticket
-subtitle: Like Zomato showing order 12 idli 40
-nodes: Plate | Ticket | Line
-captions: idli | 12 | one string
-pill: ok | focus
-step: 1. Plate | The name is idli and the price is 40. | focus: 0
-step: 2. Ticket | Id 12 holds that plate. | focus: 1
-step: 3. Line | Print order 12 idli 40. | focus: 2
-:::
-
 Now pick two classes from the candidates that actually hold data. PlateItem keeps a name and a price. FoodTicket keeps an id and a plate. The dry run is order 12 idli 40. A restaurant string is not in this program, because it has no method. This is not a bill from Zomato. One ticket is the whole system for version one.
 
 ### 3.1 Idli at 40
-
-:::steps
-title: Idli at 40
-subtitle: Like Zomato and Idli at 40
-nodes: Plate | Ticket | Line
-captions: idli | 12 | one string
-pill: ok | focus
-step: 1. Plate | The name is idli and the price is 40. | focus: 0
-step: 2. Ticket | Id 12 holds that plate. | focus: 1
-step: 3. Line | Print order 12 idli 40. | focus: 2
-:::
 
 The DeskOrder dry run is one line. A PlateItem idli at 40 is created. FoodTicket 12 keeps that plate in a field, so this is an association, not only a parameter. line() returns order 12 idli 40. The edge is price 0. The program does not reject 0. On paper, idli 0 would still print. Version two can add a gate, such as no ticket when price <= 0. Version one shows that the object graph is small and honest.
 
@@ -241,72 +132,21 @@ order 12 idli 40
 
 ### 3.2 Field or class
 
-:::steps
-title: Field or class
-subtitle: Like Zomato and Field or class
-nodes: Data | Ask | Pick
-captions: price | method? | class
-pill: ok | focus
-step: 1. Data | Price is a number. | focus: 0
-step: 2. Ask | Does it have a method of its own? | focus: 1
-step: 3. Pick | If not, it is a field on the plate. | focus: 2
-:::
-
 Do not make price a class. In the dry run, 40 is a field on PlateItem. It has no methods, only a value. The edge is a Money class with no method, only a wrapped int. That is an extra file. A Money class earns a reason when you must convert currency. Right now there is one unit. In an interview, say the rule: data with behaviour becomes a class, and data alone becomes a field. 40 is data alone. place is behaviour, so it is a method.
 
 The id is a field too, not a class. In the dry run, 12 sits on the ticket. The edge is building an Id class and writing UUID logic now. Version one uses the literal 12 so the output stays stable. A generator can arrive later. An app like Zomato creates real ids. The lesson id 12 is locked. If you use a random id, the expected line will not match. The first ticket in a design should be boring and fixed.
 
 ## 4. The version-two list
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: The version-two list
-subtitle: Like Zomato showing what does not become a class yet
-nodes: Now | Later | Why
-captions: ticket | payment | one job
-pill: ok | focus
-step: 1. Now | Right now there is only a plate and a ticket. | focus: 0
-step: 2. Later | Payment is a name on the list. | focus: 1
-step: 3. Why | Because the sentence did not say pay. | focus: 2
-:::
-
 Version one ends at order 12 idli 40. Payment, map, rating, and coupon are names for version two. Do not make their classes yet. This is not a roadmap from Zomato. It is the lesson boundary. Saying the boundary is part of the design. Without a boundary you will write gateway code and the ticket will never print.
 
 ### 4.1 Write the name, not the class
-
-:::steps
-title: Write the name, not the class
-subtitle: Like Zomato and Write the name, not the class
-nodes: Now | Later | Why
-captions: ticket | payment | one job
-pill: ok | focus
-step: 1. Now | Right now there is only a plate and a ticket. | focus: 0
-step: 2. Later | Payment is a name on the list. | focus: 1
-step: 3. Why | Because the sentence did not say pay. | focus: 2
-:::
 
 The dry run of the list is four names: payment, map, rating, coupon. There is no constructor. The edge is writing a Payment class anyway because an interview mentioned a gateway. That class has no input from this sentence. It is a guess. An app like Zomato uses a gateway. Write it as version two and keep order 12 idli 40 as the proof of version one. The proof should stay small.
 
 Treating a coupon as a dish is wrong. In the dry run the plate price is 40, and there is no coupon of minus 10. The edge is printing price 30 with no coupon object, then explaining it later. An interviewer will ask for the source. 40 came from the field. 30 came from nowhere. Do not write it. Version two can make a coupon a class or a field when the requirement says so. Right now 40 is the truth.
 
 ### 4.2 The next problems
-
-:::steps
-title: The next problems
-subtitle: Like Zomato and The next problems
-nodes: Same | Trace | Grow
-captions: one sentence | one output | then more
-pill: ok | focus
-step: 1. Same | Every problem will start from one sentence. | focus: 0
-step: 2. Trace | Then there will be one output line. | focus: 1
-step: 3. Grow | The version-two list stays separate. | focus: 2
-:::
 
 Parking, booking, a lift, a split, a cache, a board, and a vending machine will open the same way. The dry run here was order 12 idli 40. There you will see one car, one seat, one floor. The edge is carrying a Payment class into the next chapter because the name was on this list. Each chapter has a new sentence. Do not copy the old version-two list. A coupon from the Zomato lesson does not belong in a parking lot.
 

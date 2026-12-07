@@ -15,36 +15,7 @@ Asli browser mein document.querySelector("#cart") node dhoondhta hai. textConten
 
 ## 1. Tree
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google jaisa results page browser ke DOM tree se heading aur links dikha sakta hai. Yeh Google ka private DOM nahi hai, sirf seekhne ka example hai.
-en: A results page like Google can show a heading and links from the browser DOM tree. This is a teaching example, not a private DOM from Google.
-:::
-
-:::steps
-title: Tree
-subtitle: Jaise Google ek menu heading dikhaye
-nodes: File | Parse | Nodes
-captions: text | browser | tree
-pill: ok | focus
-step: 1. File | HTML text file hai. | focus: 0
-step: 2. Parse | Browser use parse karke tree banata hai. | focus: 1
-step: 3. Nodes | Har element ek node hai. | focus: 2
-:::
-
 ### 1.1 HTML se nodes
-
-:::steps
-title: HTML se nodes
-subtitle: Jaise Google aur HTML se nodes
-nodes: File | Parse | Nodes
-captions: text | browser | tree
-pill: ok | focus
-step: 1. File | HTML text file hai. | focus: 0
-step: 2. Parse | Browser use parse karke tree banata hai. | focus: 1
-step: 3. Nodes | Har element ek node hai. | focus: 2
-:::
 
 Jab browser MenuPage.html kholta hai, woh tags padh kar nodes banata hai. html node ke bacche head aur body hain. body ke bacche h1 aur p ho sakte hain. Yeh wahi tree hai jo HTML chapters mein nesting se bana tha. Ab us tree ke har node ka object hai jiske properties hain: tag name, attributes, children, aur text. Aap source text badlo to tree tab banega jab browser file phir se padhe. Aap node badlo to page turant badal sakta hai, file ke bina.
 
@@ -72,53 +43,13 @@ cart
 
 ### 1.2 Text aur attributes
 
-:::steps
-title: Text aur attributes
-subtitle: Jaise Google aur Text aur attributes
-nodes: textContent | Attribute | innerHTML
-captions: text | fact | avoid
-pill: ok | focus
-step: 1. textContent | textContent text badalta hai, tags nahi banata. | focus: 0
-step: 2. Attribute | setAttribute fact badalta hai, jaise href. | focus: 1
-step: 3. Avoid innerHTML | innerHTML string ko HTML bana deta hai. | focus: 2
-:::
-
 node.textContent = "Dinner" us node ka text replace karta hai. Agar string mein <b> ho to woh text dikhega, tag nahi banega. Yahi safe default hai. innerHTML string ko parse karke nodes bana deta hai. User ka text innerHTML mein daalna XSS hai: woh script chipka sakta hai. Jab tak aap trusted template na bana rahe ho, textContent rakho. Sample title.text = "Dinner" yahi idea hai. Output Dinner aur length 1 hai. List ki length nahi badli, sirf field badli.
 
 Attributes getAttribute aur setAttribute se padhte hain. input.value form field ki current value hai, attribute ki shuruati value se alag ho sakti hai. id aur classList class ke liye hain. classList.add("open") class string ko todta nahi. className poori string replace kar deta hai. Sample mein class nahi hai. Jab aap browser mein jao, pehle textContent, phir classList. innerHTML ko tab tak chhodo jab tak sanitizer na ho. Concept-model mein text field hi kaafi hai.
 
 ## 2. Dhoondhna
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google jaisa results page browser ke DOM tree se heading aur links dikha sakta hai. Yeh Google ka private DOM nahi hai, sirf seekhne ka example hai.
-en: A results page like Google can show a heading and links from the browser DOM tree. This is a teaching example, not a private DOM from Google.
-:::
-
-:::steps
-title: Dhoondhna
-subtitle: Jaise Google ek cart node dikhaye
-nodes: Selector | Find | Null
-captions: #cart | match | missing
-pill: ok | focus
-step: 1. Selector | Asli API CSS selector leti hai. | focus: 0
-step: 2. Find | Model mein find id se chalata hai. | focus: 1
-step: 3. Null | Na mile to null ya undefined. | focus: 2
-:::
-
 ### 2.1 Ek node
-
-:::steps
-title: Ek node
-subtitle: Jaise Google aur Ek node
-nodes: Selector | Find | Null
-captions: #cart | match | missing
-pill: ok | focus
-step: 1. Selector | Asli API CSS selector leti hai. | focus: 0
-step: 2. Find | Model mein find id se chalata hai. | focus: 1
-step: 3. Null | Na mile to null ya undefined. | focus: 2
-:::
 
 querySelector pehla match deta hai, document order mein. "p.price" pehla price paragraph hai. "#hero .price" id ke andar ka price hai, specificity nahi, selector hai. Yeh CSS chapter ka selector yahan kaam karta hai. Model itna samajhdar nahi. Woh sirf id === "cart" karta hai. Jab aap model likho, comment mein likho ki asli call kya hoti. Sample ka pehla comment yahi karta hai. Output se pehle socho: cart node ka text "0" hai. Agar aap title dhoondo, text Menu hoga.
 
@@ -126,53 +57,13 @@ querySelectorAll NodeList deta hai, array nahi. forEach hota hai, map purane bro
 
 ### 2.2 Parent aur children
 
-:::steps
-title: Parent aur children
-subtitle: Jaise Google aur Parent aur children
-nodes: parent | children | Walk
-captions: up | down | model
-pill: ok | focus
-step: 1. Parent | parentNode upar wala node hai. | focus: 0
-step: 2. Children | children element bacche hain. | focus: 1
-step: 3. Walk | Model mein parent field se upar chalo. | focus: 2
-:::
-
 Asli node pe parentNode, children, nextElementSibling hain. children sirf element bacche hai. childNodes text nodes bhi rakhta hai, jaise spaces. Isliye children aksar saaf hai. Model mein hum children array rakh sakte hain aur parent field. Bubble wala events chapter parent field use karega. DOM chapter mein find list pe hai, tree walk nahi. Jab tree chahiye, root se children ki recursion likhi jati hai. Recursion tab rukti hai jab children khali hon. Yeh wahi rukna hai jo functions chapter ne manga tha.
 
 closest("article") upar ki taraf pehla match deta hai. matches(".price") batata hai ki yeh node selector pe fit hai ya nahi. Yeh CSS selectors ko node pe chalane ka tareeka hai. Model mein closest ek while loop hai: jab tak parent ho, id ya class check karo. Sample abhi woh loop nahi chalti. Aap events chapter mein bubble dekho ge, jo parent chain hai. DOM ka idea yahi hai: tree, find, text change. Baaki methods in teen ke upar hain.
 
 ## 3. Badalna aur banana
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google jaisa results page browser ke DOM tree se heading aur links dikha sakta hai. Yeh Google ka private DOM nahi hai, sirf seekhne ka example hai.
-en: A results page like Google can show a heading and links from the browser DOM tree. This is a teaching example, not a private DOM from Google.
-:::
-
-:::steps
-title: Badalna aur banana
-subtitle: Jaise Google ek naya item dikhaye
-nodes: Find | Set | Same
-captions: node | Dinner | length 1
-pill: ok | focus
-step: 1. Find | Pehle node dhoondo. | focus: 0
-step: 2. Set | text field ya textContent set karo. | focus: 1
-step: 3. Same list | length nahi badalti. | focus: 2
-:::
-
 ### 3.1 text badalna
-
-:::steps
-title: text badalna
-subtitle: Jaise Google aur text badalna
-nodes: Find | Set | Same
-captions: node | Dinner | length 1
-pill: ok | focus
-step: 1. Find | Pehle node dhoondo. | focus: 0
-step: 2. Set | text field ya textContent set karo. | focus: 1
-step: 3. Same list | length nahi badalti. | focus: 2
-:::
 
 ChangeText.js title dhoondhti hai, text ko Dinner karti hai, aur Dinner aur 1 print karti hai. nodes[0].text bhi Dinner hai, kyunki find wahi object deta hai, copy nahi. Objects chapter ka find wahi baat thi. DOM mein bhi querySelector wahi node deta hai jo tree mein hai. textContent set karna tree ko update karta hai aur browser paint karta hai. Model mein paint nahi hota. Print hi proof hai. Agar aap naya object assign karoge title = { text: "Dinner" }, list ke andar purana Menu reh jayega. Field set karo, naya object mat banao jab tak list ko bhi na badlo.
 
@@ -198,70 +89,19 @@ Dinner
 
 ### 3.2 Naya node
 
-:::steps
-title: Naya node
-subtitle: Jaise Google aur Naya node
-nodes: Create | Text | Append
-captions: element | words | parent
-pill: ok | focus
-step: 1. Create | createElement tag banata hai. | focus: 0
-step: 2. Text | textContent usme words dalta hai. | focus: 1
-step: 3. Append | append parent ke children mein lagata hai. | focus: 2
-:::
-
 const li = document.createElement("li"); li.textContent = "Dosa"; list.append(li). Teen steps: banao, text do, parent mein lagao. append aakhir mein lagata hai. prepend shuru mein. insertBefore beech mein. Model mein nodes.push({ id: "item", text: "Dosa" }) teesra step hai. Create alag object hai. Sample ChangeText push nahi karti. Aap khud push karke length 2 print kar sakte ho. Asli DOM mein push array method hai, append node method. Dono ko ek mat samjho. Model dono ko pass-paas rakhte hue farak comment mein likhta hai.
 
 DocumentFragment kai nodes ko ek saath append karta hai taaki browser beech mein baar baar paint na kare. Shuruat mein ek node kaafi hai. cloneNode(true) deep copy hai, children ke saath. cloneNode(false) sirf khud. Ids copy hone pe duplicate id ban jati hai, jo HTML rule todti hai. Clone ke baad id badalna. Model mein spread { ...node, id: "new" } ek level copy hai. Children share ho sakte hain. DOM chapter ka runnable hissa find aur text tak hai. Create prose mein hai taaki aap browser mein teeno steps likh sako.
 
 ## 4. Model aur asli DOM
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google jaisa results page browser ke DOM tree se heading aur links dikha sakta hai. Yeh Google ka private DOM nahi hai, sirf seekhne ka example hai.
-en: A results page like Google can show a heading and links from the browser DOM tree. This is a teaching example, not a private DOM from Google.
-:::
-
-:::steps
-title: Model aur asli DOM
-subtitle: Jaise Google ek stand-in dikhaye
-nodes: Find | Change | Same object
-captions: id | text | not a copy
-pill: ok | focus
-step: 1. Find | Id se ek node milta hai. | focus: 0
-step: 2. Change | Text field badalta hai. | focus: 1
-step: 3. Same object | Find copy nahi deta. | focus: 2
-:::
-
 ### 4.1 Kya same hai
-
-:::steps
-title: Kya same hai
-subtitle: Jaise Google aur Kya same hai
-nodes: Find | Change | Same object
-captions: id | text | not a copy
-pill: ok | focus
-step: 1. Find | Id se ek node milta hai. | focus: 0
-step: 2. Change | Text field badalta hai. | focus: 1
-step: 3. Same object | Find copy nahi deta. | focus: 2
-:::
 
 Model aur DOM dono mein dhoondhna aur badalna hai. Dono mein node ek object hai. Dono mein galat id pe aap undefined ya null paate ho aur uske field pe throw. Dono mein text badalne se wahi node badalta hai jo tree ya list mein hai. Yeh teen baatein interview mein kaafi hain jab sawal idea ka ho. API ke naam alag hain: find versus querySelector, text versus textContent. Naam yaad rakhna tab jab aap browser mein likho. Idea pehle.
 
 Model mein paint nahi hota, events nahi hote, aur CSS apply nahi hoti. Output sirf console hai. Asli DOM mein textContent ke baad browser layout aur paint karta hai. Yeh slow ho sakta hai agar aap loop mein baar baar style padho. Layout read, jaise offsetHeight, loop ke bahar rakho. Yeh performance ka baad ka topic hai. Abhi itna: ek baar dhoondo, ek baar likho. Sample dono files ek hi find karti hain. Doosri file ek assignment karti hai.
 
 ### 4.2 Kya alag hai
-
-:::steps
-title: Kya alag hai
-subtitle: Jaise Google aur Kya alag hai
-nodes: Browser | Node | Comment
-captions: live tree | plain list | concept-model
-pill: ok | focus
-step: 1. Browser | Asli DOM document se milta hai. | focus: 0
-step: 2. Node | Yeh files Node mein plain objects hain. | focus: 1
-step: 3. Comment | Pehli line concept-model kehti hai. | focus: 2
-:::
 
 document aur window is chapter ki files mein nahi hain. Woh browser globals hain. Node mein document ReferenceError hai. Isliye model plain objects hai. Jab aap HTML page mein script tag lagao, tab document milta hai. Script head mein ho to body abhi na bani ho. DOMContentLoaded ka wait karo, ya script ko body ke end mein rakho. Yeh timing asli page ka hissa hai. Model mein timing nahi hai, kyunki list pehle se bani hai. Interview mein bolo: maine idea objects se practice kiya, browser mein querySelector use hoga.
 

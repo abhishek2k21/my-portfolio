@@ -12,55 +12,21 @@ The delivery question is: after a crash, how many times was the message processe
 
 The first program prints three lines. A crash after the commit and before the process means the message is lost. A crash after the process and before the commit means the message is repeated. Exactly once needs an idempotent effect inside a boundary. The second program applies pay-9 twice. The first time applies 100. The second time the duplicate is ignored. The effect count is 1. The set of ids is that boundary. Bytes can arrive twice on the wire. The effect is one.
 
+:::diagram
+title: The offset is committed after the record is handled
+caption: The broker can keep the record before the consumer handles it. The consumer commits the offset after handling. A crash before that commit reads the same record again.
+lane: producer | broker stores record | consumer reads | commit offset
+:::
+
 ## 1. The crash point
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: The crash point
-subtitle: Like Paytm showing a break between the commit and the process
-nodes: Read | Work | Commit
-captions: offset | effect | save
-pill: ok | focus
-step: 1. Read | Read brings the message from the log. | focus: 0
-step: 2. Work | Work does the effect, such as writing money. | focus: 1
-step: 3. Commit | Commit saves the offset in the group. | focus: 2
-:::
-
 ### 1.1 Two steps
-
-:::steps
-title: Two steps
-subtitle: Like Paytm and Two steps
-nodes: Read | Work | Commit
-captions: offset | effect | save
-pill: ok | focus
-step: 1. Read | Read brings the message from the log. | focus: 0
-step: 2. Work | Work does the effect, such as writing money. | focus: 1
-step: 3. Commit | Commit saves the offset in the group. | focus: 2
-:::
 
 Three things are separate. The message is on the log. Your effect is separate, such as a balance. The group's committed offset is separate. A crash can sit between them. You can put all three in one atomic box only when the effect is in the same system, such as another Kafka topic. An outside bank, an email, or an SMS does not enter that box. So the sentence exactly once is incomplete until you say the boundary. Our first program only states the crash point. It does not change a balance.
 
 Auto commit moves the offset on a timer, even if your code is in the middle of a message. It leans toward at most once if the commit happens before the process. You do a manual commit after the process. That leans toward at least once. Both are tools. Neither is exactly once. Do not turn the tool's name into the result. The result comes from the crash point.
 
 ### 1.2 Three lines
-
-:::steps
-title: Three lines
-subtitle: Like Paytm and Three lines
-nodes: Most | Least | Exact
-captions: lost | repeat | boundary
-pill: ok | focus
-step: 1. Most | Most is commit then crash, message lost. | focus: 0
-step: 2. Least | Least is process then crash before commit, message repeated. | focus: 1
-step: 3. Exact | Exact needs an idempotent effect. | focus: 2
-:::
 
 DeliveryModesDemo prints three sentences, three modes. At most once: commit then crash, message lost. You moved the offset, the work did not happen, and a restart will skip that message. At least once: process then crash before commit, message repeated. The work happened, the offset is old, and a restart will do the work again. The exactly once line says an idempotent effect is needed inside a boundary. That line is not magic. It is a requirement.
 
@@ -89,36 +55,7 @@ exactly-once needs an idempotent effect inside a boundary
 
 ## 2. At most once
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: At most once
-subtitle: Like Paytm showing the offset moved first
-nodes: Commit | Crash | Skip
-captions: saved | before work | gone
-pill: ok | focus
-step: 1. Commit | Commit moves the offset forward. | focus: 0
-step: 2. Crash | The crash happens before the process. | focus: 1
-step: 3. Skip | Skip means the restart does not see that message. | focus: 2
-:::
-
 ### 2.1 Loss is allowed
-
-:::steps
-title: Loss is allowed
-subtitle: Like Paytm and Loss is allowed
-nodes: Commit | Crash | Skip
-captions: saved | before work | gone
-pill: ok | focus
-step: 1. Commit | Commit moves the offset forward. | focus: 0
-step: 2. Crash | The crash happens before the process. | focus: 1
-step: 3. Skip | Skip means the restart does not see that message. | focus: 2
-:::
 
 Choose at most once when a duplicate does more harm and a loss is acceptable. For example a metric count that can be a little low, but a double count would make the graph lie. On a payment this mode is often wrong, because missing money is bad. Join the mode to the use case. Do not paste at least once on every topic, and do not paste at most once on every topic either. We are not writing their flow.
 
@@ -126,70 +63,19 @@ In this mode there is no retry, because the offset has already moved. A producer
 
 ### 2.2 When the harm is small
 
-:::steps
-title: When the harm is small
-subtitle: Like Paytm and When the harm is small
-nodes: Metric | Page | Not
-captions: count | view | money
-pill: ok | focus
-step: 1. Metric | A metric that is a little low is often acceptable. | focus: 0
-step: 2. Page | A page view twice makes the number larger. | focus: 1
-step: 3. Not | Not money, where a loss is often refused. | focus: 2
-:::
-
 Data with small harm can live with at most once. One lost page view puts the report a little low. One page view twice puts the report high, which is sometimes worse. Then at most once is better than at least once. This is a judgement. In the code we are not counting a metric. It is only a printed line. Say the use case, then the mode. Do not reverse that.
 
 Monitoring should watch this mode on its own. You will want a count of lost messages, or you will not know that at most once is really losing them. Our print has one line, not a counter. In production that counter is separate. Here we have the shape. Do not invent an alert number.
 
 ## 3. At least once
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: At least once
-subtitle: Like Paytm showing a commit forgotten after the process
-nodes: Work | Crash | Again
-captions: done | no commit | replay
-pill: ok | focus
-step: 1. Work | Work means the effect already happened. | focus: 0
-step: 2. Crash | The crash is before the commit. | focus: 1
-step: 3. Again | Again means the restart will give the same message. | focus: 2
-:::
-
 ### 3.1 A duplicate is allowed
-
-:::steps
-title: A duplicate is allowed
-subtitle: Like Paytm and A duplicate is allowed
-nodes: Work | Crash | Again
-captions: done | no commit | replay
-pill: ok | focus
-step: 1. Work | Work means the effect already happened. | focus: 0
-step: 2. Crash | The crash is before the commit. | focus: 1
-step: 3. Again | Again means the restart will give the same message. | focus: 2
-:::
 
 At least once can carry a job like a payment when the second time is safe. Otherwise it charges twice. The way to make it safe is an idempotent effect: ignore the same id the second time. The second program does this. The first apply is pay-9 amount 100. The second is duplicate pay-9 ignored. The count is 1. The set remembered the id. Without the set, the second apply would make the balance 200. That is a bug. At least once without idempotency is only a duplicate, not safety.
 
 The id is not the user's name. The id is the operation, pay-9. Two different payments are two ids. A retry of the same payment is the same id. If you build a new id on every retry, the set will not help and the charge will apply twice. The idempotency key must stay stable. Both the producer and the consumer should know it. It is not enough for only the consumer to decide, if the producer sends a new id.
 
 ### 3.2 The set is the boundary
-
-:::steps
-title: The set is the boundary
-subtitle: Like Paytm and The set is the boundary
-nodes: First | Second | Count
-captions: apply | ignore | 1
-pill: ok | focus
-step: 1. First | First, pay-9 was not in the set, so it applies. | focus: 0
-step: 2. Second | Second, the same id is in the set, so ignore. | focus: 1
-step: 3. Count | The count stays 1, not 2. | focus: 2
-:::
 
 DuplicateEffectDemo uses a LinkedHashSet. add returns true when the id is new. It returns false when it was already there. On false we print ignored. The effect count is the size of the set. This is like a unique key in a database. A real payment table's unique constraint does this job. The set is the process's memory. If a restart empties the set, the duplicate can apply again. So idempotency should live in the store, not only in RAM, when the process can die. Here it is RAM. Say this limit.
 
@@ -224,53 +110,13 @@ effect count=1
 
 ## 4. Exactly once, honestly
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Exactly once, honestly
-subtitle: Like Paytm showing no magic claimed outside the boundary
-nodes: Inside | Key | Outside
-captions: kafka txn | unique id | email
-pill: ok | focus
-step: 1. Inside | Inside a Kafka transaction, the offset and an output topic can commit together. | focus: 0
-step: 2. Key | A key in the database can stop the same id the second time. | focus: 1
-step: 3. Outside | Outside, email and SMS are not in that box. | focus: 2
-:::
-
 ### 4.1 Where it is true
-
-:::steps
-title: Where it is true
-subtitle: Like Paytm and Where it is true
-nodes: Inside | Key | Outside
-captions: kafka txn | unique id | email
-pill: ok | focus
-step: 1. Inside | Inside a Kafka transaction, the offset and an output topic can commit together. | focus: 0
-step: 2. Key | A key in the database can stop the same id the second time. | focus: 1
-step: 3. Outside | Outside, email and SMS are not in that box. | focus: 2
-:::
 
 Exactly once is true when you say which thing happens once. Reading from Kafka and writing to Kafka, with a transaction, can be once inside that pipe. A unique payment id in a database can charge once, even if the message arrives twice. The two boundaries differ. Writing exactly once on one slide without a boundary makes an interviewer think you promised the wire. The wire can send a duplicate. The effect will not change if the boundary is right.
 
 The boundary of our second program is a set in RAM. It is true for the life of the process. The process dies, the set is gone, and a second apply can add 100 again. So this demo is exactly once of the effect inside one run. It is not a production claim. Say this sentence in an interview. A small truth is better than a large lie.
 
 ### 4.2 Next is a choice
-
-:::steps
-title: Next is a choice
-subtitle: Like Paytm and Next is a choice
-nodes: Mode | Store | End
-captions: crash | which db | log
-pill: ok | focus
-step: 1. Mode | The mode comes from the crash point. | focus: 0
-step: 2. Store | The next chapter chooses SQL, a document, Redis, or a log. | focus: 1
-step: 3. End | The end of delivery is that there is no magic. | focus: 2
-:::
 
 The account of the delivery chapter: commit first, loss. Process first, repeat. pay-9 twice, one effect, while the set is alive. Exactly once without a boundary is a slogan. The next chapter will choose a store: a table for a balance, a document for a menu, a key for a session, a log for events. A server will not run there either. One did not run here.
 

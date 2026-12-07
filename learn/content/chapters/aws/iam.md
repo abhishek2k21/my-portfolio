@@ -15,36 +15,7 @@ Sample policy sirf s3:ListAllMyBuckets allow karti hai, Resource star pe, kyunki
 
 ## 1. Who, what, which
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Who, what, which
-subtitle: Jaise Razorpay teen sawal dikhaye
-nodes: Principal | Action | Resource
-captions: principal | action | resource
-pill: ok | focus
-step: 1. Principal | Principal kaun hai. | focus: 0
-step: 2. Action | Action kya call hai. | focus: 1
-step: 3. Resource | Resource kaun si cheez hai. | focus: 2
-:::
-
 ### 1.1 Three words
-
-:::steps
-title: Three words
-subtitle: Jaise Razorpay aur Three words
-nodes: Principal | Action | Resource
-captions: principal | action | resource
-pill: ok | focus
-step: 1. Principal | Principal kaun hai. | focus: 0
-step: 2. Action | Action kya call hai. | focus: 1
-step: 3. Resource | Resource kaun si cheez hai. | focus: 2
-:::
 
 Policy statement in teen ko jodti hai. Allow ka matlab yeh call ho sakti hai. Deny ka matlab nahi. Sample mein Effect Allow hai aur Action ek hi hai. Agar aap Action ko star kar doge to bahut saari calls khul jayengi. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
 
@@ -52,53 +23,13 @@ Principal is JSON mein nahi hai kyunki yeh identity policy ka shape hai jo user 
 
 ### 1.2 Least privilege
 
-:::steps
-title: Least privilege
-subtitle: Jaise Razorpay aur Least privilege
-nodes: Small | Need | Add
-captions: small | need | add
-pill: ok | focus
-step: 1. Small | Small permission se shuru karo. | focus: 0
-step: 2. Need | Need ho tab action jodo. | focus: 1
-step: 3. Add | Add star se mat shuru karo. | focus: 2
-:::
-
 Least privilege ka matlab hai sirf woh action do jo kaam ke liye chahiye. List buckets ke liye ListAllMyBuckets kaafi hai. GetObject mat jodna jab tak object padhna zaroori na ho. Interview mein yahi example safe hai. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho.
 
 Admin policy, Action star Resource star, seekhne ke liye mat banwana. Woh bill, delete, aur data sab khol deti hai. Demo user ko chhoti policy do. Root user ko roz ke kaam se door rakho. Root ka password is page pe nahi hai. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
 
 ## 2. This allow is narrow
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: This allow is narrow
-subtitle: Jaise Razorpay ek list action dikhaye
-nodes: List | Star | NotRead
-captions: list | star | notread
-pill: ok | focus
-step: 1. List | List account-wide hai. | focus: 0
-step: 2. Star | Star is action ke liye chahiye. | focus: 1
-step: 3. NotRead | NotRead matlab GetObject nahi. | focus: 2
-:::
-
 ### 2.1 Why Resource star
-
-:::steps
-title: Why Resource star
-subtitle: Jaise Razorpay aur Why Resource star
-nodes: List | Star | NotRead
-captions: list | star | notread
-pill: ok | focus
-step: 1. List | List account-wide hai. | focus: 0
-step: 2. Star | Star is action ke liye chahiye. | focus: 1
-step: 3. NotRead | NotRead matlab GetObject nahi. | focus: 2
-:::
 
 s3:ListAllMyBuckets Resource star maangta hai kyunki woh kisi ek bucket ka nahi, account ke buckets ki list hai. Star yahan poora S3 admin nahi hai. Action limited hai. Docs policies: [access policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html). Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Agar koi star dekh kar ghabraaye to Action array padho. Usme ek string hai. GetO
 
 ### 2.2 No invented user
 
-:::steps
-title: No invented user
-subtitle: Jaise Razorpay aur No invented user
-nodes: User | Arn | Attach
-captions: user | arn | attach
-pill: ok | focus
-step: 1. User | User ARN yahan nahi. | focus: 0
-step: 2. Arn | Arn account id maangta. | focus: 1
-step: 3. Attach | Attach aap baad mein karoge. | focus: 2
-:::
-
 User ya role ka ARN account id ke bina poora nahi banta. Isliye sample mein user ka naam bhi fake account ke saath nahi likha. Aap apne account mein user banaoge aur policy attach karoge. Woh id yahan paste mat karna. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
 
 Access key ko policy file mein mat likhna. Key secret hai. IAM user banane ke baad key sirf ek baar dikhti hai. Use password manager mein rakho, git mein nahi. Sample mein AccessKey field hai hi nahi. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
 
 ## 3. Users, roles, groups
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Users, roles, groups
-subtitle: Jaise Razorpay teen identities dikhaye
-nodes: User | Role | Group
-captions: user | role | group
-pill: ok | focus
-step: 1. User | User insaan ke liye hai. | focus: 0
-step: 2. Role | Role machine ya service ke liye. | focus: 1
-step: 3. Group | Group policies ikatthi karta hai. | focus: 2
-:::
-
 ### 3.1 Role for a machine
-
-:::steps
-title: Role for a machine
-subtitle: Jaise Razorpay aur Role for a machine
-nodes: User | Role | Group
-captions: user | role | group
-pill: ok | focus
-step: 1. User | User insaan ke liye hai. | focus: 0
-step: 2. Role | Role machine ya service ke liye. | focus: 1
-step: 3. Group | Group policies ikatthi karta hai. | focus: 2
-:::
 
 Insaan ke liye IAM user, aur EC2 ya Lambda ke liye role better default hai. Role temporary credentials deta hai. Lambi access key machine pe chipkana buri aadat hai. Sample policy role pe bhi lag sakti hai. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
 
@@ -160,53 +51,13 @@ Group se aap ek policy kai users pe laga sakte ho. Har user pe alag copy mat rak
 
 ### 3.2 Root stays unused
 
-:::steps
-title: Root stays unused
-subtitle: Jaise Razorpay aur Root stays unused
-nodes: Root | Mfa | Daily
-captions: root | mfa | daily
-pill: ok | focus
-step: 1. Root | Root roz use mat karo. | focus: 0
-step: 2. Mfa | Mfa root pe hona chahiye. | focus: 1
-step: 3. Daily | Daily user alag ho. | focus: 2
-:::
-
 Root user poore account ka malik hota hai. Use roz ke deploy ke liye mat use karo. MFA laga ke use lock kar do. Roz ka kaam chhote user ya role se karo. Root password is lesson mein nahi hai. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho.
 
 MFA ka matlab hai password ke saath ek aur factor, jaise ek app code. Sample JSON MFA enable nahi karta. Woh console ka alag step hai. Yahan se koi user create nahi hota. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
 
 ## 4. Read the policy
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Read the policy
-subtitle: Jaise Razorpay ek allow dikhaye
-nodes: Version | Sid | Action
-captions: version | sid | action
-pill: ok | focus
-step: 1. Version | Version language date hai. | focus: 0
-step: 2. Sid | Sid naam hai. | focus: 1
-step: 3. Action | Action ek string hai. | focus: 2
-:::
-
 ### 4.1 Four fields
-
-:::steps
-title: Four fields
-subtitle: Jaise Razorpay aur Four fields
-nodes: Version | Sid | Action
-captions: version | sid | action
-pill: ok | focus
-step: 1. Version | Version language date hai. | focus: 0
-step: 2. Sid | Sid naam hai. | focus: 1
-step: 3. Action | Action ek string hai. | focus: 2
-:::
 
 Version phir se 2012-10-17 hai. Sid ListBucketsOnly hai. Effect Allow hai. Action array mein ek hi action hai. Resource star hai. In panch baaton ke baad policy khatam hai. Koi Condition nahi hai. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Example output allowed action ka naam likhta hai aur GetObject absent likhta hai
 
 ### 4.2 What you add later
 
-:::steps
-title: What you add later
-subtitle: Jaise Razorpay aur What you add later
-nodes: Need | Action | Stop
-captions: need | action | stop
-pill: ok | focus
-step: 1. Need | Need pehle likho. | focus: 0
-step: 2. Action | Action ek ek karke jodo. | focus: 1
-step: 3. Stop | Stop star se pehle. | focus: 2
-:::
-
 Agar baad mein object padhna ho to alag statement mein s3:GetObject likho, resource ko us bucket ARN pe tight karo. List wali statement ko mat khol dena. Bucket naam placeholder rahe jab tak aapka bucket na ho. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
 
 Company box Razorpay ka homepage hai. Yeh unke IAM users ka count nahi hai. Sirf itna hai ki ek payments system permissions ko chhota rakh sakta hai. Private role names invent nahi karne. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
 
 ## 5. Commands aur config
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Razorpay config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Razorpay config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh IAM policy asli request ka shape hai. Bucket name ho to woh placeholder hai, koi bana hua bucket nahi. Account id jaan boojh kar gayab hai. Neeche ka output example hai, kyunki yeh site AWS start nahi karti.
 
@@ -289,16 +101,6 @@ no account id
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Razorpay ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

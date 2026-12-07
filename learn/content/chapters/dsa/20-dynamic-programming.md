@@ -18,36 +18,7 @@ Naam dynamic programming lamba hai. Kaam lamba nahi hai. Chhota jawab likho, use
 
 ## 1. Reuse a smaller answer
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: search chhota jawab ek baar nikal kar rakhta hai, taaki wahi hisaab dobara na chale.
-en: IRCTC stores a smaller answer and reuse it instead of computing it again. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Reuse the answer
-subtitle: Jaise IRCTC chhota jawab dobara use kare
-nodes: Ask | Store | Read
-captions: overlap | save | reuse
-pill: ok | ready
-step: 1. Same sawal | Chhota jawab kai branches mein wapas aata hai | focus: 0
-step: 2. Padh lo | Ek baar likha hua number agli baar compute nahi hota | focus: 1
-step: 3. Read | "Reuse the answer" mein Read aakhri stop hai, Store ke baad. Neeche likha "reuse" batata hai ki is stop pe kya dekhna hai: Read ka matlab yahan reuse hai. | focus: 2
-:::
-
 ### 1.1 Overlap
-
-:::steps
-title: Overlap
-subtitle: Jaise Overlap ko chhote example se trace karo
-nodes: n | n - 1 | n - 2 | ways(4)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. n | Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai. | focus: 0
-step: 2. n - 1 | seedhiyon tak aakhri kadam ya to ek seedhi ka hota hai, ya do seedhi ka. | focus: 1
-step: 3. n - 2 | Ek seedhi wale kadam se pehle aap pe the. | focus: 2
-step: 4. ways(4) | Do seedhi wale kadam se pehle aap pe the. | focus: 3
-:::
 
 Overlap ka matlab hai wahi chhota sawal kai branches mein wapas aata hai. Stairs pe socho. `n` seedhiyon tak aakhri kadam ya to ek seedhi ka hota hai, ya do seedhi ka. Ek seedhi wale kadam se pehle aap `n - 1` pe the. Do seedhi wale kadam se pehle aap `n - 2` pe the. Dono groups alag hain, kyunki aakhri kadam alag hai. Isliye unki ginti judti hai.
 
@@ -69,36 +40,7 @@ Store karte waqt yeh sawal zaroori hai: main jo padh raha hoon, woh kis round ka
 
 ## 2. Stairs
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: chhota planner seedhiyon ke do pichle jawab jod kar agla count nikalta hai.
-en: Uber adds the two previous stair counts to get the next one. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Stair counts
-subtitle: Jaise Uber do pichle seedhi-count jode
-nodes: One | Two | Next
-captions: earlier | previous | sum
-pill: ok | ready
-step: 1. Do purane | ways(1) ki value 1 hai aur ways(2) ki value 2 hai | focus: 0
-step: 2. Jod | ways(4) un do pichle counts ka sum hai, value 5 | focus: 1
-step: 3. Next | "Stair counts" mein Next aakhri stop hai, Two ke baad. Neeche likha "sum" batata hai ki is stop pe kya dekhna hai: Next ka matlab yahan sum hai. | focus: 2
-:::
-
 ### 2.1 One step or two
-
-:::steps
-title: One step or two
-subtitle: Jaise One step or two ko chhote example se trace karo
-nodes: n | 1 | 2 | ways(1)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. n | Seedhiyan ek line mein hain. | focus: 0
-step: 2. 1 | Ek kadam ek seedhi chadhta hai. | focus: 1
-step: 3. 2 | Doosra kadam do seedhi chadhta hai. | focus: 2
-step: 4. ways(1) | Zero se tak pahunchna hai. | focus: 3
-:::
 
 Seedhiyan ek line mein hain. Ek kadam ek seedhi chadhta hai. Doosra kadam do seedhi chadhta hai. Zero se `n` tak pahunchna hai. Order matter karta hai. `1` phir `2` alag raasta hai, `2` phir `1` alag raasta hai.
 
@@ -165,36 +107,7 @@ Agar `n = 5` poochho, to ek aur chakkar chalega. `a = 3`, `b = 5` se `c = 8`, au
 
 ## 3. Knapsack
 
-:::company
-name: Google Maps
-hi: Google Maps ka cart budget ke andar items ka best value rakhta hai. Item poora lo ya chhodo. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
-en: Google Maps fills a cart up to a budget and keep the best value. Take a whole item or leave it. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Cart and budget
-subtitle: Jaise Google Maps cart budget tak bhare
-nodes: Item | Budget | Value
-captions: once | capacity | best
-pill: ok | ready
-step: 1. Dono items | Weight 2 aur 3 capacity 5 mein samaate hain | focus: 0
-step: 2. Best value | Values 3 aur 4 milkar dp ke last slot ko 7 banate hain | focus: 1
-step: 3. Value | "Cart and budget" mein Value aakhri stop hai, Budget ke baad. Neeche likha "best" batata hai ki is stop pe kya dekhna hai: Value ka matlab yahan best hai. | focus: 2
-:::
-
 ### 3.1 Weight and value
-
-:::steps
-title: Weight and value
-subtitle: Jaise Weight and value ko chhote example se trace karo
-nodes: 5 | 2 | 3 | 4
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 5 | Item ka weight bag mein jagah leta hai. | focus: 0
-step: 2. 2 | Item ki value woh faayda hai jo aap rakhna chahte ho. | focus: 1
-step: 3. 3 | Is demo mein bag ki capacity hai. | focus: 2
-step: 4. 4 | Item ka tukda allowed nahi. | focus: 3
-:::
 
 Knapsack ek bag hai. Item ka weight bag mein jagah leta hai. Item ki value woh faayda hai jo aap rakhna chahte ho. Is demo mein bag ki capacity `5` hai. Do items hain. Pehla weight `2`, value `3`. Doosra weight `3`, value `4`. Item ka tukda allowed nahi. Poora lo, ya chhodo. Isi ko 0/1 knapsack kehte hain. `0` chhodna hai. `1` ek baar lena hai. Same item do baar nahi jaata.
 
@@ -283,39 +196,9 @@ Agar capacity `4` hoti, to best `4` hota, sirf doosra item. Dono nahi samaate. C
 
 ## 4. Memoization and tabulation
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek chhota jawab pehli baar nikal kar rakhta hai, taaki wahi sawal agli branch mein dobara na chale.
-en: Zomato computes a small answer once and keep it, so the same question does not run again on the next branch. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Save the small answer
-subtitle: Jaise Zomato chhota jawab ek baar rakh kar padhe
-nodes: Ask n | Memo | Table | Read
-captions: top-down | saved | bottom-up | same 5
-pill: ok | two styles
-step: 1. Ask | ways(4) chhote 3 aur 2 ko maangta hai | focus: 0
-step: 2. Memo | Ek baar likha number dobara compute nahi hota | focus: 1
-step: 3. Table | Loop 1 se n tak array bharti hai | focus: 2
-step: 4. Read | Dono style ways(4) ko 5 dete hain | focus: 3
-:::
-
 Upar wala stairs code pehle se bottom-up hai, do variables ke saath. Is section ka naya hissa do naam hain. Memoization top-down hai: recursion chhoti call karti hai, aur jawab ek array mein likh aati hai. Tabulation bottom-up hai: loop chhote index se bade index tak table bharti hai. Dono ka jawab same hona chahiye. Farq order ka hai, aur farq stack ka hai.
 
 ### 4.1 Top-down on the stairs
-
-:::steps
-title: Top-down on the stairs
-subtitle: Jaise Top-down on the stairs ko chhote example se trace karo
-nodes: ways(4) | ways(3) | ways(2) | ways(1)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. ways(4) | Bina memory ke do branches mein alag se chalta. | focus: 0
-step: 2. ways(3) | Chhote pe yeh chhupa rehta hai. | focus: 1
-step: 3. ways(2) | Bada wahi chhote sawal baar baar poochta hai. | focus: 2
-step: 4. ways(1) | Memo array us dohraane ko rokta hai. | focus: 3
-:::
 
 `ways(4)` ko `ways(3)` aur `ways(2)` chahiye. `ways(3)` ko `ways(2)` aur `ways(1)` chahiye. Bina memory ke `ways(2)` do branches mein alag se chalta. Chhote `n` pe yeh chhupa rehta hai. Bada `n` wahi chhote sawal baar baar poochta hai. Memo array us dohraane ko rokta hai.
 
@@ -403,55 +286,13 @@ Ek edge case: capacity `0` turant `0` return karti hai. Item bacha ho tab bhi ba
 
 ## 5. Kadane, the third classic
 
-:::company
-name: Swiggy
-hi: Swiggy roz ke profit ki line se sabse bada lagatar hissa nikal hai. Yeh ek chhota DP hai jo sirf do numbers rakhta hai. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
-en: Swiggy keeps the best consecutive stretch of daily profit. That is a small DP that stores only two numbers. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: One choice at each day
-subtitle: Jaise Swiggy har din purana sum ya naya start chune
-nodes: Day -2 | Restart 1 | Window 6 | Best 6
-captions: start | drop the past | 4 to 1 | stays
-pill: ok | O(n)
-step: 1. Start | Pehla din -2 best bhi hai aur current bhi | focus: 0
-step: 2. Restart | 1 akela, -2 ke saath judne se behtar hai | focus: 1
-step: 3. Window | 4, -1, 2, 1 ka sum 6 hai | focus: 2
-step: 4. Best | -5 ke baad bhi best 6 pe rukta hai | focus: 3
-:::
-
 ### 5.1 The choice at each index
-
-:::steps
-title: The choice at each index
-subtitle: Jaise The choice at each index ko chhote example se trace karo
-nodes: i | -2, 1, -3, 4, -1, 2, 1, -5,  | 4, -1, 2, 1 | 6
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. i | Kadane wahi DP hai jisme state chhoti hai. | focus: 0
-step: 2. -2, 1, -3, 4, -1, 2, 1, -5, | Index pe do choices hain. | focus: 1
-step: 3. 4, -1, 2, 1 | Is element ko purane hisse ke saath jodo, ya yahin se naya hissa shuru karo. | focus: 2
-step: 4. 6 | Purana hissa sirf tab useful hai jab uska sum is element ke saath bada pade. | focus: 3
-:::
 
 Kadane wahi DP hai jisme state chhoti hai. Index `i` pe do choices hain. Is element ko purane hisse ke saath jodo, ya yahin se naya hissa shuru karo. Purana hissa sirf tab useful hai jab uska sum is element ke saath bada pade. Sample `-2, 1, -3, 4, -1, 2, 1, -5, 4` pe best window `4, -1, 2, 1` hai, sum `6`.
 
 Yeh top-down bhi likha ja sakta hai: `best(i)` aakhri index `i` wale best sum ko kahe. `best(i) = a[i] + max(0, best(i - 1))` jab aap zero se neeche nahi girna chahte, lekin all-negative array pe zero galat hai kyunki kam se kam ek element chahiye. Is file ka code `Math.max(a[i], cur + a[i])` rakhta hai. All-negative `-3, -1, -2` ka jawab `-1` hai, zero nahi.
 
 ### 5.2 Why the space is O(1)
-
-:::steps
-title: Why the space is O(1)
-subtitle: Jaise Why the space is O(1) ko chhote example se trace karo
-nodes: dp[i] | cur | best | O(n)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. dp[i] | Poori table rakhne ki zaroorat nahi, kyunki agle index ko sirf pichla chahiye. | focus: 0
-step: 2. cur | Do variables, cur aur best, kaafi hain. | focus: 1
-step: 3. best | Stairs ke do variables jaisa hi sikodna hai. | focus: 2
-step: 4. O(n) | Farq yeh hai ki Kadane max rakhta hai, stairs jod rakhti hai. | focus: 3
-:::
 
 Poori table `dp[i]` rakhne ki zaroorat nahi, kyunki agle index ko sirf pichla `cur` chahiye. Do variables, `cur` aur `best`, kaafi hain. Time `O(n)` hai, ek walk. Space `O(1)` hai. Stairs ke do variables jaisa hi sikodna hai. Farq yeh hai ki Kadane max rakhta hai, stairs jod rakhti hai.
 

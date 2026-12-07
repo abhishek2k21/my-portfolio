@@ -18,39 +18,9 @@ Backend code mein yahi lines roz aati hain. Discount ka hisaab, age check, aur r
 
 ## 1. Arithmetic operators
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: bill price aur quantity se total nikal hai, phir discount kaat hai.
-en: Google Maps multiplies price and quantity into a total, then cut a discount. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Bill phir discount
-subtitle: Jaise Google Maps ek order ka bill kaate
-nodes: Price x qty | Total | Payable
-captions: 120 x 3 | divide by 10 | minus off
-pill: ok | 324 payable
-step: 2. Total banta hai | Teen items ka multiply 360 deta hai | focus: 1
-step: 2. Discount girta hai | Integer divide fraction ko chhod deta hai | focus: 1
-step: 1. Price x qty | "Bill phir discount" mein Price x qty pehla stop hai, Total se pehle. Neeche likha "120 x 3" batata hai ki is stop pe kya dekhna hai: Price x qty ka matlab yahan 120 x 3 hai. | focus: 0
-step: 3. Payable | "Bill phir discount" mein Payable aakhri stop hai, Total ke baad. Neeche likha "minus off" batata hai ki is stop pe kya dekhna hai: Payable ka matlab yahan minus off hai. | focus: 2
-:::
-
 Number pe kaam karne wale operator yahin se shuru hote hain. `int` pe inka result bhi `int` hi rehta hai, jab tak aap khud `double` na banao.
 
 ### 1.1 Plus minus multiply
-
-:::steps
-title: Plus minus multiply
-subtitle: Jaise Plus minus multiply ko chhote example se trace karo
-nodes: + | - | * | String
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. + | Dono taraf number hona chahiye, ya phir ek taraf ho to jodne ki jagah text jod deta hai. | focus: 0
-step: 2. - | Woh string wala agle chapter ka topic hai. | focus: 1
-step: 3. * | Abhi dono taraf rakho, taaki operator maths kare. | focus: 2
-step: 4. String | ab bhi assign hai, maths wala barabar nahi. | focus: 3
-:::
 
 `+` jodta hai. `-` ghataata hai. `*` guna karta hai. Dono taraf number hona chahiye, ya phir ek taraf `String` ho to `+` jodne ki jagah text jod deta hai. Woh string wala `+` agle chapter ka topic hai. Abhi dono taraf `int` rakho, taaki operator maths kare.
 
@@ -113,38 +83,9 @@ Trace chhota hai. `price * qty` se `360`. `total / 10` se `36`. `total - discoun
 
 ## 2. Decisions
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: order age aur din ke hisaab se alag raasta chun hai.
-en: Zomato chooses a different path from the customer's age and the day of the order. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Order ka raasta
-subtitle: Jaise Zomato age aur din se raasta chune
-nodes: Age check | Day cases | Message
-captions: if else | switch | print
-pill: ok | path chosen
-step: 1. if else | 17 saal pe not allowed wala block chalta hai | focus: 0
-step: 2. switch | Day 3 Wednesday naam pe jaata hai | focus: 1
-step: 3. Message | "Order ka raasta" mein Message aakhri stop hai, Day cases ke baad. Neeche likha "print" batata hai ki is stop pe kya dekhna hai: Message ka matlab yahan print hai. | focus: 2
-:::
-
 Arithmetic naya number banata hai. Decision program ko alag line pe le jaata hai. Condition ek `boolean` honi chahiye: `true` ya `false`.
 
 ### 2.1 if else
-
-:::steps
-title: if else
-subtitle: Jaise if else ko chhote example se trace karo
-nodes: if | else | age | 17
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. if | condition check karta hai. | focus: 0
-step: 2. else | Condition true ho to uska block chalta hai. | focus: 1
-step: 3. age | False ho to block chalta hai, agar likha hai. | focus: 2
-step: 4. 17 | Dono blocks ek saath nahi chalte. | focus: 3
-:::
 
 `if` condition check karta hai. Condition true ho to uska block chalta hai. False ho to `else` block chalta hai, agar `else` likha hai. Dono blocks ek saath nahi chalte. Gate wale program mein `age` `17` hai. `17 >= 18` false hai, isliye `else` chalta hai aur `not allowed` print hota hai.
 
@@ -215,38 +156,9 @@ Wednesday
 
 ## 3. Loops
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: orders ki line pe loop chala kar sum ya bache hue orders ka count nikal hai.
-en: Swiggy loops over orders to add a sum or count how many are still left. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Orders par dohrao
-subtitle: Jaise Swiggy orders par loop chalaaye
-nodes: Order 1 | Later orders | Sum
-captions: add | keep going | stop
-pill: ok | sum ready
-step: 1. for range | 1 se 5 tak har order sum mein judta hai | focus: 0
-step: 2. while bache | Jab tak orders bache, count badhta hai | focus: 1
-step: 3. Sum | "Orders par dohrao" mein Sum aakhri stop hai, Later orders ke baad. Neeche likha "stop" batata hai ki is stop pe kya dekhna hai: Sum ka matlab yahan stop hai. | focus: 2
-:::
-
 Loop wahi kaam dohrata hai jab tak condition true hai. Copy-paste se pandrah line mat likho. Ek loop likho, condition ko boss banao.
 
 ### 3.1 for
-
-:::steps
-title: for
-subtitle: Jaise for ko chhote example se trace karo
-nodes: for | i | 1 | i <= 5
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. for | tab saaf hai jab aapko shuru, rukna, aur har chakkar ka step pata ho. | focus: 0
-step: 2. i | Teen hisse hain, semicolon se alag. | focus: 1
-step: 3. 1 | Pehla hissa ek baar chalta hai: i ki shuruaat 1 hai. | focus: 2
-step: 4. i <= 5 | Doosra hissa har chakkar se pehle check hota hai: i <= 5. | focus: 3
-:::
 
 `for` tab saaf hai jab aapko shuru, rukna, aur har chakkar ka step pata ho. Teen hisse hain, semicolon se alag.
 
@@ -265,18 +177,6 @@ Trace yeh hai. `i = 1`, sum `1`. `i = 2`, sum `3`. `i = 3`, sum `6`. `i = 4`, su
 `i` ki shuruaat `0` kab hoti hai? Arrays mein, agle chapter. Wahan pehla index `0` hota hai. Is sum mein pehli sankhya `1` hai, isliye `i` bhi `1` se shuru hai. Loop ka start data ke start se match karo.
 
 ### 3.2 while
-
-:::steps
-title: while
-subtitle: Jaise while ko chhote example se trace karo
-nodes: while | n | n > 0 | count
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. while | sirf condition rakhta hai. | focus: 0
-step: 2. n | Jab tak condition true hai, body chalti hai. | focus: 1
-step: 3. n > 0 | Step aap body mein khud likhte ho. | focus: 2
-step: 4. count | Yahan teen se shuru hota hai. | focus: 3
-:::
 
 `while` sirf condition rakhta hai. Jab tak condition true hai, body chalti hai. Step aap body mein khud likhte ho. Yahan `n` teen se shuru hota hai. Jab tak `n > 0`, `count` ek badhta hai aur `n` ek ghatata hai.
 

@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like WhatsApp showing the line a person says first
-nodes: Offer | Backup | Place | Confirm
-captions: one | second | where | lock
-pill: ok | focus
-step: 1. Offer | One day, one time. | focus: 0
-step: 2. Backup | One backup. | focus: 1
-step: 3. Place | The place in its own line. | focus: 2
-step: 4. Confirm | Say the three things again. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like WhatsApp and The line in your mouth
-nodes: Offer | Backup | Place | Confirm
-captions: one | second | where | lock
-pill: ok | focus
-step: 1. Offer | One day, one time. | focus: 0
-step: 2. Backup | One backup. | focus: 1
-step: 3. Place | The place in its own line. | focus: 2
-step: 4. Confirm | Say the three things again. | focus: 3
-:::
 
 Say this first: "Does Thursday at 7 work?" Thursday at 7. Change the day and the time for your own plan.
 
@@ -54,56 +23,13 @@ Offer one option, wait, then confirm. Do not list three days in one breath. Keep
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like WhatsApp and Walk the flow
-nodes: Offer | Backup | Place | Confirm
-captions: one | second | where | lock
-pill: ok | focus
-step: 1. Offer | One day, one time. | focus: 0
-step: 2. Backup | One backup. | focus: 1
-step: 3. Place | The place in its own line. | focus: 2
-step: 4. Confirm | Say the three things again. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Offer: One day, one time. Backup: One backup. Place: The place in its own line. Confirm: Say the three things again. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "Does Thursday at 7 work?" again.
 
 ## 2. How the line is built
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like WhatsApp showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like WhatsApp and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 Does Thursday at 7 work?
 
@@ -111,56 +37,13 @@ If not, Friday at 7. The place is a separate line. Confirm: Friday at 7 at the c
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like WhatsApp and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Do not say prepone. Say can we move it earlier. Sometime is not a plan. | focus: 0
-step: 2. Example | Example line: Does Thursday at 7 work? | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 Do not say prepone.
 
 Do not say prepone. Say can we move it earlier. Sometime is not a plan. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "Does Thursday at 7 work?"
 
 ## 3. Three situations, one fact
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like WhatsApp showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: Does Thursday at 7 work? | focus: 0
-step: 2. Line 2 | Say this line: Friday at 7 is fine. | focus: 1
-step: 3. Line 3 | Say this line: I will book a table. | focus: 2
-step: 4. Line 4 | Say this line: Just to confirm: Friday at 7. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like WhatsApp and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: Does Thursday at 7 work? | focus: 0
-step: 2. Line 2 | Say this line: Friday at 7 is fine. | focus: 1
-step: 3. Line 3 | Say this line: I will book a table. | focus: 2
-step: 4. Line 4 | Say this line: Just to confirm: Friday at 7. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,74 +51,19 @@ Here is the turn: Does Thursday at 7 work? Friday at 7 is fine. I will book a ta
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like WhatsApp and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: The deadline is Friday. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: Text me when you leave. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: Dinner at 8 at our place. | focus: 2
-step: 4. Ask | Then ask a return question: Does that time work, or should I pick another? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "The deadline is Friday." Street: "Text me when you leave." Home: "Dinner at 8 at our place." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like WhatsApp showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: We will see, maybe sometime | focus: 0
-step: 2. Why | Sometime has no day. Thursday has a day. | focus: 1
-step: 3. Right | Say this instead: Does Thursday at 7 work? | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like WhatsApp and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: We will see, maybe sometime | focus: 0
-step: 2. Why | Sometime has no day. Thursday has a day. | focus: 1
-step: 3. Right | Say this instead: Does Thursday at 7 work? | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "We will see, maybe sometime". Keep "Does Thursday at 7 work?"
 
 Sometime has no day. Thursday has a day.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
 
 ### 4.2 Repair it out loud
-
-:::steps
-title: Repair it out loud
-subtitle: Like WhatsApp and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: Does Thursday at 7 work? | focus: 1
-step: 3. Pattern | Then the main line: Does Thursday at 7 work? | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
 
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 

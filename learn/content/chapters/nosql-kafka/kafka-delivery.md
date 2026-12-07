@@ -12,55 +12,21 @@ Delivery ka sawal yeh hai: crash ke baad message kitni baar process hua. At most
 
 Pehla program teen lines print karta hai. Commit ke baad crash, process se pehle, message lost. Process ke baad crash, commit se pehle, message repeated. Exactly once ek idempotent effect maangta hai boundary ke andar. Doosra program pay-9 ko do baar lagata hai. Pehli baar apply 100. Doosri baar duplicate ignored. Effect count 1. Set of ids yahi boundary hai. Bytes wire par do baar aa sakte hain. Effect ek hai.
 
+:::diagram
+title: Offset handle ke baad commit hota hai
+caption: Broker record ko consumer ke handle karne se pehle rakh sakta hai. Consumer offset tab commit karta hai jab record handle ho chuka ho. Usse pehle crash ho to wahi record phir padha jaata hai.
+lane: producer | broker stores record | consumer reads | commit offset
+:::
+
 ## 1. Crash point
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Crash point
-subtitle: Jaise Paytm commit aur process ke beech toot kar dikhaye
-nodes: Read | Work | Commit
-captions: offset | effect | save
-pill: ok | focus
-step: 1. Read | Read message log se aata hai. | focus: 0
-step: 2. Work | Work effect karta hai, jaise paise likhna. | focus: 1
-step: 3. Commit | Commit offset group mein save karta hai. | focus: 2
-:::
-
 ### 1.1 Do kadam
-
-:::steps
-title: Do kadam
-subtitle: Jaise Paytm aur Do kadam
-nodes: Read | Work | Commit
-captions: offset | effect | save
-pill: ok | focus
-step: 1. Read | Read message log se aata hai. | focus: 0
-step: 2. Work | Work effect karta hai, jaise paise likhna. | focus: 1
-step: 3. Commit | Commit offset group mein save karta hai. | focus: 2
-:::
 
 Teen cheezein alag hain. Log par message hai. Aapka effect hai, jaise balance. Group ka committed offset hai. Crash inke beech ho sakta hai. Aap teeno ko ek atomic box mein tab hi rakh sakte ho jab effect bhi usi system mein ho, jaise doosra Kafka topic. Bahar ka bank, email, ya SMS us box mein nahi aata. Isliye exactly once ka vakya adhoora hai jab tak aap boundary na bolo. Hamara pehla program sirf crash point bolta hai, balance nahi badalta.
 
 Auto commit timer par offset badha deta hai, chahe aapka code message ke beech mein ho. Woh at most once ki taraf jhukta hai agar commit process se pehle ho jaaye. Manual commit aap process ke baad karte ho. Woh at least once ki taraf jhukta hai. Dono tools hain. Dono exactly once nahi hain. Naam tool ko result mat bana dena. Result crash point se aata hai.
 
 ### 1.2 Teen lines
-
-:::steps
-title: Teen lines
-subtitle: Jaise Paytm aur Teen lines
-nodes: Most | Least | Exact
-captions: lost | repeat | boundary
-pill: ok | focus
-step: 1. Most | Most commit then crash, message lost. | focus: 0
-step: 2. Least | Least process then crash before commit, message repeated. | focus: 1
-step: 3. Exact | Exact ek idempotent effect maangta hai. | focus: 2
-:::
 
 DeliveryModesDemo teen sentences print karta hai, teen modes. At most once: commit then crash, message lost. Aapne offset badha diya, kaam nahi hua, restart us message ko skip karega. At least once: process then crash before commit, message repeated. Kaam ho gaya, offset purana hai, restart kaam dubara karega. Exactly once line yeh kehti hai ki idempotent effect chahiye boundary ke andar. Woh line magic nahi hai. Woh requirement hai.
 
@@ -89,36 +55,7 @@ exactly-once needs an idempotent effect inside a boundary
 
 ## 2. At most once
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: At most once
-subtitle: Jaise Paytm offset pehle badha kar dikhaye
-nodes: Commit | Crash | Skip
-captions: saved | before work | gone
-pill: ok | focus
-step: 1. Commit | Commit offset aage kar deta hai. | focus: 0
-step: 2. Crash | Crash process se pehle hota hai. | focus: 1
-step: 3. Skip | Skip restart us message ko nahi dekhta. | focus: 2
-:::
-
 ### 2.1 Loss allowed
-
-:::steps
-title: Loss allowed
-subtitle: Jaise Paytm aur Loss allowed
-nodes: Commit | Crash | Skip
-captions: saved | before work | gone
-pill: ok | focus
-step: 1. Commit | Commit offset aage kar deta hai. | focus: 0
-step: 2. Crash | Crash process se pehle hota hai. | focus: 1
-step: 3. Skip | Skip restart us message ko nahi dekhta. | focus: 2
-:::
 
 At most once tab choose karo jab duplicate nuksan zyada ho aur loss bardasht ho. Jaise ek metric count jo thoda kam ho to chalega, do baar ho to graph jhoot bole. Payment par yeh mode aksar galat hai, kyunki paisa chhoot jaana bura hai. Mode ko use case se jodo. Har topic par at least once mat chipkao, aur har topic par at most once bhi nahi. Paytm jaisa system alag flows ke liye alag mode rakh sakta hai. Hum unka flow nahi likh rahe.
 
@@ -126,70 +63,19 @@ Is mode mein retry nahi hota, kyunki offset badal chuka hai. Producer ki retry a
 
 ### 2.2 Kab chhota nuksan hai
 
-:::steps
-title: Kab chhota nuksan hai
-subtitle: Jaise Paytm aur Kab chhota nuksan hai
-nodes: Metric | Page | Not
-captions: count | view | money
-pill: ok | focus
-step: 1. Metric | Metric thodi kam ho to aksar chal jaati hai. | focus: 0
-step: 2. Page | Page view do baar ho to number badh jaata hai. | focus: 1
-step: 3. Not | Not money, jahan loss aksar mana hai. | focus: 2
-:::
-
 Chhota nuksan wala data at most once seh leta hai. Ek page view kho jaaye, report thodi neeche. Ek page view do baar, report upar, jo kabhi zyada bura hota hai. Tab at most once behtar hai at least once se. Yeh judgement hai. Code mein hum metric nahi gin rahe. Sirf line print hai. Aap use case bolo, phir mode. Ulta mat karo.
 
 Monitoring is mode ko alag se dekhe. Lost messages ka count chahiye hoga, warna aap jaanoge hi nahi ki at most once sach mein kho raha hai. Hamare print mein ek line hai, counter nahi. Production mein woh counter alag hota hai. Yahan shape hai. Alert ka number invent nahi karna.
 
 ## 3. At least once
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: At least once
-subtitle: Jaise Paytm process ke baad commit bhool kar dikhaye
-nodes: Work | Crash | Again
-captions: done | no commit | replay
-pill: ok | focus
-step: 1. Work | Work effect ho chuka hai. | focus: 0
-step: 2. Crash | Crash commit se pehle hai. | focus: 1
-step: 3. Again | Again restart wahi message dubara dega. | focus: 2
-:::
-
 ### 3.1 Duplicate allowed
-
-:::steps
-title: Duplicate allowed
-subtitle: Jaise Paytm aur Duplicate allowed
-nodes: Work | Crash | Again
-captions: done | no commit | replay
-pill: ok | focus
-step: 1. Work | Work effect ho chuka hai. | focus: 0
-step: 2. Crash | Crash commit se pehle hai. | focus: 1
-step: 3. Again | Again restart wahi message dubara dega. | focus: 2
-:::
 
 At least once payment jaisa kaam tab seh leta hai jab doosri baar safe ho. Warna do baar charge. Safe banane ka tarika idempotent effect hai: same id doosri baar ignore. Doosra program yahi karta hai. Pehli apply pay-9 amount 100. Doosri duplicate pay-9 ignored. Count 1. Set ne id yaad rakhi. Bina set ke doosri apply balance ko 200 bana deti. Woh bug hai. At least once bina idempotency ke sirf duplicate hai, safety nahi.
 
 Id user ka naam nahi hai. Id operation ki hai, pay-9. Do alag payments do id. Same payment ki retry same id. Agar aap har retry par naya id banao, set madad nahi karega aur do baar lagega. Idempotency key stable honi chahiye. Yeh producer aur consumer dono ko pata honi chahiye. Sirf consumer soch le, yeh kaafi nahi jab producer naya id bheje.
 
 ### 3.2 Set hi boundary hai
-
-:::steps
-title: Set hi boundary hai
-subtitle: Jaise Paytm aur Set hi boundary hai
-nodes: First | Second | Count
-captions: apply | ignore | 1
-pill: ok | focus
-step: 1. First | First pay-9 set mein nahi tha, apply hota hai. | focus: 0
-step: 2. Second | Second wahi id set mein hai, ignore. | focus: 1
-step: 3. Count | Count 1 rehta hai, 2 nahi. | focus: 2
-:::
 
 DuplicateEffectDemo LinkedHashSet use karta hai. add true deta hai jab id nayi ho. false jab pehle se ho. Hum false par ignored print karte hain. Effect count set ki size hai. Yeh database ki unique key jaisa hai. Asli payment table mein unique constraint yahi kaam karti hai. Set process ki memory hai. Restart par set khali ho to duplicate phir se lag sakta hai. Isliye idempotency store mein honi chahiye, sirf RAM mein nahi, jab process mare. Yahan RAM hai. Bolo yeh seema.
 
@@ -224,53 +110,13 @@ effect count=1
 
 ## 4. Exactly once honestly
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Exactly once honestly
-subtitle: Jaise Paytm boundary ke bahar magic mat bol kar dikhaye
-nodes: Inside | Key | Outside
-captions: kafka txn | unique id | email
-pill: ok | focus
-step: 1. Inside | Inside Kafka transaction offset aur output topic ek saath ho sakte hain. | focus: 0
-step: 2. Key | Key database mein same id doosri baar rok sakti hai. | focus: 1
-step: 3. Outside | Outside email aur SMS is box mein nahi hain. | focus: 2
-:::
-
 ### 4.1 Kahan sach hai
-
-:::steps
-title: Kahan sach hai
-subtitle: Jaise Paytm aur Kahan sach hai
-nodes: Inside | Key | Outside
-captions: kafka txn | unique id | email
-pill: ok | focus
-step: 1. Inside | Inside Kafka transaction offset aur output topic ek saath ho sakte hain. | focus: 0
-step: 2. Key | Key database mein same id doosri baar rok sakti hai. | focus: 1
-step: 3. Outside | Outside email aur SMS is box mein nahi hain. | focus: 2
-:::
 
 Exactly once tab sach hai jab aap batao kis cheez ka ek baar. Kafka se padh kar Kafka mein likhna, transaction ke saath, us pipe ke andar ek baar ho sakta hai. Database mein unique payment id ek baar charge kar sakti hai, chahe message do baar aaye. Dono boundaries alag hain. Dono ko ek slide par exactly once likhna bina boundary ke interviewer ko yeh lagega ki aapne wire ko promise kar diya. Wire duplicate bhej sakti hai. Effect nahi badlega agar boundary sahi ho.
 
 Hamare doosre program ki boundary RAM ka set hai. Woh process ki zindagi tak sach hai. Process mara, set gaya, doosri apply phir se 100 laga sakti hai. Isliye yeh demo exactly once of the effect inside one run hai. Production ka claim nahi. Interview mein yahi sentence bolo. Chhota sach bade jhoot se behtar hai.
 
 ### 4.2 Agla choice hai
-
-:::steps
-title: Agla choice hai
-subtitle: Jaise Paytm aur Agla choice hai
-nodes: Mode | Store | End
-captions: crash | which db | log
-pill: ok | focus
-step: 1. Mode | Mode crash point se aata hai. | focus: 0
-step: 2. Store | Store agle chapter mein SQL, document, Redis, ya log. | focus: 1
-step: 3. End | End is delivery ka yahi hai ki magic nahi. | focus: 2
-:::
 
 Delivery chapter ka hisaab: commit pehle, loss. Process pehle, repeat. pay-9 do baar, effect ek, jab tak set zinda hai. Exactly once boundary ke bina slogan hai. Agla chapter store choose karega: balance ke liye table, menu ke liye document, session ke liye key, events ke liye log. Wahan bhi server nahi chalega. Yahan bhi nahi chala.
 

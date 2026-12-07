@@ -15,36 +15,7 @@ Sample query level ERROR, service checkout, aur cid ord-1042 ko and se jodti hai
 
 ## 1. Field and value
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Field and value
-subtitle: Jaise Myntra ek filter dikhaye
-nodes: Field | Value | Quote
-captions: field | value | quote
-pill: ok | focus
-step: 1. Field | Field level hai. | focus: 0
-step: 2. Value | Value ERROR hai. | focus: 1
-step: 3. Quote | Quote exact rakhti hai. | focus: 2
-:::
-
 ### 1.1 Colon
-
-:::steps
-title: Colon
-subtitle: Jaise Myntra aur Colon
-nodes: Field | Value | Quote
-captions: field | value | quote
-pill: ok | focus
-step: 1. Field | Field level hai. | focus: 0
-step: 2. Value | Value ERROR hai. | focus: 1
-step: 3. Quote | Quote exact rakhti hai. | focus: 2
-:::
 
 KQL mein level: "ERROR" ka matlab us field mein woh value. Quotes tab useful hain jab value mein space ho ya aap exact chahte ho. Bina field ke sirf ERROR likhoge to kai fields mein dhundh sakta hai. Field likhna seekho. Jab aap bina file dekhe level ka order bata sako, tab aage badho.
 
@@ -52,53 +23,13 @@ Keyword fields, jaise level aur cid, is query ke liye sahi hain. msg text hai, i
 
 ### 1.2 and or not
 
-:::steps
-title: and or not
-subtitle: Jaise Myntra aur and or not
-nodes: And | Or | Not
-captions: and | or | not
-pill: ok | focus
-step: 1. And | And dono chahiye. | focus: 0
-step: 2. Or | Or koi ek. | focus: 1
-step: 3. Not | Not hataata hai. | focus: 2
-:::
-
 and ka matlab dono shartein. Sample teen and use karta hai: level, service, cid. or ka matlab koi ek. not hataata hai. Inhe SQL ke AND jaisa padh sakte ho, lekin SELECT ya FROM nahi hota. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
 
 Bahut lamba or accidental hot hai, jaise ERROR or INFO, jo almost sab kuch la sakta hai. Pehle chhoti and query likho. Phir ek or add karo jab sach mein do values chahiye. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Not a count
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Not a count
-subtitle: Jaise Myntra bina hit number dikhaye
-nodes: Query | Hits | Later
-captions: query | hits | later
-pill: ok | focus
-step: 1. Query | Query filter hai. | focus: 0
-step: 2. Hits | Hits yahan nahi. | focus: 1
-step: 3. Later | Later aapka cluster dikhayega. | focus: 2
-:::
-
 ### 2.1 Filter only
-
-:::steps
-title: Filter only
-subtitle: Jaise Myntra aur Filter only
-nodes: Query | Hits | Later
-captions: query | hits | later
-pill: ok | focus
-step: 1. Query | Query filter hai. | focus: 0
-step: 2. Hits | Hits yahan nahi. | focus: 1
-step: 3. Later | Later aapka cluster dikhayega. | focus: 2
-:::
 
 Kibana query ke neeche hit count dikhata hai jab index mein data ho. Is page pe index nahi hai, isliye koi count nahi likha. 0 bhi claim nahi, kyunki 0 bhi ek reading hoti. Hum kehte hain: count is page pe nahi hai. Query ko filter ki tarah padho, result count ki tarah nahi.
 
@@ -106,53 +37,13 @@ Agar aap apne Kibana mein 42 dekho to woh aapka number hai. Use is lesson mein p
 
 ### 2.2 Time range is separate
 
-:::steps
-title: Time range is separate
-subtitle: Jaise Myntra aur Time range is separate
-nodes: Time | Query | Both
-captions: time | query | both
-pill: ok | focus
-step: 1. Time | Time picker alag hai. | focus: 0
-step: 2. Query | Query alag hai. | focus: 1
-step: 3. Both | Both milkar chalte hain. | focus: 2
-:::
-
 Kibana mein time range query ke bahar hota hai, jaise last 15 minutes. Sample KQL mein time nahi hai. Range aap chunte ho. Koi range yahan 'it had 10 errors' nahi kehti. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Last 15 minutes ek UI choice hai, measurement nahi. Use lesson mein default ki tarah mat ratna. Apni incident ki window alag hogi. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 3. Common slips
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Common slips
-subtitle: Jaise Myntra galat query dikhaye
-nodes: Name | Case | Map
-captions: name | case | map
-pill: ok | focus
-step: 1. Name | Name mapping se aata hai. | focus: 0
-step: 2. Case | Case matter kar sakti hai. | focus: 1
-step: 3. Map | Map pehle likho. | focus: 2
-:::
-
 ### 3.1 Field names
-
-:::steps
-title: Field names
-subtitle: Jaise Myntra aur Field names
-nodes: Name | Case | Map
-captions: name | case | map
-pill: ok | focus
-step: 1. Name | Name mapping se aata hai. | focus: 0
-step: 2. Case | Case matter kar sakti hai. | focus: 1
-step: 3. Map | Map pehle likho. | focus: 2
-:::
 
 level aur Level alag ho sakte hain. Mapping ne level lowercase rakha hai. Query mein wahi naam likho. Galat naam zero jaisa dikhta hai, lekin yahan hum zero claim nahi karte. Sirf itna: naam match hona chahiye. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ service: checkout bina quotes ke kabhi chal jaata hai. Space aaye to quotes laga
 
 ### 3.2 Lucene later
 
-:::steps
-title: Lucene later
-subtitle: Jaise Myntra aur Lucene later
-nodes: KQL | Lucene | Stay
-captions: kql | lucene | stay
-pill: ok | focus
-step: 1. KQL | KQL default seekho. | focus: 0
-step: 2. Lucene | Lucene doosri language hai. | focus: 1
-step: 3. Stay | Stay ek pe. | focus: 2
-:::
-
 Kibana Lucene query bhi chala sakta hai. Syntax alag hai. Is lesson mein KQL hi hai. Beech mein language badaloge to and ka matlab badal sakta hai. Ek language pe raho jab tak filter seedha na ho. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
 
 Wildcards baad mein seekhna. Pehle exact cid se ek request dhoondhna seekho. Wildcard se aap galti se bahut bada set khol sakte ho, aur phir count ko samajhna mushkil ho jaata hai. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the query
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Read the query
-subtitle: Jaise Myntra teen shartein dikhaye
-nodes: Level | Service | Cid
-captions: level | service | cid
-pill: ok | focus
-step: 1. Level | Level ERROR hai. | focus: 0
-step: 2. Service | Service checkout hai. | focus: 1
-step: 3. Cid | Cid placeholder hai. | focus: 2
-:::
-
 ### 4.1 Three parts
-
-:::steps
-title: Three parts
-subtitle: Jaise Myntra aur Three parts
-nodes: Level | Service | Cid
-captions: level | service | cid
-pill: ok | focus
-step: 1. Level | Level ERROR hai. | focus: 0
-step: 2. Service | Service checkout hai. | focus: 1
-step: 3. Cid | Cid placeholder hai. | focus: 2
-:::
 
 Query teen conditions ko and se jodti hai. Example output wahi teen naam likhta hai aur kehta hai hits not shown. Koi table of results nahi. Yeh padhne ka filter hai. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Aap apni query mein service ka naam badal sakte ho. checkout lesson naam hai. My
 
 ### 4.2 Next is a page
 
-:::steps
-title: Next is a page
-subtitle: Jaise Myntra aur Next is a page
-nodes: Filter | Columns | Dash
-captions: filter | columns | dash
-pill: ok | focus
-step: 1. Filter | Filter yahi hai. | focus: 0
-step: 2. Columns | Columns agle chapter mein. | focus: 1
-step: 3. Dash | Dash numbers nahi laayega. | focus: 2
-:::
-
 Agle chapter mein saved search ki columns hain, count nahi. Yahi KQL un columns ke saath sochna. Pehle filter seedha, phir page. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Alert chapter isi filter ka threshold lagayega, lekin threshold lesson choice hoga. Query khud threshold nahi hai. Dono ko alag rakho. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Myntra config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Myntra config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh KQL filter asli config ka shape hai. Koi cluster stat invent nahi kiya gaya. Neeche ka output example hai, kyunki yeh site Elasticsearch, Logstash, ya Kibana start nahi karti.
 
@@ -279,16 +91,6 @@ hits not shown
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Myntra ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

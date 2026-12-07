@@ -15,36 +15,7 @@ A handoff means the primary tells the next primary what is still open when the s
 
 ## 1. Two roles
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Two roles
-subtitle: Like Zerodha showing primary and secondary
-nodes: Page | Ack | Act
-captions: page | ack | act
-pill: ok | focus
-step: 1. Page | The page arrives. | focus: 0
-step: 2. Ack | Ack means you saw it. | focus: 1
-step: 3. Act | Act is the first step. | focus: 2
-:::
-
 ### 1.1 Primary
-
-:::steps
-title: Primary
-subtitle: Like Zerodha and Primary
-nodes: Page | Ack | Act
-captions: page | ack | act
-pill: ok | focus
-step: 1. Page | The page arrives. | focus: 0
-step: 2. Ack | Ack means you saw it. | focus: 1
-step: 3. Act | Act is the first step. | focus: 2
-:::
 
 Primary acknowledges the page so a second person does not wake on the same page. Ack is not the fix. The fix comes later. First say that you saw it. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -52,53 +23,13 @@ If primary does not ack in 15 minutes, escalate to secondary. 15 minutes is a le
 
 ### 1.2 Secondary
 
-:::steps
-title: Secondary
-subtitle: Like Zerodha and Secondary
-nodes: Backup | Quiet | Swap
-captions: backup | quiet | swap
-pill: ok | focus
-step: 1. Backup | Backup sits behind primary. | focus: 0
-step: 2. Quiet | Quiet when primary acks. | focus: 1
-step: 3. Swap | Swap during the week. | focus: 2
-:::
-
 Secondary should not debug in parallel all the time, or two people break the same thing. Until primary asks, secondary stays ready and reads the docs. That is coordination. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 A swap means the roles change next week so one person does not wake every night. The sample has no week name. There is no public holiday claim. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. Handoff
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Handoff
-subtitle: Like Zerodha showing one note
-nodes: Open | Severity | Next
-captions: open | severity | next
-pill: ok | focus
-step: 1. Open | Open alerts by name. | focus: 0
-step: 2. Severity | Severity is page or ticket. | focus: 1
-step: 3. Next | The next step is one line. | focus: 2
-:::
-
 ### 2.1 What to say
-
-:::steps
-title: What to say
-subtitle: Like Zerodha and What to say
-nodes: Open | Severity | Next
-captions: open | severity | next
-pill: ok | focus
-step: 1. Open | Open alerts by name. | focus: 0
-step: 2. Severity | Severity is page or ticket. | focus: 1
-step: 3. Next | The next step is one line. | focus: 2
-:::
 
 In the handoff note, write the alert name, the severity, and one next step. Do not write a customer's phone or an order list. The sample note uses roles: checkout-primary, which matches the runbook owner. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.
 
@@ -106,53 +37,13 @@ If nothing is open, still write: nothing open. An empty handoff makes the next p
 
 ### 2.2 Tools
 
-:::steps
-title: Tools
-subtitle: Like Zerodha and Tools
-nodes: Channel | Phone | Role
-captions: channel | phone | role
-pill: ok | focus
-step: 1. Channel | The channel belongs to the team. | focus: 0
-step: 2. Phone | The phone is not here. | focus: 1
-step: 3. Role | The role is the name. | focus: 2
-:::
-
 Keep the page channel separate from chat. The sample has no channel name because that is your workspace. Do not run an incident in a private DM, or the log gets lost. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Do not paste anyone's mobile number into this lesson. Write the role. The number stays in the team's private roster, not in git. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. Load
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Load
-subtitle: Like Zerodha showing sleep
-nodes: Week | Rest | Follow
-captions: week | rest | follow
-pill: ok | focus
-step: 1. Week | A week is one shift. | focus: 0
-step: 2. Rest | Rest is the next week. | focus: 1
-step: 3. Follow | Follow the sun comes later. | focus: 2
-:::
-
 ### 3.1 Fair weeks
-
-:::steps
-title: Fair weeks
-subtitle: Like Zerodha and Fair weeks
-nodes: Week | Rest | Follow
-captions: week | rest | follow
-pill: ok | focus
-step: 1. Week | A week is one shift. | focus: 0
-step: 2. Rest | Rest is the next week. | focus: 1
-step: 3. Follow | Follow the sun comes later. | focus: 2
-:::
 
 Do not make one person primary every week. Rotation is the idea of fairness. How many people you need depends on team size. No headcount is given here. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -160,53 +51,13 @@ Follow-the-sun means another time zone's team takes the night. That is when you 
 
 ### 3.2 After the page
 
-:::steps
-title: After the page
-subtitle: Like Zerodha and After the page
-nodes: Sleep | Write | Review
-captions: sleep | write | review
-pill: ok | focus
-step: 1. Sleep | Sleep after the shift. | focus: 0
-step: 2. Write | Write a short note. | focus: 1
-step: 3. Review | Review later in a postmortem. | focus: 2
-:::
-
 After a page, primary needs rest. Do not assign a new feature the next morning immediately. This is an idea about health, not a medical claim. There is no hours-of-sleep number. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Write a short note of what happened, so the postmortem has a timeline. Write a number, such as how many users, only when you measured it. Nothing was measured here. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the roles
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Read the roles
-subtitle: Like Zerodha showing not two personal names
-nodes: Primary | Secondary | Handoff
-captions: primary | secondary | handoff
-pill: ok | focus
-step: 1. Primary | Primary is first. | focus: 0
-step: 2. Secondary | Secondary is backup. | focus: 1
-step: 3. Handoff | Handoff is the note. | focus: 2
-:::
-
 ### 4.1 Sample
-
-:::steps
-title: Sample
-subtitle: Like Zerodha and Sample
-nodes: Primary | Secondary | Handoff
-captions: primary | secondary | handoff
-pill: ok | focus
-step: 1. Primary | Primary is first. | focus: 0
-step: 2. Secondary | Secondary is backup. | focus: 1
-step: 3. Handoff | Handoff is the note. | focus: 2
-:::
 
 The example output names the roles: primary, secondary, no phone number. This is not a roster file. You will fill roles in your own tool. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ The 15 minute escalate is a lesson choice. Do not treat it as a company SLA. It 
 
 ### 4.2 Next
 
-:::steps
-title: Next
-subtitle: Like Zerodha and Next
-nodes: Book | Sev | Learn
-captions: book | sev | learn
-pill: ok | focus
-step: 1. Book | The book is the runbook. | focus: 0
-step: 2. Sev | Sev is the incident. | focus: 1
-step: 3. Learn | Learn is the postmortem. | focus: 2
-:::
-
 On-call without a runbook is blind on the page. The next chapter has the first check and the next step. The owner role is checkout-primary, not a person's name. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 The incident chapter will hold severity. On-call will read that severity. Roles are enough for now. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production. Before you move on, separate a placeholder from a real value.
 
 ## 5. Commands and config
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Config
-subtitle: Like Zerodha reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Zerodha keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This on-call role note is a real shape. There is no trace count, outage cost, or private phone number here. This site does not start Jaeger or a collector.
 
@@ -281,16 +93,6 @@ no phone number
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Zerodha running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

@@ -15,36 +15,7 @@ docker network create demo-net creates the network. docker run --network demo-ne
 
 ## 1. Bridge
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: Bridge
-subtitle: Like Uber showing Bridge
-nodes: Default | User | Name
-captions: ip | dns | set
-pill: ok | focus
-step: 1. Default | The default bridge gives an IP, not DNS by name. | focus: 0
-step: 2. User | A user-defined bridge resolves by name. | focus: 1
-step: 3. Name | --name is that DNS name. | focus: 2
-:::
-
 ### 1.1 Default and user-defined
-
-:::steps
-title: Default and user-defined
-subtitle: Like Uber and Default and user-defined
-nodes: Default | User | Name
-captions: ip | dns | set
-pill: ok | focus
-step: 1. Default | The default bridge gives an IP, not DNS by name. | focus: 0
-step: 2. User | A user-defined bridge resolves by name. | focus: 1
-step: 3. Name | --name is that DNS name. | focus: 2
-:::
 
 Old tutorials used --link. That is legacy. In new code, use a user-defined network. docker network create demo-net creates a bridge. Give both containers --network demo-net. Then ping or curl api from inside web works, when api is listening. Do not memorize the IP. The IP can change when the container is recreated. The name stays. So do not write an IP in config. Write the name. docker network ls shows every network. The one named bridge is the default, separate from demo-net.
 
@@ -52,53 +23,13 @@ One container can sit on several networks, but keep one at the start. The name m
 
 ### 1.2 localhost is the wrong name
 
-:::steps
-title: localhost is the wrong name
-subtitle: Like Uber and localhost is the wrong name
-nodes: Self | Peer | Host
-captions: local | name | port
-pill: ok | focus
-step: 1. Self | A container's localhost is that container. | focus: 0
-step: 2. Peer | The other container is reached by its name. | focus: 1
-step: 3. Host | The host is reached through the published port. | focus: 2
-:::
-
 Inside web, curl http://localhost:8080 asks web itself, not api. If api is another container, the URL should be http://api:8080, on the port api listens to inside its container. That port is not the host port from -p. -p 8080:80 means host 8080 and container 80. Container to container should call 80, not 8080, when 80 is the inside port. This is a double confusion: localhost is the wrong host, and the port can be the wrong side. Check them separately.
 
 When you test from the host, curl http://127.0.0.1:8080 uses the published mapping. The same URL inside the container can be wrong. In a debug note, write where you are standing. docker exec web curl ... is the inside test. curl on the laptop is the outside test. The two fail for different reasons. exec works when curl exists in the container. If it does not, run a debugging image temporarily on the network. The shape of the command is enough in the sample.
 
 ## 2. Publish
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: Publish
-subtitle: Like Uber showing Publish
-nodes: Map | All | One
-captions: -p | ip | loop
-pill: ok | focus
-step: 1. Map | -p joins a host port to a container port. | focus: 0
-step: 2. All | Without an IP, publish can sit on all host interfaces. | focus: 1
-step: 3. One | 127.0.0.1:8080:80 gives only the local host. | focus: 2
-:::
-
 ### 2.1 A path to the host
-
-:::steps
-title: A path to the host
-subtitle: Like Uber and A path to the host
-nodes: Map | All | One
-captions: -p | ip | loop
-pill: ok | focus
-step: 1. Map | -p joins a host port to a container port. | focus: 0
-step: 2. All | Without an IP, publish can sit on all host interfaces. | focus: 1
-step: 3. One | 127.0.0.1:8080:80 gives only the local host. | focus: 2
-:::
 
 -p 8080:80 can open 8080 on every interface. Other machines can reach the laptop if a firewall does not stop them. -p 127.0.0.1:8080:80 opens only loopback on that machine. Loopback is safer for a demo. In production a reverse proxy often listens on 80 or 443 and reaches the container over the inside network, without publishing the app port on the host. That is a later design. For now, understand -p: it is not a DNS name. It is a socket on the host.
 
@@ -106,53 +37,13 @@ Publish works only when something inside the container is listening on that port
 
 ### 2.2 host and none
 
-:::steps
-title: host and none
-subtitle: Like Uber and host and none
-nodes: Host | None | Bridge
-captions: share | off | default
-pill: ok | focus
-step: 1. Host | The host network takes the host namespace. | focus: 0
-step: 2. None | none removes the network. | focus: 1
-step: 3. Bridge | Keep everyday work on a bridge. | focus: 2
-:::
-
 --network host does not give the container its own IP. It shares the host ports. -p stops meaning anything. Two containers cannot listen on the same port. Isolation is low. This is true on the Linux Docker Engine. Docker Desktop runs through a VM, so host network there can differ from what you expect. In an interview, say: host network when you mean to drop isolation, otherwise a user-defined bridge. none when the container does not need a network, such as a batch job that only reads files.
 
 An internal network, internal: true in Compose, does not open that network outward. This is useful for databases: api sees them by name, and the laptop does not see them directly. Keep publish only on web. Do not put -p on the database even in a demo, unless you want psql from the host. If you do, publish on 127.0.0.1, not on 0.0.0.0. This small rule keeps data off the laptop Wi-Fi. There is no company VPC diagram here. Only Docker network types.
 
 ## 3. Inspect and debug
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: Inspect and debug
-subtitle: Like Uber showing Inspect and debug
-nodes: Ls | Inspect | Exec
-captions: nets | members | curl
-pill: ok | focus
-step: 1. Ls | network ls shows every network. | focus: 0
-step: 2. Inspect | inspect shows the members. | focus: 1
-step: 3. Exec | Run curl inside with exec. | focus: 2
-:::
-
 ### 3.1 Who is attached
-
-:::steps
-title: Who is attached
-subtitle: Like Uber and Who is attached
-nodes: Ls | Inspect | Exec
-captions: nets | members | curl
-pill: ok | focus
-step: 1. Ls | network ls shows every network. | focus: 0
-step: 2. Inspect | inspect shows the members. | focus: 1
-step: 3. Exec | Run curl inside with exec. | focus: 2
-:::
 
 The Containers object of docker network inspect demo-net has names and IPs. If api is not in the list, it is not on the network. docker network connect demo-net api can join it later, without a recreate. Disconnect separates it. You can move a running container. It is still better to write --network on the new run so a compose file or a script does not forget. The IP in inspect is an example. Do not copy it into config.
 
@@ -160,53 +51,13 @@ A DNS failure from curl says Could not resolve host api. That means the name is 
 
 ### 3.2 More than one network
 
-:::steps
-title: More than one network
-subtitle: Like Uber and More than one network
-nodes: One | Front | Back
-captions: start | web | db
-pill: ok | focus
-step: 1. One | One network is enough at the start. | focus: 0
-step: 2. Front | Give web the publish. | focus: 1
-step: 3. Back | Give the database only an inside name. | focus: 2
-:::
-
 A simple shape: web and api on demo-net. -p only on web. web calls api by name. If there is a database, it is also on demo-net, without publish. api calls the database at db:5432. The laptop cannot call db:5432. That is fine. You want it that way. If you want the database from the laptop, add a loopback publish separately, not forever. Compose in the next chapter writes this shape in a file. For now, understand it from two docker run commands.
 
 Remove the network with docker network rm demo-net when no container is attached. Otherwise you get an in-use error. Remove the containers first. Do not rm the default bridge. That belongs to Docker. demo-net belongs to you. On a shared machine, do not remove someone else's network. The name demo-net exists so it clearly looks like a tutorial. A team gives the production name. There is no invented company subnet here.
 
 ## 4. A wrong assumption
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: A wrong assumption
-subtitle: Like Uber showing A wrong assumption
-nodes: Recreate | Name | Config
-captions: new | stay | name
-pill: ok | focus
-step: 1. Recreate | A new container can take a new IP. | focus: 0
-step: 2. Name | The name stays as long as you pass the same --name. | focus: 1
-step: 3. Config | Write the name in config, not the IP. | focus: 2
-:::
-
 ### 4.1 The IP is not stable
-
-:::steps
-title: The IP is not stable
-subtitle: Like Uber and The IP is not stable
-nodes: Recreate | Name | Config
-captions: new | stay | name
-pill: ok | focus
-step: 1. Recreate | A new container can take a new IP. | focus: 0
-step: 2. Name | The name stays as long as you pass the same --name. | focus: 1
-step: 3. Config | Write the name in config, not the IP. | focus: 2
-:::
 
 People copy an IP from inspect into application.properties. On the next deploy the IP changes and the app breaks. Keep an env variable API_BASE=http://api:8080. That name travels with the network. Baking an IP into a properties file in the image is two mistakes at once: environment inside a layer, and an unstable address. Use runtime -e. A name like the sample APP is enough. No real service-discovery product is required here.
 
@@ -214,54 +65,15 @@ A restart policy can bring the container back, and the IP can still change. --re
 
 ### 4.2 A small security note
 
-:::steps
-title: A small security note
-subtitle: Like Uber and A small security note
-nodes: Publish | Loop | Db
-captions: less | demo | inside
-pill: ok | focus
-step: 1. Publish | Do not publish a port that should not be outside. | focus: 0
-step: 2. Loop | Keep a demo publish on loopback. | focus: 1
-step: 3. Db | Keep the database on an inside name. | focus: 2
-:::
-
 Giving every container -p turns the laptop into a server. On Wi-Fi someone else can open your demo database if the password is demo and the bind is 0.0.0.0. Do not put a demo password on a public port. Either remove the publish, or keep it on 127.0.0.1. This is local safety, not a claim about a company firewall. You are responsible for your machine. The course commands are examples. Do not run them blindly on an open network.
 
 Outbound network from inside the image is also a decision. The none network turns that decision off. A container that only converts a file does not need a network. Less network is less risk. This is not perfect security. The kernel is still shared. Still, do not publish everything by default. One interview sentence: a user-defined bridge for names, publish only the edge, leave the database unpublished. That is enough.
 
 ## 5. Commands and config
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber do containers ko ek user-defined network pe naam se jod sakti hai. Yeh Uber ka private network map nahi hai, sirf Docker DNS ka idea hai.
-en: A team like Uber can join two containers by name on a user-defined network. This is not a private network map from Uber. It is the Docker DNS idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Uber reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Uber keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 Both containers are on the same user-defined network. api has no host publish. IPs are not shown, because they are not stable.
 
@@ -292,16 +104,6 @@ Example output, not run in CI:
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Uber running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

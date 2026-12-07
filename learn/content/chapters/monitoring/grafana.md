@@ -15,36 +15,7 @@ time from now-1h to now ek UI range hai, result nahi. Iska matlab yeh nahi ki pi
 
 ## 1. Dashboard and panel
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com/
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Dashboard and panel
-subtitle: Jaise LinkedIn ek khali page dikhaye
-nodes: Title | Panels | Time
-captions: title | panels | time
-pill: ok | focus
-step: 1. Title | Title naam hai. | focus: 0
-step: 2. Panels | Panels list hai. | focus: 1
-step: 3. Time | Time range hai. | focus: 2
-:::
-
 ### 1.1 Page
-
-:::steps
-title: Page
-subtitle: Jaise LinkedIn aur Page
-nodes: Title | Panels | Time
-captions: title | panels | time
-pill: ok | focus
-step: 1. Title | Title naam hai. | focus: 0
-step: 2. Panels | Panels list hai. | focus: 1
-step: 3. Time | Time range hai. | focus: 2
-:::
 
 Dashboard JSON mein title, timezone, schemaVersion, panels, aur time hote hain. schemaVersion 39 Grafana ke model ka number hai, aapka data nahi. Panels [] ka matlab koi chart nahi. Yeh starter hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Timezone browser ka matlab viewer ka time. Use measurement mat samajhna. Koi ann
 
 ### 1.2 Empty on purpose
 
-:::steps
-title: Empty on purpose
-subtitle: Jaise LinkedIn aur Empty on purpose
-nodes: Empty | Query | Later
-captions: empty | query | later
-pill: ok | focus
-step: 1. Empty | Empty number nahi. | focus: 0
-step: 2. Query | Query agle panel mein aayegi. | focus: 1
-step: 3. Later | Later aapka data. | focus: 2
-:::
-
 Khali panels isliye hain kyunki ek fake series, jaise 99 percent, jhoot hoti. Jab aap apna Prometheus jodoge tab panel query chalayegi. Us result ko is course mein paste mat karna. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Starter dashboard ka kaam structure dikhana hai: title aur time. Graph baad mein. Pehle khali file save karke dekho ki JSON valid hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 2. Datasource
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com/
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Datasource
-subtitle: Jaise LinkedIn ek source dikhaye
-nodes: Source | Uid | Query
-captions: source | uid | query
-pill: ok | focus
-step: 1. Source | Source Prometheus hai. | focus: 0
-step: 2. Uid | Uid aapka hoga. | focus: 1
-step: 3. Query | Query panel mein hoti hai. | focus: 2
-:::
-
 ### 2.1 Prometheus source
-
-:::steps
-title: Prometheus source
-subtitle: Jaise LinkedIn aur Prometheus source
-nodes: Source | Uid | Query
-captions: source | uid | query
-pill: ok | focus
-step: 1. Source | Source Prometheus hai. | focus: 0
-step: 2. Uid | Uid aapka hoga. | focus: 1
-step: 3. Query | Query panel mein hoti hai. | focus: 2
-:::
 
 Grafana khud metrics store nahi karta is setup mein. Woh Prometheus se poochta hai. Datasource ek connection hai. Uid PROM jaisa naam placeholder hota hai. Sample empty file uid chhodti hai taaki aap fake uid se connect na karo. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua.
 
@@ -106,53 +37,13 @@ Galat datasource khali graph dikhata hai. Use zero traffic mat samajhna. Pehle d
 
 ### 2.2 Variables later
 
-:::steps
-title: Variables later
-subtitle: Jaise LinkedIn aur Variables later
-nodes: Var | Service | Care
-captions: var | service | care
-pill: ok | focus
-step: 1. Var | Var dropdown hai. | focus: 0
-step: 2. Service | Service name aapka. | focus: 1
-step: 3. Care | Care se query likho. | focus: 2
-:::
-
 Template variable dropdown banata hai, jaise service. Sample mein variable nahi hai. Jab lagao, user id variable mat banao. Woh cardinality aur privacy dono bigadta hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 LinkedIn ke internal variable names yahan nahi hain. demo-app ya checkout lesson names hain. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 3. Time range
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com/
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Time range
-subtitle: Jaise LinkedIn now-1h dikhaye
-nodes: From | To | NotResult
-captions: from | to | notresult
-pill: ok | focus
-step: 1. From | From now-1h hai. | focus: 0
-step: 2. To | To now hai. | focus: 1
-step: 3. NotResult | NotResult matlab count nahi. | focus: 2
-:::
-
 ### 3.1 UI choice
-
-:::steps
-title: UI choice
-subtitle: Jaise LinkedIn aur UI choice
-nodes: From | To | NotResult
-captions: from | to | notresult
-pill: ok | focus
-step: 1. From | From now-1h hai. | focus: 0
-step: 2. To | To now hai. | focus: 1
-step: 3. NotResult | NotResult matlab count nahi. | focus: 2
-:::
 
 now-1h ka matlab viewer ke hisaab se pichla ghanta. Yeh query window ki choice hai. Is ghante mein kitni requests aayi, yeh file nahi kehti. Koi sparkline value nahi hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Last 24h ya 5m bhi choices hain. Unhe SLO mat bana dena. SLO alag chapter hai. Y
 
 ### 3.2 Refresh
 
-:::steps
-title: Refresh
-subtitle: Jaise LinkedIn aur Refresh
-nodes: Auto | Load | Off
-captions: auto | load | off
-pill: ok | focus
-step: 1. Auto | Auto optional hai. | focus: 0
-step: 2. Load | Load query se banta hai. | focus: 1
-step: 3. Off | Off default seekho. | focus: 2
-:::
-
 Auto refresh bar bar query chalata hai. Sample mein refresh key nahi hai. Jab incident ho tab on karo, phir band. Koi 5s rule nahi, kyunki load aapke Prometheus pe depend karta hai aur measure nahi hua. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Bahut saare panels wale dashboard ka refresh mehnga hota hai. Khali starter isliye sasta hai. Pehle ek panel, phir aur. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 4. Read the JSON
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com/
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Read the JSON
-subtitle: Jaise LinkedIn starter file dikhaye
-nodes: Title | Empty | Time
-captions: title | empty | time
-pill: ok | focus
-step: 1. Title | Title Checkout starter hai. | focus: 0
-step: 2. Empty | Empty panels hain. | focus: 1
-step: 3. Time | Time now-1h hai. | focus: 2
-:::
-
 ### 4.1 Keys
-
-:::steps
-title: Keys
-subtitle: Jaise LinkedIn aur Keys
-nodes: Title | Empty | Time
-captions: title | empty | time
-pill: ok | focus
-step: 1. Title | Title Checkout starter hai. | focus: 0
-step: 2. Empty | Empty panels hain. | focus: 1
-step: 3. Time | Time now-1h hai. | focus: 2
-:::
 
 JSON strict hai. panels empty array hai, null nahi. Example output kehta hai panels empty, no series value. schemaVersion ko apna data mat samjho. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Agar import fail ho to comma check karo. Trailing comma JSON mein nahi chalta. Y
 
 ### 4.2 Next panel
 
-:::steps
-title: Next panel
-subtitle: Jaise LinkedIn aur Next panel
-nodes: Expr | Your | Keep
-captions: expr | your | keep
-pill: ok | focus
-step: 1. Expr | Expr baad ki file mein hai. | focus: 0
-step: 2. Your | Your result alag hoga. | focus: 1
-step: 3. Keep | Keep number bahar. | focus: 2
-:::
-
 Starter dashboard chapter mein ek panel sirf query rakhega, value nahi. Abhi khali dashboard kaafi hai. Dono ko mix mat karna: khali page structure hai, query baad mein hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 LinkedIn ke dashboard ka screenshot yahan nahi hai. Agar aap apna banao to private series screenshot course mein mat chipkana. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com/
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise LinkedIn config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise LinkedIn config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh Grafana dashboard JSON asli config ya exposition ka shape hai. Jo number dikhe use lesson line samajhna, live dashboard nahi. Yeh site Prometheus ya Grafana start nahi karti.
 
@@ -285,16 +97,6 @@ time now-1h is a UI choice
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise LinkedIn ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

@@ -15,36 +15,7 @@ In review, hunt for this pattern first. SSR is described as the server handling 
 
 ## 1. The first HTML
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. In this lesson, it handles a menu whose first HTML is sent from the server and then receives clicks. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: The first HTML
-subtitle: Like Netflix showing how the menu arrives from the server
-nodes: Server | Send | Live
-captions: html | browser | clicks
-pill: ok | focus
-step: 1. Server | The server builds an HTML string. | focus: 0
-step: 2. Send | The browser shows that HTML first. | focus: 1
-step: 3. Live | Hydration sets clicks to true. | focus: 2
-:::
-
 ### 1.1 SSR
-
-:::steps
-title: SSR
-subtitle: Like Netflix and SSR
-nodes: Server | Send | Live
-captions: html | browser | clicks
-pill: ok | focus
-step: 1. Server | The server builds an HTML string. | focus: 0
-step: 2. Send | The browser shows that HTML first. | focus: 1
-step: 3. Live | Hydration sets clicks to true. | focus: 2
-:::
 
 First HTML is the idea to name first. SSR sends real HTML, so the first paint can include the menu title before the client JavaScript finishes. Netflix prints server, then hydrated, then true. An empty div that waits for a client fetch is not SSR. The title was not in the first HTML. The model stores a string. A real server streams HTML. The idea is the same: HTML first, clicks after. When you speak, keep HTML separate from clicks.
 
@@ -78,53 +49,13 @@ true
 
 ### 1.2 Hydration
 
-:::steps
-title: Hydration
-subtitle: Like Netflix and Hydration
-nodes: Same | Attach | Click
-captions: html | handlers | works
-pill: ok | focus
-step: 1. Same | The client expects the same HTML. | focus: 0
-step: 2. Attach | Handlers attach to that HTML. | focus: 1
-step: 3. Click | After that the click works. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Hydration. Hydration is the browser walking the server HTML and attaching the client components so events and state work. The Netflix sample keeps the same html string and sets clicks to true. Before hydration, the title is visible and the button may not respond. If the client render does not match the server HTML, React warns. That is a hydration mismatch. When you speak, keep visible HTML separate from working clicks.
 
 Say the trap out loud so you can hear it. The server prints one time and the client prints Date.now(), so the text differs. Hydration expects the same tree. A clock during render breaks that. Keep the first render deterministic, or render the clock only after mount on the client. A Netflix row that mismatches on a timestamp will warn in the console. Hydration needs the same HTML the server sent. I do not render a fresh clock on both sides.
 
 ## 2. Two kinds of components
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. In this lesson, it handles a menu whose first HTML is sent from the server and then receives clicks. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Two kinds of components
-subtitle: Like Netflix showing why the server does not hold state
-nodes: Server | Client | Other
-captions: no | yes | reject
-pill: ok | focus
-step: 1. Server | The server is state:no. | focus: 0
-step: 2. Client | The client is state:yes. | focus: 1
-step: 3. Other | An unknown kind is rejected. | focus: 2
-:::
-
 ### 2.1 Server
-
-:::steps
-title: Server
-subtitle: Like Netflix and Server
-nodes: Server | Client | Other
-captions: no | yes | reject
-pill: ok | focus
-step: 1. Server | The server is state:no. | focus: 0
-step: 2. Client | The client is state:yes. | focus: 1
-step: 3. Other | An unknown kind is rejected. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Server component. A server component renders on the server. It can read data there. It cannot use useState, effects, or browser events. A Netflix catalogue list can be a server component that prints titles into HTML. state:no is the sample's way to say useState does not belong there. Secrets used to read data can stay on the server if the component never ships them to the client. When you speak, keep server data separate from browser state.
 
@@ -155,53 +86,13 @@ rejected
 
 ### 2.2 use client
 
-:::steps
-title: use client
-subtitle: Like Netflix and use client
-nodes: Directive | State | Small
-captions: top | yes | leaf
-pill: ok | focus
-step: 1. Directive | The directive is at the top of the file. | focus: 0
-step: 2. State | State is allowed in that file. | focus: 1
-step: 3. Small | Keep the directive on a small leaf file. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Client component. A client component is a file marked with the use client directive. It can use state, effects, and event handlers. A Netflix play button is a client component. The page around it can stay a server component. state:yes in the sample is that boundary. The string edge is rejected because it is neither. A client component is still part of the first HTML when the page is server-rendered, and then it hydrates. When you speak, keep use client separate from a server file.
 
 In review, hunt for this pattern first. The root layout is marked use client so every page becomes a client bundle. Imports of a client file pull their tree into the browser. The server benefit shrinks. Mark the leaf that needs state, and keep parents as server components. A Netflix layout should not be client just because one button needs useState. I put use client on the smallest file that needs state or events.
 
 ## 3. Data and secrets
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. In this lesson, it handles a menu whose first HTML is sent from the server and then receives clicks. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Data and secrets
-subtitle: Like Netflix showing why a token does not reach the browser
-nodes: Read | Html | Secret
-captions: server | public | stay
-pill: ok | focus
-step: 1. Read | Read the catalogue on the server. | focus: 0
-step: 2. Html | Keep only public text in the HTML. | focus: 1
-step: 3. Secret | A secret should stay on the server. | focus: 2
-:::
-
 ### 3.1 Read on the server
-
-:::steps
-title: Read on the server
-subtitle: Like Netflix and Read on the server
-nodes: Read | Html | Secret
-captions: server | public | stay
-pill: ok | focus
-step: 1. Read | Read the catalogue on the server. | focus: 0
-step: 2. Html | Keep only public text in the HTML. | focus: 1
-step: 3. Secret | A secret should stay on the server. | focus: 2
-:::
 
 Server data is the idea to name first. A server component can read data next to the database and render HTML, without shipping the query secret to the browser. A Netflix row of titles can be HTML. The connection string never appears in the client bundle. If a token shows up in the browser sources, a client component imported it. Pass only the titles as props into a client button, not the secret. When you speak, keep the secret separate from the public title.
 
@@ -209,70 +100,19 @@ Retire this slip before it becomes a habit. The server component is marked use c
 
 ### 3.2 A browser API
 
-:::steps
-title: A browser API
-subtitle: Like Netflix and A browser API
-nodes: Window | Server | Split
-captions: client | none | file
-pill: ok | focus
-step: 1. Window | window exists only on the client. | focus: 0
-step: 2. Server | The server render has no window. | focus: 1
-step: 3. Split | Keep browser code in a client file. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is No window. Server render has no window, document, or localStorage. Code that touches them belongs in a client component. A Netflix volume slider that reads localStorage is a client component under a server page. A crash that says window is not defined happened during server render. Do not guard it with if (window) in a server file if the import itself pulls browser code. When you speak, keep server render separate from a client file.
 
 Say the trap out loud so you can hear it. localStorage is read at the top of a shared module imported by a server page. The import runs on the server, and the top-level read throws. Move the read into a client component, inside an effect or a handler. A Netflix preference module should not touch localStorage until the client file runs. Browser APIs live in client components, inside effects or handlers, not at server import time.
 
 ## 4. Mismatch
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. In this lesson, it handles a menu whose first HTML is sent from the server and then receives clicks. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Mismatch
-subtitle: Like Netflix showing how to keep server and client text the same
-nodes: Server | Client | Warn
-captions: text | same | diff
-pill: ok | focus
-step: 1. Server | The server writes one text. | focus: 0
-step: 2. Client | The client renders that same text. | focus: 1
-step: 3. Warn | A difference makes hydration warn. | focus: 2
-:::
-
 ### 4.1 The same tree
-
-:::steps
-title: The same tree
-subtitle: Like Netflix and The same tree
-nodes: Server | Client | Warn
-captions: text | same | diff
-pill: ok | focus
-step: 1. Server | The server writes one text. | focus: 0
-step: 2. Client | The client renders that same text. | focus: 1
-step: 3. Warn | A difference makes hydration warn. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Mismatch. A hydration mismatch is a difference between the server HTML and the client's first render, in text or in structure. A Netflix row that prints a locale time only on the client will not match the server HTML. Invalid nesting, such as a div inside a p, also breaks hydration. Fix the source so both sides render the same thing. Do not suppress the warning as the fix. When you speak, keep server HTML separate from the client render.
 
 Write the wrong move down, then replace it. Math.random() in render picks a different featured title on each side. The server and the client do not share that random draw. Choose the featured title on the server and pass it down. A Netflix hero that flickers to a second title was a mismatch. The first client render must match the server HTML. I do not use random or a clock there.
 
 ### 4.2 How to say it
-
-:::steps
-title: How to say it
-subtitle: Like Netflix and How to say it
-nodes: SSR | Hydrate | Client
-captions: html | clicks | state
-pill: ok | focus
-step: 1. SSR | SSR is the first HTML. | focus: 0
-step: 2. Hydrate | Hydration attaches clicks. | focus: 1
-step: 3. Client | use client is for state and events. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is Three names. Say SSR, hydration, and use client as three different names. They are not synonyms. Netflix's prints server, hydrated, true, and state:no versus state:yes are the picture. If you use one word for all three, the answer is muddy. Add the mismatch rule if they ask why a warning appears. When you speak, keep three names separate from one vague word.
 

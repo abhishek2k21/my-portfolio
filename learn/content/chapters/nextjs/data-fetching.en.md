@@ -15,36 +15,7 @@ Say the trap out loud so you can hear it. An empty menu and a timeout share one 
 
 ## 1. Read on the server
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu read on the server and sent in the first HTML. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Read on the server
-subtitle: Like Swiggy showing how the menu arrives in the first HTML
-nodes: Server | Client | Secret
-captions: read | ui | no
-pill: ok | focus
-step: 1. Server | The catalogue is read:server. | focus: 0
-step: 2. Client | Client is for when UI state is needed. | focus: 1
-step: 3. Secret | A secret in the browser is rejected. | focus: 2
-:::
-
 ### 1.1 A server component
-
-:::steps
-title: A server component
-subtitle: Like Swiggy and A server component
-nodes: Server | Client | Secret
-captions: read | ui | no
-pill: ok | focus
-step: 1. Server | The catalogue is read:server. | focus: 0
-step: 2. Client | Client is for when UI state is needed. | focus: 1
-step: 3. Secret | A secret in the browser is rejected. | focus: 2
-:::
 
 Where to read is the idea to name first. Read the public menu in a server component so the HTML includes the dishes. Keep tokens on the server. Swiggy prints read:server, read:client, and rejected for a browser secret. If the dishes pop in after a spinner that waits for the browser, the read was on the client. SSR here means that menu HTML exists before hydration. The click handlers still hydrate later. When you speak, keep server read separate from a client secret.
 
@@ -74,17 +45,6 @@ rejected
 ```
 
 ### 1.2 Four results
-
-:::steps
-title: Four results
-subtitle: Like Swiggy and Four results
-nodes: Wait | Fail | Done
-captions: loading | timeout | list
-pill: ok | focus
-step: 1. Wait | loading is while the request runs. | focus: 0
-step: 2. Fail | timeout is the error. | focus: 1
-step: 3. Done | zero is empty, and idli is ready. | focus: 2
-:::
 
 Give the picture a name before you touch the tools. The name is Four results. Branch on status before length. loading, error, empty, and ready are four different descriptions. Swiggy prints loading, error:timeout, empty, and ready:idli. An initial empty array during loading must not look like an empty kitchen. loading.js can show the wait. The empty sentence belongs in the page after success. When you speak, keep status separate from length.
 
@@ -118,36 +78,7 @@ ready:idli
 
 ## 2. loading.js
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu read on the server and sent in the first HTML. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: loading.js
-subtitle: Like Swiggy showing how only the orders folder has its own wait UI
-nodes: File | Page | Shell
-captions: loading | ready | stay
-pill: ok | focus
-step: 1. File | loading.js is that folder's wait. | focus: 0
-step: 2. Page | page.js is ready or empty. | focus: 1
-step: 3. Shell | The outer layout stays visible. | focus: 2
-:::
-
 ### 2.1 The segment
-
-:::steps
-title: The segment
-subtitle: Like Swiggy and The segment
-nodes: File | Page | Shell
-captions: loading | ready | stay
-pill: ok | focus
-step: 1. File | loading.js is that folder's wait. | focus: 0
-step: 2. Page | page.js is ready or empty. | focus: 1
-step: 3. Shell | The outer layout stays visible. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A segment wait. loading.js wraps the wait for that segment so the rest of the layout can stay on screen. A Swiggy header can stay while app/orders/loading.js shows a small wait for the list. Do not put a full-page blank in the root loading file if only one segment is slow. The page then replaces the loading UI when the server read finishes. When you speak, keep the segment separate from the layout.
 
@@ -155,53 +86,13 @@ Write the wrong move down, then replace it. The root loading.js replaces the who
 
 ### 2.2 error.js
 
-:::steps
-title: error.js
-subtitle: Like Swiggy and error.js
-nodes: Fail | Retry | Miss
-captions: timeout | again | not
-pill: ok | focus
-step: 1. Fail | A timeout goes to error.js. | focus: 0
-step: 2. Retry | Retry runs the request again. | focus: 1
-step: 3. Miss | A missing dish is not-found. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is error.js. error.js is the UI for an unexpected failure in that segment, with a way to retry. Swiggy can show error:timeout with a retry, and not-found when the dish id does not exist. A retry that cannot succeed, such as a missing id, should not be the only action. Empty is still the page, not error.js. When you speak, keep error.js separate from not-found.
 
 In review, hunt for this pattern first. Every thrown not-found is caught and shown as a timeout. The user retries a dish that was never there. Use not-found for a missing id and error.js for timeout. A Swiggy dish 999 that does not exist should not look like a network timeout. Timeout is error.js with retry. A missing dish is not-found. Zero dishes is empty.
 
 ## 3. A client filter
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu read on the server and sent in the first HTML. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: A client filter
-subtitle: Like Swiggy showing the first list on the server and typing on the client
-nodes: First | Type | Secret
-captions: server | client | stay
-pill: ok | focus
-step: 1. First | The first list is server HTML. | focus: 0
-step: 2. Type | Typing can be a client request. | focus: 1
-step: 3. Secret | The secret stays on the server. | focus: 2
-:::
-
 ### 3.1 Two places
-
-:::steps
-title: Two places
-subtitle: Like Swiggy and Two places
-nodes: First | Type | Secret
-captions: server | client | stay
-pill: ok | focus
-step: 1. First | The first list is server HTML. | focus: 0
-step: 2. Type | Typing can be a client request. | focus: 1
-step: 3. Secret | The secret stays on the server. | focus: 2
-:::
 
 Split the read is the idea to name first. The first menu can be a server read. A live filter can be a client fetch that calls your own route, not the database. Swiggy can show idli in the first HTML and then filter as the rider types, without shipping a password. The client calls a URL you control. That route reads on the server. Do not reload the whole server page on each letter. When you speak, keep the first HTML separate from the live filter.
 
@@ -209,70 +100,19 @@ Retire this slip before it becomes a habit. Each keystroke navigates to a new se
 
 ### 3.2 A stale filter
 
-:::steps
-title: A stale filter
-subtitle: Like Swiggy and A stale filter
-nodes: Old | New | Ignore
-captions: slow | latest | stale
-pill: ok | focus
-step: 1. Old | The older request can be slow. | focus: 0
-step: 2. New | The newer request is latest. | focus: 1
-step: 3. Ignore | Ignore the older answer. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Latest filter. If two filters are in flight, only the latest response may update the list. The older one is stale. A Swiggy filter for dosa that returns after a newer empty filter must not replace the empty truth. Compare a request id before setState, the same idea as the React data chapter. Empty can be the correct latest result. Do not prefer the slower non-empty payload. When you speak, keep the latest id separate from a stale payload.
 
 Say the trap out loud so you can hear it. Every response writes the menu, so an old idli list covers a newer empty search. Arrival order is not start order. Ignore a response whose id is not latest. Swiggy should show the filter the user typed last. Only the latest filter response may update the list.
 
 ## 4. How to say it
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu read on the server and sent in the first HTML. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Swiggy showing how to say the server read and the four states
-nodes: Read | States | Client
-captions: server | four | type
-pill: ok | focus
-step: 1. Read | First say the server read. | focus: 0
-step: 2. States | Then say the four states. | focus: 1
-step: 3. Client | Call typing a client filter. | focus: 2
-:::
-
 ### 4.1 Two sentences
-
-:::steps
-title: Two sentences
-subtitle: Like Swiggy and Two sentences
-nodes: Read | States | Client
-captions: server | four | type
-pill: ok | focus
-step: 1. Read | First say the server read. | focus: 0
-step: 2. States | Then say the four states. | focus: 1
-step: 3. Client | Call typing a client filter. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Two sentences. One sentence: the menu is read on the server so HTML has it. Another: loading, error, empty, and ready are different. Swiggy's four prints are the second sentence, and read:server is the first. Mention that a secret stays on the server. If they ask about typing, add the client filter and the stale id. When you speak, keep the server read separate from the four states.
 
 Write the wrong move down, then replace it. The answer only names a data library and skips empty. The screen still has to render four results. Name the states, then the place you read. A Swiggy menu with no dishes still needs an empty sentence. I read on the server, and I render loading, error, empty, and ready separately.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Swiggy and The model
-nodes: No | Print | App
-captions: server | branch | same
-pill: ok | focus
-step: 1. No | CI does not start a Next server. | focus: 0
-step: 2. Print | The print is the branch name. | focus: 1
-step: 3. App | A real app uses those same branches. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in prints where you read and which screen you show. It does not call a kitchen API. MenuView.js and ReadPlace.js are the Swiggy lesson files. The words timeout and idli are lesson labels, not a private menu. In the app, the server component returns the ready list or the empty message, and loading.js covers the wait. When you speak, keep the print separate from a live menu.
 

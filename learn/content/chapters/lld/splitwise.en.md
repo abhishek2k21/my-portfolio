@@ -14,38 +14,9 @@ Class GroupBill settle returns a share or uneven from the total and the people c
 
 ## 1. Who paid
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Who paid
-subtitle: Like PhonePe showing A paid 300
-nodes: Total | People | Share
-captions: 300 | 3 | 100
-pill: ok | focus
-step: 1. Total | The bill is 300. | focus: 0
-step: 2. People | There are three people, and A paid. | focus: 1
-step: 3. Share | 300 / 3 = 100. | focus: 2
-:::
-
 The requirement: three friends share one bill equally, and one of them paid the shop. The data is total 300, payer A, and 3 people. The class is bill and the method is share. This is not a group API from PhonePe. The payer's name matters because the share alone does not say who handed over the money. Without a payer, 100 is only a number, not a debt.
 
 ### 1.1 A share of 100
-
-:::steps
-title: A share of 100
-subtitle: Like PhonePe and A share of 100
-nodes: Total | People | Share
-captions: 300 | 3 | 100
-pill: ok | focus
-step: 1. Total | The bill is 300. | focus: 0
-step: 2. People | There are three people, and A paid. | focus: 1
-step: 3. Share | 300 / 3 = 100. | focus: 2
-:::
 
 Dry run the arithmetic: 300 divided by 3 is 100, remainder 0. Each person's share is 100, no matter how much they handed the shop. A paid 300, so A's net is plus 200: 300 minus 100. B paid 0, so B's net is minus 100. C is the same. The edge is calling the share itself a debt. B owes A 100. A does not owe A 100. Your own share is not a debt. An app like PhonePe shows the net. The lesson writes the net in lines.
 
@@ -53,55 +24,15 @@ Plus and minus are balances. The dry run is A plus 200, B minus 100, C minus 100
 
 ### 1.2 The debt line
 
-:::steps
-title: The debt line
-subtitle: Like PhonePe and The debt line
-nodes: Payer | Owe | Stop
-captions: A paid | B and C | no loop
-pill: ok | focus
-step: 1. Payer | A paid 300 prints. | focus: 0
-step: 2. Owe | B owes A 100 and C owes A 100. | focus: 1
-step: 3. Stop | We do not write A owes A. | focus: 2
-:::
-
 The dry run of the lines is direct. First share 100, then A paid 300, then two owes. In a list of three people the payer does not get an owes line. The edge is writing A owes A 100. That breaks the net, because A would be both minus and plus. The program does not print that line. In an interview, say only two debts. An app like PhonePe does not show a self transfer. The lesson does not either.
 
 Simplify comes later. The dry run is already simple: two equal debts to A. The edge is building a cycle such as B owes C and C owes B when there is one payer. There is no need. Version one does not search for minimum transfers. It pays the payer directly. When several people paid different amounts, simplify is version two. Right now there is one payer. Do not make it complex.
 
 ## 2. The 300 program
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: The 300 program
-subtitle: Like PhonePe showing share 100 and two owes
-nodes: Share | Paid | Owe
-captions: 100 | A paid 300 | B and C
-pill: ok | focus
-step: 1. Share | settle returns share 100. | focus: 0
-step: 2. Paid | A paid 300 is its own line. | focus: 1
-step: 3. Owe | B and C each write 100. | focus: 2
-:::
-
 SplitBill prints four lines: share 100, A paid 300, B owes A 100, and C owes A 100. settle(300, 3) returns share because 300 % 3 == 0. This is not a receipt from PhonePe. The four lines are the whole equal split. The remainder is not in this file. It is in the next program.
 
 ### 2.1 Four lines
-
-:::steps
-title: Four lines
-subtitle: Like PhonePe and Four lines
-nodes: Share | Paid | Owe
-captions: 100 | A paid 300 | B and C
-pill: ok | focus
-step: 1. Share | settle returns share 100. | focus: 0
-step: 2. Paid | A paid 300 is its own line. | focus: 1
-step: 3. Owe | B and C each write 100. | focus: 2
-:::
 
 Read the dry-run output in order. share 100 says the divide worked. A paid 300 names the payer. B owes A 100 and C owes A 100 are the debts. The sum of the debts is 200, which matches A's extra 200. The edge is gluing everything into one line: A paid 300 B 100 C 100. The reason for a failure disappears. Keep separate lines. An app like PhonePe shows rows. The lesson rows are println calls.
 
@@ -145,55 +76,15 @@ C owes A 100
 
 ### 2.2 A net of 200
 
-:::steps
-title: A net of 200
-subtitle: Like PhonePe and A net of 200
-nodes: Paid | Share | Net
-captions: 300 | 100 | plus 200
-pill: ok | focus
-step: 1. Paid | A paid 300. | focus: 0
-step: 2. Share | A's own share is also 100. | focus: 1
-step: 3. Net | 300 minus 100 = 200. | focus: 2
-:::
-
 The net dry run is on paper. The program does not print plus 200. It shows up through the two owes. The edge is saying A's net is 300 without subtracting the share. Then the sum is 300 - 100 - 100 = 100, not zero. That is wrong. Always subtract your own share. An app like PhonePe shows a net balance. The lesson gets the net from the owes lines. Both ways should match.
 
 Two payers are version two. The dry run has one payer, A. The edge is B also paying 50 while you still write B owes A 100. That is wrong. B's net would be minus 50: paid 50 minus share 100. The program does not run that case. In an interview, say version one has one payer. Multiple payers need a paid map. There is no map yet. The lines stay fixed.
 
 ## 3. The remainder
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: The remainder
-subtitle: Like PhonePe showing 100 among three leaves 1
-nodes: Clean | Dirty | Show
-captions: 300 | 100 | remainder
-pill: ok | focus
-step: 1. Clean | 300 % 3 = 0. | focus: 0
-step: 2. Dirty | 100 % 3 = 1. | focus: 1
-step: 3. Show | Both lines include the remainder. | focus: 2
-:::
-
 ShareMath prints two lines: share 100 remainder 0, and share 33 remainder 1. 300 is clean because it divides by three with nothing left. 100 does not divide, and one rupee is left. This is not a rounding rule from PhonePe. Showing the remainder is better than hiding it. Use the name equal split only when the remainder is 0.
 
 ### 3.1 0 and 1
-
-:::steps
-title: 0 and 1
-subtitle: Like PhonePe and 0 and 1
-nodes: Clean | Dirty | Show
-captions: 300 | 100 | remainder
-pill: ok | focus
-step: 1. Clean | 300 % 3 = 0. | focus: 0
-step: 2. Dirty | 100 % 3 = 1. | focus: 1
-step: 3. Show | Both lines include the remainder. | focus: 2
-:::
 
 Dry run: 300 / 3 = 100 and 300 % 3 = 0, line share 100 remainder 0. 100 / 3 = 33 and 100 % 3 = 1, line share 33 remainder 1. 33 * 3 = 99, so one rupee is left. The edge is calling 33 the share and dropping the 1. If three people pay 33, the pot is 99 and the bill was 100. One rupee is short. The program prints the remainder so the short is visible. An app like PhonePe might assign that rupee with a rule. The lesson rule for now is show, not assign.
 
@@ -229,72 +120,21 @@ share 33 remainder 1
 
 ### 3.2 Who takes the 1
 
-:::steps
-title: Who takes the 1
-subtitle: Like PhonePe and Who takes the 1
-nodes: Left | Rule | Wait
-captions: 1 rupee | not yet | version two
-pill: ok | focus
-step: 1. Left | 1 rupee is left. | focus: 0
-step: 2. Rule | There is no assign rule yet. | focus: 1
-step: 3. Wait | Version two will name it. | focus: 2
-:::
-
 Three possible rules live on paper. The extra 1 goes to payer A, so A effectively paid 34 against the share. Or the first friend B pays the extra 1. Or the last friend C does. The dry run picks no rule. The edge is quietly giving the 1 to A without saying so. The numbers will match and the interviewer will not see the rule. Say the remainder is visible and unassigned. An app like PhonePe will have a default. The lesson does not guess that default.
 
 Paise and rupees. The dry run is integers. The edge is a double such as 100.5. A floating share of 33.333 will hide in the print. Version one is int so the remainder is exact. In an interview, say money in this lesson is whole rupees. If paise arrive, show the remainder again. Do not drop it. PhonePe uses real paise. Here the 1 is one whole rupee.
 
 ## 4. A group later
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: A group later
-subtitle: Like PhonePe showing a map in version two
-nodes: Now | Next | Keep
-captions: 300 | later | lines
-pill: ok | focus
-step: 1. Now | There is only 300. | focus: 0
-step: 2. Next | A second bill is version two. | focus: 1
-step: 3. Keep | Do not erase the old lines. | focus: 2
-:::
-
 Many bills and many payers ask for a map: name to paid. Version one is four fixed lines. The dry run is complete with those. Do not write the map yet. An app like PhonePe keeps history. The lesson keeps one bill. A map belongs when a second bill of 200 arrives and you must not erase the old 300.
 
 ### 4.1 One bill
-
-:::steps
-title: One bill
-subtitle: Like PhonePe and One bill
-nodes: Now | Next | Keep
-captions: 300 | later | lines
-pill: ok | focus
-step: 1. Now | There is only 300. | focus: 0
-step: 2. Next | A second bill is version two. | focus: 1
-step: 3. Keep | Do not erase the old lines. | focus: 2
-:::
 
 A second bill can be 200 on paper, still three people, and the share would differ. The dry run does not add it. The edge is turning 300 + 200 = 500 into one share without saying there were two events. The history disappears. Version one is one event. In an interview, say one bill, one trace. An app like PhonePe shows a feed. The lesson is not a feed. Keep one event perfect.
 
 Tax is version two. The dry run of 300 has no tax. The edge is quietly adding 18 percent and making 354. There is no source. Say tax is a later line, not a silent multiply. 300 is the bill until the requirement says tax. GST from PhonePe is not a guess here.
 
 ### 4.2 Close
-
-:::steps
-title: Close
-subtitle: Like PhonePe and Close
-nodes: Equal | Debt | Left
-captions: 100 | two owes | remainder 1
-pill: ok | focus
-step: 1. Equal | Say 300 / 3 = 100. | focus: 0
-step: 2. Debt | B and C each give A 100. | focus: 1
-step: 3. Left | Show remainder 1 on 100. | focus: 2
-:::
 
 Close with this script. share 100. A paid 300. B owes A 100. C owes A 100. share 100 remainder 0. share 33 remainder 1. That is the dry run. The edges are a self debt, zero people, and a dropped rupee. Tax and a second bill are version two. Do not describe a private group from PhonePe. The balances sum to zero.
 

@@ -15,36 +15,7 @@ Is chapter ki file push aur pull_request dono pe main branch ke liye chalti hai.
 
 ## 1. Workflow, job, step
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Workflow, job, step
-subtitle: Jaise Razorpay teen layers dikhaye
-nodes: Workflow | Job | Step
-captions: workflow | job | step
-pill: ok | focus
-step: 1. Workflow | Workflow poori file hai. | focus: 0
-step: 2. Job | Job ek runner pe chalti hai. | focus: 1
-step: 3. Step | Step ek action ya command hai. | focus: 2
-:::
-
 ### 1.1 Three names
-
-:::steps
-title: Three names
-subtitle: Jaise Razorpay aur Three names
-nodes: Workflow | Job | Step
-captions: workflow | job | step
-pill: ok | focus
-step: 1. Workflow | Workflow poori file hai. | focus: 0
-step: 2. Job | Job ek runner pe chalti hai. | focus: 1
-step: 3. Step | Step ek action ya command hai. | focus: 2
-:::
 
 Workflow file ka name order-service-ci hai. Uske andar ek hi job build hai. Job ke steps list hain. Yeh teen layers mix mat karo. Jenkins mein pipeline, stage, aur step the. Yahan workflow, job, aur step hain. Naam alag hain, idea paas hai. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
 
@@ -52,53 +23,13 @@ Ek job ek runner pe chalti hai. Doosri job parallel ho sakti hai, lekin is sampl
 
 ### 1.2 The runner
 
-:::steps
-title: The runner
-subtitle: Jaise Razorpay aur The runner
-nodes: GitHub | Runner | Tool
-captions: github | runner | tool
-pill: ok | focus
-step: 1. GitHub | GitHub schedule karta hai. | focus: 0
-step: 2. Runner | Runner machine hai. | focus: 1
-step: 3. Tool | Tool runner pe hona chahiye. | focus: 2
-:::
-
 runs-on ubuntu-latest GitHub-hosted runner maangta hai. Yeh aapka laptop nahi hai. Jo command yahan chalegi woh us fresh machine pe chalegi, aapke installed tools pe nahi. Isliye JDK step alag se hai. Laptop pe Java hona kaafi nahi. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
 
 ubuntu-latest ek moving label hai. GitHub usse ek current Ubuntu image se jodta hai, aur image time ke saath badalti hai. Shuruat ke liye yeh theek hai. Baad mein aap pinned image soch sakte ho jab ek update ne build todi ho. Abhi label padhna kaafi hai. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
 
 ## 2. Triggers
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Triggers
-subtitle: Jaise Razorpay push aur pull request dikhaye
-nodes: Push | PR | Main
-captions: push | pr | main
-pill: ok | focus
-step: 1. Push | Push branch update hai. | focus: 0
-step: 2. PR | PR review wala event hai. | focus: 1
-step: 3. Main | Main filter hai. | focus: 2
-:::
-
 ### 2.1 push and pull_request
-
-:::steps
-title: push and pull_request
-subtitle: Jaise Razorpay aur push and pull_request
-nodes: Push | PR | Main
-captions: push | pr | main
-pill: ok | focus
-step: 1. Push | Push branch update hai. | focus: 0
-step: 2. PR | PR review wala event hai. | focus: 1
-step: 3. Main | Main filter hai. | focus: 2
-:::
 
 on ke neeche push aur pull_request dono hain, aur dono branches list mein sirf main hai. Push ka matlab branch update. Pull request ka matlab review event. Dono pe tests chalne chahiye. Sirf push pe test rakhoge to PR pe bug chhup jayega. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
 
@@ -106,53 +37,13 @@ Feature branch ka pull request main ko target kare to yeh filter us PR ko pakadt
 
 ### 2.2 permissions
 
-:::steps
-title: permissions
-subtitle: Jaise Razorpay aur permissions
-nodes: Token | Read | Write
-captions: token | read | write
-pill: ok | focus
-step: 1. Token | Token job ko milta hai. | focus: 0
-step: 2. Read | Read contents ke liye kaafi hai. | focus: 1
-step: 3. Write | Write tab do jab sach mein chahiye. | focus: 2
-:::
-
 permissions contents read ka matlab hai default token repo padh sakta hai, likh nahi sakta. Checkout aur tests ke liye read kaafi hai. Extra write tab do jab aap jaan boojh kar release banani ho. Shuruat mein chhota permission kam nuksan karta hai. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
 
 Token ko log mein print mat karna, Jenkins secret jaisa hi rule hai. YAML mein koi password nahi hai. Agar koi step secret maange to GitHub secret store use karo, file mein value mat likho. Sample mein aisa step hai hi nahi. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
 
 ## 3. The three steps
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: The three steps
-subtitle: Jaise Razorpay checkout JDK test dikhaye
-nodes: Checkout | JDK | Pin
-captions: checkout | jdk | pin
-pill: ok | focus
-step: 1. Checkout | Checkout repo laata hai. | focus: 0
-step: 2. JDK | JDK 21 setup karta hai. | focus: 1
-step: 3. Pin | Pin major version hai. | focus: 2
-:::
-
 ### 3.1 checkout and setup-java
-
-:::steps
-title: checkout and setup-java
-subtitle: Jaise Razorpay aur checkout and setup-java
-nodes: Checkout | JDK | Pin
-captions: checkout | jdk | pin
-pill: ok | focus
-step: 1. Checkout | Checkout repo laata hai. | focus: 0
-step: 2. JDK | JDK 21 setup karta hai. | focus: 1
-step: 3. Pin | Pin major version hai. | focus: 2
-:::
 
 actions/checkout@v4 runner pe repo laata hai. Bina is step ke baad ki commands ko code dikhega hi nahi. actions/setup-java@v4 Temurin distribution se Java 21 lagata hai. java-version 21 is site ke JDK se match karti hai, kisi account id se nahi. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
 
@@ -160,53 +51,13 @@ actions/checkout@v4 runner pe repo laata hai. Bina is step ke baad ki commands k
 
 ### 3.2 The test placeholder
 
-:::steps
-title: The test placeholder
-subtitle: Jaise Razorpay aur The test placeholder
-nodes: Echo | Command | Fail
-captions: echo | command | fail
-pill: ok | focus
-step: 1. Echo | Echo abhi message hai. | focus: 0
-step: 2. Command | Command baad mein aayegi. | focus: 1
-step: 3. Fail | Fail pe job red honi chahiye. | focus: 2
-:::
-
 Aakhri step run echo unit tests passed hai. Yeh asli test nahi hai. Yeh dikhata hai ki command step kahan baithta hai. Apni repo mein yahan wahi command likho jo fail pe non-zero exit de, jaise gradle test. Zero exit green hota hai, non-zero job ko red karta hai. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
 
 Echo hamesha zero exit deta hai, isliye yeh step gate nahi ban sakta. Use placeholder ki tarah padho. Jab aap command badlo, pehle ek jaana hua failing test se red dekh lo. Hamesha green echo se yeh mat sochna ki suite pass hai. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
 
 ## 4. What this page does not run
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: What this page does not run
-subtitle: Jaise Razorpay example log dikhaye
-nodes: File | Log | Order
-captions: file | log | order
-pill: ok | focus
-step: 1. File | File YAML hai. | focus: 0
-step: 2. Log | Log example hai. | focus: 1
-step: 3. Order | Order steps jaisa hai. | focus: 2
-:::
-
 ### 4.1 Example lines
-
-:::steps
-title: Example lines
-subtitle: Jaise Razorpay aur Example lines
-nodes: File | Log | Order
-captions: file | log | order
-pill: ok | focus
-step: 1. File | File YAML hai. | focus: 0
-step: 2. Log | Log example hai. | focus: 1
-step: 3. Order | Order steps jaisa hai. | focus: 2
-:::
 
 Example output teen lines dikhata hai: checkout, JDK 21, aur unit tests passed. Yeh un steps ka order hai. Is site ne GitHub ko call nahi kiya. Live log mein action ke apne timestamps aur download lines honge. Aap order match karna, har extra line nahi. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
 
@@ -214,54 +65,15 @@ YAML mein tabs nahi hone chahiye, indent do spaces ka hai, aur koi anchor nahi h
 
 ### 4.2 Jenkins beside Actions
 
-:::steps
-title: Jenkins beside Actions
-subtitle: Jaise Razorpay aur Jenkins beside Actions
-nodes: Jenkins | Actions | Same
-captions: jenkins | actions | same
-pill: ok | focus
-step: 1. Jenkins | Jenkins file Groovy hai. | focus: 0
-step: 2. Actions | Actions file YAML hai. | focus: 1
-step: 3. Same | Same idea gate hai. | focus: 2
-:::
-
 Dono tools ka idea ek hai: fixed order, fail par rukna, secret file se bahar, aur wahi tests har change pe. Jenkins agent hai, Actions runner hai. Jenkins stage hai, Actions job aur step hai. Interview mein tool ka naam badal kar bhi gate same rakho. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
 
 Is course ne Jenkins ya Actions start nahi kiye. Aapne files padhi hain. Jab tool ho, ek chhoti repo pe hello workflow chalao aur phir echo ko asli test se badlo. Usse pehle password YAML mein mat daalna. Demo naam hi rehne do jab tak aap sirf seekh rahe ho. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
 
 ## 5. Commands aur config
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Razorpay config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Razorpay config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh GitHub Actions workflow asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
 
@@ -300,16 +112,6 @@ unit tests passed
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Razorpay ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

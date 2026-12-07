@@ -15,36 +15,7 @@ Width default mein sirf content ki hoti hai. Ise content-box kehte hain. border-
 
 ## 1. Char layers
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart jaisa product shelf har card ko padding aur margin deta hai. Yeh Flipkart ka private layout nahi hai, sirf seekhne ka example hai.
-en: A product shelf like Flipkart gives every card padding and margin. This is a teaching example, not a private layout from Flipkart.
-:::
-
-:::steps
-title: Char layers
-subtitle: Jaise Flipkart ek product card dikhaye
-nodes: Content | Padding | Margin
-captions: words | inside | outside
-pill: ok | focus
-step: 1. The words | Content text ya children hain. | focus: 0
-step: 2. Inside the line | Padding border ke andar hota hai aur background leta hai. | focus: 1
-step: 3. Outside the line | Margin transparent hota hai aur box se bahar hota hai. | focus: 2
-:::
-
 ### 1.1 Andar se bahar
-
-:::steps
-title: Andar se bahar
-subtitle: Jaise Flipkart aur Andar se bahar
-nodes: Content | Padding | Margin
-captions: words | inside | outside
-pill: ok | focus
-step: 1. The words | Content text ya children hain. | focus: 0
-step: 2. Inside the line | Padding border ke andar hota hai aur background leta hai. | focus: 1
-step: 3. Outside the line | Margin transparent hota hai aur box se bahar hota hai. | focus: 2
-:::
 
 Content box ka behtar hissa hai jahan text baithta hai. Padding uske chaaron taraf ho sakti hai, ya sirf ek taraf. `padding: 12px` chaaron taraf 12 pixels deta hai. `padding: 12px 16px` pehle upar-neeche, phir left-right, yeh shorthand hai. Background color padding tak phailta hai, margin tak nahi. Isliye card ka cream color padding ko cover karta hai aur margin ko nahi. Border padding ke bahar hai. `border: 2px solid #fdba74` width, style, aur color ek saath hai. Style solid na ho to border dikhai nahi deta, chahe width ho.
 
@@ -71,70 +42,19 @@ Do paragraphs ek shelf div ke andar hain. Unke vertical margins collapse kar sak
 
 ### 1.2 Width ka hisaab
 
-:::steps
-title: Width ka hisaab
-subtitle: Jaise Flipkart aur Width ka hisaab
-nodes: Width | Plus | Outside
-captions: content | pad and border | margin
-pill: ok | focus
-step: 1. Set a width | content-box mein width sirf content hai. | focus: 0
-step: 2. Add the chrome | Padding aur border uske bahar judte hain. | focus: 1
-step: 3. Margin stays out | Margin total ke bahar rehta hai. | focus: 2
-:::
-
 Default `box-sizing: content-box` hai. Agar aap `width: 240px`, `padding: 12px`, aur `border: 2px` likho, to border edge ki total width 240 + 12 + 12 + 2 + 2 = 268 pixels hai. Left aur right dono padhte hain. Yeh surprise tab aata hai jab do cards ek row mein 240 maan kar rakhe jaate hain aur row overflow ho jati hai. Height pe bhi yahi hisaab hai. Margin is 268 mein shamil nahi. Upar 24 aur neeche 24 alag se jagah lete hain, jab tak collapse unhe chhota na kar de.
 
 Percent width parent ke content box ke hisaab se hoti hai, padding box ke hisaab se nahi, standard case mein. Yeh detail baad mein matter karti hai. Abhi pixels se socho taaki addition saaf dikhe. `max-width: 100%` image ko parent se bahar nahi nikalne deta, jo text chapter mein tha. Box model yahin se judta hai. Chhota card banate waqt pehle yeh decide karo: width content ki hai ya poore border edge ki. Agle section ka border-box doosra choice hai, aur zyadatar layouts usi ko chahte hain.
 
 ## 2. box-sizing
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart jaisa product shelf har card ko padding aur margin deta hai. Yeh Flipkart ka private layout nahi hai, sirf seekhne ka example hai.
-en: A product shelf like Flipkart gives every card padding and margin. This is a teaching example, not a private layout from Flipkart.
-:::
-
-:::steps
-title: box-sizing
-subtitle: Jaise Flipkart ek 240px card dikhaye
-nodes: Width | Padding | Border
-captions: includes | inside | inside
-pill: ok | focus
-step: 1. Width is the edge | border-box mein width border edge tak hai. | focus: 0
-step: 2. Padding is inside | Padding us width ke andar se content chhota karta hai. | focus: 1
-step: 3. Border is inside | Border bhi usi width ke andar aata hai. | focus: 2
-:::
-
 ### 2.1 border-box
-
-:::steps
-title: border-box
-subtitle: Jaise Flipkart aur border-box
-nodes: Width | Padding | Border
-captions: includes | inside | inside
-pill: ok | focus
-step: 1. Width is the edge | border-box mein width border edge tak hai. | focus: 0
-step: 2. Padding is inside | Padding us width ke andar se content chhota karta hai. | focus: 1
-step: 3. Border is inside | Border bhi usi width ke andar aata hai. | focus: 2
-:::
 
 `box-sizing: border-box` width aur height ko content + padding + border bana deta hai. `width: 240px` ab poora border edge 240px hai. Padding 12px left aur right content ko 216px se kam karega, aur 2px border dono taraf aur kam karega. Content ki width 240 - 24 - 4 = 212 pixels hai. Aap yeh subtraction browser ko karne dete ho. Aap sirf woh number likhte ho jo aap card ko dena chahte ho. Margin phir bhi bahar hai. 240px card ke left aur right margin extra hain.
 
 Zyadatar teams poore page pe border-box chahte hain. Common reset yeh hai: `*, *::before, *::after { box-sizing: border-box; }`. Universal selector aur pseudo-elements sab boxes ko same math dete hain. Specificity zero hai, isliye baad ki class is ek property ko override kar sakti hai agar kabhi content-box chahiye. Reset ko pehle likho. Sample CSS yahi karti hai, phir shelf aur item ki width 240px rakhti hai. Item ki padding border ke andar hai, isliye text 240 se bahar nahi nikalta.
 
 ### 2.2 Kab content-box reh jaaye
-
-:::steps
-title: Kab content-box reh jaaye
-subtitle: Jaise Flipkart aur Kab content-box reh jaaye
-nodes: Default | Reset | Check
-captions: browser | your file | devtools
-pill: ok | focus
-step: 1. Browser default | Bina reset ke content-box hota hai. | focus: 0
-step: 2. Your reset | Reset file ke top pe likho. | focus: 1
-step: 3. Check the box | Devtools computed box dikha sakte hain. | focus: 2
-:::
 
 content-box galat nahi hai. Woh initial value hai. Woh tab useful hai jab aap chahte ho ki text ki width fixed rahe aur padding bahar badhe, jaise ek code line jiski readable width 60 characters ho. Roz ke cards, buttons, aur inputs ke liye border-box kam surprises deta hai. Dono ko ek page pe mix karoge to width ka matlab badalta rahega. Ek reset se ek matlab rakho. Kisi ek component ko content-box chahiye to us class pe explicitly likho, taaki padhne wale ko pata ho yeh jaan boojh kar hai.
 
@@ -162,36 +82,7 @@ border-box width mein padding aur border shamil karta hai. Item ka margin 24px h
 
 ## 3. Margin collapse
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart jaisa product shelf har card ko padding aur margin deta hai. Yeh Flipkart ka private layout nahi hai, sirf seekhne ka example hai.
-en: A product shelf like Flipkart gives every card padding and margin. This is a teaching example, not a private layout from Flipkart.
-:::
-
-:::steps
-title: Margin collapse
-subtitle: Jaise Flipkart do cards ka gap dikhaye
-nodes: Touch | Max | Not sum
-captions: vertical | larger | 24 not 48
-pill: ok | focus
-step: 1. They touch | Do vertical margins jab beech mein kuch na ho tab touch karte hain. | focus: 0
-step: 2. Take the max | Dono positive hon to bada wala reh jata hai. | focus: 1
-step: 3. Do not add | 24 aur 24 milkar 48 nahi bante. | focus: 2
-:::
-
 ### 3.1 Bada margin rehta hai
-
-:::steps
-title: Bada margin rehta hai
-subtitle: Jaise Flipkart aur Bada margin rehta hai
-nodes: Touch | Max | Not sum
-captions: vertical | larger | 24 not 48
-pill: ok | focus
-step: 1. They touch | Do vertical margins jab beech mein kuch na ho tab touch karte hain. | focus: 0
-step: 2. Take the max | Dono positive hon to bada wala reh jata hai. | focus: 1
-step: 3. Do not add | 24 aur 24 milkar 48 nahi bante. | focus: 2
-:::
 
 Margin collapse ka matlab hai do vertical margins ek margin ban jate hain. Sample mein har `.item` ka `margin: 24px 0` hai. Pehle item ka bottom 24 hai aur doosre ka top 24 hai. Woh touch karte hain, kyunki unke beech koi padding, border, ya gap nahi hai. Dono positive hain, isliye used gap 24px hai, 48px nahi. Agar ek margin 24 ho aur doosra 8, to gap 24 hota hai. Bada jeetta hai. Horizontal margins kabhi collapse nahi karte. Left 16 aur right 16 pass wale box ka 32 hi rehta hai.
 
@@ -199,70 +90,19 @@ Negative margin ka rule alag hai, aur use jaan boojh kar hi use karo. Agar ek ma
 
 ### 3.2 Parent aur child
 
-:::steps
-title: Parent aur child
-subtitle: Jaise Flipkart aur Parent aur child
-nodes: Child | Parent | Fix
-captions: top margin | escapes | padding
-pill: ok | focus
-step: 1. Child margin | Pehle child ka top margin parent se bahar nikal sakta hai. | focus: 0
-step: 2. Parent has no edge | Yeh tab hota hai jab parent pe padding ya border na ho. | focus: 1
-step: 3. Add padding | Parent pe thodi padding collapse rok deti hai. | focus: 2
-:::
-
 Collapse sirf siblings tak nahi hai. Parent ka top margin aur pehle in-flow child ka top margin bhi collapse kar sakte hain, jab parent ke paas border-top na ho, padding-top na ho, aur overflow visible ho. Sample ka `.shelf` isi state mein hai. Item ka 24px top margin shelf ke background se bahar nikal sakta hai. Cream color us gap ko cover nahi karta. Neeche wala last child bhi parent ke bottom margin se collapse kar sakta hai. Yeh bug jaisa dikhta hai aur spec ka normal behavior hai.
 
 Rokne ka seedha tarika parent pe padding ya border dena hai. `padding-top: 1px` bhi collapse tod deta hai, kyunki margins ab touch nahi karte. `overflow: auto` ya `hidden` bhi parent-child collapse rokta hai, kyunki overflow visible ke alawa naya block formatting context banta hai. Overflow hidden content kaat sakta hai, isliye padding zyada seedha fix hai. Flex items aur grid items apas mein ya container se margin collapse nahi karte. Jab aap display flex lagaoge, yeh surprise khatam ho jayega. Tab tak normal block flow mein collapse expect karo.
 
 ## 4. Display aur overflow
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart jaisa product shelf har card ko padding aur margin deta hai. Yeh Flipkart ka private layout nahi hai, sirf seekhne ka example hai.
-en: A product shelf like Flipkart gives every card padding and margin. This is a teaching example, not a private layout from Flipkart.
-:::
-
-:::steps
-title: Display aur overflow
-subtitle: Jaise Flipkart ek card jo bahar nikalta hai dikhaye
-nodes: block | inline | none
-captions: new line | in the line | no box
-pill: ok | focus
-step: 1. Block | block nayi line pe shuru hota hai aur width leta hai. | focus: 0
-step: 2. Inline | inline line ke andar rehta hai. | focus: 1
-step: 3. None | display none box hata deta hai. | focus: 2
-:::
-
 ### 4.1 block aur inline
-
-:::steps
-title: block aur inline
-subtitle: Jaise Flipkart aur block aur inline
-nodes: block | inline | none
-captions: new line | in the line | no box
-pill: ok | focus
-step: 1. Block | block nayi line pe shuru hota hai aur width leta hai. | focus: 0
-step: 2. Inline | inline line ke andar rehta hai. | focus: 1
-step: 3. None | display none box hata deta hai. | focus: 2
-:::
 
 display batata hai box kis tarah participate karta hai. `block` nayi line pe shuru hota hai aur available width leta hai, jab tak aap width na do. p aur div default block hain. `inline` line ke andar baithta hai, jaise strong aur a. Inline box pe width, height, aur vertical margin normally apply nahi hote. `inline-block` line mein rehta hai lekin width aur height maanta hai. `display: none` box ko layout se hata deta hai aur accessibility tree se bhi. Jagah bhi nahi rehti. `visibility: hidden` box ko invisible karta hai lekin jagah rok kar rakhta hai.
 
 Display badalne se element ka HTML meaning nahi badalta. a ko `display: block` karoge to woh block box banega, lekin link hi rahega. div ko flex banana agle chapter ka topic hai. `display: flex` children ko flex items bana deta hai, jinke margins collapse nahi karte. Jab tak display block hai, collapse possible hai. none aur hidden ko galat mat use karo content chhupane ke liye jo screen reader ko chahiye. Us pattern ke liye accessibility chapter ka visually hidden class hai, jo box ko screen se hata kar accessibility tree mein rakhta hai.
 
 ### 4.2 overflow
-
-:::steps
-title: overflow
-subtitle: Jaise Flipkart aur overflow
-nodes: visible | hidden | auto
-captions: spill | clip | scroll
-pill: ok | focus
-step: 1. Spill | visible default hai aur content bahar paint ho sakta hai. | focus: 0
-step: 2. Clip | hidden extra content kaat deta hai. | focus: 1
-step: 3. Scroll if needed | auto tab scrollbar deta hai jab content bada ho. | focus: 2
-:::
 
 overflow tab matter karta hai jab content box se bada ho. Default `visible` content ko bahar paint karne deta hai. Woh layout ki height nahi badalta, isliye text agle card ke upar chadh sakta hai. `hidden` extra ko kaat deta hai. `scroll` hamesha scroll room rakhta hai. `auto` sirf tab scrollbar dikhata hai jab zarurat ho. Ek hi property `overflow` dono axes set karti hai. `overflow-x` aur `overflow-y` alag ho sakte hain. Agar ek axis visible ke alawa hai, to doosra bhi effectively auto ban sakta hai. Dono ko visible aur hidden mix karte waqt yeh yaad rakho.
 

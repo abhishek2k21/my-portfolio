@@ -15,53 +15,13 @@ Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. useStat
 
 ## 1. Hook
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a dish quantity the screen remembers. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Hook
-subtitle: Jaise Zomato useState quantity ko kaise yaad rakhta hai dikhaye
-nodes: use | Order | Memory
-captions: name | top | list
-pill: ok | focus
-step: 1. use | Naam use se shuru hota hai. | focus: 0
-step: 2. Order | Call top level pe rehti hai. | focus: 1
-step: 3. Memory | React order se memory jodti hai. | focus: 2
-:::
-
 ### 1.1 Naam use se
-
-:::steps
-title: Naam use se
-subtitle: Jaise Zomato aur Naam use se
-nodes: use | Order | Memory
-captions: name | top | list
-pill: ok | focus
-step: 1. use | Naam use se shuru hota hai. | focus: 0
-step: 2. Order | Call top level pe rehti hai. | focus: 1
-step: 3. Memory | React order se memory jodti hai. | focus: 2
-:::
 
 Hook order woh idea hai jiska naam pehle lena chahiye. React hook data ko ek list mein rakhti hai jo hook calls ke order pe chalti hai, isliye pehla useState hamesha wahi slot hota hai. Jo Zomato card quantity ke liye useState hamesha pehle call kare, woh us slot pe count ka bharosa kar sakta hai. Agar hook if ke andar chala jaye, list khisak jaati hai aur agla hook galat slot padhta hai. Isliye rule seedha hai: hooks ko top level pe call karo, har render, same order mein. Details effects chapter mein aage hain. Bolte waqt call order ko memory slot se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. useState skip ho jaata hai jab quantity chhupi ho, isliye baad wala hook quantity ke slot mein ghus jaata hai. React hooks ke is model mein slots ka naam nahi rakhti. Woh position use karti hai. Hook ko har baar call karo, aur dikhane ka faisla value se karo. Zomato card quantity text chhupa sakta hai aur phir bhi useState call kar sakta hai taaki count bhool na jaye. Main hooks ko har render pe top level pe same order mein call karta hoon.
 
 ### 1.2 Value aur setter
-
-:::steps
-title: Value aur setter
-subtitle: Jaise Zomato aur Value aur setter
-nodes: Start | Set | Plus
-captions: 1 | 2 | 3
-pill: ok | focus
-step: 1. Start | Pehli value 1 hai. | focus: 0
-step: 2. Set | Setter 2 likhta hai. | focus: 1
-step: 3. Plus | Function form 3 banati hai. | focus: 2
-:::
 
 Tools se pehle picture ka naam lo. Naam useState hai. useState current value aur setter return karta hai. Setter call karna React se agla value yaad rakhne aur dubara render karne ko kehta hai. Zomato sample 1 print karta hai, phir setQty(2) ke baad 2, phir function updater ke baad 3. Model ek box rakhta hai taaki pair dikhe. Asli React component ko dubara chalati hai, jo yeh file nahi karti. concept-model comment isliye hai taaki aap box ko React ke renderer se confuse na karo. Bolte waqt value ko setter se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -99,36 +59,7 @@ console.log(getQty());
 
 ## 2. Do values
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a dish quantity the screen remembers. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Do values
-subtitle: Jaise Zomato quantity aur spice alag kaise rehti hain dikhaye
-nodes: Qty | Spice | Hot
-captions: 2 | mild | later
-pill: ok | focus
-step: 1. Qty | Quantity 2 ho jaati hai. | focus: 0
-step: 2. Spice | Spice abhi mild rehti hai. | focus: 1
-step: 3. Hot | Baad mein spice hot hoti hai. | focus: 2
-:::
-
 ### 2.1 Alag slots
-
-:::steps
-title: Alag slots
-subtitle: Jaise Zomato aur Alag slots
-nodes: Qty | Spice | Hot
-captions: 2 | mild | later
-pill: ok | focus
-step: 1. Qty | Quantity 2 ho jaati hai. | focus: 0
-step: 2. Spice | Spice abhi mild rehti hai. | focus: 1
-step: 3. Hot | Baad mein spice hot hoti hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two hooks kya hai. Do useState calls do slots hain. Ek ko update karna doosre ko rewrite nahi karta. Zomato sample 2:mild aur phir 2:hot print karta hai, quantity 2 rahi aur spice badli. Agar dono numbers saath badlen, to aapne unhe ek object mein rakha aur poora object replace kiya. Ek object theek hai jab fields hamesha saath badlen. Alag hooks tab saaf hain jab woh saath na badlen. Bolte waqt quantity ko spice se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -163,53 +94,13 @@ console.log(qtyState.get() + ":" + spice.get());
 
 ### 2.2 Function setter
 
-:::steps
-title: Function setter
-subtitle: Jaise Zomato aur Function setter
-nodes: Old | Next | Stale
-captions: value | plus | avoid
-pill: ok | focus
-step: 1. Old | Setter ko purani value milti hai. | focus: 0
-step: 2. Next | Function agla number return karti hai. | focus: 1
-step: 3. Stale | Bahar ki purani copy se jodna galat ho sakta hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Updater function hai. Agar aap setter ko function dete ho, React use latest state ke saath call karti hai aur return value ko agla state banati hai. Quantity sample setQty((n) => n + 1) se 2 se 3 jaata hai, jo purane n ko close over nahi karta. Yeh form tab use karo jab agla value pichhle pe depend kare, jaise plus ya minus. setQty(qty + 1) simple click mein theek ho sakta hai agar qty is render ki ho. Function form tez updates ke liye safe aadat hai. Bolte waqt latest value ko stale copy se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Do plus clicks dono usi qty se compute karte hain jo unhone render pe dekhi, isliye do clicks sirf ek jodte hain. Har handler ne wahi number close over kiya, aur kisi ne doosre ka update nahi dekha. n => n + 1 pass karo taaki har update latest value padhe. Jo Zomato stepper double tap ke baad ek se peeche rahe, woh stale quantity jod raha tha. Jab agla state pichhle state pe depend kare, main setter ko function deta hoon.
 
 ## 3. Props aur state
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a dish quantity the screen remembers. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Props aur state
-subtitle: Jaise Zomato naam prop hai aur quantity state hai dikhaye
-nodes: Props | State | Render
-captions: parent | self | again
-pill: ok | focus
-step: 1. Props | Naam parent deta hai. | focus: 0
-step: 2. State | Quantity yeh component rakhta hai. | focus: 1
-step: 3. Render | Setter naya render maangta hai. | focus: 2
-:::
-
 ### 3.1 Kaun yaad rakhta hai
-
-:::steps
-title: Kaun yaad rakhta hai
-subtitle: Jaise Zomato aur Kaun yaad rakhta hai
-nodes: Props | State | Render
-captions: parent | self | again
-pill: ok | focus
-step: 1. Props | Naam parent deta hai. | focus: 0
-step: 2. State | Quantity yeh component rakhta hai. | focus: 1
-step: 3. Render | Setter naya render maangta hai. | focus: 2
-:::
 
 Ownership woh idea hai jiska naam pehle lena chahiye. Props is render ke liye parent ke hain. State is component ka hai, renders ke paar. Zomato dish ka naam menu se prop ho sakta hai, jabki guest jo quantity chune woh state hai. Agar value har naye dish pe reset honi chahiye, to woh prop ya key better ho sakti hai, bhooli hui state nahi. Lifting state, baad ka chapter, tab hota hai jab parent ko bhi quantity rakhni ho. Bolte waqt props ko state se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -217,70 +108,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Dish ka naam pehli ren
 
 ### 3.2 Pehli value
 
-:::steps
-title: Pehli value
-subtitle: Jaise Zomato aur Pehli value
-nodes: First | Later | Lazy
-captions: once | kept | function
-pill: ok | focus
-step: 1. First | Initial sirf pehli baar lagti hai. | focus: 0
-step: 2. Later | Baad ki render purani value rakhti hai. | focus: 1
-step: 3. Lazy | Mehngi initial value function se ek baar ban sakti hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Initial state hai. useState ka argument initial state hai. React use tab use karti hai jab slot banta hai, har render pe reset ki tarah nahi. Jo Zomato quantity 1 se shuru ho woh plus clicks ke baad 3 pe rehti hai, chahe source mein useState(1) ab bhi likha ho. Agar dish id badle pe reset chahiye, component pe key lagao ya id badalne pe setter call karo. Initial argument se memory ke dobara chalne ki ummeed mat rakho. Function pass karna, useState(() => expensive()), ka matlab React use sirf initial value ke liye call kare. Bolte waqt initial argument ko yaad rakhi value se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. useState(props.qty) ko live binding ki tarah use kiya jaata hai, aur parent update kabhi dikhta nahi. Prop sirf initial value ke liye padi jaati hai. Agar parent quantity ka maalik hai, use copy mat karo. Use prop aur change callback ki tarah lo. Jo Zomato cart quantity ka maalik ho use number neeche bhejna chahiye, jo lifting state hai, ek baar ka useState nahi. useState(initial) initial ko ek baar use karta hai. Baad ki values setter se aati hain.
 
 ## 4. Screen update
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a dish quantity the screen remembers. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Screen update
-subtitle: Jaise Zomato setter render ko kaise maangta hai dikhaye
-nodes: Set | Remember | Run
-captions: call | slot | again
-pill: ok | focus
-step: 1. Set | Button setter call karta hai. | focus: 0
-step: 2. Remember | React slot mein naya value rakhti hai. | focus: 1
-step: 3. Run | Component dubara chalta hai. | focus: 2
-:::
-
 ### 4.1 Naya render
-
-:::steps
-title: Naya render
-subtitle: Jaise Zomato aur Naya render
-nodes: Set | Remember | Run
-captions: call | slot | again
-pill: ok | focus
-step: 1. Set | Button setter call karta hai. | focus: 0
-step: 2. Remember | React slot mein naya value rakhti hai. | focus: 1
-step: 3. Run | Component dubara chalta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Re-render kya hai. setState ke baad React component ko dubara render karti hai taaki description nayi value use kare. Zomato quantity label is render ka number dikhati hai. Agli render woh number dikhati hai jo setter ne rakha. Node model box update karta hai bina component body dubara chalaye. Ise zor se bolo taaki limit saaf rahe. Aap number ko khud DOM mein nahi dhakelte. Aap use agli render ki description mein return karte ho. Bolte waqt setter ko agli description se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Setter render ke dauran call ho jaata hai taaki value theek rahe, aur loop ban jaata hai. Render ke dauran set agla render schedule karta hai, aur bina condition ke yeh rukta nahi. Setter ko event se call karo, agla chapter, ya effect se jab aap bahar ke data ko sync kar rahe ho. Zomato plus button ka onClick setQty ki sahi jagah hai, component ki body nahi. Setter render schedule karta hai. Main use event se call karta hoon, render body se nahi.
 
 ### 4.2 Model ki seema
-
-:::steps
-title: Model ki seema
-subtitle: Jaise Zomato aur Model ki seema
-nodes: Box | React | Comment
-captions: local | list | mark
-pill: ok | focus
-step: 1. Box | Model ek local box hai. | focus: 0
-step: 2. React | React order wali list rakhti hai. | focus: 1
-step: 3. Comment | Comment concept-model kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in pair aur updates dikhata hai. Woh React ki list, batching, ya re-render implement nahi karta. Zomato lesson bina browser ke QtyState.js se 1 phir 2 phir 3 seekh sakti hai. Box ko app mein copy karne se pehle concept-model comment padho. Asli component mein aap React se useState call karte ho aur JSX return karte ho jo value padhe. Bolte waqt model ko React se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

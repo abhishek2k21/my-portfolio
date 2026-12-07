@@ -14,36 +14,7 @@ The first program takes hello down seven layers: application, presentation, sess
 
 ## 1. Seven names
 
-:::company
-name: Google Maps
-url: https://www.google.com/maps
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Seven names
-subtitle: Like Google Maps showing hello taken down and back up
-nodes: App | Mid | Wire
-captions: hello | headers | bits
-pill: ok | focus
-step: 1. App | The app starts with the message hello. | focus: 0
-step: 2. Mid | Middle layers add a header, each job separate. | focus: 1
-step: 3. Wire | On the wire, physical has bits. | focus: 2
-:::
-
 ### 1.1 The downward order
-
-:::steps
-title: The downward order
-subtitle: Like Google Maps and The downward order
-nodes: App | Mid | Wire
-captions: hello | headers | bits
-pill: ok | focus
-step: 1. App | The app starts with the message hello. | focus: 0
-step: 2. Mid | Middle layers add a header, each job separate. | focus: 1
-step: 3. Wire | On the wire, physical has bits. | focus: 2
-:::
 
 Application is what the user sees, such as GET or hello. Presentation is the old place for format and encryption. Session names the conversation of a connection. Transport is port and reliability, and TCP sits here. Network finds a machine by an IP address. Data link is one hop, a MAC address, a frame. Physical is the bit, a cable or a radio. Memorizing seven names is not enough. Say one job for each name. LayerWalkDemo prints this order, down 1 through down 7.
 
@@ -81,53 +52,13 @@ up physical then application hello
 
 ### 1.2 Which ones are alive today
 
-:::steps
-title: Which ones are alive today
-subtitle: Like Google Maps and Which ones are alive today
-nodes: Used | Folded | Name
-captions: TCP IP | session | still say
-pill: ok | focus
-step: 1. Used | Used means transport and network are everyday names. | focus: 0
-step: 2. Folded | Folded means session often hides inside the application. | focus: 1
-step: 3. Name | Still say seven names when someone asks for the model. | focus: 2
-:::
-
 Applications today say TCP and IP directly. Presentation and session are rarely separate products. Their work moved into TLS and into the app. If someone still asks for OSI, the seven names should be in the right order. The wrong order, such as network below physical, breaks the packet. Remember the order: down from application to physical. Up is the reverse.
 
 A map tile request uses these same layers. The app asks for a tile. Transport keeps it in TCP. Network takes it to the server by IP. Link is one hop. Physical is radio or cable. We are not writing their tile size. The path /menu is an example, not their URL.
 
 ## 2. Four names
 
-:::company
-name: Google Maps
-url: https://www.google.com/maps
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Four names
-subtitle: Like Google Maps showing GET /menu taken down TCP/IP
-nodes: App | TCP | IP
-captions: GET | transport | internet
-pill: ok | focus
-step: 1. App | The app is HTTP GET /menu. | focus: 0
-step: 2. TCP | TCP is transport, port and reliability. | focus: 1
-step: 3. IP | IP is internet, the machine's address. | focus: 2
-:::
-
 ### 2.1 From application to link
-
-:::steps
-title: From application to link
-subtitle: Like Google Maps and From application to link
-nodes: App | TCP | IP
-captions: GET | transport | internet
-pill: ok | focus
-step: 1. App | The app is HTTP GET /menu. | focus: 0
-step: 2. TCP | TCP is transport, port and reliability. | focus: 1
-step: 3. IP | IP is internet, the machine's address. | focus: 2
-:::
 
 TcpIpWalkDemo goes down four lines: application HTTP GET /menu, transport TCP, internet IP, link ethernet. Then the peer application receives GET /menu. Link is written as ethernet here, one example. Wi-Fi is also link. The internet layer's name matches the network layer in OSI. Transport is the same TCP. The application holds HTTP, DNS, and much more. Four names are a summary of seven, not a replacement when someone asks for seven.
 
@@ -160,53 +91,13 @@ peer application receives GET /menu
 
 ### 2.2 Each header is a different job
 
-:::steps
-title: Each header is a different job
-subtitle: Like Google Maps and Each header is a different job
-nodes: Port | Ip | Mac
-captions: which app | which machine | which hop
-pill: ok | focus
-step: 1. Port | A port says which application on the machine. | focus: 0
-step: 2. Ip | An IP address says which machine. | focus: 1
-step: 3. Mac | A MAC address says which NIC on this hop. | focus: 2
-:::
-
 Do not mix three addresses. Port 443 chooses the application, the TLS one. An IP address chooses the machine, such as a documentation address in a later chapter. A MAC address is the hardware address of one local hop, and it changes after a router. A packet can take a new MAC on every hop and keep the same IP. So do not call MAC end to end. IP is end to end in this simple picture. The port is end to end too, up to the application.
 
 The PDU name shows up on exams. Application data, a transport segment, a network packet, a link frame, physical bits. Memorizing the name is less important than the job. The job is that the header grows on the way down. We did not print PDU. If someone asks: a segment is TCP, a packet is IP, a frame is the link. Three words.
 
 ## 3. What the model does not do
 
-:::company
-name: Google Maps
-url: https://www.google.com/maps
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: What the model does not do
-subtitle: Like Google Maps showing layers not called a company's design
-nodes: Print | Socket | Real
-captions: lines | closed | later
-pill: ok | focus
-step: 1. Print | The print shows the order. | focus: 0
-step: 2. Socket | A socket did not open. | focus: 1
-step: 3. Real | Real TCP is three steps in a later chapter. | focus: 2
-:::
-
 ### 3.1 No packet left
-
-:::steps
-title: No packet left
-subtitle: Like Google Maps and No packet left
-nodes: Print | Socket | Real
-captions: lines | closed | later
-pill: ok | focus
-step: 1. Print | The print shows the order. | focus: 0
-step: 2. Socket | A socket did not open. | focus: 1
-step: 3. Real | Real TCP is three steps in a later chapter. | focus: 2
-:::
 
 These programs do not use a network interface. There is no DNS lookup and no TCP handshake. Those are later chapters. Here only the order of names. If you think hello reached a server, that is wrong. The print is local. The concept is adding a header on the way down and removing it on the way up. The implementation comes later.
 
@@ -214,70 +105,19 @@ OSI is sometimes mistaken for a protocol suite. It is a model. The TCP/IP suite 
 
 ### 3.2 Where security sits
 
-:::steps
-title: Where security sits
-subtitle: Like Google Maps and Where security sits
-nodes: Tls | App | Not
-captions: transport ke upar | http | link only
-pill: ok | focus
-step: 1. Tls | TLS sits between the application and TCP, in practice. | focus: 0
-step: 2. App | HTTP runs above TLS when the scheme is HTTPS. | focus: 1
-step: 3. Not | Link encryption is not end to end. | focus: 2
-:::
-
 HTTPS opens in the next chapter. Here this much: TLS encrypts application data before giving it to TCP. Link layer encryption, such as a Wi-Fi password, is only one hop. It can open after a router. End to end needs TLS. In OSI people put it near presentation. In TCP/IP it is a practical place below the application and above transport. Fighting over the name matters less than keeping the place right.
 
 A firewall often filters at transport or network, by port and IP. It does not see the whole application meaning when TLS is on, because the bytes are cipher. So allowing only port 443 cannot see the HTTP path. Say this limit. Security is not one layer. Each layer has a different question.
 
 ## 4. Next is HTTP
 
-:::company
-name: Google Maps
-url: https://www.google.com/maps
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Next is HTTP
-subtitle: Like Google Maps showing a request and a response placed above the layers
-nodes: Seven | Four | Same
-captions: OSI | TCP/IP | trip
-pill: ok | focus
-step: 1. Seven | Seven go from application down to physical. | focus: 0
-step: 2. Four | Four are application, transport, internet, and link. | focus: 1
-step: 3. Same | It is the same trip, with fewer names. | focus: 2
-:::
-
 ### 4.1 The order of names
-
-:::steps
-title: The order of names
-subtitle: Like Google Maps and The order of names
-nodes: Seven | Four | Same
-captions: OSI | TCP/IP | trip
-pill: ok | focus
-step: 1. Seven | Seven go from application down to physical. | focus: 0
-step: 2. Four | Four are application, transport, internet, and link. | focus: 1
-step: 3. Same | It is the same trip, with fewer names. | focus: 2
-:::
 
 Both programs are one trip. Seven names are the model. Four names are the suite's language. GET /menu went down and came back to the peer, in the print. No tile was downloaded. We are not calling their server. The next chapter is the HTTP request and TLS for HTTPS.
 
 In an interview, seven names in one breath, then one job for each, then the map to four names. Say port, IP, and MAC as three different addresses. IP and port are end to end. MAC is one hop. That is a fifty second answer. Do not start a byte dump until someone asks.
 
 ### 4.2 What has not happened yet
-
-:::steps
-title: What has not happened yet
-subtitle: Like Google Maps and What has not happened yet
-nodes: Dns | Tcp | Http
-captions: later | later | next
-pill: ok | focus
-step: 1. Dns | DNS has not looked up a name to an address yet. | focus: 0
-step: 2. Tcp | The three TCP steps have not been printed yet. | focus: 1
-step: 3. Http | The HTTP request line opens in the next chapter. | focus: 2
-:::
 
 This chapter only gave the order. DNS, the TCP handshake, and the HTTP status are still ahead. Do not stuff them in here. Each chapter is one question. Here the question is the layer's name and its job. The next question is what a request looks like and where TLS sits. Then DNS. Then TCP and UDP. Then the whole URL. Then the port and the socket. Do not throw one question into the next chapter.
 

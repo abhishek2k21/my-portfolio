@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. A subscription is started during ren
 
 ## 1. After paint
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a chat subscription kept in sync after paint. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: After paint
-subtitle: Like WhatsApp showing how a chat socket runs apart from the description
-nodes: Paint | Run | Clean
-captions: first | subscribe | stop
-pill: ok | focus
-step: 1. Paint | The description is painted first. | focus: 0
-step: 2. Run | Then the effect subscribes. | focus: 1
-step: 3. Clean | Cleanup turns it off. | focus: 2
-:::
-
 ### 1.1 The effect definition
-
-:::steps
-title: The effect definition
-subtitle: Like WhatsApp and The effect definition
-nodes: Paint | Run | Clean
-captions: first | subscribe | stop
-pill: ok | focus
-step: 1. Paint | The description is painted first. | focus: 0
-step: 2. Run | Then the effect subscribes. | focus: 1
-step: 3. Clean | Cleanup turns it off. | focus: 2
-:::
 
 After paint is the idea to name first. useEffect registers a function that React runs after the browser has painted, not while the component is returning its description. A WhatsApp thread paints the messages, then the effect subscribes, which the sample shows as the word subscribe. The model runs the effect immediately so the print is visible. Real React waits until after paint. The comment says concept-model. Network, timers, and subscriptions belong here. Computing the message text belongs in render. When you speak, keep render separate from the effect.
 
@@ -78,53 +49,13 @@ subscribe,cleanup
 
 ### 1.2 Cleanup
 
-:::steps
-title: Cleanup
-subtitle: Like WhatsApp and Cleanup
-nodes: Start | Return | Stop
-captions: subscribe | function | cleanup
-pill: ok | focus
-step: 1. Start | The effect pushes subscribe. | focus: 0
-step: 2. Return | It returns a cleanup function. | focus: 1
-step: 3. Stop | stop runs that function. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Cleanup. Cleanup is the function you return from the effect. React calls it before the effect runs again and when the component goes away. The WhatsApp sample prints subscribe,cleanup, which is start then stop. If you remove the returned function, the log would only say subscribe and the old work would stay. The model calls stop by hand. React calls cleanup for you on dependency change and on unmount. When you speak, keep subscribe separate from cleanup.
 
 Say the trap out loud so you can hear it. A new subscription starts when the chat id changes, and the old socket is left open. Without cleanup, each id adds a listener. Messages from the old chat still arrive. Return a function that unsubscribes the id you captured. A WhatsApp effect that depends on chatId should close chat A before listening to chat B. Every subscribe in an effect has a cleanup that undoes that same subscribe.
 
 ## 2. Rules of hooks
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a chat subscription kept in sync after paint. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Rules of hooks
-subtitle: Like WhatsApp showing how the order of hook calls is the memory
-nodes: Same | If | Slot
-captions: order | shift | wrong
-pill: ok | focus
-step: 1. Same | Without the extra hook the order is useState,useMemo. | focus: 0
-step: 2. If | useEffect inside an if changes the order. | focus: 1
-step: 3. Slot | The next call can read the wrong slot. | focus: 2
-:::
-
 ### 2.1 Top level
-
-:::steps
-title: Top level
-subtitle: Like WhatsApp and Top level
-nodes: Same | If | Slot
-captions: order | shift | wrong
-pill: ok | focus
-step: 1. Same | Without the extra hook the order is useState,useMemo. | focus: 0
-step: 2. If | useEffect inside an if changes the order. | focus: 1
-step: 3. Slot | The next call can read the wrong slot. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Rules of hooks. Call hooks only at the top level of a React function component or a custom hook, and call them in the same order on every render. The WhatsApp sample prints useState,useMemo and then useState,useEffect,useMemo, which is a shifted list. Do not put a hook in an if, a loop, or a nested function. Put the condition inside the hook instead. React's memory is a list keyed by position. The names useState and useEffect do not label the slots for you. When you speak, keep top level separate from inside an if.
 
@@ -154,53 +85,13 @@ useState,useEffect,useMemo
 
 ### 2.2 A custom hook
 
-:::steps
-title: A custom hook
-subtitle: Like WhatsApp and A custom hook
-nodes: Name | Inside | Caller
-captions: use | hooks | top
-pill: ok | focus
-step: 1. Name | The name starts with use, like useChat. | focus: 0
-step: 2. Inside | Inside it may call useState or useEffect. | focus: 1
-step: 3. Caller | The component calls it from the top level. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is A custom hook. A custom hook is a function you write whose name starts with use and that may call other hooks, so two components can share one subscription pattern. useChat for WhatsApp can hide the effect and the cleanup, and each screen still calls useChat at the top. A helper named connectChat that calls useEffect is illegal. Rename it to useChat and call it at the top level. The rules apply inside the custom hook too. Its own hook calls must be unconditional. When you speak, keep a custom hook separate from a plain helper.
 
 In review, hunt for this pattern first. useChat is called from a click handler because that felt like the moment to subscribe. Hooks cannot be called from nested event functions. The order would depend on clicks. Call useChat at the top of the component. Let the click handler send a message, which is an event. A WhatsApp send button is an event. The socket setup stays in useChat at the top. Custom hooks start with use and are called at the top level, never from a click.
 
 ## 3. Dependencies
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a chat subscription kept in sync after paint. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Dependencies
-subtitle: Like WhatsApp showing how the effect runs again when the chat id changes
-nodes: Empty | Id | Clean
-captions: once | again | before
-pill: ok | focus
-step: 1. Empty | An empty array is like mount. | focus: 0
-step: 2. Id | The effect runs again when chatId changes. | focus: 1
-step: 3. Clean | Cleanup runs before it starts again. | focus: 2
-:::
-
 ### 3.1 The array
-
-:::steps
-title: The array
-subtitle: Like WhatsApp and The array
-nodes: Empty | Id | Clean
-captions: once | again | before
-pill: ok | focus
-step: 1. Empty | An empty array is like mount. | focus: 0
-step: 2. Id | The effect runs again when chatId changes. | focus: 1
-step: 3. Clean | Cleanup runs before it starts again. | focus: 2
-:::
 
 Dependencies is the idea to name first. The dependency array lists values the effect reads. When one changes, React runs cleanup and then the effect again. A WhatsApp effect that lists chatId resubscribes when you open a different thread. An empty array means you asked to run after the first paint and clean up when the component goes away, ignoring later props. If you read chatId inside the effect, put chatId in the array. A missing entry is a stale value. When you speak, keep an empty array separate from an array with chatId.
 
@@ -208,70 +99,19 @@ Retire this slip before it becomes a habit. The effect closes over chatId but th
 
 ### 3.2 Avoid a loop
 
-:::steps
-title: Avoid a loop
-subtitle: Like WhatsApp and Avoid a loop
-nodes: Object | Dep | Stable
-captions: new | change | id
-pill: ok | focus
-step: 1. Object | Every render can build a new object. | focus: 0
-step: 2. Dep | A new object always looks like a changed dependency. | focus: 1
-step: 3. Stable | An id or a string is a stable dependency. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Stable dependencies. A dependency should change only when the outside fact changes. A fresh object every render looks new every time. A WhatsApp effect that depends on chatId, a string, reruns when the id string changes, not on every paint. If the effect logs on every render, look for an object or array literal in the dependency list. You can depend on chat.id instead of the whole chat object when the id is the real input. When you speak, keep a string id separate from a new object.
 
 Say the trap out loud so you can hear it. The dependency is options={{}} written inline, so the effect cleans up and subscribes forever. Each render creates a new object, and React sees a changed dependency. Move the object outside, or depend on the primitive fields inside it. A WhatsApp socket that reconnects every second is often an unstable dependency, not a bad network. I depend on stable values. An inline object will retrigger the effect every render.
 
 ## 4. Not an event
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. In this lesson, it handles a chat subscription kept in sync after paint. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Not an event
-subtitle: Like WhatsApp showing how to keep a click and a sync apart
-nodes: Click | Sync | Once
-captions: send | socket | careful
-pill: ok | focus
-step: 1. Click | The send button is an event. | focus: 0
-step: 2. Sync | The socket is an effect. | focus: 1
-step: 3. Once | An effect can run without the user. | focus: 2
-:::
-
 ### 4.1 A click is different
-
-:::steps
-title: A click is different
-subtitle: Like WhatsApp and A click is different
-nodes: Click | Sync | Once
-captions: send | socket | careful
-pill: ok | focus
-step: 1. Click | The send button is an event. | focus: 0
-step: 2. Sync | The socket is an effect. | focus: 1
-step: 3. Once | An effect can run without the user. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Event versus effect. An event handler runs because the user did something. An effect runs because the screen was painted and must sync. WhatsApp send is a click. The online subscription is an effect. Mixing them sends a message when the thread merely opens. Ask what caused the work. A finger means an event. A painted screen means an effect. The next chapter is events. This chapter stays on after-paint sync. When you speak, keep a click separate from a subscription.
 
 Write the wrong move down, then replace it. An effect sends the draft message whenever the text state changes. Typing is not a send. The effect treated a state change as a user decision. Send from the button's event handler. Use an effect only to keep the socket connected. A WhatsApp composer should not post every keystroke. The button posts once. Clicks are events. Subscriptions are effects. I do not send a message from useEffect.
 
 ### 4.2 Three rules to remember
-
-:::steps
-title: Three rules to remember
-subtitle: Like WhatsApp and Three rules to remember
-nodes: Top | Who | Order
-captions: level | component | same
-pill: ok | focus
-step: 1. Top | The call is at the top level. | focus: 0
-step: 2. Who | Only a component or a custom hook. | focus: 1
-step: 3. Order | Every render keeps the same order. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is Three rules. One: top level only. Two: only from components and custom hooks. Three: the same order every render, because React's list uses position. A WhatsApp screen calls useState and useEffect in that order whether the draft is empty or not. The HookOrder sample is the picture of rule three failing when a call appears only sometimes. Say the three rules before you talk about dependency arrays. The order is the foundation. When you speak, keep the three rules separate from the dependency list.
 

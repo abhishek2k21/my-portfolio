@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. A slow first response arrives after 
 
 ## 1. Requirements
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a next page of posts joined by cursor, and an older response ignored. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Requirements
-subtitle: Like LinkedIn showing which cases a long list needs
-nodes: Next | Stop | First
-captions: page | end | empty
-pill: ok | focus
-step: 1. Next | The next page arrives near the end. | focus: 0
-step: 2. Stop | Stop when there is no next. | focus: 1
-step: 3. First | The first empty page is empty. | focus: 2
-:::
-
 ### 1.1 Cases
-
-:::steps
-title: Cases
-subtitle: Like LinkedIn and Cases
-nodes: Next | Stop | First
-captions: page | end | empty
-pill: ok | focus
-step: 1. Next | The next page arrives near the end. | focus: 0
-step: 2. Stop | Stop when there is no next. | focus: 1
-step: 3. First | The first empty page is empty. | focus: 2
-:::
 
 The requirements is the idea to name first. The feed must load the next page, stop at the end, show empty, show error, and ignore a stale request. Rows must not duplicate. A LinkedIn home feed is the picture: posts append, then they stop. Say these cases before you name a library. A fast scroll can overlap two requests. That is part of the requirement, not a surprise. When you speak, keep the next page separate from the end.
 
@@ -52,53 +23,13 @@ Retire this slip before it becomes a habit. The design only describes the happy 
 
 ### 1.2 Near the end
 
-:::steps
-title: Near the end
-subtitle: Like LinkedIn and Near the end
-nodes: Sentinel | Lock | End
-captions: see | one | stop
-pill: ok | focus
-step: 1. Sentinel | Load when the bottom marker is visible. | focus: 0
-step: 2. Lock | Do not send a second load while one is running. | focus: 1
-step: 3. End | At the end the marker is not a spinner. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is The trigger. A sentinel near the bottom starts the next request. If a request is already running, do not start another. At the end, remove the spinner. LinkedIn can fetch the next posts when the last card is near the viewport. The lock is released when the latest request settles, not when a stale one settles. Do not use a timer that fires every second. Tie the load to the sentinel. When you speak, keep the sentinel separate from a timer.
 
 Say the trap out loud so you can hear it. Every scroll event fires a request, so the same cursor is fetched many times. There was no in-flight lock. One request at a time for the next cursor, plus a latest id. A LinkedIn scroll should not download the same page five times. I load from a sentinel, one request at a time, and I stop at the end.
 
 ## 2. The API
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a next page of posts joined by cursor, and an older response ignored. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: The API
-subtitle: Like LinkedIn showing what shape the cursor response has
-nodes: Stale | Page | None
-captions: old | next | empty
-pill: ok | focus
-step: 1. Stale | The older id is stale. | focus: 0
-step: 2. Page | Two items and c3 are ok. | focus: 1
-step: 3. None | Empty rows with no cursor are empty. | focus: 2
-:::
-
 ### 2.1 A cursor
-
-:::steps
-title: A cursor
-subtitle: Like LinkedIn and A cursor
-nodes: Stale | Page | None
-captions: old | next | empty
-pill: ok | focus
-step: 1. Stale | The older id is stale. | focus: 0
-step: 2. Page | Two items and c3 are ok. | focus: 1
-step: 3. None | Empty rows with no cursor are empty. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand The response. The response is items plus an optional next cursor. Null rows are an error. No rows and no cursor on the first page is empty. No cursor after rows is the end. LinkedIn prints stale, ok:2:c3, and empty. An offset skips or repeats posts when a new post is inserted at the top. The cursor is opaque. The client stores it and sends it back. It does not parse it. When you speak, keep a cursor separate from an offset.
 
@@ -135,53 +66,13 @@ empty
 
 ### 2.2 Ids
 
-:::steps
-title: Ids
-subtitle: Like LinkedIn and Ids
-nodes: Id | Merge | Order
-captions: key | one | server
-pill: ok | focus
-step: 1. Id | Each post has a stable id. | focus: 0
-step: 2. Merge | The same id stays one row. | focus: 1
-step: 3. Order | The order is the server's. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Stable ids. Each item has an id. Append by merging ids so a post that appears twice is shown once. Keep the server order. A LinkedIn post should not render twice if two pages overlap. Do not use the array index as the id. The index changes when you prepend. If the server sends no id, ask for one. Do not invent a random id per response. When you speak, keep the id separate from the index.
 
 In review, hunt for this pattern first. Each response mints new keys, so the same post remounts and loses its open comment box. The key was not stable. Key the row by the server id. A LinkedIn comment box should stay open if the next page arrives. I key posts by server id and I merge duplicates.
 
 ## 3. Client state
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a next page of posts joined by cursor, and an older response ignored. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Client state
-subtitle: Like LinkedIn showing how items, cursor, status, and id stay together
-nodes: Wait | Keep | None
-captions: loading | error | empty
-pill: ok | focus
-step: 1. Wait | Zero items are loading. | focus: 0
-step: 2. Keep | Error with items is error-keep. | focus: 1
-step: 3. None | Ok with zero is empty. | focus: 2
-:::
-
 ### 3.1 The view
-
-:::steps
-title: The view
-subtitle: Like LinkedIn and The view
-nodes: Wait | Keep | None
-captions: loading | error | empty
-pill: ok | focus
-step: 1. Wait | Zero items are loading. | focus: 0
-step: 2. Keep | Error with items is error-keep. | focus: 1
-step: 3. None | Ok with zero is empty. | focus: 2
-:::
 
 The view state is the idea to name first. Status plus count picks the screen: loading, error, error-keep, empty, or ready. Empty is a successful page with no items. LinkedIn prints loading, error-keep, and empty. Do not show an empty illustration while the first request is still loading. error-keep leaves the posts on screen and puts retry under the list. When you speak, keep empty separate from error.
 
@@ -214,70 +105,19 @@ empty
 
 ### 3.2 The fields
 
-:::steps
-title: The fields
-subtitle: Like LinkedIn and The fields
-nodes: Items | Cursor | Id
-captions: list | next | latest
-pill: ok | focus
-step: 1. Items | Items are the posts so far. | focus: 0
-step: 2. Cursor | The cursor is the key for the next request. | focus: 1
-step: 3. Id | The request id is the latest call. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Four fields. Keep items, next cursor, status, and latest request id. That is enough to append, stop, retry, and ignore stale work. A LinkedIn client can append c3's posts only if the id matches. Do not store a separate copy of items inside each card. Retry uses the same cursor and a new request id. When you speak, keep the cursor separate from the request id.
 
 Say the trap out loud so you can hear it. Retry reuses the old request id, so its success is treated as stale. The id did not move forward. Mint a new id for the retry and ignore anything older. A LinkedIn retry should be allowed to update the list. Retry gets a new request id and the same cursor.
 
 ## 4. Edges
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a next page of posts joined by cursor, and an older response ignored. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Edges
-subtitle: Like LinkedIn showing how stale, empty, and error stay apart
-nodes: Old | New | Err
-captions: drop | keep | ignore
-pill: ok | focus
-step: 1. Old | The older id is dropped. | focus: 0
-step: 2. New | The latest id changes the list. | focus: 1
-step: 3. Err | A stale error does not touch the latest. | focus: 2
-:::
-
 ### 4.1 Stale
-
-:::steps
-title: Stale
-subtitle: Like LinkedIn and Stale
-nodes: Old | New | Err
-captions: drop | keep | ignore
-pill: ok | focus
-step: 1. Old | The older id is dropped. | focus: 0
-step: 2. New | The latest id changes the list. | focus: 1
-step: 3. Err | A stale error does not touch the latest. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A stale response. A stale response is any reply whose id is not latest. Drop it whether it is data or an error. LinkedIn drops the first id once the second request has started. Compare ids. Do not compare arrival time alone if you already stored the latest id. A filter change should bump the id and clear items, or you will append the new filter under the old posts. When you speak, keep the latest id separate from a late reply.
 
 Write the wrong move down, then replace it. Changing the filter appends the new posts under the old ones. Items were not cleared and the old cursor was reused. Reset items and the cursor, then start a new id. A LinkedIn filter should not mix two feeds into one scroll. A new filter resets the list and the cursor. Only the latest id may write.
 
 ### 4.2 Empty and error
-
-:::steps
-title: Empty and error
-subtitle: Like LinkedIn and Empty and error
-nodes: Empty | Boom | Keep
-captions: ok | first | later
-pill: ok | focus
-step: 1. Empty | Empty is a successful zero. | focus: 0
-step: 2. Boom | The first error is the whole screen. | focus: 1
-step: 3. Keep | A later error keeps the rows. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is Empty versus error. Empty means the server succeeded and there are no items. Error means the request failed. If items exist, keep them and retry the next page only. LinkedIn shows loading, then empty, or error-keep if posts were already on screen. The end of a non-empty list is not empty. It is the end marker. A retry button on the first error starts a new id with no cursor. When you speak, keep empty separate from the end.
 

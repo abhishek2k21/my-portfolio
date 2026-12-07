@@ -15,36 +15,7 @@ In the sample YAML the objective is 99.9 and the window is 30d. Both are lesson 
 
 ## 1. Three words
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Three words
-subtitle: Like Razorpay showing measure, target, promise
-nodes: Event | Good | Ratio
-captions: event | good | ratio
-pill: ok | focus
-step: 1. Event | An event is a request. | focus: 0
-step: 2. Good | Good means success. | focus: 1
-step: 3. Ratio | The ratio is good over all. | focus: 2
-:::
-
 ### 1.1 SLI
-
-:::steps
-title: SLI
-subtitle: Like Razorpay and SLI
-nodes: Event | Good | Ratio
-captions: event | good | ratio
-pill: ok | focus
-step: 1. Event | An event is a request. | focus: 0
-step: 2. Good | Good means success. | focus: 1
-step: 3. Ratio | The ratio is good over all. | focus: 2
-:::
 
 A simple SLI is the success ratio: successful requests divided by all requests. Include 5xx and timeouts in all. Treat 2xx as good, unless your product says otherwise. The sample writes the formula, not a number, because there is no data. An alert should ring when a person can do something, not on every wiggle.
 
@@ -52,53 +23,13 @@ Keep the SLI apart from a vanity metric, such as total signups. A signup count d
 
 ### 1.2 SLO and SLA
 
-:::steps
-title: SLO and SLA
-subtitle: Like Razorpay and SLO and SLA
-nodes: Target | Window | Promise
-captions: target | window | promise
-pill: ok | focus
-step: 1. Target | The target 99.9 is an assumption. | focus: 0
-step: 2. Window | The 30 day window is a lesson. | focus: 1
-step: 3. Promise | The promise is the SLA. | focus: 2
-:::
-
 An SLO is an internal target. The team builds alerts from it. An SLA is the outside promise. People keep the SLO a bit tighter than the SLA so they notice before the promise breaks. No credit amount is written here, because that would be a contract. Treat the number as a lesson line, not a live scrape, because no server was scraped here.
 
 99.9 percent means, in the lesson, about 1 failure in 1000 may be allowed. That is intuition, not a measurement. Write your own SLO when you have SLI data. Do not copy 99.9 and call it production. If the sample has a percent, treat it as an assumption, not a company's SLO.
 
 ## 2. Error budget
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Error budget
-subtitle: Like Razorpay showing the failure you have left
-nodes: Allow | Spend | Stop
-captions: allow | spend | stop
-pill: ok | focus
-step: 1. Allow | Allow is 100 minus the SLO. | focus: 0
-step: 2. Spend | Spend is the failures. | focus: 1
-step: 3. Stop | Stop when the budget is gone. | focus: 2
-:::
-
 ### 2.1 Budget
-
-:::steps
-title: Budget
-subtitle: Like Razorpay and Budget
-nodes: Allow | Spend | Stop
-captions: allow | spend | stop
-pill: ok | focus
-step: 1. Allow | Allow is 100 minus the SLO. | focus: 0
-step: 2. Spend | Spend is the failures. | focus: 1
-step: 3. Stop | Stop when the budget is gone. | focus: 2
-:::
 
 The error budget is the failure the SLO allows. At 99.9 the budget is small. When the budget is gone, work on reliability before features. That is the idea of the policy. There is no spent-budget percent here. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
 
@@ -106,53 +37,13 @@ Do not turn the budget into a blame tool. It is a planning tool. No team name is
 
 ### 2.2 Window
 
-:::steps
-title: Window
-subtitle: Like Razorpay and Window
-nodes: Days | Roll | Choice
-captions: days | roll | choice
-pill: ok | focus
-step: 1. Days | 30 days is the lesson. | focus: 0
-step: 2. Roll | A rolling window moves forward. | focus: 1
-step: 3. Choice | The choice will be yours. | focus: 2
-:::
-
 A 30d rolling window means the 30 days before today. Tomorrow the window slides forward. The sample writes 30d because books use that common example. You can choose 7d or 28d. It is not a measured window. The output below is an example. This site did not start a Grafana or Prometheus process.
 
 A short window is noisier. A long window reacts more slowly. Both are tradeoffs. No noise percent is given here. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. What not to promise
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: What not to promise
-subtitle: Like Razorpay showing an assumption
-nodes: Lesson | Legal | Data
-captions: lesson | legal | data
-pill: ok | focus
-step: 1. Lesson | The lesson is 99.9. | focus: 0
-step: 2. Legal | A legal SLA is separate. | focus: 1
-step: 3. Data | There is no data yet. | focus: 2
-:::
-
 ### 3.1 Not a contract
-
-:::steps
-title: Not a contract
-subtitle: Like Razorpay and Not a contract
-nodes: Lesson | Legal | Data
-captions: lesson | legal | data
-pill: ok | focus
-step: 1. Lesson | The lesson is 99.9. | focus: 0
-step: 2. Legal | A legal SLA is separate. | focus: 1
-step: 3. Data | There is no data yet. | focus: 2
-:::
 
 Do not send this YAML to a customer as if it were your SLA. An SLA is written with a lawyer and the product side. An SLO is an engineering target. They are different documents. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -160,53 +51,13 @@ Do not write a 100 percent SLO. That sets the budget to zero and stops every dep
 
 ### 3.2 Good events
 
-:::steps
-title: Good events
-subtitle: Like Razorpay and Good events
-nodes: Include | Exclude | Write
-captions: include | exclude | write
-pill: ok | focus
-step: 1. Include | Include user facing calls. | focus: 0
-step: 2. Exclude | Exclude health checks. | focus: 1
-step: 3. Write | Write the rule down. | focus: 2
-:::
-
 Do not include health-check traffic in the SLI, or the success ratio lies. Include the user facing API. Write the rule in one line so someone else uses the same formula tomorrow. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 In a multi-step checkout, put the SLI on the step the user feels, not on every internal hop. Hops are a tracing job. The SLI belongs to the user. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the YAML
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Read the YAML
-subtitle: Like Razorpay showing four keys
-nodes: Service | Objective | Window
-captions: service | objective | window
-pill: ok | focus
-step: 1. Service | The service is checkout. | focus: 0
-step: 2. Objective | The objective is 99.9. | focus: 1
-step: 3. Window | The window is 30d. | focus: 2
-:::
-
 ### 4.1 Keys
-
-:::steps
-title: Keys
-subtitle: Like Razorpay and Keys
-nodes: Service | Objective | Window
-captions: service | objective | window
-pill: ok | focus
-step: 1. Service | The service is checkout. | focus: 0
-step: 2. Objective | The objective is 99.9. | focus: 1
-step: 3. Window | The window is 30d. | focus: 2
-:::
 
 The YAML has service, indicator success_ratio, objective, window, and a note that this is an assumption. The example output says the same. There is no measured ratio. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ checkout is a lesson service. It is not a Razorpay product name. Put your own se
 
 ### 4.2 Alert later
 
-:::steps
-title: Alert later
-subtitle: Like Razorpay and Alert later
-nodes: Burn | Page | Choice
-captions: burn | page | choice
-pill: ok | focus
-step: 1. Burn | Burn is how fast the budget is used. | focus: 0
-step: 2. Page | Page when the burn is fast. | focus: 1
-step: 3. Choice | The threshold choice is yours. | focus: 2
-:::
-
 Burn rate says how fast the budget is being spent. Page on a fast burn, ticket on a slow burn. The sample has no burn number. The next chapter's alert is a different lesson threshold. Do not treat it as the SLO until you connect them. The output below is an example. This site did not start a Grafana or Prometheus process.
 
 Paging only on CPU, with no SLI, is common at the start and often useless. Success ratio first, then the alert. CPU can be a saturation signal, not the SLO. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Config
-subtitle: Like Razorpay reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Razorpay keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This SLO note is the shape of real config or exposition. If you see a number, treat it as a lesson line, not a live dashboard. This site does not start Prometheus or Grafana.
 
@@ -283,16 +95,6 @@ not a measured ratio
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Razorpay running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

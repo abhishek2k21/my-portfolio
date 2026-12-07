@@ -16,36 +16,7 @@ The programs run on an H2 memory database. The balances `100` and `40`, and the 
 
 ## 1. DriverManager and the URL
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: java se database URL khol kar connection leta hai.
-en: Swiggy opens a database URL from Java and takes a connection. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Open a session
-subtitle: Like Swiggy opening a connection from a URL
-nodes: URL | DriverManager | Connection
-captions: engine | lookup | session
-pill: ok | in memory
-step: 1. URL | jdbc:h2:mem is the engine and the place | focus: 0
-step: 2. Open | getConnection returns the session | focus: 1
-step: 3. Close | Try-with-resources closes the connection | focus: 2
-:::
-
 ### 1.1 The URL names the engine
-
-:::steps
-title: The URL names the engine
-subtitle: Like a worked trace of The URL names the engine
-nodes: DriverManager.getConnection | jdbc:h2:mem:inj | inj | try
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. DriverManager.getConnection | jdbc:h2:mem:inj means JDBC, engine H2, database in memory, name inj. | focus: 0
-step: 2. jdbc:h2:mem:inj | A memory database disappears when the last connection closes. | focus: 1
-step: 3. inj | That is why each program creates its table inside the same try. | focus: 2
-step: 4. try | A file URL would stay on disk. | focus: 3
-:::
 
 `DriverManager.getConnection` takes a string. That string is the URL. `jdbc:h2:mem:inj` means JDBC, engine H2, database in memory, name `inj`. A memory database disappears when the last connection closes. That is why each program creates its table inside the same `try`. A file URL would stay on disk. The lesson leaves no file, so it uses `mem`.
 
@@ -59,36 +30,7 @@ Try-with-resources does that close. A resource declared in `try (` closes when t
 
 ## 2. Statement and PreparedStatement
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: naam ko parameter bheje, SQL text mein jod kar nahi.
-en: Netflix sends a name as a parameter instead of gluing it into the SQL text. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Bind the value
-subtitle: Like Netflix sending the name as a parameter
-nodes: glued text | two names | placeholder
-captions: bad | both rows | count 0
-pill: bad | glued sql
-step: 1. Glue | The quote changes the shape of the SQL | focus: 0
-step: 2. Bad read | Both Asha and Rahul come back | focus: 1
-step: 3. Placeholder | The whole string is one name, and the count is 0 | focus: 2
-:::
-
 ### 2.1 The glued string changes the predicate
-
-:::steps
-title: The glued string changes the predicate
-subtitle: Like a worked trace of The glued string changes the predicate
-nodes: Statement | badName | x' OR '1'='1 | x
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Statement | The program glues the name between quotes. | focus: 0
-step: 2. badName | After the glue, the text is: name equals x, then OR '1'='1'. | focus: 1
-step: 3. x' OR '1'='1 | The second part is always true. | focus: 2
-step: 4. x | WHERE keeps true rows, so both students come back: Asha then Rahul, because of ORDER BY id. | focus: 3
-:::
 
 A `Statement` sends SQL as text. The program glues the name between quotes. The lesson's `badName` is `x' OR '1'='1`. After the glue, the text is: name equals `x`, then `OR '1'='1'`. The second part is always true. `WHERE` keeps true rows, so both students come back: Asha then Rahul, because of `ORDER BY id`. This is a local H2 lesson, not a live attack. The comment in the code says that.
 
@@ -143,36 +85,7 @@ safe
 
 ## 3. ResultSet and transactions
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: do balance updates ek saath commit kare ya dono rollback kare.
-en: IRCTC commits two balance updates together, or roll both back. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Roll both updates back
-subtitle: Like IRCTC rolling both updates back
-nodes: 100 and 40 | minus plus 30 | rollback
-captions: start | uncommitted | still 100 and 40
-pill: warn | not committed
-step: 1. Rows first | The table is already committed | focus: 0
-step: 2. Two updates | 30 leaves one row and lands on the other | focus: 1
-step: 3. Rollback | The print is 100 then 40 | focus: 2
-:::
-
 ### 3.1 next, getInt, and wasNull
-
-:::steps
-title: next, getInt, and wasNull
-subtitle: Like a worked trace of next, getInt, and wasNull
-nodes: ResultSet.next() | true | false | getString(1)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. ResultSet.next() | It returns when a row is there and when the rows are finished. | focus: 0
-step: 2. true | reads column 1 as an int. | focus: 1
-step: 3. false | right after that says whether the value was NULL. | focus: 2
-step: 4. getString(1) | This lesson checked two rows on H2. | focus: 3
-:::
 
 `ResultSet.next()` moves to the next row. It returns `true` when a row is there and `false` when the rows are finished. `getString(1)` reads column 1 as text. `getInt(1)` reads column 1 as an int. `getInt` also returns `0` for NULL. A stored `0` is `0` too. The two look the same. `wasNull()` right after that `get` says whether the value was NULL.
 
@@ -221,27 +134,9 @@ public class JdbcTx {
 
 ## 4. Batch and close order
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: i dish rows ek batch mein bhej hai.
-en: Uber sends many dish rows in one batch. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Two inserts, one batch
-subtitle: Like Uber sending two dishes in one batch
-nodes: addBatch | addBatch | executeBatch
-captions: Dosa | Idli | length 2
-pill: ok | sum 2
-step: 1. First row | id 1 Dosa goes into the batch | focus: 0
-step: 2. Second row | id 2 Idli is in the same batch | focus: 1
-step: 3. Execute | The array length is 2 and the sum is 2 | focus: 2
-:::
-
 ### 4.1 One round trip for two inserts
 
 ![One round trip, not a loop of statements](../../../assets/linkedin/n-plus-one-indexing.png)
-
 
 `addBatch` keeps the statement on a list. `executeBatch` sends that list together. The program inserts two rows: id `1` Dosa, id `2` Idli. `executeBatch` returns an `int[]`. The length is `2`, because there were two commands. H2 returns `1` for each successful insert here, so the sum is `2` as well. The two lines are that: length first, then the sum. The comment says the two inserts travel in one batch.
 
@@ -292,36 +187,7 @@ public class BatchDemo {
 
 ## 5. Pools and the N plus one loop
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: connections pool se reuse kare aur users ek join se laaye.
-en: Google Maps reuses connections from a pool and load users with one join. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Borrow, then return
-subtitle: Like Google Maps returning a connection to the pool
-nodes: pool | borrow | close
-captions: reuse | one session | back in the pool
-pill: ok | lesson size
-step: 1. Pool | A connection is reused instead of opened again | focus: 0
-step: 2. Cap | maximumPoolSize is a lesson default | focus: 1
-step: 3. Return | close puts the connection back in the pool | focus: 2
-:::
-
 ### 5.1 HikariCP reuses connections
-
-:::steps
-title: HikariCP reuses connections
-subtitle: Like a worked trace of HikariCP reuses connections
-nodes: maximumPoolSize | connectionTimeout | 10 | 30000
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. maximumPoolSize | A pool keeps open connections and lends one out. | focus: 0
-step: 2. connectionTimeout | Each request does not pay for a new TCP handshake. | focus: 1
-step: 3. 10 | HikariCP is a common library for that job. | focus: 2
-step: 4. 30000 | These three programs do not import it. | focus: 3
-:::
 
 A pool keeps open connections and lends one out. Each request does not pay for a new TCP handshake. HikariCP is a common library for that job. These three programs do not import it. The fence below is text, not a Java class, so it is not compiled. `maximumPoolSize` is the cap. `connectionTimeout` is how long a borrower waits when every connection is already out. A tutorial often starts near a small fixed size such as `10`. That `10` is a lesson default, not a company pool setting. `30000` milliseconds is a lesson default too, thirty seconds.
 

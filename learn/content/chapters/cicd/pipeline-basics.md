@@ -15,36 +15,7 @@ Is chapter mein aap pipeline padhna seekhoge, Jenkins install nahi karoge. Conti
 
 ## 1. Fixed order
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Fixed order
-subtitle: Jaise Swiggy ek order ticket dikhaye
-nodes: Change | Build | Test
-captions: change | build | test
-pill: ok | focus
-step: 1. Change | Naya commit line mein aata hai. | focus: 0
-step: 2. Build | Build us commit ko compile karti hai. | focus: 1
-step: 3. Test | Test tabhi chalta hai jab build pass ho. | focus: 2
-:::
-
 ### 1.1 Change, build, test
-
-:::steps
-title: Change, build, test
-subtitle: Jaise Swiggy aur Change, build, test
-nodes: Change | Build | Test
-captions: change | build | test
-pill: ok | focus
-step: 1. Change | Naya commit line mein aata hai. | focus: 0
-step: 2. Build | Build us commit ko compile karti hai. | focus: 1
-step: 3. Test | Test tabhi chalta hai jab build pass ho. | focus: 2
-:::
 
 Order hamesha upar se neeche padho: pehle change, phir build, phir test. Yeh order isliye fixed hai kyunki test us code pe chalna chahiye jo abhi compile hua hai, kisi purani folder pe nahi. Demo order service mein commit aata hai, compile hota hai, aur unit tests usi output pe chalte hain. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
 
@@ -52,53 +23,13 @@ Agar aap test ko build se pehle rakh doge to aap purana class file check karoge 
 
 ### 1.2 A failed step stops the line
 
-:::steps
-title: A failed step stops the line
-subtitle: Jaise Swiggy aur A failed step stops the line
-nodes: Pass | Fail | Next
-captions: pass | fail | next
-pill: ok | focus
-step: 1. Pass | Pass ka matlab agla step chal sakta hai. | focus: 0
-step: 2. Fail | Fail par line ruk jaati hai. | focus: 1
-step: 3. Next | Next step tab tak idle rehta hai. | focus: 2
-:::
-
 Jab unit test fail hota hai to package step start nahi hota. Yeh rukna hi pipeline ka sabse useful hissa hai, kyunki tooti hui jar kabhi artifact nahi banti. Socho kitchen mein cook ne order galat bola: packer bag pack nahi karta, ticket wapas jaati hai. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
 
 Log kabhi kabhi failed step ko skip karke aage badh jaate hain, aur wahi galti customer tak pahunchti hai. Aap aisa mat karo. Failure ka message padho, code theek karo, aur pipeline dubara chalao. Jab tak wahi step green na ho, agla step tumhare liye band hai. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
 
 ## 2. CI and the two CD words
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: CI and the two CD words
-subtitle: Jaise Swiggy roz ka chhota change dikhaye
-nodes: Commit | Merge | Check
-captions: commit | merge | check
-pill: ok | focus
-step: 1. Commit | Chhota commit roz aata hai. | focus: 0
-step: 2. Merge | Merge se code ek saath hota hai. | focus: 1
-step: 3. Check | Pipeline us merge ko check karti hai. | focus: 2
-:::
-
 ### 2.1 Continuous integration
-
-:::steps
-title: Continuous integration
-subtitle: Jaise Swiggy aur Continuous integration
-nodes: Commit | Merge | Check
-captions: commit | merge | check
-pill: ok | focus
-step: 1. Commit | Chhota commit roz aata hai. | focus: 0
-step: 2. Merge | Merge se code ek saath hota hai. | focus: 1
-step: 3. Check | Pipeline us merge ko check karti hai. | focus: 2
-:::
 
 CI ka matlab hai aap lambi alag branch ko hafton tak mat chhupao. Chhota change merge karo aur pipeline ko test karne do. Yeh isliye kaam karta hai kyunki chhota diff padhna aasan hai, aur fail hua test turant usi change ki taraf ishara karta hai. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
 
@@ -106,53 +37,13 @@ Agar paanch log alag se kaam karke ek din mein merge karte hain to conflicts aur
 
 ### 2.2 Delivery and deployment
 
-:::steps
-title: Delivery and deployment
-subtitle: Jaise Swiggy aur Delivery and deployment
-nodes: Artifact | Ready | Deploy
-captions: artifact | ready | deploy
-pill: ok | focus
-step: 1. Artifact | Artifact wahi tested file hai. | focus: 0
-step: 2. Ready | Ready ka matlab deploy ho sakti hai. | focus: 1
-step: 3. Deploy | Deploy ka matlab users tak jaana. | focus: 2
-:::
-
 Continuous Delivery mein pipeline artifact ko itna aage le jaati hai ki deploy ek socha hua click reh jaata hai. Continuous Deployment mein woh click bhi pipeline karti hai. Dono ko ek hi CD mat bulao, kyunki interview mein yeh farak seedha sawal hota hai. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
 
 Beginner ke liye pehla target delivery hai: test pass ho, artifact save ho, aur deploy ka button alag ho. Automatic deploy tab add karna jab aap failure ko jaldi rollback kar sako. Jab tak rollback clear nahi hai, har deploy ko ek insaan ki haan chahiye. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
 
 ## 3. What stays out of the file
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: What stays out of the file
-subtitle: Jaise Swiggy ek khali secret box dikhaye
-nodes: File | Secret | Store
-captions: file | secret | store
-pill: ok | focus
-step: 1. File | File git mein rehti hai. | focus: 0
-step: 2. Secret | Secret file mein nahi likhte. | focus: 1
-step: 3. Store | Store credential ko alag rakhta hai. | focus: 2
-:::
-
 ### 3.1 No secrets in git
-
-:::steps
-title: No secrets in git
-subtitle: Jaise Swiggy aur No secrets in git
-nodes: File | Secret | Store
-captions: file | secret | store
-pill: ok | focus
-step: 1. File | File git mein rehti hai. | focus: 0
-step: 2. Secret | Secret file mein nahi likhte. | focus: 1
-step: 3. Store | Store credential ko alag rakhta hai. | focus: 2
-:::
 
 Pipeline file git mein jaati hai, isliye usme password, token, ya private key mat likho. Jo bhi git history mein ek baar chala gaya, use mitaana mushkil hai. Credential ka naam rakh sakte ho, jaise demo-token-id, lekin value Jenkins ke credential store mein rehti hai. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
 
@@ -160,53 +51,13 @@ Log mein secret print karna bhi wahi galti hai, kyunki build log aksar team ke s
 
 ### 3.2 Demo names stay obvious
 
-:::steps
-title: Demo names stay obvious
-subtitle: Jaise Swiggy aur Demo names stay obvious
-nodes: Demo | Real | Replace
-captions: demo | real | replace
-pill: ok | focus
-step: 1. Demo | Demo naam fake hona chahiye. | focus: 0
-step: 2. Real | Real naam baad mein aata hai. | focus: 1
-step: 3. Replace | Replace tab karo jab tool install ho. | focus: 2
-:::
-
 Sample mein job ka naam hello-pipeline hai, aur branch main hai. Yeh naam seekhne ke liye hain, kisi company ke andar ka naam nahi. Jab aap apni repo mein copy karo to naam badal dena, lekin pehle shape samajh lo: trigger, job, phir steps. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
 
 Agar naam itna asli lage ki koi use production samajh le, to woh dangerous copy ban jaati hai. Isliye demo, example, ya placeholder shabd file mein rehne do jab tak aap sirf padh rahe ho. Tool chalane se pehle har naam ek baar check karo. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
 
 ## 4. How you read the sample
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: How you read the sample
-subtitle: Jaise Swiggy ek chhoti workflow file dikhaye
-nodes: Name | Job | Step
-captions: name | job | step
-pill: ok | focus
-step: 1. Name | Name file ko pehchanta hai. | focus: 0
-step: 2. Job | Job ek runner pe chalti hai. | focus: 1
-step: 3. Step | Step ek command hai. | focus: 2
-:::
-
 ### 4.1 Top to bottom
-
-:::steps
-title: Top to bottom
-subtitle: Jaise Swiggy aur Top to bottom
-nodes: Name | Job | Step
-captions: name | job | step
-pill: ok | focus
-step: 1. Name | Name file ko pehchanta hai. | focus: 0
-step: 2. Job | Job ek runner pe chalti hai. | focus: 1
-step: 3. Step | Step ek command hai. | focus: 2
-:::
 
 Neeche wali file ek chhoti GitHub Actions workflow hai. Upar name hai, phir trigger workflow_dispatch hai, matlab koi insaan use haath se start karta hai. Phir ek job hai jo ubuntu-latest runner pe chalti hai, aur do steps echo se build aur test likhte hain. Syntax ka page yahan hai: [Understand GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions). File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
 
@@ -214,54 +65,15 @@ Echo asli compile nahi karta. Woh isliye hai taaki aap step ka order dekh sako b
 
 ### 4.2 Example output is not a live run
 
-:::steps
-title: Example output is not a live run
-subtitle: Jaise Swiggy aur Example output is not a live run
-nodes: File | Log | Compare
-captions: file | log | compare
-pill: ok | focus
-step: 1. File | File text hai. | focus: 0
-step: 2. Log | Log example hai. | focus: 1
-step: 3. Compare | Compare tab karo jab tool ho. | focus: 2
-:::
-
 Output fence mein jo lines hain woh example hain. Is site ne GitHub ko call nahi kiya, aur aapka laptop bhi yahan se workflow nahi chala raha. Aap lines ko file ke steps se match karo: pehli line build step hai, doosri test step hai. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
 
 Jab aap khud workflow chalaoge tab log lamba hoga, timestamps honge, aur runner ka setup dikhega. Example ko us pure log ka substitute mat samajhna. Use sirf itna dekhna hai ki kaun sa step kaun sa message deta hai. Extra lines aayengi, order wahi rehna chahiye. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
 
 ## 5. Commands aur config
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Swiggy config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Swiggy config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh GitHub Actions workflow asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
 
@@ -287,16 +99,6 @@ test step
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Swiggy ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

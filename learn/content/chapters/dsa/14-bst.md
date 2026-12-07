@@ -18,37 +18,20 @@ Do poori files hain. `BstDemo` insert, inorder, aur do search dikhata hai. `BstM
 
 Backend mein yahi idea index ka cousin hai. Chhota id left partition mein, bada id right partition mein. Interview mein BST ka pehla sawal bhi yahi hota hai: insert ke baad shape kya bani, aur search ne kaun sa raasta chhoda. Yahan ki `else` line barabar key ko right mein bhejti hai. Is chapter ke numbers sab alag hain, phir bhi woh line padhni hai.
 
+:::diagram
+title: Left chhota, right bada
+caption: 8 ke left mein 1, 3, 6 hain, sab 8 se chhote. Right mein 10 aur 14 hain, dono 8 se bade. 6, 3 ke right pe hai aur phir bhi 8 se chhota hai.
+node: 8 | 8
+node: 3 | 3 | 8
+node: 10 | 10 | 8
+node: 1 | 1 | 3
+node: 6 | 6 | 3
+node: 14 | 14 | 10
+:::
+
 ## 1. The order rule
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: prices is tarah rakhta hai ki chhoti price left mein ho aur jo chhoti nahi woh right mein.
-en: IRCTC stores prices so a smaller price sits to the left and a price that is not smaller sits to the right. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Price on the correct side
-subtitle: Jaise IRCTC chhoti price ko left rakhe
-nodes: Smaller | Price | Larger
-captions: left tree | this node | right tree
-pill: ok | rule
-step: 1. Compare | Nayi price current price se chhoti hai ya nahi | focus: 0
-step: 2. Place | Chhoti left jaati hai, jo chhoti nahi woh right | focus: 1
-step: 3. Larger | "Price on the correct side" mein Larger aakhri stop hai, Price ke baad. Neeche likha "right tree" batata hai ki is stop pe kya dekhna hai: Larger ka matlab yahan right tree hai. | focus: 2
-:::
-
 ### 1.1 Smaller goes left
-
-:::steps
-title: Smaller goes left
-subtitle: Jaise Smaller goes left ko chhote example se trace karo
-nodes: Smaller | goes | left
-captions: shuru | check | result
-pill: ok | trace
-step: 1. Smaller | Har node pe wahi rule hota hai, sirf root pe nahi. | focus: 0
-step: 2. goes | Jo key node ki value se chhota hai, woh left child ke tree mein jaayega. | focus: 1
-step: 3. left | Jo left ke andar hai, uske apne children pe bhi yahi rule lagega. | focus: 2
-:::
 
 Har node pe wahi rule hota hai, sirf root pe nahi. Jo key node ki value se chhota hai, woh left child ke tree mein jaayega. Jo left ke andar hai, uske apne children pe bhi yahi rule lagega. Matlab left ka poora hissa current value se chhota rehta hai. Yeh wada toot jaaye to search ka raasta jhoot bolne lagta hai.
 
@@ -88,37 +71,7 @@ Yeh rule heap ka rule nahi hai. Heap agle chapter mein aayega. Wahan parent chil
 
 ## 2. Insert and search
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek price dhoondhte waqt poori list na ghum kar left ya right raasta chun hai.
-en: Uber searches for a price by choosing the left path or the right path instead of scanning every stored price. That is a public search idea, not a private Uber number. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Find one price
-subtitle: Jaise Uber ek price left ya right se dhoondhe
-nodes: Price | Left | Right
-captions: compare | smaller | not smaller
-pill: ok | search
-step: 1. Insert | Null mile to wahan naya price node banta hai | focus: 0
-step: 1. Search | Price mil jaaye to true, raasta khatam ho to false | focus: 0
-step: 2. Left | "Find one price" mein Left Price aur Right ke beech hai. Neeche likha "smaller" batata hai ki is stop pe kya dekhna hai: Left ka matlab yahan smaller hai. | focus: 1
-step: 3. Right | "Find one price" mein Right aakhri stop hai, Left ke baad. Neeche likha "not smaller" batata hai ki is stop pe kya dekhna hai: Right ka matlab yahan not smaller hai. | focus: 2
-:::
-
 ### 2.1 Walk down
-
-:::steps
-title: Walk down
-subtitle: Jaise Walk down ko chhote example se trace karo
-nodes: insert | n | return new BstNode(v) | n.left = insert(n.left, v)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. insert | Insert ek walk hai jo null tak jaati hai, aur null ki jagah naya node bana deti hai. | focus: 0
-step: 2. n | insert pehli line: agar n null hai to return new BstNode(v). | focus: 1
-step: 3. return new BstNode(v) | Yahi naya key ka ghar hai. | focus: 2
-step: 4. n.left = insert(n.left, v) | Agar node maujood hai aur value chhoti hai, to n.left = insert(n.left, v). | focus: 3
-:::
 
 Insert ek walk hai jo null tak jaati hai, aur null ki jagah naya node bana deti hai. `insert` pehli line: agar `n` null hai to `return new BstNode(v)`. Yahi naya key ka ghar hai. Agar node maujood hai aur value chhoti hai, to `n.left = insert(n.left, v)`. Badi ya barabar ho to `n.right = insert(n.right, v)`. Ant mein method `n` return karti hai, wahi node jis pe woh call aayi thi.
 
@@ -190,37 +143,7 @@ Pehli line inorder hai. Doosri line search 8 hai. Teesri line search 3 hai. `tru
 
 ## 3. Inorder and minimum
 
-:::company
-name: Google Maps
-hi: Google Maps inorder walk se prices ko chhote se bade order mein padh hai. Sabse chhoti price leftmost node pe milti hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
-en: Google Maps reads stored prices from small to large with an inorder walk, and the smallest price would be the leftmost node. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Sorted prices
-subtitle: Jaise Google Maps inorder se sorted prices dikhaye
-nodes: Leftmost | Inorder | Root
-captions: minimum | small to large | first insert
-pill: ok | sorted
-step: 2. Inorder | Pehle left, phir price, phir right | focus: 1
-step: 2. Minimum | Left chalte raho jab tak aur left na bache | focus: 1
-step: 1. Leftmost | "Sorted prices" mein Leftmost pehla stop hai, Inorder se pehle. Neeche likha "minimum" batata hai ki is stop pe kya dekhna hai: Leftmost ka matlab yahan minimum hai. | focus: 0
-step: 3. Root | "Sorted prices" mein Root aakhri stop hai, Inorder ke baad. Neeche likha "first insert" batata hai ki is stop pe kya dekhna hai: Root ka matlab yahan first insert hai. | focus: 2
-:::
-
 ### 3.1 Inorder is sorted
-
-:::steps
-title: Inorder is sorted
-subtitle: Jaise Inorder is sorted ko chhote example se trace karo
-nodes: 5 | inorder(5) | inorder(2) | inorder(1)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 5 | Inorder wahi walk hai jo pichhle chapter mein thi: pehle left, phir node, phir right. | focus: 0
-step: 2. inorder(5) | BST pe yeh walk keys ko chhote se bade ki taraf likhti hai. | focus: 1
-step: 3. inorder(2) | Left ka poora hissa pehle print hota hai, aur woh hissa current se chhota hai. | focus: 2
-step: 4. inorder(1) | Phir right, jo current se bada hai. | focus: 3
-:::
 
 Inorder wahi walk hai jo pichhle chapter mein thi: pehle left, phir node, phir right. BST pe yeh walk keys ko chhote se bade ki taraf likhti hai. Wajah rule hai. Left ka poora hissa pehle print hota hai, aur woh hissa current se chhota hai. Phir current. Phir right, jo current se bada hai. Yahi baat har node pe lagti hai, isliye poori line sorted hoti hai.
 
@@ -282,24 +205,6 @@ Pehli line leftmost key hai. Doosri line root ki value hai. Insert order `7, 3, 
 
 ## 4. Delete
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: sorted price tree se ek band restaurant hata hai, aur baaki prices ka order na toote.
-en: Zomato removes one closed restaurant from a price-sorted tree and keep the remaining prices in order. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Remove one key
-subtitle: Jaise Zomato ek band restaurant ko sorted tree se hataye
-nodes: Leaf 1 | Node 8 | Node 2 | Missing 4
-captions: no child | successor 9 | successor 3 | still there
-pill: ok | order holds
-step: 1. Leaf | 1 ka koi child nahi, uski jagah null aa jaati hai | focus: 0
-step: 2. Two children | 8 ki jagah right ka sabse chhota, 9, aa jaata hai | focus: 1
-step: 3. One child | 2 ka left pehle hi hat chuka, isliye 3 upar aa jaata hai | focus: 2
-step: 4. Missing | 4 tree mein hai hi nahi, line wahi rehti hai | focus: 3
-:::
-
 Insert aur search ke baad teesra kaam delete hai. Key hatani hai, aur jo nodes bachte hain unpe BST ka rule zinda rehna chahiye: chhota left, jo chhota nahi woh right. Teen shapes hain. Leaf, ek child, aur do children. Sample tree insert order `5, 2, 8, 1, 3, 7, 9` se banta hai.
 
 ```text
@@ -312,18 +217,6 @@ Inorder shuru mein `1 2 3 5 7 8 9` hai. Delete ke baad bhi inorder sorted rehni 
 
 ### 4.1 A leaf, and one child
 
-:::steps
-title: A leaf, and one child
-subtitle: Jaise A leaf, and one child ko chhote example se trace karo
-nodes: 1 | 2 | null | 2 3 5 7 8 9
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1 | Leaf ka koi child nahi hota. | focus: 0
-step: 2. 2 | Use hatane ka matlab uske parent ka left kar dena hai. | focus: 1
-step: 3. null | Program pehle poori line print karta hai, phir delete karke doosri line. | focus: 2
-step: 4. 2 3 5 7 8 9 | Ek child wale node pe bacha hua child upar aa jaata hai. | focus: 3
-:::
-
 Leaf ka koi child nahi hota. `1` leaf hai. Use hatane ka matlab uske parent `2` ka left `null` kar dena hai. Naya node nahi aata. Inorder `2 3 5 7 8 9` ho jaati hai. Program pehle poori line print karta hai, phir `1` delete karke doosri line.
 
 Ek child wale node pe bacha hua child upar aa jaata hai. Is drawing mein `7` ka koi child nahi, woh leaf hai. Socho `7` ke right mein `9` hota aur left null hota, to `7` hatane pe `8` ka left seedha `9` ho jaata. Code yahi karta hai: left null ho to right return karo, right null ho to left return karo. Parent us return ko apni link mein rakh leta hai. Is sample ka pehla delete leaf hai, taaki line `2 3 5 7 8 9` seedhi dikhe.
@@ -331,18 +224,6 @@ Ek child wale node pe bacha hua child upar aa jaata hai. Is drawing mein `7` ka 
 `min` wali walk yahan kaam aati hai, lekin leaf case mein nahi. Leaf case sirf null return karta hai. Khaali tree pe delete null return karti hai. `main` us null ko root bana de to tree khatam. Is file ka root `5` ant tak zinda rehta hai, kyunki `5` delete nahi hota.
 
 ### 4.2 Two children, and a missing key
-
-:::steps
-title: Two children, and a missing key
-subtitle: Jaise Two children, and a missing key ko chhote example se trace karo
-nodes: 8 | 7 | 9 | 2 3 5 7 9
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 8 | Do children hon to node ko seedha null nahi kar sakte. | focus: 0
-step: 2. 7 | Left aur right dono ko kahin lagana padega. | focus: 1
-step: 3. 9 | Rule yeh hai: right subtree ka sabse chhota key, yaani inorder successor, is node ki value ki jagah aa jaata hai. | focus: 2
-step: 4. 2 3 5 7 9 | Phir us successor ko right subtree se hata do. | focus: 3
-:::
 
 Do children hon to node ko seedha null nahi kar sakte. Left aur right dono ko kahin lagana padega. Rule yeh hai: right subtree ka sabse chhota key, yaani inorder successor, is node ki value ki jagah aa jaata hai. Phir us successor ko right subtree se hata do. Successor ka left hamesha null hota hai, kyunki woh leftmost hai. Isliye uski delete leaf wali ya ek-child wali hai. Do children wala case dobara nahi khulta.
 

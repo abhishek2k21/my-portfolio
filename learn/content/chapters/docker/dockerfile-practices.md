@@ -15,36 +15,7 @@ Achhi aadat chhoti hai. Base tag pin karo, latest mat chhodo. Jo kam badalta hai
 
 ## 1. FROM aur context
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Dockerfile mein base image pin kar sakti hai. Yeh Zomato ka private file nahi hai, sirf Dockerfile ki aadat hai.
-en: A team like Zomato can pin a base image in a Dockerfile. This is not a private file from Zomato. It is an ordinary Dockerfile habit.
-:::
-
-:::steps
-title: FROM aur context
-subtitle: Jaise Zomato FROM aur context dikhaye
-nodes: From | Tag | Digest
-captions: base | pin | lock
-pill: ok | focus
-step: 1. From | FROM pehli instruction honi chahiye. | focus: 0
-step: 2. Tag | Tag version hai, latest nahi. | focus: 1
-step: 3. Digest | Digest bytes lock karta hai. | focus: 2
-:::
-
 ### 1.1 Base pin karo
-
-:::steps
-title: Base pin karo
-subtitle: Jaise Zomato aur Base pin karo
-nodes: From | Tag | Digest
-captions: base | pin | lock
-pill: ok | focus
-step: 1. From | FROM pehli instruction honi chahiye. | focus: 0
-step: 2. Tag | Tag version hai, latest nahi. | focus: 1
-step: 3. Digest | Digest bytes lock karta hai. | focus: 2
-:::
 
 eclipse-temurin:21-jre ka matlab hai Java 21 ka runtime, compiler nahi. JDK build machine pe chahiye, final image pe aksar nahi. Multi-stage chapter compiler ko alag stage mein rakhega. Abhi ek stage kaafi hai. latest likhne se aaj ki build aur kal ki build alag base le sakti hain. 21-jre bhi tag hai aur move ho sakta hai, lekin woh latest se zyada stable hai. Production mein digest better hai. Is lesson mein tag pin kaafi hai. ARG se version variable bana sakte ho, lekin pehle simple FROM likhna seekho.
 
@@ -52,53 +23,13 @@ docker build -t demo-api:1 . last dot context hai, current folder. Docker us fol
 
 ### 1.2 COPY aur RUN
 
-:::steps
-title: COPY aur RUN
-subtitle: Jaise Zomato aur COPY aur RUN
-nodes: Copy | Run | Order
-captions: files | cmd | cache
-pill: ok | focus
-step: 1. Copy | COPY context se image mein file lata hai. | focus: 0
-step: 2. Run | RUN build ke dauran command chalata hai. | focus: 1
-step: 3. Order | Kam badalne wali line pehle likho. | focus: 2
-:::
-
 COPY app.jar app.jar context ki app.jar ko WORKDIR mein rakhta hai. Source context ke andar honi chahiye. RUN useradd ... image ke andar user banata hai. Woh command build time pe chalti hai, container start pe nahi. Har RUN nayi layer hai. Ek RUN mein && se commands jodna tab useful hai jab aap ek hi layer chahte ho, jaise package install aur cleanup. Alag RUN cleanup purani layer mein package cache chhod sakta hai. Java demo mein useradd aur chown ek RUN mein hain. Shell chapter wala && yahan bhi kaam karta hai.
 
 ADD COPY jaisa hai aur URL ya tar extract bhi kar sakta hai. Roz ke kaam mein COPY likho, taaki koi surprise extract na ho. WORKDIR /app baad ki COPY aur RUN ko us folder mein rakhta hai. Bina WORKDIR ke paths absolute likhne padte hain aur galti hoti hai. ENV APP_MODE=demo image mein default rakhta hai. Runtime pe docker run -e APP_MODE=demo override kar sakta hai. Secret ko ENV mein bake mat karo. Demo word theek hai. Asli token runtime pe aayega, file mein commit nahi.
 
 ## 2. User aur start
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Dockerfile mein base image pin kar sakti hai. Yeh Zomato ka private file nahi hai, sirf Dockerfile ki aadat hai.
-en: A team like Zomato can pin a base image in a Dockerfile. This is not a private file from Zomato. It is an ordinary Dockerfile habit.
-:::
-
-:::steps
-title: User aur start
-subtitle: Jaise Zomato User aur start dikhaye
-nodes: User | Port | Own
-captions: uid | 8080 | files
-pill: ok | focus
-step: 1. User | USER appuser process ka uid set karta hai. | focus: 0
-step: 2. Port | 1024 se upar port non-root sun sakta hai. | focus: 1
-step: 3. Own | App ko sirf apni files ki ownership chahiye. | focus: 2
-:::
-
 ### 2.1 Root mat chalao
-
-:::steps
-title: Root mat chalao
-subtitle: Jaise Zomato aur Root mat chalao
-nodes: User | Port | Own
-captions: uid | 8080 | files
-pill: ok | focus
-step: 1. User | USER appuser process ka uid set karta hai. | focus: 0
-step: 2. Port | 1024 se upar port non-root sun sakta hai. | focus: 1
-step: 3. Own | App ko sirf apni files ki ownership chahiye. | focus: 2
-:::
 
 Agar USER na likho, process root bankar start hota hai. Container ke andar root host root nahi hota jab user namespace ho, lekin default pe kai setups mein container root host pe bhi powerful hota hai. Simple rule: app user alag banao. Port 80 ya 443 bind karne ke liye root chahiye ho sakta hai. Isliye app ko 8080 pe sunao aur host ka 80 reverse proxy se map karo. Official nginx aksar root se start hota hai taaki woh 80 bind kar sake. Use copy karke har app ko root mat banao. Java sample 8080 aur uid 10001 use karta hai.
 
@@ -106,53 +37,13 @@ useradd --uid 10001 appuser image mein user banata hai. Numeric USER 10001 bhi c
 
 ### 2.2 Exec form
 
-:::steps
-title: Exec form
-subtitle: Jaise Zomato aur Exec form
-nodes: Json | Shell | Signal
-captions: exec | wrap | pid1
-pill: ok | focus
-step: 1. Json | JSON array exec form hai. | focus: 0
-step: 2. Shell | Shell form beech mein sh -c lagata hai. | focus: 1
-step: 3. Signal | Exec form signal seedha app tak pahunchata hai. | focus: 2
-:::
-
 ENTRYPOINT ["java", "-jar", "app.jar"] exec form hai. Java PID 1 banta hai. docker stop SIGTERM usi process ko bhejta hai. Shell form ENTRYPOINT java -jar app.jar shell ko PID 1 bana deta hai aur java uska child hota hai. Shell signal ko child tak forward na kare to stop 10 second baad SIGKILL kar deta hai. App ko saaf band hone ka mauka nahi milta. Isliye JSON array likho. CMD bhi exec form mein ho sakta hai. ENTRYPOINT fixed command hai. CMD default arguments hain, jo docker run ke end pe override ho sakte hain.
 
 nginx ko foreground mein daemon off chahiye, warna woh background mein chala jaata hai aur container exit ho jaata hai. Woh pehle chapter ka rule hai: main process zinda raho. Java -jar foreground hai, extra flag nahi chahiye. HEALTHCHECK Dockerfile mein ho sakta hai, lekin woh orchestration ka topic hai. Abhi start command sahi karo. Logs stdout pe honi chahiye, file mein nahi, taaki docker logs unhe dikha sake. File log container ke andar atak jaata hai jab tak aap volume na lagao.
 
 ## 3. Build command
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Dockerfile mein base image pin kar sakti hai. Yeh Zomato ka private file nahi hai, sirf Dockerfile ki aadat hai.
-en: A team like Zomato can pin a base image in a Dockerfile. This is not a private file from Zomato. It is an ordinary Dockerfile habit.
-:::
-
-:::steps
-title: Build command
-subtitle: Jaise Zomato Build command dikhaye
-nodes: Tag | Dot | File
-captions: -t | ctx | -f
-pill: ok | focus
-step: 1. Tag | -t image ko naam deta hai. | focus: 0
-step: 2. Dot | Aakhri dot context folder hai. | focus: 1
-step: 3. File | -f doosri Dockerfile choose karta hai. | focus: 2
-:::
-
 ### 3.1 Tag aur context
-
-:::steps
-title: Tag aur context
-subtitle: Jaise Zomato aur Tag aur context
-nodes: Tag | Dot | File
-captions: -t | ctx | -f
-pill: ok | focus
-step: 1. Tag | -t image ko naam deta hai. | focus: 0
-step: 2. Dot | Aakhri dot context folder hai. | focus: 1
-step: 3. File | -f doosri Dockerfile choose karta hai. | focus: 2
-:::
 
 docker build -t demo-api:1 . current folder se image banata hai aur use demo-api:1 naam deta hai. Dockerfile naam ka file expected hai. Agar naam aur ho to -f path do. Context bhejna slow hota hai jab .git ya node_modules andar ho. dockerignore usko rokta hai. Build output mein steps dikhte hain, CACHED jab layer reuse hui. CACHED ka matlab purani layer theek thi. Source change ke baad COPY ke baad ke steps cache nahi rehte. Agle chapter layers ko detail mein kholega. Yahan command ka shape yaad rakho.
 
@@ -160,53 +51,13 @@ Build success ka matlab container chal raha hai, yeh nahi. Aapko docker run --rm
 
 ### 3.2 Review checklist
 
-:::steps
-title: Review checklist
-subtitle: Jaise Zomato aur Review checklist
-nodes: Pin | User | Exec
-captions: base | not-root | json
-pill: ok | focus
-step: 1. Pin | FROM pinned hai. | focus: 0
-step: 2. User | USER root nahi hai. | focus: 1
-step: 3. Exec | ENTRYPOINT JSON array hai. | focus: 2
-:::
-
 Pull request mein Dockerfile ko teen sawal se padho. Base latest to nahi? Process root to nahi? Start command shell form to nahi? Phir context: kya .env copy ho rahi hai? Kya RUN ke andar curl | bash hai jo aapne verify nahi kiya? Pipe se install common hai aur supply chain risk hai. Is course mein useradd seedha hai, koi remote script nahi. Agar aapko package chahiye to pin karo aur cleanup usi RUN mein karo. Reviewer ko layer count se zyada yeh sawal matter karte hain.
 
 Dockerfile ko git mein rakho. Image ko git mein mat rakho. Image registry ya local cache mein rehti hai. docker save tar banata hai, jo kabhi kabhi transfer ke liye hota hai, source control ke liye nahi. Tar bada hota hai aur diff nahi dikhta. Source of truth Dockerfile hai. Build reproducible honi chahiye. Agar sirf aapke laptop pe image hai aur Dockerfile nahi, to doosra insaan use dobara nahi bana sakta. Assignment mein file likho, chahe build na chale.
 
 ## 4. Chhoti image
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Dockerfile mein base image pin kar sakti hai. Yeh Zomato ka private file nahi hai, sirf Dockerfile ki aadat hai.
-en: A team like Zomato can pin a base image in a Dockerfile. This is not a private file from Zomato. It is an ordinary Dockerfile habit.
-:::
-
-:::steps
-title: Chhoti image
-subtitle: Jaise Zomato Chhoti image dikhaye
-nodes: Jre | Jdk | Size
-captions: run | build | less
-pill: ok | focus
-step: 1. Jre | Final image mein runtime kaafi hai. | focus: 0
-step: 2. Jdk | Compiler build stage mein rehta hai. | focus: 1
-step: 3. Size | Kam tools ka matlab chhota attack surface. | focus: 2
-:::
-
 ### 4.1 JRE, JDK nahi
-
-:::steps
-title: JRE, JDK nahi
-subtitle: Jaise Zomato aur JRE, JDK nahi
-nodes: Jre | Jdk | Size
-captions: run | build | less
-pill: ok | focus
-step: 1. Jre | Final image mein runtime kaafi hai. | focus: 0
-step: 2. Jdk | Compiler build stage mein rehta hai. | focus: 1
-step: 3. Size | Kam tools ka matlab chhota attack surface. | focus: 2
-:::
 
 JDK mein compiler aur extra tools hote hain. Production container ko javac nahi chahiye. JRE ya distroless-style runtime kaafi hai. Is sample mein eclipse-temurin:21-jre hai. Agar aap JDK base use karoge to image badi hogi aur usme aise tools honge jo attack mein kaam aate hain. Size sirf disk nahi hai. Kam binaries ka matlab kam cheezein exploit ke liye. Multi-stage is idea ko poora karega: build JDK se, run JRE se. Abhi ek stage mein bhi galat base mat chuno.
 
@@ -214,54 +65,15 @@ Alpine chhoti hoti hai aur musl libc use karti hai. Kuch Java builds uspe ajeeb 
 
 ### 4.2 Ignore list
 
-:::steps
-title: Ignore list
-subtitle: Jaise Zomato aur Ignore list
-nodes: Git | Env | Jar
-captions: skip | skip | keep
-pill: ok | focus
-step: 1. Git | .git context mein nahi jaana chahiye. | focus: 0
-step: 2. Env | .env secret le ja sakta hai. | focus: 1
-step: 3. Jar | Woh jar ignore mat karo jise COPY karna hai. | focus: 2
-:::
-
 .dockerignore ki har line ek pattern hai. *.env saari env files hataata hai. secrets/ folder hataata hai. ! se aap exception rakh sakte ho, lekin pehle simple list rakho. Build context ka size docker build ke start pe dikhta hai. Agar woh hundreds of megabytes hai aur project chhota hai, ignore toot gaya hai. node_modules ya target ko ignore karo jab aap container ke andar build karte ho. Agar aap bahar jar bana kar COPY karte ho, to app.jar ignore mat karna. Dono styles valid hain. Sample bahar bani jar copy karta hai.
 
 Context mein secret aa bhi jaaye to layer usse hamesha ke liye rakh sakti hai. Ignore pehli line of defense hai. Doosri yeh hai ki RUN ke andar secret print mat karo. Build log CI mein save hota hai. docker history bhi ENV dikha sakta hai. Isliye password ENV mat banao. Demo APP_MODE theek hai. Agar team build-time secret maange, BuildKit ka secret mount alag feature hai. Use tab seekho jab basic Dockerfile clear ho. Abhi ignore aur runtime -e kaafi hain.
 
 ## 5. Commands aur config
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Dockerfile mein base image pin kar sakti hai. Yeh Zomato ka private file nahi hai, sirf Dockerfile ki aadat hai.
-en: A team like Zomato can pin a base image in a Dockerfile. This is not a private file from Zomato. It is an ordinary Dockerfile habit.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Zomato config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Zomato config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh ek stage ki image hai. app.jar aapko khud rakhna hoga, warna build COPY pe fail hogi. UID 10001 demo hai. Secret is file mein nahi hai.
 
@@ -295,16 +107,6 @@ Successfully tagged demo-api:1
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Zomato ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

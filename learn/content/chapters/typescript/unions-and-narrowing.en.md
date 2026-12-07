@@ -15,53 +15,13 @@ Say the trap out loud so you can hear it. Code reads a UPI id on a value that mi
 
 ## 1. Several shapes
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a payment status that is paid, failed, or pending. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Several shapes
-subtitle: Like PhonePe showing how one payment can be several shapes
-nodes: Or | Both | One
-captions: two types | open | after
-pill: ok | focus
-step: 1. Or | A union means one type or another. | focus: 0
-step: 2. Both | Both shapes stay open before a test. | focus: 1
-step: 3. One | One shape remains after the test. | focus: 2
-:::
-
 ### 1.1 What a union means
-
-:::steps
-title: What a union means
-subtitle: Like PhonePe and What a union means
-nodes: Or | Both | One
-captions: two types | open | after
-pill: ok | focus
-step: 1. Or | A union means one type or another. | focus: 0
-step: 2. Both | Both shapes stay open before a test. | focus: 1
-step: 3. One | One shape remains after the test. | focus: 2
-:::
 
 Union syntax is the idea to name first. You can think of a union as a list joined by or, such as number or a payment object. A PhonePe screen can receive 80 as a number or an object that carries a UPI id. If a line reads a field that only the object has, that line must sit under a test. At compile time the checker remembers the whole list. At runtime only the actual value exists, which is why the test is still required. When you speak, keep the whole list separate from the actual value.
 
 Retire this slip before it becomes a habit. A union is treated as an intersection, so the code expects every field of every member at once. The word or got replaced in the reader's head by and, and then every shape looks required. Say or out loud. A value is one member at a time, never the sum of all members. A payment is not a number and a UPI id together. It is a number or an object that has the id. A union is or. Only one member is present, so I narrow before I use a member's field.
 
 ### 1.2 A literal status
-
-:::steps
-title: A literal status
-subtitle: Like PhonePe and A literal status
-nodes: paid | failed | pending
-captions: id | reason | wait
-pill: ok | focus
-step: 1. paid | The paid branch prints the payment id. | focus: 0
-step: 2. failed | The failed branch prints the reason. | focus: 1
-step: 3. pending | The pending branch prints only a wait label. | focus: 2
-:::
 
 Give the picture a name before you touch the tools. The name is A literal union. A literal union lists exact values, such as paid, failed, and pending, instead of every possible string. A PhonePe result with kind paid prints narrowed:paid:p9, and kind failed prints the bank reason. Pass a kind that is not in the list only in your head. A checker would mark that call before a run. Equality on kind is the narrow. Inside the paid branch the id is safe to read, and the reason is not part of that shape. When you speak, keep any string separate from three literals.
 
@@ -92,53 +52,13 @@ narrowed:pending
 
 ## 2. Tools for narrowing
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a payment status that is paid, failed, or pending. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Tools for narrowing
-subtitle: Like PhonePe showing how typeof and equality pick a branch
-nodes: Value | typeof | Math
-captions: in | tag | inside
-pill: ok | focus
-step: 1. Value | The value might be a number or an object. | focus: 0
-step: 2. typeof | typeof reports the tag at runtime. | focus: 1
-step: 3. Math | The math lives only inside the number branch. | focus: 2
-:::
-
 ### 2.1 typeof
-
-:::steps
-title: typeof
-subtitle: Like PhonePe and typeof
-nodes: Value | typeof | Math
-captions: in | tag | inside
-pill: ok | focus
-step: 1. Value | The value might be a number or an object. | focus: 0
-step: 2. typeof | typeof reports the tag at runtime. | focus: 1
-step: 3. Math | The math lives only inside the number branch. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand typeof narrowing. typeof narrowing uses a runtime tag, such as number or string, to choose the branch that may use the value. A PhonePe amount of 80 prints narrowed:number:80, which means the numeric branch was the one that ran. Move the arithmetic above the if in your mind. That version can concatenate or throw, so it does not belong there. typeof sees the value, not the erased annotation. It is the runtime partner of a compile-time union. When you speak, keep the tag separate from the annotation.
 
 Write the wrong move down, then replace it. typeof object is treated as proof that the value has a upi field. Arrays and many other values also report object, so the tag is wider than one shape. After typeof object, test a specific field with in, or test a kind literal. A card object and a UPI object are both objects, so a second test has to split them. typeof number is a tight narrow. typeof object still needs a second test.
 
 ### 2.2 The in operator
-
-:::steps
-title: The in operator
-subtitle: Like PhonePe and The in operator
-nodes: Object | in | Read
-captions: maybe | field | after
-pill: ok | focus
-step: 1. Object | First learn whether the value is an object. | focus: 0
-step: 2. in | in reports that the field is on that object. | focus: 1
-step: 3. Read | Read the field only in that branch. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is in narrowing. The in operator asks whether a property name exists on an object, which narrows to the shape that has that property. A PhonePe value with upi prints narrowed:upi:asha@bank, and a value with last4 prints the card branch. Read upi only after in confirms it. The sample's rejected line is the string that has neither field. This is still runtime. A checker uses the same test to drop the other members of the union for the lines inside the block. When you speak, keep a property test separate from a field read.
 
@@ -172,36 +92,7 @@ rejected
 
 ## 3. A tagged union
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a payment status that is paid, failed, or pending. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: A tagged union
-subtitle: Like PhonePe showing how a kind field selects the whole shape
-nodes: Tag | Paid | Failed
-captions: kind | id | reason
-pill: ok | focus
-step: 1. Tag | kind is the tag that names the shape. | focus: 0
-step: 2. Paid | The paid shape has an id. | focus: 1
-step: 3. Failed | The failed shape has a reason. | focus: 2
-:::
-
 ### 3.1 The discriminant
-
-:::steps
-title: The discriminant
-subtitle: Like PhonePe and The discriminant
-nodes: Tag | Paid | Failed
-captions: kind | id | reason
-pill: ok | focus
-step: 1. Tag | kind is the tag that names the shape. | focus: 0
-step: 2. Paid | The paid shape has an id. | focus: 1
-step: 3. Failed | The failed shape has a reason. | focus: 2
-:::
 
 A discriminant is the idea to name first. A discriminant is a shared field, often called kind, whose literal value picks the rest of the object. PhonePe paid carries an id, failed carries a reason, and pending carries neither, which the sample prints as three different lines. Look at one object and cover the other fields. The kind alone should tell you which fields remain. This is easier to narrow than a union of unrelated objects, because one equality test selects the whole shape. When you speak, keep the tag separate from the other fields.
 
@@ -209,70 +100,19 @@ Retire this slip before it becomes a habit. Two shapes share the field name stat
 
 ### 3.2 The leftover case
 
-:::steps
-title: The leftover case
-subtitle: Like PhonePe and The leftover case
-nodes: Cases | Else | Log
-captions: three | leftover | seen
-pill: ok | focus
-step: 1. Cases | Handle the three cases by name. | focus: 0
-step: 2. Else | Else is where an unexpected value arrives. | focus: 1
-step: 3. Log | Do not drop an unexpected value in silence. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Exhaustiveness. Exhaustiveness means every member of the union has a branch, so a forgotten status cannot pass in silence. A PhonePe handler that names paid, failed, and pending has no quiet path left for those three literals. Add a fourth status in your head, such as refunded. A careful checker marks the missing branch at compile time. At runtime a default branch can still log an unexpected value, because the network may send a literal you have never listed. When you speak, keep listed members separate from a surprise from outside.
 
 Say the trap out loud so you can hear it. The default branch returns success so the UI never looks stuck. A quiet success hides a new status, and the user sees paid when the payment is something else. Make the default visible. Log it, show a pending state, or return an error the UI can explain. A refunded payment that falls into a fake paid branch would tell the user the money has settled. Handle every known literal, and make the unknown leftover visible instead of calling it success.
 
 ## 4. A narrow that does not count
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a payment status that is paid, failed, or pending. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: A narrow that does not count
-subtitle: Like PhonePe showing which test actually shrinks the branch
-nodes: Look | Keep | Move
-captions: shape | branch | inside
-pill: ok | focus
-step: 1. Look | Look at the test and ask whether the shapes got fewer. | focus: 0
-step: 2. Keep | Read a field only after the list has shrunk. | focus: 1
-step: 3. Move | If the read is outside, move it inside. | focus: 2
-:::
-
 ### 4.1 A test that does not narrow
-
-:::steps
-title: A test that does not narrow
-subtitle: Like PhonePe and A test that does not narrow
-nodes: Look | Keep | Move
-captions: shape | branch | inside
-pill: ok | focus
-step: 1. Look | Look at the test and ask whether the shapes got fewer. | focus: 0
-step: 2. Keep | Read a field only after the list has shrunk. | focus: 1
-step: 3. Move | If the read is outside, move it inside. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A real narrow. A real narrow removes at least one member of the union for the lines that follow the test. A PhonePe check for kind paid removes failed and pending from the next lines, so id is the field that remains. Count the shapes before the if and after it. If the count does not drop, you did not narrow. A comment that says we know this is paid does not change the union. Only a test the checker understands can do that. When you speak, keep a comment separate from a test.
 
 Write the wrong move down, then replace it. The code assigns the value to a new name and hopes the new name has a smaller type. A new binding copies the same union unless a test stands between them. Put the test first, then use the value in that block, or assign from inside the block. Copying a payment into current does not make current paid. The kind test is what does that. Renaming a value does not narrow it. A test that removes a member does.
 
 ### 4.2 Safe work stays inside
-
-:::steps
-title: Safe work stays inside
-subtitle: Like PhonePe and Safe work stays inside
-nodes: If | Body | After
-captions: test | safe | wide
-pill: ok | focus
-step: 1. If | The test is written above the work. | focus: 0
-step: 2. Body | The safe read sits inside the body. | focus: 1
-step: 3. After | After the block the union can be wide again. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is Scope of a narrow. A narrow lasts for the block it guards, and the lines after the block see the wide union again. A PhonePe receipt may format an id inside the paid block, and it must not format that id after the block ends. Draw a box around the if body. Every field read that needs the narrow has to sit inside the box. This is the same rule as the price addition from the first chapter. The safe work lives inside the branch that proved the type. When you speak, keep inside the block separate from after the block.
 

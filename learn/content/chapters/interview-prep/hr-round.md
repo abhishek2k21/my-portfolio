@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise LinkedIn yeh line timeline ya flow pe dikhaye
-nodes: Who | Notice | Why | Place
-captions: role | days | work | city
-pill: ok | focus
-step: 1. Who | Naam, city, role. | focus: 0
-step: 2. Notice | Thirty days. | focus: 1
-step: 3. Why | Kaam ka gap, log nahi. | focus: 2
-step: 4. Place | Pune, open to Hyderabad. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise LinkedIn aur Muh ki line
-nodes: Who | Notice | Why | Place
-captions: role | days | work | city
-pill: ok | focus
-step: 1. Who | Naam, city, role. | focus: 0
-step: 2. Notice | Thirty days. | focus: 1
-step: 3. Why | Kaam ka gap, log nahi. | focus: 2
-step: 4. Place | Pune, open to Hyderabad. | focus: 3
-:::
 
 Pehle yeh bolo: "I am Kabir, a tester in Pune. My notice period is thirty days". Kabir, Pune, tester. Notice thirty days. Seedha, lambi apology nahi.
 
@@ -54,56 +23,13 @@ HR naam, city, role, notice, location, aur reason of change poochta hai. Salary 
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise LinkedIn aur Flow dekho
-nodes: Who | Notice | Why | Place
-captions: role | days | work | city
-pill: ok | focus
-step: 1. Who | Naam, city, role. | focus: 0
-step: 2. Notice | Thirty days. | focus: 1
-step: 3. Why | Kaam ka gap, log nahi. | focus: 2
-step: 4. Place | Pune, open to Hyderabad. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Who: Naam, city, role. Notice: Thirty days. Why: Kaam ka gap, log nahi. Place: Pune, open to Hyderabad. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise LinkedIn line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise LinkedIn aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 I am leaving because the work has become only manual testing.
 
@@ -111,56 +37,13 @@ I want an SDET role where I still write automation. Current city Pune. Open to H
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise LinkedIn aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Company ko gaali mat do. Kaam ka gap bolo. Notice negotiate tab karo jab offer ho, pehle round mein nahi. | focus: 0
-step: 2. Example | Example line: I am Kabir, a tester in Pune. My notice period is thirty days | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Company ko gaali mat do.
 
 Company ko gaali mat do. Kaam ka gap bolo. Notice negotiate tab karo jab offer ho, pehle round mein nahi. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "I am Kabir, a tester in Pune. My notice period is thirty days" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise LinkedIn wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: I am Kabir, a tester in Pune. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Notice period is thirty days. | focus: 1
-step: 3. Line 3 | Yeh line bolo: I am open to Hyderabad. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I want more automation, not only manual cases. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise LinkedIn aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: I am Kabir, a tester in Pune. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Notice period is thirty days. | focus: 1
-step: 3. Line 3 | Yeh line bolo: I am open to Hyderabad. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I want more automation, not only manual cases. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ Kabir, Pune, notice thirty days, Hyderabad chalega, automation chahiye. English 
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise LinkedIn aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Tees din baad join. Usse pehle tab jab current team maane. | focus: 0
-step: 2. Street | Hybrid theek hai, hafte mein do din office. | focus: 1
-step: 3. Home | Likhit offer ke bina resign nahi karunga. | focus: 2
-step: 4. Ask | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "I can join after thirty days. Earlier only if my current team agrees." — Tees din baad join. Usse pehle tab jab current team maane. Street: "I am fine with a hybrid week, two days in office." — Hybrid theek hai, hafte mein do din office. Home: "I will not resign until I have an offer in writing." — Likhit offer ke bina resign nahi karunga. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise LinkedIn galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: My manager is toxic so I want out | focus: 0
-step: 2. Why | Toxic personal hai. Automation ek kaam ki wajah hai. | focus: 1
-step: 3. Right | Iski jagah bolo: I want a role with more automation. The current work is mostly manual | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise LinkedIn aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: My manager is toxic so I want out | focus: 0
-step: 2. Why | Toxic personal hai. Automation ek kaam ki wajah hai. | focus: 1
-step: 3. Right | Iski jagah bolo: I want a role with more automation. The current work is mostly manual | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "My manager is toxic so I want out" mat bolo. "I want a role with more automation. The current work is mostly manual" bolo.
 
@@ -225,69 +65,19 @@ Toxic personal hai. Automation ek kaam ki wajah hai.  Yeh character ki galti nah
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise LinkedIn aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: I want a role with more automation. The current work is mostly manual | focus: 1
-step: 3. Pattern | Phir asli line: I am Kabir, a tester in Pune. My notice period is thirty days | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "I am Kabir, a tester in Pune. My notice period is thirty days" bolo. Relocation haan bolo to family se pehle baat karke aao. Interview mein jhoot mat bolo.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise LinkedIn galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise LinkedIn slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "My manager is toxic so I want out" bol dete hain. Aap "I want a role with more automation. The current work is mostly manual" bolo. Toxic personal hai. Automation ek kaam ki wajah hai.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise LinkedIn sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

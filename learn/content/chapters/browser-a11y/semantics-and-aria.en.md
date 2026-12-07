@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. Pay is a div with role button and no
 
 ## 1. HTML first
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. In this lesson, it handles a pay button kept native, and a payment error made assertive. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: HTML first
-subtitle: Like Paytm showing why a native button comes before aria
-nodes: Native | Role | None
-captions: button | aria | reject
-pill: ok | focus
-step: 1. Native | A button is native. | focus: 0
-step: 2. Role | A div with a role is aria. | focus: 1
-step: 3. None | A plain div is rejected. | focus: 2
-:::
-
 ### 1.1 Three results
-
-:::steps
-title: Three results
-subtitle: Like Paytm and Three results
-nodes: Native | Role | None
-captions: button | aria | reject
-pill: ok | focus
-step: 1. Native | A button is native. | focus: 0
-step: 2. Role | A div with a role is aria. | focus: 1
-step: 3. None | A plain div is rejected. | focus: 2
-:::
 
 Native first is the idea to name first. Use the HTML element that already has the role and the keys. Add ARIA only when that element does not exist. Paytm prints native:button, aria:button, and rejected. aria:button still needs Enter, Space, and a visible focus ring written by you. A wrong role is worse than no role, because it lies to the tree. When you speak, keep a native button separate from a role on a div.
 
@@ -76,53 +47,13 @@ rejected
 
 ### 1.2 Headings
 
-:::steps
-title: Headings
-subtitle: Like Paytm and Headings
-nodes: One | Next | Size
-captions: h1 | h2 | css
-pill: ok | focus
-step: 1. One | The page has one h1. | focus: 0
-step: 2. Next | The next level is h2. | focus: 1
-step: 3. Size | Size comes from CSS. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is An outline. Headings form an outline: one h1, then h2, then h3. Do not skip a level to get a font size. A Paytm page can use h1 for the title and h2 for Payment method. A bold div is not a heading, even if it looks large. Two h1 elements compete. Pick one. When you speak, keep a heading separate from a bold div.
 
 Say the trap out loud so you can hear it. The amount is an h4 because the designer wanted it small, and there is no h2. The outline skipped levels. Use the next level and set the size in CSS. A Paytm section should not jump from h1 to h4. Headings follow levels. Size is CSS.
 
 ## 2. Live regions
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. In this lesson, it handles a pay button kept native, and a payment error made assertive. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Live regions
-subtitle: Like Paytm showing why an error and a status speak differently
-nodes: Error | Status | Quiet
-captions: now | wait | off
-pill: ok | focus
-step: 1. Error | An error is assertive. | focus: 0
-step: 2. Status | A status is polite. | focus: 1
-step: 3. Quiet | Decoration is off. | focus: 2
-:::
-
 ### 2.1 Three modes
-
-:::steps
-title: Three modes
-subtitle: Like Paytm and Three modes
-nodes: Error | Status | Quiet
-captions: now | wait | off
-pill: ok | focus
-step: 1. Error | An error is assertive. | focus: 0
-step: 2. Status | A status is polite. | focus: 1
-step: 3. Quiet | Decoration is off. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A live region. A live region announces a change. Assertive interrupts. Polite waits. Off means do not announce. Paytm prints assertive, polite, and off. A payment failure is assertive. A balance refresh is polite. A decorative icon is off. Do not put assertive on a region that updates on a timer. When you speak, keep assertive separate from polite.
 
@@ -154,53 +85,13 @@ off
 
 ### 2.2 A form
 
-:::steps
-title: A form
-subtitle: Like Paytm and A form
-nodes: Label | Error | Place
-captions: stay | text | hint
-pill: ok | focus
-step: 1. Label | The label stays while typing. | focus: 0
-step: 2. Error | Error text is tied to the field. | focus: 1
-step: 3. Place | A placeholder is only a hint. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is A labeled field. Connect a visible label to the input. Put the error text on that field. A placeholder disappears and is not the name. Paytm Amount should keep its label after the first digit. Announce the error, and do not rely on a red border. Two fields need two labels. When you speak, keep a label separate from a placeholder.
 
 In review, hunt for this pattern first. The only hint is the placeholder Amount, so it vanishes when the user types. The name left at the moment it was needed. Keep a label and use the placeholder only as an example. A Paytm amount field should still say Amount. The label stays. The error is text on the field.
 
 ## 3. Landmarks
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. In this lesson, it handles a pay button kept native, and a payment error made assertive. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Landmarks
-subtitle: Like Paytm showing how main and nav divide the page
-nodes: Main | Nav | Few
-captions: one | links | only
-pill: ok | focus
-step: 1. Main | There is one main. | focus: 0
-step: 2. Nav | Nav is the group of links. | focus: 1
-step: 3. Few | Keep only the landmarks you need. | focus: 2
-:::
-
 ### 3.1 Parts
-
-:::steps
-title: Parts
-subtitle: Like Paytm and Parts
-nodes: Main | Nav | Few
-captions: one | links | only
-pill: ok | focus
-step: 1. Main | There is one main. | focus: 0
-step: 2. Nav | Nav is the group of links. | focus: 1
-step: 3. Few | Keep only the landmarks you need. | focus: 2
-:::
 
 Landmarks is the idea to name first. Landmarks name the large parts of a page so a reader can jump. One main, a nav if there are links, and a form if there is a payment form. Paytm can mark the pay form as the main task and the footer links as nav. Do not wrap every card in a landmark. Too many jumps is noise. Name a nav if there are two, such as primary and footer. When you speak, keep main separate from every card.
 
@@ -208,70 +99,19 @@ Retire this slip before it becomes a habit. The page has three main elements, on
 
 ### 3.2 The last choice
 
-:::steps
-title: The last choice
-subtitle: Like Paytm and The last choice
-nodes: Find | Gap | Keys
-captions: html | aria | write
-pill: ok | focus
-step: 1. Find | Look for a native element first. | focus: 0
-step: 2. Gap | ARIA only fills a gap. | focus: 1
-step: 3. Keys | Write the keys with the role. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is ARIA last. ARIA does not repair a div that should have been a button. Use it when you build something HTML does not have, and then implement the keyboard. A Paytm custom keypad still needs arrow keys if it is not real buttons. Copying a role from a blog without the keys is how broken widgets happen. If you are unsure, stop and use the native element. When you speak, keep a gap separate from a decoration.
 
 Say the trap out loud so you can hear it. role application is added to the whole page so the author can control every key. That role removes the browser's normal reading. Do not put that role on a payment page. Paytm should let the browser read the form. ARIA is a small patch. It is not a layer over the whole page.
 
 ## 4. How to say it
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. In this lesson, it handles a pay button kept native, and a payment error made assertive. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Paytm showing how to say native and the live region
-nodes: First | Live | Outline
-captions: html | quiet | one
-pill: ok | focus
-step: 1. First | Say the native element first. | focus: 0
-step: 2. Live | An error is assertive, status is polite. | focus: 1
-step: 3. Outline | Say one main and real headings. | focus: 2
-:::
-
 ### 4.1 Three points
-
-:::steps
-title: Three points
-subtitle: Like Paytm and Three points
-nodes: First | Live | Outline
-captions: html | quiet | one
-pill: ok | focus
-step: 1. First | Say the native element first. | focus: 0
-step: 2. Live | An error is assertive, status is polite. | focus: 1
-step: 3. Outline | Say one main and real headings. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Three points. Prefer native HTML, pick the live mode, and name the outline. Paytm's two files show native versus aria and the three live modes. Mention the label if they ask about the amount field. Do not quote an accessibility score. When you speak, keep native HTML separate from a score.
 
 Write the wrong move down, then replace it. The answer lists ARIA attributes before it says the control is a button. The native element was the answer. Start with button, label, and heading. Add ARIA only for the gap. A Paytm pay button does not need a role if it is a button. I say the HTML element first. ARIA is only the leftover gap.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Paytm and The model
-nodes: Labels | Reader | Comment
-captions: mode | real | node
-pill: ok | focus
-step: 1. Labels | The model prints the control and the live mode. | focus: 0
-step: 2. Reader | A real reader is a different tool. | focus: 1
-step: 3. Comment | The comment says plain Node. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The model. The files label native versus aria and assertive versus polite. They do not speak. NativeOrAria.js and LiveMode.js are the Paytm lesson. aria:button is a warning label, not a recommendation. In the app, use a button and set the live mode on the message. When you speak, keep the label separate from speech.
 

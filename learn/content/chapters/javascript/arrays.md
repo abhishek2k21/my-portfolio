@@ -15,36 +15,7 @@ typeof [] object hota hai. Array check Array.isArray se hota hai. for...in array
 
 ## 1. Banana aur padhna
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart jaisa order kai prices ki list rakh sakta hai aur unpe map chala sakta hai. Yeh Flipkart ka private cart nahi hai, sirf seekhne ka example hai.
-en: An order like Flipkart can keep a list of prices and run map over them. This is a teaching example, not a private cart from Flipkart.
-:::
-
-:::steps
-title: Banana aur padhna
-subtitle: Jaise Flipkart teen stops dikhaye
-nodes: 0 | length | last
-captions: Pune | 3 | Goa
-pill: ok | focus
-step: 1. First | stops[0] Pune hai. | focus: 0
-step: 2. Count | length 3 hai push se pehle. | focus: 1
-step: 3. Last | push ke baad aakhri item Goa hai. | focus: 2
-:::
-
 ### 1.1 Index 0
-
-:::steps
-title: Index 0
-subtitle: Jaise Flipkart aur Index 0
-nodes: 0 | length | last
-captions: Pune | 3 | Goa
-pill: ok | focus
-step: 1. First | stops[0] Pune hai. | focus: 0
-step: 2. Count | length 3 hai push se pehle. | focus: 1
-step: 3. Last | push ke baad aakhri item Goa hai. | focus: 2
-:::
 
 const stops = ["Pune", "Satara", "Kolhapur"] teen strings ka array hai. Square brackets literal hain. stops[0] pehla item hai. stops[1] doosra. stops[3] push se pehle undefined hai, kyunki length 3 hai aur valid indexes 0, 1, 2 hain. Aakhri item stops[stops.length - 1] hai. Number index mat likho jab length badal sakti ho. length property hai, method nahi. stops.length() error hai. Sample pehle Pune aur 3 print karti hai.
 
@@ -73,70 +44,19 @@ Goa
 
 ### 1.2 Copy aur same array
 
-:::steps
-title: Copy aur same array
-subtitle: Jaise Flipkart aur Copy aur same array
-nodes: Assign | Slice | Same
-captions: name | copy | mutate
-pill: ok | focus
-step: 1. Two names | const b = a same array ke do naam hain. | focus: 0
-step: 2. Slice | slice naya array deta hai. | focus: 1
-step: 3. Mutate | push usi array ko badalta hai. | focus: 2
-:::
-
 const copy = stops assignment copy nahi hai. Dono naam ek hi array ko dekhte hain. copy.push("X") stops ko bhi badalta hai. Naya array slice se banta hai: stops.slice() poora copy, stops.slice(0, 2) pehle do items. slice purane ko nahi chhedta. spread [...stops] bhi naya array hai, ek level ka. Andar ke objects ab bhi share hote hain. Shuruat mein strings ki list hai, isliye spread kaafi hai. Nested objects baad mein. const array ko reassign nahi karne deta, push karne deta hai.
 
 Array.isArray(stops) true hai. Array.isArray("Pune") false hai. typeof dono pe object ya string alag hai, lekin array aur object dono ka typeof object hai. Isliye Array.isArray. Khali array [] truthy hai, jo conditions chapter mein tha. Length 0 se khali check karo. Sparse array, jaise [1, , 3], hole rakhta hai aur map us hole ko skip karta hai. Aise holes mat banao. Dense list rakho. Delete operator index pe hole banata hai. pop ya splice use karo.
 
 ## 2. map aur filter
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart jaisa order kai prices ki list rakh sakta hai aur unpe map chala sakta hai. Yeh Flipkart ka private cart nahi hai, sirf seekhne ka example hai.
-en: An order like Flipkart can keep a list of prices and run map over them. This is a teaching example, not a private cart from Flipkart.
-:::
-
-:::steps
-title: map aur filter
-subtitle: Jaise Flipkart ek price list dikhaye
-nodes: Each | Return | Old
-captions: price | plus 2 | same
-pill: ok | focus
-step: 1. Each item | map har price pe function chalata hai. | focus: 0
-step: 2. Return | Function ki return naya item hai. | focus: 1
-step: 3. Old stays | prices same rehta hai. | focus: 2
-:::
-
 ### 2.1 map naya array
-
-:::steps
-title: map naya array
-subtitle: Jaise Flipkart aur map naya array
-nodes: Each | Return | Old
-captions: price | plus 2 | same
-pill: ok | focus
-step: 1. Each item | map har price pe function chalata hai. | focus: 0
-step: 2. Return | Function ki return naya item hai. | focus: 1
-step: 3. Old stays | prices same rehta hai. | focus: 2
-:::
 
 prices.map((price) => price + 2) naya array banata hai. 10, 25, 5, 40 ban ke 12, 27, 7, 42 hote hain. Arrow functions chapter wali hai. map return ki value rakhta hai. Agar arrow braces use kare aur return bhool jaye, naya array undefined se bharta hai. Expression form return likhe bina value deti hai. Sample expression form use karti hai. map original ko nahi badalta. prices.join(",") aakhir mein wahi 10,25,5,40 dikhata hai. Yeh proof hai.
 
 map index bhi de sakta hai: (price, index) => ... Doosra parameter index hai. Use tab jab position matter kare. Warna ek parameter rakho. map har item ke liye ek result rakhta hai. Length same rehti hai. Agar aap kuch items hatana chahte ho, map mat use karo. filter use karo. Dono ko chain kar sakte ho: prices.filter(...).map(...). Pehle chhota karo, phir badlo, taaki map kam items pe chale. Chain naya array har step pe banati hai.
 
 ### 2.2 filter test
-
-:::steps
-title: filter test
-subtitle: Jaise Flipkart aur filter test
-nodes: Test | Keep | Join
-captions: >= 20 | 25 and 40 | comma
-pill: ok | focus
-step: 1. Test | Test true ho to item rehta hai. | focus: 0
-step: 2. Keep | 25 aur 40 pass hote hain. | focus: 1
-step: 3. Join | join comma se ek string banata hai. | focus: 2
-:::
 
 filter naye array mein wohi items rakhta hai jinke liye function true return kare. price >= 20 pe 25 aur 40 rehte hain. 10 aur 5 nahi. Test boolean hona chahiye. Return price khud karoge to truthy rule lagta hai: 0 hat jayega, kyunki 0 falsy hai. Hamesha comparison return karo. filter bhi original nahi badalta. Sample teesri line purana array hai. find pehla match return karta hai, array nahi. some true/false deta hai agar koi match kare. every tab true hai jab sab match karen.
 
@@ -164,36 +84,7 @@ console.log(prices.join(","));
 
 ## 3. Loops aur methods
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart jaisa order kai prices ki list rakh sakta hai aur unpe map chala sakta hai. Yeh Flipkart ka private cart nahi hai, sirf seekhne ka example hai.
-en: An order like Flipkart can keep a list of prices and run map over them. This is a teaching example, not a private cart from Flipkart.
-:::
-
-:::steps
-title: Loops aur methods
-subtitle: Jaise Flipkart ek total dikhaye
-nodes: of | Index | in
-captions: value | for | avoid
-pill: ok | focus
-step: 1. Values | for...of har value deta hai. | focus: 0
-step: 2. Index | Index chahiye ho to classic for. | focus: 1
-step: 3. Avoid in | for...in keys deta hai, values nahi. | focus: 2
-:::
-
 ### 3.1 for...of
-
-:::steps
-title: for...of
-subtitle: Jaise Flipkart aur for...of
-nodes: of | Index | in
-captions: value | for | avoid
-pill: ok | focus
-step: 1. Values | for...of har value deta hai. | focus: 0
-step: 2. Index | Index chahiye ho to classic for. | focus: 1
-step: 3. Avoid in | for...in keys deta hai, values nahi. | focus: 2
-:::
 
 for (const price of prices) har number deta hai, index nahi. Total banane ke liye yeh kaafi hai. let total = 0 loop se bahar, andar total += price. const price isliye kyunki loop variable ko andar reassign nahi karna. Index chahiye ho to for (let i = 0; i < prices.length; i += 1) aur prices[i]. for...in mat use karo. Woh "0", "1" strings aur kabhi extra keys deta hai. Conditions chapter mein yahi warning thi. Array methods map aur filter loop ko chhupate hain. Jab total ek number ho, for...of seedha hai.
 
@@ -201,70 +92,19 @@ reduce ek number ya object jama karta hai. prices.reduce((sum, price) => sum + p
 
 ### 3.2 splice aur slice
 
-:::steps
-title: splice aur slice
-subtitle: Jaise Flipkart aur splice aur slice
-nodes: slice | splice | Copy
-captions: safe | mutates | prefer slice
-pill: ok | focus
-step: 1. slice | slice naya array deta hai aur purana chhodta hai. | focus: 0
-step: 2. splice | splice usi array mein se kaat-ta hai. | focus: 1
-step: 3. Prefer slice | Jab tak mutate na karna ho slice rakho. | focus: 2
-:::
-
 slice(start, end) end ko shamil nahi karta. slice(1, 3) index 1 aur 2 leta hai. Negative index aakhir se hai. slice(-1) aakhri item ka naya array hai. splice(start, deleteCount) usi array ko badalta hai aur hataye gaye items return karta hai. splice(1, 1) index 1 hataata hai. Yeh dangerous hai jab do naam ek array share karte hon. Sample splice use nahi karti. Aap assignment mein slice se pehle do prices ka naya array banao aur purana join same dikhao.
 
 includes value === se dhoondhta hai. prices.includes(25) true hai. indexOf pehla index deta hai, na mile to -1. find item return karta hai, findIndex index. Objects ki list pe includes identity dekhta hai, andar ka data nahi. { id: 1 } do alag objects includes mein nahi milte. Tab find((item) => item.id === 1) likho. Yeh objects chapter se judta hai. Abhi numbers aur strings pe includes kaafi hai. Sort se pehle copy banao, kyunki sort original ko badalta hai.
 
 ## 4. Galat index
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart jaisa order kai prices ki list rakh sakta hai aur unpe map chala sakta hai. Yeh Flipkart ka private cart nahi hai, sirf seekhne ka example hai.
-en: An order like Flipkart can keep a list of prices and run map over them. This is a teaching example, not a private cart from Flipkart.
-:::
-
-:::steps
-title: Galat index
-subtitle: Jaise Flipkart ek off-by-one dikhaye
-nodes: length | Last | Past
-captions: count | minus 1 | undefined
-pill: ok | focus
-step: 1. Count | length items ki ginti hai. | focus: 0
-step: 2. Last index | Aakhri index length - 1 hai. | focus: 1
-step: 3. Past the end | stops[length] undefined hai. | focus: 2
-:::
-
 ### 4.1 length - 1
-
-:::steps
-title: length - 1
-subtitle: Jaise Flipkart aur length - 1
-nodes: length | Last | Past
-captions: count | minus 1 | undefined
-pill: ok | focus
-step: 1. Count | length items ki ginti hai. | focus: 0
-step: 2. Last index | Aakhri index length - 1 hai. | focus: 1
-step: 3. Past the end | stops[length] undefined hai. | focus: 2
-:::
 
 Teen items ki length 3 hai aur aakhri index 2 hai. stops[3] undefined hai. Loop i < length isi liye hai, i <= length nahi. i <= length ek extra iteration mein undefined padhta hai aur total NaN ho sakta hai agar aap use jod do. Sample aakhri item length - 1 se leti hai, number 2 likh kar nahi. Push ke baad woh index 3 ho jata hai. Hard-coded 2 purani length pe atka rehta hai. Jab bhi list badle, length se index nikalo.
 
 Negative index bracket se undefined hai. stops[-1] undefined hai, slice(-1) nahi. Bracket sirf 0 aur usse bade indexes maanta hai, string keys ko alag. slice negative samajhta hai. Dono ko mix mat karo. Khali array pe [0] undefined hai aur length 0 hai. Uspe loop nahi chalta, jo sahi hai. Ek item ho to index 0 hi pehla aur aakhri hai. Tests mein length 0, 1, aur kai items teeno rakho. Off-by-one yahi teen pe dikhta hai.
 
 ### 4.2 List hai, string nahi
-
-:::steps
-title: List hai, string nahi
-subtitle: Jaise Flipkart aur List hai, string nahi
-nodes: Array | String | Split
-captions: items | chars | when needed
-pill: ok | focus
-step: 1. Array | Array items rakhta hai. | focus: 0
-step: 2. String | String characters rakhti hai. | focus: 1
-step: 3. Split | split tab jab aap string se array banao. | focus: 2
-:::
 
 stops.push city jodta hai. stops + "Goa" array ko string bana kar chipka deta hai, kyunki plus coerce karta hai. Result comma-separated string hai, array nahi. Is bug ko push se bachao. Template mein array daaloge to bhi string banegi. join tab jab aap jaan boojh kar string chahte ho. Sample join sirf print ke liye hai. Calculation array pe rehti hai. String methods jaise toUpperCase array pe nahi hain. Item string ho to item.toUpperCase() item pe karo, array pe nahi.
 

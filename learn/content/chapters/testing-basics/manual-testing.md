@@ -15,38 +15,7 @@ Automation baad mein aayegi. Pehle aapko pata hona chahiye ki aap kya expect kar
 
 ## 1. Do tarike
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Do tarike
-subtitle: Jaise Razorpay script aur session dikhaye
-nodes: Ready | Run | Match | Log
-captions: written | do | expect | result
-pill: ok | focus
-step: 1. Ready | Steps pehle se likhe hote hain. | focus: 0
-step: 2. Run | Aap unhe waisa chalate ho. | focus: 1
-step: 3. Match | Actual expected se milta hai ya nahi. | focus: 2
-step: 4. Log | Result pass, fail, ya blocked hai. | focus: 3
-:::
-
 ### 1.1 Scripted case
-
-:::steps
-title: Scripted case
-subtitle: Jaise Razorpay aur Scripted case
-nodes: Ready | Run | Match | Log
-captions: written | do | expect | result
-pill: ok | focus
-step: 1. Ready | Steps pehle se likhe hote hain. | focus: 0
-step: 2. Run | Aap unhe waisa chalate ho. | focus: 1
-step: 3. Match | Actual expected se milta hai ya nahi. | focus: 2
-step: 4. Log | Result pass, fail, ya blocked hai. | focus: 3
-:::
 
 Scripted manual testing regression aur sanity ke liye seedha hai. Case pehle se hai. Aap usse padh kar chalate ho. Lesson case: amount 100, demo card name 'lesson-visa', expected status 'paid', order id not empty. Aap beech mein naya step jod kar pass nahi karte. Agar naya step zaroori lage to case update karo aur dubara chalao. Actual result mein screen ka text likho, sirf green dot nahi. Razorpay jaisa checkout kai states rakhta hoga. Aap classroom mein paid aur failed rakho. Real card, CVV, ya OTP is page pe nahi aayega.
 
@@ -54,56 +23,13 @@ Scripted case tab weak hota hai jab expected 'payment works' ho. Works ka matlab
 
 ### 1.2 Exploratory mission
 
-:::steps
-title: Exploratory mission
-subtitle: Jaise Razorpay aur Exploratory mission
-nodes: Mission | Time | Charter | Notes
-captions: why | box | focus | write
-pill: ok | focus
-step: 1. Mission | Ek sawal session ka centre hota hai. | focus: 0
-step: 2. Time | 25 minute ka box hota hai. | focus: 1
-step: 3. Charter | Aap kahan dekhenge woh likha hota hai. | focus: 2
-step: 4. Notes | Jo dekha woh session ke andar likha jata hai. | focus: 3
-:::
-
 Exploratory session ka charter likho: mission, time box, aur kahan nahi jana. Lesson charter: in 25 minutes, learn how a failed payment looks when the lesson amount is 100 and the demo card is named lesson-fail. Do not open live cards. Do not change the merchant settings. Time box isliye hai taaki aap poora product ghoomte na raho. 25 minute ke baad aap rukte ho, chahe curiosity bachi ho. Bachi hui curiosity agla charter hai, isi session ka extra time nahi. Razorpay jaisi product pe yeh sessions hote honge. Aapka 25 minute classroom assumption hai.
 
 Session ke dauran aap notes ko 'clicked around' mat likho. Likho: tried amount 100 with lesson-fail, saw status failed, saw no order id, saw message 'declined' on the lesson screen. Phir ek sawal: does the cart stay filled after decline? Yeh sawal naya charter ya naya scripted case ban sakta hai. Exploratory ka output bugs ki list aur naye case ideas hain. Output yeh nahi hai ki aap thak gaye. Agar aapne kuch nahi likha to session hua hi nahi, chahe aapne mouse chalaya ho. Notes hi evidence hain.
 
 ## 2. Notes
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Notes
-subtitle: Jaise Razorpay session ka record dikhaye
-nodes: Setup | Try | Saw | Next
-captions: build | input | actual | idea
-pill: ok | focus
-step: 1. Setup | Build id aur demo card ka naam. | focus: 0
-step: 2. Try | Jo input diya woh exact. | focus: 1
-step: 3. Saw | Jo screen ne dikhaya woh text. | focus: 2
-step: 4. Next | Ek agla sawal ya bug id. | focus: 3
-:::
-
 ### 2.1 Kya likhna hai
-
-:::steps
-title: Kya likhna hai
-subtitle: Jaise Razorpay aur Kya likhna hai
-nodes: Setup | Try | Saw | Next
-captions: build | input | actual | idea
-pill: ok | focus
-step: 1. Setup | Build id aur demo card ka naam. | focus: 0
-step: 2. Try | Jo input diya woh exact. | focus: 1
-step: 3. Saw | Jo screen ne dikhaya woh text. | focus: 2
-step: 4. Next | Ek agla sawal ya bug id. | focus: 3
-:::
 
 Note ka format char lines ka rakho taaki baad mein padh sako. Setup: build lesson-42, card lesson-fail. Try: amount 100, submit once. Saw: status failed, message declined, order id absent. Next: BUG-8 drafted, question about the cart. Char lines paanch minute mein likh sakte ho. Lambi kahani session ke baad yaad se mat likho. Beech mein likho. Razorpay jaisa dashboard screenshot de sakta hai. Aap text pehle likho, screenshot ka naam baad mein. Screenshot akela 'declined' shabd ko replace nahi karta agar aapne message type nahi kiya.
 
@@ -111,56 +37,13 @@ Bug tab kholo jab aapka expected pehle se ho ya charter ke against kuch dikhe. C
 
 ### 2.2 Time box
 
-:::steps
-title: Time box
-subtitle: Jaise Razorpay aur Time box
-nodes: Start | Mid | Stop | Debrief
-captions: 0 | note | 25 | five
-pill: ok | focus
-step: 1. Start | Charter padh kar shuru karo. | focus: 0
-step: 2. Mid | Beech mein notes likhte raho. | focus: 1
-step: 3. Stop | 25 minute pe ruk jao. | focus: 2
-step: 4. Debrief | Paanch minute mein next charter chuno. | focus: 3
-:::
-
 Time box ko extend karna aasaan hai aur plan ko todta hai. Aap 25 minute rakho kyunki lesson chhota hai. Asli team 60 ya 90 rakh sakti hai. Woh unka faisla hai, aapka claim nahi. Jab ghadi baje, aap naya click nahi karte. Aap debrief karte ho: kya mission ka jawab mila, kaun sa bug khula, kaun sa sawal bacha. Debrief paanch minute ka hai. Uske bina session ka next gayab ho jata hai aur aap kal wahi jagah se ghoomte ho. Razorpay jaisi complex screen pe yeh discipline zaroori hai. Classroom checkout chhota hai, phir bhi box rakho taaki aadat bane.
 
 Agar session blocked ho, jaise demo card missing, to aap time box ko fake bugs se mat bharo. Likho blocked, owner, aur ruk jao. Bache minute se doosra mission tab shuru karo jab plan allow kare. Warna aap out of scope mein chale jaoge, jaise merchant settings. Charter ki 'do not' lines yahin kaam aati hain. Manual testing mein bhi entry criteria hain. Build na ho to session start nahi hota. Aap mouse ko busy mat dikhao. Aap blocked likho. Yeh wahi honesty hai jo smoke test mein thi.
 
 ## 3. Kab manual sahi hai
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Kab manual sahi hai
-subtitle: Jaise Razorpay tool se pehle soch dikhaye
-nodes: New | Learn | Write | Then
-captions: screen | session | case | script
-pill: ok | focus
-step: 1. New | Nayi screen pehle session maangti hai. | focus: 0
-step: 2. Learn | Aap expected ko dekh kar likhte ho. | focus: 1
-step: 3. Write | Phir scripted case banta hai. | focus: 2
-step: 4. Then | Automation us case ke baad aati hai. | focus: 3
-:::
-
 ### 3.1 Pehli baar
-
-:::steps
-title: Pehli baar
-subtitle: Jaise Razorpay aur Pehli baar
-nodes: New | Learn | Write | Then
-captions: screen | session | case | script
-pill: ok | focus
-step: 1. New | Nayi screen pehle session maangti hai. | focus: 0
-step: 2. Learn | Aap expected ko dekh kar likhte ho. | focus: 1
-step: 3. Write | Phir scripted case banta hai. | focus: 2
-step: 4. Then | Automation us case ke baad aati hai. | focus: 3
-:::
 
 Pehli baar jab aap checkout dekhte ho, aapke paas sahi expected nahi hota. Session us expected ko dhundhta hai. Aap decline message ka exact text note karte ho. Agli baar wahi text scripted case ka expected hai. Teesri baar automation us text ko assert karegi. Order ulta karoge to aap kal ka galat text roz check karoge. Manual isliye pehle hai kyunki seekhna baaki hai. Jab rule stable ho jaye aur roz repeat ho, tab automation sasti padti hai. Razorpay jaisa product roz change kar sakta hai. Aap classroom mein ek hi flow ko is order se chalate ho: session, script, later tool.
 
@@ -168,74 +51,19 @@ Kuch checks manual hi rehte hain. Nayi copy, naya layout, ek baar ka migration. 
 
 ### 3.2 Haath se galati
 
-:::steps
-title: Haath se galati
-subtitle: Jaise Razorpay aur Haath se galati
-nodes: Skip | Memory | Mix | Fix
-captions: step | later | goal | note
-pill: ok | focus
-step: 1. Skip | Step chhod kar pass mat likho. | focus: 0
-step: 2. Memory | Result baad mein yaad se mat likho. | focus: 1
-step: 3. Mix | Do missions ek session mein mat milao. | focus: 2
-step: 4. Fix | Char line note se wapas aao. | focus: 3
-:::
-
 Manual testing ki common galati yeh hai ki aap step skip karke phir bhi pass likh dete ho kyunki 'waise bhi chal jata'. Woh pass jhootha hai. Doosri galati session ke baad notes likhna hai, jab aap message ka exact text bhool chuke ho. Teesri galati do missions ko ek box mein daalna hai: failed payment aur refund dono. Time khatam hote hi dono adhoore hote hain. Ek mission, ek box. Razorpay jaisi screen pe refund alag charter hai. Use agle 25 minute mein rakho. Aaj sirf decline.
 
 Haath ka test bhi build id maangta hai. Bina build ke aapka note kisi aur din ke screen se match nahi karega. Lesson-42 likho har note pe. Data lesson-fail likho, real PAN ya real card nahi. Agar aap real secret dekh lo to use note mein mat utaro. Session ko rukao aur owner ko bolo secret test data mein aa gaya. Yeh security type ka naam hai jo pehle chapter mein sirf naam tha. Yahan aap sirf itna karte ho: secret ko copy nahi karte. Gehra security testing is course ka yeh page nahi hai.
 
 ## 4. Automation se pehle
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Automation se pehle
-subtitle: Jaise Razorpay case stable ho tab tool dikhaye
-nodes: Stable | Repeat | Data | Words
-captions: two sprints | daily | named | exact
-pill: ok | focus
-step: 1. Stable | Message do sprint tak same rahe. | focus: 0
-step: 2. Repeat | Woh check roz chalta hai. | focus: 1
-step: 3. Data | Demo card ka naam fixed hai. | focus: 2
-step: 4. Words | Expected text exact hai. | focus: 3
-:::
-
 ### 4.1 Ready signal
-
-:::steps
-title: Ready signal
-subtitle: Jaise Razorpay aur Ready signal
-nodes: Stable | Repeat | Data | Words
-captions: two sprints | daily | named | exact
-pill: ok | focus
-step: 1. Stable | Message do sprint tak same rahe. | focus: 0
-step: 2. Repeat | Woh check roz chalta hai. | focus: 1
-step: 3. Data | Demo card ka naam fixed hai. | focus: 2
-step: 4. Words | Expected text exact hai. | focus: 3
-:::
 
 Automation ka ready signal char haan hai. Message stable hai. Check roz chahiye. Data ka naam fixed hai, random nahi. Expected text exact hai. Char mein se ek na ho to manual rakho. Aap Selenium ko is chapter mein nahi khologe. Agle track mein locator aur wait aayenge, aur woh bhi concept-model honge kyunki browser daemon yahan nahi hai. Aaj aap sirf yeh decide karte ho ki kaun sa manual case us track ka candidate hai. Lesson candidate: paid status for amount 100 with lesson-visa. Jo abhi badal raha hai, jaise naya decline copy, woh session mein rehta hai.
 
 Candidate case ko ek label do: automation-later. Label plan ke risk card pe likho. Isse aap bhoolte nahi aur aap jaldi bhi nahi karte. Jaldi automation ka cost yeh hai ki aap locator ko text se pehle likh dete ho. Text badla, suite tuta, aur aapne product test kiya hi nahi, locator test kiya. Manual notes us text ko pakadte hain. Un notes ke bina agla track kamzor hai. Razorpay jaisi checkout pe text hi user ka signal hai. Aap classroom message declined ko candidate tab banaoge jab woh do baar same dikhe.
 
 ### 4.2 Handoff note
-
-:::steps
-title: Handoff note
-subtitle: Jaise Razorpay aur Handoff note
-nodes: Case | Data | Expect | Not
-captions: id | card | text | secret
-pill: ok | focus
-step: 1. Case | Case id handoff mein hoti hai. | focus: 0
-step: 2. Data | Demo card ka naam hota hai. | focus: 1
-step: 3. Expect | Exact status text hota hai. | focus: 2
-step: 4. Not | Secret aur live URL nahi hote. | focus: 3
-:::
 
 Jab case automation-later ho, ek chhota handoff likho. Case id PAY-1. Data: amount 100, card lesson-visa. Expected: status paid, order id not empty. Build lesson-42. Out: do not use a real card, do not hit production. Itna kaafi hai agle chapter ke reader ke liye. Aap code nahi likh rahe abhi. Aap contract likh rahe ho jo code baad mein follow karega. Bina contract ke automation apna expected ghadh leti hai. Handoff us contract ka paper hai. Razorpay ka private test account is handoff mein nahi aayega.
 

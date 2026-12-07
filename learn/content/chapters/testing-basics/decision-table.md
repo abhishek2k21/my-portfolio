@@ -14,38 +14,7 @@ Fresher conditions ko paragraph mein chhupa deta hai. Paragraph mein 'and' aur '
 
 ## 1. Conditions aur actions
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Conditions aur actions
-subtitle: Jaise IRCTC ek column ek combination dikhaye
-nodes: Cond | Column | Action | Case
-captions: row | mix | result | test
-pill: ok | focus
-step: 1. Cond | Har condition ek row hoti hai. | focus: 0
-step: 2. Column | Har column ek combination hota hai. | focus: 1
-step: 3. Action | Action neeche likha hota hai. | focus: 2
-step: 4. Case | Column ek test case ban sakta hai. | focus: 3
-:::
-
 ### 1.1 Table ka shape
-
-:::steps
-title: Table ka shape
-subtitle: Jaise IRCTC aur Table ka shape
-nodes: Cond | Column | Action | Case
-captions: row | mix | result | test
-pill: ok | focus
-step: 1. Cond | Har condition ek row hoti hai. | focus: 0
-step: 2. Column | Har column ek combination hota hai. | focus: 1
-step: 3. Action | Action neeche likha hota hai. | focus: 2
-step: 4. Case | Column ek test case ban sakta hai. | focus: 3
-:::
 
 Shape ko chhota rakho. Upar conditions, neeche actions. Login lesson mein teen condition rows hain aur ek action row. Char columns kaafi hain is page ke program ke liye: sab true pe allow, password true aur inactive pe blocked, password false pe deny, user false pe deny. Aap aur columns jod sakte ho jab combination naya action de. Same action wale kai columns ko kabhi kabhi ek rule mein bana dete hain, jaise user false ho to baaki conditions matter nahi karti, action deny hai. Is collapse ko likh ke rakho. Chup chap columns hataoge to reader sochega aap bhool gaye.
 
@@ -53,56 +22,13 @@ Har column ka naam uske action se rakho, C1 C2 se nahi. 'allow', 'blocked', 'den
 
 ### 1.2 Impossible column
 
-:::steps
-title: Impossible column
-subtitle: Jaise IRCTC aur Impossible column
-nodes: Ask | Mark | Drop | Keep
-captions: can | word | safe | trace
-pill: ok | focus
-step: 1. Ask | Pooche kya yeh combination ho sakta hai. | focus: 0
-step: 2. Mark | Impossible likho, khaali mat chhodo. | focus: 1
-step: 3. Drop | Tab column hatao jab reason likha ho. | focus: 2
-step: 4. Keep | Deferred combination ko list mein rakho. | focus: 3
-:::
-
 Teen boolean conditions se aath combinations bante hain. Sab aath test karna hamesha zaroori nahi. Kuch combination system de hi nahi sakta. Maan lo inactive account ka password check hota hi nahi. Tab 'inactive aur galat password' alag action nahi dega, woh pahunchta hi nahi. Aap us column pe impossible likhte ho aur ek line mein reason. Program abhi us column ko print nahi karta. Woh char reachable columns print karta hai. Aap interview mein bolo: I list the full grid, then I mark impossible columns with a reason, then I test the rest. Full grid ke bina aap bhool jaate ho.
 
 Deferred aur impossible alag hain. Impossible ho hi nahi sakta. Deferred is sprint mein nahi hai. Dono ko ek shabd se mat likho. Deferred column ka case agle round ki entry mein aa sakta hai. Impossible column ka case likhna waste hai aur kabhi kabhi fake data banata hai jo production mein nahi milta. Lesson mein aap char columns chalate ho aur baaki ko notebook mein mark karte ho. IRCTC ka naam is table ko real booking rule nahi banata. Aap classroom flags use karte ho: true aur false, koi live user id nahi.
 
 ## 2. Login table
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Login table
-subtitle: Jaise IRCTC char lines print hon dikhaye
-nodes: Allow | Block | Pass | User
-captions: all | inactive | bad | unknown
-pill: ok | focus
-step: 1. Allow | Teen true pe allow print hota hai. | focus: 0
-step: 2. Block | Sahi password aur inactive pe blocked print hota hai. | focus: 1
-step: 3. Pass | Galat password pe deny print hota hai. | focus: 2
-step: 4. User | Galat user pe deny print hota hai. | focus: 3
-:::
-
 ### 2.1 Char reachable columns
-
-:::steps
-title: Char reachable columns
-subtitle: Jaise IRCTC aur Char reachable columns
-nodes: Allow | Block | Pass | User
-captions: all | inactive | bad | unknown
-pill: ok | focus
-step: 1. Allow | Teen true pe allow print hota hai. | focus: 0
-step: 2. Block | Sahi password aur inactive pe blocked print hota hai. | focus: 1
-step: 3. Pass | Galat password pe deny print hota hai. | focus: 2
-step: 4. User | Galat user pe deny print hota hai. | focus: 3
-:::
 
 LoginRule method decide teen boolean leta hai. Agar teeno true hon to allow. Agar user aur password true hon lekin active false ho to blocked, kyunki pehli if fail ho jaati hai aur doosri if user aur password dekhti hai. Baaki sab deny hai, chahe password galat ho ya user galat ho. Main char lines fixed order mein print karta hai. Order table ke columns ka order hai. Koi server, koi database, koi sleep nahi. Output har run pe same hai. Aap lines ko table ke neeche action row ki tarah padh sakte ho. Yeh JUnit nahi hai. Yeh plain if hai jo pass fail ki jagah action ka naam print karta hai.
 
@@ -143,56 +69,13 @@ bad-user pass active -> deny
 
 ### 2.2 Case banana
 
-:::steps
-title: Case banana
-subtitle: Jaise IRCTC aur Case banana
-nodes: Setup | Step | Expect | Id
-captions: flags | submit | action | name
-pill: ok | focus
-step: 1. Setup | Flags ko preconditions mein likho. | focus: 0
-step: 2. Step | Submit ek hi step ho sakta hai. | focus: 1
-step: 3. Expect | Action expected result hai. | focus: 2
-step: 4. Id | Column ka naam case id ban sakta hai. | focus: 3
-:::
-
 Har reachable column ek case hai. Preconditions: demo user exists, password matches, account active. Steps: open login, submit. Expected: home is shown, action allow. Doosra case: same user, account inactive, expected blocked message. Teesra: bad password, expected deny. Chautha: unknown user, expected deny. Char cases, char expected. Inhe ek exploratory session mein mix mat karo. Exploratory alag type hai. Yahan aap scripted columns chala rahe ho taaki combination na chhoote. Build id har run pe likho. Lesson accounts fake hain. Aap real passenger id is table mein nahi daalte.
 
 Agar ek condition numeric ho to use equivalence se pehle class mein baanto, phir table mein haan-naa banao. Amount valid hai ya nahi, yeh ek condition hai jiski peeche classes hain. Table mein aap 'amount valid' likhte ho, 37 alag amounts nahi. 37 amounts class ka kaam hai. Table combination ka kaam hai. Dono tools ek form pe milte hain. Pehle classes, phir conditions, phir columns. Is order se aap 8 guna 6 ka darr nahi palte. Aap chhote tables palte ho. IRCTC jaisa form kai fields rakh sakta hai. Aap lesson mein teen flags pe rukte ho.
 
 ## 3. Refund table
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Refund table
-subtitle: Jaise IRCTC teen inputs ek action dikhaye
-nodes: Late | Quality | Pack | Open
-captions: deny | refund | replace | deny
-pill: ok | focus
-step: 1. Late | Time window ke bahar deny hota hai. | focus: 0
-step: 2. Quality | Quality issue pe refund hota hai. | focus: 1
-step: 3. Pack | Packaging issue pe replace hota hai. | focus: 2
-step: 4. Open | Jo deliver hi nahi hua uspe deny hota hai. | focus: 3
-:::
-
 ### 3.1 Lesson policy
-
-:::steps
-title: Lesson policy
-subtitle: Jaise IRCTC aur Lesson policy
-nodes: Late | Quality | Pack | Open
-captions: deny | refund | replace | deny
-pill: ok | focus
-step: 1. Late | Time window ke bahar deny hota hai. | focus: 0
-step: 2. Quality | Quality issue pe refund hota hai. | focus: 1
-step: 3. Pack | Packaging issue pe replace hota hai. | focus: 2
-step: 4. Open | Jo deliver hi nahi hua uspe deny hota hai. | focus: 3
-:::
 
 RefundRule teen inputs leta hai: delivered, within two hours, quality. Agar delivered false hai ya window false hai to deny. Dono true hon aur quality true ho to refund. Dono true hon aur quality false ho to replace, yaani packaging jaisa lesson reason. Main char lines print karta hai: late deny, quality refund, pack replace, open deny. Open ka matlab order abhi deliver nahi hua, chahe time flag true ho. Program short-circuit karta hai: pehli condition fail hote hi deny. Yeh IRCTC ya kisi food app ki asli refund policy nahi hai. Do hours classroom number hai. Aap use change karoge to expected lines bhi change hongi.
 
@@ -233,74 +116,19 @@ open deny
 
 ### 3.2 Collapse likh ke
 
-:::steps
-title: Collapse likh ke
-subtitle: Jaise IRCTC aur Collapse likh ke
-nodes: Full | Same | Rule | Trace
-captions: grid | action | one | why
-pill: ok | focus
-step: 1. Full | Pehle poori grid ka sketch rakho. | focus: 0
-step: 2. Same | Same action wale columns ko dekho. | focus: 1
-step: 3. Rule | Ek sentence mein collapse likho. | focus: 2
-step: 4. Trace | Case us sentence se juda rahe. | focus: 3
-:::
-
 Collapse ka sentence aisa hota hai: if the order is not delivered or the window has passed, deny, regardless of quality. Is sentence ke bina koi sochega aapne quality ko late order pe test karna bhool diya. Aapne jaan boojh kar use cover kiya, kyunki guard pehle deny kar deta hai. Sentence woh decision record hai. Use test plan ke risks mein bhi rakh sakte ho. Agle chapter bug lifecycle hai, usse pehle aap table ko case se jodna seekh rahe ho. Ek column, ek case, ek action, ek cause. Chaar cheezein ek line mein. Fresher ko yahi sentence interview mein chahiye.
 
 Program ko table ka proof ki tarah use karo, product ka proof nahi. Woh batata hai lesson rule kya print karega. Product alag message dikha sakta hai. Aap map likho: refund means the lesson screen shows Refund started. Agar screen alag text dikhaye to case fail hai ya map galat hai. Dono ko check karo. Map ko update tab karo jab requirement badle, fail ko chhupane ke liye nahi. Yahi regression wali habit hai. Decision table expected result ko stable rakhti hai kyunki action ka naam pehle se likha hai. Naam ke bina expected 'works' reh jaata hai.
 
 ## 4. Kab table banani hai
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Kab table banani hai
-subtitle: Jaise IRCTC paragraph se columns dikhaye
-nodes: And | Or | Else | Draw
-captions: both | either | branch | grid
-pill: ok | focus
-step: 1. And | Do conditions ek saath hon to table socho. | focus: 0
-step: 2. Or | Koi ek condition action badle to table socho. | focus: 1
-step: 3. Else | Else branch chhupa combination hai. | focus: 2
-step: 4. Draw | Paper pe grid pehle, tool baad mein. | focus: 3
-:::
-
 ### 4.1 Signal
-
-:::steps
-title: Signal
-subtitle: Jaise IRCTC aur Signal
-nodes: And | Or | Else | Draw
-captions: both | either | branch | grid
-pill: ok | focus
-step: 1. And | Do conditions ek saath hon to table socho. | focus: 0
-step: 2. Or | Koi ek condition action badle to table socho. | focus: 1
-step: 3. Else | Else branch chhupa combination hai. | focus: 2
-step: 4. Draw | Paper pe grid pehle, tool baad mein. | focus: 3
-:::
 
 Table banane ka signal paragraph mein 'and', 'or', aur 'unless' hai. Login tab allow jab user sahi ho and password sahi ho and account active ho. Refund deny unless delivered and within two hours. In shabdon ko dekhte hi aap grid kholo. Agar sentence mein sirf ek condition hai to equivalence kaafi hai, table zaroori nahi. Over-table bhi ek waste hai. Teen alag single-field rules ko ek badi table mat banao jab woh ek doosre ko affect nahi karte. Unhe alag classes mein rakho. Table tab hai jab combination action badalta hai.
 
 Tool ki zaroorat nahi. Paper, ya yeh Java program, kaafi hai. Aap columns ko comments mein bhi likh sakte ho, lekin running program better hai kyunki output check hota hai. Is chapter ke dono programs concept-model nahi hain. Woh rule ko seedha chalate hain. Baad ke tracks mein JUnit annotation ka natak hoga, wahan comment lagega. Yahan if hi kaafi hai. IRCTC jaisi site ka tester bhi pehle table banata hoga, lekin aap unka internal sheet claim nahi karte. Aap apni char lines aur char refund lines ko whiteboard pe dubara bana sakte ho.
 
 ### 4.2 Review
-
-:::steps
-title: Review
-subtitle: Jaise IRCTC aur Review
-nodes: Grid | Mark | Run | Map
-captions: all | why | four | words
-pill: ok | focus
-step: 1. Grid | Poori grid ka sketch rakho. | focus: 0
-step: 2. Mark | Impossible aur deferred alag likho. | focus: 1
-step: 3. Run | Reachable columns ko program se match karo. | focus: 2
-step: 4. Map | Action ko screen text se map karo. | focus: 3
-:::
 
 Review ke char sawal: kya grid poori hai? Kya impossible ka reason likha hai? Kya program ki lines un columns se match karti hain? Kya action ka screen text map hai? Char mein se ek na ho to table adhoori hai. Aap use test plan mein scope ki tarah jod sakte ho: is sprint mein char login columns aur char refund columns. Baaki deferred. Yeh exit criteria ka hissa ban sakta hai. Agle chapter mein bug ka raasta hai, New se lekar Reopened tak. Table fail hone pe aap wahi bug khologe. Action expected tha, screen kuch aur dikha, build id yeh hai.
 

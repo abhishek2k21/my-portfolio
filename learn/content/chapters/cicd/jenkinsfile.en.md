@@ -15,36 +15,7 @@ The file in this chapter is a small declarative pipeline: the Build stage echoes
 
 ## 1. The pipeline block
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: The pipeline block
-subtitle: Like Zomato showing a file in the repo
-nodes: Pipeline | Agent | Stages
-captions: pipeline | agent | stages
-pill: ok | focus
-step: 1. Pipeline | Pipeline is the outer block. | focus: 0
-step: 2. Agent | Agent names the machine. | focus: 1
-step: 3. Stages | Stages are the phases inside. | focus: 2
-:::
-
 ### 1.1 pipeline, agent, stages
-
-:::steps
-title: pipeline, agent, stages
-subtitle: Like Zomato and pipeline, agent, stages
-nodes: Pipeline | Agent | Stages
-captions: pipeline | agent | stages
-pill: ok | focus
-step: 1. Pipeline | Pipeline is the outer block. | focus: 0
-step: 2. Agent | Agent names the machine. | focus: 1
-step: 3. Stages | Stages are the phases inside. | focus: 2
-:::
 
 The word pipeline is the outer block. Right inside it, agent any means any available agent may run the work. Inside stages, each stage has its own name and its own steps. Those three words are the map of the file. Do not mix them up. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
@@ -52,53 +23,13 @@ Do not hide the agent inside a stage at the start. Keep agent any first so the s
 
 ### 1.2 Why declarative first
 
-:::steps
-title: Why declarative first
-subtitle: Like Zomato and Why declarative first
-nodes: Fixed | Review | Script
-captions: fixed | review | script
-pill: ok | focus
-step: 1. Fixed | Blocks sit in fixed places. | focus: 0
-step: 2. Review | A review sees a small diff. | focus: 1
-step: 3. Script | A script can wait until later. | focus: 2
-:::
-
 In a declarative pipeline you know where the agent goes and where a stage goes. A scripted pipeline is full Groovy. It is powerful, but a beginner gets lost in it. Keep the first file declarative until the steps look straight. Point at one line in the file and say what job that line has, then do the same for the next line.
 
 Because the file is in the repo, a pull request shows the pipeline diff. A job config hidden in the Jenkins UI does not stay outside review. That is what pipeline as code means: what runs is in git, not only in somebody's clicks. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
 
 ## 2. Stages and steps
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Stages and steps
-subtitle: Like Zomato showing two named stages
-nodes: Build | Test | Name
-captions: build | test | name
-pill: ok | focus
-step: 1. Build | Build is the first stage. | focus: 0
-step: 2. Test | Test is the second stage. | focus: 1
-step: 3. Name | The name shows up in the log. | focus: 2
-:::
-
 ### 2.1 Name the stage
-
-:::steps
-title: Name the stage
-subtitle: Like Zomato and Name the stage
-nodes: Build | Test | Name
-captions: build | test | name
-pill: ok | focus
-step: 1. Build | Build is the first stage. | focus: 0
-step: 2. Test | Test is the second stage. | focus: 1
-step: 3. Name | The name shows up in the log. | focus: 2
-:::
 
 stage('Build') and stage('Test') matter because the log and the UI show the phase by that name. Keep the name short and tied to the work. A name like mystery or step1 means nobody knows what the phase did two weeks later. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
@@ -106,53 +37,13 @@ Inside every stage there is a steps block. One step is one action, such as echo 
 
 ### 2.2 echo now, sh later
 
-:::steps
-title: echo now, sh later
-subtitle: Like Zomato and echo now, sh later
-nodes: Echo | Shell | Tool
-captions: echo | shell | tool
-pill: ok | focus
-step: 1. Echo | Echo is only a message. | focus: 0
-step: 2. Shell | A shell runs a command later. | focus: 1
-step: 3. Tool | Run a tool only after it is installed. | focus: 2
-:::
-
 When you run Jenkins on your own machine, a step like sh './gradlew test' can replace echo. That command is not here yet, because this page does not start Gradle. First read the echo file, including the braces. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
 A command inside sh runs on the agent, not as a comment on your notebook. The command needs the tool that is installed on the agent. If the test command is missing on the agent, the stage goes red even when it is green on your laptop. A green line with a skipped check is not a success, so name the check that must actually run.
 
 ## 3. The post block
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: The post block
-subtitle: Like Zomato showing the line at the end of a pipeline
-nodes: Always | Success | Failure
-captions: always | success | failure
-pill: ok | focus
-step: 1. Always | Always runs after every run. | focus: 0
-step: 2. Success | Success runs only on green. | focus: 1
-step: 3. Failure | Failure runs only on red. | focus: 2
-:::
-
 ### 3.1 always runs
-
-:::steps
-title: always runs
-subtitle: Like Zomato and always runs
-nodes: Always | Success | Failure
-captions: always | success | failure
-pill: ok | focus
-step: 1. Always | Always runs after every run. | focus: 0
-step: 2. Success | Success runs only on green. | focus: 1
-step: 3. Failure | Failure runs only on red. | focus: 2
-:::
 
 The post block comes after stages. A step inside always still runs when Build or Test fails. That is why people put cleanup, or a simple finished message, here. In the sample, echo 'pipeline finished' sits inside always. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
@@ -160,53 +51,13 @@ success and failure are different conditions. Send a success mail only on a gree
 
 ### 3.2 Cleanup belongs here
 
-:::steps
-title: Cleanup belongs here
-subtitle: Like Zomato and Cleanup belongs here
-nodes: Work | Post | Clean
-captions: work | post | clean
-pill: ok | focus
-step: 1. Work | Work happens in stages. | focus: 0
-step: 2. Post | Post happens at the end. | focus: 1
-step: 3. Clean | Think about a clean workspace here. | focus: 2
-:::
-
 An agent workspace sometimes leaves old files behind. If the next run treats those files as fresh tests, the result lies. Post always is a natural place where you will think about cleanup later. This sample has no cleanup command, only the idea. Point at one line in the file and say what job that line has, then do the same for the next line.
 
 Do not put cleanup in the middle of the test stage, because a middle step can be skipped on failure. Always is useful because it still runs after a red run. Write the message form of always first. Add a delete step only after you see a workspace problem. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
 
 ## 4. What this page checks
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: What this page checks
-subtitle: Like Zomato showing balanced braces
-nodes: Open | Close | Match
-captions: open | close | match
-pill: ok | focus
-step: 1. Open | An open brace starts a block. | focus: 0
-step: 2. Close | A close brace ends a block. | focus: 1
-step: 3. Match | A match means the file is valid. | focus: 2
-:::
-
 ### 4.1 Count the braces
-
-:::steps
-title: Count the braces
-subtitle: Like Zomato and Count the braces
-nodes: Open | Close | Match
-captions: open | close | match
-pill: ok | focus
-step: 1. Open | An open brace starts a block. | focus: 0
-step: 2. Close | A close brace ends a block. | focus: 1
-step: 3. Match | A match means the file is valid. | focus: 2
-:::
 
 In the Groovy file every { needs a }, and parentheses need to match too. The site build does not start Jenkins, but it can check that the braces balance. You can count them by eye: pipeline, stages, two stage blocks, two steps blocks, post, and always. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
@@ -214,54 +65,15 @@ One missing brace makes the whole file hard to read, even when the idea is right
 
 ### 4.2 Jenkins stays off
 
-:::steps
-title: Jenkins stays off
-subtitle: Like Zomato and Jenkins stays off
-nodes: Text | Check | Later
-captions: text | check | later
-pill: ok | focus
-step: 1. Text | The text is only a file for now. | focus: 0
-step: 2. Check | The check stops at syntax. | focus: 1
-step: 3. Later | Later you run it on your Jenkins. | focus: 2
-:::
-
 The example output shows the three echo lines and Finished SUCCESS. That is an example for reading, not a log from a live controller. This page did not provision an agent. When you have Jenkins, put the file in a repo, run it yourself, and compare. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
 If your live log has timestamps and a node name, do not worry. Watch the order: the compile message, the test message, then pipeline finished. Extra lines belong to setup. If Test appears before Build, the order in the file is wrong. A green line with a skipped check is not a success, so name the check that must actually run.
 
 ## 5. Commands and config
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Config
-subtitle: Like Zomato reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Zomato keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This declarative Jenkinsfile is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
 
@@ -298,16 +110,6 @@ Finished: SUCCESS
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Zomato running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

@@ -12,40 +12,18 @@ Load balancer woh hissa hai jo request ko ek machine tak pahunchata hai, user ko
 
 Numbers chhote hain taaki aap ungli pe gin sako. Round robin ke liye 10 requests aur 3 servers hain. Counts 4, 3, aur 3 aate hain. Least connections ke liye open jobs 2, 0, aur 1 hain, isliye pick server index 1 hai, jiske paas 0 open jobs hain. Dono programs asli integer logic hain, koi cluster ka natak nahi. Aap paper pe wahi loop chalaoge jo code chalata hai.
 
+:::diagram
+title: Request 1 A pe, request 2 B pe
+caption: Round robin request 1 ko app A deta hai aur request 2 ko app B. Health check fail ho to B rotation se nikal jaata hai.
+lane: request 1 | balancer | app A
+lane: request 2 | balancer | app B
+:::
+
 ## 1. Balancer kahan baithta hai
-
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Balancer kahan baithta hai
-subtitle: Jaise Swiggy orders ko machines tak pahunchate hue dikhaye
-nodes: Client | Balancer | App
-captions: one address | choice | work
-pill: ok | focus
-step: 1. Client | Client ek hi address jaanta hai, isliye use machine list yaad nahi rakhni. | focus: 0
-step: 2. Balancer | Balancer machine chunta hai, kyunki wahi is chapter ka kaam hai. | focus: 1
-step: 3. App | App request ka asli kaam karti hai, jaise order validate karna. | focus: 2
-:::
 
 User ek address dekhta hai. Us address ke peeche balancer hai, aur balancer ke peeche app machines hain. Request ka body balancer ke liye aksar sirf aage bhejne ki cheez hai. Woh order ka khana nahi banata. Woh yeh decide karta hai kaun si machine is request ko legi. Agar balancer na ho, to ya to ek machine pe sab girta hai, ya client ko khud machine chunni padti hai. Client ke hawale machine list karna brittle hai, kyunki machine aati-jaati rehti hai.
 
 ### 1.1 Ek darwaza, kai machines
-
-:::steps
-title: Ek darwaza, kai machines
-subtitle: Jaise Swiggy aur Ek darwaza, kai machines
-nodes: Client | Balancer | App
-captions: one address | choice | work
-pill: ok | focus
-step: 1. Client | Client ek hi address jaanta hai, isliye use machine list yaad nahi rakhni. | focus: 0
-step: 2. Balancer | Balancer machine chunta hai, kyunki wahi is chapter ka kaam hai. | focus: 1
-step: 3. App | App request ka asli kaam karti hai, jaise order validate karna. | focus: 2
-:::
 
 Is split ko L4 aur L7 ke naam se bhi sunoge. L4 connection dekhta hai, jaise IP aur port, aur bytes ko aage dhakel deta hai. L7 request ka path dekh sakta hai, jaise /orders alag pool pe jaaye aur /menu alag pool pe. Interview mein itna kaafi hai. Aap packet format ya kisi vendor ka model number mat yaad karo. Aap yeh bolo ki choice kis information pe based hai: sirf connection, ya request ka path bhi.
 
@@ -53,72 +31,21 @@ Balancer khud ek machine hai, isliye woh bhi fail ho sakta hai. Ek hi balancer s
 
 ### 1.2 Galat split kya karta hai
 
-:::steps
-title: Galat split kya karta hai
-subtitle: Jaise Swiggy aur Galat split kya karta hai
-nodes: All to one | Idle boxes | Queue
-captions: server 0 | wasted | latency
-pill: ok | focus
-step: 1. All to one | Agar har request server 0 pe jaaye, to baaki servers ka CPU khali hai. | focus: 0
-step: 2. Idle boxes | Idle box ka bill chalta hai, lekin woh order finish nahi karta, isliye paisa waste hai. | focus: 1
-step: 3. Queue | Server 0 pe line banegi, matlab latency badhegi jabki total machines zyada hain. | focus: 2
-:::
-
 Latency yahan usi meaning mein hai jo pichhle chapter mein thi: ek request ka wait. Agar balancer sab kuch ek machine pe daal de, to aapne machines kharidi hain aur wait phir bhi us ek machine ki queue se aata hai. Throughput, matlab ek second mein finish hone wala kaam, bhi us ek machine ki ceiling pe atak jaata hai. Doosri machines us ceiling ko upar nahi le jaatin. Isliye algorithm koi decoration nahi hai. Woh hi horizontal count ko sach karta hai.
 
 Ek aur galat split sticky hota hai jab stickiness ki zarurat na ho. Sticky ka matlab hai ek user ki saari requests ek hi machine pe jaayein. Yeh tab chahiye jab session local memory mein ho. Agar session shared store mein hai, sticky sirf load ko tedha karta hai, kyunki ek busy user ek machine ko bhar deta hai. Is chapter ke numbers sticky nahi maante. Round robin har request ko next server deta hai, user ko yaad rakhe bina.
 
 ## 2. Round robin
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Round robin
-subtitle: Jaise Swiggy teen servers pe das requests dikhaye
-nodes: Request | Index | Count
-captions: 1 to 10 | mod 3 | 4 3 3
-pill: ok | focus
-step: 1. Request | Das requests ek ke baad ek aati hain, kyunki loop i = 0 se 9 tak hai. | focus: 0
-step: 2. Index | Server index i % 3 hai, isliye sequence 0, 1, 2 repeat hoti hai. | focus: 1
-step: 3. Count | Aakhir mein counts 4, 3, 3 hain, yahi program ki ek line hai. | focus: 2
-:::
-
 Round robin ka rule ek line hai: agli request agli machine ko, phir agli ko, aur aakhri ke baad wapas pehli ko. Koi machine kitni busy hai, yeh rule nahi dekhta. Isliye yeh sasta hai aur predict karna asaan hai. Is lesson assumption mein 10 requests aur 3 servers hain. Index 0, 1, 2, 0, 1, 2, 0, 1, 2, 0 chalte hain. Server 0 ko request number 1, 4, 7, aur 10 milti hai, matlab 4. Server 1 ko 3. Server 2 ko 3.
 
 ### 2.1 Order se gino
-
-:::steps
-title: Order se gino
-subtitle: Jaise Swiggy aur Order se gino
-nodes: Request | Index | Count
-captions: 1 to 10 | mod 3 | 4 3 3
-pill: ok | focus
-step: 1. Request | Das requests ek ke baad ek aati hain, kyunki loop i = 0 se 9 tak hai. | focus: 0
-step: 2. Index | Server index i % 3 hai, isliye sequence 0, 1, 2 repeat hoti hai. | focus: 1
-step: 3. Count | Aakhir mein counts 4, 3, 3 hain, yahi program ki ek line hai. | focus: 2
-:::
 
 Paper pe teen khane banao, 0, 1, aur 2. Har request pe agli khane mein ek danda lagao, teesri ke baad wapas pehli pe. Das dande ke baad 4, 3, 3 dikhega. Agar aapko 5, 5, 0 aaye, aapne do servers ko alternate kiya aur teesre ko bhool gaye. Program wahi danda lagata hai, HashMap se nahi, ek int array se. Output mein spaces hain: 4 space 3 space 3. Extra word mat expect karo.
 
 10 ko 3 se divide karo to 3 poore rounds hote hain aur 1 request bachti hai. Woh bachi hui request server 0 ko milti hai, isliye woh 4 pe pahunchta hai aur baaki 3 pe. Yeh remainder wala sochna interview mein accha lagta hai, kyunki aap loop ko samajh kar bol rahe ho. Agar requests 9 hoti, teeno 3 hote, remainder 0. Program 10 hi chalata hai. Nayi request count practice mein hai, jahan aap remainder khud nikaloge.
 
 ### 2.2 Program kya print karta hai
-
-:::steps
-title: Program kya print karta hai
-subtitle: Jaise Swiggy aur Program kya print karta hai
-nodes: Loop | Array | Line
-captions: i % 3 | counts | 4 3 3
-pill: ok | focus
-step: 1. Loop | Loop das baar chalti hai, kyunki requests 10 fixed hain. | focus: 0
-step: 2. Array | Array ki teen jagah badhti hain, isliye har server ka apna count hai. | focus: 1
-step: 3. Line | Print ek line hai, 4 3 3, bina label ke. | focus: 2
-:::
 
 Yeh program concept-model nahi hai. Woh sach mein modulo karta hai aur array badhata hai. Koi network socket nahi khulta, isliye yeh distributed system ka stand-in nahi hai. Yeh wahi hisaab hai jo aap whiteboard pe karoge. Comment kehta hai round robin next request ko next server deta hai. Output exact '4 3 3' hona chahiye. Agar aapke paper pe commas hain, unhe hata kar spaces se milao, kyunki stdout mein comma nahi hai.
 
@@ -147,55 +74,15 @@ public class RoundRobin {
 
 ## 3. Least connections
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Least connections
-subtitle: Jaise Swiggy sabse kam open jobs wali machine dikhaye
-nodes: Open 2 | Open 0 | Pick 1
-captions: server 0 | server 1 | winner
-pill: ok | focus
-step: 1. Open 2 | Server 0 pe 2 jobs hain, isliye woh abhi quiet nahi hai. | focus: 0
-step: 2. Open 0 | Server 1 pe 0 hai, kyunki yahi minimum hai. | focus: 1
-step: 3. Pick 1 | Index 1 choose hota hai, server 2 ka 1 bhi 0 se bada hai. | focus: 2
-:::
-
 Least connections woh machine chunta hai jiske paas abhi sabse kam open kaam hai. Round robin order dekhta hai. Yeh load dekhta hai. Is lesson mein teen servers ke open jobs 2, 0, aur 1 hain. Sabse chhota 0 hai, jo index 1 pe hai. Program wahi index print karta hai. Agar do servers ka open count barabar ho, yeh loop pehla wala rakhta hai, kyunki woh tabhi update karta hai jab naya count strictly chhota ho.
 
 ### 3.1 Open jobs padho
-
-:::steps
-title: Open jobs padho
-subtitle: Jaise Swiggy aur Open jobs padho
-nodes: Open 2 | Open 0 | Pick 1
-captions: server 0 | server 1 | winner
-pill: ok | focus
-step: 1. Open 2 | Server 0 pe 2 jobs hain, isliye woh abhi quiet nahi hai. | focus: 0
-step: 2. Open 0 | Server 1 pe 0 hai, kyunki yahi minimum hai. | focus: 1
-step: 3. Pick 1 | Index 1 choose hota hai, server 2 ka 1 bhi 0 se bada hai. | focus: 2
-:::
 
 Dry run seedha hai. pick = 0 se shuru karo, open 2. i = 1 pe open 0 hai, jo 2 se chhota hai, isliye pick = 1. i = 2 pe open 1 hai, jo 0 se chhota nahi hai, isliye pick 1 hi rehta hai. Print 1. Agar aapne 2 print kiya, aapne last index return kar diya, minimum nahi. Agar aapne 0 print kiya, aapne pehli machine ko hamesha jeetne diya. Dono galatiyan loop ki condition bhoolne se aati hain.
 
 Open job ka matlab yahan ek aisi request hai jo abhi khatam nahi hui. Count tabhi sahi hai jab machine yeh number wapas batati hai, ya balancer connection count rakhta hai. Purana number, jaise 5 second pehle ka 0, galat pick kara sakta hai. Is lesson ka array current maan kar chalta hai. Interview mein ek line bolo: 'I assume the open counts are fresh.' Bina uske least connections ek stale leaderboard hai, jo quiet machine ko busy dikha sakta hai.
 
 ### 3.2 Index hi jawab hai
-
-:::steps
-title: Index hi jawab hai
-subtitle: Jaise Swiggy aur Index hi jawab hai
-nodes: Scan | Min | Index
-captions: left to right | strict < | 1
-pill: ok | focus
-step: 1. Scan | Loop left se right chalti hai, kyunki array ka order yahi hai. | focus: 0
-step: 2. Min | Update tabhi hota hai jab naya open strictly chhota ho, isliye tie pe purana pick rehta hai. | focus: 1
-step: 3. Index | Print open count nahi, index 1 hai, wahi output hai. | focus: 2
-:::
 
 Log aksar 0 print kar dete hain kyunki unhe minimum value yaad rehti hai, index nahi. Program value nahi, jagah batata hai. Jis machine ko request deni hai uska index chahiye. Value 0 yeh batati hai kitna khali hai. Index 1 yeh batata hai kahan bhejna hai. Dono ko sentence mein alag rakho: 'the minimum is 0 open jobs, at server index 1.' Output sirf 1 hai, taaki aap index bhool na jao.
 
@@ -225,55 +112,15 @@ public class LeastConn {
 
 ## 4. Health aur stickiness
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Health aur stickiness
-subtitle: Jaise Swiggy mari hui machine ko list se hataate hue dikhaye
-nodes: Probe | Fail | Skip
-captions: small call | no answer | other servers
-pill: ok | focus
-step: 1. Probe | Health check chhoti call hai, asli order nahi, isliye yeh sasti honi chahiye. | focus: 0
-step: 2. Fail | Agar jawab nahi aata, machine ko choice list se hatao, kyunki woh abhi kaam nahi karegi. | focus: 1
-step: 3. Skip | Agli request bachi hui machines pe jaati hai, matlab dead index skip hai. | focus: 2
-:::
-
 Algorithm tab hi sahi machine chun sakta hai jab list mein zinda machines hon. Health check ek chhoti request hai jo poochti hai ki machine jawab de rahi hai ya nahi. Jo fail ho, use round robin ke next index se hata do, warna aap uske hisse ki requests ko error mein bhejoge. Jo wapas aa jaye, use list mein lao. Yeh check ka interval is lesson mein fixed nahi hai. Idea yeh hai ki choice ki list aur poori fleet alag ho sakti hain.
 
 ### 4.1 Dead machine hatao
-
-:::steps
-title: Dead machine hatao
-subtitle: Jaise Swiggy aur Dead machine hatao
-nodes: Probe | Fail | Skip
-captions: small call | no answer | other servers
-pill: ok | focus
-step: 1. Probe | Health check chhoti call hai, asli order nahi, isliye yeh sasti honi chahiye. | focus: 0
-step: 2. Fail | Agar jawab nahi aata, machine ko choice list se hatao, kyunki woh abhi kaam nahi karegi. | focus: 1
-step: 3. Skip | Agli request bachi hui machines pe jaati hai, matlab dead index skip hai. | focus: 2
-:::
 
 Socho round robin ki teen machines mein se index 1 dead ho. 10 requests ab 0 aur 2 pe bantengi. 5 aur 5, ya 6 aur 4, is baat pe depend karega ki aap dead index ko loop mein skip kaise karte ho. Is chapter ka program dead machine nahi ginta, taaki 4 3 3 wala output saaf rahe. Aap practice mein skip khud karoge. Interview mein bolo: 'I remove unhealthy targets before I apply round robin.' Warna aap healthy count ko full fleet count se milaa doge.
 
 Health check khud load hai. Agar aap har 10 ms pe bhari request bhejo, aapne machines ko check ke naam pe thaka diya. Ek halka path, jaise /health jo sirf process zinda hai yeh bataye, kaafi hai is concept ke liye. Woh path database ki poori table mat gine, warna check hi outage ban jaati hai. Yahan koi Swiggy health URL invent nahi karna. Naam /health ek common pattern hai, unka private route nahi.
 
 ### 4.2 Kab sticky theek hai
-
-:::steps
-title: Kab sticky theek hai
-subtitle: Jaise Swiggy aur Kab sticky theek hai
-nodes: Local session | Same machine | Shared store
-captions: memory | sticky | any machine
-pill: ok | focus
-step: 1. Local session | Agar session sirf us machine ki memory mein hai, to agli request wahin chahiye. | focus: 0
-step: 2. Same machine | Sticky us user ko usi machine pe rakhta hai, isliye session milta hai. | focus: 1
-step: 3. Shared store | Agar session shared store mein hai, sticky ki zarurat nahi, kyunki koi bhi machine padh sakti hai. | focus: 2
-:::
 
 Sticky ek algorithm kam aur ek constraint zyada hai. Round robin ke upar aap yeh rule laga dete ho ki user U hamesha server S pe jaaye. Jab tak U active hai, S ka load U ke hisaab se badhta hai, baaki users ke hisaab se nahi. Ek bahut active user ek machine ko garam kar deta hai jabki doosri machines khali dikhti hain. Isliye sticky ko default mat banao. Use tab bolo jab aapke paas local session ho aur aap use shared store pe le jaane ka time nahi rakhte.
 

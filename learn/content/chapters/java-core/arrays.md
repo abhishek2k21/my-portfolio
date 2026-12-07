@@ -16,40 +16,17 @@ Examples ek walking week aur ek chhoti marks table hain. Dono poori files hain. 
 
 Backend mein array tab aata hai jab count pehle se pata ho: saat din, 24 ghante, ek page ke fixed columns. Baad mein `ArrayList` size badal sakta hai. Pehle fixed array samajh lo. List usi idea ko aasaan banati hai. Base ke bina list ka `get` bhi andaza lagega.
 
+:::diagram
+title: Ek naam, paanch slots
+caption: int array ki length 5 hai. Bracket 0 pehli value padhta hai, bracket 4 aakhri. Length khud koi slot nahi hai.
+lane: [0] 4 | [1] 7 | [2] 3 | [3] 8 | [4] 5
+:::
+
 ## 1. What an array is
-
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: cart fixed slots mein items rakhta hai, aur pehla slot index 0 hota hai.
-en: Swiggy keeps cart items in fixed slots, with the first slot at index 0. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Cart ke slots
-subtitle: Jaise Swiggy cart ke slots index 0 se bhare
-nodes: Slot 0 | Slot 1 | Last slot
-captions: first item | next item | length - 1
-pill: ok | size fixed
-step: 1. Size band hai | Cart banate waqt slots ki ginti fix ho jaati hai | focus: 0
-step: 2. Index 0 | Pehla item offset zero pe baithta hai | focus: 1
-step: 3. Last slot | "Cart ke slots" mein Last slot aakhri stop hai, Slot 1 ke baad. Neeche likha "length - 1" batata hai ki is stop pe kya dekhna hai: Last slot ka matlab yahan length - 1 hai. | focus: 2
-:::
 
 Array ek object hai. Variable us object ka reference rakhta hai. Andar slots ek line mein baithe hain, aur unki ginti banate waqt decide ho jaati hai.
 
 ### 1.1 Fixed size
-
-:::steps
-title: Fixed size
-subtitle: Jaise Fixed size ko chhote example se trace karo
-nodes: 7 | new int[7] | int | 0
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 7 | Jab aap likhte ho, Java saat slots ka ek array banati hai aur values bhar deti hai. | focus: 0
-step: 2. new int[7] | Size us object ka hissa hai. | focus: 1
-step: 3. int | Aathwa din aaya to aap usi array mein aathwa slot nahi khol sakte. | focus: 2
-step: 4. 0 | Naya array banana padta hai, purane values copy karni padti hain. | focus: 3
-:::
 
 Jab aap `int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};` likhte ho, Java saat slots ka ek array banati hai aur values bhar deti hai. Size `7` us object ka hissa hai. Aathwa din aaya to aap usi array mein aathwa slot nahi khol sakte. Naya array banana padta hai, purane values copy karni padti hain. Yeh limit bug nahi hai. Yeh design hai. Memory ek block mein milti hai, isliye length pehle se pata hoti hai.
 
@@ -77,38 +54,9 @@ Loop likhte waqt condition `i < steps.length` rakho. `i <= steps.length` aakhri 
 
 ## 2. Reading and looping
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: cart ek slot bracket se padh hai, ya har item par loop chalata hai.
-en: Netflix reads one cart slot with brackets, or walk every item in a loop. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Cart padhna
-subtitle: Jaise Netflix ek slot ya poora cart padhe
-nodes: Cart | One slot | Running total
-captions: items | brackets | for-each
-pill: ok | total ready
-step: 1. Ek slot | Bracket se pehla item nikalta hai | focus: 0
-step: 2. Poora cart | for-each har value ko total mein jodta hai | focus: 1
-step: 3. Running total | "Cart padhna" mein Running total aakhri stop hai, One slot ke baad. Neeche likha "for-each" batata hai ki is stop pe kya dekhna hai: Running total ka matlab yahan for-each hai. | focus: 2
-:::
-
 Slot padhna bracket se hota hai. Saare slots padhna loop se hota hai. Dono alag tools hain. Ek din chahiye to bracket. Poora hafta chahiye to loop.
 
 ### 2.1 Bracket access
-
-:::steps
-title: Bracket access
-subtitle: Jaise Bracket access ko chhote example se trace karo
-nodes: steps[0] | int | i + 1 | length
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. steps[0] | Woh us slot ki value deta hai. | focus: 0
-step: 2. int | Use print kar sakte ho, kisi variable mein rakh sakte ho, ya sum mein jod sakte ho. | focus: 1
-step: 3. i + 1 | Bracket ke andar koi bhi int expression chalega: ek number, ek variable, ya i + 1. | focus: 2
-step: 4. length | Result wahi index hona chahiye jo array ke andar ho. | focus: 3
-:::
 
 `steps[0]` ek expression hai. Woh us slot ki value deta hai. Use print kar sakte ho, kisi variable mein rakh sakte ho, ya sum mein jod sakte ho. Bracket ke andar koi bhi `int` expression chalega: ek number, ek variable, ya `i + 1`. Result wahi index hona chahiye jo array ke andar ho.
 
@@ -168,38 +116,9 @@ Pehli line length hai, index nahi. Doosri line index `0` hai, "din number 1" ki 
 
 ## 3. Two dimensions
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: stock table rows aur columns mein numbers rakhta hai.
-en: IRCTC stores stock in rows and columns, where each row is its own line of cells. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Row phir cell
-subtitle: Jaise IRCTC ek row ke andar cell chune
-nodes: Row list | Chosen row | Cell
-captions: outer length | row length | value
-pill: ok | cell found
-step: 1. Bahari length | Kitni rows hain, cells ki ginti nahi | focus: 0
-step: 2. Andar ka index | Pehle row chuno, phir us row ka column | focus: 1
-step: 3. Cell | "Row phir cell" mein Cell aakhri stop hai, Chosen row ke baad. Neeche likha "value" batata hai ki is stop pe kya dekhna hai: Cell ka matlab yahan value hai. | focus: 2
-:::
-
 Table chahiye to log do index sochte hain: row aur column. Java mein 2D array ek array hai jiske slot khud arrays hain. Bahari array rows rakhta hai. Andar wala array us row ke numbers rakhta hai.
 
 ### 3.1 Rows and columns
-
-:::steps
-title: Rows and columns
-subtitle: Jaise Rows and columns ko chhote example se trace karo
-nodes: {70, 80} | {90, 85} | marks[0] | marks[1]
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. {70, 80} | Marks wale program mein do rows hain. | focus: 0
-step: 2. {90, 85} | pehli row ka reference hai. | focus: 1
-step: 3. marks[0] | doosri row ka reference hai. | focus: 2
-step: 4. marks[1] | marks[1][0] ka matlab hai: pehle row 1 lo, phir us row ka index 0. | focus: 3
-:::
 
 Marks wale program mein do rows hain. Pehli row `{70, 80}` hai. Doosri row `{90, 85}` hai. `marks[0]` pehli row ka reference hai. `marks[1]` doosri row ka reference hai. `marks[1][0]` ka matlab hai: pehle row `1` lo, phir us row ka index `0`. Woh value `90` hai.
 
@@ -217,18 +136,6 @@ Saare numbers gino to chaar hain. `marks.length` phir bhi `2` hai. Bahari length
 Rows ki length same honi zaroori nahi. Is table mein dono rows ki length `2` hai, isliye yeh rectangle dikhta hai. Java jagged array allow karti hai: ek row mein do numbers, doosri mein chaar. Tab "column 3" har row mein ho, yeh maan ke mat chalo. Har row se uski apni length poocho.
 
 ### 3.2 Length of a row
-
-:::steps
-title: Length of a row
-subtitle: Jaise Length of a row ko chhote example se trace karo
-nodes: marks.length | marks[0].length | length | marks[0]
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. marks.length | bahari array ki field hai. | focus: 0
-step: 2. marks[0].length | andar wale array ki field hai. | focus: 1
-step: 3. length | Dono hain, dono fields hain, method calls nahi. | focus: 2
-step: 4. marks[0] | khud ek hai, isliye uske paas bhi field hai. | focus: 3
-:::
 
 `marks.length` bahari array ki field hai. `marks[0].length` andar wale array ki field hai. Dono `length` hain, dono fields hain, method calls nahi. Parentheses mat lagana. `marks[0]` khud ek `int[]` hai, isliye uske paas bhi `length` field hai.
 

@@ -15,36 +15,7 @@ Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Har wid
 
 ## 1. Parent yaad rakhe
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup given to both a map and a form from one piece of state. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Parent yaad rakhe
-subtitle: Jaise Uber pickup ek jagah kaise rehta hai dikhaye
-nodes: Home | Set | Read
-captions: start | Airport | child
-pill: ok | focus
-step: 1. Home | Shuruaat Home hai. | focus: 0
-step: 2. Set | Setter Airport likhta hai. | focus: 1
-step: 3. Read | Child wahi string padhta hai. | focus: 2
-:::
-
 ### 1.1 Ek variable
-
-:::steps
-title: Ek variable
-subtitle: Jaise Uber aur Ek variable
-nodes: Home | Set | Read
-captions: start | Airport | child
-pill: ok | focus
-step: 1. Home | Shuruaat Home hai. | focus: 0
-step: 2. Set | Setter Airport likhta hai. | focus: 1
-step: 3. Read | Child wahi string padhta hai. | focus: 2
-:::
 
 Single source woh idea hai jiska naam pehle lena chahiye. Parent ka ek variable source of truth hai. Children use padhte hain. Woh doosri copy nahi rakhte. Uber pickup:Home aur phir pickup:Airport usi function ke variable se print karta hai. Agar child mein pickup ka useState mile, to woh lifted nahi hai. Asli React setState ke baad parent ko dubara render karti hai taaki har child naya prop dekhe. Bolte waqt ek variable ko do copies se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -78,53 +49,13 @@ pickup:Airport
 
 ### 1.2 Setter prop
 
-:::steps
-title: Setter prop
-subtitle: Jaise Uber aur Setter prop
-nodes: Parent | Prop | Child
-captions: owns | down | calls
-pill: ok | focus
-step: 1. Parent | Parent function setter banata hai. | focus: 0
-step: 2. Prop | Setter prop bankar neeche jaata hai. | focus: 1
-step: 3. Child | Child use call karta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Pass the setter hai. Parent setPickup neeche bhejta hai. Child use agli jagah ke saath call karta hai. Parent variable rakhta hai. Uber text field rider ke type karne pe prop call kar sakta hai, aur map wahi pickup padhe. Child ko doosra setter nahi banana chahiye jo alag variable likhe. Yeh phir bhi props hain. Lifting props ki jagah nahi leta. Yeh chunta hai ki state ka maalik kaun hai. Bolte waqt ownership ko prop se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Child setter leta hai aur local setState bhi call karta hai, isliye sirf child update hota hai. Local update sibling tak nahi pahunchta. Shared field ke liye sirf props wala setter call karo. Jo Uber form khud update ho aur map na ho usne local setter use kiya. Shared field ke liye main parent ka setter call karta hoon, local nahi.
 
 ## 2. Do readers
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup given to both a map and a form from one piece of state. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Do readers
-subtitle: Jaise Uber ek naam do jagah kaise dikhta hai dikhaye
-nodes: Set | From | Note
-captions: Asha | same | same
-pill: ok | focus
-step: 1. Set | setText Asha likhta hai. | focus: 0
-step: 2. From | from field Asha dikhata hai. | focus: 1
-step: 3. Note | note field bhi Asha dikhata hai. | focus: 2
-:::
-
 ### 2.1 Same text
-
-:::steps
-title: Same text
-subtitle: Jaise Uber aur Same text
-nodes: Set | From | Note
-captions: Asha | same | same
-pill: ok | focus
-step: 1. Set | setText Asha likhta hai. | focus: 0
-step: 2. From | from field Asha dikhata hai. | focus: 1
-step: 3. Note | note field bhi Asha dikhata hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two readers kya hai. Jo do fields milni chahiye woh ek variable padhein. Setter us variable ko ek baar badalta hai. Uber from:Asha, note:Asha print karta hai, phir ek setText ke baad from:Ravi. Agar note Asha rehta aur from Ravi ban jata, to woh share nahi kar rahe the. Sirf tab share karo jab product kahe ki woh ek hi fact hain. Bolte waqt ek fact ko do labels se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -155,53 +86,13 @@ from:Ravi
 
 ### 2.2 Derived text
 
-:::steps
-title: Derived text
-subtitle: Jaise Uber aur Derived text
-nodes: Source | Label | No copy
-captions: pickup | compute | state
-pill: ok | focus
-step: 1. Source | Pickup hi source hai. | focus: 0
-step: 2. Label | Label render mein banta hai. | focus: 1
-step: 3. No copy | Label ki alag state nahi hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Derive it hai. Agar label sirf Pickup: plus jagah hai, use render karte waqt nikalo. Store mat karo. Uber ka label function pickup: plus variable return karta hai. Doosra useState nahi hai. Jo stored label setPickup Airport ke baad bhi Home kahe woh stale copy hai. Render ke dauran derive karo jab tak calculation itni mehngi na ho ki memoize karni pade, jo baad ki baat hai. Bolte waqt source ko derived label se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Effect har change ke baad pickup ko label state mein copy karta hai. Woh effect ek sync bug hai jo ek update miss karne ka wait kar raha hai. Effect aur extra state hata do. Label compute karo. Jo Uber subtitle pin se ek jagah peeche ho woh stored state thi. Main derived text render ke dauran compute karta hoon. Use effect se sync nahi karta.
 
 ## 3. Kitna upar
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup given to both a map and a form from one piece of state. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Kitna upar
-subtitle: Jaise Uber state ko sirf jitna zaroori ho utna upar le jayein dikhaye
-nodes: Need | Parent | Stop
-captions: share | near | there
-pill: ok | focus
-step: 1. Need | Pehle dekho kaun share karta hai. | focus: 0
-step: 2. Parent | Unka sabse nazdeek parent chuno. | focus: 1
-step: 3. Stop | Usse upar mat le jao. | focus: 2
-:::
-
 ### 3.1 Nazdeek parent
-
-:::steps
-title: Nazdeek parent
-subtitle: Jaise Uber aur Nazdeek parent
-nodes: Need | Parent | Stop
-captions: share | near | there
-pill: ok | focus
-step: 1. Need | Pehle dekho kaun share karta hai. | focus: 0
-step: 2. Parent | Unka sabse nazdeek parent chuno. | focus: 1
-step: 3. Stop | Usse upar mat le jao. | focus: 2
-:::
 
 Closest parent woh idea hai jiska naam pehle lena chahiye. Sirf un children ke sabse nazdeek parent tak lift karo jinhe value chahiye. Usse upar har update ko chauda kar deta hai. Uber pickup ko trip screen mein rakh sakta hai, poori app mein nahi, agar sirf map aur form ko chahiye. Agar settings page pickup badalne pe re-render ho, to state bahut upar chali gayi. Ek ya do level ke props normal hain. Context us value ke liye hai jise kai door ki branches padhein. Bolte waqt nazdeek parent ko app root se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -209,70 +100,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Pehle din har state ro
 
 ### 3.2 Drilling
 
-:::steps
-title: Drilling
-subtitle: Jaise Uber aur Drilling
-nodes: Pass | Two | Many
-captions: through | ok | context
-pill: ok | focus
-step: 1. Pass | Beech ka component prop aage deta hai. | focus: 0
-step: 2. Two | Do level theek hain. | focus: 1
-step: 3. Many | Bahut level context sochne ki jagah hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Prop drilling hai. Prop drilling prop ko un components se guzarna hai jo use use nahi karte, sirf taaki gehra child kar sake. Uber setPickup ko layout se guzar sakta hai jo sirf form rakhe. Woh ek extra hop phir bhi theek hai. Hops gino. Thode props us context se saaf hain jise koi trace na kar sake. Context chapter agla tool hai jab kai branches same user ya theme padhein. Bolte waqt thode props ko context se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Do siblings ke ek pickup ke liye context laga diya jaata hai. Context data flow chhupa deta hai. Parent dono children ko pehle se dekh sakta hai. Us parent tak lift karo aur props pass karo. Uber trip screen ko app-wide pickup context nahi chahiye. Chhote hop ke liye main props pass karta hoon. Context tab leta hoon jab kai door ke readers ko same value chahiye.
 
 ## 4. Kaise bolein
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup given to both a map and a form from one piece of state. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Uber lift ko ek example se kaise samjhayein dikhaye
-nodes: Own | Pass | One
-captions: parent | props | truth
-pill: ok | focus
-step: 1. Own | Parent state ka maalik hai. | focus: 0
-step: 2. Pass | Value aur setter props hain. | focus: 1
-step: 3. One | Ek hi source of truth hai. | focus: 2
-:::
-
 ### 4.1 Home se Airport
-
-:::steps
-title: Home se Airport
-subtitle: Jaise Uber aur Home se Airport
-nodes: Own | Pass | One
-captions: parent | props | truth
-pill: ok | focus
-step: 1. Own | Parent state ka maalik hai. | focus: 0
-step: 2. Pass | Value aur setter props hain. | focus: 1
-step: 3. One | Ek hi source of truth hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki The example kya hai. Kaho: pickup parent mein rehta hai, form setPickup call karta hai, aur map pickup padhta hai. Ek variable, do views. Uber ke prints Home phir Airport wahi kahani hain. Jod do ki derived label compute hota hai, store nahi. Agar woh poochein kitna upar, kaho sabse nazdeek parent. Bolte waqt ek variable ko do views se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai hum kisi bhi do components ke liye Redux use karte hain. Do children ke liye parent kaafi hai. Library optional hai. Pehle lift dikhao. Uber interview ka jawab Home aur Airport se ho sakta hai, bina library ke naam ke. Do children ek parent variable share karte hain. Main value aur setter neeche bhejta hoon.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Uber aur Model
-nodes: Variable | React | Comment
-captions: let | state | model
-pill: ok | focus
-step: 1. Variable | Model ek let variable hai. | focus: 0
-step: 2. React | Asli React useState hai. | focus: 1
-step: 3. Comment | Comment concept-model kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in outer function mein variable use karta hai. React parent component mein useState use karti hai. Ownership ki kahani milti hai. LiftPickup.js aur ShareText.js Uber models hain. Asli app mein let ko module scope mein copy mat karo. Woh har trip pe ek hi pickup share kar dega. Har parent instance ki apni state honi chahiye, jo asli useState karta hai. Bolte waqt model ko useState se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

@@ -18,38 +18,9 @@ Loop se bhi factorial aur digit sum ho sakte hain. Yeh chapter loop ko haraane n
 
 ## 1. Base case
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek request ko tab rokta hai jab sabse chhota case mil jaaye, aur uske baad aur request na khole.
-en: Swiggy stops a request when the smallest case is reached, and not open another request after that. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Boxes inside boxes
-subtitle: Jaise Swiggy sabse chhote case pe request rok de
-nodes: Box 5 | Box 2 | Box 1
-captions: 5 times rest | smaller | stop
-pill: ok | base case
-step: 1. Bada box | Apna number times andar ka jawab | focus: 0
-step: 2. Chhota karo | Har call ek box chhota | focus: 1
-step: 3. Sabse chhota | 1 return, aur andar call nahi | focus: 2
-:::
-
 Base case woh line hai jo dubara call nahi karti. Woh ek seedha jawab deti hai. Bina is line ke recursion ek hi sawal ko hamesha ke liye poochti rehti hai.
 
 ### 1.1 The stop
-
-:::steps
-title: The stop
-subtitle: Jaise The stop ko chhote example se trace karo
-nodes: fact | if (n <= 1) return 1 | n | 1
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. fact | Jaise aap ek chhote cousin se kehte ho, "yeh thoda chhota hisaab laga ke de." Woh apne aur chhote cousin se wahi kehta hai. | focus: 0
-step: 2. if (n <= 1) return 1 | Kisi ek ko kehna padega, "ab aur chhota kuch nahi, yeh raha jawab." Woh cousin base case hai. | focus: 1
-step: 3. n | ek ya usse chhota ho to method lautaata hai. | focus: 2
-step: 4. 1 | Rukna hi is line ka kaam hai. | focus: 3
-:::
 
 Jaise aap ek chhote cousin se kehte ho, "yeh thoda chhota hisaab laga ke de." Woh apne aur chhote cousin se wahi kehta hai. Kisi ek ko kehna padega, "ab aur chhota kuch nahi, yeh raha jawab." Woh cousin base case hai. Woh rukta hai.
 
@@ -102,38 +73,9 @@ public class FactorialDemo {
 
 ## 2. The call stack
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: har khula box stack pe yaad rakhe jab tak andar wala box apna jawab na de de.
-en: Netflix remembers every open box on a stack until the inner box returns an answer. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Open boxes wait
-subtitle: Jaise Netflix har khula box stack pe wait kare
-nodes: Frame 5 | Frame 3 | Frame 1
-captions: waits | waits | returns 1
-pill: warn | depth n
-step: 1. Bahar ruka | Frame 5 tab tak wait jab tak 4 na aaye | focus: 0
-step: 2. Beech | Har frame apna n alag yaad rakhta hai | focus: 1
-step: 3. Wapas | Neeche se upar multiply hota hai | focus: 2
-:::
-
 Har call ek frame hai. Frame apna `n` yaad rakhta hai, aur yeh bhi yaad rakhta hai ki jawab aane ke baad kya karna hai. Frames ka dher stack hai.
 
 ### 2.1 Each call waits
-
-:::steps
-title: Each call waits
-subtitle: Jaise Each call waits ko chhote example se trace karo
-nodes: fact(5) | fact(4) | fact(1) | 1
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. fact(5) | multiply nahi kar sakta jab tak wapas na aaye. | focus: 0
-step: 2. fact(4) | Yeh wait khatam nahi hoti jab tak seedha na de. | focus: 1
-step: 3. fact(1) | Us pal paanch frames zinda hain. | focus: 2
-step: 4. 1 | Sabse upar wala, jo sabse pehle bana tha, abhi bhi yaad rakhe hue hai. | focus: 3
-:::
 
 `fact(5)` multiply nahi kar sakta jab tak `fact(4)` wapas na aaye. Woh wait karta hai. `fact(4)` bhi wait karta hai. Yeh wait khatam nahi hoti jab tak `fact(1)` seedha `1` na de. Us pal paanch frames zinda hain. Sabse upar wala, jo sabse pehle bana tha, abhi bhi `5` yaad rakhe hue hai. Neeche wala base hai.
 
@@ -163,38 +105,9 @@ Upar se neeche call jaati hai. Neeche se upar number aata hai. In dono dishaon k
 
 ## 3. Digit sum
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: parcel id ka aakhri digit alag kare aur bachi hui chhoti id andar ke folder ko de.
-en: IRCTC peels the last digit of a parcel id and hand the smaller id to an inner folder. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Peel one digit
-subtitle: Jaise IRCTC parcel id ka aakhri digit alag kare
-nodes: 123 | 12 | 0
-captions: plus 3 | plus 2 | base 0
-pill: ok | digit sum
-step: 1. Aakhri digit | 123 ka 3, bacha hua 12 | focus: 0
-step: 2. Andar ka folder | Chhoti id ka sum laata hai | focus: 1
-step: 3. Khali id | 0 ka sum 0, aur call nahi | focus: 2
-:::
-
 Digit sum wahi shape hai, alag jod. Multiply ki jagah aakhri digit plus bacha hua number. Base ab `0` hai, kyunki jod mein khali ka jawab `0` hota hai.
 
 ### 3.1 Last digit
-
-:::steps
-title: Last digit
-subtitle: Jaise Last digit ko chhote example se trace karo
-nodes: n % 10 | 123 % 10 | 3 | 9 % 10
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. n % 10 | Decimal number mein aakhri digit hai. | focus: 0
-step: 2. 123 % 10 | Bacha hua number hai, integer division. | focus: 1
-step: 3. 3 | Point ka hissa Java kaat deti hai. | focus: 2
-step: 4. 9 % 10 | alag se save ho chuka hai. | focus: 3
-:::
 
 Decimal number mein aakhri digit `n % 10` hai. `123 % 10` hai `3`. `9 % 10` hai `9`. Bacha hua number `n / 10` hai, integer division. `123 / 10` hai `12`. Point ka hissa Java kaat deti hai. Yahan wahi chahiye. `3` alag se save ho chuka hai. `12` mein woh nahi rehna chahiye.
 
@@ -203,18 +116,6 @@ Decimal number mein aakhri digit `n % 10` hai. `123 % 10` hai `3`. `9 % 10` hai 
 `sum(0)` hai `0`. Aur digits nahi hain. Unka sum zero hai. `return 0` multiply wale `1` se alag hai. Jod ka khali element `0` hota hai. Guna ka khali element `1` hota hai. Base case operation ke hisaab se badalta hai. Use copy karke mat chipka dena.
 
 ### 3.2 Trust the rest
-
-:::steps
-title: Trust the rest
-subtitle: Jaise Trust the rest ko chhote example se trace karo
-nodes: sum(123) | 3 | 1 | 2
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. sum(123) | apne frame mein sirf dekhta hai. | focus: 0
-step: 2. 3 | aur ko woh pe chhod deta hai. | focus: 1
-step: 3. 1 | Use yakeen hai ki unka sum le aayega. | focus: 2
-step: 4. 2 | sirf dekhta hai aur pe bharosa karta hai. | focus: 3
-:::
 
 `sum(123)` apne frame mein sirf `3` dekhta hai. `1` aur `2` ko woh `sum(12)` pe chhod deta hai. Use yakeen hai ki `sum(12)` unka sum le aayega. `sum(12)` sirf `2` dekhta hai aur `sum(1)` pe bharosa karta hai. `sum(1)` sirf `1` dekhta hai aur `sum(0)` se `0` leta hai. Wapas: `1 + 0 = 1`, phir `2 + 1 = 3`, phir `3 + 3 = 6`. Program ki pehli line `6` hai.
 

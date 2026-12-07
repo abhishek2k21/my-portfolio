@@ -14,38 +14,7 @@ Severity and priority are different words. Severity is impact: how much a crash 
 
 ## 1. States
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: States
-subtitle: Like Ola showing the path of one bug
-nodes: New | Owner | Fix | Again
-captions: write | name | change | retest
-pill: ok | focus
-step: 1. New | The state is New as soon as the report is written. | focus: 0
-step: 2. Owner | Assigned happens when a name is attached. | focus: 1
-step: 3. Fix | Fixed means retest is still due. | focus: 2
-step: 4. Again | A fail goes to Reopened and a pass goes to Closed. | focus: 3
-:::
-
 ### 1.1 Names and meanings
-
-:::steps
-title: Names and meanings
-subtitle: Like Ola and Names and meanings
-nodes: New | Owner | Fix | Again
-captions: write | name | change | retest
-pill: ok | focus
-step: 1. New | The state is New as soon as the report is written. | focus: 0
-step: 2. Owner | Assigned happens when a name is attached. | focus: 1
-step: 3. Fix | Fixed means retest is still due. | focus: 2
-step: 4. Again | A fail goes to Reopened and a pass goes to Closed. | focus: 3
-:::
 
 Do not turn states into emotions. Fixed does not mean the bug is gone. Fixed means the developer handed over a change and the tester still owes a retest. Many teams also say Resolved. The lesson word is Fixed. You can use your team's word when the meaning stays the same: retest pending. Write Closed only after you run the same steps and the same data on the new build and see the expected result. Closing without a retest breaks trust. Reopened is not a state of shame. It says the fix missed the rule. Open a new bug when the symptom is different.
 
@@ -53,56 +22,13 @@ Duplicate and not-a-bug can be states or resolutions too. Duplicate means the sa
 
 ### 1.2 Parts of the report
 
-:::steps
-title: Parts of the report
-subtitle: Like Ola and Parts of the report
-nodes: Title | Steps | Expect | Build
-captions: what | how | should | id
-pill: ok | focus
-step: 1. Title | The title states the symptom. | focus: 0
-step: 2. Steps | The steps are the ones you actually ran. | focus: 1
-step: 3. Expect | Both the expected and the actual are written. | focus: 2
-step: 4. Build | Retest is hard without a build id. | focus: 3
-:::
-
 A useful report is short. Title: the lesson cab shows fare 90 when the sheet says 100. Steps: open the lesson booking, request the lesson route, read the fare. Expected: 100. Actual: 90. Build: lesson-42. Environment: demo. Severity and priority are separate lines. Add an attachment when the text is not enough. A screenshot does not replace the expected result. You do not invent a live fare from Ola here. 90 and 100 are classroom numbers. The test of the report is whether a developer can reproduce from these lines. A title that only says fare wrong sticks in New because the owner does not know where to look.
 
 Keep your guess out of the steps. 'I think the API multiplies by 0.9' is a hypothesis. Put it on a separate line, not in the steps. Steps are what another person can run without you. Keep the data exact: route Lesson A to Lesson B, distance flag 4. If the data moves in a shared environment, the bug will look flaky. Flaky means a test or a bug appears and disappears with no product change. For a product bug, keep the data stable. Use your own lesson row, not someone else's live booking. Then a Reopened state means the fix missed, not that the data drifted.
 
 ## 2. One fixed path
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: One fixed path
-subtitle: Like Ola showing assign then open then fix then fail
-nodes: Assign | Open | Fix | Fail
-captions: owner | work | change | back
-pill: ok | focus
-step: 1. Assign | The print moves from New to Assigned. | focus: 0
-step: 2. Open | The print moves from Assigned to Open. | focus: 1
-step: 3. Fix | The print moves from Open to Fixed. | focus: 2
-step: 4. Fail | The print moves from Fixed to Reopened. | focus: 3
-:::
-
 ### 2.1 BugFlow
-
-:::steps
-title: BugFlow
-subtitle: Like Ola and BugFlow
-nodes: Assign | Open | Fix | Fail
-captions: owner | work | change | back
-pill: ok | focus
-step: 1. Assign | The print moves from New to Assigned. | focus: 0
-step: 2. Open | The print moves from Assigned to Open. | focus: 1
-step: 3. Fix | The print moves from Open to Fixed. | focus: 2
-step: 4. Fail | The print moves from Fixed to Reopened. | focus: 3
-:::
 
 BugFlow keeps a next method that returns the following state from the current state and an event. New plus assign becomes Assigned. Assigned plus open becomes Open. Open plus fix becomes Fixed. Fixed plus fail becomes Reopened. Fixed plus pass becomes Closed, and this run does not send that event. Main starts at New and walks four events: assign, open, fix, and fail. Each step prints the new state. There is no thread, so the order does not move. This is not a concept model. It is a small state machine you can also walk on a whiteboard. On a wrong event the state stays, because the method returns the current state.
 
@@ -154,56 +80,13 @@ fail -> Reopened
 
 ### 2.2 The retest rule
 
-:::steps
-title: The retest rule
-subtitle: Like Ola and The retest rule
-nodes: Same | Build | Data | State
-captions: steps | new | row | word
-pill: ok | focus
-step: 1. Same | Run the same steps again. | focus: 0
-step: 2. Build | Write the new build id. | focus: 1
-step: 3. Data | Use the same lesson row. | focus: 2
-step: 4. State | Closed on a pass, Reopened on a fail. | focus: 3
-:::
-
 Retest is not a new exploratory session. You run the bug's steps on the new build. If you add a quiet extra step and mark a pass, you are testing a different rule. The original steps might still fail. That is why the sanity chapter said same data, then one neighbour. The neighbour is a separate case, not the original retest. When the original passes, the state is Closed. When the neighbour fails, open a new bug. The old one can stay Closed if its symptom is different. Do not staple both onto one id. On a booking flow like Ola, changing the route is a data change. Keep the route that was in the report.
 
 A blocked retest is different. If the new build never deployed, you do not write Closed or Reopened. You write retest blocked, and the state stays Fixed, because the fix claim is still unchecked. The program does not know that event. You write it as a line in the report. Entry criteria matter again: is the build id present? If it is missing, execution is blocked, not a product fail. The difference from the first chapter also applies to bug state. A fresher often calls a blocked build Reopened and the developer gets the wrong signal.
 
 ## 3. Severity and priority
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Severity and priority
-subtitle: Like Ola showing impact apart from order
-nodes: Crash | Typo | Banner | Order
-captions: both high | both low | mixed | today
-pill: ok | focus
-step: 1. Crash | A crash is high severity and high priority. | focus: 0
-step: 2. Typo | A typo is low severity and low priority. | focus: 1
-step: 3. Banner | A banner can be low severity and high priority. | focus: 2
-step: 4. Order | Launch day can change the order. | focus: 3
-:::
-
 ### 3.1 Three lesson bugs
-
-:::steps
-title: Three lesson bugs
-subtitle: Like Ola and Three lesson bugs
-nodes: Crash | Typo | Banner | Order
-captions: both high | both low | mixed | today
-pill: ok | focus
-step: 1. Crash | A crash is high severity and high priority. | focus: 0
-step: 2. Typo | A typo is low severity and low priority. | focus: 1
-step: 3. Banner | A banner can be low severity and high priority. | focus: 2
-step: 4. Order | Launch day can change the order. | focus: 3
-:::
 
 SeverityNote keeps three kinds. Crash returns severity-high and priority-high. Typo returns severity-low and priority-low. Banner returns severity-low and priority-high. Main prints them in the order crash, typo, banner. The banner is interesting because people treat severity and priority as one number. A cosmetic bug can still be fixed today if it sits on a launch screen. A crash does not wait, so both labels are high. A typo in help text can be low and low. You can ask a product owner for priority. You suggest severity from impact. Do not collapse them into one dropdown when the team keeps them apart.
 
@@ -246,74 +129,19 @@ banner severity-low priority-high
 
 ### 3.2 A weak ranking
 
-:::steps
-title: A weak ranking
-subtitle: Like Ola and A weak ranking
-nodes: One | Anger | Hide | Split
-captions: number | mood | low | two
-pill: ok | focus
-step: 1. One | One number for both words is weak. | focus: 0
-step: 2. Anger | Anger is not severity. | focus: 1
-step: 3. Hide | Low priority does not erase the bug. | focus: 2
-step: 4. Split | Write two lines: impact and order. | focus: 3
-:::
-
 A weak ranking says severity 1 because you are angry. The team needs a scale that is already written, such as high, medium, and low. That is the lesson scale. Do not invent a new scale in the report. If you are unsure, suggest high and write why: the user can be shown the wrong lesson fare. Without the why, high becomes cheap and people ignore it. Writing low priority does not delete the bug. It stays in the backlog. Closed happens on a retest pass, not because priority is low.
 
 When two bugs share a severity, priority is their order. If both are high, the owner asks which one is first. Write a business reason, not a personal preference. Launch banner today, typo next sprint. You do not take that decision alone when priority belongs to the product. You suggest impact and you confirm order. Say that in an interview. The third line of the program is the point: banner severity-low priority-high. Remember it. The Ola name only says a ride screen can hold both a banner and a fare. You claim no private queue order.
 
 ## 4. A strong report
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: A strong report
-subtitle: Like Ola showing someone else can reproduce
-nodes: Title | Pair | Build | Level
-captions: symptom | two results | id | where
-pill: ok | focus
-step: 1. Title | The symptom fits on one line. | focus: 0
-step: 2. Pair | Expected and actual are both there. | focus: 1
-step: 3. Build | The build id is written. | focus: 2
-step: 4. Level | You write which level you actually saw. | focus: 3
-:::
-
 ### 4.1 A checklist
-
-:::steps
-title: A checklist
-subtitle: Like Ola and A checklist
-nodes: Title | Pair | Build | Level
-captions: symptom | two results | id | where
-pill: ok | focus
-step: 1. Title | The symptom fits on one line. | focus: 0
-step: 2. Pair | Expected and actual are both there. | focus: 1
-step: 3. Build | The build id is written. | focus: 2
-step: 4. Level | You write which level you actually saw. | focus: 3
-:::
 
 The checklist is four questions. Can someone understand the title without you? Are expected and actual both a number or a text? Is the build id there? Did you write that you saw system level and did not run a unit? Four yes answers mean the report is ready to be Assigned. If one is missing, keep it in New and finish it yourself. An unfinished report comes back and the cycle gets longer. A tester on an app like Ola wants the same thing: reproduce. You practice that with a classroom fare. You do not paste private logs.
 
 The severity line and the priority line come after the checklist, not instead of it. Facts first, then ranking. A wrong fact makes the ranking useless. Number the steps so retest can follow those numbers. Do not put several actions in one step. Login and book and pay can hide three bugs. Separate the steps. Tie the expected result to the last step. With that habit the fail event in BugFlow stays clear: you know which step still shows 90. Closed is when that same step shows 100.
 
 ### 4.2 What you leave out
-
-:::steps
-title: What you leave out
-subtitle: Like Ola and What you leave out
-nodes: Blame | Secret | Guess | Novel
-captions: name | password | maybe | long
-pill: ok | focus
-step: 1. Blame | Do not write a developer's name as blame. | focus: 0
-step: 2. Secret | Leave passwords and tokens out of the report. | focus: 1
-step: 3. Guess | Keep the hypothesis out of the steps. | focus: 2
-step: 4. Novel | Prefer short steps over a long story. | focus: 3
-:::
 
 A report does not carry blame. Writing that one person broke it is useless and may be wrong. You write behaviour. A report does not carry a secret. You do not paste a demo password into chat or the bug tool. You write demo user from the team note. A guess stays out of the steps. A novel stays out. A five-page bug goes unread. One screen's path is enough. If you think there are two bugs, open two ids. If you staple fare and banner onto one id, Fixed becomes fuzzy. Which symptom will retest cover?
 

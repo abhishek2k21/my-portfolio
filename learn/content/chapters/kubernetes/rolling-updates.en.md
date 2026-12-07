@@ -15,36 +15,7 @@ Changing the image tag creates a new ReplicaSet. kubectl rollout status deployme
 
 ## 1. Strategy
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Ek team jaise Myntra nayi image ko rolling update se ek-ek karke la sakti hai. Yeh Myntra ka private release nahi hai, sirf rollout ka idea hai.
-en: A team like Myntra can bring a new image in one pod at a time with a rolling update. This is not a private release from Myntra. It is the rollout idea.
-:::
-
-:::steps
-title: Strategy
-subtitle: Like Myntra showing Strategy
-nodes: Surge | Down | Ready
-captions: extra | miss | gate
-pill: ok | focus
-step: 1. Surge | maxSurge is extra pods. | focus: 0
-step: 2. Down | maxUnavailable is how many can be missing. | focus: 1
-step: 3. Ready | Ready is the gate. | focus: 2
-:::
-
 ### 1.1 Surge and unavailable
-
-:::steps
-title: Surge and unavailable
-subtitle: Like Myntra and Surge and unavailable
-nodes: Surge | Down | Ready
-captions: extra | miss | gate
-pill: ok | focus
-step: 1. Surge | maxSurge is extra pods. | focus: 0
-step: 2. Down | maxUnavailable is how many can be missing. | focus: 1
-step: 3. Ready | Ready is the gate. | focus: 2
-:::
 
 replicas 3, maxSurge 1, maxUnavailable 1. A new pod can be a fourth, total 4, then one old one leaves. Or one old one leaves first, total 2, then a new one. The controller stays inside those bounds. Both cannot be 0, or there is no progress. You can also write a percent, such as 25 percent. The sample uses integers so the math is straight. On a small cluster, surge can go Pending from node memory. Then the rollout sticks too. Look at node capacity.
 
@@ -52,53 +23,13 @@ The readiness probe is part of the gate. A new pod can be Running and not Ready,
 
 ### 1.2 Recreate
 
-:::steps
-title: Recreate
-subtitle: Like Myntra and Recreate
-nodes: Kill | Gap | When
-captions: all | down | lock
-pill: ok | focus
-step: 1. Kill | Recreate removes all the old ones first. | focus: 0
-step: 2. Gap | In the middle none are ready. | focus: 1
-step: 3. When | Use it when two versions cannot run together. | focus: 2
-:::
-
 Some apps cannot run two versions together with a database schema. A rolling update overlaps them. Recreate does not overlap. The downtime is clear. Users should know. The sample is rolling because the menu API is stateless. If the schema changes, migrate first, then roll out, and think whether overlap is safe. That is an application decision, not the YAML default. The default is RollingUpdate if you omit strategy.
 
 maxSurge and maxUnavailable are ignored on Recreate. Writing them and thinking a rolling update is happening is wrong when the type is Recreate. Write the type clearly in the file. A reviewer should see the type. A hidden default sometimes surprises you. The sample writes the type so nobody thinks those numbers are doing work.
 
 ## 2. Commands
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Ek team jaise Myntra nayi image ko rolling update se ek-ek karke la sakti hai. Yeh Myntra ka private release nahi hai, sirf rollout ka idea hai.
-en: A team like Myntra can bring a new image in one pod at a time with a rolling update. This is not a private release from Myntra. It is the rollout idea.
-:::
-
-:::steps
-title: Commands
-subtitle: Like Myntra showing Commands
-nodes: Wait | Watch | Rs
-captions: ok | pods | two
-pill: ok | focus
-step: 1. Wait | rollout status shows success or waiting. | focus: 0
-step: 2. Watch | get pods -w shows new and old. | focus: 1
-step: 3. Rs | Two ReplicaSets exist during the rollout. | focus: 2
-:::
-
 ### 2.1 status
-
-:::steps
-title: status
-subtitle: Like Myntra and status
-nodes: Wait | Watch | Rs
-captions: ok | pods | two
-pill: ok | focus
-step: 1. Wait | rollout status shows success or waiting. | focus: 0
-step: 2. Watch | get pods -w shows new and old. | focus: 1
-step: 3. Rs | Two ReplicaSets exist during the rollout. | focus: 2
-:::
 
 kubectl rollout status deployment/web exits 0 when it is available. This wait is useful in a script. You can add a timeout. Without a timeout it can sit on a stuck rollout, which is fine in debug and bad in CI. get rs shows two rows, one old toward desired 0, one new toward desired 3. The hash in the pod names differs. The old hash gets smaller. The new one grows. That is the rolling update you can see.
 
@@ -106,53 +37,13 @@ If the image pull is slow, status says it is waiting for pods to be ready. Event
 
 ### 2.2 undo
 
-:::steps
-title: undo
-subtitle: Like Myntra and undo
-nodes: Rev | Back | New
-captions: num | prev | roll
-pill: ok | focus
-step: 1. Rev | History shows a revision number. | focus: 0
-step: 2. Back | undo without a number is the previous revision. | focus: 1
-step: 3. New | Undo is a new rollout. | focus: 2
-:::
-
 kubectl rollout history deployment/web shows CHANGE-CAUSE when you set the annotation kubernetes.io/change-cause. Without it, only numbers. Numbers are enough when you remember the image tag. undo to revision 2 goes to that revision. The wrong revision can bring an older bug back. Read history, then undo. A revision is linked to a ReplicaSet. If the old ReplicaSet was deleted, you cannot return to that revision. revisionHistoryLimit is how many old rs to keep. The default is enough. The sample does not write a limit.
 
 After undo the readiness gate still applies. If the old image fails too, you can get stuck in the middle. So know the health of both versions. Do not treat undo as magic. It is the same rolling mechanism with the image reversed. Read the logs of the new pods during undo too. The old pods keep taking traffic until the new ones are ready, inside the bounds.
 
 ## 3. An image change
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Ek team jaise Myntra nayi image ko rolling update se ek-ek karke la sakti hai. Yeh Myntra ka private release nahi hai, sirf rollout ka idea hai.
-en: A team like Myntra can bring a new image in one pod at a time with a rolling update. This is not a private release from Myntra. It is the rollout idea.
-:::
-
-:::steps
-title: An image change
-subtitle: Like Myntra showing An image change
-nodes: Tag | Same | Pull
-captions: new | no | pol
-pill: ok | focus
-step: 1. Tag | A new tag is a new rollout. | focus: 0
-step: 2. Same | The same tag and digest do nothing. | focus: 1
-step: 3. Pull | imagePullPolicy Always can pull latest every time. | focus: 2
-:::
-
 ### 3.1 The template
-
-:::steps
-title: The template
-subtitle: Like Myntra and The template
-nodes: Tag | Same | Pull
-captions: new | no | pol
-pill: ok | focus
-step: 1. Tag | A new tag is a new rollout. | focus: 0
-step: 2. Same | The same tag and digest do nothing. | focus: 1
-step: 3. Pull | imagePullPolicy Always can pull latest every time. | focus: 2
-:::
 
 kubectl set image deployment/web web=web:1.4 changes the template and starts a rollout. Change the tag in the file too, or the next apply brings the old tag back. The file is the source of truth, as it was for replicas. set image can be an emergency. Commit after it. The latest tag can be new on every apply if the pull policy is Always. Pin it. A digest is the tightest. The sample shows the idea of web:1.3 to 1.4.
 
@@ -160,53 +51,13 @@ Changing only an annotation can also roll out if it is inside the template. A la
 
 ### 3.2 Stuck
 
-:::steps
-title: Stuck
-subtitle: Like Myntra and Stuck
-nodes: See | Fix | Undo
-captions: stat | probe | back
-pill: ok | focus
-step: 1. See | status shows waiting. | focus: 0
-step: 2. Fix | Fix the probe or the image. | focus: 1
-step: 3. Undo | Undo when the new version is bad. | focus: 2
-:::
-
 On a stuck rollout the new pods are CrashLoop or not Ready. The old ones can stay Available when maxUnavailable allows it. Users get the old version. That is better than a silent bad replacement. You still cannot call the release finished. The fix: a corrected image with a new tag, or undo. Deleting the crashing pods in the middle is a self-heal loop. It does not finish the rolling update. Remove the cause.
 
 kubectl rollout pause deployment/web stops in the middle. You look at one new pod and then resume. This is a manual canary. If you forget a bad pause, the rollout stays half done forever. status says paused. Forgetting resume is common. The sample does not teach pause as the main path. Know the name. A production canary is often a separate tool. Here pause is only a knob.
 
 ## 4. A safe release
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Ek team jaise Myntra nayi image ko rolling update se ek-ek karke la sakti hai. Yeh Myntra ka private release nahi hai, sirf rollout ka idea hai.
-en: A team like Myntra can bring a new image in one pod at a time with a rolling update. This is not a private release from Myntra. It is the rollout idea.
-:::
-
-:::steps
-title: A safe release
-subtitle: Like Myntra showing A safe release
-nodes: Pin | Ready | Undo
-captions: tag | real | know
-pill: ok | focus
-step: 1. Pin | The new tag is pinned. | focus: 0
-step: 2. Ready | Readiness is real. | focus: 1
-step: 3. Undo | You know the previous revision. | focus: 2
-:::
-
 ### 4.1 Checklist
-
-:::steps
-title: Checklist
-subtitle: Like Myntra and Checklist
-nodes: Pin | Ready | Undo
-captions: tag | real | know
-pill: ok | focus
-step: 1. Pin | The new tag is pinned. | focus: 0
-step: 2. Ready | Readiness is real. | focus: 1
-step: 3. Undo | You know the previous revision. | focus: 2
-:::
 
 Before a release, look at history and write down the current revision. Then apply. Then status. If it fails, undo to that number. This is a short runbook. There is no company release calendar here. You can practice this locally with nginx or a demo image. You need two tags. With one tag the rollout will not show. A different image repo also works, such as nginx:1.27 to nginx:1.26, only for practice.
 
@@ -214,54 +65,15 @@ Think about a database migration before the rollout. A backward compatible migra
 
 ### 4.2 What not to do
 
-:::steps
-title: What not to do
-subtitle: Like Myntra and What not to do
-nodes: Del | Zero | Blind
-captions: rs | surge | undo
-pill: ok | focus
-step: 1. Del | Do not delete a ReplicaSet in the middle. | focus: 0
-step: 2. Zero | Do not set both surge and unavailable to zero. | focus: 1
-step: 3. Blind | Do not undo without reading history. | focus: 2
-:::
-
 Deleting a ReplicaSet can cut off rollback. Do not set revisionHistoryLimit to 0 unless you do not want undo. A limit of 3 is sometimes kept to save disk. The sample stays on the default. Force deleting pods confuses the rollout. Give a graceful delete. The controller will create a new one. Your race against it is a bad idea.
 
 Do not run a production rollout without a local test. The same YAML, a small cluster, two tags. Then think. Learning for the first time on a company cluster is expensive. The assignment in this chapter can be local or on paper. Both are fine. Writing what the numbers mean is required even if there is no cluster.
 
 ## 5. Commands and config
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Ek team jaise Myntra nayi image ko rolling update se ek-ek karke la sakti hai. Yeh Myntra ka private release nahi hai, sirf rollout ka idea hai.
-en: A team like Myntra can bring a new image in one pod at a time with a rolling update. This is not a private release from Myntra. It is the rollout idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Myntra reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Myntra keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 maxUnavailable 1 and maxSurge 1 are examples. Readiness on /ready is the gate. Tag 1.3 is pinned.
 
@@ -322,16 +134,6 @@ deployment.apps/web rolled back
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Myntra running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

@@ -15,38 +15,7 @@ mvn -B test is the unit-test command in this lesson. -B means batch mode, so nob
 
 ## 1. Shape of a stage
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Shape of a stage
-subtitle: Like LinkedIn showing pipeline, stage, step
-nodes: Pipe | Stage | Step | Cmd
-captions: root | Test | sh | mvn
-pill: ok | focus
-step: 1. Pipe | pipeline is the outside. | focus: 0
-step: 2. Stage | The stage name is Test. | focus: 1
-step: 3. Step | sh sits inside steps. | focus: 2
-step: 4. Cmd | The command is mvn -B test. | focus: 3
-:::
-
 ### 1.1 Braces
-
-:::steps
-title: Braces
-subtitle: Like LinkedIn and Braces
-nodes: Pipe | Stage | Step | Cmd
-captions: root | Test | sh | mvn
-pill: ok | focus
-step: 1. Pipe | pipeline is the outside. | focus: 0
-step: 2. Stage | The stage name is Test. | focus: 1
-step: 3. Step | sh sits inside steps. | focus: 2
-step: 4. Cmd | The command is mvn -B test. | focus: 3
-:::
 
 Every brace needs its pair. pipeline opens and closes at the end. stages, stage, and steps do too. If one brace is missing, the file cannot be read. This snippet has four opens and four closes. A real Jenkinsfile at a company like LinkedIn would be long. You do not invent it. You keep a small shape so a fresher can name agent, stage, steps, and sh. agent any means any available node, and there is no node here at all.
 
@@ -54,56 +23,13 @@ Naming the stage Test does not make it a deploy. A deploy is a different stage a
 
 ### 1.2 The command
 
-:::steps
-title: The command
-subtitle: Like LinkedIn and The command
-nodes: Unit | Batch | Off | Load
-captions: mvn | -B | not run | absent
-pill: ok | focus
-step: 1. Unit | This is a unit-test command. | focus: 0
-step: 2. Batch | -B does not ask a question. | focus: 1
-step: 3. Off | Maven does not run here. | focus: 2
-step: 4. Load | A load command is not in this stage. | focus: 3
-:::
-
 mvn -B test only says: run tests, in quiet mode, when maven exists. Maven is not here. A LinkedIn repo is not here either. You remember the command because the same line will appear in GitHub Actions. Two files, one command, both text. Putting JMeter in this stage goes against this course, because that tool does not start here. Performance numbers are not in this Jenkinsfile. Do not attach them here.
 
 If the command fails, the stage fails, when a controller exists. Here there was no fail and no pass. The state is not run. A fresher says both red and green. You learn a third word: not run. Do not join a LinkedIn build badge to this lesson. A badge exists when a server exists. There is no server.
 
 ## 2. What is absent
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: What is absent
-subtitle: Like LinkedIn showing no secrets and no deploy
-nodes: Token | Host | Skip | Say
-captions: none | none | good | not run
-pill: ok | focus
-step: 1. Token | There is no token in the file. | focus: 0
-step: 2. Host | There is no real host. | focus: 1
-step: 3. Skip | Do not add them. | focus: 2
-step: 4. Say | Say not run. | focus: 3
-:::
-
 ### 2.1 Secrets
-
-:::steps
-title: Secrets
-subtitle: Like LinkedIn and Secrets
-nodes: Token | Host | Skip | Say
-captions: none | none | good | not run
-pill: ok | focus
-step: 1. Token | There is no token in the file. | focus: 0
-step: 2. Host | There is no real host. | focus: 1
-step: 3. Skip | Do not add them. | focus: 2
-step: 4. Say | Say not run. | focus: 3
-:::
 
 A Jenkinsfile should not hold a password, a token, or a LinkedIn cookie. This snippet does not. That is good. There is no credentials() after agent any. Do not add one in the assignment either. There is no host either. Inside sh there is only mvn -B test. If someone pastes curl, you remove it. This course does not open the network that way. In the example output write no secret and not started.
 
@@ -111,56 +37,13 @@ Assignment: name the stage Unit, keep the command mvn -B test, and write a comme
 
 ### 2.2 Beside Actions
 
-:::steps
-title: Beside Actions
-subtitle: Like LinkedIn and Beside Actions
-nodes: Groovy | Yaml | Same | Off
-captions: jenkins | actions | command | both
-pill: ok | focus
-step: 1. Groovy | Jenkins is Groovy. | focus: 0
-step: 2. Yaml | Actions is YAML. | focus: 1
-step: 3. Same | The command is the same. | focus: 2
-step: 4. Off | Neither one starts. | focus: 3
-:::
-
 The next chapter will have GitHub Actions yaml. runs-on ubuntu-latest, a step named unit, run mvn -B test. The same command, a different file. Whether a company like LinkedIn uses Actions or Jenkins, you do not assume. You can read both shapes. You will write not started on both. Do not call one the result of the other. The Groovy stage Test is a cousin of the yaml job verify, not a copy.
 
 The report chapter after that will show 12 tests and 1 failed as a lesson assumption. That is not the output of this Jenkinsfile. Do not write it here. The pyramid and the quality gate come later. A pyramid means many unit checks, fewer service checks, and very few UI checks. A quality gate is a pipeline rule that stops a release when a chosen check fails. Keep both apart from this stage. For now there is only the text of a stage.
 
 ## 3. How you read it
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: How you read it
-subtitle: Like LinkedIn showing top to bottom
-nodes: Agent | Stages | One | Stop
-captions: any | list | Test | no more
-pill: ok | focus
-step: 1. Agent | Agent comes first. | focus: 0
-step: 2. Stages | Then the list of stages. | focus: 1
-step: 3. One | This file has one stage. | focus: 2
-step: 4. Stop | Nothing after that. | focus: 3
-:::
-
 ### 3.1 The order
-
-:::steps
-title: The order
-subtitle: Like LinkedIn and The order
-nodes: Agent | Stages | One | Stop
-captions: any | list | Test | no more
-pill: ok | focus
-step: 1. Agent | Agent comes first. | focus: 0
-step: 2. Stages | Then the list of stages. | focus: 1
-step: 3. One | This file has one stage. | focus: 2
-step: 4. Stop | Nothing after that. | focus: 3
-:::
 
 Read from top to bottom. agent any. Then one stage. Then one sh. You do not know a multi-stage flow at LinkedIn. Add a second stage only when there is a question. The question in this lesson is only the shape of a test command. If you add build and deploy, the reader will think they ran. They do not run. Fewer lines keep you away from a lie.
 
@@ -168,56 +51,13 @@ The command sits inside quotes. The braces sit outside. Do not mix them when you
 
 ### 3.2 What you say
 
-:::steps
-title: What you say
-subtitle: Like LinkedIn and What you say
-nodes: Shape | Cmd | Off | No
-captions: stage | mvn | server | badge
-pill: ok | focus
-step: 1. Shape | This is the shape of a stage. | focus: 0
-step: 2. Cmd | The command is text. | focus: 1
-step: 3. Off | The server is off. | focus: 2
-step: 4. No | There is no badge. | focus: 3
-:::
-
 One minute: inside the Jenkins stage Test there is mvn -B test. This is text. The server did not start. It is not a LinkedIn job. There is no secret. There is no deploy. The state is not run. You do not write SUCCESS. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
 The next page is yaml, with the same command. You close Groovy here. The braces stay in your head. The command stays in your head. There is no process output, because the process did not run. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
 ## 4. Remember
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Remember
-subtitle: Like LinkedIn showing four lines
-nodes: Brace | Cmd | Secret | State
-captions: balanced | mvn | none | not run
-pill: ok | focus
-step: 1. Brace | The braces balance. | focus: 0
-step: 2. Cmd | Only mvn -B test. | focus: 1
-step: 3. Secret | There is no secret. | focus: 2
-step: 4. State | Write not run. | focus: 3
-:::
-
 ### 4.1 Checklist
-
-:::steps
-title: Checklist
-subtitle: Like LinkedIn and Checklist
-nodes: Brace | Cmd | Secret | State
-captions: balanced | mvn | none | not run
-pill: ok | focus
-step: 1. Brace | The braces balance. | focus: 0
-step: 2. Cmd | Only mvn -B test. | focus: 1
-step: 3. Secret | There is no secret. | focus: 2
-step: 4. State | Write not run. | focus: 3
-:::
 
 Four checks. Braces balance. The command is only mvn -B test. There is no secret. The state is not run. LinkedIn is the story. The file is the source. There is no Jenkins controller in this classroom. That is the stage chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
@@ -225,55 +65,15 @@ If someone asks whether the build is green, say not run. Proof of green is a log
 
 ### 4.2 Next
 
-:::steps
-title: Next
-subtitle: Like LinkedIn and Next
-nodes: Yaml | Report | Pyramid | Gate
-captions: actions | 12 and 1 | shape | rule
-pill: ok | focus
-step: 1. Yaml | Actions is next. | focus: 0
-step: 2. Report | 12 and 1 come later. | focus: 1
-step: 3. Pyramid | A pyramid is a shape. | focus: 2
-step: 4. Gate | A gate stops a release. | focus: 3
-:::
-
 Three ideas ahead are not the result of this file. Actions yaml, report counts, the pyramid, and the gate. Do not join them to a Jenkins SUCCESS. Each has its own page. You say the stage first, then you move on. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
 The chapter closes. You can show the Groovy snippet, count the braces, and say not run. You do not need a LinkedIn account. You do not need a controller. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
 ## 5. Commands and config
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Config
-subtitle: Like LinkedIn reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like LinkedIn keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This is the text of a Groovy stage. Jenkins does not start. The command is mvn -B test.
 
@@ -302,16 +102,6 @@ not a LinkedIn job
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like LinkedIn running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

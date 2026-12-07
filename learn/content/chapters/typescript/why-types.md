@@ -15,53 +15,13 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Log laal underline ko 
 
 ## 1. Do pal
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a cart price that should stay a number. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Do pal
-subtitle: Jaise Swiggy check run se pehle kaise baithta hai dikhaye
-nodes: File | Checker | Mark
-captions: source | before run | editor
-pill: ok | focus
-step: 1. File | Source file mein types likhe hote hain. | focus: 0
-step: 2. Checker | Checker mismatch dhoondhta hai jab program ruka hota hai. | focus: 1
-step: 3. Mark | Editor laal mark dikhata hai aur console khali rehti hai. | focus: 2
-:::
-
 ### 1.1 Compile time kya hai
-
-:::steps
-title: Compile time kya hai
-subtitle: Jaise Swiggy aur Compile time kya hai
-nodes: File | Checker | Mark
-captions: source | before run | editor
-pill: ok | focus
-step: 1. File | Source file mein types likhe hote hain. | focus: 0
-step: 2. Checker | Checker mismatch dhoondhta hai jab program ruka hota hai. | focus: 1
-step: 3. Mark | Editor laal mark dikhata hai aur console khali rehti hai. | focus: 2
-:::
 
 The checker woh idea hai jiska naam pehle lena chahiye. Checker woh program hai jo annotations padhta hai aur unhe value ke use se compare karta hai. Swiggy cart ki file mein number wali price parameter ko text coupon galti se pass nahi karna chahiye. Agar mark save pe dikhe, to aapne compile time apni aankhon se dekh liya hai. Abhi total mein kuch juda nahi hai, isliye customer is failure se galat fee nahi dekh sakta. Bolte waqt annotation ko chalta hua total se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Learner console message ka wait karta hai, tabhi maanta hai ki type galat hai. JavaScript ne unhe sikhaya ki failure sirf run ke baad dikhti hai, isliye khamoshi success lagti hai. Editor mark ko hi result samjho. Is stage pe print ka na hona expected hai. Cart total ki file checker se reject ho sakti hai jab food app khula aur shaant ho. Compile time ka result hota hai chahe terminal kuch print na kare.
 
 ### 1.2 Runtime kya hai
-
-:::steps
-title: Runtime kya hai
-subtitle: Jaise Swiggy aur Runtime kya hai
-nodes: JavaScript | Run | Branch
-captions: emitted | node | narrowed
-pill: ok | focus
-step: 1. JavaScript | Build ke baad plain JavaScript rehti hai. | focus: 0
-step: 2. Run | Node ya browser us file ko chalata hai. | focus: 1
-step: 3. Branch | Guard ek branch chhodta hai aur wahi print hoti hai. | focus: 2
-:::
 
 Tools se pehle picture ka naam lo. Naam Runtime hai. Runtime woh baad ka pal hai jab Node ya browser us JavaScript ko chalata hai jo build ne nikali hai. Swiggy ka total tab screen pe aata hai, aur buri value throw kar sakti hai ya galat rupee dikha sakti hai. Stack trace, printed line, ya badli hui screen is baat ka saboot hai ki runtime shuru ho chuka hai. Sample guard typeof use karta hai, jo runtime test hai, aur woh bachi hui branch print karta hai. Bolte waqt thrown error ko type mark se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -92,53 +52,13 @@ rejected
 
 ## 2. Text price
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a cart price that should stay a number. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Text price
-subtitle: Jaise Swiggy text aur number ki jod galat total kaise banati hai dikhaye
-nodes: Text | Plus | Total
-captions: 199 | concat | wrong
-pill: ok | focus
-step: 1. Text | Price text ke roop mein aati hai. | focus: 0
-step: 2. Plus | JavaScript text ke aage number chipka deta hai. | focus: 1
-step: 3. Total | Total 219 nahi, 19920 jaisa ban sakta hai. | focus: 2
-:::
-
 ### 2.1 String plus number
-
-:::steps
-title: String plus number
-subtitle: Jaise Swiggy aur String plus number
-nodes: Text | Plus | Total
-captions: 199 | concat | wrong
-pill: ok | focus
-step: 1. Text | Price text ke roop mein aati hai. | focus: 0
-step: 2. Plus | JavaScript text ke aage number chipka deta hai. | focus: 1
-step: 3. Total | Total 219 nahi, 19920 jaisa ban sakta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Concatenation kya hai. Jab plus ki ek side text hoti hai, JavaScript maths ki jagah concatenate karta hai. Swiggy ki 20 ki fee text 199 pe chipak kar 19920 ban sakti hai, jo payable total nahi hai. Result print karke uski length dekho. Teen digit price se chaar digit string ek clue hai. Program crash nahi hota. Galat total shaant dikhta hai, isliye bug zinda rehta hai. Bolte waqt arithmetic ko concatenation se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Learner price + fee likh kar plus sign pe addition ka bharosa kar leta hai. Wahi symbol do kaam karta hai, aur text wala kaam jeet jaata hai jaise hi ek side string ho. Explicit number parse karo, ya text ko plus se pehle reject kar do. Cart ki row jo 19920 rupee dikhati hai woh shaant concatenation se aayi, kisi thrown error se nahi. Plus concatenate karta hai jab koi bhi side text ho, isliye main dono side narrow karke jodta hoon.
 
 ### 2.2 Jodne se pehle narrow
-
-:::steps
-title: Jodne se pehle narrow
-subtitle: Jaise Swiggy aur Jodne se pehle narrow
-nodes: Input | Test | Sum
-captions: unknown | typeof | 219
-pill: ok | focus
-step: 1. Input | Price abhi number hai ya text, yeh pata nahi hota. | focus: 0
-step: 2. Test | typeof test runtime pe branch chunta hai. | focus: 1
-step: 3. Sum | Sirf number branch 199 aur 20 ko 219 banati hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Narrowing hai. Narrowing woh check hai jo ek shape chhodta hai aur aage ki lines ke liye baaki shapes hata deta hai. Swiggy ka total function text 199 ke liye rejected deta hai, aur 219 tab deta hai jab dono inputs number hon. Printed word narrowed padho. Woh word saboot hai ki maths safe branch ke andar baithi thi. Agar parameter type number hota to checker galat call refuse karta. Sample wahi idea runtime test se dikhata hai. Bolte waqt rejected branch ko number branch se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -166,36 +86,7 @@ narrowed:219
 
 ## 3. Kya ship hota hai
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a cart price that should stay a number. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Kya ship hota hai
-subtitle: Jaise Swiggy types erase hone ke baad kaun si file chalti hai dikhaye
-nodes: Annotation | Erase | Ship
-captions: source | build | browser
-pill: ok | focus
-step: 1. Annotation | Annotation sirf source mein hoti hai. | focus: 0
-step: 2. Erase | Build annotation hata kar JavaScript chhodta hai. | focus: 1
-step: 3. Ship | Browser ke paas type ka naam nahi hota. | focus: 2
-:::
-
 ### 3.1 Types erase hote hain
-
-:::steps
-title: Types erase hote hain
-subtitle: Jaise Swiggy aur Types erase hote hain
-nodes: Annotation | Erase | Ship
-captions: source | build | browser
-pill: ok | focus
-step: 1. Annotation | Annotation sirf source mein hoti hai. | focus: 0
-step: 2. Erase | Build annotation hata kar JavaScript chhodta hai. | focus: 1
-step: 3. Ship | Browser ke paas type ka naam nahi hota. | focus: 2
-:::
 
 Erasure woh idea hai jiska naam pehle lena chahiye. Erasure ka matlab hai ki emitted JavaScript mein woh type annotations nahi rehte jo checker ne use kiye. Browser mein Swiggy ka bundle JavaScript hota hai, isliye customer ka phone number shabd ko type ki tarah execute nahi karta. Emitted file kholo aur annotation dhoondo. Annotation ka na milna erasure hai, koi tooti hui build nahi. Isliye type error baad mein browser ka khaas message nahi banta jisme type ka naam ho. Bolte waqt source ko bundle se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -203,70 +94,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Learner runtime pe typ
 
 ### 3.2 any ek escape hai
 
-:::steps
-title: any ek escape hai
-subtitle: Jaise Swiggy aur any ek escape hai
-nodes: any | unknown | Choice
-captions: off | on | habit
-pill: ok | focus
-step: 1. any | any us value pe check band kar deta hai. | focus: 0
-step: 2. unknown | unknown use se pehle check maangta hai. | focus: 1
-step: 3. Choice | Roz ki choice unknown hoti hai jab shape pata na ho. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam any hai. any checker se kehta hai ki is value ki comparison band karo, isliye baad ka galat use paar ho jaata hai. Swiggy ki price agar any ho to fee ke saath text ki tarah jud sakti hai, aur editor shaant rehta hai. File mein any shabd dhoondo. Har hit woh jagah hai jahan checker se doosri taraf dekhne ko kaha gaya. unknown uska strict padosi hai. Value rakh sakte ho, lekin field padhne ya jodne se pehle narrow karna hota hai. Bolte waqt any ko unknown se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Jo file any se bhari ho woh typed lagti hai kyunki filename ts pe khatam hota hai. Tool maujood hai, lekin jo lines matter karti hain unpe escape hatch khula hai. Boundaries pe any ki jagah unknown rakho, phir narrow karo, aur any sirf documented bridge ke liye chhod do. JSON se aaya cart payload unknown ke liye strong jagah hai, kyunki network lagbhag kuch bhi bhej sakta hai. any check ko band karta hai. unknown value rakhta hai aur use se pehle narrowing force karta hai.
 
 ## 4. Kaise bolna hai
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a cart price that should stay a number. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Kaise bolna hai
-subtitle: Jaise Swiggy interview mein do pal ka naam kaise lena hai dikhaye
-nodes: Check | Erase | Run
-captions: first | middle | last
-pill: ok | focus
-step: 1. Check | Pehle check ka naam lo. | focus: 0
-step: 2. Erase | Beech mein bolo ki types erase ho jaati hain. | focus: 1
-step: 3. Run | Aakhir mein bolo ki JavaScript chalti hai. | focus: 2
-:::
-
 ### 4.1 Ek sentence
-
-:::steps
-title: Ek sentence
-subtitle: Jaise Swiggy aur Ek sentence
-nodes: Check | Erase | Run
-captions: first | middle | last
-pill: ok | focus
-step: 1. Check | Pehle check ka naam lo. | focus: 0
-step: 2. Erase | Beech mein bolo ki types erase ho jaati hain. | focus: 1
-step: 3. Run | Aakhir mein bolo ki JavaScript chalti hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki The sentence kya hai. Ek useful interview sentence check, erasure, aur run ka naam isi order mein leti hai. Aap keh sakte ho ki Swiggy ki price editor mein check hoti hai, bundle mein erase hoti hai, aur runtime guard ke baad hi judti hai. Sentence ek baar bina dekhe bolo. Agar erasure chhoot gayi to kahani abhi aadhi gayab hai. Private metric ya company diagram ki zaroorat nahi hai. Teen shabdon ka order hi jawab hai. Bolte waqt check ko run se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Har TypeScript flag ki lambi speech teen step ki kahani ko chhupa deti hai. Interviewer ne poocha ki failure kahan rehti hai, aur flag list kisi aur sawal ka jawab hai. Pehle teen step wali sentence do. Flag ka naam tab do jab woh poochen ki strict mode kya badalta hai. Cart bug ki kahani saaf rehti hai jab aap check, erase, phir run kaho, aur ruk jao. Pehle check, bundle mein erase, aur baad mein JavaScript ki tarah run.
 
 ### 4.2 Galat picture
-
-:::steps
-title: Galat picture
-subtitle: Jaise Swiggy aur Galat picture
-nodes: Picture | Split | Habit
-captions: one clock | two clocks | boundary
-pill: ok | focus
-step: 1. Picture | Galat picture mein ek hi clock hoti hai. | focus: 0
-step: 2. Split | Sahi picture mein check aur run alag hain. | focus: 1
-step: 3. Habit | Bahar se aayi value pe guard likhne ki aadat rakho. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The wrong picture hai. Galat picture kehti hai ki type error aur thrown exception ek hi time pe ek hi event hain. Jo Swiggy interview answer editor underline ke liye browser ko blame kare, woh yahi galat picture use kar raha hai. Agar aapki sentence mein sirf ek verb run ho, to aapne checker shayad chhod diya hai. Paper pe do boxes banao, unpe check aur run likho, aur beech ke arrow pe erasure rakho. Bolte waqt ek clock ko do clocks se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

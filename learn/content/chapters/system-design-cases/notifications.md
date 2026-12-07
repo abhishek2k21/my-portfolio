@@ -12,40 +12,18 @@ Is chapter mein aap woh system design karte ho jisme ek order event jo user ke a
 
 Numbers lesson assumption hain. 300 ko 3 se multiply karke 900 milta hai. Unit channel jobs per second hai. Pehli quantity ka matlab hai ek order event jo accept hota hai Doosri ka matlab hai ek channel job, aur is lesson mein 3 channels hain Deep dive ka alag number 3 hai. Ids e1, e1, e2, e3, e2 mein 3 alag values hain, isliye 3 sends hote hain. Inhe Swiggy ke private traffic se mat jodo. Aap inhe paper pe nikal sakte ho, aur program checkpoint hai. Saat sections ka order fix hai: requirements, estimation, API, data model, high-level design, deep dive, trade-offs.
 
+:::diagram
+title: Ek event, do channels
+caption: Ek event push aur email dono ko jaa sakta hai. Woh alag sends hain. Email fail hone se push apne aap undo nahi hota.
+lane: event | notification service | push
+lane: notification service | email
+:::
+
 ## 1. Requirements
-
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Requirements
-subtitle: Jaise Swiggy ek order event channels pe failte hue dikhaye
-nodes: Person | Job | Done
-captions: who | action | result
-pill: ok | focus
-step: 1. Person | Ek insaan sunne ka intezaar kar raha hai ki order aage badha., isliye design unke kaam se shuru hota hai. | focus: 0
-step: 2. Job | Teen kaam likhe hain, kyunki scope ek se zyada hai. | focus: 1
-step: 3. Done | Kaam tab done hai jab result sahi ho, sirf 200 status se nahi. | focus: 2
-:::
 
 Requirements do hisse mein bat'te hain, aur pehla hissa functional hai, matlab user kaun sa kaam khatam kar sake. Is ek order event jo user ke allowed channels pe jaata hai mein teen kaam hain. Ek order event accept karo. Padho ki us user ne kaun se channels allow kiye hain. Delivery attempt record karo aur jo event id pehle bhej chuke ho use skip karo. Agar pehla kaam pass ho jaaye aur doosra galat result de, to product toota hua hai, chahe machines up hon. Doosra hissa non-functional hai: kitni der, kitna load, aur kaun si galti bardasht nahi. Duplicate event phone ko do baar nahi hilana chahiye. Yeh Swiggy ki private requirement list nahi hai. Yeh lesson ka scope hai, isliye aap isi scope ke bahar microservices ka naam abhi nahi jodte.
 
 ### 1.1 Functional kaam
-
-:::steps
-title: Functional kaam
-subtitle: Jaise Swiggy aur Functional kaam
-nodes: Person | Job | Done
-captions: who | action | result
-pill: ok | focus
-step: 1. Person | Ek insaan sunne ka intezaar kar raha hai ki order aage badha., isliye design unke kaam se shuru hota hai. | focus: 0
-step: 2. Job | Teen kaam likhe hain, kyunki scope ek se zyada hai. | focus: 1
-step: 3. Done | Kaam tab done hai jab result sahi ho, sirf 200 status se nahi. | focus: 2
-:::
 
 Functional list ko verb se likho, box se nahi. Ek order event accept karo. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Padho ki us user ne kaun se channels allow kiye hain. Delivery attempt record karo aur jo event id pehle bhej chuke ho use skip karo. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh Swiggy ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
 
@@ -53,72 +31,21 @@ Ek galat functional jawab yeh hai ki 'system scalable ho'. Woh non-functional li
 
 ### 1.2 Non-functional seema
 
-:::steps
-title: Non-functional seema
-subtitle: Jaise Swiggy aur Non-functional seema
-nodes: Wait | Rate | Miss
-captions: latency | throughput | failure
-pill: ok | focus
-step: 1. Wait | Latency ek request ka wait hai, is lesson mein use hum feel ke naam se nahi chhodte. | focus: 0
-step: 2. Rate | Throughput ek second mein finish hone wala kaam hai, yahan channel jobs per second. | focus: 1
-step: 3. Miss | Jo galti bardasht nahi, woh yeh hai: usi event id ko doosri delivery pe bhej dena. | focus: 2
-:::
-
 Non-functional lines ko number chahiye, warna woh slogan hain. Duplicate event phone ko do baar nahi hilana chahiye. Yeh lesson ek event ko 3 channel jobs banata hai. usi event id ko doosri delivery pe bhej dena. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein kitne kaam finish hote hain. In dono ko ek word 'fast' mein mat ghulao. Swiggy ka private SLA yahan nahi hai. Jo number hai woh agle section ki lesson assumption se aayega, isliye yahan aap unit ka naam lete ho aur wahan aap multiply karte ho.
 
 Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina adhoora mat chhodo agar aap partition ki baat karte ho. Is case mein itna kaafi hai ki Yeh lesson ek event ko 3 channel jobs banata hai. Aap percent uptime invent karke Swiggy ka mat banao. Bolo 'lesson assumption' aur woh condition jisme aap fail karna accept karte ho. Fail-open aur fail-closed ka farak deep dive ya trade-off mein aayega. Yahan sirf yeh likho ki kaun sa galat result user ko nahi dikhana.
 
 ## 2. Estimation
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Estimation
-subtitle: Jaise Swiggy lesson assumption ka hisaab dikhaye
-nodes: Writes | Each | Rate
-captions: 300 | 3 | 900
-pill: ok | focus
-step: 1. First | Pehli quantity 300 hai, kyunki yahi lesson ki shuruaat hai. | focus: 0
-step: 2. Second | Doosri quantity 3 hai, isliye isi se multiply ya divide hota hai. | focus: 1
-step: 3. Result | Result 900 hai, matlab channel jobs per second. | focus: 2
-:::
-
 Estimation ka pehla sentence assumption hai, dashboard nahi. Pehli quantity ka matlab hai ek order event jo accept hota hai Doosri quantity ka matlab hai ek channel job, aur is lesson mein 3 channels hain Lesson assumption: 300 ko 3 se multiply karke 900 milta hai. Result 900 channel jobs per second hai. Program yahi 900 print karta hai. Yeh Swiggy ka traffic nahi hai. Aap unit likhe bina 900 ko logo ki sankhya mat bana dena. Throughput ek rate hai, headcount nahi.
 
 ### 2.1 Paper pe hisaab
-
-:::steps
-title: Paper pe hisaab
-subtitle: Jaise Swiggy aur Paper pe hisaab
-nodes: Writes | Each | Rate
-captions: 300 | 3 | 900
-pill: ok | focus
-step: 1. First | Pehli quantity 300 hai, kyunki yahi lesson ki shuruaat hai. | focus: 0
-step: 2. Second | Doosri quantity 3 hai, isliye isi se multiply ya divide hota hai. | focus: 1
-step: 3. Result | Result 900 hai, matlab channel jobs per second. | focus: 2
-:::
 
 Paper pe teen lines likho. 300 ko 3 se multiply karke 900 milta hai. har second 300 events aur har event pe 3 channel jobs, isliye 900 jobs har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. Swiggy ke andar ki monitoring file se copy nahi hui.
 
 Agar pehli quantity 600 ho jaaye aur doosri 3 rahe, to naya result 1800 hai. Purana 900 yaad rakhna bekaar hai jab assumption badle. Isliye aap formula yaad rakho, output ko ratta mat banao. Peak alag assumption hogi. Is lesson mein diya hua number average jaisa seedha hisaab hai, peak ko chupke se 900 ke andar mat gino.
 
 ### 2.2 Program se check
-
-:::steps
-title: Program se check
-subtitle: Jaise Swiggy aur Program se check
-nodes: Source | Run | Match
-captions: fixed ints | java | 900
-pill: ok | focus
-step: 1. Source | Numbers source mein fixed hain, isliye har run same hai. | focus: 0
-step: 2. Run | Program scanner nahi chalata, kyunki input se output badalta nahi chahiye. | focus: 1
-step: 3. Match | Stdout 900 hai, use paper se milao. | focus: 2
-:::
 
 Program tabhi trust ke layak hai jab aapne pehle paper pe wahi number nikal liya ho. har second 300 events aur har event pe 3 channel jobs, isliye 900 jobs har second. Output 900 ek checkpoint hai, naya revelation nahi. Agar aap program ko pehle chala kar number yaad karte ho, aap agle assumption pe atak jaoge. Comment padho. Wahan lesson assumption likha hai. Swiggy ka naam comment mein claim ki tarah nahi hai.
 
@@ -143,38 +70,9 @@ public class NotifyJobs {
 
 ## 3. API
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: API
-subtitle: Jaise Swiggy client ko dikhne wale paths dikhaye
-nodes: Create | Read | Code
-captions: write | read | status
-pill: ok | focus
-step: 1. Create | Create wala call write hai: ek order event jo accept hota hai | focus: 0
-step: 2. Read | Read wala call woh hai jiska rate 900 hai, kyunki reads zyada hain. | focus: 1
-step: 3. Code | Status code body se alag hai, isliye client bina body parse kiye bhi branch kar sake. | focus: 2
-:::
-
 API resources ke naam se banti hai, verbs ke path se nahi. Is case ki do calls yeh hain. POST /events event id aur user leta hai. GET /preferences allowed channels deta hai. Status code batata hai client agla kya kare. 400 ka matlab event id ya user missing hai. 404 ka matlab us user ki preference row abhi nahi hai. Path mein secret mat daalo, kyunki logs URL ko rakh lete hain. Yeh Swiggy ka asli public API document nahi hai. Yeh lesson ka chhota contract hai, isliye do calls kaafi hain.
 
 ### 3.1 Do resources
-
-:::steps
-title: Do resources
-subtitle: Jaise Swiggy aur Do resources
-nodes: Create | Read | Code
-captions: write | read | status
-pill: ok | focus
-step: 1. Create | Create wala call write hai: ek order event jo accept hota hai | focus: 0
-step: 2. Read | Read wala call woh hai jiska rate 900 hai, kyunki reads zyada hain. | focus: 1
-step: 3. Code | Status code body se alag hai, isliye client bina body parse kiye bhi branch kar sake. | focus: 2
-:::
 
 Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /events event id aur user leta hai. GET /preferences allowed channels deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 
@@ -182,55 +80,15 @@ Response mein wahi fields hon jo client ko agle step ke liye chahiye, poori row 
 
 ### 3.2 Galat input aur missing row
 
-:::steps
-title: Galat input aur missing row
-subtitle: Jaise Swiggy aur Galat input aur missing row
-nodes: 400 | 404 | Client
-captions: bad input | missing | next step
-pill: ok | focus
-step: 1. 400 | 400 tab hai jab input hi galat ho. Event id ya user id missing hai. | focus: 0
-step: 2. 404 | 404 tab hai jab resource na mile. Us user ki preference row nahi hai. | focus: 1
-step: 3. Client | Client ko message se pata chalna chahiye ki retry kare ya input badle, kyunki code akela adhoora hota hai. | focus: 2
-:::
-
 400 aur 404 ko ek 'error' mein mat milaao. 400 ka matlab event id ya user missing hai. 404 ka matlab us user ki preference row abhi nahi hai. 400 pe retry bina badle hue input ke bekaar hai. 404 pe retry tab tak bekaar hai jab tak koi create na ho. 500 tab hai jab server khud toot jaaye. Use 400 mat banao, kyunki client apna input theek karke 500 ko nahi hara payega. Is lesson mein hum 500 ko count nahi kar rahe. Hum client ki galtiyon ko alag rakh rahe hain.
 
 Body mein ek short code aur ek sentence rakho jo next action bole. Event id ya user id missing hai. Us user ki preference row nahi hai. Stack trace client ko mat do. Stack trace aapka internal path bataati hai aur user ko agla step nahi batati. Idempotency, matlab same request dobara karne se kaam do baar na ho, API ka alag rule hai. Yahan use tab mention karo jab write retry ho sakti hai. Is case mein write retry ka risk yeh hai: queue wahi event do baar de sakti hai, isliye id store karni padti hai.
 
 ## 4. Data model
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Data model
-subtitle: Jaise Swiggy row aur uski key dikhaye
-nodes: Table | Fields | Call
-captions: name | columns | who reads
-pill: ok | focus
-step: 1. Table | Table ka kaam yeh hai: Event row mein event id, user, aur status hai. Preference row mein user aur channels hain. | focus: 0
-step: 2. Fields | Sirf woh fields rakho jinhe koi call padhti ya likhti hai, kyunki extra column bhoj hai. | focus: 1
-step: 3. Call | Har field ke saamne yeh socho ki kaun sa API call use karega. | focus: 2
-:::
-
 Data model woh rows hain jinpe API ke dono calls tikte hain. Event row mein event id, user, aur status hai. Preference row mein user aur channels hain. Primary key woh column hai jo ek row ko doosri se alag karti hai. Primary key event id hai, kyunki dedupe usi id se dhoondhta hai. Bina key ke aap do rows ko ek maan loge ya ek row ko do. Yeh Swiggy ka schema dump nahi hai. Yeh lesson ki kam se kam table hai, isliye extra columns tabhi jodna jab koi call unhe padhti ho.
 
 ### 4.1 Kaun si row
-
-:::steps
-title: Kaun si row
-subtitle: Jaise Swiggy aur Kaun si row
-nodes: Table | Fields | Call
-captions: name | columns | who reads
-pill: ok | focus
-step: 1. Table | Table ka kaam yeh hai: Event row mein event id, user, aur status hai. Preference row mein user aur channels hain. | focus: 0
-step: 2. Fields | Sirf woh fields rakho jinhe koi call padhti ya likhti hai, kyunki extra column bhoj hai. | focus: 1
-step: 3. Call | Har field ke saamne yeh socho ki kaun sa API call use karega. | focus: 2
-:::
 
 Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Event row mein event id, user, aur status hai. Preference row mein user aur channels hain. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Created time retry delay samjhata hai, lekin duplicate sirf id se decide hota hai. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 
@@ -238,55 +96,15 @@ Ek row mein do alag facts mat ghusaao agar unki life alag hai. Preference tab ba
 
 ### 4.2 Key aur lookup
 
-:::steps
-title: Key aur lookup
-subtitle: Jaise Swiggy aur Key aur lookup
-nodes: Key | Lookup | Miss
-captions: unique | read path | 404
-pill: ok | focus
-step: 1. Key | Key yeh hai: Primary key event id hai, kyunki dedupe usi id se dhoondhta hai. | focus: 0
-step: 2. Lookup | Read call isi key se row maangti hai, isliye index bhi isi pe socho. | focus: 1
-step: 3. Miss | Key na mile to 404 hai, khaali row nahi. | focus: 2
-:::
-
 Key choose karte waqt yeh poochho ki read path ke paas woh value hai ya nahi. Primary key event id hai, kyunki dedupe usi id se dhoondhta hai. Agar client ke paas sirf doosra identifier hai, to ya to aap doosra index banate ho ya API ko pehli key wapas deni padti hai. Random key aur sequential key ka farak deep dive mein hai jab order ya guessability matter kare. Yahan itna hai ki key unique honi chahiye. Duplicate key pe insert fail hona chahiye, chup chaap doosri row nahi.
 
 Lookup ko poori table scan mat banana. 900 channel jobs per second pe scan mahanga hai, kyunki har read saari rows ko chhuta hai. Key pe index se aap seedha row pe pahunchte ho. Yeh SQL course wala idea hai, yahan sirf itna yaad dilana hai. Agar aap key galat choose karte ho, index bhi galat column pe lag jaayega aur read path slow ho jayega. Isliye key aur sabse common read ek hi hone chahiye.
 
 ## 5. High-level design
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: High-level design
-subtitle: Jaise Swiggy teen boxes ka rasta dikhaye
-nodes: Client | Service | Store
-captions: calls | decides | remembers
-pill: ok | focus
-step: 1. Client | Ek insaan sunne ka intezaar kar raha hai ki order aage badha. client hai. | focus: 0
-step: 2. Service | Service rule lagati hai, jaise validation aur key banana. | focus: 1
-step: 3. Store | Store yaad rakhta hai. Teen boxes hain: event API, ek queue, aur har channel ka ek worker. | focus: 2
-:::
-
 High-level design teen boxes mein fit hona chahiye, warna aap detail mein kho jaoge. Teen boxes hain: event API, ek queue, aur har channel ka ek worker. Write path: event id store karo, preferences padho, aur har allowed channel ka ek job queue mein daalo. Read path usi data ko key se padhta hai, aur agar cache box hai to pehle cache. Boxes ke beech ek hi line se yeh mat kaho ki 'phir magic hota hai'. 900 channel jobs per second read path pe hain, writes 300 per second. Yeh Swiggy ka architecture diagram nahi hai.
 
 ### 5.1 Teen boxes
-
-:::steps
-title: Teen boxes
-subtitle: Jaise Swiggy aur Teen boxes
-nodes: Client | Service | Store
-captions: calls | decides | remembers
-pill: ok | focus
-step: 1. Client | Ek insaan sunne ka intezaar kar raha hai ki order aage badha. client hai. | focus: 0
-step: 2. Service | Service rule lagati hai, jaise validation aur key banana. | focus: 1
-step: 3. Store | Store yaad rakhta hai. Teen boxes hain: event API, ek queue, aur har channel ka ek worker. | focus: 2
-:::
 
 Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: event API, ek queue, aur har channel ka ek worker. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 900 hai aur writes 300 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
 
@@ -294,72 +112,21 @@ Failure bhi box ke saath bolo. Store down ho to writes rukte hain. Service down 
 
 ### 5.2 Write aur read ka rasta
 
-:::steps
-title: Write aur read ka rasta
-subtitle: Jaise Swiggy aur Write aur read ka rasta
-nodes: Write | Store | Read
-captions: create | row | fetch
-pill: ok | focus
-step: 1. Write | Write path: event id store karo, preferences padho, aur har allowed channel ka ek job queue mein daalo. | focus: 0
-step: 2. Store | Store tabhi commit maano jab key unique ho, kyunki duplicate chup jaata hai. | focus: 1
-step: 3. Read | Read path key se aata hai aur 900 channel jobs per second yahin se guzarte hain. | focus: 2
-:::
-
 Write path ko numbered steps mein bolo. event id store karo, preferences padho, aur har allowed channel ka ek job queue mein daalo. Beech mein validation Event id ya user id missing hai. pe rukni chahiye, store tak mat jaane do. Read path ulta hai: key lo, row nikaalo, na mile to Us user ki preference row nahi hai. Dono paths ko ek diagram mein alag arrows se dikhao. Ek hi arrow se aap create aur redirect ko mix kar doge.
 
 Read path ko write path jitna bhaari mat banao. Reads 3 guna zyada hain is assumption mein, isliye unka rasta chhota hona chahiye. Agar har read pe aap doosri service se permission poochhte ho, aapne 900 extra calls bana di. Ek status line bhejne ke liye poori order history mat padho. Permission ya extra lookup tabhi rakho jab bina uske galat result user tak pahunchta ho. Warna use write path pe ek baar karo aur row mein result rakh do.
 
 ## 6. Deep dive
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Deep dive
-subtitle: Jaise Swiggy ek dohraya event id girte hue dikhaye
-nodes: Input | Rule | Risk
-captions: given | step | break
-pill: ok | focus
-step: 1. Input | Input lesson numbers hain, Swiggy ka live feed nahi. | focus: 0
-step: 2. Rule | Rule yeh hai: Id ko set mein daalo. Set tabhi badhta hai jab id nayi ho. Set ka size hi send count hai. | focus: 1
-step: 3. Risk | Risk yeh hai: Bina set ke paanch deliveries paanch buzz ban jaati hain, do dohraye ids samet. | focus: 2
-:::
-
 Deep dive us ek jagah pe rukta hai jahan design toot sakta hai. Mushkil hissa yeh hai ki event id ek baar bhejo, chahe queue wahi id phir de. Program is hisse ka number 3 nikalta hai. Ids e1, e1, e2, e3, e2 mein 3 alag values hain, isliye 3 sends hote hain. Baaki boxes ko yahan dobara mat draw karo. Interviewer ne high-level maan liya. Ab woh yeh dekhna chahta hai ki aap ek mechanism ko steps mein chala sakte ho. Yeh Swiggy ka internal algorithm claim nahi hai.
 
 ### 6.1 Woh ek mechanism
-
-:::steps
-title: Woh ek mechanism
-subtitle: Jaise Swiggy aur Woh ek mechanism
-nodes: Input | Rule | Risk
-captions: given | step | break
-pill: ok | focus
-step: 1. Input | Input lesson numbers hain, Swiggy ka live feed nahi. | focus: 0
-step: 2. Rule | Rule yeh hai: Id ko set mein daalo. Set tabhi badhta hai jab id nayi ho. Set ka size hi send count hai. | focus: 1
-step: 3. Risk | Risk yeh hai: Bina set ke paanch deliveries paanch buzz ban jaati hain, do dohraye ids samet. | focus: 2
-:::
 
 Mushkil hissa yeh hai ki event id ek baar bhejo, chahe queue wahi id phir de. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 3. Id ko set mein daalo. Set tabhi badhta hai jab id nayi ho. Set ka size hi send count hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
 
 Risk ko number se jodo. Bina set ke paanch deliveries paanch buzz ban jaati hain, do dohraye ids samet. Agar yeh risk rare hai, bolo kitni rare, lesson assumption ke hisaab se, na ki 'kabhi kabhi'. Agar aap risk ko chhupa kar sirf happy number 3 dikhate ho, interviewer edge poochhega aur aapke paas line nahi hogi. Edge ko abhi likh lo, practice mein bhi yahi aayega.
 
 ### 6.2 Number check
-
-:::steps
-title: Number check
-subtitle: Jaise Swiggy aur Number check
-nodes: Paper | Program | 3
-captions: by hand | java | stdout
-pill: ok | focus
-step: 1. Paper | Paper pe Ids e1, e1, e2, e3, e2 mein 3 alag values hain, isliye 3 sends hote hain. | focus: 0
-step: 2. Program | NotifyDedupe.java wahi rule chalata hai, concept-model tabhi jab comment mein likha ho. | focus: 1
-step: 3. 3 | Output 3 se match karo, kyunki yahi checkpoint hai. | focus: 2
-:::
 
 Ids e1, e1, e2, e3, e2 mein 3 alag values hain, isliye 3 sends hote hain. Is walk ko program se pehle likho. Output 3 tabhi meaningful hai jab aap bata sako kaun si line ne use banaya. Agar code mein loop hai, loop ki ek iteration paper pe likho, saari nahi, jab tak pattern na dikhe. Phir poora output milao. Yeh Swiggy ke production metric ka screenshot nahi hai.
 
@@ -388,55 +155,15 @@ public class NotifyDedupe {
 
 ## 7. Trade-offs
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Trade-offs
-subtitle: Jaise Swiggy ek choice aur uski keemat dikhaye
-nodes: Choice | Gain | Number
-captions: pick | good | lesson
-pill: ok | focus
-step: 1. Choice | Choice yeh hai: dohraya event id phone ko phir se nahi hilata | focus: 0
-step: 2. Gain | Gain ko user ke kaam se jodo, box ke naam se nahi. | focus: 1
-step: 3. Number | Number 900 channel jobs per second is gain ko justify karta hai ya nahi, yeh bolo. | focus: 2
-:::
-
 Trade-off ka matlab hai aap ek achhai ke saath ek nuksan maan ke chalte ho. At least once delivery do baar buzz kar sakti hai jab tak id store na ho. Exactly once is lesson se zyada mushkil hai. Dono taraf ko bina cost ke 'best' mat kaho. Interviewer cost poochhega. Is lesson ke numbers, 300 writes aur 900 channel jobs per second, batate hain kaun si taraf mehengi hai. Yeh Swiggy ki internal policy nahi hai. Aap assumption ke saath choice bolte ho, isliye kal assumption badle to choice bhi badal sakti hai.
 
 ### 7.1 Jo milta hai
-
-:::steps
-title: Jo milta hai
-subtitle: Jaise Swiggy aur Jo milta hai
-nodes: Choice | Gain | Number
-captions: pick | good | lesson
-pill: ok | focus
-step: 1. Choice | Choice yeh hai: dohraya event id phone ko phir se nahi hilata | focus: 0
-step: 2. Gain | Gain ko user ke kaam se jodo, box ke naam se nahi. | focus: 1
-step: 3. Number | Number 900 channel jobs per second is gain ko justify karta hai ya nahi, yeh bolo. | focus: 2
-:::
 
 dohraya event id phone ko phir se nahi hilata Yeh gain tab dikhta hai jab Padho ki us user ne kaun se channels allow kiye hain. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 900 ya 3 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Swiggy ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 Gain ko ek sentence mein bolo, phir cost ka intezaar karo. Lambi list of benefits se aap cost chhupaate ho. dohraya event id phone ko phir se nahi hilata Itna kaafi hai. Agla subsection nuksan batata hai. Dono ko ek saath yaad rakho, warna aap ek taraf ke lawyer ban jaate ho.
 
 ### 7.2 Jo dena padta hai
-
-:::steps
-title: Jo dena padta hai
-subtitle: Jaise Swiggy aur Jo dena padta hai
-nodes: Cost | When | Switch
-captions: loss | assumption | other side
-pill: ok | focus
-step: 1. Cost | Cost yeh hai: har bheji hui id store karni padti hai, aur worker har send se pehle woh set padhta hai | focus: 0
-step: 2. When | Yeh cost tab badhti hai jab lesson assumption ka ratio badle. | focus: 1
-step: 3. Switch | Doosri taraf tab lo jab product doosra buzz seh sakta ho aur aap dedupe read hataana chahte ho, isliye yahi focus hai. | focus: 2
-:::
 
 har bheji hui id store karni padti hai, aur worker har send se pehle woh set padhta hai Is cost ko chhota dikhane ke liye 900 ko mat badlo. Agar cost user ko galat result dikhati hai, to woh latency se bhi badi ho sakti hai. Bina set ke paanch deliveries paanch buzz ban jaati hain, do dohraye ids samet. Bolo kaun sa user is cost ko mehsoos karta hai: Ek insaan sunne ka intezaar kar raha hai ki order aage badha. Agar koi user mehsoos nahi karta, shayad cost galat choose hui hai aur aap infrastructure ki inconvenience ko product ka nuksan bana rahe ho.
 

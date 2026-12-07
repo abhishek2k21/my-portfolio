@@ -15,36 +15,7 @@ Rebase tab sahi hai jab commits sirf aapki local branch pe hon aur kisi ne unhe 
 
 ## 1. Replay kya karta hai
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: Replay kya karta hai
-subtitle: Jaise Flipkart Replay kya karta hai dikhaye
-nodes: Base | Range | New
-captions: onto | only | id
-pill: ok | focus
-step: 1. Base | Naya base woh tip hai jiske upar aap rehna chahte ho. | focus: 0
-step: 2. Range | Sirf woh commits replay hoti hain jo base pe nahi hain. | focus: 1
-step: 3. New | Har replay ki id nayi hoti hai. | focus: 2
-:::
-
 ### 1.1 Unique commits
-
-:::steps
-title: Unique commits
-subtitle: Jaise Flipkart aur Unique commits
-nodes: Base | Range | New
-captions: onto | only | id
-pill: ok | focus
-step: 1. Base | Naya base woh tip hai jiske upar aap rehna chahte ho. | focus: 0
-step: 2. Range | Sirf woh commits replay hoti hain jo base pe nahi hain. | focus: 1
-step: 3. New | Har replay ki id nayi hoti hai. | focus: 2
-:::
 
 git rebase origin/main yeh dhundhta hai ki aapki current branch pe kaun si commits origin/main se reachable nahi hain. Unhi ka patch woh naye base pe lagata hai, ek ek karke, purane order mein. Agar patch saaf lag jaaye to nayi commit ban jaati hai. Author name aksar purana rehta hai. Committer aap ban jaate ho, aur committer date ab ki ho sakti hai. Isliye log ka time order kabhi ajeeb lagta hai. Parent pointer ab origin/main ki tip hai, pehli nayi commit ke liye, phir aapas mein chain. Purani ids HEAD se nahi dikhti, lekin reflog unhe jaanta hai.
 
@@ -52,53 +23,13 @@ Rebase se pehle git fetch origin karo. Bina fetch ke origin/main aapki purani co
 
 ### 1.2 Id kyun badalti hai
 
-:::steps
-title: Id kyun badalti hai
-subtitle: Jaise Flipkart aur Id kyun badalti hai
-nodes: Parent | Hash | Old
-captions: field | content | reflog
-pill: ok | focus
-step: 1. Parent | Parent commit object ka field hai. | focus: 0
-step: 2. Hash | Field badli to hash badla. | focus: 1
-step: 3. Old | Purani id reflog mein reh sakti hai. | focus: 2
-:::
-
 Commit id tree, parents, author, committer, aur message se banti hai. Rebase parent badalta hai, isliye id badalni hi hai, chahe diff same dikhe. Tree bhi badal sakti hai agar base pe nayi lines hon aur patch unke saath combine ho. Isliye yeh mat kaho ki rebase sirf label ko slide karta hai. Fast-forward label slide karta hai. Rebase naye objects likhta hai. git range-diff purani aur nayi commits ko compare karne ka tool hai, lekin interview ke liye itna kaafi hai ki ids nayi hain aur purani objects tab tak hain jab tak unreachable na ho jaayen.
 
 Agar aap rebase ke beech --abort karte ho, Git branch ko rebase se pehle wali tip pe wapas le jaata hai. Yeh tabhi reliable hai jab aapne rebase shuru karne se pehle working tree saaf chhodi ho. Beech mein manual commits mat ghusa dena. --continue tab chalta hai jab conflicts resolve ho kar index mein add ho chuke hon. --skip current commit ko chhod deta hai. Skip tab khatarnak hai jab aap socho ki patch useless hai, lekin asal mein usme zaroori line ho. Skip se pehle patch padho.
 
 ## 2. Rebase aur merge
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: Rebase aur merge
-subtitle: Jaise Flipkart Rebase aur merge dikhaye
-nodes: Merge | Rebase | Truth
-captions: join | line | both
-pill: ok | focus
-step: 1. Merge | Merge ek join commit rakhta hai. | focus: 0
-step: 2. Rebase | Rebase seedhi line banata hai. | focus: 1
-step: 3. Truth | Dono valid hain. Team ek choose karti hai. | focus: 2
-:::
-
 ### 2.1 Shape alag, result aksar same
-
-:::steps
-title: Shape alag, result aksar same
-subtitle: Jaise Flipkart aur Shape alag, result aksar same
-nodes: Merge | Rebase | Truth
-captions: join | line | both
-pill: ok | focus
-step: 1. Merge | Merge ek join commit rakhta hai. | focus: 0
-step: 2. Rebase | Rebase seedhi line banata hai. | focus: 1
-step: 3. Truth | Dono valid hain. Team ek choose karti hai. | focus: 2
-:::
 
 Merge published history ko rewrite nahi karta. Woh nayi commit add karta hai jiske do parents hote hain. Aap dekh sakte ho ki feature kab alag thi aur kab judi. Rebase us kahani ko seedha kar deta hai, jaise feature hamesha latest main se nikli ho. Review mein seedhi line padhna aasan hota hai. Baad mein yeh dekhna mushkil hota hai ki kaun si commits ek saath review hui thin, jab tak aapne merge commit ya pull request record na rakha ho. Host pull request ko alag store karta hai. Git khud PR object nahi hai.
 
@@ -106,53 +37,13 @@ Local commits ko push se pehle rebase karna common hai. Isse aap main ke latest 
 
 ### 2.2 Interactive rebase
 
-:::steps
-title: Interactive rebase
-subtitle: Jaise Flipkart aur Interactive rebase
-nodes: Squash | Reword | Drop
-captions: one | message | remove
-pill: ok | focus
-step: 1. Squash | Squash kai commits ko ek commit mein jodta hai. | focus: 0
-step: 2. Reword | Reword sirf message badalta hai, phir bhi id badalti hai. | focus: 1
-step: 3. Drop | Drop ek commit ko nayi history se hata deta hai. | focus: 2
-:::
-
 git rebase -i origin/main editor mein todo list kholta hai. pick commit ko rakhta hai. reword message badalta hai. squash ya fixup pichhli commit mein jodte hain. fixup message ko phenk deta hai. drop commit ko hata deta hai. edit beech mein rokta hai taaki aap content badal sako. Har choice nayi ids banati hai. Yeh tab karo jab commits abhi review ke liye final na hon. Public branch pe interactive rebase wahi golden rule todta hai. Chhote local commits ko ek saaf commit mein squash karna review ko help karta hai, kyunki reviewer ko typo-fix commits nahi padhni padti.
 
 Autosquash fixup! commits ko rebase -i --autosquash mein khud jod sakta hai. Yeh advanced habit hai. Pehle normal squash samajh lo. Rebase ke dauran agar aap git commit chala doge bina --continue ke, to aap extra commit bana sakte ho jo todo list ka hissa nahi thi. Status mein rebase in progress dikhta hai. Us message ko padho. .git/rebase-merge ya milti-julti directory batati hai ki operation adhoora hai. Use haath se delete mat karna. --abort use karo. Haath se directory hatane se repo beech mein atak sakta hai.
 
 ## 3. Shared commits
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: Shared commits
-subtitle: Jaise Flipkart Shared commits dikhaye
-nodes: Force | Lease | Main
-captions: overwrite | check | never
-pill: ok | focus
-step: 1. Force | --force remote ref ko aapki id pe likh deta hai. | focus: 0
-step: 2. Lease | --force-with-lease pehle remote ki expected id check karta hai. | focus: 1
-step: 3. Main | main pe yeh command mat chalao. | focus: 2
-:::
-
 ### 3.1 Force aur lease
-
-:::steps
-title: Force aur lease
-subtitle: Jaise Flipkart aur Force aur lease
-nodes: Force | Lease | Main
-captions: overwrite | check | never
-pill: ok | focus
-step: 1. Force | --force remote ref ko aapki id pe likh deta hai. | focus: 0
-step: 2. Lease | --force-with-lease pehle remote ki expected id check karta hai. | focus: 1
-step: 3. Main | main pe yeh command mat chalao. | focus: 2
-:::
 
 Normal git push tab reject hota hai jab remote pe aisi commits hon jo aapke pass nahi hain. Yahi fast-forward rule remote refs pe hai. Rebase ke baad aapki branch remote ki purani tip ki descendant nahi rehti, isliye normal push fail hota hai. --force us check ko hata deta hai aur remote label ko aapki nayi tip pe likh deta hai. Jo commits sirf remote pe thin, woh us branch se gayab ho jaati hain. --force-with-lease tab hi push karta hai jab remote abhi bhi us id pe ho jo aapne last fetch mein dekhi thi. Agar kisi aur ne push kar diya, command ruk jaati hai. Phir fetch karke dekho unka kaam kya tha.
 
@@ -160,53 +51,13 @@ Lease bhi magic safety nahi hai. Agar aapne fetch kar liya aur phir bina unki co
 
 ### 3.2 Kab rebase na karo
 
-:::steps
-title: Kab rebase na karo
-subtitle: Jaise Flipkart aur Kab rebase na karo
-nodes: Pulled | Release | Talk
-captions: shared | tag | team
-pill: ok | focus
-step: 1. Pulled | Jis commit ko doosron ne pull kar liya, use mat rewrite karo. | focus: 0
-step: 2. Release | Tag lagi hui release ko rebase mat karo. | focus: 1
-step: 3. Talk | Agar branch shared hai to pehle team se baat karo. | focus: 2
-:::
-
 Tag ek commit pe tikta hai. Agar aap us commit ko rebase kar do, tag purani id pe reh jaata hai jab tak aap tag ko bhi move na karo. Release tag ko move karna consumers ko tod sakta hai, kyunki woh us id ko download kar chuke hote hain. Isliye release ke baad fix nayi commit hai, purani commit ka rewrite nahi. Signed commits bhi rebase pe toot jaate hain, kyunki signature purani bytes ka hai. Nayi commit ko dubara sign karna padta hai. Yeh tab matter karta hai jab team signatures check karti hai.
 
 Agar aapne galti se shared branch rebase kar di, to turant force mat karo. Apni team ko batao. Reflog se purani tip mil sakti hai. Remote abhi purani ho to normal push mat socho ki sab theek hai. Jo log purani ids pe hain, unhe nayi history ke saath dubara sync karna padega, aksar apni local commits ko bhi rebase karke. Yeh mehnga coordination hai. Isliye rule pehle se clear rakho: feature branch personal hai ya shared. Personal pe rebase theek hai. Shared pe merge theek hai.
 
 ## 4. Rukna ya aage badhna
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: Rukna ya aage badhna
-subtitle: Jaise Flipkart Rukna ya aage badhna dikhaye
-nodes: Stop | Add | Continue
-captions: patch | index | next
-pill: ok | focus
-step: 1. Stop | Rebase us patch pe rukta hai jo saaf nahi laga. | focus: 0
-step: 2. Add | git add resolved file ko index mein rakhta hai. | focus: 1
-step: 3. Continue | --continue agla patch lagata hai. | focus: 2
-:::
-
 ### 4.1 Conflict ke baad continue
-
-:::steps
-title: Conflict ke baad continue
-subtitle: Jaise Flipkart aur Conflict ke baad continue
-nodes: Stop | Add | Continue
-captions: patch | index | next
-pill: ok | focus
-step: 1. Stop | Rebase us patch pe rukta hai jo saaf nahi laga. | focus: 0
-step: 2. Add | git add resolved file ko index mein rakhta hai. | focus: 1
-step: 3. Continue | --continue agla patch lagata hai. | focus: 2
-:::
 
 Rebase ke conflict mein markers wahi hote hain jo merge mein hote hain. Farq yeh hai ki ours aur theirs ke naam intuition se ulte lagte hain. Rebase ke dauran Git pehle onto branch ko checkout karta hai aur aapki commit ko cherry-pick karta hai. Isliye --ours us branch ko kehta hai jiske upar aap rebase kar rahe ho, aur --theirs us commit ko kehta hai jo replay ho rahi hai. Apni feature ki line ko theirs sochna ajeeb hai, lekin command yahi karti hai. File padho. Blind --theirs mat chalao. Markers hatao, test karo, git add karo, phir git rebase --continue.
 
@@ -214,54 +65,15 @@ git status rebase in progress likhta hai aur unmerged paths dikhata hai. Jab tak
 
 ### 4.2 Abort wapas le jaata hai
 
-:::steps
-title: Abort wapas le jaata hai
-subtitle: Jaise Flipkart aur Abort wapas le jaata hai
-nodes: Abort | Clean | Dir
-captions: back | start | hands
-pill: ok | focus
-step: 1. Abort | --abort branch ko purani tip pe le jaata hai. | focus: 0
-step: 2. Clean | Shuru karte waqt working tree saaf honi chahiye. | focus: 1
-step: 3. Dir | Rebase directory ko haath se mat mitana. | focus: 2
-:::
-
 Agar conflict samajh na aaye, --abort sahi choice hai. Aap rebase se pehle wali branch tip pe laut aate ho. Phir aap merge choose kar sakte ho, ya base ko samajh kar rebase dubara shuru kar sakte ho. Abort un edits ko nahi bachata jo aapne conflict file mein likhe aur add nahi kiye, isliye pehle soch lo. Kisi shared machine pe doosre insaan ka rebase --abort mat karna. Status pehle padho. Agar message kisi aur operation ka hai, jaise merge ya cherry-pick, to usi operation ka abort use karo. git merge --abort rebase ko nahi roke ga.
 
 Cherry-pick ek commit ko current branch pe copy karta hai. Rebase kai cherry-picks ki series hai. git cherry-pick ka conflict bhi --continue aur --abort se nikalta hai. Revert ek commit ka ulta patch lagata hai. Revert bhi conflict kar sakta hai agar baad ki commits ne wahi lines chhui hon. In teeno mein ids aur parents ka dhyaan rakho. Cherry-pick nayi id banata hai. Revert nayi id banata hai. Rebase kai nayi ids banata hai. Koi bhi purani object ko in-place edit nahi karta. Git hamesha naya object likhta hai.
 
 ## 5. Commands aur config
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Flipkart config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Flipkart config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Pehle git fetch karo taaki origin/main latest ho. Yeh output tab hai jab patches saaf lag jaayen. Conflict pe command yahin nahi rukegi, status alag hoga.
 
@@ -292,16 +104,6 @@ To origin
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Flipkart ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

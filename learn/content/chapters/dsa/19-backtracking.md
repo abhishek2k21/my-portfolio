@@ -18,36 +18,7 @@ Interview mein yeh sawal aksar "saare answers lao" ke roop mein aata hai. Ek ans
 
 ## 1. Choose, explore, undo
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: outfit box ek kapda choose karke aage dekhta hai, phir use hata kar agla try karta hai.
-en: Swiggy chooses one clothing item, look ahead, then undo that choice. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Outfit choice
-subtitle: Jaise Swiggy ek kapda try karke wapas rakh de
-nodes: Choose | Explore | Undo
-captions: shirt | look | back
-pill: ok | ready
-step: 1. Kapda lo | Ek shirt is outfit path mein aa gayi | focus: 0
-step: 2. Wapas rakho | Agli choice saaf state se shuru hoti hai | focus: 1
-step: 3. Undo | "Outfit choice" mein Undo aakhri stop hai, Explore ke baad. Neeche likha "back" batata hai ki is stop pe kya dekhna hai: Undo ka matlab yahan back hai. | focus: 2
-:::
-
 ### 1.1 Three steps
-
-:::steps
-title: Three steps
-subtitle: Jaise Three steps ko chhote example se trace karo
-nodes: i == a.length | path.length() == a.length | StringBuilder | return
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. i == a.length | Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai. | focus: 0
-step: 2. path.length() == a.length | Har step ek sentence mein bola ja sakta hai. | focus: 1
-step: 3. StringBuilder | Subset mein decision yeh hai: is index ka number path mein aayega, ya is number ko chhod denge. | focus: 2
-step: 4. return | Permutation mein decision yeh hai: is letter ko abhi path ke end pe lagana hai, aur kya yeh letter pehle use ho chuka hai. | focus: 3
-:::
 
 Teen steps ka naam rakh lo, phir code padhna seedha ho jaata hai. Har step ek sentence mein bola ja sakta hai.
 
@@ -73,36 +44,7 @@ Subset wale program mein bhi wahi teen steps hain, bas skip aur take do calls ha
 
 ## 2. Subsets
 
-:::company
-name: Netflix
-hi: Netflix ka outfit box kuch kapde chhod kar kuch rakhta hai. Khali choice bhi ek subset hai. Yeh khule mein dikhta hai: viewer play dabata hai aur woh title stream hona shuru hota hai.
-en: Netflix skips some clothes and keep others. An empty choice is still a subset. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Skip or take
-subtitle: Jaise Netflix outfit ke hisse chune
-nodes: Skip | Take | Set
-captions: drop | keep | group
-pill: ok | ready
-step: 1. Pehle skip | Is kapde ko is outfit se bahar rakho | focus: 0
-step: 2. Phir take | Wahi kapda agli branch mein andar aata hai | focus: 1
-step: 3. Set | "Skip or take" mein Set aakhri stop hai, Take ke baad. Neeche likha "group" batata hai ki is stop pe kya dekhna hai: Set ka matlab yahan group hai. | focus: 2
-:::
-
 ### 2.1 Skip then take
-
-:::steps
-title: Skip then take
-subtitle: Jaise Skip then take ko chhote example se trace karo
-nodes: 1 | 2 | n | n = 2
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1 | Subset ka matlab hai array ke kuch numbers ka group. | focus: 0
-step: 2. 2 | Order group ke andar matter nahi karta. | focus: 1
-step: 3. n | Khali group bhi ek subset hai. | focus: 2
-step: 4. n = 2 | Do numbers 1 aur 2 ke chaar subsets hain: kuch nahi, sirf 2, sirf 1, aur dono. | focus: 3
-:::
 
 Subset ka matlab hai array ke kuch numbers ka group. Order group ke andar matter nahi karta. Khali group bhi ek subset hai. Do numbers `1` aur `2` ke chaar subsets hain: kuch nahi, sirf `2`, sirf `1`, aur dono. `2` ki power `n` yahi count hai. `n = 2` pe `4`.
 
@@ -165,36 +107,7 @@ Ek naya number aane pe subsets ki ginti double hoti hai. `{1}` ke do subsets hot
 
 ## 3. Permutations
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: outfit box kapdon ka order badal kar dekhta hai, aur pehna hua kapda dubara na le.
-en: IRCTC tries clothing in different orders and mark a piece already used. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Order and undo
-subtitle: Jaise IRCTC pehne hue kapde ko wapas kare
-nodes: Used | Order | Free
-captions: flag | path | undo
-pill: ok | ready
-step: 1. Flag on | Yeh kapda is order mein le liya gaya | focus: 0
-step: 2. Flag off | Return ke baad wahi kapda agli order ke liye free hai | focus: 1
-step: 3. Free | "Order and undo" mein Free aakhri stop hai, Order ke baad. Neeche likha "undo" batata hai ki is stop pe kya dekhna hai: Free ka matlab yahan undo hai. | focus: 2
-:::
-
 ### 3.1 A used slot
-
-:::steps
-title: A used slot
-subtitle: Jaise A used slot ko chhote example se trace karo
-nodes: A | B | AB | BA
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. A | Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai. | focus: 0
-step: 2. B | Subset mein kuch chhod sakte ho. | focus: 1
-step: 3. AB | Permutation mein chhodna allowed nahi. | focus: 2
-step: 4. BA | A aur B ke do permutations hain: AB aur BA. | focus: 3
-:::
 
 Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai. Subset mein kuch chhod sakte ho. Permutation mein chhodna allowed nahi. `A` aur `B` ke do permutations hain: `AB` aur `BA`. Teen letters hon to `3 * 2 * 1`, yaani chhe. Ginti factorial se badhti hai. Do letters pe sirf do line ke tukde hain, isliye trace poora dikhta hai.
 
@@ -207,18 +120,6 @@ Base case ke neeche ek `for` loop hai. Loop har index ko ek baar choice ki tarah
 `path + a[i]` naya `String` banata hai. `A` ke baad `B` judne pe path `"AB"` hota hai, aur purana `"A"` caller ke paas rehta hai. Letter wapas kaatne ki line path pe nahi hai. Jo cheez shared hai, woh `used` array hai. Wahi undo maangta hai.
 
 ### 3.2 Put the choice back
-
-:::steps
-title: Put the choice back
-subtitle: Jaise Put the choice back ko chhote example se trace karo
-nodes: used[i] = false | A | B | i = 0
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. used[i] = false | Call se wapas aate hi chalta hai. | focus: 0
-step: 2. A | Yahi "put the choice back" hai. | focus: 1
-step: 3. B | Letter path se isliye gayab hai kyunki path naya string tha aur caller ke paas purana path pada hai. | focus: 2
-step: 4. i = 0 | Slot ko false isliye karna hai kyunki array share hai. | focus: 3
-:::
 
 Call se wapas aate hi `used[i] = false` chalta hai. Yahi "put the choice back" hai. Letter path se isliye gayab hai kyunki path naya string tha aur caller ke paas purana path pada hai. Slot ko false isliye karna hai kyunki array share hai. Dono ko ek saath samjho: path apne aap purana ho jaata hai, flag ko haath se purana karna padta hai.
 

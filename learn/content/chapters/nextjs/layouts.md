@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Header har page.js mei
 
 ## 1. Wrap
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a shop header kept on both the orders list and an order detail. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Wrap
-subtitle: Jaise Amazon header child ke badalne pe kaise rehta hai dikhaye
-nodes: Header | List | Detail
-captions: shop | orders | order
-pill: ok | focus
-step: 1. Header | Header shop-header rehta hai. | focus: 0
-step: 2. List | Pehla child orders hai. | focus: 1
-step: 3. Detail | Doosra child order:9 hai. | focus: 2
-:::
-
 ### 1.1 Same header
-
-:::steps
-title: Same header
-subtitle: Jaise Amazon aur Same header
-nodes: Header | List | Detail
-captions: shop | orders | order
-pill: ok | focus
-step: 1. Header | Header shop-header rehta hai. | focus: 0
-step: 2. List | Pehla child orders hai. | focus: 1
-step: 3. Detail | Doosra child order:9 hai. | focus: 2
-:::
 
 Shared chrome woh idea hai jiska naam pehle lena chahiye. Shared chrome layout mein hota hai. Page file sirf woh rakhti hai jo route ke saath badle. Amazon shop-header+orders aur shop-header+order:9 print karta hai. Header string mein order id nahi hai. Child mein hai. Kyunki layout mounted rehta hai, header ka search box apna text rakh sakta hai. Bolte waqt chrome ko page se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -77,53 +48,13 @@ shop-header+order:9
 
 ### 1.2 children
 
-:::steps
-title: children
-subtitle: Jaise Amazon aur children
-nodes: Slot | Around | Must
-captions: page | chrome | render
-pill: ok | focus
-step: 1. Slot | children current page ka slot hai. | focus: 0
-step: 2. Around | Layout us slot ke aas paas hai. | focus: 1
-step: 3. Must | children ko render karna zaroori hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam children hai. Layout children leta hai aur unhe render karta hai. Page chrome ke andar aise hi dikhta hai. Amazon ka object header aur child ko saath rakhta hai. child hataane se orders gir jayenge. Khaali content area ka matlab aksar yeh hota hai ki layout children bhool gaya. Yahan children wahi idea hai jo React children prop ka hai, router use bharta hai. Bolte waqt slot ko chrome se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Layout hardcoded orders list render karta hai aur children ignore karta hai. Detail route kabhi nahi dikhta, kyunki slot unused hai. children ko wahan render karo jahan page dikhna chahiye. Jo Amazon layout hamesha list dikhaye woh order 9 nahi khol sakta. Main layout mein children render karta hoon. Woh slot current page hai.
 
 ## 2. Nested
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a shop header kept on both the orders list and an order detail. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Nested
-subtitle: Jaise Amazon account nav root ke andar kaise rehta hai dikhaye
-nodes: Root | Section | Page
-captions: shop | account | changes
-pill: ok | focus
-step: 1. Root | root sabse bahar hai. | focus: 0
-step: 2. Section | account section beech mein hai. | focus: 1
-step: 3. Page | page orders se order:9 hota hai. | focus: 2
-:::
-
 ### 2.1 Do layers
-
-:::steps
-title: Do layers
-subtitle: Jaise Amazon aur Do layers
-nodes: Root | Section | Page
-captions: shop | account | changes
-pill: ok | focus
-step: 1. Root | root sabse bahar hai. | focus: 0
-step: 2. Section | account section beech mein hai. | focus: 1
-step: 3. Page | page orders se order:9 hota hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Nested layouts kya hai. Nested layout sirf apne folder ke routes ko wrap karta hai, root layout ke andar. Amazon root>account>orders aur root>account>order:9 print karta hai. root aur section rehte hain. Sirf aakhri segment badalta hai. Har folder mein layout zaroori nahi. Jab us section ka chrome ho tab jodo. Bolte waqt root ko section se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -150,53 +81,13 @@ root>account>order:9
 
 ### 2.2 State kahan
 
-:::steps
-title: State kahan
-subtitle: Jaise Amazon aur State kahan
-nodes: Header | Page | Reset
-captions: lives | own | template
-pill: ok | focus
-step: 1. Header | Shop search layout state ho sakti hai. | focus: 0
-step: 2. Page | Order draft page ka state hai. | focus: 1
-step: 3. Reset | Reset chahiye to template socho. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition State lifetime hai. Layout ki state us layout ke neeche navigation se bachi rehti hai. Page ki state page chhodne pe reset hoti hai. Amazon header ki search shoes shabd rakh sakti hai jab aap product kholo. Draft address root layout mein nahi rehni chahiye warna woh agle order pe dikhegi. Template navigation pe remount hota hai agar aap sacch mein draft clear karna chahte ho. Bolte waqt layout state ko page state se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Checkout draft root layout mein store ho jaata hai taaki pahunchna aasan ho. Checkout chhod kar wapas aane pe purana card number field phir bhi dikhta hai. Draft ko page mein rakho, ya template mein jo remount ho. Amazon checkout ko aadha typed card site header mein nahi rakhna chahiye. Layout state navigation se bachi rehti hai. Page state tab reset honi chahiye jab aap nikal jao.
 
 ## 3. Root
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a shop header kept on both the orders list and an order detail. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Root
-subtitle: Jaise Amazon html tag sirf root mein kyun hai dikhaye
-nodes: One | Html | Inner
-captions: root | body | div
-pill: ok | focus
-step: 1. One | Ek root layout hota hai. | focus: 0
-step: 2. Html | html aur body usi mein hain. | focus: 1
-step: 3. Inner | Andar ke layouts div ya fragment hain. | focus: 2
-:::
-
 ### 3.1 Document
-
-:::steps
-title: Document
-subtitle: Jaise Amazon aur Document
-nodes: One | Html | Inner
-captions: root | body | div
-pill: ok | focus
-step: 1. One | Ek root layout hota hai. | focus: 0
-step: 2. Html | html aur body usi mein hain. | focus: 1
-step: 3. Inner | Andar ke layouts div ya fragment hain. | focus: 2
-:::
 
 Root layout woh idea hai jiska naam pehle lena chahiye. Root layout document ka shell hai: html aur body, fonts, aur children. Woh har route ko wrap karta hai. Amazon ka root skip link aur html lang rakh sakta hai, jabki account chrome nested rahe. Nested layout mein doosra html tag invalid markup hai. html element pe lang accessibility ki detail hai jo root ek baar set kar sakta hai. Bolte waqt root ko nested layout se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -204,70 +95,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Har section layout htm
 
 ### 3.2 Kaise bolein
 
-:::steps
-title: Kaise bolein
-subtitle: Jaise Amazon aur Kaise bolein
-nodes: Wrap | Child | Root
-captions: stay | changes | shell
-pill: ok | focus
-step: 1. Wrap | Layout wrap karta hai aur rehta hai. | focus: 0
-step: 2. Child | Child page badalti hai. | focus: 1
-step: 3. Root | Root document shell hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam The sentence hai. Layout page ko wrap karta hai aur mounted rehta hai. Nested layouts section chrome jodte hain. Sirf root mein html aur body hain. Amazon ke do prints header ko rehte hue dikhate hain aur nest root, account, phir page. children ka zikr karo warna slot jawab se gayab hai. Agar woh state poochein, kaho layout state bachi rehti hai aur page state reset hoti hai. Bolte waqt wrap ko shell se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Jawab kehta hai layout sirf ek CSS file hai. Layout children wala React component hai, stylesheet nahi. Component, children, aur mounted kaho. Amazon ka header ek component hai jo rehta hai, sirf css class ka naam nahi. Layout ek component hai jo children ko wrap karta hai aur un pages pe mounted rehta hai.
 
 ## 4. Skip link
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a shop header kept on both the orders list and an order detail. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Skip link
-subtitle: Jaise Amazon root layout keyboard user ko content tak kaise le jaata hai dikhaye
-nodes: Root | Target | Stay
-captions: once | main | nav
-pill: ok | focus
-step: 1. Root | Skip link root layout mein ek baar hai. | focus: 0
-step: 2. Target | Target page ka main area hai. | focus: 1
-step: 3. Stay | Nav layout ke saath rehti hai. | focus: 2
-:::
-
 ### 4.1 Pehla control
-
-:::steps
-title: Pehla control
-subtitle: Jaise Amazon aur Pehla control
-nodes: Root | Target | Stay
-captions: once | main | nav
-pill: ok | focus
-step: 1. Root | Skip link root layout mein ek baar hai. | focus: 0
-step: 2. Target | Target page ka main area hai. | focus: 1
-step: 3. Stay | Nav layout ke saath rehti hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki A skip link kya hai. Skip link root layout ka pehla control hai. Woh focus ko main content pe le jaata hai taaki keyboard user lambi nav ko paar kar sake. Kai links wala Amazon header phir bhi order list tak skip de sakta hai, aur link root mein ek baar rehta hai. Target woh main element hona chahiye jo children ko wrap kare, koi random div nahi. Kyunki layout mounted rehta hai, skip link ko har page mein copy karne ki zaroorat nahi. Bolte waqt skip link ko main slot se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Skip link us nested layout ke andar hai jo har route pe nahi hota. Kuch pages ke paas root nav ke paar jaane ka raasta nahi rehta. Skip link ko root layout mein, nav se pehle rakho. Amazon checkout page ko skip dena chahiye chahe woh account nav chhupa de. Skip link root layout mein ek baar rehta hai aur main ki taraf point karta hai.
 
 ### 4.2 Focus mat churao
-
-:::steps
-title: Focus mat churao
-subtitle: Jaise Amazon aur Focus mat churao
-nodes: Stay | Page | Focus
-captions: header | swaps | keep
-pill: ok | focus
-step: 1. Stay | Header mounted rehta hai. | focus: 0
-step: 2. Page | Sirf child page badalta hai. | focus: 1
-step: 3. Focus | Bevajah focus header pe mat le jao. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Focus hai. Kyunki layout remount nahi hota, focus wahan reh sakta hai jahan user ne chhoda, jab tak aap use jaan kar naye page heading pe na le jao. Jo Amazon shopper header tab kare use har order khulne pe logo pe nahi phenkna chahiye. Focus ko naye heading pe tabhi le jao jab navigation poora context change ho, aur jaan kar karo. Jo layout galti se remount ho woh focus reset karta hai aur poore reload jaisa dikhta hai. Bolte waqt stable focus ko chhina hua focus se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

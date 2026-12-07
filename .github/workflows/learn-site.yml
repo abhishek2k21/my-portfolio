@@ -28,7 +28,7 @@ jobs:
       - name: Install Chromium
         working-directory: learn
         run: npx playwright install --with-deps chromium
-      - name: Rebuild pages and fail if they are stale
+      - name: Rebuild pages, enforce diagram and card policy, fail if stale
         run: |
           node learn/build.mjs
           git diff --exit-code

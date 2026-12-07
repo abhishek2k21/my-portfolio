@@ -14,53 +14,13 @@ If the filter is wrong you will also add Kabir's 40 and the sum becomes 290. If 
 
 ## 1. Filter
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Filter
-subtitle: Like Swiggy showing keeping only Asha's rows
-nodes: All | Match | Skip
-captions: three | Asha | Kabir
-pill: ok | focus
-step: 1. All | All three orders are in the list. | focus: 0
-step: 2. Match | Match is Asha's o1 and o3. | focus: 1
-step: 3. Skip | Skip is Kabir's o2. | focus: 2
-:::
-
 ### 1.1 Which row
-
-:::steps
-title: Which row
-subtitle: Like Swiggy and Which row
-nodes: All | Match | Skip
-captions: three | Asha | Kabir
-pill: ok | focus
-step: 1. All | All three orders are in the list. | focus: 0
-step: 2. Match | Match is Asha's o1 and o3. | focus: 1
-step: 3. Skip | Skip is Kabir's o2. | focus: 2
-:::
 
 A filter is a condition applied to every document. Here the condition is user equals Asha. o1 passes, o2 fails, and o3 passes. A failed row does not enter the sum. This is like WHERE in SQL, without a table. The print match o1 amount=180 and match o3 amount=70 is the result of that condition. Kabir's line does not print. If you forget the condition, the sum of all three is 290, which is the answer to the wrong question. The right question is Asha's total.
 
 Keep the condition as a string compare while the type is the same. Asha and asha can differ if the case differs. In this data the spelling matches. In an interview, say: equality is true only when type and case match. The number 180 is not the string 180. Our amounts are strings in the file and become numbers through parse int. That is on purpose, so you see that text coming out of a document is not a number until you convert it.
 
 ### 1.2 Count and sum
-
-:::steps
-title: Count and sum
-subtitle: Like Swiggy and Count and sum
-nodes: Count | Sum | Check
-captions: 2 | 250 | both
-pill: ok | focus
-step: 1. Count | Count of matched rows is 2. | focus: 0
-step: 2. Sum | The sum is 180 plus 70, which is 250. | focus: 1
-step: 3. Check | Check both together, not the sum alone. | focus: 2
-:::
 
 FindOrderDemo prints a last line count=2 sum=250. Count catches that there were two orders, not one. Sum catches that the amounts added correctly. If the sum is 250 and the count is 1, maybe one order of 250 arrived, which is not the data. If the count is 2 and the sum is 0, the amounts were not parsed. Keep both asserts. That is the shape of the test. The name aggregation comes from here: one number from many documents. In Mongo this would be an aggregate pipeline. Here it is a loop.
 
@@ -97,36 +57,7 @@ count=2 sum=250
 
 ## 2. Projection
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Projection
-subtitle: Like Swiggy showing chef and spice removed
-nodes: Full | Keep | Drop
-captions: four | two | hidden
-pill: ok | focus
-step: 1. Full | The full document has name, price, chef, and spice. | focus: 0
-step: 2. Keep | Keep holds only name and price. | focus: 1
-step: 3. Drop | Drop means chef and spice do not reach the client. | focus: 2
-:::
-
 ### 2.1 Which fields
-
-:::steps
-title: Which fields
-subtitle: Like Swiggy and Which fields
-nodes: Full | Keep | Drop
-captions: four | two | hidden
-pill: ok | focus
-step: 1. Full | The full document has name, price, chef, and spice. | focus: 0
-step: 2. Keep | Keep holds only name and price. | focus: 1
-step: 3. Drop | Drop means chef and spice do not reach the client. | focus: 2
-:::
 
 A projection is the list of fields that stay in the response. The full line is name=idli price=40 chef=hidden spice=mild. The project line is name=idli price=40. The word hidden is there because we are not telling a secret. We are saying the client does not need it. Spice mild is not on the screen. If you send it, that is extra bytes and extra information. Sometimes a chef's name is private. A projection can stop it. This is not a complete security method, because another query can ask for the chef. Even so, keep the default response small.
 
@@ -153,53 +84,13 @@ project name=idli price=40
 
 ### 2.2 Send less to the client
 
-:::steps
-title: Send less to the client
-subtitle: Like Swiggy and Send less to the client
-nodes: Screen | Wire | Ask
-captions: name price | small | need
-pill: ok | focus
-step: 1. Screen | The screen needs name and price. | focus: 0
-step: 2. Wire | Only those two fields should go on the wire. | focus: 1
-step: 3. Ask | Ask for an extra field when some screen shows it. | focus: 2
-:::
-
 Projection on a large document exists because embed lifts the whole menu. You want the dosa name and price, not the chef. Projection cuts what was lifted. It is not true on every engine that less is read from disk. Some engines still read the whole document and drop fields afterwards. The cost can differ. In an interview, do not say that a projection always reads less from disk. Say: the response becomes smaller. The disk part depends on the engine.
 
 Include and exclude are two styles. Include: only name and price. Exclude: send everything except drop chef. Include is safer when new fields keep arriving on the document. A new secret field will not be on the exclude list and will leak. So keep include as the default. Write only what you need. Our print is include. There is no exclude code. Say the name so you can choose a style.
 
 ## 3. A mention of an index
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: A mention of an index
-subtitle: Like Swiggy showing the cost of reading every document
-nodes: Scan | Match | Grow
-captions: all rows | Asha | slow later
-pill: ok | focus
-step: 1. Scan | A scan of three rows is small. | focus: 0
-step: 2. Match | The match condition looks at every row. | focus: 1
-step: 3. Grow | At a thousand rows this same scan becomes heavy. | focus: 2
-:::
-
 ### 3.1 Without an index
-
-:::steps
-title: Without an index
-subtitle: Like Swiggy and Without an index
-nodes: Scan | Match | Grow
-captions: all rows | Asha | slow later
-pill: ok | focus
-step: 1. Scan | A scan of three rows is small. | focus: 0
-step: 2. Match | The match condition looks at every row. | focus: 1
-step: 3. Grow | At a thousand rows this same scan becomes heavy. | focus: 2
-:::
 
 Our loop reads three documents. That is fine. The same loop on a million documents will read a million on every query. An index is a separate structure that goes from user Asha straight to o1 and o3, without visiting the other rows. We are not building an index, because there is no server and three rows will not show the benefit. In an interview, say this split: correctness comes from the filter, and speed can come from an index. An index does not make a wrong filter right. It only makes it fast.
 
@@ -207,70 +98,19 @@ An index on the wrong field is useless. If you build an index on name and the qu
 
 ### 3.2 Sort and limit
 
-:::steps
-title: Sort and limit
-subtitle: Like Swiggy and Sort and limit
-nodes: Sort | Limit | After
-captions: amount | top | filter
-pill: ok | focus
-step: 1. Sort | Sort orders by amount. | focus: 0
-step: 2. Limit | Limit keeps only the first few rows. | focus: 1
-step: 3. After | After means filter first, then sort. | focus: 2
-:::
-
 There is no sort in this program. The idea is this. Asha's rows are 180 and 70. A descending sort shows 180 first. Limit 1 keeps only 180. If you apply limit before the filter, Kabir's row can appear, which was not the question. The order is filter, then sort, then limit. SQL thinks this way too, even if the written order looks different. In a Mongo pipeline the order is the order you write. The wrong order is the wrong top. The numbers are small. The mistake is large.
 
 Skip and limit are for paging. For page 2, skip 2 and limit 2, if the page size is 2. A large skip is expensive because the engine still counts the documents it drops. There is no paging in this chapter. The name is enough so you think after the filter. Correct rows first, then their page. A page first and a filter later is backwards.
 
 ## 4. The loop is the query
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: The loop is the query
-subtitle: Like Swiggy showing a filter run without a server
-nodes: Data | Loop | Out
-captions: three rows | if | 250
-pill: ok | focus
-step: 1. Data | The data is three string arrays. | focus: 0
-step: 2. Loop | The loop chooses Asha with if. | focus: 1
-step: 3. Out | The output is the count and the sum. | focus: 2
-:::
-
 ### 4.1 Concept model again
-
-:::steps
-title: Concept model again
-subtitle: Like Swiggy and Concept model again
-nodes: Data | Loop | Out
-captions: three rows | if | 250
-pill: ok | focus
-step: 1. Data | The data is three string arrays. | focus: 0
-step: 2. Loop | The loop chooses Asha with if. | focus: 1
-step: 3. Out | The output is the count and the sum. | focus: 2
-:::
 
 FindOrderDemo is not a Mongo driver. It is arrays. The comment says concept-model. You are learning the condition and the addition. When you run a real shell, the find filter will be this same condition and project will be this same field list. The syntax will change. The question will not. Before you memorize syntax, say the question: which rows, which fields, which number. Then the syntax. In the reverse order you will write a query that compiles and still adds Kabir.
 
 A bug like injection appears when you join the user's string into the query without keeping it separate. Asha is fine. If a user sends text that breaks the condition, the filter becomes wrong. In this loop that text is only compared with equals. It is not concatenated. This is a safe small model. In a real driver too, keep the filter as an object. Do not join strings. Saying this is enough. It is not a full injection chapter.
 
 ### 4.2 Next is Redis
-
-:::steps
-title: Next is Redis
-subtitle: Like Swiggy and Next is Redis
-nodes: Done | Next | Keep
-captions: 250 | types | two words
-pill: ok | focus
-step: 1. Done | Done means Asha's sum is 250 and the idli projection is name and price. | focus: 0
-step: 2. Next | Next is Redis types. | focus: 1
-step: 3. Keep | Keep filter and projection as separate words. | focus: 2
-:::
 
 The account of the query chapter: three orders, two for Asha, sum 250, Kabir left out. The projection drops chef and spice from idli. An index is speed, not correctness. Sort comes after the filter. This was not a Mongo server. The next chapter is Redis: string, list, hash, set, and sorted set. That will also be a concept model. Key-value will get detail there. Here the topic was a document filter.
 

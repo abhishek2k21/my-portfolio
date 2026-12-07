@@ -15,36 +15,7 @@ Cache is stack ka fayda hai. Agar instruction aur uske inputs same hain, Docker 
 
 ## 1. Stack
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon image layers ko cache se dobara use kar sakti hai. Yeh Amazon ka private registry number nahi hai, sirf layer cache ka idea hai.
-en: A team like Amazon can reuse image layers from the cache. This is not a private registry number from Amazon. It is the layer cache idea.
-:::
-
-:::steps
-title: Stack
-subtitle: Jaise Amazon Stack dikhaye
-nodes: Lower | Upper | Copy
-captions: share | write | up
-pill: ok | focus
-step: 1. Lower | Neeche ki layers kai containers share karte hain. | focus: 0
-step: 2. Upper | Upar ki writable layer sirf us container ki hai. | focus: 1
-step: 3. Copy | Badlav copy-on-write se upar aata hai. | focus: 2
-:::
-
 ### 1.1 Read-only neeche
-
-:::steps
-title: Read-only neeche
-subtitle: Jaise Amazon aur Read-only neeche
-nodes: Lower | Upper | Copy
-captions: share | write | up
-pill: ok | focus
-step: 1. Lower | Neeche ki layers kai containers share karte hain. | focus: 0
-step: 2. Upper | Upar ki writable layer sirf us container ki hai. | focus: 1
-step: 3. Copy | Badlav copy-on-write se upar aata hai. | focus: 2
-:::
 
 Jab container ek file ko pehli baar likhta hai jo neeche ki layer mein thi, Docker us file ki copy writable layer mein bana leta hai. Isse copy-on-write kehte hain. Base file waise ki waise rehti hai. Doosra container apni copy banata hai. Isliye image immutable template rehti hai. docker diff container woh files dikha sakta hai jo writable layer mein badli hain. Bahut saari likhai image ko slow aur badi bana sakti hai, kyunki har container apni copy rakhta hai. Database ko is layer mein mat chhodo. Volume agle chapter ka jawab hai.
 
@@ -52,53 +23,13 @@ Layer ka ID content se aata hai, Git blob ki tarah, lekin yahan instruction ka r
 
 ### 1.2 History padhna
 
-:::steps
-title: History padhna
-subtitle: Jaise Amazon aur History padhna
-nodes: Hist | Size | Missing
-captions: list | extra | gone
-pill: ok | focus
-step: 1. Hist | docker history layers upar se neeche dikhata hai. | focus: 0
-step: 2. Size | Size us step ka extra data hai. | focus: 1
-step: 3. Missing | 0B aksar metadata step hota hai. | focus: 2
-:::
-
 docker history demo-api:1 har layer ka created command dikhata hai, chhota sa. Lamba RUN cut ho sakta hai. --no-trunc poora dikhata hai. Size 0B ka matlab us step ne files add nahi ki, jaise ENV ya USER. Badi size wali RUN ko dekho. Agar apt-get update aur install alag layers hain, aur cleanup baad mein hai, to beech ki layer packages ka cache pakde hue hai. Use ek RUN mein jodo. History se aap yeh bina container start kiye dekh sakte ho. Yeh image review ka tool hai.
 
 History company ka secret bhi dikha sakti hai agar kisi ne use ENV mein daal diya. Isliye demo history mein sirf APP_MODE=demo hai. Real token wahan nahi hona chahiye. Agar aap history mein password dekho, image ko leak maano, secret rotate karo, aur Dockerfile theek karo. Layer delete se purana push registry se apne aap nahi mit-ta. Registry ka digest ab bhi ho sakta hai. Yeh thoda operational hai. Interview mein itna bolo: history read-only audit hai, aur galat ENV usme dikhta hai.
 
 ## 2. Cache kab tut-ti hai
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon image layers ko cache se dobara use kar sakti hai. Yeh Amazon ka private registry number nahi hai, sirf layer cache ka idea hai.
-en: A team like Amazon can reuse image layers from the cache. This is not a private registry number from Amazon. It is the layer cache idea.
-:::
-
-:::steps
-title: Cache kab tut-ti hai
-subtitle: Jaise Amazon Cache kab tut-ti hai dikhaye
-nodes: Deps | Src | After
-captions: first | later | rebuild
-pill: ok | focus
-step: 1. Deps | Dependencies pehle copy karo. | focus: 0
-step: 2. Src | Source baad mein copy karo. | focus: 1
-step: 3. After | Badli hui line ke baad sab rebuild hota hai. | focus: 2
-:::
-
 ### 2.1 Instruction order
-
-:::steps
-title: Instruction order
-subtitle: Jaise Amazon aur Instruction order
-nodes: Deps | Src | After
-captions: first | later | rebuild
-pill: ok | focus
-step: 1. Deps | Dependencies pehle copy karo. | focus: 0
-step: 2. Src | Source baad mein copy karo. | focus: 1
-step: 3. After | Badli hui line ke baad sab rebuild hota hai. | focus: 2
-:::
 
 Java project mein pehle dependency file copy karo, jaise pom.xml, phir dependency download RUN, phir source COPY. Jab aap sirf ek .java file badalte ho, dependency layer CACHED rehti hai. Agar aap pehle poora source copy kar do, har edit dependency download dubara chalati hai. Woh slow aur mehnga hai. Order ka yeh rule sirf Java ka nahi. Node mein package.json pehle, phir npm ci, phir baaki source. Python mein requirements pehle. Idea same hai: stable input pehle, changing input baad.
 
@@ -106,53 +37,13 @@ Cache local builder ki hai. Doosri machine pe pehli build slow hogi. CI cache al
 
 ### 2.2 Delete layer nahi mitati
 
-:::steps
-title: Delete layer nahi mitati
-subtitle: Jaise Amazon aur Delete layer nahi mitati
-nodes: Add | Del | Sum
-captions: keep | hide | big
-pill: ok | focus
-step: 1. Add | Pehli RUN file add karti hai. | focus: 0
-step: 2. Del | Baad ki RUN use hide karti hai. | focus: 1
-step: 3. Sum | Total size dono layers ka sum hai. | focus: 2
-:::
-
 RUN echo secret > /tmp/x aur agla RUN rm /tmp/x. Final container mein file nahi dikhti. docker history mein pehli layer ka size ab bhi hai. Koi bhi jo image ki layers nikaale, file padh sakta hai. Isliye secret ko RUN mein mat likho. Package cache ke liye bhi yahi hai: rm usi RUN ke andar karo jisme install hua, taaki alag layer na bane. Multi-stage is problem ka doosra hal hai. Final stage sirf woh files COPY karti hai jo chahiye. Purani stage ki layers final image mein nahi jaatin.
 
 Whiteout ek implementation detail hai: upper layer neeche ki file ko hide karti hai. Aapko whiteout ka binary format nahi yaad karna. Aapko result yaad karna hai. Delete dikhta hai, storage nahi jaata, jab tak delete usi layer creation ke andar na ho. Squash ya multi-stage final image ko chhota karte hain. docker build --squash har builder pe default nahi hai. Uspe depend mat karo. Clean RUN aur multi-stage portable hain. Interview mein whiteout optional hai. Same-layer cleanup zaroori hai.
 
 ## 3. Java order
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon image layers ko cache se dobara use kar sakti hai. Yeh Amazon ka private registry number nahi hai, sirf layer cache ka idea hai.
-en: A team like Amazon can reuse image layers from the cache. This is not a private registry number from Amazon. It is the layer cache idea.
-:::
-
-:::steps
-title: Java order
-subtitle: Jaise Amazon Java order dikhaye
-nodes: Pom | Go | Src
-captions: deps | offline | last
-pill: ok | focus
-step: 1. Pom | pom.xml dependencies describe karta hai. | focus: 0
-step: 2. Go | Dependency download uske baad ho sakta hai. | focus: 1
-step: 3. Src | Source last copy hota hai. | focus: 2
-:::
-
 ### 3.1 Pehle pom
-
-:::steps
-title: Pehle pom
-subtitle: Jaise Amazon aur Pehle pom
-nodes: Pom | Go | Src
-captions: deps | offline | last
-pill: ok | focus
-step: 1. Pom | pom.xml dependencies describe karta hai. | focus: 0
-step: 2. Go | Dependency download uske baad ho sakta hai. | focus: 1
-step: 3. Src | Source last copy hota hai. | focus: 2
-:::
 
 Maven project mein pom.xml tabhi badalta hai jab dependency badle. Source har commit pe badal sakta hai. Agar COPY pom.xml pehle hai aur RUN mvn dependency:go-offline uske baad, to source edit dependency layer ko nahi todti. Phir COPY src src cache todti hai aur sirf compile dubara hota hai. Yeh multi-stage ke andar bhi kaam karta hai. Exact Maven goal yaad rakhna zaroori nahi. Order yaad rakho. Gradle mein build file pehle, phir dependencies, phir source. Same picture.
 
@@ -160,53 +51,13 @@ Agar aap COPY . . ek hi line mein karte ho, order ka fayda khatam. Woh line har 
 
 ### 3.2 Cache ko debug
 
-:::steps
-title: Cache ko debug
-subtitle: Jaise Amazon aur Cache ko debug
-nodes: Log | Bust | No
-captions: cached | why | flag
-pill: ok | focus
-step: 1. Log | CACHED line reuse dikhati hai. | focus: 0
-step: 2. Bust | Pehli non-cached line reason hai. | focus: 1
-step: 3. No | --no-cache poori chain todta hai. | focus: 2
-:::
-
 Build log ko upar se padho. Jab tak CACHED hai, inputs same the. Pehli line jo CACHED nahi, wahi invalidation hai. Uske baad sab naye hain, chahe unka text na badla ho. Log ko aakhri error tak mat jump karo jab problem slow build ho. Slow build ka error nahi hota. Uska reason order hota hai. Ek baar --no-cache chala kar compare karo ki time kahan gaya. Phir cache wapas on karke order theek karo. Har commit pe --no-cache chhod dena optimization nahi hai.
 
 Registry cache aur local cache alag ho sakte hain. CI agent naya ho to local cache khali hota hai. Kuch teams registry mein cache layers push karti hain. Woh advanced setup hai. Is chapter mein local history aur order kaafi hain. Agar do developers ka build time bahut alag hai, pehle yeh dekho ki ek ke paas cache hai aur doosre ke paas nahi. Dono ke Dockerfile same ho sakte hain. Farq machine ka hai. Company ka exact CI minute yahan invent nahi karna.
 
 ## 4. Review
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon image layers ko cache se dobara use kar sakti hai. Yeh Amazon ka private registry number nahi hai, sirf layer cache ka idea hai.
-en: A team like Amazon can reuse image layers from the cache. This is not a private registry number from Amazon. It is the layer cache idea.
-:::
-
-:::steps
-title: Review
-subtitle: Jaise Amazon Review dikhaye
-nodes: Order | Run | Hist
-captions: stable | one | size
-pill: ok | focus
-step: 1. Order | Stable files pehle hain. | focus: 0
-step: 2. Run | Install aur cleanup ek RUN mein hain. | focus: 1
-step: 3. Hist | History mein ajeeb badi layer nahi hai. | focus: 2
-:::
-
 ### 4.1 Kya dekhna hai
-
-:::steps
-title: Kya dekhna hai
-subtitle: Jaise Amazon aur Kya dekhna hai
-nodes: Order | Run | Hist
-captions: stable | one | size
-pill: ok | focus
-step: 1. Order | Stable files pehle hain. | focus: 0
-step: 2. Run | Install aur cleanup ek RUN mein hain. | focus: 1
-step: 3. Hist | History mein ajeeb badi layer nahi hai. | focus: 2
-:::
 
 PR review mein Dockerfile ko upar se neeche padho jaise cache padhega. Pehli COPY kya hai? Agar woh poora source hai aur uske baad dependency download hai, comment karo. RUN mein rm hai ya nahi, usi block mein? ENV mein kuch secret jaisa to nahi? History locally chala kar size dekho jab image badi lage. Yeh review language chapter ke commands se judi hai. Aap Git diff bhi dekh rahe ho aur image layers bhi. Dono alag artifacts hain.
 
@@ -214,54 +65,15 @@ Layer count khud ek trophy nahi hai. Ek hi RUN mein poori duniya daal dena cache
 
 ### 4.2 Galat expectation
 
-:::steps
-title: Galat expectation
-subtitle: Jaise Amazon aur Galat expectation
-nodes: Edit | Build | Run
-captions: live | new | new
-pill: ok | focus
-step: 1. Edit | Source edit purane container mein nahi ghushta. | focus: 0
-step: 2. Build | Nayi image ke liye naya build chahiye. | focus: 1
-step: 3. Run | Naya container nayi image se chalu karo. | focus: 2
-:::
-
 Log sochte hain ki file save karte hi container update ho gaya. Nahi. Build cache nayi image banane mein madad karta hai. Purana container purani layers pe hai. Aapko naya tag ya same tag se naya build, phir naya run chahiye. Bind mount dev mein source ko live dikha sakta hai. Woh volume chapter hai, layer cache nahi. Dono ko mix mat karo. Cache build time hai. Mount run time hai.
 
 Same tag dubara build karne pe purana image ID orphan ho sakta hai, jaise Git mein purani commit. docker images dangling dikha sakta hai. docker image prune unhe hataata hai jab koi container use na kare. Prune se pehle list dekho. Disk bharna layers ki wajah se hota hai, sirf containers ki wajah se nahi. docker system df summary deta hai. Use kabhi kabhi dekho. Roz prune mat karo bina samjhe, kyunki aap cache bhi mita dete ho aur agli build slow ho jaati hai.
 
 ## 5. Commands aur config
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon image layers ko cache se dobara use kar sakti hai. Yeh Amazon ka private registry number nahi hai, sirf layer cache ka idea hai.
-en: A team like Amazon can reuse image layers from the cache. This is not a private registry number from Amazon. It is the layer cache idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Amazon config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Amazon config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Sizes example hain. 0B wala step aksar ENV ya USER hota hai. Secret is output mein nahi hai.
 
@@ -294,16 +106,6 @@ Example output, CI mein nahi chalta:
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Amazon ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

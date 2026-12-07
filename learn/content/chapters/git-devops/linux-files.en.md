@@ -15,36 +15,7 @@ A server does not have a recycle bin. rm does not send a file to the trash. It r
 
 ## 1. Paths
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Paths
-subtitle: Like Amazon showing Paths
-nodes: Root | Absolute | Relative
-captions: slash | from-root | from-here
-pill: ok | focus
-step: 1. Root | The root is /, with no drive letter. | focus: 0
-step: 2. Absolute | An absolute path starts with /. | focus: 1
-step: 3. Relative | A relative path starts from the current directory. | focus: 2
-:::
-
 ### 1.1 Absolute and relative
-
-:::steps
-title: Absolute and relative
-subtitle: Like Amazon and Absolute and relative
-nodes: Root | Absolute | Relative
-captions: slash | from-root | from-here
-pill: ok | focus
-step: 1. Root | The root is /, with no drive letter. | focus: 0
-step: 2. Absolute | An absolute path starts with /. | focus: 1
-step: 3. Relative | A relative path starts from the current directory. | focus: 2
-:::
 
 pwd prints the absolute path of the current directory. cd moves you into a directory. cd with no argument goes home. cd - goes back to the previous directory. A slash separates the parts of a path. An extra slash at the end is often optional for a directory, but with an empty variable it can become dangerous in a command such as rm. Put a name that contains spaces in quotes, such as "my notes". Without quotes the shell treats it as two arguments. Learn tab completion, but in an interview you should be able to write the path yourself.
 
@@ -52,53 +23,13 @@ Some directories are fixed by convention. /etc holds configuration. /var holds c
 
 ### 1.2 Dot and tilde
 
-:::steps
-title: Dot and tilde
-subtitle: Like Amazon and Dot and tilde
-nodes: Dot | Parent | Tilde
-captions: here | up | home
-pill: ok | focus
-step: 1. Dot | . is the current directory. | focus: 0
-step: 2. Parent | .. is the parent directory. | focus: 1
-step: 3. Tilde | ~ is home for the shell. | focus: 2
-:::
-
 A hidden file name starts with a dot, such as .gitignore. ls does not show it. ls -la does. -l is the long format, with owner, size, and time. -a means all, including hidden names. . and .. are entries in every directory. .gitignore is a Git file, not a Linux hiding rule. Do not mix the two. A file is not a secret just because the name starts with a dot. Permissions are a later chapter. Any user who can read the directory can see the name. Both the mode and the place matter for a secret.
 
 The shell expands a tilde. cron, or a program that does not run through the shell, will not expand it. Use $HOME in a script. That is a variable. A tilde is a shortcut. Give find and similar tools an absolute path when you want to be sure. A relative path changes when you cd. Inside a script, cd first or write an absolute path, or you will create the file in the wrong folder. This bug shows up when you run the same script from two directories. The output differs. Confirm with pwd.
 
 ## 2. Copy, move, remove
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Copy, move, remove
-subtitle: Like Amazon showing Copy, move, remove
-nodes: Copy | Move | Make
-captions: new | name | parents
-pill: ok | focus
-step: 1. Copy | cp creates a new file and the old one stays. | focus: 0
-step: 2. Move | mv changes the name or the directory. | focus: 1
-step: 3. Make | mkdir -p also creates missing parents. | focus: 2
-:::
-
 ### 2.1 cp, mv, mkdir
-
-:::steps
-title: cp, mv, mkdir
-subtitle: Like Amazon and cp, mv, mkdir
-nodes: Copy | Move | Make
-captions: new | name | parents
-pill: ok | focus
-step: 1. Copy | cp creates a new file and the old one stays. | focus: 0
-step: 2. Move | mv changes the name or the directory. | focus: 1
-step: 3. Make | mkdir -p also creates missing parents. | focus: 2
-:::
 
 cp source dest creates a new copy of a file. It is a different inode and different bytes, unless you made a hard link. cp -r copies a directory recursively. On the same filesystem, mv usually only changes the name and does not copy the data. Across filesystems, mv copies and then removes the old name. That is why moving a large file on the same disk is cheap. mkdir -p tmp/demo/notes creates the folders in between and does not error if they already exist. Without -p, mkdir fails on a missing parent. These flags are everyday work.
 
@@ -106,53 +37,13 @@ Think before an overwrite. cp and mv can replace the destination. cp -i and mv -
 
 ### 2.2 rm and no trash
 
-:::steps
-title: rm and no trash
-subtitle: Like Amazon and rm and no trash
-nodes: Name | Recursive | Empty
-captions: unlink | tree | danger
-pill: ok | focus
-step: 1. Name | rm removes a name. It does not fill a trash bin. | focus: 0
-step: 2. Recursive | rm -r walks into a directory. | focus: 1
-step: 3. Empty | rm -rf with an empty variable can reach the root. | focus: 2
-:::
-
 rm unlinks a name. If the link count hits zero and no process keeps the file open, the blocks can be freed. rm -r removes a directory tree. rm -f is force and does not error on a missing file. rm -rf joins both and is very dangerous. The classic bug is an empty dir and the command rm -rf "$dir/". An empty dir plus a slash becomes /, which is the root. The whole disk can go away if you have permission. Check the variable first. Write the full path of the demo folder. Never practice this on the root.
 
 rm -i asks for every file. That is slow in a large directory, but it is safe the first time. First use find to list what will go. Then run the command. sudo rm is even more dangerous because it runs with root rights. Do not make sudo a habit in this chapter. Work in a demo folder in your home. If a file is busy, a process may still have it open. The name can disappear while the disk is not freed until the process exits. That inode idea opens in a later section.
 
 ## 3. Read and search
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Read and search
-subtitle: Like Amazon showing Read and search
-nodes: Cat | Less | Tail
-captions: short | page | end
-pill: ok | focus
-step: 1. Cat | cat shows a whole short file. | focus: 0
-step: 2. Less | less pages a long file. | focus: 1
-step: 3. Tail | tail -f stays at the end of a growing file. | focus: 2
-:::
-
 ### 3.1 cat, less, tail
-
-:::steps
-title: cat, less, tail
-subtitle: Like Amazon and cat, less, tail
-nodes: Cat | Less | Tail
-captions: short | page | end
-pill: ok | focus
-step: 1. Cat | cat shows a whole short file. | focus: 0
-step: 2. Less | less pages a long file. | focus: 1
-step: 3. Tail | tail -f stays at the end of a growing file. | focus: 2
-:::
 
 cat file writes the whole file to stdout. That is fine for a short config. A long log floods the terminal. less file pages it. Space moves forward and q quits. head -n 20 shows the first lines. tail -n 20 shows the last lines. tail -f follows the file while a process is writing it. Ctrl-C stops that. This is the everyday way to watch a log. Do not cat a binary file. Control characters can hit the terminal. The file command first tells you whether something is text or binary.
 
@@ -160,53 +51,13 @@ Sending output to a file is redirection. command > out.txt replaces stdout. >> a
 
 ### 3.2 find and grep
 
-:::steps
-title: find and grep
-subtitle: Like Amazon and find and grep
-nodes: Find | Grep | Both
-captions: names | text | pipe
-pill: ok | focus
-step: 1. Find | find searches files by name, type, and time. | focus: 0
-step: 2. Grep | grep searches for text inside files. | focus: 1
-step: 3. Both | Keep them apart. One finds paths. The other finds text. | focus: 2
-:::
-
 find . -name '*.txt' looks for txt files in the current tree. -type f is only files, -type d is only directories. -mtime -1 is files changed in the last day. The quotes exist so the shell does not expand the star first. find should see the pattern. grep -R 'dal' . looks for dal inside files in the current tree. -n shows the line number. -i ignores case. grep can also enter binary files, so -I or --binary-files=without-match is useful. Both tools search. find selects paths. grep selects content.
 
 Do not parse ls in a script. Names can contain spaces and newlines. find -print0 and xargs -0 are the safe combination, but that comes after the shell chapter. For now, remember that ls is for a person. For a machine, use find or a glob. locate uses a name index that can be old. Without updatedb, locate does not show a file from today. In an interview, say the difference between find and grep. Do not turn them into one command.
 
 ## 4. Inodes
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Inodes
-subtitle: Like Amazon showing Inodes
-nodes: Dir | Inode | Data
-captions: map | meta | blocks
-pill: ok | focus
-step: 1. Dir | A directory maps a name to an inode number. | focus: 0
-step: 2. Inode | An inode holds the mode, owner, size, and data pointers. | focus: 1
-step: 3. Data | The bytes live in data blocks. | focus: 2
-:::
-
 ### 4.1 Name and inode
-
-:::steps
-title: Name and inode
-subtitle: Like Amazon and Name and inode
-nodes: Dir | Inode | Data
-captions: map | meta | blocks
-pill: ok | focus
-step: 1. Dir | A directory maps a name to an inode number. | focus: 0
-step: 2. Inode | An inode holds the mode, owner, size, and data pointers. | focus: 1
-step: 3. Data | The bytes live in data blocks. | focus: 2
-:::
 
 A file name is an entry inside a directory. The real metadata is in the inode: mode, owner, group, size, timestamps, and pointers to the data blocks. ls -i shows the inode number. Two different names can point at the same inode. That is a hard link. ln existing newlink creates a hard link. Both names are equal. There is no original. rm removes one name and lowers the link count. The data goes away when the count is zero and no open file handle remains. That is why a process can still read a file after a delete.
 
@@ -214,54 +65,15 @@ A hard link to a directory is normally not allowed, to avoid cycles. A hard link
 
 ### 4.2 Symlink
 
-:::steps
-title: Symlink
-subtitle: Like Amazon and Symlink
-nodes: Link | Broken | Mode
-captions: path | miss | type
-pill: ok | focus
-step: 1. Link | A symlink stores a path as text. | focus: 0
-step: 2. Broken | If the target is missing, the link is broken. | focus: 1
-step: 3. Mode | The type character in ls is l. | focus: 2
-:::
-
 ln -s target link creates a symbolic link. It has its own inode. Its data is the text of the target path. When you open the link, the kernel follows that path. If the target is deleted, the link stays broken. ls -l shows the target with an arrow. A relative symlink resolves from the directory where the link itself sits, not from your current directory. This bug appears when you move the link somewhere else. An absolute symlink stays stable until the absolute path of the target changes.
 
 Flags on cp and ls choose follow or no-follow. cp -a is archive mode, which preserves links and modes as far as it can. A careless cp can create a copy of the target instead of the link, or a copy of the link. Read the man page when you are unsure. In an interview, say the difference in one sentence. A hard link is another name, the same inode. A symlink is a path string, a different inode, and it can break. Do not call both a shortcut. Shortcut is closer to a symlink only.
 
 ## 5. Commands and config
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Amazon reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Amazon keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 Create the folder in your home. The owner, size, and time in the output are examples. Those numbers will differ on your machine.
 
@@ -293,16 +105,6 @@ Example output, not run in CI:
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Amazon running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. this ko aisi compile-t
 
 ## 1. Function ki shape
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a ride fare and a method that tracks kilometres. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Function ki shape
-subtitle: Jaise Ola km aur tip fare ko kaise milte hain dikhaye
-nodes: km | Tip | Out
-captions: number | optional | total
-pill: ok | focus
-step: 1. km | Kilometres number hone chahiye. | focus: 0
-step: 2. Tip | Tip optional hai aur number ho sakti hai. | focus: 1
-step: 3. Out | Return narrowed total hota hai. | focus: 2
-:::
-
 ### 1.1 Parameters aur return
-
-:::steps
-title: Parameters aur return
-subtitle: Jaise Ola aur Parameters aur return
-nodes: km | Tip | Out
-captions: number | optional | total
-pill: ok | focus
-step: 1. km | Kilometres number hone chahiye. | focus: 0
-step: 2. Tip | Tip optional hai aur number ho sakti hai. | focus: 1
-step: 3. Out | Return narrowed total hota hai. | focus: 2
-:::
 
 Fare signature woh idea hai jiska naam pehle lena chahiye. Fare signature kehti hai kilometres number hai, tip gayab ho sakti hai, aur safal return number hai. Teen Ola kilometres bina tip ke narrowed:30 print karte hain, aur tip 5 ke saath narrowed:35. Text 3 bhejo. Sample rejected print karta hai, jo woh branch hai jisne text ko multiply karne se mana kiya. Agar parameter number hota to checker us text call ko mark karta. Guard wahi hai jo erasure ke baad rehta hai. Bolte waqt parameters ko return se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -75,53 +46,13 @@ rejected
 
 ### 1.2 Default aur galat type
 
-:::steps
-title: Default aur galat type
-subtitle: Jaise Ola aur Default aur galat type
-nodes: Absent | Number | Text
-captions: zero | add | stop
-pill: ok | focus
-step: 1. Absent | Tip na ho to extra zero hota hai. | focus: 0
-step: 2. Number | Number tip total mein judti hai. | focus: 1
-step: 3. Text | Text tip rejected hoti hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A default hai. Default gayab argument ko bharta hai. Use present galat type ko chupchap rewrite nahi karna chahiye. Jo Ola caller tip na de woh 10 per kilometre deta hai. Jo 5 de woh extra jaan kar deta hai. undefined ko string se compare karo. Is lesson mein sirf undefined ko default lena chahiye. Woh comparison runtime hai. Parameter pe question mark compile-time tarika hai yeh kehne ka ki argument gayab ho sakta hai. Bolte waqt absent ko galat type se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Sab kuch pe Number(tip) laga diya jaata hai, isliye text five NaN ban jaata hai aur total NaN. Jo conversion zor se fail na ho woh buri tip ko shaant not-a-number result mein chhupa deta hai. typeof number test karo, ya parse karke NaN reject karo, aur buri tip pe rejected print karo. Rider ko buri tip pe saaf error dikhni chahiye, Ola receipt pe NaN fare nahi. Main sirf undefined ko default deta hoon. Jo present value number na ho use reject karta hoon.
 
 ## 2. this
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a ride fare and a method that tracks kilometres. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: this
-subtitle: Jaise Ola method call aur nangi call ka farak dikhaye
-nodes: Call | Bare | Bind
-captions: method | throw | back
-pill: ok | focus
-step: 1. Call | ride.add() this ko ride pe set karti hai. | focus: 0
-step: 2. Bare | Alag function strict mode mein throw karti hai. | focus: 1
-step: 3. Bind | bind object ko wapas laata hai. | focus: 2
-:::
-
 ### 2.1 Method call
-
-:::steps
-title: Method call
-subtitle: Jaise Ola aur Method call
-nodes: Call | Bare | Bind
-captions: method | throw | back
-pill: ok | focus
-step: 1. Call | ride.add() this ko ride pe set karti hai. | focus: 0
-step: 2. Bare | Alag function strict mode mein throw karti hai. | focus: 1
-step: 3. Bind | bind object ko wapas laata hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Method this kya hai. Jab aap function ko method ki tarah call karte ho, this dot se pehle wala object hota hai. Yeh runtime rule hai. Ola ride 4 km se shuru hoti hai. ride.add() method:5 print karti hai kyunki this ride thi. Function ko fn mein copy karke fn() call karo. Sample strict mode mein lost:TypeError print karta hai. bind us call ko theek karta hai. Agli line bound:6 print karti hai, matlab this phir ride thi aur kilometre badha. Bolte waqt method call ko bare call se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -164,53 +95,13 @@ arrow:6
 
 ### 2.2 Arrow
 
-:::steps
-title: Arrow
-subtitle: Jaise Ola aur Arrow
-nodes: Outer | Move | Method
-captions: ride | same | own
-pill: ok | focus
-step: 1. Outer | Arrow bahar ki ride ko pakadti hai. | focus: 0
-step: 2. Move | Use alag variable mein rakhne se km nahi badalta. | focus: 1
-step: 3. Method | Method ko alag karne se this toot jaata hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition An arrow hai. Arrow this call se nahi leti. Woh us jagah ke this ya variables use karti hai jahan woh likhi gayi. Sample ki arrow arrow:6 print karti hai kyunki woh bound call ke baad outer variable ride.km padhti hai. Arrow ko doosre variable mein dekar call karo. Printed kilometres ride se jude rehte hain, naye variable se nahi. Isliye arrows un object methods ke liye kamzor hain jinhe apna this chahiye, aur un callbacks ke liye acchi hain jinhe outer ride chahiye. Bolte waqt arrow callback ko method se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Object method ko arrow se likh diya jaata hai, phir this.km padha jaata hai aur object target nahi hota. Arrow ne outer this ko pakad liya, jo woh ride nahi hai jise aap update karna chahte the. Object methods ko methods ki tarah likho. Arrows un callbacks ke liye rakho jo outer ride variable dekhein. Ola ride object ko add() method ki tarah use karna chahiye, aur button callback arrow ho sakta hai jo ride.add() call kare. Methods this call se lete hain. Arrows surrounding binding rakhte hain.
 
 ## 3. Callbacks
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a ride fare and a method that tracks kilometres. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Callbacks
-subtitle: Jaise Ola handler ko number dena aur return ko chhodna dikhaye
-nodes: Arg | void | Call
-captions: number | ignore | site
-pill: ok | focus
-step: 1. Arg | Handler ko fare number milta hai. | focus: 0
-step: 2. void | void ka matlab return ignore karo. | focus: 1
-step: 3. Call | Call site return ko assign nahi karti. | focus: 2
-:::
-
 ### 3.1 Callback ka type
-
-:::steps
-title: Callback ka type
-subtitle: Jaise Ola aur Callback ka type
-nodes: Arg | void | Call
-captions: number | ignore | site
-pill: ok | focus
-step: 1. Arg | Handler ko fare number milta hai. | focus: 0
-step: 2. void | void ka matlab return ignore karo. | focus: 1
-step: 3. Call | Call site return ko assign nahi karti. | focus: 2
-:::
 
 A callback type woh idea hai jiska naam pehle lena chahiye. Callback type batati hai handler ko kaun sa argument milega aur kya koi uske return ko use karega. Ola pay button number fare handler ko de sakta hai, aur button ko wapas value ki zaroorat nahi. Agar handler type void kahe, to jo line call ka result store kare woh us value ko use kar rahi hai jise type ne ignore karne ko kaha. void ka matlab yeh nahi ki function return kar hi na sake. Matlab yeh hai ki caller us return pe depend na kare. Bolte waqt argument ko ignored return se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -218,70 +109,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Click handler ko fare 
 
 ### 3.2 Call style
 
-:::steps
-title: Call style
-subtitle: Jaise Ola aur Call style
-nodes: Dot | Bare | Fix
-captions: method | loose | bind
-pill: ok | focus
-step: 1. Dot | Dot wali call method style hai. | focus: 0
-step: 2. Bare | Bina dot ki call bare style hai. | focus: 1
-step: 3. Fix | bind bare call ko method jaisa banata hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Call style hai. Call style call ka runtime roop hai: object dot method, ya bare function call, aur this usi roop ke peeche chalti hai. Jo Ola timer ride.add store karke baad mein call kare woh bare call hai jab tak aapne bound function store na kiya ho. Dot call pe dhoondo, function ki janam jagah pe nahi. Call site this decide karti hai. TypeScript compile time pe this parameter check kar sakta hai, aur woh check timer chalne se pehle erase ho jaata hai. Bolte waqt call site ko annotation se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Function unit test mein sahi hai jo ride.add() call kare, aur us button mein toot jaati hai jo ride.add pass kare. Test ne method style use kiya. Button ne bare style. add ka source text nahi badla. Bare call ko bhi test karo, aur ride.add.bind(ride) pass karo ya chhota arrow jo ride.add() call kare. Ola pay button ko aisi function milni chahiye jo button ke bina dot ke call karne pe bhi ride update kare. Main method call aur bare call dono test karta hoon, kyunki this call site ke peeche chalti hai.
 
 ## 4. Bolne ka tarika
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a ride fare and a method that tracks kilometres. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Bolne ka tarika
-subtitle: Jaise Ola signature aur this ko alag sentence mein kaise bolein dikhaye
-nodes: Args | This | Guard
-captions: first | second | third
-pill: ok | focus
-step: 1. Args | Pehle arguments aur return bolo. | focus: 0
-step: 2. This | Phir this ko call style se jodo. | focus: 1
-step: 3. Guard | Aakhir mein runtime guard ka naam lo. | focus: 2
-:::
-
 ### 4.1 Do sentences
-
-:::steps
-title: Do sentences
-subtitle: Jaise Ola aur Do sentences
-nodes: Args | This | Guard
-captions: first | second | third
-pill: ok | focus
-step: 1. Args | Pehle arguments aur return bolo. | focus: 0
-step: 2. This | Phir this ko call style se jodo. | focus: 1
-step: 3. Guard | Aakhir mein runtime guard ka naam lo. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two sentences kya hai. Ek sentence function type cover karti hai. Doosri this cover karti hai, kyunki woh alag jagah fail hote hain. Aap keh sakte ho Ola fare number leta hai aur number deta hai, aur phir keh sakte ho meter method ko method call ya bind chahiye. Agar aapka jawab sirf types bole, to rukne se pehle call-style wali sentence jodo. Sample hi saboot hai: text kilometres pe rejected, bare method pe TypeError, aur bind ke baad number. Bolte waqt function type ko call style se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Ek hi sentence kehti hai TypeScript this ko theek kar deta hai, isliye interview answer wahin ruk jaata hai. Checker this parameter ke baare mein warn kar sakta hai. Woh runtime pe timer ke andar nahi baithta. Kaho checker warn karta hai, aur kaho bind ya arrow wahi hai jo chalte callback ko chahiye. Ola callback ki kahani adhuri hai agar aap yeh na batao ki button function ko kaise call karega. Types arguments check karte hain. Call site this decide karti hai.
 
 ### 4.2 Galat this
-
-:::steps
-title: Galat this
-subtitle: Jaise Ola aur Galat this
-nodes: Test | Button | Both
-captions: dot | bare | check
-pill: ok | focus
-step: 1. Test | Test dot ke saath pass ho sakta hai. | focus: 0
-step: 2. Button | Button bina dot ke fail ho sakta hai. | focus: 1
-step: 3. Both | Dono call styles ko check karo. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The mismatch hai. Aam mismatch woh method hai jo seedhe test mein chalti hai aur tab fail hoti hai jab button wahi function baad mein call kare. Jo Ola pay button ride.add bina bind ke le, woh TypeError path pe jayega jise sample lost:TypeError print karta hai. Test mein button wali call dohrao: function ko object se utaro, phir call karo. Button banne se pehle ise theek karo. Bound function store karo, ya aisa arrow store karo jo method ko dot ke saath call kare. Bolte waqt seedha test ko button call se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

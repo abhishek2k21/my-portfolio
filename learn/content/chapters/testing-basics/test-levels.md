@@ -15,38 +15,7 @@ Fresher aksar har bug ko UI pe dhundhta hai. UI system level hai, aur kai bugs u
 
 ## 1. Char levels
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Char levels
-subtitle: Jaise Zomato menu price ka level dikhaye dikhaye
-nodes: Unit | Join | Path | Agree
-captions: one | two | user | rule
-pill: ok | focus
-step: 1. Unit | Unit ek calculation ko akela dekhta hai. | focus: 0
-step: 2. Join | Integration do parts ke beech ka contract dekhta hai. | focus: 1
-step: 3. Path | System test user ke poore raste ko chalta hai. | focus: 2
-step: 4. Agree | Acceptance business rule pe haan maangta hai. | focus: 3
-:::
-
 ### 1.1 Chhota se bada
-
-:::steps
-title: Chhota se bada
-subtitle: Jaise Zomato aur Chhota se bada
-nodes: Unit | Join | Path | Agree
-captions: one | two | user | rule
-pill: ok | focus
-step: 1. Unit | Unit ek calculation ko akela dekhta hai. | focus: 0
-step: 2. Join | Integration do parts ke beech ka contract dekhta hai. | focus: 1
-step: 3. Path | System test user ke poore raste ko chalta hai. | focus: 2
-step: 4. Agree | Acceptance business rule pe haan maangta hai. | focus: 3
-:::
 
 Char levels ko ek sentence mein yaad rakho. Unit poochta hai: yeh function is input pe yeh number deta hai? Integration poochta hai: yeh service us table se wahi row padhta hai jo humne likhi? System poochta hai: kya user search karke restaurant khol kar price dekh sakta hai? Acceptance poochta hai: kya yeh price woh hai jisme partner ne haan ki thi? Har sawal ka data alag hota hai. Unit ko fake neighbours chahiye. System ko ek chalti hui build chahiye. Acceptance ko ek likha hua rule chahiye. Aap in sawalon ko ek hi case mein thons doge to expected result dhundla ho jayega.
 
@@ -54,56 +23,13 @@ Level ka naam case title mein rakhna useful hai, jaise 'unit: qty 4 returns 100'
 
 ### 1.2 Kaun sa bug kahan dikhta hai
 
-:::steps
-title: Kaun sa bug kahan dikhta hai
-subtitle: Jaise Zomato aur Kaun sa bug kahan dikhta hai
-nodes: Calc | Row | Screen | Deal
-captions: math | store | ui | agree
-pill: ok | focus
-step: 1. Calc | Galat multiply unit pe pakda jaata hai. | focus: 0
-step: 2. Row | Purani menu row integration pe dikhti hai. | focus: 1
-step: 3. Screen | Missing restaurant system path pe dikhta hai. | focus: 2
-step: 4. Deal | Galat agreed price acceptance pe pakdi jaati hai. | focus: 3
-:::
-
 Ek hi symptom kai levels pe alag dikhta hai. User bolta hai price galat hai. Unit pe aap dekhte ho function 25 guna 4 ko 100 ke bajay 90 de raha hai. Integration pe aap dekhte ho function sahi hai lekin service purani price row padh rahi hai. System pe aap dekhte ho API sahi hai lekin screen purana cache dikha rahi hai. Acceptance pe aap dekhte ho screen, API, aur function teeno agreed sheet se alag hain. Pehle sasta level chalao. Agar unit pass hai to agla level dekho. Is order se aap debug time bachate ho aur bug report mein sahi layer likhte ho.
 
 Bug report mein level likhna seekho. 'Price wrong on restaurant page' kamzor hai. 'Unit price times qty returns 90, expected 100' strong hai. Agar aapne sirf UI dekha hai to itna mat likho ki function galat hai. Likho jo aapne observe kiya, aur likho kaun sa level abhi nahi chala. Yeh honesty developer ko madad karti hai. Zomato jaisi app mein menu price roz badal sakti hai, lekin yahan koi live number nahi hai. Aapka lesson number 25 aur 4 hai, taaki math chhoti rahe. Interview mein aap yahi example do minute mein suna sakte ho.
 
 ## 2. Unit aur integration
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Unit aur integration
-subtitle: Jaise Zomato do parts ka contract dikhaye dikhaye
-nodes: Input | Call | Output | Edge
-captions: given | run | number | zero
-pill: ok | focus
-step: 1. Input | Input chhota aur fixed hota hai. | focus: 0
-step: 2. Call | Aap sirf us function ko call karte ho. | focus: 1
-step: 3. Output | Output expected number se match hota hai. | focus: 2
-step: 4. Edge | Zero aur negative alag cases hote hain. | focus: 3
-:::
-
 ### 2.1 Unit akela
-
-:::steps
-title: Unit akela
-subtitle: Jaise Zomato aur Unit akela
-nodes: Input | Call | Output | Edge
-captions: given | run | number | zero
-pill: ok | focus
-step: 1. Input | Input chhota aur fixed hota hai. | focus: 0
-step: 2. Call | Aap sirf us function ko call karte ho. | focus: 1
-step: 3. Output | Output expected number se match hota hai. | focus: 2
-step: 4. Edge | Zero aur negative alag cases hote hain. | focus: 3
-:::
 
 Unit test ka maksad ek rule ko itna chhota rakhna hai ki fail ka reason ek line mein aa jaye. Price function ko restaurant ka naam, network, ya aaj ki date nahi chahiye. Use price aur qty do, result lo. Happy path 25 aur 4 pe 100 hai. Alag case qty zero pe 0 hai, agar rule yahi hai. Negative qty pe aap expect karte ho ki function error de, result ke roop mein koi bada number nahi. Yeh cases baad ke framework chapter mein loop banenge. Abhi aap unhe table mein likho. Unit isliye tez hota hai kyunki bahar ki duniya change nahi karti.
 
@@ -111,56 +37,13 @@ Unit likhte waqt neighbours ko andar mat ghusne do. Agar function database padht
 
 ### 2.2 Do parts saath
 
-:::steps
-title: Do parts saath
-subtitle: Jaise Zomato aur Do parts saath
-nodes: Write | Read | Map | Mismatch
-captions: row | service | field | stale
-pill: ok | focus
-step: 1. Write | Pehle aap known row likhte ho. | focus: 0
-step: 2. Read | Phir service us row ko padhti hai. | focus: 1
-step: 3. Map | Field ka naam contract hota hai. | focus: 2
-step: 4. Mismatch | Purani value fail ka signal hai. | focus: 3
-:::
-
 Integration test ka hero contract hai. Menu service ko table se price_paise naam ka field chahiye. Agar koi column ka naam badal de aur service null padhe, to unit tests pass reh sakte hain kyunki unhone table dekhi hi nahi. Integration woh miss pakadta hai. Aap known row insert karte ho, service call karte ho, aur wahi price wapas expect karte ho. Test ke baad row ko saaf karna hota hai taaki agla test usi id pe na atke. Shared data test ko flaky bana sakta hai. Flaky ka matlab hai test bina product change ke kabhi pass ho aur kabhi fail. Woh topic baad mein khulega. Abhi rule yeh hai: har integration test apna row laye aur apna row le jaye.
 
 Integration ko system test mat banao. Aapko browser, login, aur search yahan nahi chahiye. Aapko do parts chahiye jo ek contract share karte hain. Lesson mein parts hain menu service aur menu table. Teesra part, jaise payment, is case mein nahi aata. Agar aap teesra part jodte ho to fail ka pata mushkil ho jaata hai. Scope chhota rakho. Expected result ek field hai, poori screen nahi. Jab yeh level pass ho, tab system path alag suite mein chalta hai. Is split se aapka din tez rehta hai aur report mein layer ka naam sach hota hai.
 
 ## 3. System aur acceptance
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: System aur acceptance
-subtitle: Jaise Zomato user path aur rule dikhaye dikhaye
-nodes: Search | Open | Price | Stop
-captions: query | page | amount | done
-pill: ok | focus
-step: 1. Search | User lesson restaurant ka naam likhta hai. | focus: 0
-step: 2. Open | List mein se wahi card khulta hai. | focus: 1
-step: 3. Price | Screen pe lesson price dikhti hai. | focus: 2
-step: 4. Stop | Path yahin khatam hota hai, payment alag case hai. | focus: 3
-:::
-
 ### 3.1 Poora path
-
-:::steps
-title: Poora path
-subtitle: Jaise Zomato aur Poora path
-nodes: Search | Open | Price | Stop
-captions: query | page | amount | done
-pill: ok | focus
-step: 1. Search | User lesson restaurant ka naam likhta hai. | focus: 0
-step: 2. Open | List mein se wahi card khulta hai. | focus: 1
-step: 3. Price | Screen pe lesson price dikhti hai. | focus: 2
-step: 4. Stop | Path yahin khatam hota hai, payment alag case hai. | focus: 3
-:::
 
 System test user ki aankh se chalta hai. Lesson path: search box mein 'Lesson Kitchen' likho, card kholo, price 100 dekho. Aap API ko alag se is path mein prove nahi kar rahe. Aap yeh dekh rahe ho ki saare parts jud kar user ko wahi dikhate hain. Isliye system test kam hote hain. Har ek mein wait, data, aur UI judte hain. Ek path mein ek goal rakho. Search aur payment ko ek case mein mat jodo. Fail hone pe aapko pata hona chahiye ki search toota ya price galat thi. Chhota path clear bug deta hai.
 
@@ -168,74 +51,19 @@ System test ka data stable hona chahiye. 'Lesson Kitchen' naam aapne test enviro
 
 ### 3.2 Rule pe haan
 
-:::steps
-title: Rule pe haan
-subtitle: Jaise Zomato aur Rule pe haan
-nodes: Rule | Demo | Match | Sign
-captions: text | walk | sheet | done
-pill: ok | focus
-step: 1. Rule | Likha hua rule acceptance ka base hota hai. | focus: 0
-step: 2. Demo | Aap path dikhate ho, slides nahi. | focus: 1
-step: 3. Match | Screen aur sheet ka number match hota hai. | focus: 2
-step: 4. Sign | Owner haan likhta hai ya gap likhta hai. | focus: 3
-:::
-
 Acceptance testing business language mein hoti hai. Rule: listed price equals the partner sheet for that item. Aap demo dete ho, unit test ka code nahi padhte. Product owner, ya lesson mein aapka classmate jo owner ban raha hai, haan ya naa kehta hai. Haan ka matlab rule is build pe dikha. Naa ka matlab gap hai, jise aap bug ya open question bana dete ho. Acceptance ko automation se replace mat samjho. Automation system level ho sakti hai. Acceptance ek faisla hai ki rule, jaisa business ne kaha, is build mein zinda hai.
 
 Acceptance fail hone pe aap technical layer guess mat karo jab tak evidence na ho. Likho: sheet says 100, screen says 90, build id yeh hai. Phir alag se unit aur integration chala kar layer dhoondo. Acceptance ka kaam layer debug karna nahi hai. Uska kaam agreement ko visible rakhna hai. Fresher interview mein yeh line bol sakta hai: I use acceptance to confirm the rule, and I use lower levels to locate the defect. Us line se aap senior ko dikhate ho ki aap char levels ko jaante ho aur unhe ek bug pe order se use karte ho.
 
 ## 4. Level choose karo
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Level choose karo
-subtitle: Jaise Zomato bug ke liye level chune dikhaye
-nodes: Rule | Unit | Widen | Stop
-captions: words | fast | out | found
-pill: ok | focus
-step: 1. Rule | Rule ko ek calculation mein likho agar ho sake. | focus: 0
-step: 2. Unit | Unit pass ya fail turant signal deta hai. | focus: 1
-step: 3. Widen | Pass ho to agla level kholo. | focus: 2
-step: 4. Stop | Jahan fail ho wahi report likho. | focus: 3
-:::
-
 ### 4.1 Pehle sasta
-
-:::steps
-title: Pehle sasta
-subtitle: Jaise Zomato aur Pehle sasta
-nodes: Rule | Unit | Widen | Stop
-captions: words | fast | out | found
-pill: ok | focus
-step: 1. Rule | Rule ko ek calculation mein likho agar ho sake. | focus: 0
-step: 2. Unit | Unit pass ya fail turant signal deta hai. | focus: 1
-step: 3. Widen | Pass ho to agla level kholo. | focus: 2
-step: 4. Stop | Jahan fail ho wahi report likho. | focus: 3
-:::
 
 Level choose karne ka rule: sabse sasta check jo is bug ko pakad sake. Price math unit hai. Column name integration hai. Screen cache system hai. Partner sheet acceptance hai. Aap hamesha unit se shuru karte ho jab rule function mein hai. Agar unit pass hai aur user phir bhi galat price dekhe, to aap bahar badhte ho. Ulta order mehnga hai: pehle poora UI chalana, phir pata chalna ki multiply hi galat tha. Fresher ko yeh discipline interview mein batani chahiye. Sasta pehle, mehnga tab jab sasta andha ho.
 
 Kabhi kabhi unit likhna possible nahi hota kyunki code aapke haath mein nahi hai. Tab aap system se shuru karte ho aur report mein likhte ho ki lower level aapne nahi chala. Yeh bhi sahi hai. Galat yeh hai ki aap system fail ko unit fail bol do bina dekhe. Aapka evidence jahan khatam ho wahi aapka claim khatam hota hai. Zomato jaisi listing app mein aap partner sheet ko acceptance evidence maan sakte ho, lekin sheet ko aap khud invent nahi karte interview ke dauran. Lesson sheet 100 kehti hai. Bas itna kaafi hai.
 
 ### 4.2 Suite ka shape
-
-:::steps
-title: Suite ka shape
-subtitle: Jaise Zomato aur Suite ka shape
-nodes: Many | Some | Few | Rare
-captions: unit | join | path | agree
-pill: ok | focus
-step: 1. Many | Unit cases sabse zyada hote hain. | focus: 0
-step: 2. Some | Integration beech mein hoti hai. | focus: 1
-step: 3. Few | System paths kam hote hain. | focus: 2
-step: 4. Rare | Acceptance release ke paas hoti hai. | focus: 3
-:::
 
 Suite ka shape baad mein test pyramid ke naam se aayega. Pyramid ka matlab hai kai tez unit checks, unse kam service checks, aur bahut kam dheeme UI checks. Abhi seedha idea yahi hai: kai tez unit checks, kuch integration checks, kuch hi system paths, aur bahut kam acceptance demos. Poori baat CI wale track mein hai. Yahan aap sirf levels ko unki cost se jod rahe ho. Agar aapke paas 200 UI cases hain aur 5 unit cases, to aapka shape ulta hai. Fail dheere aayega aur reason chhupa rahega. Lesson target koi official ratio nahi hai. Target yeh hai ki naya rule pehle unit mein jagah maange, UI mein nahi.
 

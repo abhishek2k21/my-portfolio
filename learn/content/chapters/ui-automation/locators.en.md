@@ -14,38 +14,7 @@ A fresher often copies whatever xpath a tool offers. That xpath breaks tomorrow 
 
 ## 1. Which string
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Which string
-subtitle: Like Amazon showing a locator for a search box
-nodes: Id | Test | Css | Text
-captions: stable | attr | short | last
-pill: ok | focus
-step: 1. Id | A stable id is the first choice. | focus: 0
-step: 2. Test | data-test comes when there is no id. | focus: 1
-step: 3. Css | CSS writes both in a short form. | focus: 2
-step: 4. Text | Visible text is the last choice. | focus: 3
-:::
-
 ### 1.1 The first choice
-
-:::steps
-title: The first choice
-subtitle: Like Amazon and The first choice
-nodes: Id | Test | Css | Text
-captions: stable | attr | short | last
-pill: ok | focus
-step: 1. Id | A stable id is the first choice. | focus: 0
-step: 2. Test | data-test comes when there is no id. | focus: 1
-step: 3. Css | CSS writes both in a short form. | focus: 2
-step: 4. Text | Visible text is the last choice. | focus: 3
-:::
 
 Remember the order of choices. A stable id first, then data-test or data-testid, then a short css that uses a role or a name, and visible text last. Text is last because copy changes and several buttons can share a word. The lesson login button has the id login-button. The program prints css #login-button when the flag is true. When hasId is false it prints css [data-test=login]. This is not Selenium findElement. It is the string you will keep in a page object. There is no real id from a site like Amazon here.
 
@@ -78,18 +47,6 @@ css [data-test=login]
 ```
 
 ### 1.2 Absolute xpath
-
-:::steps
-title: Absolute xpath
-subtitle: Like Amazon and Absolute xpath
-nodes: Path | Reject | Keep | Why
-captions: long | no | id | break
-pill: ok | focus
-step: 1. Path | A path that starts at html body div is long. | focus: 0
-step: 2. Reject | The program prints reject for that path. | focus: 1
-step: 3. Keep | A css id prints keep. | focus: 2
-step: 4. Why | One new div breaks an absolute path. | focus: 3
-:::
 
 LocatorReject judges two strings. A string that starts with /html/body is called reject absolute xpath. A string that starts with css # is called keep stable id. The output is two lines. It tells you not to take the first suggestion from a tool without looking. An absolute path can work today and break tomorrow when a wrapper div appears. The fail will look flaky when the locator is the thing that broke. Flaky means a test passes and fails with no product change. Here the product rule did not change. The wrapper did. Your job is to keep the locator away from that change.
 
@@ -126,38 +83,7 @@ keep stable id
 
 ## 2. Before the page object
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Before the page object
-subtitle: Like Amazon showing the string in one place
-nodes: Find | Name | Reuse | Change
-captions: once | field | calls | edit
-pill: ok | focus
-step: 1. Find | Do not hide the locator in the middle of the test. | focus: 0
-step: 2. Name | Give it a field name. | focus: 1
-step: 3. Reuse | Two tests should read the same field. | focus: 2
-step: 4. Change | When the id changes, one edit is enough. | focus: 3
-:::
-
 ### 2.1 One place
-
-:::steps
-title: One place
-subtitle: Like Amazon and One place
-nodes: Find | Name | Reuse | Change
-captions: once | field | calls | edit
-pill: ok | focus
-step: 1. Find | Do not hide the locator in the middle of the test. | focus: 0
-step: 2. Name | Give it a field name. | focus: 1
-step: 3. Reuse | Two tests should read the same field. | focus: 2
-step: 4. Change | When the id changes, one edit is enough. | focus: 3
-:::
 
 Copying a locator into every step breaks quality. One id changes and ten tests break. The page object chapter comes next. For now it is enough that the string lives in one constant. The USER constant in PageAction will show the same idea. Here, think of the LocatorPick string under one name: LOGIN. The test says click LOGIN. The test does not say click css #login-button in every file. On a site like Amazon a button id can change in a sprint. One constant is one edit. Ten copies are ten edits. A fresher should see that difference on day one.
 
@@ -165,56 +91,13 @@ Name the constant for the user's task, not for the html. LOGIN, SEARCH, ADD_TO_C
 
 ### 2.2 A weak string
 
-:::steps
-title: A weak string
-subtitle: Like Amazon and A weak string
-nodes: Index | Copy | Long | Fix
-captions: nth | text | xpath | id
-pill: ok | focus
-step: 1. Index | Stop when you see an index locator. | focus: 0
-step: 2. Copy | Do not make a full marketing sentence the locator. | focus: 1
-step: 3. Long | A path that starts at html is a reject. | focus: 2
-step: 4. Fix | Replace it with an id or data-test. | focus: 3
-:::
-
 You can spot a weak string by three signs. First, /html or a long chain of divs. Second, nth-child or a bracket 1. Third, a long sentence that is the button's visible copy. If any sign is present, ask the LocatorReject question: keep or reject? In the lesson the absolute path is reject and the css id is keep. Write a third example in your notebook, such as a button contains Buy now when that text will change. Mark it for review. On a listing site like Amazon the words Buy now can change with an offer. Keep the classroom button text as lesson-login and make the id the real locator.
 
 If a stable id is not possible, do not hide the gap. Write a ticket: the login control needs a data-test. That is testing work, not only script work. Without the attribute the suite will break tomorrow and people will blame the product. A locator bug is still a bug, and you write it apart from a product bug. Title: the test cannot find login without a stable hook. Actual: only an absolute xpath exists. Expected: data-test=login. Build lesson-42. That report gives the developer a clear job. The string the program chooses is the hook you expect.
 
 ## 3. The search box
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: The search box
-subtitle: Like Amazon showing one field one locator
-nodes: Box | Go | List | Split
-captions: input | click | result | three
-pill: ok | focus
-step: 1. Box | The search input has its own locator. | focus: 0
-step: 2. Go | The search button has its own locator. | focus: 1
-step: 3. List | The result list has its own locator. | focus: 2
-step: 4. Split | Three strings are three jobs. | focus: 3
-:::
-
 ### 3.1 Field and button
-
-:::steps
-title: Field and button
-subtitle: Like Amazon and Field and button
-nodes: Box | Go | List | Split
-captions: input | click | result | three
-pill: ok | focus
-step: 1. Box | The search input has its own locator. | focus: 0
-step: 2. Go | The search button has its own locator. | focus: 1
-step: 3. List | The result list has its own locator. | focus: 2
-step: 4. Split | Three strings are three jobs. | focus: 3
-:::
 
 A search flow has three locators, not one. The input where you type notebook. The button that runs the search. The list where the first item shows. Joining the three into one xpath breaks the atomic rule. A fail will not say whether the type happened, the click happened, or the list was empty. Separate strings, separate steps. Lesson names: SEARCH_BOX, SEARCH_GO, RESULT_LIST. Think of them as constants for now. A search like Amazon always has these three. You claim no real selectors. You keep classroom ids search-box, search-go, and result-list.
 
@@ -222,74 +105,19 @@ A result-list locator is sound when it holds the first item, not the whole page.
 
 ### 3.2 A dynamic id
 
-:::steps
-title: A dynamic id
-subtitle: Like Amazon and A dynamic id
-nodes: Random | Spot | Ask | Hook
-captions: build | sign | dev | test
-pill: ok | focus
-step: 1. Random | An id with a random number is not stable. | focus: 0
-step: 2. Spot | Compare the html of two runs. | focus: 1
-step: 3. Ask | Ask the developer for a data-test. | focus: 2
-step: 4. Hook | Name the hook after the task. | focus: 3
-:::
-
 A dynamic id changes on each render, such as input-8492. If you copy it as if it were stable, the next run fails. Open the page twice and compare the id. If it changed, ask for a data-test. In the lesson you put a random id on the reject list, next to absolute xpath. The program does not judge a random id yet. You can write a third judge in your notebook: if the id ends with a long number, reject. A site like Amazon may use frameworks that emit such ids. You claim no stack. You recognise the sign: the number changed, so the locator is weak.
 
 Keep the hook name short and stable. data-test=login is sound. data-test=button1 is weak because button1 does not name the task. Give the developer an example: data-test=login on the submit control. That small change protects the suite for a long time. You can attach the program's two lines to the ticket so the expected string is visible. A concept model means Selenium did not run here. It does not mean the string is fake. The string is what you will later hand to a real driver. For now you learn it by printing it.
 
 ## 4. The interview answer
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: The interview answer
-subtitle: Like Amazon showing say the order
-nodes: Order | Avoid | Name | Model
-captions: id | xpath | field | print
-pill: ok | focus
-step: 1. Order | Id, then data-test, then a short css. | focus: 0
-step: 2. Avoid | Avoid absolute xpath and indexes. | focus: 1
-step: 3. Name | Keep the string behind one name. | focus: 2
-step: 4. Model | The program prints the string. No browser. | focus: 3
-:::
-
 ### 4.1 Thirty seconds
-
-:::steps
-title: Thirty seconds
-subtitle: Like Amazon and Thirty seconds
-nodes: Order | Avoid | Name | Model
-captions: id | xpath | field | print
-pill: ok | focus
-step: 1. Order | Id, then data-test, then a short css. | focus: 0
-step: 2. Avoid | Avoid absolute xpath and indexes. | focus: 1
-step: 3. Name | Keep the string behind one name. | focus: 2
-step: 4. Model | The program prints the string. No browser. | focus: 3
-:::
 
 A thirty-second interview answer: you prefer a stable id, then a data-test attribute, then a short css. You avoid absolute xpath and nth-child unless the order is the rule. You keep the string in one named place. The ids in the example are a lesson, not a private DOM from Amazon. Then say the LocatorPick output: css #login-button when an id exists, otherwise css data-test login. That is enough. Do not write a long xpath on the whiteboard. It makes you look unsure. A short string shows confidence.
 
 If they ask whether Selenium and Playwright use different locators, say the idea is the same and the syntax can differ a little. Both want a stable hook. In this course both arrive later in their own flow chapters, as concept models, because the driver is not installed here. Today's skill is choosing the string. Tomorrow's skill is waiting on that string. A wait with the wrong locator clicks the wrong element. That is why locators are the first chapter. On a search like Amazon the wrong element means the wrong product. In the classroom the wrong string means the wrong button.
 
 ### 4.2 Today's table
-
-:::steps
-title: Today's table
-subtitle: Like Amazon and Today's table
-nodes: Name | String | Keep | Note
-captions: LOGIN | css | yes | why
-pill: ok | focus
-step: 1. Name | Write the task name. | focus: 0
-step: 2. String | Write the locator string. | focus: 1
-step: 3. Keep | Write keep or reject. | focus: 2
-step: 4. Note | If it is reject, write the reason. | focus: 3
-:::
 
 Today's table has four columns: name, string, keep or reject, and reason. Three rows: LOGIN with css #login-button keep, FALLBACK with css data-test login keep, and ABSOLUTE with the html body path reject. In the reason column write that a wrapper div will break this. The program lines should match the first two rows. The third row is your extra. Do not scrape a real Amazon page for this exercise. Classroom strings are enough. When the table is full, the next chapter puts a wait on these same strings. A hidden button gets a wait, not a click.
 

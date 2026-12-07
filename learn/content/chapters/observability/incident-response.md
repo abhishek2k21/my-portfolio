@@ -15,36 +15,7 @@ Template ka naam demo-checkout-slow hai, status template hai, impact likhta hai 
 
 ## 1. Four jobs
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Four jobs
-subtitle: Jaise Ola ek incident dikhaye
-nodes: Detect | Mitigate | User
-captions: detect | mitigate | user
-pill: ok | focus
-step: 1. Detect | Detect page ya ticket. | focus: 0
-step: 2. Mitigate | Mitigate jaldi raahat. | focus: 1
-step: 3. User | User pehle. | focus: 2
-:::
-
 ### 1.1 Detect and mitigate
-
-:::steps
-title: Detect and mitigate
-subtitle: Jaise Ola aur Detect and mitigate
-nodes: Detect | Mitigate | User
-captions: detect | mitigate | user
-pill: ok | focus
-step: 1. Detect | Detect page ya ticket. | focus: 0
-step: 2. Mitigate | Mitigate jaldi raahat. | focus: 1
-step: 3. User | User pehle. | focus: 2
-:::
 
 Detect alert, user report, ya dashboard se hota hai. Mitigate rollback, feature flag, ya traffic shift ho sakta hai. Sample rollback runbook se aata hai. Root cause dhoondte hue user ko wait mat karao. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Resolve ka matlab mitigate stable hai aur aap normal pe ho. Resolve aur mitigate
 
 ### 1.2 Communicate
 
-:::steps
-title: Communicate
-subtitle: Jaise Ola aur Communicate
-nodes: Lead | Comms | Channel
-captions: lead | comms | channel
-pill: ok | focus
-step: 1. Lead | Lead faisla karta hai. | focus: 0
-step: 2. Comms | Comms likhta hai. | focus: 1
-step: 3. Channel | Channel public log hai. | focus: 2
-:::
-
 Roles incident-lead, comms, aur operator hain. Lead priority kehta hai. Comms status likhta hai bina andaze ke number ke. Operator runbook chalata hai. Teen roles sample mein hain, naam nahi. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Status update mein likho kya pata hai aur kya nahi. Users affected 10000 mat likho jab tak measure na ho. Template impact field yahi yaad dilata hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Severity
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Severity
-subtitle: Jaise Ola sev2 label dikhaye
-nodes: Sev | Route | Change
-captions: sev | route | change
-pill: ok | focus
-step: 1. Sev | Sev label hai. | focus: 0
-step: 2. Route | Route kaun uthaye. | focus: 1
-step: 3. Change | Change ho sakta hai. | focus: 2
-:::
-
 ### 2.1 Label
-
-:::steps
-title: Label
-subtitle: Jaise Ola aur Label
-nodes: Sev | Route | Change
-captions: sev | route | change
-pill: ok | focus
-step: 1. Sev | Sev label hai. | focus: 0
-step: 2. Route | Route kaun uthaye. | focus: 1
-step: 3. Change | Change ho sakta hai. | focus: 2
-:::
 
 sev2 shuruat ka label hai. Incident ke dauran use badal sakte ho agar impact badle. Badlav likho, chupke se mat badlo. Sample status template hai, active incident nahi. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Ola ke trip count se sev mat banao. Woh unka data hai. Aapka sev aapke user impa
 
 ### 2.2 Timeline
 
-:::steps
-title: Timeline
-subtitle: Jaise Ola aur Timeline
-nodes: Time | Fact | Guess
-captions: time | fact | guess
-pill: ok | focus
-step: 1. Time | Time kab hua. | focus: 0
-step: 2. Fact | Fact kya dekha. | focus: 1
-step: 3. Guess | Guess alag likho. | focus: 2
-:::
-
 Timeline mein time aur fact likho: alert aaya, rollback shuru. Guess ko fact mat banao. Sample timeline nahi deta kyunki koi incident hua nahi. Aap apni run mein likhoge. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Clock timezone likh dena taaki log confuse na hon. UTC lesson ke liye theek hai. Koi exact timestamp yahan nahi hai. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 3. During
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: During
-subtitle: Jaise Ola ek channel dikhaye
-nodes: Room | Notes | DM
-captions: room | notes | dm
-pill: ok | focus
-step: 1. Room | Room ek jagah. | focus: 0
-step: 2. Notes | Notes timeline. | focus: 1
-step: 3. DM | DM mat chalao. | focus: 2
-:::
-
 ### 3.1 One channel
-
-:::steps
-title: One channel
-subtitle: Jaise Ola aur One channel
-nodes: Room | Notes | DM
-captions: room | notes | dm
-pill: ok | focus
-step: 1. Room | Room ek jagah. | focus: 0
-step: 2. Notes | Notes timeline. | focus: 1
-step: 3. DM | DM mat chalao. | focus: 2
-:::
 
 Ek incident channel rakho. Private DM se faisla kho jaata hai. Sample channel name nahi deta. Aapka workspace hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
@@ -160,53 +51,13 @@ Notes mein command ka output chhota rakho. Poora customer dump mat paste karna. 
 
 ### 3.2 Mitigation ideas
 
-:::steps
-title: Mitigation ideas
-subtitle: Jaise Ola aur Mitigation ideas
-nodes: Flag | Back | Shift
-captions: flag | back | shift
-pill: ok | focus
-step: 1. Flag | Flag band karo. | focus: 0
-step: 2. Back | Back rollback. | focus: 1
-step: 3. Shift | Shift traffic. | focus: 2
-:::
-
 Feature flag sabse kam nuksan wala mitigate ho sakta hai agar flag pehle se ho. Rollback tab jab flag na ho. Traffic shift tab jab doosra region ho. Sample mein region nahi hai, isliye rollback likha hai. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna.
 
 Mitigate ke baad bhi watch karo. Turant resolve mat likho. Kuch minute dekho. Kitne minute, aap choose karo. Yahan number nahi hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the template
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Read the template
-subtitle: Jaise Ola JSON template dikhaye
-nodes: Name | Status | Impact
-captions: name | status | impact
-pill: ok | focus
-step: 1. Name | Name demo hai. | focus: 0
-step: 2. Status | Status template hai. | focus: 1
-step: 3. Impact | Impact blank instruction hai. | focus: 2
-:::
-
 ### 4.1 Fields
-
-:::steps
-title: Fields
-subtitle: Jaise Ola aur Fields
-nodes: Name | Status | Impact
-captions: name | status | impact
-pill: ok | focus
-step: 1. Name | Name demo hai. | focus: 0
-step: 2. Status | Status template hai. | focus: 1
-step: 3. Impact | Impact blank instruction hai. | focus: 2
-:::
 
 JSON name, severity, status template, impact instruction, aur teen roles. Example output kehta hai not an active incident, impact not measured. Koi rupee nahi. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
@@ -214,54 +65,15 @@ demo-checkout-slow ko real incident mat samajhna. Ola ka slow trip nahi hai. Aap
 
 ### 4.2 After
 
-:::steps
-title: After
-subtitle: Jaise Ola aur After
-nodes: Note | Post | Rest
-captions: note | post | rest
-pill: ok | focus
-step: 1. Note | Note timeline. | focus: 0
-step: 2. Post | Post postmortem. | focus: 1
-step: 3. Rest | Rest on-call. | focus: 2
-:::
-
 Incident band hone ke baad postmortem aata hai. Template uske liye khaali impact chhodta hai. Agla chapter blameless likhai hai. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 On-call ko rest do. Incident ke turant baad naya project mat thopna. Yeh wahi idea hai jo on-call chapter mein tha. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Ola config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Ola config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh incident template asli shape hai. Koi trace count, outage cost, ya private phone number yahan nahi hai. Yeh site Jaeger ya collector start nahi karti.
 
@@ -285,16 +97,6 @@ not an active incident
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Ola ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

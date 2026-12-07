@@ -15,38 +15,7 @@ p95 ka matlab hai 95 percent samples is time ya usse kam pe khatam hue. Agar p95
 
 ## 1. Chaar prakar
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Chaar prakar
-subtitle: Jaise Flipkart load stress soak spike dikhaye
-nodes: Load | Stress | Steady | Break
-captions: 50 | past | hold | watch
-pill: ok | focus
-step: 1. Load | 50 users steady hain. | focus: 0
-step: 2. Stress | Count limit ke paar hai. | focus: 1
-step: 3. Steady | Load tootne ke liye nahi hai. | focus: 2
-step: 4. Break | Stress yeh dekhta hai kahan toota. | focus: 3
-:::
-
 ### 1.1 Load aur stress
-
-:::steps
-title: Load aur stress
-subtitle: Jaise Flipkart aur Load aur stress
-nodes: Load | Stress | Steady | Break
-captions: 50 | past | hold | watch
-pill: ok | focus
-step: 1. Load | 50 users steady hain. | focus: 0
-step: 2. Stress | Count limit ke paar hai. | focus: 1
-step: 3. Steady | Load tootne ke liye nahi hai. | focus: 2
-step: 4. Break | Stress yeh dekhta hai kahan toota. | focus: 3
-:::
 
 Load test ka maksad hai dekhna ki chosen count pe system apna kaam karta hai ya nahi. Is lesson mein woh count 50 hai. Yeh Flipkart ka peak nahi hai. Aap 50 ko steady rakhte ho, achanak 500 nahi karte. Stress alag hai. Stress jaan boojh kar limit ke paar jaata hai taaki aap dekh sako pehla kya toota: error, timeout, ya bahut slow reply. Dono ko ek naam mat do. Interview mein bolo load holds a count and stress walks past it. Number hamesha assumption likho.
 
@@ -54,56 +23,13 @@ Fresher stress ko roz ka test bana deta hai. Roz ka test load hona chahiye, chho
 
 ### 1.2 Soak aur spike
 
-:::steps
-title: Soak aur spike
-subtitle: Jaise Flipkart aur Soak aur spike
-nodes: Soak | Spike | Leak | Jump
-captions: long | sudden | slow | fast
-pill: ok | focus
-step: 1. Soak | Lamba run leak dikhata hai. | focus: 0
-step: 2. Spike | Achanak jump alag sawal hai. | focus: 1
-step: 3. Leak | Shuruat mein sab theek hota hai. | focus: 2
-step: 4. Jump | Spike average ko hide karta hai. | focus: 3
-:::
-
 Soak test lamba chalta hai taaki aap woh bug pakdo jo pehle minute mein nahi dikhta. Memory dheere badh sakti hai. Connection pool dheere khatam ho sakta hai. Is lesson mein aap sirf idea padhte ho, ghante ka run nahi chalate. Spike ka sawal alag hai. Users achanak 5 se 200 ho jayein to kya hota hai. Yeh IRCTC jaisi kahani baad ke chapter mein hai, yahan sirf naam hai. Flipkart ka flash sale aap claim nahi karte. Dono tests ko average response se mat chhupao. Average spike ko gayab kar deta hai.
 
 Char prakar yaad rakho. Load steady hai. Stress limit ke paar hai. Soak lamba hai. Spike achanak hai. Flipkart inme se kai chala sakti hai. Aap unka schedule nahi jaante. Aap classroom schedule likhte ho: 50 users, p95 800 ms, tool started false. Yeh file git mein reh sakti hai. Yeh server start nahi karti. Jab project ho, tab team apna count chunegi. Tab tak assumption label hataana mat.
 
 ## 2. Kya naapna hai
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Kya naapna hai
-subtitle: Jaise Flipkart time errors count dikhaye
-nodes: p50 | p95 | p99 | Avg
-captions: middle | tail | far | hides
-pill: ok | focus
-step: 1. p50 | Beech ka sample hai. | focus: 0
-step: 2. p95 | 95 percent iske andar hain. | focus: 1
-step: 3. p99 | Aur door ki tail hai. | focus: 2
-step: 4. Avg | Average tail ko chhupata hai. | focus: 3
-:::
-
 ### 2.1 Time
-
-:::steps
-title: Time
-subtitle: Jaise Flipkart aur Time
-nodes: p50 | p95 | p99 | Avg
-captions: middle | tail | far | hides
-pill: ok | focus
-step: 1. p50 | Beech ka sample hai. | focus: 0
-step: 2. p95 | 95 percent iske andar hain. | focus: 1
-step: 3. p99 | Aur door ki tail hai. | focus: 2
-step: 4. Avg | Average tail ko chhupata hai. | focus: 3
-:::
 
 Sirf average mat padho. Average kuch slow users ko chhupa deta hai. p95 un slow users ko dikhata hai bina ek akele outlier ko poori kahani banaaye. Is lesson mein p95 800 ms hai. p99 aur bhi door ho sakta hai, yahan number nahi diya. Flipkart ka SLA aap invent nahi karte. Aap kehte ho: in this lesson, p95 is 800 ms, and that is an assumption. Agar baad mein table mein p95 badhe, to aap pehle error rate dekho, phir time. Dono alag columns hain.
 
@@ -111,56 +37,13 @@ Time tab meaningful hai jab aap yeh bhi likho kitne requests the. 10 requests pe
 
 ### 2.2 Errors
 
-:::steps
-title: Errors
-subtitle: Jaise Flipkart aur Errors
-nodes: Pass | Fail | Rate | Stop
-captions: 200 | timeout | share | gate
-pill: ok | focus
-step: 1. Pass | Sahi status ek sample hai. | focus: 0
-step: 2. Fail | Timeout bhi fail hai. | focus: 1
-step: 3. Rate | Fails ko requests se baanto. | focus: 2
-step: 4. Stop | Rate badhe to aage mat badhao. | focus: 3
-:::
-
 Ek bhi error ko chhupaana galat hai, aur har error ko site down bolna bhi galat hai. Error rate fails ko total requests se baantta hai. Is page pe rate ka number nahi hai. Aage wale chapter mein 1000 requests aur 10 errors lesson assumption honge, yani 1 percent. Yahan sirf idea hai. Flipkart ka error budget aap nahi jaante. Timeout ko pass mat likho. Slow-but-200 alag column hai. 500 alag column hai. Dono ko ek fail bucket mein daalna report ko dhundhla karta hai.
 
 Jab error rate badhe, count mat badhao. Pehle rukko aur dekho kya fail ho raha hai. Yeh quality gate nahi hai. Quality gate ek pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Woh idea CI chapter mein detail se aayega. Yahan sirf performance ka rukna hai. Flipkart checkout ko aur load dena jab errors chal rahe hon, classroom mein bhi galat hai. Aap plan file mein tool_started false dekhte ho. Iska matlab server chala hi nahi. Example output padho. Use measured graph mat kaho.
 
 ## 3. Kya claim nahi
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Kya claim nahi
-subtitle: Jaise Flipkart assumption only dikhaye
-nodes: Write | Say | Skip | Ask
-captions: assumption | lesson | secret | team
-pill: ok | focus
-step: 1. Write | File pe label likho. | focus: 0
-step: 2. Say | Bolein lesson assumption. | focus: 1
-step: 3. Skip | Private number mat banayo. | focus: 2
-step: 4. Ask | Asli count team se aayega. | focus: 3
-:::
-
 ### 3.1 Label
-
-:::steps
-title: Label
-subtitle: Jaise Flipkart aur Label
-nodes: Write | Say | Skip | Ask
-captions: assumption | lesson | secret | team
-pill: ok | focus
-step: 1. Write | File pe label likho. | focus: 0
-step: 2. Say | Bolein lesson assumption. | focus: 1
-step: 3. Skip | Private number mat banayo. | focus: 2
-step: 4. Ask | Asli count team se aayega. | focus: 3
-:::
 
 Har number ke saath label likho: lesson assumption. Bina label ke 50 users Flipkart ka traffic ban jaata hai reader ke dimaag mein. Aapko woh traffic pata nahi. Aapko unka server count bhi nahi pata. Isliye aap nahi likhte. Interview mein agar koi pooche kitne users chahiye, to bolo I start from a lesson count and I replace it when the team gives a real target. Target unka hota hai. Aapka kaam label hai. File mein users 50 aur label lesson assumption saath hain.
 
@@ -168,56 +51,13 @@ Tool na chalna bhi label hai. JMeter GUI is machine pe nahi khulega. k6 binary n
 
 ### 3.2 Galat compare
 
-:::steps
-title: Galat compare
-subtitle: Jaise Flipkart aur Galat compare
-nodes: Shop | Bank | Ride | Own
-captions: different | different | different | lesson
-pill: ok | focus
-step: 1. Shop | Shop ka count bank nahi hai. | focus: 0
-step: 2. Bank | Payment ka time alag hota hai. | focus: 1
-step: 3. Ride | Ride ka spike alag hai. | focus: 2
-step: 4. Own | Apna lesson number rakho. | focus: 3
-:::
-
 50 users ko Flipkart, PhonePe, aur IRCTC pe ek saath mat chipkao. Teenon ka kaam alag hai. Ek lesson number ek sawal ke liye hai. Jab aap scenario chapter mein 200 peak likhoge, woh bhi assumption hoga, IRCTC ki ticket line nahi. Yahan 50 checkout plan ka hissa hai. Use doosri company ke dashboard se mat compare karo. Compare tab hota hai jab dono numbers ek hi system pe, ek hi din, ek hi test se aayein. Woh din is page pe nahi hai.
 
 Assignment: ek nayi yaml likho jismein load_users 20, stress_users 40, label lesson assumption, aur tool_started false ho. Flipkart ka koi SKU mat likhna. p95 mat invent karna jab tak aapne use measure na kiya ho, aur yahan measure hoga nahi. File git mein rakho. Server mat chalao. Expected example output mein 20 aur 40 dono dikho, aur ek line likho not live traffic.
 
 ## 4. Aage kya
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Aage kya
-subtitle: Jaise Flipkart tools phir numbers dikhaye
-nodes: GUI | Script | Off | Read
-captions: jmeter | k6 | not started | file
-pill: ok | focus
-step: 1. GUI | JMeter plan dikhata hai. | focus: 0
-step: 2. Script | k6 script dikhata hai. | focus: 1
-step: 3. Off | Dono start nahi hote. | focus: 2
-step: 4. Read | Aap file padhte ho. | focus: 3
-:::
-
 ### 4.1 JMeter aur k6
-
-:::steps
-title: JMeter aur k6
-subtitle: Jaise Flipkart aur JMeter aur k6
-nodes: GUI | Script | Off | Read
-captions: jmeter | k6 | not started | file
-pill: ok | focus
-step: 1. GUI | JMeter plan dikhata hai. | focus: 0
-step: 2. Script | k6 script dikhata hai. | focus: 1
-step: 3. Off | Dono start nahi hote. | focus: 2
-step: 4. Read | Aap file padhte ho. | focus: 3
-:::
 
 Agle chapter mein JMeter ka thread group hai, 20 users, ramp 10 seconds, lesson assumption. Uske baad k6 ka script idea hai, 10 virtual users, 30 seconds. Dono tools is course mein start nahi honge. Aap unka shape pehchanoge. Flipkart inme se koi ek use karti ho sakti hai. Aap puchte ho, assume nahi karte. Shape yeh hai: kitne users, kitni der, kya label. Bina in teen ke plan adhoora hai. GUI ke buttons yaad rakhne se pehle yeh teen likho.
 
@@ -225,55 +65,15 @@ Results wale chapter mein aap 1000 requests, 10 errors, p95 450 ms padhoge. Woh 
 
 ### 4.2 Yaad
 
-:::steps
-title: Yaad
-subtitle: Jaise Flipkart aur Yaad
-nodes: Four | p95 | Label | Off
-captions: kinds | tail | assumption | tools
-pill: ok | focus
-step: 1. Four | Load, stress, soak, spike. | focus: 0
-step: 2. p95 | 95 percent is time ke andar. | focus: 1
-step: 3. Label | Har number assumption hai. | focus: 2
-step: 4. Off | Tool start nahi hota. | focus: 3
-:::
-
 Char lines interview ke liye. Load steady hai, stress limit ke paar, soak lamba, spike achanak. p95 tail hai, average nahi. Har number pe lesson assumption likha hai. JMeter aur k6 is page pe start nahi hote. Flipkart sirf story hai. 50 users unka traffic nahi hai. Aap plan yaml dikha sakte ho. Isi se chapter poora hai.
 
 Agla page JMeter ka shape hai, abhi bhi bina GUI ke. Aap thread group ka naam bol sakte ho. Aap ramp bol sakte ho. Aap yeh bhi bol sakte ho ki process start nahi hua. Yeh teen sentences fresher ko tool ke peeche le jaate hain bina jhoot ke. Flipkart ka account nahi chahiye. File kaafi hai.
 
 ## 5. Commands aur config
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Flipkart config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Flipkart config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh plan file hai. 50 users aur 800 ms lesson assumption hain. JMeter start nahi hota.
 
@@ -297,16 +97,6 @@ not Flipkart traffic
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Flipkart ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

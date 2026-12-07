@@ -15,53 +15,13 @@ Retire this slip before it becomes a habit. People treat a red underline as if t
 
 ## 1. Two moments
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a cart price that should stay a number. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Two moments
-subtitle: Like Swiggy showing how a check sits ahead of a run
-nodes: File | Checker | Mark
-captions: source | before run | editor
-pill: ok | focus
-step: 1. File | Types are written in the source file. | focus: 0
-step: 2. Checker | The checker looks for a mismatch while the program is stopped. | focus: 1
-step: 3. Mark | The editor shows a mark and the console stays empty. | focus: 2
-:::
-
 ### 1.1 What compile time is
-
-:::steps
-title: What compile time is
-subtitle: Like Swiggy and What compile time is
-nodes: File | Checker | Mark
-captions: source | before run | editor
-pill: ok | focus
-step: 1. File | Types are written in the source file. | focus: 0
-step: 2. Checker | The checker looks for a mismatch while the program is stopped. | focus: 1
-step: 3. Mark | The editor shows a mark and the console stays empty. | focus: 2
-:::
 
 The checker is the idea to name first. The checker is a program that reads annotations and compares them with the way each value is used. In a Swiggy cart file, a price parameter marked as a number cannot be passed a text coupon by accident. If the mark appears on save, you have seen compile time with your own eyes. Nothing has been added to a total yet, so a customer cannot see a wrong fee from this failure. When you speak, keep an annotation separate from a running total.
 
 Retire this slip before it becomes a habit. A learner waits for a console message before they believe the type is wrong. JavaScript taught them that failures show up only after a run, so silence feels like success. Read the editor mark as the result. The absence of a print is expected at this stage. A cart total file can be rejected by the checker while the food app is still open and quiet. Compile time has a result even when the terminal prints nothing.
 
 ### 1.2 What runtime is
-
-:::steps
-title: What runtime is
-subtitle: Like Swiggy and What runtime is
-nodes: JavaScript | Run | Branch
-captions: emitted | node | narrowed
-pill: ok | focus
-step: 1. JavaScript | Plain JavaScript remains after the build. | focus: 0
-step: 2. Run | Node or the browser runs that file. | focus: 1
-step: 3. Branch | A guard keeps one branch, and that branch is what gets printed. | focus: 2
-:::
 
 Give the picture a name before you touch the tools. The name is Runtime. Runtime is the later moment when Node or the browser executes the JavaScript that the build emitted. A Swiggy total then appears on screen, and a bad value can throw or show the wrong rupees. A stack trace, a printed line, or a changed screen is evidence that runtime has started. The sample guard uses typeof, which is a runtime test, and it prints the branch that remains. When you speak, keep a thrown error separate from a type mark.
 
@@ -92,53 +52,13 @@ rejected
 
 ## 2. A text price
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a cart price that should stay a number. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: A text price
-subtitle: Like Swiggy showing how text plus a number builds a wrong total
-nodes: Text | Plus | Total
-captions: 199 | concat | wrong
-pill: ok | focus
-step: 1. Text | The price arrives as text. | focus: 0
-step: 2. Plus | JavaScript glues a number onto the text. | focus: 1
-step: 3. Total | The total can become 19920 instead of 219. | focus: 2
-:::
-
 ### 2.1 String plus number
-
-:::steps
-title: String plus number
-subtitle: Like Swiggy and String plus number
-nodes: Text | Plus | Total
-captions: 199 | concat | wrong
-pill: ok | focus
-step: 1. Text | The price arrives as text. | focus: 0
-step: 2. Plus | JavaScript glues a number onto the text. | focus: 1
-step: 3. Total | The total can become 19920 instead of 219. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Concatenation. When one side of plus is text, JavaScript concatenates instead of doing arithmetic. A Swiggy fee of 20 glued onto the text 199 becomes the text 19920, which is not a payable total. Print the result and look at its length. A four-digit string from a three-digit price is a clue. The program did not crash. A wrong total can look calm, which is why the bug survives. When you speak, keep arithmetic separate from concatenation.
 
 Write the wrong move down, then replace it. A learner writes price + fee and trusts the plus sign to mean addition. The same symbol does two jobs, and the text job wins as soon as one side is a string. Convert with an explicit number parse, or reject the text before the plus sign runs. A cart row that shows 19920 rupees came from a calm concatenation, not from a thrown error. Plus concatenates when either side is text, so I narrow both sides before I add.
 
 ### 2.2 Narrow before you add
-
-:::steps
-title: Narrow before you add
-subtitle: Like Swiggy and Narrow before you add
-nodes: Input | Test | Sum
-captions: unknown | typeof | 219
-pill: ok | focus
-step: 1. Input | The price might be a number or text, and that is not known yet. | focus: 0
-step: 2. Test | A typeof test picks a branch at runtime. | focus: 1
-step: 3. Sum | Only the number branch turns 199 and 20 into 219. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is Narrowing. Narrowing is a check that leaves one possible shape and throws away the others for the lines that follow. A Swiggy total function returns rejected for the text 199, and it returns 219 only after both inputs are numbers. Read the printed word narrowed. That word is the proof that the math sat inside the safe branch. The checker would refuse the bad call if the parameter type were number. The sample shows the same idea with a runtime test. When you speak, keep the rejected branch separate from the number branch.
 
@@ -166,36 +86,7 @@ narrowed:219
 
 ## 3. What still ships
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a cart price that should stay a number. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: What still ships
-subtitle: Like Swiggy showing which file runs after types are erased
-nodes: Annotation | Erase | Ship
-captions: source | build | browser
-pill: ok | focus
-step: 1. Annotation | The annotation exists only in the source. | focus: 0
-step: 2. Erase | The build removes the annotation and leaves JavaScript. | focus: 1
-step: 3. Ship | The browser does not receive the name of the type. | focus: 2
-:::
-
 ### 3.1 Types are erased
-
-:::steps
-title: Types are erased
-subtitle: Like Swiggy and Types are erased
-nodes: Annotation | Erase | Ship
-captions: source | build | browser
-pill: ok | focus
-step: 1. Annotation | The annotation exists only in the source. | focus: 0
-step: 2. Erase | The build removes the annotation and leaves JavaScript. | focus: 1
-step: 3. Ship | The browser does not receive the name of the type. | focus: 2
-:::
 
 Erasure is the idea to name first. Erasure means the emitted JavaScript no longer contains the type annotations that the checker used. A Swiggy bundle in the browser is JavaScript, so a customer phone never executes the word number as a type. Open the emitted file and search for the annotation. A missing annotation is erasure, not a broken build. This is why a type error cannot appear later as a special browser message with the type's name. When you speak, keep the source separate from the bundle.
 
@@ -203,70 +94,19 @@ Retire this slip before it becomes a habit. A learner tries to read a type with 
 
 ### 3.2 any is an escape hatch
 
-:::steps
-title: any is an escape hatch
-subtitle: Like Swiggy and any is an escape hatch
-nodes: any | unknown | Choice
-captions: off | on | habit
-pill: ok | focus
-step: 1. any | any turns the check off for that value. | focus: 0
-step: 2. unknown | unknown demands a check before the value is used. | focus: 1
-step: 3. Choice | The everyday choice is unknown when the shape is not known yet. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is any. any tells the checker to stop comparing that value, so a later misuse is allowed through. A Swiggy price typed as any can be added to a fee as text, and the editor stays quiet. Search the file for the word any. Each hit is a place where the checker was asked to look away. unknown is the stricter neighbour. You may hold the value, and you must narrow it before you read a field or add it. When you speak, keep any separate from unknown.
 
 Say the trap out loud so you can hear it. A file full of any still feels typed because the filename ends in ts. The tool is present, but the escape hatch is open on the lines that matter. Replace any with unknown at boundaries, then narrow, and leave any only for a documented bridge. A cart payload from JSON is a strong place for unknown, because the network can send almost anything. any disables the check. unknown keeps the value and forces a narrowing before use.
 
 ## 4. How to say it
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a cart price that should stay a number. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Swiggy showing how to name the two moments in an interview
-nodes: Check | Erase | Run
-captions: first | middle | last
-pill: ok | focus
-step: 1. Check | Name the check first. | focus: 0
-step: 2. Erase | In the middle, say that types are erased. | focus: 1
-step: 3. Run | At the end, say that JavaScript runs. | focus: 2
-:::
-
 ### 4.1 One sentence
-
-:::steps
-title: One sentence
-subtitle: Like Swiggy and One sentence
-nodes: Check | Erase | Run
-captions: first | middle | last
-pill: ok | focus
-step: 1. Check | Name the check first. | focus: 0
-step: 2. Erase | In the middle, say that types are erased. | focus: 1
-step: 3. Run | At the end, say that JavaScript runs. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand The sentence. A useful interview sentence names the check, the erasure, and the run, in that order. You can say that a Swiggy price is checked in the editor, erased in the bundle, and added only after a runtime guard. Say the sentence once without looking. If you skip erasure, the story is still half missing. You do not need a private metric or a company diagram. The order of the three words is the answer. When you speak, keep check separate from run.
 
 Write the wrong move down, then replace it. A long speech about every TypeScript flag hides the three-step story. The interviewer asked where the failure lives, and a flag list answers a different question. Give the three-step sentence first. Offer a flag name only if they ask what strict mode changes. A cart bug story stays clear when you say check, erase, then run, and stop. Checked first, erased in the bundle, and run later as JavaScript.
 
 ### 4.2 The wrong picture
-
-:::steps
-title: The wrong picture
-subtitle: Like Swiggy and The wrong picture
-nodes: Picture | Split | Habit
-captions: one clock | two clocks | boundary
-pill: ok | focus
-step: 1. Picture | The wrong picture has only one clock. | focus: 0
-step: 2. Split | The right picture keeps the check and the run apart. | focus: 1
-step: 3. Habit | Keep the habit of a guard on every value that arrives from outside. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The wrong picture. The wrong picture says that a type error and a thrown exception are the same event at the same time. A Swiggy interview answer that blames the browser for an editor underline is using that wrong picture. If your sentence has only one verb, run, you probably skipped the checker. Draw two boxes on paper, label them check and run, and put erasure on the arrow between them. When you speak, keep one clock separate from two clocks.
 

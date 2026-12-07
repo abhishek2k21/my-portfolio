@@ -15,36 +15,7 @@ In daily work, first check which branch you are on. HEAD should name a branch, n
 
 ## 1. A branch is a pointer
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: A branch is a pointer
-subtitle: Like Swiggy showing A branch is a pointer
-nodes: Now | Label | Files
-captions: commit | ref | same
-pill: ok | focus
-step: 1. Now | A new branch is created at the current commit. | focus: 0
-step: 2. Label | Only an id is written under refs/heads. | focus: 1
-step: 3. Files | The working-tree files are not copied. | focus: 2
-:::
-
 ### 1.1 A label, not a copy
-
-:::steps
-title: A label, not a copy
-subtitle: Like Swiggy and A label, not a copy
-nodes: Now | Label | Files
-captions: commit | ref | same
-pill: ok | focus
-step: 1. Now | A new branch is created at the current commit. | focus: 0
-step: 2. Label | Only an id is written under refs/heads. | focus: 1
-step: 3. Files | The working-tree files are not copied. | focus: 2
-:::
 
 git branch feature/menu also creates the ref, but it does not switch you onto that branch. git switch -c does both jobs at once: it writes the ref and moves HEAD onto that ref. After that, your new commits move that label forward. main stays on the old commit until you switch back. Two labels can therefore stand on one commit. Git does not create two project folders on disk. .git/objects shares the same objects. That is why thousands of branches are practical in one repository.
 
@@ -52,53 +23,13 @@ A branch name is a team convention. feature/menu, fix/empty-cart, or release/1.2
 
 ### 1.2 switch and restore
 
-:::steps
-title: switch and restore
-subtitle: Like Swiggy and switch and restore
-nodes: Switch | Restore | Checkout
-captions: branch | file | old
-pill: ok | focus
-step: 1. Switch | switch moves HEAD to another branch. | focus: 0
-step: 2. Restore | restore brings a file back from the index or from HEAD. | focus: 1
-step: 3. Checkout | The older checkout command did both jobs. | focus: 2
-:::
-
 git switch main works when the working tree is clean, or when the local edits can also apply on that branch. If a local edit would conflict, Git refuses the switch. Commit first, or set the edits aside with git stash. A stash is a stack of temporary commits. git stash pop brings those edits back later. Do not treat the stash as a backup. It is local too, and a wrong pop can conflict. In an interview, call switch a branch change and restore a file change.
 
 git checkout still works, but it used to mean both a branch switch and a file restore. People therefore overwrote a file with the wrong argument. The newer split reduces that mistake. git restore --source=HEAD -- menu.txt makes the file match the last commit. Without --source, restore writes the file from the index. That can remove an uncommitted edit. Put the path after -- so Git does not treat it as a branch name. Learn checkout if you already have the habit, but prefer the newer names.
 
 ## 2. Fast-forward
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: Fast-forward
-subtitle: Like Swiggy showing Fast-forward
-nodes: Ancestor | Move | History
-captions: behind | pointer | line
-pill: ok | focus
-step: 1. Ancestor | The target commit is an ancestor of your branch. | focus: 0
-step: 2. Move | Git does not write a new merge object. | focus: 1
-step: 3. History | History stays one straight line. | focus: 2
-:::
-
 ### 2.1 Only the label moves forward
-
-:::steps
-title: Only the label moves forward
-subtitle: Like Swiggy and Only the label moves forward
-nodes: Ancestor | Move | History
-captions: behind | pointer | line
-pill: ok | focus
-step: 1. Ancestor | The target commit is an ancestor of your branch. | focus: 0
-step: 2. Move | Git does not write a new merge object. | focus: 1
-step: 3. History | History stays one straight line. | focus: 2
-:::
 
 A fast-forward happens when main is directly behind the feature. The feature has the commits that come after main, and main has no new commit of its own. Git moves the main pointer to the tip of the feature. No merge commit is created. The objects already exist. Only the ref changes. This is common when you created the feature, nobody else touched main, and you merge back. The result looks, in the shape of history, as if you had committed on main directly.
 
@@ -106,53 +37,13 @@ git merge --ff-only allows only that case. If a fast-forward is not possible, th
 
 ### 2.2 --no-ff
 
-:::steps
-title: --no-ff
-subtitle: Like Swiggy and --no-ff
-nodes: Flag | Join | Topic
-captions: force | commit | group
-pill: ok | focus
-step: 1. Flag | --no-ff refuses a fast-forward. | focus: 0
-step: 2. Join | Git still writes a merge commit. | focus: 1
-step: 3. Topic | That commit makes the feature commits visible as one group. | focus: 2
-:::
-
 git merge --no-ff feature/menu always creates a merge commit, even when a fast-forward is possible. The first parent is the old tip of main. The second parent is the tip of the feature. Later, git log --first-parent shows only the main line, and you can see each feature land as one commit. Teams prefer this when release notes need feature boundaries. The extra commit makes history a little noisy. Both choices are valid. The policy should be consistent, so fast-forward and --no-ff do not mix at random.
 
 Git suggests a merge commit message, such as Merge branch feature/menu. You can edit it. The message changes the id, so do not casually reword it later if the commit has been pushed. At merge time Git uses the ort strategy. That is the modern default in place of the older recursive strategy. You do not need to memorize the strategy code. It is enough that Git combines the diffs of both sides from the merge base. If the same lines changed, the command stops. That is the next chapter.
 
 ## 3. Three-way merge
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: Three-way merge
-subtitle: Like Swiggy showing Three-way merge
-nodes: Base | Ours | Theirs
-captions: ancestor | here | in
-pill: ok | focus
-step: 1. Base | The base is the common ancestor of both branches. | focus: 0
-step: 2. Ours | Ours is the branch you are standing on. | focus: 1
-step: 3. Theirs | Theirs is the branch you are merging in. | focus: 2
-:::
-
 ### 3.1 The merge base
-
-:::steps
-title: The merge base
-subtitle: Like Swiggy and The merge base
-nodes: Base | Ours | Theirs
-captions: ancestor | here | in
-pill: ok | focus
-step: 1. Base | The base is the common ancestor of both branches. | focus: 0
-step: 2. Ours | Ours is the branch you are standing on. | focus: 1
-step: 3. Theirs | Theirs is the branch you are merging in. | focus: 2
-:::
 
 A three-way merge uses three trees, not two. The first tree is the merge base. The second is ours, the current branch. The third is theirs, the branch you are merging in. Git takes the diff from the base to ours and the diff from the base to theirs. It then combines the two diffs. If different places changed, both edits apply. If the same lines changed, you get a conflict. Comparing only the two latest files would be wrong, because you would not know who added a line and who removed it. The base is that missing information.
 
@@ -160,53 +51,13 @@ The merge base is usually the commit where the feature split away. If more merge
 
 ### 3.2 Work on both sides
 
-:::steps
-title: Work on both sides
-subtitle: Like Swiggy and Work on both sides
-nodes: Main | Feature | Result
-captions: moved | moved | join
-pill: ok | focus
-step: 1. Main | Main also has a new commit. | focus: 0
-step: 2. Feature | The feature has different commits. | focus: 1
-step: 3. Result | The result is a new commit with two parents. | focus: 2
-:::
-
 When a fast-forward is not possible, the merge creates a new commit. Its tree is the combined result. Its first parent is the current branch and its second parent is the incoming branch. The working tree matches that combined tree when there is no conflict. The index is updated too. You do not type a separate commit command, because the merge commits by itself when everything is clean. If you pass --no-commit, Git combines the files and leaves the commit to you. That is useful when you want to test the result once.
 
 After the merge, deleting the feature branch is safe if its commits are reachable from the merge. git branch -d feature/menu deletes only when Git believes the branch is merged. -D deletes without that check. The remote branch is separate. git push origin --delete feature/menu removes the remote label. Objects stay as long as some ref holds them. The merge commit holds them. Deleting the branch therefore does not erase the feature code, as long as the merge commit is on main.
 
 ## 4. After the merge
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: After the merge
-subtitle: Like Swiggy showing After the merge
-nodes: First | Second | Log
-captions: ours | theirs | first-parent
-pill: ok | focus
-step: 1. First | The first parent is the line you were on. | focus: 0
-step: 2. Second | The second parent is the line that came in. | focus: 1
-step: 3. Log | --first-parent hides the side detail. | focus: 2
-:::
-
 ### 4.1 What two parents mean
-
-:::steps
-title: What two parents mean
-subtitle: Like Swiggy and What two parents mean
-nodes: First | Second | Log
-captions: ours | theirs | first-parent
-pill: ok | focus
-step: 1. First | The first parent is the line you were on. | focus: 0
-step: 2. Second | The second parent is the line that came in. | focus: 1
-step: 3. Log | --first-parent hides the side detail. | focus: 2
-:::
 
 Two parents matter because a later revert and bisect depend on them. git revert of a merge commit asks for -m 1, which means treat the first parent as the mainline and undo the other side. The wrong -m can turn history around. Bisect also follows parents while it searches for a bug. If you reverse the merge direction, the first parent is no longer the release line. Merge the feature into main, and be careful about repeatedly merging main into the feature and then fast-forwarding. Keep the team rule simple.
 
@@ -214,54 +65,15 @@ After a merge, git log --oneline --graph shows two lines meeting at one node. Th
 
 ### 4.2 Deleting a branch
 
-:::steps
-title: Deleting a branch
-subtitle: Like Swiggy and Deleting a branch
-nodes: Merged | Force | Remote
-captions: -d | -D | push
-pill: ok | focus
-step: 1. Merged | -d deletes when the branch is already merged. | focus: 0
-step: 2. Force | -D skips that check. | focus: 1
-step: 3. Remote | The remote label is removed with a separate command. | focus: 2
-:::
-
 Deleting a local branch does not erase commits while they stay reachable from another ref. If you never merged and you use -D, the commits can sit in the reflog for a while and then become unreachable. Look at git log of that branch before -D. -d is the safer default. Git itself says the branch is not fully merged. Do not ignore that warning unless you mean to throw the work away. Deleting a shared remote branch affects the team. Ask first.
 
 git status and git branch tell you where you are. git branch -vv also shows upstream tracking, such as origin/feature/menu. Tracking means the default remote branch for pull and push. The tracking ref is a remote-tracking ref, which fetch updates. Do not confuse it with your local branch. Local feature/menu does not move until you merge, rebase, or pull. This chapter stops at the local merge. Remote review is in the pull-request chapter. Conflict markers open in the next chapter too.
 
 ## 5. Commands and config
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy alag feature ke liye alag branch rakh sakti hai. Yeh Swiggy ka andar ka workflow nahi hai, sirf branch aur merge ka idea hai.
-en: A team like Swiggy can keep a separate branch for a separate feature. This is not an internal workflow from Swiggy. It is the ordinary branch and merge idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Swiggy reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Swiggy keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 The feature/menu branch needs a commit first, and the working tree should be clean. This output appears when Git creates a merge commit. A fast-forward does not print the ort line.
 
@@ -298,16 +110,6 @@ fatal: Not possible to fast-forward, aborting.
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Swiggy running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

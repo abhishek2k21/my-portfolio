@@ -14,38 +14,7 @@ Kamzor case woh hai jisme title 'test size' hai, steps mein das clicks hain, aur
 
 ## 1. Case ke parts
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Case ke parts
-subtitle: Jaise Myntra title steps expected dikhaye
-nodes: Title | Pre | Steps | Expect
-captions: name | ready | how | pass
-pill: ok | focus
-step: 1. Title | Title size S cart mein dikhe yeh bole. | focus: 0
-step: 2. Pre | Demo user aur dress id pre mein hain. | focus: 1
-step: 3. Steps | Select aur add do steps hain. | focus: 2
-step: 4. Expect | Cart line size S dikhati hai. | focus: 3
-:::
-
 ### 1.1 Chaar hisson
-
-:::steps
-title: Chaar hisson
-subtitle: Jaise Myntra aur Chaar hisson
-nodes: Title | Pre | Steps | Expect
-captions: name | ready | how | pass
-pill: ok | focus
-step: 1. Title | Title size S cart mein dikhe yeh bole. | focus: 0
-step: 2. Pre | Demo user aur dress id pre mein hain. | focus: 1
-step: 3. Steps | Select aur add do steps hain. | focus: 2
-step: 4. Expect | Cart line size S dikhati hai. | focus: 3
-:::
 
 Char parts ko alag rakho. Title: small size appears on the cart line. Preconditions: demo-buyer exists, dress lesson-1 has sizes S and M, price 100. Steps: open lesson-1, choose S, add to cart. Expected: cart line shows lesson-1, size S, price 100. Char ke alawa essay mat likho. Agar price alag rule hai to alag case hai: price on the cart matches the sheet. Use size case mein mat ghusaao. Myntra jaisi catalogue mein ek dress pe kai checks ho sakte hain. Aap classroom mein do cases rakhte ho, ek size ka aur ek price ka, taaki fail ek rule pe rukhe.
 
@@ -53,56 +22,13 @@ Title mein method ka naam nahi aata. 'click size chip' ek step hai, title nahi. 
 
 ### 1.2 Ek behaviour
 
-:::steps
-title: Ek behaviour
-subtitle: Jaise Myntra aur Ek behaviour
-nodes: Size | Price | Wish | Split
-captions: one | two | three | rows
-pill: ok | focus
-step: 1. Size | Size ka case sirf size dekhta hai. | focus: 0
-step: 2. Price | Price ka case sirf price dekhta hai. | focus: 1
-step: 3. Wish | Wishlist alag case hai. | focus: 2
-step: 4. Split | Teen expects teen cases hain. | focus: 3
-:::
-
 Atomic ka matlab ek fail ka ek reason. Agar aap size, price, aur wishlist ko ek case mein rakhoge to red color yeh nahi batayega kaun sa toota. Teen cases likho. Woh lambi list nahi hai. Woh clear list hai. Myntra jaisi app pe ek product page bahut kuch dikhati hai. Aap sab kuch ek script mein nahi daalte. Aap plan ke risk se choose karte ho. Size galat hona high risk ho sakta hai kyunki user galat dress pahnega. Wishlist low risk ho sakti hai is sprint mein. Low risk ka case chhota rehta hai, gayab nahi hota.
 
 Independent ka matlab case A ke pass hone ka intezaar case B nahi karta. Dono apna dress id le kar aate hain, lesson-1 aur lesson-2. Agar aap lesson-1 ko pehle case mein cart mein chhod dete ho aur doosra case usi cart ko assume kare, to order badalne se result badlega. Parallel baad mein aayega. Abhi bhi independence chahiye kyunki aap cases ko akela chalaoge debugging ke time. Shared cart flaky jaisa behave karega. Flaky ka matlab bina product change ke pass aur fail. Apni row lao, apni row hatao. Yahi quality hai.
 
 ## 2. Score program
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Score program
-subtitle: Jaise Myntra khali field fail dikhaye
-nodes: Full | No expect | No title | Pass
-captions: ok | fail | fail | word
-pill: ok | focus
-step: 1. Full | Teeno fields hon to pass print hota hai. | focus: 0
-step: 2. No expect | Khali expected fail print hota hai. | focus: 1
-step: 3. No title | Khali title fail print hota hai. | focus: 2
-step: 4. Pass | Pass ka matlab teen fields maujood hain. | focus: 3
-:::
-
 ### 2.1 CaseScore
-
-:::steps
-title: CaseScore
-subtitle: Jaise Myntra aur CaseScore
-nodes: Full | No expect | No title | Pass
-captions: ok | fail | fail | word
-pill: ok | focus
-step: 1. Full | Teeno fields hon to pass print hota hai. | focus: 0
-step: 2. No expect | Khali expected fail print hota hai. | focus: 1
-step: 3. No title | Khali title fail print hota hai. | focus: 2
-step: 4. Pass | Pass ka matlab teen fields maujood hain. | focus: 3
-:::
 
 CaseScore ek method score rakhta hai. Title khali ho to fail missing title. Steps khali hon to fail missing steps. Expected khali ho to fail missing expected. Teeno ho to pass. Main teen calls karta hai. Pehli happy: title, steps, expected sab bhare, pass. Doosri: expected khali, fail missing expected. Teesri: title khali, fail missing title. Order fixed hai. Koi JUnit annotation nahi hai. Yeh if statements hain jo wahi kaam dikhati hain jo assertion karega: field hai ya nahi. Concept-model nahi hai kyunki koi missing library pretend nahi ho rahi. Aap is check ko apne case review mein haath se bhi laga sakte ho.
 
@@ -144,56 +70,13 @@ fail missing title
 
 ### 2.2 Review order
 
-:::steps
-title: Review order
-subtitle: Jaise Myntra aur Review order
-nodes: Empty | Meaning | Atomic | Alone
-captions: program | eyes | one | row
-pill: ok | focus
-step: 1. Empty | Pehle khali fields hatao. | focus: 0
-step: 2. Meaning | Phir expected ka shabd dekho. | focus: 1
-step: 3. Atomic | Phir ek se zyada rule dhoondo. | focus: 2
-step: 4. Alone | Phir shared row dhoondo. | focus: 3
-:::
-
 Review ka order sasta se mehnga hai. Pehle CaseScore jaisa presence check, kyunki khali field sabse sasti galti hai. Phir aankh se expected padho. Phir poocho kya is case mein do rules hain. Phir poocho kya yeh kisi aur case ki row pe baitha hai. Char sawal. Ek case pe do minute. Das cases pe bees minute. Yeh Myntra ki review meeting ka claim nahi hai. Yeh aapka classroom review hai. Aap classmate ko case do bina bolhe kya karna hai. Woh atke to case kamzor hai. Woh chala le to case kaam ka hai.
 
 Fail hone wale review ko case ke author ke against mat banao. Aap case ko theek karte ho, insaan ko nahi. Comment aisa ho: expected says works, please name the size. Blame wala comment padha nahi jata. Yahi bug report wali habit hai. Behaviour likho. Author ka naam ilzaam nahi hai. Jab case theek ho jaye to score dubara pass hona chahiye aur meaning bhi. Dono alag ticks hain. Aap checklist mein presence aur meaning ko ek tick mat banao, warna 'works' phir se ghus jayega.
 
 ## 3. Kitne steps
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Kitne steps
-subtitle: Jaise Myntra lambe case ko todo dikhaye
-nodes: Zero | Four | Twelve | Cut
-captions: empty | focus | weak | split
-pill: ok | focus
-step: 1. Zero | Zero steps fail empty hai. | focus: 0
-step: 2. Four | Char steps pass focused hai. | focus: 1
-step: 3. Twelve | Barah steps weak split hai. | focus: 2
-step: 4. Cut | Lambi list ko do cases mein kaato. | focus: 3
-:::
-
 ### 3.1 StepCount
-
-:::steps
-title: StepCount
-subtitle: Jaise Myntra aur StepCount
-nodes: Zero | Four | Twelve | Cut
-captions: empty | focus | weak | split
-pill: ok | focus
-step: 1. Zero | Zero steps fail empty hai. | focus: 0
-step: 2. Four | Char steps pass focused hai. | focus: 1
-step: 3. Twelve | Barah steps weak split hai. | focus: 2
-step: 4. Cut | Lambi list ko do cases mein kaato. | focus: 3
-:::
 
 StepCount judge method ginti dekhta hai. Zero se kam ya zero pe fail empty. Ek se aath tak pass focused. Aath se zyada weak split this case. Main 0, 4, aur 12 print karta hai. Char isliye theek hai kyunki size select ke steps itne hain: open, choose, add, read cart. Barah tab hota hai jab aap login, search, filter, sort, size, coupon, address, aur payment ek case mein daal dete ho. Woh ek behaviour nahi hai. Woh poora journey hai jo system smoke ho sakta hai, ek functional case nahi. Program aath ka number lesson heuristic hai, koi company ki law nahi. Aap use samjho, ratta mat maro.
 
@@ -233,76 +116,19 @@ public class StepCount {
 
 ### 3.2 Heuristic
 
-:::steps
-title: Heuristic
-subtitle: Jaise Myntra aur Heuristic
-nodes: Count | Ask | Cut | Keep
-captions: number | why | two | smoke
-pill: ok | focus
-step: 1. Count | Aath se upar ruk kar poocho. | focus: 0
-step: 2. Ask | Kya yahan do rules hain? | focus: 1
-step: 3. Cut | Hon to do cases banao. | focus: 2
-step: 4. Keep | Journey ko smoke mein rakho. | focus: 3
-:::
-
 Heuristic ko law mat banao. Kabhi nau steps ek hi wizard ke hote hain jisme beech mein assert karna mumkin nahi. Tab aap likho kyun aath se upar ho, aur beech ke expected ko note karo jo aap dekh nahi sakte. Chup chap 12 steps rakhna weak hai. Likh kar rakhna honest hai. Program 12 pe weak print karega. Aap us output ko ignore tab kar sakte ho jab reason case ke comment mein ho. Reason ke bina ignore karna program ko bekaar bana deta hai. Myntra jaisa flow lamba ho sakta hai. Aap classroom dress pe chhote steps rakhte ho taaki reason kam hi chahiye.
 
 Zero steps wala case kabhi kabhi 'exploratory' ke naam se ghus aata hai. Exploratory ka charter hota hai, khali case nahi. Khali case fail empty hai. Use session note se bharo ya hatao. Char steps wala case pass focused hai, lekin meaning ab bhi aankh se dekho. Program ginti karta hai, shabd nahi. Dono programs ko saath chalao: pehle presence, phir length, phir aankh. Teen checks milkar quality banate hain. Ek akela kaafi nahi. Yahi is fundamentals track ka aakhri habit hai.
 
 ## 4. Aakhri checklist
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Aakhri checklist
-subtitle: Jaise Myntra chalne se pehle dikhaye
-nodes: Title | Expect | One | Own | Build
-captions: behaviour | concrete | rule | row | id
-pill: ok | focus
-step: 1. Title | Kya title behaviour hai? | focus: 0
-step: 2. Expect | Kya expected concrete hai? | focus: 1
-step: 3. One | Kya ek hi rule hai? | focus: 2
-step: 4. Own | Kya is case ki apni row hai? | focus: 3
-step: 5. Build | Kya build id likhi hai? | focus: 4
-:::
-
 ### 4.1 Paanch sawal
-
-:::steps
-title: Paanch sawal
-subtitle: Jaise Myntra aur Paanch sawal
-nodes: Title | Expect | One | Own | Build
-captions: behaviour | concrete | rule | row | id
-pill: ok | focus
-step: 1. Title | Kya title behaviour hai? | focus: 0
-step: 2. Expect | Kya expected concrete hai? | focus: 1
-step: 3. One | Kya ek hi rule hai? | focus: 2
-step: 4. Own | Kya is case ki apni row hai? | focus: 3
-step: 5. Build | Kya build id likhi hai? | focus: 4
-:::
 
 Paanch sawal diagram pe hain, aur build id har run pe lagti hai. Title behaviour hai? Expected mein S ya 100 hai? Ek rule hai? Apni dress id hai? Build lesson-42 likhi hai? Paanch haan ke bina aap case ko suite mein mat daalo. Yeh entry jaisi hai, case ke liye. Myntra jaisi team ka apna checklist hoga. Aap yahan apna use karte ho. Aap ise card pe likh sakte ho. Jab aap UI automation likhoge, yahi paanch sawal locator se pehle aayenge. Locator khali expected ko nahi bachata.
 
 Agar ek sawal na ho to case ko draft rakho, suite mein nahi. Draft theek hai. Adhoora case suite mein jhootha confidence deta hai. CaseScore fail print kare to draft hi hai. StepCount weak print kare to split ka draft hai. Aankh 'works' dekhe to wording ka draft hai. Teen alag drafts hain. Unhe ek 'bad test' mein mat milao. Alag fix alag hota hai. Is precision se aap interview mein case review kar sakte ho bina kisi tool ke. Tool baad mein inhi sawalon ko code mein rakhega.
 
 ### 4.2 Track ka close
-
-:::steps
-title: Track ka close
-subtitle: Jaise Myntra aur Track ka close
-nodes: Cycle | Level | Data | Case
-captions: stlc | size | class | row
-pill: ok | focus
-step: 1. Cycle | STLC analysis se closure tak hai. | focus: 0
-step: 2. Level | Sasta level pehle aata hai. | focus: 1
-step: 3. Data | Class aur edge alag hain. | focus: 2
-step: 4. Case | Ek case ek rule hai. | focus: 3
-:::
 
 Is fundamentals track ko ek saans mein yaad karo. STLC testing ka cycle hai. Level size hai. Type maqsad hai. Boundary edge hai. Equivalence class same treatment ka set hai. Decision table combinations hai. Bug ka state retest se badalta hai. Plan scope hai. Manual session ya script hai. Case tab quality hai jab doosra banda use chala sake. In das chapters ke programs mein se jo Java the, woh network ke bina the. Jo none the, woh paper pe the. Agle track mein aap locator likhoge, phir bhi browser start nahi hoga. Concept-model comment wahan lagega.
 

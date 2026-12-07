@@ -18,36 +18,7 @@ The programs come from `java.util`, so the import is written. This package is no
 
 ## 1. The collection idea
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
-en: Google Maps keeps a cart as a list and unique style tags as a set. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Cart list, tag set
-subtitle: Like Google Maps keeping two shirts in a cart and a tag only once
-nodes: Cart | Shirt | Tag
-captions: List | order | Set
-pill: ok | choose
-step: 1. The cart is a list | The same shirt can sit in the cart twice | focus: 0
-step: 2. The tag is a set | A second copy never becomes a chip | focus: 1
-step: 3. Tag | In "Cart list, tag set", Tag is the last stop, after Shirt. The note "Set" is what you check on this stop: Tag means Set at this moment. | focus: 2
-:::
-
 ### 1.1 List keeps order and duplicates
-
-:::steps
-title: List keeps order and duplicates
-subtitle: Like a worked trace of List keeps order and duplicates
-nodes: List | add | "Asha" | new List
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. List | A is an ordered collection. | focus: 0
-step: 2. add | Whatever was ed first stays at the smaller index, until you remove or insert in the middle. | focus: 1
-step: 3. "Asha" | The second place is index 1. | focus: 2
-step: 4. new List | Add the same value twice and the list keeps it twice. | focus: 3
-:::
 
 A `List` is an ordered collection. Whatever was `add`ed first stays at the smaller index, until you remove or insert in the middle. The index starts at 0. The second place is index 1. Add the same value twice and the list keeps it twice. In the playlist, `"Asha"` appears twice, so the size is 3, and the size is 2 only after a removal.
 
@@ -69,36 +40,7 @@ Choose a set when a second copy has no meaning. Tags, unique user ids, payment i
 
 ## 2. List
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
-en: Zomato keeps a cart as a list and unique style tags as a set. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Cart index
-subtitle: Like Zomato removing the first cart item and shifting the rest
-nodes: First | Middle | Shift
-captions: remove 0 | get | left
-pill: ok | ArrayList
-step: 1. Three items are added | Order and a duplicate both stay | focus: 0
-step: 2. Remove index 0 | The later items move one place forward | focus: 1
-step: 3. Shift | In "Cart index", Shift is the last stop, after Middle. The note "left" is what you check on this stop: Shift means left at this moment. | focus: 2
-:::
-
 ### 2.1 ArrayList add get remove
-
-:::steps
-title: ArrayList add get remove
-subtitle: Like a worked trace of ArrayList add get remove
-nodes: ArrayList | get | remove(0) | add
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. ArrayList | An keeps an array inside, and when that array fills it is copied into a larger array. | focus: 0
-step: 2. get | You do not have to announce the length in advance. | focus: 1
-step: 3. remove(0) | Adding at the end is usually cheap. | focus: 2
-step: 4. add | by index is direct, so reading a value in the middle is fast. | focus: 3
-:::
 
 An `ArrayList` keeps an array inside, and when that array fills it is copied into a larger array. You do not have to announce the length in advance. Adding at the end is usually cheap. `get` by index is direct, so reading a value in the middle is fast. `remove(0)` removes the value at the start and shifts every later item one index forward. On a long list, removing from the start is expensive. Removing from the end is cheap.
 
@@ -149,36 +91,7 @@ A playlist, the rows of an API, the items of an order, saved UPI and Card method
 
 ## 3. Set
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
-en: Swiggy keeps a cart as a list and unique style tags as a set. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Unique style tags
-subtitle: Like Swiggy showing a style tag only once
-nodes: Tag | Equals | Chip
-captions: java | hashCode | once
-pill: ok | unique
-step: 1. java arrives twice | The set size stays the same | focus: 0
-step: 2. First-add order | LinkedHashSet keeps the chip sequence | focus: 1
-step: 3. Chip | In "Unique style tags", Chip is the last stop, after Equals. The note "once" is what you check on this stop: Chip means once at this moment. | focus: 2
-:::
-
 ### 3.1 HashSet
-
-:::steps
-title: HashSet
-subtitle: Like a worked trace of HashSet
-nodes: HashSet | add | hashCode | equals
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. HashSet | A keeps a hash table inside. | focus: 0
-step: 2. add | add picks a bucket from the value's hashCode, then uses equals inside that bucket to see whether the same value is already there. | focus: 1
-step: 3. hashCode | The two methods must agree with each other. | focus: 2
-step: 4. equals | If is true, must be the same. | focus: 3
-:::
 
 A `HashSet` keeps a hash table inside. `add` picks a bucket from the value's `hashCode`, then uses `equals` inside that bucket to see whether the same value is already there. The two methods must agree with each other. If `equals` is true, `hashCode` must be the same. The same `hashCode` with `equals` false means two different values can share a bucket. `equals` true with a different `hashCode` means the set will never find the second copy, and the duplicate will remain.
 
@@ -191,18 +104,6 @@ Do not leave `hashCode` without `equals`, or the other way around. Change one, a
 A `HashSet` allows one `null`. A second `null` does not become a new item. A `List` can hold many `null` values. The `Tags` program has no null. Putting a null payment id into a set is often a bug. Check before you add.
 
 ### 3.2 LinkedHashSet order
-
-:::steps
-title: LinkedHashSet order
-subtitle: Like a worked trace of LinkedHashSet order
-nodes: LinkedHashSet | "java" | "sql" | String.join
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. LinkedHashSet | A keeps a hash table together with a chain that remembers insertion order. | focus: 0
-step: 2. "java" | The second does not join the chain, because it is a duplicate. | focus: 1
-step: 3. "sql" | String.join walks that chain, so the print is java,sql. | focus: 2
-step: 4. String.join | There is no space after the comma, because the join separator is ",". | focus: 3
-:::
 
 A `LinkedHashSet` keeps a hash table together with a chain that remembers insertion order. First `"java"`, then `"sql"`. The second `"java"` does not join the chain, because it is a duplicate. `String.join` walks that chain, so the print is `java,sql`. There is no space after the comma, because the join separator is `","`.
 

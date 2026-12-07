@@ -15,36 +15,7 @@ Manifest ek YAML file hai. apiVersion, kind, metadata, aur spec hote hain. Pod k
 
 ## 1. Pod aur node
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google ek pod ko kisi node pe chala sakti hai. Yeh Google ka private cluster nahi hai, sirf Kubernetes ka ordinary idea hai.
-en: A team like Google can run a pod on a node. This is not a private cluster from Google. It is the ordinary Kubernetes idea.
-:::
-
-:::steps
-title: Pod aur node
-subtitle: Jaise Google Pod aur node dikhaye
-nodes: Pod | Ip | Vol
-captions: group | one | share
-pill: ok | focus
-step: 1. Pod | Pod containers ka group hai. | focus: 0
-step: 2. Ip | Unka ek IP hota hai. | focus: 1
-step: 3. Vol | Woh volumes share kar sakte hain. | focus: 2
-:::
-
 ### 1.1 Ek IP, ek ya zyada containers
-
-:::steps
-title: Ek IP, ek ya zyada containers
-subtitle: Jaise Google aur Ek IP, ek ya zyada containers
-nodes: Pod | Ip | Vol
-captions: group | one | share
-pill: ok | focus
-step: 1. Pod | Pod containers ka group hai. | focus: 0
-step: 2. Ip | Unka ek IP hota hai. | focus: 1
-step: 3. Vol | Woh volumes share kar sakte hain. | focus: 2
-:::
 
 Do containers same pod mein localhost se baat karte hain, kyunki network namespace ek hai. Yeh Docker ke alag containers jaisa nahi, jahan localhost doosre tak nahi jaata. Port clash bhi ho sakta hai, kyunki port space ek hai. Isliye extra container tabhi rakho jab use same IP aur same volumes chahiye, jaise ek log sidecar. Roz ka app ek container per pod hai. Doosra container daalna design hai, default nahi. Interview mein bolo: pod schedule ki unit hai, container process hai.
 
@@ -52,53 +23,13 @@ Pod ephemeral hai. Woh mar sakta hai aur doosra pod naya IP le sakta hai. Isliye
 
 ### 1.2 Node worker hai
 
-:::steps
-title: Node worker hai
-subtitle: Jaise Google aur Node worker hai
-nodes: Node | Sched | Ssh
-captions: machine | place | no
-pill: ok | focus
-step: 1. Node | Node pods chalane wali machine hai. | focus: 0
-step: 2. Sched | Scheduler pod ko node pe rakhta hai. | focus: 1
-step: 3. Ssh | App start karne ke liye SSH nahi karte. | focus: 2
-:::
-
 kubectl get nodes machines dikhata hai, apps nahi. Ready ka matlab node pods le sakta hai. NotReady ka matlab kubelet ya network mein problem hai. Aap node ka OS update karne ke liye kabhi SSH karte ho, lekin roz ka deploy kubectl se hota hai. Control plane ki apni machines ho sakti hain. Unpe user pods na chalana common hai. Sample mein node naam worker-1 hai. Woh aapka cluster nahi hai. Laptop pe kind ya minikube ho to node ka naam alag hoga.
 
 Pod spec mein nodeName likh sakte ho, lekin woh scheduler ko bypass karta hai. Jab tak aapko pin karna na ho, nodeName mat likho. Scheduler resources, taints, aur affinity dekhta hai. Abhi un details ki zaroorat nahi. Itna kaafi hai ki aap pod maangte ho, cluster node chunta hai. Agar koi node Ready na ho, pod Pending rehta hai. Describe events mein reason dikhta hai. Events debug chapter mein gehre honge. Yahan Pending ko error message ki tarah padho.
 
 ## 2. Manifest
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google ek pod ko kisi node pe chala sakti hai. Yeh Google ka private cluster nahi hai, sirf Kubernetes ka ordinary idea hai.
-en: A team like Google can run a pod on a node. This is not a private cluster from Google. It is the ordinary Kubernetes idea.
-:::
-
-:::steps
-title: Manifest
-subtitle: Jaise Google Manifest dikhaye
-nodes: Api | Kind | Spec
-captions: v1 | pod | run
-pill: ok | focus
-step: 1. Api | apiVersion v1 core Pod ke liye hai. | focus: 0
-step: 2. Kind | kind Pod hai. | focus: 1
-step: 3. Spec | spec containers aur image rakhta hai. | focus: 2
-:::
-
 ### 2.1 Char fields
-
-:::steps
-title: Char fields
-subtitle: Jaise Google aur Char fields
-nodes: Api | Kind | Spec
-captions: v1 | pod | run
-pill: ok | focus
-step: 1. Api | apiVersion v1 core Pod ke liye hai. | focus: 0
-step: 2. Kind | kind Pod hai. | focus: 1
-step: 3. Spec | spec containers aur image rakhta hai. | focus: 2
-:::
 
 apiVersion batata hai object ka schema. Pod core group mein hai, isliye v1. Deployment baad mein apps/v1 hoga. kind object ka type hai. metadata.name namespace ke andar unique hota hai. Default namespace default hai. Labels key value hote hain jo baad mein Service choose karegi. spec.containers list hai. name container ka hai, pod ka nahi. image nginx:1.27 pin hai, latest nahi. containerPort document hai, Service publish nahi. Docker EXPOSE jaisa, yeh khud traffic nahi kholta.
 
@@ -106,53 +37,13 @@ YAML mein do spaces ka indent hai. Tab nahi. List item dash se shuru hoti hai. A
 
 ### 2.2 Labels
 
-:::steps
-title: Labels
-subtitle: Jaise Google aur Labels
-nodes: Key | Sel | Ann
-captions: app | later | note
-pill: ok | focus
-step: 1. Key | app: demo-web ek label hai. | focus: 0
-step: 2. Sel | Service baad mein isi se choose karegi. | focus: 1
-step: 3. Ann | Annotation label nahi hai. | focus: 2
-:::
-
 Label select karne ke liye hota hai. Annotation note ke liye, jaise build id ya owner email, jo query ka hissa nahi. Sample mein sirf ek label hai, app. Naam aur label alag ho sakte hain. Naam identity hai. Label group hai. Do pods same label rakh sakte hain. Deployment chapter mein template labels aur selector match karenge. Agar woh match na karein, API object reject karti hai. Abhi pod akela hai, phir bhi label abhi laga do taaki aadat ban jaaye.
 
 kubectl get pods -l app=demo-web sirf woh pods dikhata hai. Galat label empty list deta hai. Yeh error nahi, filter hai. -l ke bina saare pods aate hain, namespace ke andar. Namespace alag team ka alag kamra hai. default mein sab padh sakte hain jab RBAC loose ho. Demo namespace default hi rakho. Naya namespace banana is chapter ka kaam nahi. Company ke namespace names invent mat karo.
 
 ## 3. kubectl
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google ek pod ko kisi node pe chala sakti hai. Yeh Google ka private cluster nahi hai, sirf Kubernetes ka ordinary idea hai.
-en: A team like Google can run a pod on a node. This is not a private cluster from Google. It is the ordinary Kubernetes idea.
-:::
-
-:::steps
-title: kubectl
-subtitle: Jaise Google kubectl dikhaye
-nodes: Apply | Get | Wide
-captions: file | now | node
-pill: ok | focus
-step: 1. Apply | apply file ko desired state maanta hai. | focus: 0
-step: 2. Get | get abhi ka status dikhata hai. | focus: 1
-step: 3. Wide | -o wide node ka naam dikhata hai. | focus: 2
-:::
-
 ### 3.1 apply aur get
-
-:::steps
-title: apply aur get
-subtitle: Jaise Google aur apply aur get
-nodes: Apply | Get | Wide
-captions: file | now | node
-pill: ok | focus
-step: 1. Apply | apply file ko desired state maanta hai. | focus: 0
-step: 2. Get | get abhi ka status dikhata hai. | focus: 1
-step: 3. Wide | -o wide node ka naam dikhata hai. | focus: 2
-:::
 
 kubectl apply -f pod.yaml cluster se baat karta hai. Bina cluster ke command fail hoti hai. Sample output example hai, CI mein nahi chalta. get pods NAME, READY, STATUS, RESTARTS, AGE dikhata hai. READY 1/1 ka matlab ek container ready hai, ek manga gaya tha. 0/1 ka matlab abhi ready nahi. STATUS ContainerCreating image pull ya start hai. ImagePullBackOff ka matlab image nahi mili. Tag ya registry check karo. CrashLoopBackOff ka matlab process start hoke mar raha hai. Logs agle debug chapter mein hain.
 
@@ -160,53 +51,13 @@ kubectl get pod demo-web -o wide NODE column dikhata hai. Wahi node hai jahan sc
 
 ### 3.2 describe
 
-:::steps
-title: describe
-subtitle: Jaise Google aur describe
-nodes: Events | Pull | Sched
-captions: why | image | node
-pill: ok | focus
-step: 1. Events | Events batate hain kya hua. | focus: 0
-step: 2. Pull | Pull fail event mein dikhti hai. | focus: 1
-step: 3. Sched | Schedule fail bhi event hai. | focus: 2
-:::
-
 kubectl describe pod demo-web events ki list deta hai, neeche. FailedScheduling, Pulled, Started. Order padho. Pehla warning aksar asli reason hota hai. ImagePullBackOff ke neeche registry error hota hai. Insufficient cpu ka matlab node pe request fit nahi hui. Request abhi optional detail hai. Agar aapne CPU request likhi aur cluster chhota hai, pod Pending rehta hai. Describe yeh kehta hai. get sirf Pending kehta hai. Isliye describe doosra command hai.
 
 kubectl delete -f pod.yaml object hatata hai. Pod khatam ho jaata hai. Koi Deployment na ho to woh wapas nahi aata. Yeh important hai. Akela pod replace nahi hota. Agle chapter ka Deployment wapas banata hai. Isliye production mein nanga Pod kam use hota hai. Seekhne ke liye Pod sahi hai, kyunki extra objects nahi hain. Demo khatam hone pe delete kar do taaki cluster saaf rahe. Doosre namespace ka pod mat hatana.
 
 ## 4. Kya galat hota hai
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google ek pod ko kisi node pe chala sakti hai. Yeh Google ka private cluster nahi hai, sirf Kubernetes ka ordinary idea hai.
-en: A team like Google can run a pod on a node. This is not a private cluster from Google. It is the ordinary Kubernetes idea.
-:::
-
-:::steps
-title: Kya galat hota hai
-subtitle: Jaise Google Kya galat hota hai dikhaye
-nodes: Tag | Name | Ns
-captions: pin | dns | room
-pill: ok | focus
-step: 1. Tag | latest move ho sakta hai. | focus: 0
-step: 2. Name | Naam DNS label jaisa hona chahiye. | focus: 1
-step: 3. Ns | Galat namespace mein object doosri jagah hai. | focus: 2
-:::
-
 ### 4.1 Image aur naam
-
-:::steps
-title: Image aur naam
-subtitle: Jaise Google aur Image aur naam
-nodes: Tag | Name | Ns
-captions: pin | dns | room
-pill: ok | focus
-step: 1. Tag | latest move ho sakta hai. | focus: 0
-step: 2. Name | Naam DNS label jaisa hona chahiye. | focus: 1
-step: 3. Ns | Galat namespace mein object doosri jagah hai. | focus: 2
-:::
 
 nginx:latest aaj aur kal alag ho sakta hai. 1.27 pin hai, phir bhi registry us tag ko move kar sakti hai. Digest production mein tighter hai. Sample tag theek hai. Naam demo-web lowercase hai. Underscore kabhi reject hota hai. Metadata name rules DNS subdomain hain. Space nahi. Capital se bacho. Namespace -n flag se change hota hai. Bina -n ke default. get mein nahi dikhe to pehle namespace check karo, phir naam. Yeh Docker network wale galat kamre jaisa hai.
 
@@ -214,54 +65,15 @@ Do containers same port pe same pod mein bind nahi kar sakte. YAML valid ho sakt
 
 ### 4.2 Pod ko service mat samjho
 
-:::steps
-title: Pod ko service mat samjho
-subtitle: Jaise Google aur Pod ko service mat samjho
-nodes: Die | Svc | One
-captions: ip | next | learn
-pill: ok | focus
-step: 1. Die | Pod ke marne pe IP chala jaata hai. | focus: 0
-step: 2. Svc | Stable naam Service degi. | focus: 1
-step: 3. One | Abhi ek pod se command seekho. | focus: 2
-:::
-
 Client ko pod IP dene se agli death pe client toot jaata hai. Isliye agla chapter Service hai. Pod chapter ka goal object, node, aur kubectl hai. Service, Ingress, aur probes baad mein hain. Unhe is file mein mat jodo. Chhoti file debug aasan karti hai. Jab apply fail ho, YAML indent check karo. Tab error parser deta hai. Cluster error kubectl deta hai. Dono alag hain. Yeh site sirf YAML syntax dekhti hai, cluster nahi.
 
 Kind ya minikube local cluster hai. Cloud cluster alag hai. Commands same hain jab context sahi ho. kubectl config current-context dikhata hai aap kis cluster se baat kar rahe ho. Galat context pe apply galat jagah object bana deta hai. Demo se pehle context dekho. Company cluster pe experiment mat karo. Apna local cluster ya ek namespace jo aapke liye bani ho. Sample output us local shape ka hai.
 
 ## 5. Commands aur config
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google ek pod ko kisi node pe chala sakti hai. Yeh Google ka private cluster nahi hai, sirf Kubernetes ka ordinary idea hai.
-en: A team like Google can run a pod on a node. This is not a private cluster from Google. It is the ordinary Kubernetes idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Google config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Google config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh akela Pod hai. containerPort traffic publish nahi karta. Image tag pin hai. Ise company cluster pe apply mat karna.
 
@@ -302,16 +114,6 @@ demo-web   1/1     Running   0          10s   10.0.0.12     worker-1
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Google ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

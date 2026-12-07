@@ -15,53 +15,13 @@ Write the wrong move down, then replace it. People expect the interface to still
 
 ## 1. A name for a shape
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a rider name and the shape of a trip. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: A name for a shape
-subtitle: Like Uber showing how a rider's fields get one name
-nodes: Name | Trips | Shape
-captions: string | number | both
-pill: ok | focus
-step: 1. Name | A rider name is a string. | focus: 0
-step: 2. Trips | A trip count is a number. | focus: 1
-step: 3. Shape | The two fields together are the shape. | focus: 2
-:::
-
 ### 1.1 An interface
-
-:::steps
-title: An interface
-subtitle: Like Uber and An interface
-nodes: Name | Trips | Shape
-captions: string | number | both
-pill: ok | focus
-step: 1. Name | A rider name is a string. | focus: 0
-step: 2. Trips | A trip count is a number. | focus: 1
-step: 3. Shape | The two fields together are the shape. | focus: 2
-:::
 
 Rider shape is the idea to name first. A rider interface can require name as a string and trips as a number, and that pair is the whole shape. An Uber card that forgets the name would be marked before any map is drawn, because the field is required. Remove the name in your head and watch where the mark would land. It lands on the object, not on the map. This check is compile time. The running app never sees the word interface, only the object that passed the check. When you speak, keep required fields separate from the running object.
 
 Retire this slip before it becomes a habit. A rider is built with a name and the trips field is left off because zero felt optional. Zero is a real number. Omitting the field is a different fact from storing zero. Put trips on the object even when the count is zero, unless you marked the field optional on purpose. A new Uber rider with zero trips still has a trips field, so the card can show 0 instead of a blank. A required number field should be present even when the number is zero.
 
 ### 1.2 A type alias
-
-:::steps
-title: A type alias
-subtitle: Like Uber and A type alias
-nodes: Alias | Ride | Reserve
-captions: name | km | slot
-pill: ok | focus
-step: 1. Alias | A type alias is a name for a shape or a union. | focus: 0
-step: 2. Ride | The ride branch prints kilometres. | focus: 1
-step: 3. Reserve | The reserve branch prints a time slot. | focus: 2
-:::
 
 Give the picture a name before you touch the tools. The name is A type alias. A type alias gives a name you can reuse, and unlike a plain interface it can name a union of two shapes. An Uber trip alias can be a ride with kilometres or a reserve with a slot, and the sample prints both narrowed lines. If the name must say or, choose a type alias. If the name is only fields, an interface is a clear choice. The kind test is runtime narrowing of that compile-time union. The print shows which member survived. When you speak, keep a field list separate from a union name.
 
@@ -90,36 +50,7 @@ narrowed:reserve:18:00
 
 ## 2. Fields
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a rider name and the shape of a trip. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Fields
-subtitle: Like Uber showing how an optional phone and a copy rule work
-nodes: Mark | Absent | Present
-captions: question | missing | digits
-pill: ok | focus
-step: 1. Mark | A question mark makes the field optional. | focus: 0
-step: 2. Absent | When the phone is absent the sample prints missing. | focus: 1
-step: 3. Present | Only a non-empty string becomes the phone. | focus: 2
-:::
-
 ### 2.1 An optional phone
-
-:::steps
-title: An optional phone
-subtitle: Like Uber and An optional phone
-nodes: Mark | Absent | Present
-captions: question | missing | digits
-pill: ok | focus
-step: 1. Mark | A question mark makes the field optional. | focus: 0
-step: 2. Absent | When the phone is absent the sample prints missing. | focus: 1
-step: 3. Present | Only a non-empty string becomes the phone. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand An optional field. An optional field may be left out, so its type is the declared type or a missing value, and you narrow before use. An Uber card prints narrowed:Asha:90000 when the phone is present, and narrowed:Ravi:missing when the field is absent. Call the function once with a phone and once without. Two different prints mean the narrow saw both shapes. The question mark is compile time. The typeof test is runtime. You need both when the value can arrive half-filled from a form. When you speak, keep the question mark separate from the runtime test.
 
@@ -147,53 +78,13 @@ narrowed:Ravi:missing
 
 ### 2.2 Copy instead of mutate
 
-:::steps
-title: Copy instead of mutate
-subtitle: Like Uber and Copy instead of mutate
-nodes: Old | Copy | const
-captions: shared | new | binding
-pill: ok | focus
-step: 1. Old | Two screens can share the old object. | focus: 0
-step: 2. Copy | The change is written on a new object. | focus: 1
-step: 3. const | const only stops a new binding, not the fields. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is A readonly habit. A readonly habit means you do not change fields on a shared object. You copy it and change the copy. An Uber profile that gains one trip should return a new rider object, so a receipt screen still sees the old count until it refreshes. If two variables point at one object, a field write shows up in both. A copy keeps the other view stable. const does not give you this. It stops you from rebinding the name, and the fields inside remain writable in plain JavaScript. When you speak, keep const separate from a new object.
 
 In review, hunt for this pattern first. A function updates rider.trips on the object it received, because that felt shorter. The caller still holds that object, so a hidden write changes a screen the function did not mention. Return a new object with the new count, and leave the argument as it arrived. A trip counter that returns a copy lets the map and the receipt update on purpose, not by surprise. I copy a shared rider before I change a field, because const alone does not protect the inside.
 
 ## 3. Which name to pick
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a rider name and the shape of a trip. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Which name to pick
-subtitle: Like Uber showing an interface for an object and a type for a union
-nodes: Fields | Read | Check
-captions: list | easy | required
-pill: ok | focus
-step: 1. Fields | When you only have fields, an interface is clear. | focus: 0
-step: 2. Read | A reader sees the shape in one place. | focus: 1
-step: 3. Check | A missing required field gets marked. | focus: 2
-:::
-
 ### 3.1 An interface for an object
-
-:::steps
-title: An interface for an object
-subtitle: Like Uber and An interface for an object
-nodes: Fields | Read | Check
-captions: list | easy | required
-pill: ok | focus
-step: 1. Fields | When you only have fields, an interface is clear. | focus: 0
-step: 2. Read | A reader sees the shape in one place. | focus: 1
-step: 3. Check | A missing required field gets marked. | focus: 2
-:::
 
 Prefer an interface is the idea to name first. Prefer an interface when you are naming a single object shape that other code will fill in field by field. An Uber rider, a driver, and a car can each be an interface, because each one is a bag of fields rather than an or. If you can point at fields and you never need the word or, the interface is the simpler name. Two interface blocks with the same name merge in TypeScript. Beginners should still keep one block so the shape stays easy to read. When you speak, keep one block separate from a merged surprise.
 
@@ -201,70 +92,19 @@ Retire this slip before it becomes a habit. The same interface name is opened in
 
 ### 3.2 A type for a union
 
-:::steps
-title: A type for a union
-subtitle: Like Uber and A type for a union
-nodes: Or | Tag | Read
-captions: alias | kind | inside
-pill: ok | focus
-step: 1. Or | When there is an or, a type alias is the name. | focus: 0
-step: 2. Tag | A tag is how you pick the member. | focus: 1
-step: 3. Read | A member's field is read inside the branch. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Union needs a type. When the value is one shape or another, a type alias is the tool that can name that union in one place. An Uber trip that is a live ride or a reservation is a type alias, and the sample narrows it with kind. Try to write that or inside an interface. You will want a type alias as soon as the word or appears. You can still use interfaces for the two members. The alias only names the choice between them. When you speak, keep member interfaces separate from the union alias.
 
 Say the trap out loud so you can hear it. The union is left unnamed, and the same or is copied at every function boundary. A copied union drifts. One function adds a member and the others keep the old list. Name the union once with a type alias and reuse that name at each boundary. Ride or reserve should be one alias so a new delivery member is added in a single place. I name a union once. Copying the or at every function is how a member gets forgotten.
 
 ## 4. Extra and missing
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a rider name and the shape of a trip. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Extra and missing
-subtitle: Like Uber showing how a missing field and an extra field show up
-nodes: Need | Mark | Run
-captions: name | editor | later
-pill: ok | focus
-step: 1. Need | A required field has to be there. | focus: 0
-step: 2. Mark | The gap is marked in the editor. | focus: 1
-step: 3. Run | At runtime an absent key is undefined. | focus: 2
-:::
-
 ### 4.1 A missing field
-
-:::steps
-title: A missing field
-subtitle: Like Uber and A missing field
-nodes: Need | Mark | Run
-captions: name | editor | later
-pill: ok | focus
-step: 1. Need | A required field has to be there. | focus: 0
-step: 2. Mark | The gap is marked in the editor. | focus: 1
-step: 3. Run | At runtime an absent key is undefined. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A missing field. A missing required field is a compile-time error on the object you are building, before any screen renders. An Uber rider object without a name is marked in the editor, so the map never has to guess a title. Compare that with a key the type never mentioned. At runtime JavaScript still returns undefined for it. The checker saves you from the missing required field. It cannot see a key that a server adds after the build. When you speak, keep a required gap separate from a late key.
 
 Write the wrong move down, then replace it. The code reads rider.city because some payloads had a city, even though the interface has no city. JavaScript returns undefined instead of throwing, so the blank city looks like an empty string waiting to happen. Add city to the shape if you mean to show it, or stop reading it. A pickup card that wants a city should put city on the rider or on the trip, as an optional field with a narrow. If I render a field, that field is on the shape. Undefined from a guess is not a city name.
 
 ### 4.2 An extra field
-
-:::steps
-title: An extra field
-subtitle: Like Uber and An extra field
-nodes: Fresh | Wider | Keep
-captions: object | variable | known
-pill: ok | focus
-step: 1. Fresh | An extra key shows up early on a fresh object. | focus: 0
-step: 2. Wider | A wider variable can sometimes be assigned. | focus: 1
-step: 3. Keep | Keep a key off the shape until you know what it means. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is An extra field. An extra field on a fresh object is often a typo, so the checker can mark a key that the shape did not list. An Uber rider written as a fresh object with a misspelled tripps field can be marked before that typo becomes a blank count. A variable that already has a wider type can sometimes be passed where the smaller shape is expected, because the known fields match. Do not memorise every assignability rule on day one. Remember that a fresh typo is the case you want the checker to catch. When you speak, keep a fresh typo separate from a wider variable.
 

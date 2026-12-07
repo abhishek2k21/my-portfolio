@@ -16,43 +16,19 @@ The examples are small so you can count on your fingers. The first array is `2, 
 
 In a backend these ideas show up in a running total on a bill, and in moving the last item of a queue to the front. Trace four slots cleanly first. A long list follows the same rule.
 
+:::diagram
+title: Index 0 is the first slot
+caption: Five values share one array. Slot 0 holds 4. The length is 5, so the last legal index is 4. Index 5 is outside the array.
+lane: [0] 4 | [1] 7 | [2] 3 | [3] 8 | [4] 5
+:::
+
 ## 1. Prefix sums
-
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: cart ki running total pehle se rakhta hai, taaki ek price range ek subtraction se nikal aaye.
-en: IRCTC stores a cart's running total so one price range comes out with a subtraction. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Cart prefix
-subtitle: Like IRCTC taking a range bill from cart prefix totals
-nodes: [2] | [3] | [6] | [10]
-captions: start | so far | so far | all
-pill: ok | one subtract
-step: 1. First item | The prefix is that item's price | focus: 0
-step: 2. Add forward | Left total plus this price | focus: 1
-step: 3. Range bill | The end minus the slot before the start | focus: 2
-step: 4. [10] | In "Cart prefix", [10] is the last stop, after [6]. The note "all" is what you check on this stop: [10] means all at this moment. | focus: 3
-:::
 
 Adding a range from scratch every time becomes expensive. A prefix keeps that sum in advance. One slot remembers the total up to here.
 
 Flipkart keeps a running total of a cart so a later question about a slice of prices does not walk the cart again. The sample numbers below are the chapter's own array, not a Flipkart receipt. The idea is the prefix.
 
 ### 1.1 Build the prefix
-
-:::steps
-title: Build the prefix
-subtitle: Like a worked trace of Build the prefix
-nodes: pre[i] | a[0] | a[i] | 2, 1, 3, 4
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. pre[i] | pre[i] means the sum from a[0] through a[i], including both ends. | focus: 0
-step: 2. a[0] | It is the accumulated total up to that point. | focus: 1
-step: 3. a[i] | Like a scoreboard that shows the total after each over, not the runs of that over alone. | focus: 2
-step: 4. 2, 1, 3, 4 | The next question comes out of the total. | focus: 3
-:::
 
 `pre[i]` means the sum from `a[0]` through `a[i]`, including both ends. It is not only `a[i]`. It is the accumulated total up to that point. Like a scoreboard that shows the total after each over, not the runs of that over alone. The next question comes out of the total. You do not count again from the start.
 
@@ -105,40 +81,9 @@ The first line is `pre[3]`. `2 + 1 + 3 + 4 = 10`. The second line is `pre[3] - p
 
 ## 2. Rotate
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: cart ki aakhri item ko front pe lata hai aur baaki items ko ek kadam right khiska hai.
-en: Uber moves the last cart item to the front and shift every other item one step to the right. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Right by one
-subtitle: Like Uber moving the last cart item to the front
-nodes: 4 | 1 | 2 | 3
-captions: front | shifted | shifted | end
-pill: ok | in place
-step: 1. Save the last | Hold 4 before any overwrite | focus: 0
-step: 2. Write from the end | Each slot takes its left neighbor | focus: 1
-step: 1. Front | The saved 4 lands at index 0 | focus: 0
-step: 3. 2 | In "Right by one", 2 sits between 1 and 3. The note "shifted" is what you check on this stop: 2 means shifted at this moment. | focus: 2
-step: 4. 3 | In "Right by one", 3 is the last stop, after 2. The note "end" is what you check on this stop: 3 means end at this moment. | focus: 3
-:::
-
 A right rotate by one means every value moves one index forward. The value that sat in the last slot comes to the front. The length of the array does not grow. Only the values turn.
 
 ### 2.1 Right by one
-
-:::steps
-title: Right by one
-subtitle: Like a worked trace of Right by one
-nodes: 1, 2, 3, 4 | 4, 1, 2, 3 | 4 | 3
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1, 2, 3, 4 | After a right rotate by one we want 4, 1, 2, 3. | focus: 0
-step: 2. 4, 1, 2, 3 | The 4 that was at index 3 is at index 0. | focus: 1
-step: 3. 4 | The 4 that was at index 3 is at index 0. | focus: 2
-step: 4. 3 | The same four are there, only their places changed. | focus: 3
-:::
 
 The array is `1, 2, 3, 4`. After a right rotate by one we want `4, 1, 2, 3`. The `4` that was at index `3` is at index `0`. The `1` that was at index `0` is at index `1`. `2` moves one step right. `3` moves one step right. No number is new. No number is deleted. The same four are there, only their places changed.
 
@@ -193,39 +138,9 @@ The starting line was `1, 2, 3, 4`. After a right rotate by one the line is `4, 
 
 ## 3. Habits
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: fixed cart mein sirf index 0 se length minus one tak likhe, kyunki ek aage wala slot hai hi nahi.
-en: Google Maps writes a fixed cart only from index 0 through length minus one, because the next slot does not exist. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Safe slots
-subtitle: Like Google Maps keeping cart indexes from 0 through the last slot
-nodes: [0] | [1] | [2] | [3]
-captions: ok | ok | ok | last
-pill: bad | no [4]
-step: 4. Length 4 | Valid indexes are 0, 1, 2, and 3 | focus: 3
-step: 2. One past the end | Slot 4 does not exist and crashes | focus: 1
-step: 3. Range edge | Remove the index one step before the start | focus: 2
-step: 1. [0] | In "Safe slots", [0] is the first stop, before [1]. The note "ok" is what you check on this stop: [0] means ok at this moment. | focus: 0
-:::
-
 These two programs do not teach new syntax. They catch two old mistakes. The size is fixed. The index slips by one.
 
 ### 3.1 Fixed size
-
-:::steps
-title: Fixed size
-subtitle: Like a worked trace of Fixed size
-nodes: new int[a.length] | a[4] | 4 | 0, 1, 2, 3
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. new int[a.length] | builds as many slots as exist right now. | focus: 0
-step: 2. a[4] | Four numbers, four slots. | focus: 1
-step: 3. 4 | You cannot write a[4] when the length is 4. | focus: 2
-step: 4. 0, 1, 2, 3 | A rotate does not open a fifth slot. | focus: 3
-:::
 
 `new int[a.length]` builds as many slots as exist right now. Four numbers, four slots. You cannot write `a[4]` when the length is `4`. The valid indexes are `0, 1, 2, 3`. A rotate does not open a fifth slot. It turns the values inside the four slots. A prefix also asks for the same length in a second tray. The longer tray does not grow by itself.
 
@@ -249,41 +164,9 @@ Run these mistakes once on paper. Build the prefix of `2, 1, 3, 4` yourself. The
 
 ## 4. Kadane's algorithm
 
-:::company
-name: Zomato
-hi: Zomato roz ke trip profit ki line se sabse bada lagatar hissa nikal hai. Kadane wahi running sum rakhta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
-en: Zomato scans a line of daily trip profit and keep the best consecutive stretch. Kadane keeps that running sum. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Best consecutive profit
-subtitle: Like Zomato choosing the best stretch of daily profit
-nodes: -2 | 1 | 6 | -1
-captions: start | restart | best window | all negative
-pill: ok | O(n)
-step: 1. Start | The first day is -2, and that is the best so far | focus: 0
-step: 1. Restart | 1 is better than joining it to -2 | focus: 0
-step: 4. Best window | 4, -1, 2 and 1 add up to 6 | focus: 3
-step: 4. All negative | Among -3, -1 and -2 the least bad is -1 | focus: 3
-step: 2. 1 | In "Best consecutive profit", 1 sits between -2 and 6. The note "restart" is what you check on this stop: 1 means restart at this moment. | focus: 1
-step: 3. 6 | In "Best consecutive profit", 6 sits between 1 and -1. The note "best window" is what you check on this stop: 6 means best window at this moment. | focus: 2
-:::
-
 Kadane finds the contiguous stretch of an array whose sum is the largest. Contiguous means no index in the middle may be skipped. The sum of the whole array is a different question. Here you may choose any start and any end, as long as the stretch between them stays whole.
 
 ### 4.1 The running sum
-
-:::steps
-title: The running sum
-subtitle: Like a worked trace of The running sum
-nodes: -2, 1, -3, 4, -1, 2, 1, -5,  | cur | best | -2
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. -2, 1, -3, 4, -1, 2, 1, -5, | is the sum of the stretch you are standing in. | focus: 0
-step: 2. cur | is the largest sum seen so far. | focus: 1
-step: 3. best | Both start at the first element, here -2. | focus: 2
-step: 4. -2 | At every later index there is one choice. | focus: 3
-:::
 
 The sample is `-2, 1, -3, 4, -1, 2, 1, -5, 4`. Remember two numbers. `cur` is the sum of the stretch you are standing in. `best` is the largest sum seen so far. Both start at the first element, here `-2`.
 
@@ -312,18 +195,6 @@ Every index is seen once. A nested loop that tries every start with every end is
 An empty array is not allowed for this method. Reading `a[0]` would crash. The caller should check the length first. On one element the loop never runs. That element is the best, even when it is negative.
 
 ### 4.2 All negative, and a zero
-
-:::steps
-title: All negative, and a zero
-subtitle: Like a worked trace of All negative, and a zero
-nodes: -3, -1, -2 | cur | best | -3
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. -3, -1, -2 | -3 + -1 is -4, which is smaller than -1 alone. | focus: 0
-step: 2. cur | best becomes -1, because -1 is larger than -3. | focus: 1
-step: 3. best | Alone, -2 is smaller, so cur becomes -2. | focus: 2
-step: 4. -3 | The shortcut "if the sum falls below zero, drop the stretch" is incomplete here. | focus: 3
-:::
 
 The second sample is `-3, -1, -2`. The first `cur` and `best` are `-3`. `-1` arrives. `-3 + -1` is `-4`, which is smaller than `-1` alone. `cur` becomes `-1`. `best` becomes `-1`, because `-1` is larger than `-3`. `-2` arrives. `-1 + -2` is `-3`. Alone, `-2` is smaller, so `cur` becomes `-2`. `best` stays at `-1`.
 

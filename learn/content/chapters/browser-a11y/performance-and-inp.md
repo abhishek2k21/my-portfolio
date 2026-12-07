@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Pay handler pressed st
 
 ## 1. Band
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a pay tap split into input delay, the handler, and paint. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Band
-subtitle: Jaise PhonePe good aur poor lesson inputs kaise bante hain dikhaye
-nodes: Good | Mid | Poor
-captions: 200 | 500 | 600
-pill: ok | focus
-step: 1. Good | 200 tak good hai. | focus: 0
-step: 2. Mid | 500 tak needs-work hai. | focus: 1
-step: 3. Poor | 600 poor hai. | focus: 2
-:::
-
 ### 1.1 Seema
-
-:::steps
-title: Seema
-subtitle: Jaise PhonePe aur Seema
-nodes: Good | Mid | Poor
-captions: 200 | 500 | 600
-pill: ok | focus
-step: 1. Good | 200 tak good hai. | focus: 0
-step: 2. Mid | 500 tak needs-work hai. | focus: 1
-step: 3. Poor | 600 poor hai. | focus: 2
-:::
 
 The bands woh idea hai jiska naam pehle lena chahiye. Public guidance: 200 milliseconds ya kam good hai, usse upar aur 500 tak needs work hai, aur 500 se upar poor hai. Lesson 180, 200, aur 600 ke liye good, good, aur poor print karta hai. 200 khud is check mein good hai kyunki test less than or equal hai. Kaho source public guidance hai. Sample ko company dashboard se mat jodo. Bolte waqt good ko poor se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -76,53 +47,13 @@ poor
 
 ### 1.2 Feedback
 
-:::steps
-title: Feedback
-subtitle: Jaise PhonePe aur Feedback
-nodes: Press | Work | Receipt
-captions: now | later | after
-pill: ok | focus
-step: 1. Press | Pressed state turant dikhta hai. | focus: 0
-step: 2. Work | Bhaari kaam baad mein hota hai. | focus: 1
-step: 3. Receipt | Receipt us feedback ke baad aa sakti hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Early feedback hai. Agla paint khatam receipt hona zaroori nahi. Pressed ya pending state interaction ka response ginata hai. PhonePe server ke jawab se pehle Pay ko pending paint kar sakta hai. Pending doosre tap ko band kare taaki user do baar pay na kare. Server wait INP nahi hai agar pending paint ho chuka ho. Bolte waqt pending paint ko receipt se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Button server ke return tak sthir rehta hai, isliye tap ignore hua lagta hai. Agla paint network ka intezar karta raha. Tap pe pending paint karo, phir server reply pe update karo. PhonePe Pay tap pe badle, sirf receipt aane pe nahi. Main tap pe response paint karta hoon. Receipt baad mein aa sakti hai.
 
 ## 2. Teen delays
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a pay tap split into input delay, the handler, and paint. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Teen delays
-subtitle: Jaise PhonePe input handler aur paint alag kaise hain dikhaye
-nodes: Input | Handler | Other
-captions: task | work | no
-pill: ok | focus
-step: 1. Input | Long task input delay hai. | focus: 0
-step: 2. Handler | Handler ka apna delay hai. | focus: 1
-step: 3. Other | layout is list mein rejected hai. | focus: 2
-:::
-
 ### 2.1 Causes
-
-:::steps
-title: Causes
-subtitle: Jaise PhonePe aur Causes
-nodes: Input | Handler | Other
-captions: task | work | no
-pill: ok | focus
-step: 1. Input | Long task input delay hai. | focus: 0
-step: 2. Handler | Handler ka apna delay hai. | focus: 1
-step: 3. Other | layout is list mein rejected hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three parts kya hai. Input delay busy main thread hai usse pehle ki aapka code chale. Handler delay aapka click function hai. Presentation delay uske baad ka paint hai. PhonePe delay:input, delay:handler, aur layout ke liye rejected print karta hai. Layout handler ka hissa ban sakta hai agar click ke andar box size padho. Yeh chaarva raaz nahi hai. Kaho kaun sa hissa trace karoge. Bolte waqt input delay ko handler delay se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -154,53 +85,13 @@ rejected
 
 ### 2.2 Handler
 
-:::steps
-title: Handler
-subtitle: Jaise PhonePe aur Handler
-nodes: First | Later | Read
-captions: paint | sort | avoid
-pill: ok | focus
-step: 1. First | Pehle chhota UI change karo. | focus: 0
-step: 2. Later | Sort baad mein chalao. | focus: 1
-step: 3. Read | Click ke andar layout mat padho. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The handler hai. Click function chhota rakho. Feedback paint karo, phir bhaari kaam schedule karo. Usi turn mein layout mat padho. PhonePe button ko pending mark kar sakta hai aur history ko paint ke baad sort kar sakta hai. Jo handler return se pehle hazaar rows banaye woh delay:handler hoga. Chunks ke beech mein yield karo taaki input aa sake. Bolte waqt chhota handler ko sort se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Click button badalne se pehle poora statement compute karta hai. Paint handler ke kaam ka intezar karta raha. Button update karo, phir compute karo. PhonePe Pay ko statement build ka intezar nahi karna chahiye. Handler pehle paint karta hai aur bhaari kaam baad mein karta hai.
 
 ## 3. Paint
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a pay tap split into input delay, the handler, and paint. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Paint
-subtitle: Jaise PhonePe handler ke baad screen kaise late hoti hai dikhaye
-nodes: After | Small | Whole
-captions: handler | part | slow
-pill: ok | focus
-step: 1. After | Paint handler ke baad aata hai. | focus: 0
-step: 2. Small | Chhota hisaa jaldi paint hota hai. | focus: 1
-step: 3. Whole | Poori page ka style change dheema hai. | focus: 2
-:::
-
 ### 3.1 Presentation
-
-:::steps
-title: Presentation
-subtitle: Jaise PhonePe aur Presentation
-nodes: After | Small | Whole
-captions: handler | part | slow
-pill: ok | focus
-step: 1. After | Paint handler ke baad aata hai. | focus: 0
-step: 2. Small | Chhota hisaa jaldi paint hota hai. | focus: 1
-step: 3. Whole | Poori page ka style change dheema hai. | focus: 2
-:::
 
 Presentation delay woh idea hai jiska naam pehle lena chahiye. Presentation delay handler ke ant se paint tak ka wait hai. Bahut bada style change us wait ko lamba karta hai. PhonePe button ka colour badal sakta hai bina poore wallet page ko restyle kiye. delay:paint wahi hissa hai. Yeh network nahi hai. Chhota update prefer karo jise browser tez paint kar sake. Bolte waqt chhota paint ko poora restyle se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -208,70 +99,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Tap document pe class 
 
 ### 3.2 Trace
 
-:::steps
-title: Trace
-subtitle: Jaise PhonePe aur Trace
-nodes: Part | Measure | Guess
-captions: name | trace | no
-pill: ok | focus
-step: 1. Part | Pehle hissa ka naam lo. | focus: 0
-step: 2. Measure | Asli number trace se aata hai. | focus: 1
-step: 3. Guess | Guess company score nahi hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A trace hai. Trace input delay, handler time, aur paint dikhati hai. Bands public hain. App ka number woh hai jo trace kahe, guess nahi. PhonePe tap ke liye main teen hisse trace karunga aur unhe public bands se compare karunga. Is check ke liye slow phone fast laptop se zyada matter karta hai. Agar thread busy ho, network ko ilzaam dekar shuru mat karo. Bolte waqt trace ko guess se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Jawab kehta hai pay button poor hai kyunki sample mein 600 tha. 600 lesson input tha poor band dikhane ke liye. Kaho measure karoge, aur kaho kaun sa delay kaatoge. PhonePe answer pending paint aur tukdon wale kaam ki tarah mazboot hai. Main public bands aur trace use karta hoon. App ka INP invent nahi karta.
 
 ## 4. Kaise bolein
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a pay tap split into input delay, the handler, and paint. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise PhonePe inp ko teen delays mein kaise bolein dikhaye
-nodes: Name | Band | Split
-captions: inp | public | three
-pill: ok | focus
-step: 1. Name | INP ko tap se paint tak kaho. | focus: 0
-step: 2. Band | 200ms public good band hai. | focus: 1
-step: 3. Split | Delay ko teen hisson mein todo. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise PhonePe aur Teen points
-nodes: Name | Band | Split
-captions: inp | public | three
-pill: ok | focus
-step: 1. Name | INP ko tap se paint tak kaho. | focus: 0
-step: 2. Band | 200ms public good band hai. | focus: 1
-step: 3. Split | Delay ko teen hisson mein todo. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. INP define karo, public good band ka zikr karo, aur input, handler, aur paint ka naam lo. PhonePe ki do files bands aur delay labels dikhati hain. Agar woh poochein user ko kya dikhe, to jaldi pending paint jod do. Company millisecond quote karne se pehle ruk jao. Bolte waqt band ko app score se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai hum INP optimize karenge aur kabhi nahi kehta kaun sa delay. Teen hisse hi design hain. Input, handler, ya paint chuno aur fix kaho. PhonePe tap answer ko pending paint aur tukdon wala kaam kehna chahiye. INP tap se next paint hai. Main kehta hoon kaun sa delay kaatunga.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise PhonePe aur Model
-nodes: Labels | Trace | Comment
-captions: band | real | node
-pill: ok | focus
-step: 1. Labels | Model band aur cause print karta hai. | focus: 0
-step: 2. Trace | Asli trace alag kaam hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files lesson millisecond aur delay kind classify karti hain. Yeh phone record nahi karti. InpBand.js aur InpCause.js PhonePe lesson hain. 180 ke liye good ka matlab input public band ke andar hai. Asli check mein slow phone trace karoge aur 200 milliseconds se compare karoge. Bolte waqt label ko trace se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

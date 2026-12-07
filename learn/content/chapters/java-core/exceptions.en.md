@@ -18,36 +18,7 @@ Run the programs with your eyes first. Think about which line will print and whi
 
 ## 1. What an exception is
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: failed payment normal return ki jagah exception throw karta hai.
-en: Google Maps throws an exception when a payment fails instead of returning a normal number. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: A failed payment throws
-subtitle: Like Google Maps throwing when a payment is larger than the balance
-nodes: balance | throw | catch
-captions: 100 left | not enough | app handles
-pill: warn | blocked
-step: 1. The amount is above the balance | take throws an exception | focus: 0
-step: 2. The app catches it | ok is skipped and blocked is shown | focus: 1
-step: 3. catch | In "A failed payment throws", catch is the last stop, after throw. The note "app handles" is what you check on this stop: catch means app handles at this moment. | focus: 2
-:::
-
 ### 1.1 Not a normal return
-
-:::steps
-title: Not a normal return
-subtitle: Like a worked trace of Not a normal return
-nodes: take(100, 40) | take(100, 140) | -1 | throw
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. take(100, 40) | A normal return is the method's planned answer. | focus: 0
-step: 2. take(100, 140) | returns 60, because 40 can be taken out of 100. | focus: 1
-step: 3. -1 | Returning minus 40 would be the lie that the amount was taken. | focus: 2
-step: 4. throw | A caller can also forget some magic -1. | focus: 3
-:::
 
 A normal return is the method's planned answer. `take(100, 40)` returns 60, because 40 can be taken out of 100. `take(100, 140)` has no correct number. Returning minus 40 would be the lie that the amount was taken. A caller can also forget some magic `-1`. `throw` closes that path and sends an object upward.
 
@@ -100,36 +71,7 @@ Catching `Throwable` is an even larger net, because `Error` falls into it too. L
 
 ## 2. try catch finally
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: app failed payment ko catch karke user ko blocked dikha hai.
-en: Zomato catches a failed payment and show the user that the payment was blocked. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Catch what you expect
-subtitle: Like Zomato catching only the payment exception it expects
-nodes: try | catch | finally
-captions: risky lines | expected type | cleanup
-pill: warn | handled
-step: 1. try wraps the throw | Only the matching catch runs | focus: 0
-step: 3. finally runs on both paths | Close the resource and do not write an empty catch | focus: 2
-step: 2. catch | In "Catch what you expect", catch sits between try and finally. The note "expected type" is what you check on this stop: catch means expected type at this moment. | focus: 1
-:::
-
 ### 2.1 catch the type you expect
-
-:::steps
-title: catch the type you expect
-subtitle: Like a worked trace of catch the type you expect
-nodes: try | catch | ex | getMessage()
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. try | wraps the lines from which an exception can arrive. | focus: 0
-step: 2. catch | The name, such as ex, is a variable for that object. | focus: 1
-step: 3. ex | On it you get and the name of the type. | focus: 2
-step: 4. getMessage() | The catch runs only when an exception of that type, or of a child type, arrives inside the try. | focus: 3
-:::
 
 `try` wraps the lines from which an exception can arrive. `catch` names that type. The name, such as `ex`, is a variable for that object. On it you get `getMessage()` and the name of the type. The catch runs only when an exception of that type, or of a child type, arrives inside the try. If no exception arrives, the catch is skipped.
 
@@ -201,36 +143,7 @@ In Java, `try-with-resources` is a newer spelling when the resource is `Closeabl
 
 ## 3. throw and throws
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: method throws se caller ko bata hai ki payment fail ho hai.
-en: Swiggy puts throws on a method so the caller knows the payment may fail. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: throw versus throws
-subtitle: Like Swiggy making a low balance a checked exception
-nodes: throw | throws | LowBalance
-captions: send now | method promise | custom type
-pill: warn | low
-step: 1. throw sends the object now | The rest of the method does not return | focus: 0
-step: 2. throws sits on the signature | main must catch it or the compile stops | focus: 1
-step: 3. LowBalance | In "throw versus throws", LowBalance is the last stop, after throws. The note "custom type" is what you check on this stop: LowBalance means custom type at this moment. | focus: 2
-:::
-
 ### 3.1 Unchecked
-
-:::steps
-title: Unchecked
-subtitle: Like a worked trace of Unchecked
-nodes: throw | throws | RuntimeException | IllegalArgumentException
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. throw | creates an exception and sends it now. | focus: 0
-step: 2. throws | is written on the method's signature and tells the caller that this method can throw that exception. | focus: 1
-step: 3. RuntimeException | The two spellings sit next to each other. | focus: 2
-step: 4. IllegalArgumentException | is the action of one line. | focus: 3
-:::
 
 `throw` creates an exception and sends it now. `throws` is written on the method's signature and tells the caller that this method can throw that exception. The two spellings sit next to each other. The work is different. `throw` is the action of one line. `throws` is a promise of the whole method.
 
@@ -243,18 +156,6 @@ Unchecked is used for a programmer's mistake or a broken precondition. A negativ
 Keep the message useful. `"not enough"` tells the reader which rule broke. `"error"` or `"exception"` is a useless message, because the type already says this is an exception. The word shown to the user can be different, such as `blocked`. The real message should stay in the log. This program chose `blocked` on the screen. In an interview you can say both layers: a stable line for the user, and the exception's message for the log.
 
 ### 3.2 Checked and a custom exception
-
-:::steps
-title: Checked and a custom exception
-subtitle: Like a worked trace of Checked and a custom exception
-nodes: Exception | RuntimeException | throws | LowBalance
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Exception | A checked exception extends Exception and does not extend RuntimeException. | focus: 0
-step: 2. RuntimeException | The compiler tells the caller: catch it, or write it in your throws. | focus: 1
-step: 3. throws | main will not compile without a try, unless main itself writes throws LowBalance. | focus: 2
-step: 4. LowBalance | The first call prints 50, the balance left after a safe withdrawal. | focus: 3
-:::
 
 A checked exception extends `Exception` and does not extend `RuntimeException`. The compiler tells the caller: catch it, or write it in your `throws`. `LowBalance` is that kind of class. `take` has `throws LowBalance` written on it. `main` will not compile without a try, unless `main` itself writes `throws LowBalance`.
 

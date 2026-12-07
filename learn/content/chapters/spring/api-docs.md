@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Contract file, Example aur required, Doc drift,
 
 ## 1. Contract file
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Contract file
-subtitle: Jaise Razorpay order 12 ka path contract mein ho dikhaye
-nodes: Path | Method | Example
-captions: /orders/{id} | get | 12 and 100
-pill: ok | focus
-step: 1. Path | Order 12 aur amount 100 is node Path pe rakho. Path resource dikhata hai aur method action. Dono milkar operation hote hain. | focus: 0
-step: 2. Method | Ab Method pe jao aur sample chalao. get /orders/{id} ka example id 12 aur amount 100 hai. | focus: 1
-step: 3. Example | Akhiri node Example pe boundary check karo. POST aur GET ko ek hi path pe likhoge to dono ko alag operation ki tarah likho, ek mein mat ghulao. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Contract file woh document hai jise client aur server dono maanen. Yeh wiki paragraph nahi hai. Execution chhoti hai: order 12, amount 100. GET /orders/{id} example id 12 aur amount 100 dikhata hai. Uske baad Contract file woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Contract ke bina client har field try karke seekhta hai aur production pe toot ta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Contract file kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Path aur method
-
-:::steps
-title: Path aur method
-subtitle: Jaise Razorpay aur Path aur method
-nodes: Path | Method | Example
-captions: /orders/{id} | get | 12 and 100
-pill: ok | focus
-step: 1. Path | Order 12 aur amount 100 is node Path pe rakho. Path resource dikhata hai aur method action. Dono milkar operation hote hain. | focus: 0
-step: 2. Method | Ab Method pe jao aur sample chalao. get /orders/{id} ka example id 12 aur amount 100 hai. | focus: 1
-step: 3. Example | Akhiri node Example pe boundary check karo. POST aur GET ko ek hi path pe likhoge to dono ko alag operation ki tarah likho, ek mein mat ghulao. | focus: 2
-:::
 
 Path aur method ka matlab yeh hai. Path resource dikhata hai aur method action. Dono milkar operation hote hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. get /orders/{id} ka example id 12 aur amount 100 hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -74,40 +45,11 @@ get /orders/{id} example id 12 amount 100
 
 ### 1.2 Schema
 
-:::steps
-title: Schema
-subtitle: Jaise Razorpay aur Schema
-nodes: Field | Type | Example
-captions: amount | integer | 100
-pill: ok | focus
-step: 1. Field | Order 12 aur amount 100 is node Field pe rakho. Schema field ka type batata hai. Amount integer hai, string nahi. | focus: 0
-step: 2. Type | Ab Type pe jao aur sample chalao. Order 12 ke example mein amount 100 number hai, quotes wala text nahi. | focus: 1
-step: 3. Example | Akhiri node Example pe boundary check karo. Type galat ho to generated client compile to ho jata hai lekin runtime pe fail hota hai. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ke example mein amount 100 number hai, quotes wala text nahi. Is walk ka naam Schema hai. Schema field ka type batata hai. Amount integer hai, string nahi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Type galat ho to generated client compile to ho jata hai lekin runtime pe fail hota hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Schema ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Example aur required
-
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Example aur required
-subtitle: Jaise Razorpay order 12 ka amount required ho dikhaye
-nodes: Id | Amount | Sample
-captions: 12 | 100 | one row
-pill: ok | focus
-step: 1. Id | Order 12 aur amount 100 is node Id pe rakho. Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake. | focus: 0
-step: 2. Amount | Ab Amount pe jao aur sample chalao. Example id 12 aur amount 100 ek hi order ki kahani hai, do alag samples nahi. | focus: 1
-step: 3. Sample | Akhiri node Sample pe boundary check karo. Example mein asli customer ka phone ya email mat daalo. Fake 12 aur 100 kaafi hain. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Example ek sample hai. Required ka matlab hai field gayab ho to request invalid hai. Hisaab ya status check zor se bolo. Id 12 ke saath amount missing ho to order 12 invalid hai. Amount 100 hone pe valid hai. Amount 100 wala yeh concrete line hi Example aur required padhne ka matlab hai.
 
@@ -115,33 +57,11 @@ Page band karne se pehle break bina dekhe bolo. Example mein optional field ko r
 
 ### 2.1 Example id aur amount
 
-:::steps
-title: Example id aur amount
-subtitle: Jaise Razorpay aur Example id aur amount
-nodes: Id | Amount | Sample
-captions: 12 | 100 | one row
-pill: ok | focus
-step: 1. Id | Order 12 aur amount 100 is node Id pe rakho. Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake. | focus: 0
-step: 2. Amount | Ab Amount pe jao aur sample chalao. Example id 12 aur amount 100 ek hi order ki kahani hai, do alag samples nahi. | focus: 1
-step: 3. Sample | Akhiri node Sample pe boundary check karo. Example mein asli customer ka phone ya email mat daalo. Fake 12 aur 100 kaafi hain. | focus: 2
-:::
-
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake. Safe walk mein order 12 aur amount 100 hai. Example id 12 aur amount 100 ek hi order ki kahani hai, do alag samples nahi. Yahi Example id aur amount hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Example mein asli customer ka phone ya email mat daalo. Fake 12 aur 100 kaafi hain. Amount 100 ko Example id aur amount ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Required field
-
-:::steps
-title: Required field
-subtitle: Jaise Razorpay aur Required field
-nodes: Present | Missing | Result
-captions: 100 ok | no amount | invalid
-pill: ok | focus
-step: 1. Present | Order 12 aur amount 100 is node Present pe rakho. Required field ke bina server ko guess nahi karna chahiye. Use reject karo. | focus: 0
-step: 2. Missing | Ab Missing pe jao aur sample chalao. Order 12 ke liye amount missing ho to error missing amount hai, default 100 nahi. | focus: 1
-step: 3. Result | Akhiri node Result pe boundary check karo. Required ko sirf doc mein likhoge aur code mein check nahi karoge to contract jhoot hoga. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ke liye amount missing ho to error missing amount hai, default 100 nahi. Right side pe naam Required field likho. Required field ke bina server ko guess nahi karna chahiye. Use reject karo. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -167,40 +87,11 @@ missing amount for order 12
 
 ## 3. Doc drift
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Doc drift
-subtitle: Jaise Razorpay order 12 ka code badla, doc nahi dikhaye
-nodes: Code | Doc | Client
-captions: new shape | old shape | breaks
-pill: ok | focus
-step: 1. Code | Order 12 aur amount 100 is node Code pe rakho. Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega. | focus: 0
-step: 2. Doc | Ab Doc pe jao aur sample chalao. Order 12 ki amount 100 doc mein required hai aur code mein optional ho gayi, to drift ho chuki hai. | focus: 1
-step: 3. Client | Akhiri node Client pe boundary check karo. Drift ko review mein tab pakad sakte ho jab doc ka diff bhi pull request mein ho. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Code amount 100 ko string bana de aur doc integer dikhaye, to order 12 ka client toot jayega. Is walk ka naam Doc drift hai. Drift ka matlab hai code aur document alag ho gaye. Client document padh kar galat call banata hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Sirf release ke baad doc update karna bhool jata hai. Doc ko usi change ka hissa banao. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Doc drift ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Code badla doc nahi
-
-:::steps
-title: Code badla doc nahi
-subtitle: Jaise Razorpay aur Code badla doc nahi
-nodes: Code | Doc | Client
-captions: new shape | old shape | breaks
-pill: ok | focus
-step: 1. Code | Order 12 aur amount 100 is node Code pe rakho. Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega. | focus: 0
-step: 2. Doc | Ab Doc pe jao aur sample chalao. Order 12 ki amount 100 doc mein required hai aur code mein optional ho gayi, to drift ho chuki hai. | focus: 1
-step: 3. Client | Akhiri node Client pe boundary check karo. Drift ko review mein tab pakad sakte ho jab doc ka diff bhi pull request mein ho. | focus: 2
-:::
 
 Reviewer poochta hai ki Code badla doc nahi ek request pe kya badalta hai. Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega. Jawab sample se do, arrow wale diagram se nahi. Order 12 ki amount 100 doc mein required hai aur code mein optional ho gayi, to drift ho chuki hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
@@ -208,40 +99,11 @@ Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Code badla doc nah
 
 ### 3.2 Code se generate
 
-:::steps
-title: Code se generate
-subtitle: Jaise Razorpay aur Code se generate
-nodes: Code | Tool | File
-captions: source | springdoc style | openapi
-pill: ok | focus
-step: 1. Code | Order 12 aur amount 100 is node Code pe rakho. Generate karne ka matlab hai document code ke annotations se bane, haath se copy na ho. | focus: 0
-step: 2. Tool | Ab Tool pe jao aur sample chalao. Order 12 amount 100 wala example annotation mein ho to file usi se update hoti hai. | focus: 1
-step: 3. File | Akhiri node File pe boundary check karo. Generated file ko haath se edit karoge to agli generate use mita degi. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Generate karne ka matlab hai document code ke annotations se bane, haath se copy na ho. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 wala example annotation mein ho to file usi se update hoti hai. Uske baad Code se generate woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Generated file ko haath se edit karoge to agli generate use mita degi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Code se generate kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ## 4. Client use
-
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Client use
-subtitle: Jaise Razorpay order 12 ka client contract padhe dikhaye
-nodes: Doc | Types | UI
-captions: openapi | amount number | form
-pill: ok | focus
-step: 1. Doc | Order 12 aur amount 100 is node Doc pe rakho. Front end contract se form banata hai. Amount number input hona chahiye, free text nahi. | focus: 0
-step: 2. Types | Ab Types pe jao aur sample chalao. Order 12 ke form mein amount 100 number hai, isliye user letters nahi bhej pata. | focus: 1
-step: 3. UI | Akhiri node UI pe boundary check karo. Purana cached contract naya server tod deta hai. Version ya date dikhao. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Client order 12 bhejta hai aur amount 100 integer samajhta hai. Right side pe naam Client use likho. Client contract se URL, type, aur required field padhta hai. Galat type runtime pe fail hoti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -249,33 +111,11 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Extra f
 
 ### 4.1 Front end contract padhe
 
-:::steps
-title: Front end contract padhe
-subtitle: Jaise Razorpay aur Front end contract padhe
-nodes: Doc | Types | UI
-captions: openapi | amount number | form
-pill: ok | focus
-step: 1. Doc | Order 12 aur amount 100 is node Doc pe rakho. Front end contract se form banata hai. Amount number input hona chahiye, free text nahi. | focus: 0
-step: 2. Types | Ab Types pe jao aur sample chalao. Order 12 ke form mein amount 100 number hai, isliye user letters nahi bhej pata. | focus: 1
-step: 3. UI | Akhiri node UI pe boundary check karo. Purana cached contract naya server tod deta hai. Version ya date dikhao. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Front end contract padhe hai. Front end contract se form banata hai. Amount number input hona chahiye, free text nahi. Order 12 ke form mein amount 100 number hai, isliye user letters nahi bhej pata. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Purana cached contract naya server tod deta hai. Version ya date dikhao. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Front end contract padhe ko handle karna hai. Naam Front end contract padhe ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 Galat type
-
-:::steps
-title: Galat type
-subtitle: Jaise Razorpay aur Galat type
-nodes: Doc | Send | Fail
-captions: integer | text 100 | 400
-pill: ok | focus
-step: 1. Doc | Order 12 aur amount 100 is node Doc pe rakho. Galat type tab hota hai jab client string bheje aur server integer maange. | focus: 0
-step: 2. Send | Ab Send pe jao aur sample chalao. Order 12 ke liye amount 100 ko text bhejoge to server 400 de sakta hai. | focus: 1
-step: 3. Fail | Akhiri node Fail pe boundary check karo. Client generator purana spec use kare to naye required field ko bhool jayega. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Galat type tab hota hai jab client string bheje aur server integer maange. Hisaab ya status check zor se bolo. Order 12 ke liye amount 100 ko text bhejoge to server 400 de sakta hai. Amount 100 wala yeh concrete line hi Galat type padhne ka matlab hai.
 

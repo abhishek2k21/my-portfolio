@@ -20,38 +20,19 @@ A folder tree, a tree of comment replies, and an office reporting tree are cousi
 
 Amazon keeps a catalog in this shape: one root category, then a left branch and a right branch. That is a public way to picture a tree. It is not a claim about a private Amazon catalog, and it is not a private Amazon number.
 
+:::diagram
+title: Root, then left, then right
+caption: Preorder visits 1 first, then the whole left side 2, 4, 5, then the right child 3. Both 4 and 5 are children of 2.
+node: 1 | 1
+node: 2 | 2 | 1
+node: 3 | 3 | 1
+node: 4 | 4 | 2
+node: 5 | 5 | 2
+:::
+
 ## 1. A binary tree
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: category tree ek root se left branch aur right branch mein ja hai.
-en: Swiggy keeps a category tree with one root, a left branch, and a right branch. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Category tree
-subtitle: Like Swiggy, a category sits at the root with a left and a right
-nodes: Root | Left | Right
-captions: top category | one branch | other branch
-pill: ok | tree
-step: 1. Root | The top category has no parent | focus: 0
-step: 2. Two children | Each side holds a category or is null | focus: 1
-step: 3. Right | In "Category tree", Right is the last stop, after Left. The note "other branch" is what you check on this stop: Right means other branch at this moment. | focus: 2
-:::
-
 ### 1.1 Root and children
-
-:::steps
-title: Root and children
-subtitle: Like a worked trace of Root and children
-nodes: TreeNode | value | left | right
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. TreeNode | In a binary tree every node has one value, and at most two children: left and right. | focus: 0
-step: 2. value | That limit is what the word binary means here. | focus: 1
-step: 3. left | Three children are not allowed in this shape. | focus: 2
-step: 4. right | Zero children are allowed too. | focus: 3
-:::
 
 In a binary tree every node has one value, and at most two children: left and right. That limit is what the word binary means here. Three children are not allowed in this shape. One child is allowed. Zero children are allowed too. A node with zero children can be called a leaf. In this tree, 4 is a leaf, and 3 is a leaf as well.
 
@@ -89,36 +70,7 @@ Do not treat this as a small detail you can skip. Later, a binary search tree, a
 
 ## 2. Depth-first walks
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: category tree ek branch ko poora padh kar phir doosri branch shuru karta hai.
-en: Netflix finishes one category branch before it starts the next branch. That is a depth-first walk, not a private Netflix number. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Depth-first categories
-subtitle: Like Netflix, one whole branch is finished first
-nodes: Category | Left branch | Right branch
-captions: current | finish this | then the other
-pill: ok | order
-step: 1. Preorder | Write the category, then the left branch, then the right branch | focus: 0
-step: 2. Inorder | Finish the left branch, then write the category, then the right branch | focus: 1
-step: 3. Right branch | In "Depth-first categories", Right branch is the last stop, after Left branch. The note "then the other" is what you check on this stop: Right branch means then the other at this moment. | focus: 2
-:::
-
 ### 2.1 Preorder
-
-:::steps
-title: Preorder
-subtitle: Like a worked trace of Preorder
-nodes: pre | StringBuilder | pre(n.left, sb) | pre(n.right, sb)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. pre | Depth-first means you go down one path to the end, and you start the other path only after that end has arrived. | focus: 0
-step: 2. StringBuilder | Preorder has three steps. | focus: 1
-step: 3. pre(n.left, sb) | First write the value of the current node. | focus: 2
-step: 4. pre(n.right, sb) | Then the whole left part. | focus: 3
-:::
 
 Depth-first means you go down one path to the end, and you start the other path only after that end has arrived. Preorder has three steps. First write the value of the current node. Then the whole left part. Then the whole right part. The left part is finished only when the left and the right inside it are finished too.
 
@@ -198,36 +150,7 @@ The first line is preorder. The second line is inorder. In the terminal, run `ja
 
 ## 3. Level order
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: category tree ek level ke saare groups pehle dikha hai, phir agla level.
-en: IRCTC shows every category on one level before the next level. That uses a queue, and it is not a private IRCTC number. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: One level at a time
-subtitle: Like IRCTC, every group on one level is shown together
-nodes: Root | Near | Deeper
-captions: first | children | next level
-pill: ok | queue
-step: 1. Queue | The category that entered the line first leaves first | focus: 0
-step: 2. Left then right | 2 is written before 3, and 4 waits behind them | focus: 1
-step: 3. Deeper | In "One level at a time", Deeper is the last stop, after Near. The note "next level" is what you check on this stop: Deeper means next level at this moment. | focus: 2
-:::
-
 ### 3.1 A queue
-
-:::steps
-title: A queue
-subtitle: Like a worked trace of A queue
-nodes: ArrayDeque | add | addLast | removeFirst
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. ArrayDeque | Level order is not depth-first. | focus: 0
-step: 2. add | A level is the line of nodes that are the same number of steps away from the root. | focus: 1
-step: 3. addLast | The question is this: the near nodes first, then the far nodes, and inside one level from left to right. | focus: 2
-step: 4. removeFirst | Whoever entered the line first leaves first. | focus: 3
-:::
 
 Level order is not depth-first. It moves by level. A level is the line of nodes that are the same number of steps away from the root. Level 0 has only 1. Level 1 has 2 and 3. Level 2 has only 4. The question is this: the near nodes first, then the far nodes, and inside one level from left to right.
 
@@ -242,18 +165,6 @@ The depth-first methods did not need a separate queue, because the recursion cal
 Amazon shows a catalog the same way: the root category first, then the categories one step away, then the categories one step deeper. Nearby groups appear before deeper groups. That is a public level-order idea, not a private Amazon number.
 
 ### 3.2 Left then right
-
-:::steps
-title: Left then right
-subtitle: Like a worked trace of Left then right
-nodes: 1 2 3 4 | 1 3 2 4 | sb.length() > 0 | 1
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1 2 3 4 | That is why 2 is printed before 3. | focus: 0
-step: 2. 1 3 2 4 | 4 is deeper, but it is attached behind 3 in the queue. | focus: 1
-step: 3. sb.length() > 0 | When 2 is processed, 3 is already standing in the line. | focus: 2
-step: 4. 1 | That is why 3 is printed before 4. | focus: 3
-:::
 
 Left first, right after. That is why 2 is printed before 3. 4 is deeper, but it is attached behind 3 in the queue. When 2 is processed, 3 is already standing in the line. 4 joins behind it. That is why 3 is printed before 4. Preorder was the other way around: 4 before 3, because the whole left lane finishes first there. Both walks are correct. They ask different questions.
 

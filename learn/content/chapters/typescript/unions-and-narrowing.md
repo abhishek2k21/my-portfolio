@@ -15,53 +15,13 @@ Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Code UPI id padh leta hai 
 
 ## 1. Kai shapes
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a payment status that is paid, failed, or pending. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Kai shapes
-subtitle: Jaise PhonePe ek payment kai shapes kaise ho sakti hai dikhaye
-nodes: Or | Both | One
-captions: two types | open | after
-pill: ok | focus
-step: 1. Or | Union ka matlab ek ya doosri type hota hai. | focus: 0
-step: 2. Both | Test se pehle dono shapes khuli rehti hain. | focus: 1
-step: 3. One | Test ke baad ek shape rehti hai. | focus: 2
-:::
-
 ### 1.1 Union ka matlab
-
-:::steps
-title: Union ka matlab
-subtitle: Jaise PhonePe aur Union ka matlab
-nodes: Or | Both | One
-captions: two types | open | after
-pill: ok | focus
-step: 1. Or | Union ka matlab ek ya doosri type hota hai. | focus: 0
-step: 2. Both | Test se pehle dono shapes khuli rehti hain. | focus: 1
-step: 3. One | Test ke baad ek shape rehti hai. | focus: 2
-:::
 
 Union syntax woh idea hai jiska naam pehle lena chahiye. Union ko or se judi list samjho, jaise number ya payment object. PhonePe screen 80 ko number ki tarah le sakti hai ya aisa object jisme UPI id ho. Agar koi line aisi field padhe jo sirf object ke paas ho, to woh line test ke neeche honi chahiye. Compile time pe checker poori list yaad rakhta hai. Runtime pe sirf asli value hoti hai, isliye test phir bhi chahiye. Bolte waqt poori list ko asli value se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Union ko intersection maan liya jaata hai, isliye code har member ka har field ek saath expect karta hai. Padhne wale ke dimagh mein or ki jagah and aa gaya, aur phir har shape required lagne lagi. or ko zor se bolo. Value ek time pe ek member hoti hai, saare members ka jod nahi. Payment number aur UPI id ek saath nahi hai. Woh number hai ya aisa object jisme id ho. Union or hai. Ek hi member present hota hai, isliye member ki field se pehle main narrow karta hoon.
 
 ### 1.2 Literal status
-
-:::steps
-title: Literal status
-subtitle: Jaise PhonePe aur Literal status
-nodes: paid | failed | pending
-captions: id | reason | wait
-pill: ok | focus
-step: 1. paid | paid branch payment id print karti hai. | focus: 0
-step: 2. failed | failed branch reason print karti hai. | focus: 1
-step: 3. pending | pending branch sirf wait ka label print karti hai. | focus: 2
-:::
 
 Tools se pehle picture ka naam lo. Naam A literal union hai. Literal union exact values ki list hai, jaise paid, failed, aur pending, har possible string ki jagah. PhonePe result jiska kind paid ho narrowed:paid:p9 print karta hai, aur kind failed bank reason print karta hai. Dimagh mein aisa kind bhejo jo list mein nahi hai. Checker us call ko run se pehle mark karega. kind pe equality hi narrow hai. paid branch ke andar id padhna safe hai, aur reason us shape ka hissa nahi hai. Bolte waqt koi bhi string ko teen literals se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -92,53 +52,13 @@ narrowed:pending
 
 ## 2. Narrow karne ke tools
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a payment status that is paid, failed, or pending. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Narrow karne ke tools
-subtitle: Jaise PhonePe typeof aur equality branch kaise chunte hain dikhaye
-nodes: Value | typeof | Math
-captions: in | tag | inside
-pill: ok | focus
-step: 1. Value | Value number ya object ho sakti hai. | focus: 0
-step: 2. typeof | typeof runtime pe tag batata hai. | focus: 1
-step: 3. Math | Maths sirf number branch ke andar hoti hai. | focus: 2
-:::
-
 ### 2.1 typeof
-
-:::steps
-title: typeof
-subtitle: Jaise PhonePe aur typeof
-nodes: Value | typeof | Math
-captions: in | tag | inside
-pill: ok | focus
-step: 1. Value | Value number ya object ho sakti hai. | focus: 0
-step: 2. typeof | typeof runtime pe tag batata hai. | focus: 1
-step: 3. Math | Maths sirf number branch ke andar hoti hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki typeof narrowing kya hai. typeof narrowing runtime tag use karta hai, jaise number ya string, taaki woh branch chune jo value use kar sake. PhonePe ki 80 amount narrowed:number:80 print karti hai, iska matlab numeric branch chali. Dimagh mein arithmetic ko if ke upar le jao. Woh version concatenate ya throw kar sakta hai, isliye wahan nahi baithta. typeof value dekhta hai, erased annotation nahi. Woh compile-time union ka runtime partner hai. Bolte waqt tag ko annotation se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. typeof object ko is baat ka saboot maan liya jaata hai ki value ke paas upi field hai. Arrays aur kai aur values bhi object report karti hain, isliye tag ek shape se zyada chauda hai. typeof object ke baad in se khaas field test karo, ya kind literal test karo. Card object aur UPI object dono object hain, isliye doosra test unhe alag karta hai. typeof number tight narrow hai. typeof object ko doosra test chahiye rehta hai.
 
 ### 2.2 in operator
-
-:::steps
-title: in operator
-subtitle: Jaise PhonePe aur in operator
-nodes: Object | in | Read
-captions: maybe | field | after
-pill: ok | focus
-step: 1. Object | Pehle yeh jaano ki value object hai. | focus: 0
-step: 2. in | in batata hai ki field us object pe hai. | focus: 1
-step: 3. Read | Field ko sirf us branch mein padho. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition in narrowing hai. in operator poochta hai ki property name object pe hai ya nahi, jo us shape tak narrow karta hai jiske paas woh property ho. Jis PhonePe value mein upi ho woh narrowed:upi:asha@bank print karti hai, aur last4 wali card branch print karti hai. upi sirf tab padho jab in use confirm kare. Sample ki rejected line woh string hai jiske paas koi field nahi. Yeh phir bhi runtime hai. Checker wahi test use karke block ki lines ke liye union ke baaki members hata deta hai. Bolte waqt property test ko field read se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -172,36 +92,7 @@ rejected
 
 ## 3. Tag wali union
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a payment status that is paid, failed, or pending. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Tag wali union
-subtitle: Jaise PhonePe kind field poori shape kaise chunti hai dikhaye
-nodes: Tag | Paid | Failed
-captions: kind | id | reason
-pill: ok | focus
-step: 1. Tag | kind woh tag hai jo shape ka naam hai. | focus: 0
-step: 2. Paid | paid shape ke paas id hoti hai. | focus: 1
-step: 3. Failed | failed shape ke paas reason hota hai. | focus: 2
-:::
-
 ### 3.1 Discriminant
-
-:::steps
-title: Discriminant
-subtitle: Jaise PhonePe aur Discriminant
-nodes: Tag | Paid | Failed
-captions: kind | id | reason
-pill: ok | focus
-step: 1. Tag | kind woh tag hai jo shape ka naam hai. | focus: 0
-step: 2. Paid | paid shape ke paas id hoti hai. | focus: 1
-step: 3. Failed | failed shape ke paas reason hota hai. | focus: 2
-:::
 
 A discriminant woh idea hai jiska naam pehle lena chahiye. Discriminant ek shared field hai, aksar kind, jiski literal value object ka baaki hissa chunti hai. PhonePe paid id rakhta hai, failed reason rakhta hai, aur pending dono nahi rakhta, jo sample teen alag lines mein print karta hai. Ek object dekho aur baaki fields dhak do. Sirf kind bataye ki kaun si fields bachi hain. Ise unrelated objects ki union se narrow karna aasan hai, kyunki ek equality test poori shape chun leti hai. Bolte waqt tag ko baaki fields se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -209,70 +100,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Do shapes status field
 
 ### 3.2 Bachi hui case
 
-:::steps
-title: Bachi hui case
-subtitle: Jaise PhonePe aur Bachi hui case
-nodes: Cases | Else | Log
-captions: three | leftover | seen
-pill: ok | focus
-step: 1. Cases | Teen cases ko naam se handle karo. | focus: 0
-step: 2. Else | Else woh jagah hai jahan unexpected value aati hai. | focus: 1
-step: 3. Log | Unexpected value ko chupchap mat chhodna. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Exhaustiveness hai. Exhaustiveness ka matlab hai union ke har member ki branch ho, taaki bhooli hui status chupchap paar na ho. Jo PhonePe handler paid, failed, aur pending ka naam le, uske paas in teen literals ke liye koi quiet path nahi rehta. Dimagh mein chauthi status jodo, jaise refunded. Careful checker missing branch ko compile time pe mark karta hai. Runtime pe default branch unexpected value ko log kar sakti hai, kyunki network aisi literal bhej sakta hai jo aapne list hi nahi ki. Bolte waqt listed members ko bahar se surprise se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Default branch success return kar deti hai taaki UI kabhi atki na dikhe. Quiet success nayi status ko chhupa deti hai, aur user paid dekhta hai jab payment kuch aur ho. Default ko dikhao. Use log karo, pending state dikhao, ya aisi error do jo UI samjha sake. Refunded payment agar nakli paid branch mein gire to user ko bolegi ki paisa settle ho gaya. Har known literal ko handle karo, aur unknown leftover ko success kehne ki jagah visible rakho.
 
 ## 4. Galat narrow
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a payment status that is paid, failed, or pending. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Galat narrow
-subtitle: Jaise PhonePe kaun sa test branch ko sach mein chhota karta hai dikhaye
-nodes: Look | Keep | Move
-captions: shape | branch | inside
-pill: ok | focus
-step: 1. Look | Test ko dekh kar poocho ki shapes kam hui ya nahi. | focus: 0
-step: 2. Keep | Kam hone ke baad hi field padho. | focus: 1
-step: 3. Move | Agar padhna bahar hai to use andar lao. | focus: 2
-:::
-
 ### 4.1 Test jo narrow nahi karta
-
-:::steps
-title: Test jo narrow nahi karta
-subtitle: Jaise PhonePe aur Test jo narrow nahi karta
-nodes: Look | Keep | Move
-captions: shape | branch | inside
-pill: ok | focus
-step: 1. Look | Test ko dekh kar poocho ki shapes kam hui ya nahi. | focus: 0
-step: 2. Keep | Kam hone ke baad hi field padho. | focus: 1
-step: 3. Move | Agar padhna bahar hai to use andar lao. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki A real narrow kya hai. Asli narrow union ka kam se kam ek member hata deta hai un lines ke liye jo test ke baad aati hain. PhonePe ka kind paid wala check agali lines se failed aur pending hata deta hai, isliye id hi woh field hai jo rehti hai. if se pehle aur baad shapes gino. Agar ginti na ghate to aapne narrow nahi kiya. Aisa comment ki humein pata hai yeh paid hai, union ko nahi badalta. Sirf woh test badal sakta hai jise checker samjhe. Bolte waqt comment ko test se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Code value ko naye naam pe assign karta hai aur ummeed karta hai ki naye naam ka type chhota ho. Nayi binding wahi union copy karti hai jab tak beech mein koi test na ho. Pehle test rakho, phir us block mein value use karo, ya block ke andar se assign karo. Payment ko current mein copy karne se current paid nahi banta. Yeh kind test karta hai. Value ka naam badalne se narrow nahi hota. Woh test narrow karta hai jo ek member hataye.
 
 ### 4.2 Safe kaam andar
-
-:::steps
-title: Safe kaam andar
-subtitle: Jaise PhonePe aur Safe kaam andar
-nodes: If | Body | After
-captions: test | safe | wide
-pill: ok | focus
-step: 1. If | Test upar likha hota hai. | focus: 0
-step: 2. Body | Safe read body ke andar hoti hai. | focus: 1
-step: 3. After | Block ke baad union phir se chaudi ho sakti hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Scope of a narrow hai. Narrow us block tak rehta hai jiski woh pehredari karta hai, aur block ke baad ki lines phir se wide union dekhti hain. PhonePe receipt id ko paid block ke andar format kar sakti hai, aur block khatam hone ke baad us id ko format nahi karna chahiye. if body ke gird box banao. Har field read jo narrow maange use box ke andar hona chahiye. Yahi rule pehle chapter ki price addition ka hai. Safe kaam us branch ke andar rehta hai jisne type prove ki. Bolte waqt block ke andar ko block ke baad se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

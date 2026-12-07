@@ -16,41 +16,19 @@ Yahan pointer ka matlab memory address nahi hai. Jo pointer C mein address rakht
 
 Main examples chhote rakhunga, taaki aap ungli se trace kar sako. Array `1, 2, 4, 7` hai. Isme `2 + 4` target `6` banata hai, isliye pair hai. Koi do alag numbers `10` nahi banate. String `level` aage se aur peeche se same hai, isliye palindrome hai. String `java` pehle character pe hi toot jaati hai. Program yahi chaar lines print karega. Pehle table haath se chalao, phir output se milao.
 
+:::diagram
+title: Dono siron se target 6
+caption: Sorted row 1, 2, 4, 7 hai. 1 + 7 = 8, target 6 se bada, isliye right andar aata hai. Phir 1 + 4 = 5, chhota, isliye left aage badhta hai. 2 + 4 = 6.
+lane: i = 1 | 2 | 4 | j = 7
+lane: i = 1 | 2 | 4 | j = 4
+lane: i = 2 | 4 | j = 4
+:::
+
 ## 1. Both ends
-
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: sorted price list ke do ends se ek chhoti aur ek badi price jod kar pair dhoondh hai.
-en: Swiggy adds a small price and a large price from the two ends of a sorted price list. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Sorted price pair
-subtitle: Jaise Swiggy ki sorted price list ke do ends
-nodes: Left 1 | Right 7 | Right 4 | Pair 2+4
-captions: i = 0 | sum 8 | sum 5 | sum 6
-pill: ok | target 6
-step: 1. Pehli jodi | 1 aur 7 ka sum 8 hai, right end 7 se 4 pe aata hai | focus: 0
-step: 2. Left badhta hai | 1 aur 4 ka sum 5 hai, left end 1 se 2 pe badhta hai | focus: 1
-step: 3. Pair milta hai | 2 aur 4 ka sum 6 hai, walk yahin ruk jaati hai | focus: 2
-step: 4. Pair 2+4 | "Sorted price pair" mein Pair 2+4 aakhri stop hai, Right 4 ke baad. Neeche likha "sum 6" batata hai ki is stop pe kya dekhna hai: Pair 2+4 ka matlab yahan sum 6 hai. | focus: 3
-:::
 
 Pair sum mein dono pointers array ke do ends se shuru hote hain. Beech ke indexes tab tak chhupe rehte hain jab tak koi end unki taraf na aaye.
 
 ### 1.1 Sorted array
-
-:::steps
-title: Sorted array
-subtitle: Jaise Sorted array ko chhote example se trace karo
-nodes: 1, 2, 4, 7 | 1 | 2 | 4
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1, 2, 4, 7 | Sorted ka matlab hai agla number pichhle se bada hai, ya kam se kam barabar hai. | focus: 0
-step: 2. 1 | Is order ki wajah se aap har pair khole bina faisla kar sakte ho. | focus: 1
-step: 3. 2 | Jo index abhi left pointer pe hai, woh bache hue hisse ka sabse chhota number hai. | focus: 2
-step: 4. 4 | Jo index right pointer pe hai, woh bache hue hisse ka sabse bada number hai. | focus: 3
-:::
 
 Sorted ka matlab hai agla number pichhle se bada hai, ya kam se kam barabar hai. `1, 2, 4, 7` is order pe khara hai. Is order ki wajah se aap har pair khole bina faisla kar sakte ho. Jo index abhi left pointer pe hai, woh bache hue hisse ka sabse chhota number hai. Jo index right pointer pe hai, woh bache hue hisse ka sabse bada number hai. Yeh do baatein sirf sorted array deti hai. Unsorted array mein end sirf "aakhri slot" hota hai, sabse bada number nahi.
 
@@ -104,38 +82,9 @@ Pehli line target `6` hai, isliye `true`. Doosri line target `10` hai, isliye `f
 
 ## 2. Palindrome
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek order code ke do ends ke letters milakar dekhe ki code ulta bhi wahi hai.
-en: Netflix compares letters at both ends of an order code to see if the code reads the same backward. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Ends of an order code
-subtitle: Jaise Netflix ke order code ke do ends
-nodes: l at 0 | e at 1 | v in middle
-captions: matches l | matches e | no partner
-pill: ok | level
-step: 1. Pehli jodi | index 0 ka l index 4 ke l se milta hai, dono pointers beech aate hain | focus: 0
-step: 2. Beech akela | e aur e milte hain, odd length ka v bina partner ke reh jaata hai | focus: 1
-step: 3. v in middle | "Ends of an order code" mein v in middle aakhri stop hai, e at 1 ke baad. Neeche likha "no partner" batata hai ki is stop pe kya dekhna hai: v in middle ka matlab yahan no partner hai. | focus: 2
-:::
-
 Palindrome pe bhi do ends hain. Farq yeh hai ki yahan sum nahi banta. Yahan do characters ki jodi match honi chahiye, aur dono pointers hamesha saath chalte hain.
 
 ### 2.1 Compare chars
-
-:::steps
-title: Compare chars
-subtitle: Jaise Compare chars ko chhote example se trace karo
-nodes: level | l | e | v
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. level | Palindrome ka matlab hai string aage se padho ya peeche se, characters same order mein aayein. | focus: 0
-step: 2. l | Peeche se bhi wahi paanch characters hain. | focus: 1
-step: 3. e | aage se se shuru hoti hai aur peeche se se shuru hoti hai. | focus: 2
-step: 4. v | ka matlab hai yeh do jagah same letter nahi hain. | focus: 3
-:::
 
 Palindrome ka matlab hai string aage se padho ya peeche se, characters same order mein aayein. `level` aage se `l`, `e`, `v`, `e`, `l` hai. Peeche se bhi wahi paanch characters hain. `java` aage se `j` se shuru hoti hai aur peeche se `a` se shuru hoti hai. Pehli jodi hi alag hai.
 
@@ -183,38 +132,9 @@ Pehli line `level` hai, isliye `true`. Doosri line `java` hai, isliye `false`. `
 
 ## 3. When this fails
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: unsorted price list pe ends ko min aur max maan le to asli pair chhoot hai.
-en: IRCTC misses a real pair if unsorted prices are treated as a minimum at the left end and a maximum at the right end. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Unsorted ends miss the pair
-subtitle: Jaise IRCTC ki unsorted price list ke ends
-nodes: 7 left | 2 right | 4+2
-captions: sum 9 | dropped | real pair 6
-pill: warn | false
-step: 1. Right hat jaata hai | 7 aur 2 ka sum 9 hai, rule right end 2 ko hata deta hai | focus: 0
-step: 2. Pair chhoot gaya | 4 aur 2 target 6 tha, kyunki right end sabse bada nahi tha | focus: 1
-step: 3. 4+2 | "Unsorted ends miss the pair" mein 4+2 aakhri stop hai, 2 right ke baad. Neeche likha "real pair 6" batata hai ki is stop pe kya dekhna hai: 4+2 ka matlab yahan real pair 6 hai. | focus: 2
-:::
-
 Dono ends ka sum tab ek honest walk hai jab aap har step pe yeh keh sako: left pe bacha hua sabse chhota hai, right pe bacha hua sabse bada hai. Yeh sentence sorted array ka hai. Uske bina wahi `if` galat index ko retire kar deta hai.
 
 ### 3.1 Unsorted data
-
-:::steps
-title: Unsorted data
-subtitle: Jaise Unsorted data ko chhote example se trace karo
-nodes: 7, 1, 4, 2 | 6 | 4 + 2 | 2
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 7, 1, 4, 2 | Agar bina sort kiye wahi ends wala code chalao, to value pe hai aur value pe hai. | focus: 0
-step: 2. 6 | Code right pointer ko left karega, kyunki use lagta hai right end bada number hai. | focus: 1
-step: 3. 4 + 2 | Agle step 7 + 4 = 11, phir bhi bada, right pointer phir left. | focus: 2
-step: 4. 2 | Pointers mil jaate hain aur method bol deta hai. | focus: 3
-:::
 
 Array `7, 1, 4, 2` lo, target `6`. Isme `4 + 2` hai, indexes `2` aur `3`. Agar bina sort kiye wahi ends wala code chalao, to `i` value `7` pe hai aur `j` value `2` pe hai. Sum `9` hai, target se bada. Code right pointer ko left karega, kyunki use lagta hai right end bada number hai. `2` hatt jaata hai. Agle step `7 + 4 = 11`, phir bhi bada, right pointer phir left. Phir `7 + 1 = 8`, phir bhi bada. Pointers mil jaate hain aur method `false` bol deta hai. Pair array mein tha. Rule ne use phenk diya.
 
@@ -223,18 +143,6 @@ Galti addition ki nahi thi. Galti is belief ki thi ki right end sabse bada bacha
 Agar sawal sirf haan ya na poochta hai, to pehle sort kar sakte ho, phir yahi pointers chala sakte ho. Sort ke baad yahi numbers `1, 2, 4, 7` ban jaate hain, aur target `6` pe `true` milta hai. Sort values ka order badal deta hai. Agar sawal original jagah maangta hai, jaise "kaun se index the", to sirf sort kar dena woh jagah mita deta hai. `4` sort ke baad doosri jagah pe nahi rehta jab tak aap purana index us value ke saath save na karo. Haan ya na wale program ko original index ki zaroorat nahi, isliye `PairSum` indexes print hi nahi karta. Woh `true` ya `false` deta hai.
 
 ### 3.2 Use a map instead
-
-:::steps
-title: Use a map instead
-subtitle: Jaise Use a map instead ko chhote example se trace karo
-nodes: 1, 2, 4, 7 | n | O(n) | O(1)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1, 2, 4, 7 | Original index chahiye aur array ko hilana mana hai, to map us yaad ko rakhta hai. | focus: 0
-step: 2. n | Jo number dekh liya, uska index map mein rakh do. | focus: 1
-step: 3. O(n) | Agle number pe poocho: target minus yeh number pehle aa chuka hai kya? | focus: 2
-step: 4. O(1) | Aa chuka hai to pair mil gaya, aur map purana index de deta hai. | focus: 3
-:::
 
 Original index chahiye aur array ko hilana mana hai, to map us yaad ko rakhta hai. Left se right chalo. Jo number dekh liya, uska index map mein rakh do. Agle number pe poocho: target minus yeh number pehle aa chuka hai kya? Aa chuka hai to pair mil gaya, aur map purana index de deta hai. Array ka order wahi rehta hai. Yeh agle hashing chapter ka kaam hai. Yahan itna dekho ki two pointers har pair sawal ka tool nahi hain. Tool us waqt fit hai jab ends ka matlab clear ho.
 

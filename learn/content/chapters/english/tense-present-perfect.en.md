@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the pattern first
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Say the pattern first
-subtitle: Like Razorpay showing the line on a timeline
-nodes: Earlier | Result | Open | No day
-captions: did | now | yet | clock
-pill: ok | focus
-step: 1. Earlier | The action happened earlier. | focus: 0
-step: 2. Result | The result is true now: the report is ready. | focus: 1
-step: 3. Open | Yet means it is still open. | focus: 2
-step: 4. No day | Do not attach yesterday. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like Razorpay and The line in your mouth
-nodes: Earlier | Result | Open | No day
-captions: did | now | yet | clock
-pill: ok | focus
-step: 1. Earlier | The action happened earlier. | focus: 0
-step: 2. Result | The result is true now: the report is ready. | focus: 1
-step: 3. Open | Yet means it is still open. | focus: 2
-step: 4. No day | Do not attach yesterday. | focus: 3
-:::
 
 Say this first: "I have finished the report". The report is finished, and the result still matters now.
 
@@ -54,56 +23,13 @@ Something happened earlier, and the result matters now. I have sent the receipt.
 
 ### 1.2 Walk the timeline
 
-:::steps
-title: Walk the timeline
-subtitle: Like Razorpay and Walk the timeline
-nodes: Earlier | Result | Open | No day
-captions: did | now | yet | clock
-pill: ok | focus
-step: 1. Earlier | The action happened earlier. | focus: 0
-step: 2. Result | The result is true now: the report is ready. | focus: 1
-step: 3. Open | Yet means it is still open. | focus: 2
-step: 4. No day | Do not attach yesterday. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Earlier: The action happened earlier. Result: The result is true now: the report is ready. Open: Yet means it is still open. No day: Do not attach yesterday. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "I have finished the report" again.
 
 ## 2. How the line is built
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like Razorpay showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like Razorpay and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 Have or has, then the past participle.
 
@@ -111,56 +37,13 @@ I have finished. She has finished. Question: Have you finished? Negative: I have
 
 ### 2.2 Five shapes
 
-:::steps
-title: Five shapes
-subtitle: Like Razorpay and Five shapes
-nodes: I | She | They | Question
-captions: self | one person | group | ask
-pill: ok | focus
-step: 1. I | For yourself: I have finished the report. | focus: 0
-step: 2. She | For one woman: She has finished the report. | focus: 1
-step: 3. They | For a group: They have finished the report. | focus: 2
-step: 4. Question | Question: Have you finished the report? Negative: I have not finished the report. | focus: 3
-:::
-
 Change the person, not the fact.
 
 Keep the fact and change the person. For yourself: I have finished the report. For she: She has finished the report. For they: They have finished the report. As a question: Have you finished the report? As a negative: I have not finished the report. Say all five out loud. If the she-line loses its ending, say that line two more times. That ending is the one speakers drop when they are nervous.
 
 ## 3. Three situations, one fact
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like Razorpay showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: I have finished the report. | focus: 0
-step: 2. Line 2 | Say this line: I have already sent it. | focus: 1
-step: 3. Line 3 | Say this line: The build is green. | focus: 2
-step: 4. Line 4 | Say this line: I have not closed the ticket yet. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like Razorpay and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: I have finished the report. | focus: 0
-step: 2. Line 2 | Say this line: I have already sent it. | focus: 1
-step: 3. Line 3 | Say this line: The build is green. | focus: 2
-step: 4. Line 4 | Say this line: I have not closed the ticket yet. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,56 +51,13 @@ Here is the turn: I have finished the report. I have already sent it. The build 
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like Razorpay and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: I have raised the pull request. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: I have reached the gate. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: I have paid the rent. | focus: 2
-step: 4. Ask | Then ask a return question: Have you finished the report? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "I have raised the pull request." Street: "I have reached the gate." Home: "I have paid the rent." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like Razorpay showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I have finished the report yesterday | focus: 0
-step: 2. Why | Yesterday is a finished clock day. The present perfect does not take that day. Drop yesterday, or drop have. | focus: 1
-step: 3. Right | Say this instead: I finished the report yesterday | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like Razorpay and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I have finished the report yesterday | focus: 0
-step: 2. Why | Yesterday is a finished clock day. The present perfect does not take that day. Drop yesterday, or drop have. | focus: 1
-step: 3. Right | Say this instead: I finished the report yesterday | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "I have finished the report yesterday". Keep "I finished the report yesterday".
 
@@ -225,69 +65,19 @@ Yesterday is a finished clock day. The present perfect does not take that day. D
 
 ### 4.2 Repair it out loud
 
-:::steps
-title: Repair it out loud
-subtitle: Like Razorpay and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: I finished the report yesterday | focus: 1
-step: 3. Pattern | Then the main line: I have finished the report | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
-
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 
 If you stall on the repair, say "Let me think." and then "I have finished the report". If the result does not matter now and you name the day, use the simple past.
 
 ## 5. Mistakes to drop
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Wrong then right
-subtitle: Like Razorpay catching a wrong phrase
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | The first line is the one people say by habit. | focus: 0
-step: 2. Why | The middle line shows where a word-for-word translation stuck. | focus: 1
-step: 3. Right | The last line is the one a listener understands at once. | focus: 2
-:::
-
 Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
 
 ### 5.1 The slip and the fix
 
-:::steps
-title: Slip
-subtitle: Like Razorpay marking a slip
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | The old line is here. | focus: 0
-step: 2. Fix | The new line is here. | focus: 1
-:::
-
 People say "I have finished the report yesterday". Say "I finished the report yesterday" instead. Yesterday is a finished clock day. The present perfect does not take that day. Drop yesterday, or drop have.
 
 ### 5.2 Say the right line
-
-:::steps
-title: Say it
-subtitle: Like Razorpay hearing the right line
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Hear the right line first. | focus: 0
-step: 2. Repeat | Then say that same line yourself. | focus: 1
-:::
 
 :::speak
 voice: en-US

@@ -12,38 +12,16 @@ Partition topic ka ek ordered tukda hai. Ek topic kai partitions rakh sakta hai 
 
 Pehla program do slices dikhata hai. Partition 0 par a phir c, isliye offsets 0 aur 1, next offset 2. Partition 1 par sirf b, offset 0, next offset 1. Doosra program key ko partition choon-ta hai. Formula abs(hashCode) % n hai, n 2. order-1 hamesha partition 0, order-2 hamesha partition 1. Yeh Kafka ka murmur2 nahi hai. Yeh Java ka hashCode hai. Asli broker alag hash use karta hai. Idea same hai: same key, same slice.
 
+:::diagram
+title: Ek partition, offset order
+caption: Partition 0 ke records offset order mein rehte hain. Is teaching map mein key 12 hamesha partition 0 use karta hai. Key 7 partition 1 use karta hai. Dono partitions ka ek order nahi hai.
+lane: key 12 | partition 0 | offset 0 | offset 1
+lane: key 7 | partition 1 | offset 0
+:::
+
 ## 1. Do tukde
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Do tukde
-subtitle: Jaise Amazon ek topic ko 0 aur 1 mein baant kar dikhaye
-nodes: P0 | P1 | Next
-captions: a c | b | own counter
-pill: ok | focus
-step: 1. P0 | P0 par a offset 0 hai aur c offset 1. | focus: 0
-step: 2. P1 | P1 par b offset 0 hai, yeh P0 ka 0 nahi hai. | focus: 1
-step: 3. Next | Next P0 ka 2 hai aur P1 ka 1. | focus: 2
-:::
-
 ### 1.1 Har tukde ka offset
-
-:::steps
-title: Har tukde ka offset
-subtitle: Jaise Amazon aur Har tukde ka offset
-nodes: P0 | P1 | Next
-captions: a c | b | own counter
-pill: ok | focus
-step: 1. P0 | P0 par a offset 0 hai aur c offset 1. | focus: 0
-step: 2. P1 | P1 par b offset 0 hai, yeh P0 ka 0 nahi hai. | focus: 1
-step: 3. Next | Next P0 ka 2 hai aur P1 ka 1. | focus: 2
-:::
 
 PartitionOffsetDemo do arrays hai. Pehla a aur c. Doosra sirf b. Loop partition number aur uske andar ka offset print karta hai. next partition 0 offset=2 isliye hai kyunki do messages hain. next partition 1 offset=1 kyunki ek message hai. Aap offset ko topic-wide mat samajhna. Address do numbers ka hai: partition aur offset. Sirf offset 0 kehna adhoora hai jab do slices hon. Interview mein dono likho.
 
@@ -78,53 +56,13 @@ next partition 1 offset=1
 
 ### 1.2 Kitne partitions
 
-:::steps
-title: Kitne partitions
-subtitle: Jaise Amazon aur Kitne partitions
-nodes: Few | Many | Fixed
-captions: order | parallel | later
-pill: ok | focus
-step: 1. Few | Few hon to order sochna aasaan hai. | focus: 0
-step: 2. Many | Many hon to kai readers kaam baant sakte hain. | focus: 1
-step: 3. Fixed | Fixed count badalna purani key ko hila sakta hai. | focus: 2
-:::
-
 Partition count ek faisla hai. Zyada partitions zyada parallel readers dete hain, kyunki ek reader ek partition padhta hai is aam model mein. Kam partitions order ko ek jagah rakhte hain. Hamare paas 2 hain, taaki mod 2 dikhe. Production number yahan nahi hai. 2 padhai hai. Hazaar bolna guess hai. Interview mein bolo: count us parallelism se aata hai jo aap chahte ho, aur order ki zarurat se. Dono ko ek number mein chhupao mat.
 
 Count badalna keys ko naye partition par bhej sakta hai. Purana order-1 partition 0 par tha, naya count use 1 par bhej de. Purani history 0 par reh jaati hai aur nayi 1 par. Reader dono jagah dekhe bina order toot jaata hai. Isliye count ko halka mat badlo. Jab badlo, plan bolo. Is demo mein count 2 fixed hai. Hum use beech mein nahi badalte.
 
 ## 2. Key slice choosti hai
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Key slice choosti hai
-subtitle: Jaise Amazon order-1 ko hamesha 0 par rakh kar dikhaye
-nodes: Hash | Mod | Same
-captions: add | 2 | stable
-pill: ok | focus
-step: 1. Hash | Hash Java hashCode ka absolute value hai. | focus: 0
-step: 2. Mod | Mod 2 bacha hua 0 ya 1 partition hai. | focus: 1
-step: 3. Same | Same key dubara wahi number deti hai. | focus: 2
-:::
-
 ### 2.1 abs(hash) mod n
-
-:::steps
-title: abs(hash) mod n
-subtitle: Jaise Amazon aur abs(hash) mod n
-nodes: Hash | Mod | Same
-captions: add | 2 | stable
-pill: ok | focus
-step: 1. Hash | Hash Java hashCode ka absolute value hai. | focus: 0
-step: 2. Mod | Mod 2 bacha hua 0 ya 1 partition hai. | focus: 1
-step: 3. Same | Same key dubara wahi number deti hai. | focus: 2
-:::
 
 KeyToPartitionDemo order-1, order-2, aur phir order-1 chalata hai. Partition abs(hashCode) % n hai, n 2. order-1 dono baar partition 0. order-2 partition 1. Yeh deterministic hai. Random nahi. Kafka ka default partitioner murmur2 hai, Java hashCode nahi. Interview mein mat kehna ki broker yahi hashCode use karta hai. Kehna: same key same partition, hash se. Hamara hash Java ka hashCode hai.
 
@@ -156,53 +94,13 @@ order-1 -> partition 0
 
 ### 2.2 Hot key
 
-:::steps
-title: Hot key
-subtitle: Jaise Amazon aur Hot key
-nodes: One | Heavy | Split
-captions: popular | one slice | careful
-pill: ok | focus
-step: 1. One | One key bahut saari messages bheje to ek hi partition bhaari hota hai. | focus: 0
-step: 2. Heavy | Heavy slice baaki slices khali rehne par bhi slow hai. | focus: 1
-step: 3. Split | Split us key ko tabhi todo jab order uske andar zaroori na ho. | focus: 2
-:::
-
 Hot key ka matlab hai ek key itni garam ki uska partition akele kaam kare aur doosre araam karen. Parallelism ka fayda khatam. Ise dekhne ka tarika size compare karna hai, guess nahi. Hamare teen keys mein yeh nahi dikhta. Naam yaad rakho. Agar order id key hai aur ek order par hazaar events nahi hain, hot key kam hai. Agar key country hai aur ek country sab traffic le jaaye, partition ek reh jaata hai. Key ko itna broad mat banao.
 
 Key badalne se order tut sakta hai. order-1 ko kabhi user id se bhejna aur kabhi order id se, do slices bana dega. Ek key choose karo aur us par tike raho. Version event mein rakho, key mein nahi, jab tak version order ka hissa na ho. Yeh chhote niyam hai. Demo teen calls mein key stable hai. order-1 do baar 0 deta hai. Wahi test.
 
 ## 3. Padhna bhi slice se
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Padhna bhi slice se
-subtitle: Jaise Amazon offset ko partition ke saath bol kar dikhaye
-nodes: Part | Off | Msg
-captions: 0 | 1 | c
-pill: ok | focus
-step: 1. Part | Part batata hai kaun si list. | focus: 0
-step: 2. Off | Off us list ka index hai. | focus: 1
-step: 3. Msg | Msg c tab milta hai jab dono sahi hon. | focus: 2
-:::
-
 ### 3.1 Address do numbers
-
-:::steps
-title: Address do numbers
-subtitle: Jaise Amazon aur Address do numbers
-nodes: Part | Off | Msg
-captions: 0 | 1 | c
-pill: ok | focus
-step: 1. Part | Part batata hai kaun si list. | focus: 0
-step: 2. Off | Off us list ka index hai. | focus: 1
-step: 3. Msg | Msg c tab milta hai jab dono sahi hon. | focus: 2
-:::
 
 Reader ko partition 0 offset 1 do to message c hai. Partition 1 offset 1 abhi hai hi nahi, next 1 hai, matlab offset 0 likha ja chuka hai aur 1 khali hai. Galat partition par sahi offset galat message hai ya missing. Isliye commit bhi dono numbers yaad rakhe. Sirf offset commit karna kai slices par bhatakta hai. Agla chapter group ke saath commit ka idea layega. Yahan address seekho.
 
@@ -210,70 +108,19 @@ Lag bhi har partition ka alag hota hai. Formula next offset minus reader offset 
 
 ### 3.2 Rebalance ka naam
 
-:::steps
-title: Rebalance ka naam
-subtitle: Jaise Amazon aur Rebalance ka naam
-nodes: Leave | Move | Later
-captions: one reader | slices | group
-pill: ok | focus
-step: 1. Leave | Leave ek reader jaaye to uske slices kisi aur ko milte hain. | focus: 0
-step: 2. Move | Move order ko tod sakta hai agar commit peeche ho. | focus: 1
-step: 3. Later | Later yeh group ke chapter mein code hai. | focus: 2
-:::
-
 Rebalance ka matlab hai partitions ko readers ke beech dubara baantna. Koi reader chala gaya to uska partition doosre ke paas chala jaata hai. Naya reader committed offset se aage badhta hai. Agar commit purana hai to kuch messages do baar process honge. Yeh delivery chapter ka at-least-once hai. Yahan sirf naam hai. Code agle chapter mein hai, do members aur ek ke jaane ka print. Abhi partitions ko address samjho.
 
 Ek partition ek time par ek group mein ek reader ke paas hota hai, aam model mein. Do readers ek hi partition padhen to order aur double work dono hote hain. Isliye group ke andar share hota hai, copy nahi. Do groups hon to dono poori topic padhte hain. Woh agla faisla hai. Is section mein ek hi baat: slice ka owner ek hota hai jab aap ek baar process karna chahte ho.
 
 ## 4. Hash ko jhoot mat bolo
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Hash ko jhoot mat bolo
-subtitle: Jaise Amazon sum ko broker ka formula mat keh kar dikhaye
-nodes: Idea | Code | Real
-captions: same key | sum mod 2 | hash
-pill: ok | focus
-step: 1. Idea | Idea same key same slice hai. | focus: 0
-step: 2. Code | Code abs(hashCode) % 2 hai. | focus: 1
-step: 3. Real | Real broker murmur2 use karta hai, yeh hashCode nahi. | focus: 2
-:::
-
 ### 4.1 Paper par jod
-
-:::steps
-title: Paper par jod
-subtitle: Jaise Amazon aur Paper par jod
-nodes: Idea | Code | Real
-captions: same key | sum mod 2 | hash
-pill: ok | focus
-step: 1. Idea | Idea same key same slice hai. | focus: 0
-step: 2. Code | Code abs(hashCode) % 2 hai. | focus: 1
-step: 3. Real | Real broker murmur2 use karta hai, yeh hashCode nahi. | focus: 2
-:::
 
 Students broker ka source padhe bina hash ka naam lete hain aur phir output galat predict karte hain. Hamara program predict karta hai kyunki sum chhota hai. order-1 do baar 0. Yeh test hai. Jab aap asli client chalao, partition number alag ho sakta hai. Idea pass hona chahiye, number hamesha yahi nahi. Comment concept-model yahi seema hai. Page ko pata chalega yeh broker nahi hai.
 
 Partition count 2 formula ka hissa hai. Mod 2 isliye n 2 hai. Count 3 hota to n 3 hota aur numbers badal jaate. Isliye count change keys ko hilata hai. Demo count ko constant rakhta hai. Aap output ko formula se alag mat yaad karo. Formula yaad karo: abs(hashCode) % n. Phir number khud nikal aayega.
 
 ### 4.2 Agla group hai
-
-:::steps
-title: Agla group hai
-subtitle: Jaise Amazon aur Agla group hai
-nodes: Slice | People | Once
-captions: partitions | members | share
-pill: ok | focus
-step: 1. Slice | Slice ab address hai. | focus: 0
-step: 2. People | People agle chapter mein members hain. | focus: 1
-step: 3. Once | Once ka matlab hai ek group mein ek message ek reader. | focus: 2
-:::
 
 Partition chapter ka hisaab: do slices, alag offsets, order-1 hamesha 0, order-2 hamesha 1. Address partition plus offset hai. Hot key ek slice ko bhaari karti hai. Count fixed rakho jab tak plan na ho. Agla chapter consumer group hai. Wahan kai readers partitions baantte hain, aur doosra group wahi log dubara padhta hai.
 

@@ -12,40 +12,17 @@ A queue sits between a producer and a consumer. Depth is how many jobs are waiti
 
 Events 1, 1, 1, -1, 1, -1 enqueue or dequeue. The size hits 3 and never goes higher, so the max depth is 3. The lesson assumption is 300 jobs waiting and 25 finishing each second. 300 divided by 25 is 12 seconds. Do not add them together when the units differ. thinking a queue makes the consumer faster. It only moves the wait.
 
+:::diagram
+title: The producer finishes at the queue
+caption: The producer finishes when the queue accepts the message. The consumer works later. A slow consumer makes the queue longer. In this picture it does not slow the producer's HTTP response.
+lane: producer | queue | consumer
+:::
+
 ## 1. Why a queue exists
-
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Why a queue exists
-subtitle: Like Ola showing a producer faster than the consumer
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: A queue holds jobs so the producer can return before the consumer finishes. | focus: 0
-step: 2. Example | The example is a system like Ola, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat.  The wrong line is: thinking a queue makes the consumer faster. It only moves the wait.
 
 ### 1.1 What the word means
-
-:::steps
-title: What the word means
-subtitle: Like Ola and What the word means
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: A queue holds jobs so the producer can return before the consumer finishes. | focus: 0
-step: 2. Example | The example is a system like Ola, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat. Say this definition before the number, or the listener thinks you saw a Ola dashboard. 
 
@@ -53,72 +30,21 @@ The boundary is: thinking a queue makes the consumer faster. It only moves the w
 
 ### 1.2 The path of one request
 
-:::steps
-title: The path of one request
-subtitle: Like Ola and The path of one request
-nodes: Producer | Queue | Consumer
-captions: enqueue | depth | dequeue
-pill: ok | focus
-step: 1. Producer | The producer adds a job and does not wait for the consumer. | focus: 0
-step: 2. Queue | Depth is the waiting jobs, here a max of 3. | focus: 1
-step: 3. Consumer | The consumer takes one job. The rate is a separate question. | focus: 2
-:::
-
 A producer enqueues, the depth grows, and the consumer dequeues one job at a time. Do not break this path into more than three boxes until the first path is clear.  This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. thinking a queue makes the consumer faster. It only moves the wait. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ## 2. The deepest size
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: The deepest size
-subtitle: Like Ola showing three jobs in line at once
-nodes: Input | Step | Result
-captions: given | rule | 3
-pill: ok | focus
-step: 1. Input | Input: events 1 1 1 -1 1 -1 | focus: 0
-step: 2. Step | Rule: 1 enqueues, -1 dequeues if the queue is not empty, and you keep the largest size seen. | focus: 1
-step: 3. Result | The result is 3. | focus: 2
-:::
-
 The first program QueueDepth.java prints 3. Events 1, 1, 1, -1, 1, -1 enqueue or dequeue. The size hits 3 and never goes higher, so the max depth is 3. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.1 Trace on paper
-
-:::steps
-title: Trace on paper
-subtitle: Like Ola and Trace on paper
-nodes: Input | Step | Result
-captions: given | rule | 3
-pill: ok | focus
-step: 1. Input | Input: events 1 1 1 -1 1 -1 | focus: 0
-step: 2. Step | Rule: 1 enqueues, -1 dequeues if the queue is not empty, and you keep the largest size seen. | focus: 1
-step: 3. Result | The result is 3. | focus: 2
-:::
 
 Events 1, 1, 1, -1, 1, -1 enqueue or dequeue. The size hits 3 and never goes higher, so the max depth is 3. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 This trace is the checkpoint for a queue of jobs. Do not memorize 3. When the input changes, the result changes, and the method does not. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.2 The program
-
-:::steps
-title: The program
-subtitle: Like Ola and The program
-nodes: File | Run | Stdout
-captions: QueueDepth.java | java | 3
-pill: ok | focus
-step: 1. File | The file is QueueDepth.java, and the public class name matches the file. | focus: 0
-step: 2. Run | The program ends by itself, because nothing waits on typed input. | focus: 1
-step: 3. Stdout | Stdout should be 3. | focus: 2
-:::
 
 Events 1, 1, 1, -1, 1, -1 enqueue or dequeue. The size hits 3 and never goes higher, so the max depth is 3. Read the comment. It states what the lesson numbers mean. The name Ola is not a claim in that comment. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -151,55 +77,15 @@ public class QueueDepth {
 
 ## 3. Drain time
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Drain time
-subtitle: Like Ola showing 300 jobs at 25 per second
-nodes: Input | Rule | Out
-captions: given | step | 12
-pill: ok | focus
-step: 1. Input | Input: depth 300 and 25 jobs per second | focus: 0
-step: 2. Rule | Rule: seconds = (depth + perSecond - 1) / perSecond, which is exact here: 300/25 = 12. | focus: 1
-step: 3. Out | The output is 12. | focus: 2
-:::
-
 The second program DrainTime.java prints 12. The lesson assumption is 300 jobs waiting and 25 finishing each second. 300 divided by 25 is 12 seconds. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.1 The second trace
-
-:::steps
-title: The second trace
-subtitle: Like Ola and The second trace
-nodes: Input | Rule | Out
-captions: given | step | 12
-pill: ok | focus
-step: 1. Input | Input: depth 300 and 25 jobs per second | focus: 0
-step: 2. Rule | Rule: seconds = (depth + perSecond - 1) / perSecond, which is exact here: 300/25 = 12. | focus: 1
-step: 3. Out | The output is 12. | focus: 2
-:::
 
 The lesson assumption is 300 jobs waiting and 25 finishing each second. 300 divided by 25 is 12 seconds. Do not add this trace to the first output 3 unless the units match. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 Edge: A depth of 301 at 25 per second rounds up to 13 seconds, not 12. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.2 The second program
-
-:::steps
-title: The second program
-subtitle: Like Ola and The second program
-nodes: Code | Check | 12
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | DrainTime.java is a different question, not a substitute for the first file. | focus: 0
-step: 2. Check | Paper first, then the run. | focus: 1
-step: 3. 12 | Match 12. | focus: 2
-:::
 
 The lesson assumption is 300 jobs waiting and 25 finishing each second. 300 divided by 25 is 12 seconds. seconds = (depth + perSecond - 1) / perSecond, which is exact here: 300/25 = 12. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
 
@@ -227,55 +113,15 @@ public class DrainTime {
 
 ## 4. How to say it
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Ola showing saying depth and seconds as different units
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | A queue holds jobs so the producer can return before the consumer finishes. | focus: 0
-step: 2. Number | The numbers are 3 and 12. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
-
 Say: A queue moves the wait. Max depth in this trace is 3. Three hundred jobs at 25 a second take 12 seconds to drain. Then say 3 and 12 with their units. Then stop. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.1 The order
-
-:::steps
-title: The order
-subtitle: Like Ola and The order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | A queue holds jobs so the producer can return before the consumer finishes. | focus: 0
-step: 2. Number | The numbers are 3 and 12. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
 
 A queue moves the wait. Max depth in this trace is 3. Three hundred jobs at 25 a second take 12 seconds to drain. That line has both the definition and the room for the number. A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat.
 
 Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about a queue of jobs. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.2 The assumption
-
-:::steps
-title: The assumption
-subtitle: Like Ola and The assumption
-nodes: Lesson | Ola | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | This is a lesson assumption, not a private QPS. | focus: 0
-step: 2. Ola | Ola is only the example. | focus: 1
-step: 3. Method | When the input changes, compute a new number from the method. | focus: 2
-:::
 
 thinking a queue makes the consumer faster. It only moves the wait. Replace that wrong line with the assumption. a consume rate of 50 would drain 300 jobs in 6 seconds. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 

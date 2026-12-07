@@ -18,36 +18,7 @@ Pehle har program ko aise padho jaise aap khud likh rahe ho. Output soch lo. Phi
 
 ## 1. Abstraction
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: charge ka naam dikha hai aur fee ka hisaab andar chhupa hai.
-en: Google Maps shows the name charge and hide the fee formula inside. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Hide the how
-subtitle: Jaise Google Maps caller ko sirf charge dikhaye
-nodes: Caller | charge | Fee
-captions: outside | method name | hidden rule
-pill: ok | abstracted
-step: 2. Caller charge maange | Side ka formula bahar nahi aata | focus: 1
-step: 3. Fee andar badle | Jo lines charge call karti hain woh nahi badalti | focus: 2
-step: 1. Caller | "Hide the how" mein Caller pehla stop hai, charge se pehle. Neeche likha "outside" batata hai ki is stop pe kya dekhna hai: Caller ka matlab yahan outside hai. | focus: 0
-:::
-
 ### 1.1 Hide the how
-
-:::steps
-title: Hide the how
-subtitle: Jaise Hide the how ko chhote example se trace karo
-nodes: side * side | Square | area() | Card
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. side * side | Abstraction ek design ka faisla hai. | focus: 0
-step: 2. Square | Woh pehle soch hai, baad mein keyword. | focus: 1
-step: 3. area() | Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega. | focus: 2
-step: 4. Card | Yeh hisaab ke andar rehna chahiye. | focus: 3
-:::
 
 Abstraction ek design ka faisla hai. Woh pehle soch hai, baad mein keyword. Aap decide karte ho ki bahar wale code ko kaun sa naam dikhega, aur kaun sa hisaab andar rahega. Square ka area `side * side` hai. Yeh hisaab `Square` ke andar rehna chahiye. Bahar wala code sirf `area()` maange. Use side ka formula yaad rakhne ki zaroorat nahi.
 
@@ -115,36 +86,7 @@ Abstract class ke andar ordinary fields, constructor, aur ordinary methods bhi h
 
 ## 2. Interfaces in Java
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: uPI aur card ko ek Payment interface ke peeche rakhta hai.
-en: Zomato keeps UPI and card behind one Payment interface. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: One Payment contract
-subtitle: Jaise Zomato UPI aur card ko Payment maan le
-nodes: Payment | UPI | Card
-captions: interface | implements | implements
-pill: ok | charged
-step: 1. Dono charge likhte hain | Contract ka naam same hai | focus: 0
-step: 2. Object badalta hai | UPI 200 deta hai aur card 210 | focus: 1
-step: 3. Card | "One Payment contract" mein Card aakhri stop hai, UPI ke baad. Neeche likha "implements" batata hai ki is stop pe kya dekhna hai: Card ka matlab yahan implements hai. | focus: 2
-:::
-
 ### 2.1 Interface methods
-
-:::steps
-title: Interface methods
-subtitle: Jaise Interface methods ko chhote example se trace karo
-nodes: Payment | int charge(int amount) | public | abstract
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Payment | Interface ek contract hai. | focus: 0
-step: 2. int charge(int amount) | Usme aap method ka naam, parameters, aur return type likhte ho. | focus: 1
-step: 3. public | Jo class yeh contract legi, woh body likhegi. | focus: 2
-step: 4. abstract | UPI is kaam ko ek tareeke se karega. | focus: 3
-:::
 
 Interface ek contract hai. Usme aap method ka naam, parameters, aur return type likhte ho. Jo class yeh contract legi, woh body likhegi. `Payment` ek aisa contract hai. Usme ek hi kaam hai: `int charge(int amount)`. UPI is kaam ko ek tareeke se karega. Card doosre tareeke se. Dono ko manzoor hai, asal contract same hai.
 
@@ -228,36 +170,7 @@ Do parent classes mein same naam ke methods aur alag fields ho sakte hain. Langu
 
 ## 3. Inheritance in interfaces
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek payment contract ko doosre contract ke upar chadha hai.
-en: Swiggy stacks one payment contract on top of another contract. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Contract on contract
-subtitle: Jaise Swiggy printable slip ko readable contract se jode
-nodes: Readable | Printable | Note
-captions: parent interface | child interface | class
-pill: ok | both
-step: 2. Printable Readable extend kare | read ka wada saath aa jaata hai | focus: 1
-step: 3. Note dono methods likhe | read aur print dono print hote hain | focus: 2
-step: 1. Readable | "Contract on contract" mein Readable pehla stop hai, Printable se pehle. Neeche likha "parent interface" batata hai ki is stop pe kya dekhna hai: Readable ka matlab yahan parent interface hai. | focus: 0
-:::
-
 ### 3.1 interface extends interface
-
-:::steps
-title: interface extends interface
-subtitle: Jaise interface extends interface ko chhote example se trace karo
-nodes: extends | implements | Printable extends Readable | Printable
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. extends | Interface doosre interface ko extend kar sakta hai. | focus: 0
-step: 2. implements | ka matlab hai: jo hai, woh bhi hai. | focus: 1
-step: 3. Printable extends Readable | ka wada automatically ke saath aa jaata hai, aur ka naya wada jud jaata hai. | focus: 2
-step: 4. Printable | Expected output sirf implement karta hai. | focus: 3
-:::
 
 Interface doosre interface ko extend kar sakta hai. Yahan keyword `extends` hai, `implements` nahi. `implements` class ka kaam hai. `Printable extends Readable` ka matlab hai: jo `Printable` hai, woh `Readable` bhi hai. `read` ka wada automatically `Printable` ke saath aa jaata hai, aur `print` ka naya wada jud jaata hai.
 
@@ -313,18 +226,6 @@ interface Printable extends Readable, Sharable {
 Variable ko parent interface pe bhi rakh sakte ho. `Readable page = new Note();` tab `page.read()` chalega. `page.print()` nahi chalega, kyunki `Readable` ke type pe `print` dikhta hi nahi. Object ke paas method hai, par variable ka type use chhupa deta hai. Call tabhi likho jab type pe woh method ho. Yeh wahi rule hai jo `Shape shape` pe `area` ko allow karta hai, kyunki `area` `Shape` pe likha hai.
 
 ### 3.2 Abstract class versus interface
-
-:::steps
-title: Abstract class versus interface
-subtitle: Jaise Abstract class versus interface ko chhote example se trace karo
-nodes: new | Square | Shape | extends
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. new | Dono tools kaam chhupate hain. | focus: 0
-step: 2. Square | Dono ka seedha object nahi banata. | focus: 1
-step: 3. Shape | Farak unke iraade mein hai. | focus: 2
-step: 4. extends | Abstract class ek family ka parent hai. | focus: 3
-:::
 
 Dono tools kaam chhupate hain. Dono ka `new` seedha object nahi banata. Farak unke iraade mein hai. Abstract class ek family ka parent hai. Interface ek role ka contract hai. `Square` ek `Shape` hai, isliye `extends` theek baithta hai. `Upi` aur `Card` ek dusre ke parent nahi hain. Dono sirf charge kar sakte hain, isliye `Payment` ek interface hai.
 

@@ -18,36 +18,7 @@ The same pipeline builds a report in a backend. Paid orders, their amount, their
 
 ## 1. A pipeline not a collection
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: orders ko ek rupee amount se upar filter kare aur unka total nikale.
-en: Google Maps filters orders over a rupee amount and total what remains. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: A line of work
-subtitle: Like Google Maps working along a line of bills and leaving the list intact
-nodes: List | Stream | Result
-captions: source | pipeline | terminal
-pill: ok | not a copy
-step: 1. The source list stays | stream() is not a new store | focus: 0
-step: 2. The ending step runs the line | A middle step returns no result | focus: 1
-step: 3. Result | In "A line of work", Result is the last stop, after Stream. The note "terminal" is what you check on this stop: Result means terminal at this moment. | focus: 2
-:::
-
 ### 1.1 Source
-
-:::steps
-title: Source
-subtitle: Like a worked trace of Source
-nodes: List | amounts.stream() | add | List.of(50, 120, 80, 200)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. List | The source is the place the items come from. | focus: 0
-step: 2. amounts.stream() | In this chapter the source is a List. | focus: 1
-step: 3. add | builds a stream from that list. | focus: 2
-step: 4. List.of(50, 120, 80, 200) | The list stays where it is. | focus: 3
-:::
 
 The source is the place the items come from. In this chapter the source is a `List`. `amounts.stream()` builds a stream from that list. The list stays where it is. The stream is not a copy of the list into which you can `add`. You do not call `add` on a stream. You attach steps to it.
 
@@ -69,36 +40,7 @@ One stream is finished after one terminal. If you need `count` a second time, bu
 
 ## 2. filter and map
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: orders ko ek rupee amount se upar filter kare aur unka total nikale.
-en: Zomato filters orders over a rupee amount and total what remains. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Orders over the line
-subtitle: Like Zomato keeping orders of 100 rupees or more
-nodes: Bill | Filter | Total
-captions: 120 | >= 100 | 320
-pill: ok | kept
-step: 1. 50 and 80 stay out | The filter does not remove an item from the list | focus: 0
-step: 2. 120 and 200 are added | The count is 2 and the total is 320 | focus: 1
-step: 3. Total | In "Orders over the line", Total is the last stop, after Filter. The note "320" is what you check on this stop: Total means 320 at this moment. | focus: 2
-:::
-
 ### 2.1 filter
-
-:::steps
-title: filter
-subtitle: Like a worked trace of filter
-nodes: filter | Predicate | test | amounts
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. filter | The from the previous chapter is hidden here. | focus: 0
-step: 2. Predicate | An item that returns true on the predicate goes forward. | focus: 1
-step: 3. test | An item that returns false is outside this pipeline. | focus: 2
-step: 4. amounts | The item is not deleted from the list. | focus: 3
-:::
 
 `filter` takes a `Predicate`. The `test` from the previous chapter is hidden here. An item that returns true on the predicate goes forward. An item that returns false is outside this pipeline. The item is not deleted from the list. 50 is still inside `amounts`. It is absent from this total.
 
@@ -150,36 +92,7 @@ Print the list later and the four numbers will still be there. The filter did no
 
 ## 3. flatMap and reuse
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: orders ko ek rupee amount se upar filter kare aur unka total nikale.
-en: Swiggy filters orders over a rupee amount and total what remains. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Open each group
-subtitle: Like Swiggy opening order groups into one long line
-nodes: Groups | Flat | Joined
-captions: A B, C | flatMap | A-B-C
-pill: ok | one pass
-step: 1. The inner list opens | A, then B, then C | focus: 0
-step: 2. A spent stream is closed | A second count asks for a new stream | focus: 1
-step: 3. Joined | In "Open each group", Joined is the last stop, after Flat. The note "A-B-C" is what you check on this stop: Joined means A-B-C at this moment. | focus: 2
-:::
-
 ### 3.1 flatMap
-
-:::steps
-title: flatMap
-subtitle: Like a worked trace of flatMap
-nodes: map | map(List::stream) | A | B
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. map | turns one item into one item. | focus: 0
-step: 2. map(List::stream) | When an item is itself a list, will build a stream of streams. | focus: 1
-step: 3. A | More streams inside the outer stream. | focus: 2
-step: 4. B | You want them as one long stream: first A, then B, then C. | focus: 3
-:::
 
 `map` turns one item into one item. When an item is itself a list, `map(List::stream)` will build a stream of streams. More streams inside the outer stream. You want them as one long stream: first `A`, then `B`, then `C`. That is what `flatMap` does. It opens the inner stream and lays it into the outer stream.
 
@@ -213,18 +126,6 @@ A-B-C
 Three letters and two dashes between them. There is no dash before `A`, and there is no dash after `C`. That is the effect of the `isEmpty` check. Write the groups in reverse and the order of the string will change, because `flatMap` keeps the order of the source. Replace `flatMap` with `map` and this line will not compile in the same way, because `reduce` wants a `String` and `map(List::stream)` will not give a stream of strings. It will give a stream of streams. `flatMap` removes that extra layer.
 
 ### 3.2 You cannot reuse a spent stream
-
-:::steps
-title: You cannot reuse a spent stream
-subtitle: Like a worked trace of You cannot reuse a spent stream
-nodes: IllegalStateException | count | sum | OrderStream
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. IllegalStateException | After a terminal operation the stream is spent. | focus: 0
-step: 2. count | A second terminal call on that object throws IllegalStateException. | focus: 1
-step: 3. sum | The message says that the stream has already been operated on, or that it is closed. | focus: 2
-step: 4. OrderStream | This arrives when you try to and also the same stream. | focus: 3
-:::
 
 After a terminal operation the stream is spent. A second terminal call on that object throws `IllegalStateException`. The message says that the stream has already been operated on, or that it is closed. This arrives when you try to `count` and also `sum` the same stream. Java does not walk that same object a second time.
 

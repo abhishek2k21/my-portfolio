@@ -14,38 +14,9 @@ Keep this order. First separate the class from the object with two carts, cart-1
 
 ## 1. Class and object
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Class and object
-subtitle: Like Amazon showing two carts with separate item counts
-nodes: Class | Object | Field
-captions: plan | cart-12 | count 2
-pill: ok | focus
-step: 1. Class | Class Cart is only the plan. No cart exists yet. | focus: 0
-step: 2. Object | cart-12 is one object. It holds 2 items. | focus: 1
-step: 3. Field | itemCount is that object's field, not a shared class copy. | focus: 2
-:::
-
 A class is something you read. An object is something you run. In this lesson the class is named Cart and the field is itemCount. When cart-12 is created it holds 2 items. When cart-13 is created it holds 5 items. Two uses of new make two objects even though the class is one. This is not a live size of an Amazon catalogue. The useful sentence ties the number 2 to cart-12. If you treat the class itself as the object, you are left with one count and the second cart disappears from the story.
 
 ### 1.1 A blueprint and two carts
-
-:::steps
-title: A blueprint and two carts
-subtitle: Like Amazon and A blueprint and two carts
-nodes: Class | Object | Field
-captions: plan | cart-12 | count 2
-pill: ok | focus
-step: 1. Class | Class Cart is only the plan. No cart exists yet. | focus: 0
-step: 2. Object | cart-12 is one object. It holds 2 items. | focus: 1
-step: 3. Field | itemCount is that object's field, not a shared class copy. | focus: 2
-:::
 
 The dry run is direct. Write class Cart, keep a field named itemCount, then call new twice. The first cart is cart-12 and itemCount is 2. The second cart is cart-13 and itemCount is 5. Reading cart-12 returns 2. Reading cart-13 returns 5. That happens because each object keeps its own field. The edge is a static itemCount, which would show the same number on both carts. In that case cart-13 would also show 2, and a separate order would no longer have its own count.
 
@@ -53,55 +24,15 @@ In an interview, say the object result first and the mistake second. The happy l
 
 ### 1.2 Separate state
 
-:::steps
-title: Separate state
-subtitle: Like Amazon and Separate state
-nodes: First | Second | Share
-captions: cart-12 | cart-13 | not static
-pill: ok | focus
-step: 1. First | Call addItem once on cart-12. The count moves from 2 to 3. | focus: 0
-step: 2. Second | Do not touch cart-13. It stays at 5. | focus: 1
-step: 3. Share | If the count is static, cart-13 changes too. | focus: 2
-:::
-
 Now add behaviour. addItem runs once on cart-12, so itemCount moves from 2 to 3. No call touches cart-13, so it stays at 5. This dry run shows state and behaviour together. The method reads the field of the object it was called on. The edge arrives when a developer marks the field static so that every cart's count appears in one place. Static can move cart-13 to 3 or 6 as well, which is wrong, because that order received no new item.
 
 Do not treat a local variable as state. Inside addItem a temporary number can exist and then vanish when the method ends. itemCount remains, because it belongs to the object. The dry run again: start at 2, add one, stay at 3 on cart-12, and cart-13 stays at 5. A second edge is that a method changes another object's field only when it holds a reference. Without that reference, cart-12's method cannot touch cart-13. A lasting link between objects is a later chapter. For now, remember that state lives inside the object.
 
 ## 2. Encapsulation
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Encapsulation
-subtitle: Like Amazon showing a private balance that does not go negative
-nodes: Start | Spend | Block
-captions: 100 | paid 60 | blocked 60
-pill: ok | focus
-step: 1. Start | The wallet is created with 100. | focus: 0
-step: 2. Spend | Spending 40 prints paid 60. | focus: 1
-step: 3. Block | 80 is not allowed, so blocked 60 prints. | focus: 2
-:::
-
 Encapsulation means keeping the field private and changing it through a method. The wallet starts at 100. spend(40) returns paid 60. spend(80) returns blocked 60, because 80 is greater than 60. The balance does not go negative. This is not a live rule from a wallet at Amazon. It is a lesson assumption. If the field were public, any line could write balance = -20. A private field stops that line from compiling, so the rule stays inside the method.
 
 ### 2.1 A private balance
-
-:::steps
-title: A private balance
-subtitle: Like Amazon and A private balance
-nodes: Start | Spend | Block
-captions: 100 | paid 60 | blocked 60
-pill: ok | focus
-step: 1. Start | The wallet is created with 100. | focus: 0
-step: 2. Spend | Spending 40 prints paid 60. | focus: 1
-step: 3. Block | 80 is not allowed, so blocked 60 prints. | focus: 2
-:::
 
 The AccountBox program runs that dry run. Inside WalletBox the balance is private and starts at 100. The first call is spend(40). 40 is less than 100, so the balance becomes 60 and the line paid 60 prints. The second call is spend(80). 80 is greater than 60, so the balance is not reduced and the line blocked 60 prints. The edge is this: the failing call still shows the old balance. If the method set the balance to 0 on failure, the customer's money would vanish, and that is not the rule.
 
@@ -145,55 +76,15 @@ blocked 60
 
 ### 2.2 The rule stays in the method
 
-:::steps
-title: The rule stays in the method
-subtitle: Like Amazon and The rule stays in the method
-nodes: Caller | Method | Field
-captions: outside | spend | private
-pill: ok | focus
-step: 1. Caller | The caller only calls spend. | focus: 0
-step: 2. Method | The method compares, then changes the field. | focus: 1
-step: 3. Field | The private field is not assigned from outside. | focus: 2
-:::
-
 The caller should not keep a private copy of the comparison. It calls spend(40) and reads paid 60. Inside the method the comparison asks whether cost is greater than the balance. A smaller cost reduces the field. A larger cost leaves the field alone. The dry run is again 100, then 60, then blocked 60. The edge is that a caller with field access can skip the comparison. Encapsulation turns that skip into a compile error. The rule stays in one place and is not copied onto every screen.
 
 A getter is a separate question. balance() may read and must not write. In the dry run we print from the method return, not from the field itself. The edge arrives when someone writes a setter with no check, such as setBalance(n), which would store a negative value too. That has the name of encapsulation and not the effect. A real setter would run the same comparison spend already runs. In an interview say: private field, checked method, readable result. If one of the three is missing, the wallet rule leaks onto the screen.
 
 ## 3. Inheritance
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Inheritance
-subtitle: Like Amazon showing a child that keeps a parent method
-nodes: Parent | Child | Call
-captions: Vehicle | Bike | start on
-pill: ok | focus
-step: 1. Parent | Vehicle.start returns on. | focus: 0
-step: 2. Child | Bike extends Vehicle and writes no start of its own. | focus: 1
-step: 3. Call | bike.start() still returns on. | focus: 2
-:::
-
 Inheritance means a child class takes a parent method when the behaviour really is the same. Vehicle start() returns on. Bike extends Vehicle, so a Bike can also return on from start() until it overrides. The fare is different: base 30, helmet 20, total 50. This is not a live model of an Amazon delivery vehicle. The edge is that an override needs the same name and parameters as the parent. Start() with a capital S becomes a new method, and the old start() still says on.
 
 ### 3.1 The parent method
-
-:::steps
-title: The parent method
-subtitle: Like Amazon and The parent method
-nodes: Parent | Child | Call
-captions: Vehicle | Bike | start on
-pill: ok | focus
-step: 1. Parent | Vehicle.start returns on. | focus: 0
-step: 2. Child | Bike extends Vehicle and writes no start of its own. | focus: 1
-step: 3. Call | bike.start() still returns on. | focus: 2
-:::
 
 The dry run works without an override. The parent class is Vehicle and start() returns the string on. The child class is Bike and the code says extends Vehicle. Bike does not write start() again. The call is bike.start(). The result is on, because the method came from the parent. The helmet fee is not part of this call, because start only reports the on state. The edge is that a child does not receive the parent's private field directly. If odometer is private, Bike reads it through a method, not by touching the field. Otherwise encapsulation breaks inside the parent.
 
@@ -201,55 +92,15 @@ Keep has-a apart from is-a. A bike is a vehicle, so inheritance fits when every 
 
 ### 3.2 The override signature
 
-:::steps
-title: The override signature
-subtitle: Like Amazon and The override signature
-nodes: Base | Name | Result
-captions: fare 30 | same name | 50 or 30
-pill: ok | focus
-step: 1. Base | The parent fare returns 30. | focus: 0
-step: 2. Name | The child fare() adds 20 under the same name. | focus: 1
-step: 3. Result | A true override returns 50. A wrong name leaves 30. | focus: 2
-:::
-
 Now the override dry run. The parent fare() returns 30. Bike overrides fare() with the same name and the same parameters and adds a helmet fee of 20. The call result is 50. If the reference type is Vehicle and the object is a Bike, the result should still be 50, because the call uses the object's method. The edge is the signature. If the child writes Fare() with a capital F, Java treats it as a new method. A call through a Vehicle reference still returns the parent's 30. 50 appears only when the name and the parameters match.
 
 An override annotation can stop a bad signature at compile time, and here we learn the same idea from the result. The happy result is 50. The broken result is 30, when the name does not match. Write the dry run in two columns: same signature, 50; different name, 30. Another shape of the edge is an extra parameter. fare(int zone) does not override the parent's fare(). It is an overload, a new method. When an interviewer says a child should pass the parent's tests, show the line that returns 50. The line that returns 30 is a preview of Liskov, which opens in the next chapter.
 
 ## 4. Polymorphism
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Polymorphism
-subtitle: Like Amazon showing one reference and two fares
-nodes: Reference | Bike | Cab
-captions: RideKind | 30 | 88
-pill: ok | focus
-step: 1. Reference | The variable type is RideKind. | focus: 0
-step: 2. Bike | The bike object returns 30 for 4 km. | focus: 1
-step: 3. Cab | The cab object returns 88 for 4 km. | focus: 2
-:::
-
 Polymorphism means one method name, different classes, different results. A RideKind reference can hold a bike and can hold a cab. For 4 kilometres the bike fare is 10 + 5*4 = 30. The cab fare is 40 + 12*4 = 88. The caller does not need to write the BikeRide or CabRide name once the object already exists. This is not a live Amazon shipping table. The edge is that a class which skips an interface method does not compile. An unfinished class does not enter the store.
 
 ### 4.1 Two fares, one name
-
-:::steps
-title: Two fares, one name
-subtitle: Like Amazon and Two fares, one name
-nodes: Reference | Bike | Cab
-captions: RideKind | 30 | 88
-pill: ok | focus
-step: 1. Reference | The variable type is RideKind. | focus: 0
-step: 2. Bike | The bike object returns 30 for 4 km. | focus: 1
-step: 3. Cab | The cab object returns 88 for 4 km. | focus: 2
-:::
 
 The RideFare program prints this dry run. BikeRide.fare returns 10 plus 5 times the kilometres, so 4 km yields 30. CabRide.fare returns 40 plus 12 times the kilometres, so 4 km yields 88. Both objects sit in a RideKind variable and are called through the same method name, fare. The first output line is bike 30 and the second is cab 88. The edge is a formula copied into the wrong class. If the cab also used 10 + 5*km, both lines would be 30, and polymorphism would not be visible.
 
@@ -293,17 +144,6 @@ cab 88
 ```
 
 ### 4.2 The interface promise
-
-:::steps
-title: The interface promise
-subtitle: Like Amazon and The interface promise
-nodes: Promise | Class | Missing
-captions: fare method | bike and cab | will not compile
-pill: ok | focus
-step: 1. Promise | The interface only keeps the name fare(int). | focus: 0
-step: 2. Class | The bike and the cab both provide that method. | focus: 1
-step: 3. Missing | A class without the method does not compile. | focus: 2
-:::
 
 An interface is not a store of state. RideKind is only the promise that a method named fare(int km) will exist and return an int. BikeRide and CabRide keep that promise with different arithmetic. The dry run is the same: 4 km, bike 30, cab 88. The interface itself does not know 30 or 88. The edge is a class that says implements RideKind and then omits fare. That class will not compile. That is the useful part of abstraction: an unfinished object cannot enter the list, so the caller does not fear a missing method.
 

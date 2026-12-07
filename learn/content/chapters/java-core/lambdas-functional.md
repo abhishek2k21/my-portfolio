@@ -18,36 +18,7 @@ Backend code mein yeh roz dikhega. Filter ka rule, map ka badlav, sort ki key. P
 
 ## 1. The problem lambdas solve
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: Google Maps writes a discount rule as a lambda, without a whole new class. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: A small discount rule
-subtitle: Jaise Google Maps price wale rule ko lambda mein likhe
-nodes: Price | Lambda | Answer
-captions: 150 | rule | true
-pill: ok | one method
-step: 1. Rule chhota hai | Poori nayi class ke bina expression | focus: 0
-step: 2. Ek abstract method | Lambda usi method ki body hai | focus: 1
-step: 3. Answer | "A small discount rule" mein Answer aakhri stop hai, Lambda ke baad. Neeche likha "true" batata hai ki is stop pe kya dekhna hai: Answer ka matlab yahan true hai. | focus: 2
-:::
-
 ### 1.1 A tiny behaviour
-
-:::steps
-title: A tiny behaviour
-subtitle: Jaise A tiny behaviour ko chhote example se trace karo
-nodes: true | false | price -> price > 100 | price -> price - 10
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. true | Ek behaviour ek sawal ya ek badlav hai. | focus: 0
-step: 2. false | "Kya yeh price badi hai?" Ek sawal hai, jawab true ya false. | focus: 1
-step: 3. price -> price > 100 | "Is price mein se 10 hatao." Ek badlav hai, jawab naya number. | focus: 2
-step: 4. price -> price - 10 | "Is naam ko hello bolo." Ek badlav hai, jawab naya text. | focus: 3
-:::
 
 Ek behaviour ek sawal ya ek badlav hai. "Kya yeh price badi hai?" Ek sawal hai, jawab `true` ya `false`. "Is price mein se 10 hatao." Ek badlav hai, jawab naya number. "Is naam ko hello bolo." Ek badlav hai, jawab naya text. In teeno ko ek method mein likh sakte ho. Woh kaafi hai jab aap hi us method ko call karte ho.
 
@@ -69,36 +40,7 @@ Purani anonymous class wahi ek method likhti thi, `new Predicate<Integer>() { ..
 
 ## 2. Lambda syntax
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: Zomato writes a discount rule as a lambda, without a whole new class. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Test, then take ten off
-subtitle: Jaise Zomato pehle costly pooche, phir das rupaye hataye
-nodes: Costly | Arrow | Ten off
-captions: test | -> | apply
-pill: ok | typed
-step: 1. 150 costly hai | test true deta hai | focus: 0
-step: 2. 50 se das hatao | apply 40 deta hai | focus: 1
-step: 3. Ten off | "Test, then take ten off" mein Ten off aakhri stop hai, Arrow ke baad. Neeche likha "apply" batata hai ki is stop pe kya dekhna hai: Ten off ka matlab yahan apply hai. | focus: 2
-:::
-
 ### 2.1 Parameters and arrow
-
-:::steps
-title: Parameters and arrow
-subtitle: Jaise Parameters and arrow ko chhote example se trace karo
-nodes: -> | price -> price > 100 | () -> "Hello" | (name) -> "Hello " + name
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. -> | Uske left pe parameter hain. | focus: 0
-step: 2. price -> price > 100 | Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: price -> price > 100. | focus: 1
-step: 3. () -> "Hello" | Do parameter hon to bracket chahiye. | focus: 2
-step: 4. (name) -> "Hello " + name | Zero parameter ho to khaali bracket: () -> "Hello". | focus: 3
-:::
 
 Arrow `->` hai. Uske left pe parameter hain. Uske right pe kaam hai. Ek parameter ho aur type compiler ko pata ho, to bracket aur type dono chhod sakte ho: `price -> price > 100`. Do parameter hon to bracket chahiye. Zero parameter ho to khaali bracket: `() -> "Hello"`. Sample mein greeting wale lambda pe bracket hain, `(name) -> "Hello " + name`, ek parameter ke saath bhi bracket sahi hain. Dono forms ek parameter pe chalte hain.
 
@@ -151,36 +93,7 @@ java DiscountRules
 
 ## 3. Method references
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek discount rule ko chhoti lambda ki tarah likhe, poori nayi class ke bina.
-en: Swiggy writes a discount rule as a lambda, without a whole new class. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Greeting by method name
-subtitle: Jaise Swiggy greeting ko method ke naam se jode
-nodes: Name | Reference | Hello
-captions: Riya | ::hello | text
-pill: ok | same shape
-step: 3. Lambda greeting likhe | Hello aur naam judte hain | focus: 2
-step: 2. Reference wahi method hai | Shape mile to :: baithta hai | focus: 1
-step: 1. Name | "Greeting by method name" mein Name pehla stop hai, Reference se pehle. Neeche likha "Riya" batata hai ki is stop pe kya dekhna hai: Name ka matlab yahan Riya hai. | focus: 0
-:::
-
 ### 3.1 Class::method
-
-:::steps
-title: Class::method
-subtitle: Jaise Class::method ko chhote example se trace karo
-nodes: GreeterDemo::hello | GreeterDemo | hello | (name) -> GreeterDemo.hello(
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. GreeterDemo::hello | Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta. | focus: 0
-step: 2. GreeterDemo | Tab method reference chhota hota hai. | focus: 1
-step: 3. hello | ka matlab hai: class ka static method use karo. | focus: 2
-step: 4. (name) -> GreeterDemo.hello( | Reference us lambda ka seedha naam hai jab shapes milte hon. | focus: 3
-:::
 
 Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta. Tab method reference chhota hota hai. `GreeterDemo::hello` ka matlab hai: `GreeterDemo` class ka static method `hello` use karo. Lambda `(name) -> GreeterDemo.hello(name)` wahi kaam karta. Reference us lambda ka seedha naam hai jab shapes milte hon.
 
@@ -191,18 +104,6 @@ Static method pe class ka naam aata hai, phir `::`, phir method ka naam. Object 
 Method reference tab padhta hai jab method ka naam khud behaviour bata de. `hello` greeting hai, isliye reference saaf hai. Jab lambda ke andar thodi aur likhai ho, jaise `"Hello " + name` ko upper case karna, tab reference chhota nahi padta. Lambda rakho. Chhota form tab lo jab woh zyada saaf ho, har jagah nahi.
 
 ### 3.2 Your own @FunctionalInterface
-
-:::steps
-title: Your own @FunctionalInterface
-subtitle: Jaise Your own @FunctionalInterface ko chhote example se trace karo
-nodes: Greeter | greet | @FunctionalInterface | greet("Abhishek")
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Greeter | Aap apna interface likh sakte ho. | focus: 0
-step: 2. greet | compiler se kehta hai: is interface mein abstract method ek hi rehna chahiye. | focus: 1
-step: 3. @FunctionalInterface | Aap kal ek doosra abstract method jod doge to yeh file compile nahi hogi. | focus: 2
-step: 4. greet("Abhishek") | Bina annotation ke doosra method compile ho sakta hai, aur phir lambda baithna band ho jayega, error ka sentence kam saaf hoga. | focus: 3
-:::
 
 Aap apna interface likh sakte ho. `Greeter` mein ek method hai, `greet`. `@FunctionalInterface` compiler se kehta hai: is interface mein abstract method ek hi rehna chahiye. Aap kal ek doosra abstract method jod doge to yeh file compile nahi hogi. Bina annotation ke doosra method compile ho sakta hai, aur phir lambda baithna band ho jayega, error ka sentence kam saaf hoga. Annotation woh galti turant dikhata hai.
 

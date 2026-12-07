@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Test private variable 
 
 ## 1. Text aur click
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. In this lesson, it handles a price component whose text and click are asserted. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Text aur click
-subtitle: Jaise Zerodha price test do asserts kaise karta hai dikhaye
-nodes: Props | Text | Pass
-captions: 50 | Rs 50 | print
-pill: ok | focus
-step: 1. Props | Props rupees 50 hain. | focus: 0
-step: 2. Text | Text Rs 50 hona chahiye. | focus: 1
-step: 3. Pass | Sahi hone pe pass print hota hai. | focus: 2
-:::
-
 ### 1.1 Output text
-
-:::steps
-title: Output text
-subtitle: Jaise Zerodha aur Output text
-nodes: Props | Text | Pass
-captions: 50 | Rs 50 | print
-pill: ok | focus
-step: 1. Props | Props rupees 50 hain. | focus: 0
-step: 2. Text | Text Rs 50 hona chahiye. | focus: 1
-step: 3. Pass | Sahi hone pe pass print hota hai. | focus: 2
-:::
 
 Arrange, act, assert woh idea hai jiska naam pehle lena chahiye. Props arrange karo, component call karke act karo, aur assert karo ki return hua text wahi hai jo user padhe. Zerodha ka Price({ rupees: 50 }) Rs 50 ke barabar hona chahiye, warna sample pass se pehle throw karta hai. Ek assert, ek fact. Do expectations ko ek dhundhli sentence mein mat chhupao. concept-model string return karta hai. Asli renderer us string ko screen pe query karne dega. Bolte waqt arrange ko assert se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -84,53 +55,13 @@ pass
 
 ### 1.2 Click assert
 
-:::steps
-title: Click assert
-subtitle: Jaise Zerodha aur Click assert
-nodes: Mock | Click | Paid
-captions: onPay | 50 | same
-pill: ok | focus
-step: 1. Mock | Test onPay khud deta hai. | focus: 0
-step: 2. Click | Click 50 bhejta hai. | focus: 1
-step: 3. Paid | paid 50 hona chahiye. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A callback assert hai. Component ko nakli onPay do, click chalao, aur argument assert karo aur yeh bhi ki handler ne sent return kiya. Zerodha sample paid ko 50 karta hai aur sent return karta hai, phir pass print karta hai. Agar paid 0 rahe, click ne onPay call nahi kiya. Test ko throw karna chahiye. Asli broker call mat karo. Mock hi boundary hai. Bolte waqt mock ko argument se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Test click karta hai aur phir onPay ke baare mein kuch assert nahi karta. Jo button kuch na kare woh test ko pass tak pahuncha deta hai. Argument record karo aur use assert karo. Jo Zerodha Pay control onPay call karna bhoole use yeh test fail karna chahiye. Click test yeh assert karta hai ki callback sahi argument ke saath chala.
 
 ## 2. Empty branch
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. In this lesson, it handles a price component whose text and click are asserted. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Empty branch
-subtitle: Jaise Zerodha khaali list ka assert alag kyun hai dikhaye
-nodes: Empty | Ready | Pass
-captions: [] | 1 | both
-pill: ok | focus
-step: 1. Empty | Khaali array empty text deti hai. | focus: 0
-step: 2. Ready | Ek item ready:1 deta hai. | focus: 1
-step: 3. Pass | Dono ke baad pass hota hai. | focus: 2
-:::
-
 ### 2.1 Do calls
-
-:::steps
-title: Do calls
-subtitle: Jaise Zerodha aur Do calls
-nodes: Empty | Ready | Pass
-captions: [] | 1 | both
-pill: ok | focus
-step: 1. Empty | Khaali array empty text deti hai. | focus: 0
-step: 2. Ready | Ek item ready:1 deta hai. | focus: 1
-step: 3. Pass | Dono ke baad pass hota hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Both branches kya hai. List component ke kam se kam do interesting outputs hain: empty aur ready. Har ek ko assert chahiye. Zerodha ka label([]) empty hai aur label(["a"]) ready:1 hai. Sample dono ke baad pass print karta hai. Jo test sirf ek item use kare woh empty sentence kabhi nahi dekhta. Loading aur error aur asserts ho sakte hain. Empty unka stand-in nahi hai. Bolte waqt empty ko ready se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -161,53 +92,13 @@ pass
 
 ### 2.2 Throw matlab fail
 
-:::steps
-title: Throw matlab fail
-subtitle: Jaise Zerodha aur Throw matlab fail
-nodes: Compare | Throw | Pass
-captions: equal | stop | only
-pill: ok | focus
-step: 1. Compare | actual expected se milna chahiye. | focus: 0
-step: 2. Throw | Na mile to throw ruk jaata hai. | focus: 1
-step: 3. Pass | pass sirf end pe hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Fail loud hai. Fail hua assert throw karta hai. Process non-zero exit karta hai. pass tabhi print hota hai jab har assert ho chuka ho. Agar Zerodha ka label([]) ready:0 return kare, EmptyTest.js throw karega aur pass print nahi karega. Assert error ko catch karke console.log pass tak mat jao. CI throw ko red test maanti hai. Chup rehna aur pass green hai. Bolte waqt throw ko pass se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Catch block pass print kar deta hai taaki script hamesha exit 0 kare. Test ab fail nahi ho sakta, isliye woh kuch protect nahi karta. Throw ko nikalne do. pass sirf aakhri line pe print karo. Jo Zerodha suite hamesha pass print kare woh suite nahi hai. pass ka matlab har assert sach hua. Throw ka matlab test fail hua.
 
 ## 3. Kya assert na karein
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. In this lesson, it handles a price component whose text and click are asserted. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Kya assert na karein
-subtitle: Jaise Zerodha class name test ko kaise rapda banati hai dikhaye
-nodes: See | Do | Skip
-captions: text | click | class
-pill: ok | focus
-step: 1. See | User Rs 50 dekhta hai. | focus: 0
-step: 2. Do | User Pay click karta hai. | focus: 1
-step: 3. Skip | Class name user ka kaam nahi hai. | focus: 2
-:::
-
 ### 3.1 User ka nazar
-
-:::steps
-title: User ka nazar
-subtitle: Jaise Zerodha aur User ka nazar
-nodes: See | Do | Skip
-captions: text | click | class
-pill: ok | focus
-step: 1. See | User Rs 50 dekhta hai. | focus: 0
-step: 2. Do | User Pay click karta hai. | focus: 1
-step: 3. Skip | Class name user ka kaam nahi hai. | focus: 2
-:::
 
 Behaviour woh idea hai jiska naam pehle lena chahiye. Behaviour assert karo: dikhta hua text aur action ka result. Class names aur private fields ko chhod do jab tak woh product na hon. Zerodha ki pass line Rs 50 aur paid 50 pe depend karti hai, price-lg class pe nahi. Visual refactor ke baad behaviour tests green rehne chahiye. Poore tree ka snapshot spacing pe fail hota hai. Text assert behtar hai. Bolte waqt behaviour ko class name se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -215,70 +106,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Test div ko generated 
 
 ### 3.2 Ek cheez
 
-:::steps
-title: Ek cheez
-subtitle: Jaise Zerodha aur Ek cheez
-nodes: One | Name | Pass
-captions: fact | says | end
-pill: ok | focus
-step: 1. One | Ek test ek behaviour rakhe. | focus: 0
-step: 2. Name | Naam bataye ki kya tootega. | focus: 1
-step: 3. Pass | pass sirf us behaviour ke baad ho. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam One behaviour hai. Focused test ek reason se fail hota hai. Price text aur empty list do tests ho sakte hain, jaise do files. PriceTest.js quote aur click ke liye pass print karta hai. EmptyTest.js branches ke liye pass print karta hai. Agar failure ka matlab teen cheezein ho sakti hain, test ko tod do. Samples jaan kar chhote hain taaki assert saaf dikhe. Bolte waqt ek test ko ek reason se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Ek script price, empty, login, aur colour assert karti hai, aur throw nahi batata ki kya toota. Lambi script fail hue fact ko beech mein chhupa deti hai. Har file ko ek behaviour pe rakho, throw message actual aur expected ka naam le. Jo Zerodha failure sirf yeh kahe ki pass print nahi hua, woh Rs 51!=Rs 50 message se kamzor hai. Ek test, ek behaviour, aur aisa message jo actual aur expected dikhaye.
 
 ## 4. Asli library
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. In this lesson, it handles a price component whose text and click are asserted. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Asli library
-subtitle: Jaise Zerodha Node pass aur browser test ka farak dikhaye
-nodes: Render | Query | Click
-captions: library | text | mock
-pill: ok | focus
-step: 1. Render | Library component render karti hai. | focus: 0
-step: 2. Query | Query text dhoondhti hai. | focus: 1
-step: 3. Click | Click mock ko call karta hai. | focus: 2
-:::
-
 ### 4.1 Wahi ideas
-
-:::steps
-title: Wahi ideas
-subtitle: Jaise Zerodha aur Wahi ideas
-nodes: Render | Query | Click
-captions: library | text | mock
-pill: ok | focus
-step: 1. Render | Library component render karti hai. | focus: 0
-step: 2. Query | Query text dhoondhti hai. | focus: 1
-step: 3. Click | Click mock ko call karta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki The same asserts kya hai. Asli testing library render karti hai, Rs 50 dhoondhti hai, Pay click karti hai, aur mock check karti hai. Ideas is chapter se milte hain. Zerodha ka Node sample unhi do facts ke liye pass print karta hai, bina browser start kiye. Jab library pe jao, asserts rakho. Sirf render aur click ka tarika badlo. Yahan CI React mount nahi kar sakti, isliye concept-model khada hai. Bolte waqt asserts ko runner se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Team kisi bhi assert se pehle poora browser lab ka wait karti hai. Behaviour abhi kaha ja sakta hai: props in, text out, click callback kare. Plain asserts model mein likho, phir unhe port karo. Zerodha price ka rule sach hone ke liye phone nahi maangta. Assert props, text, aur click hai. Runner badal sakta hai.
 
 ### 4.2 pass ka matlab
-
-:::steps
-title: pass ka matlab
-subtitle: Jaise Zerodha aur pass ka matlab
-nodes: Held | Print | Limit
-captions: all | pass | node
-pill: ok | focus
-step: 1. Held | Saare asserts sach hue. | focus: 0
-step: 2. Print | Tab pass print hota hai. | focus: 1
-step: 3. Limit | Yeh browser screenshot nahi hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition pass hai. pass ka matlab hai us file ke saare asserts sach hue. Iska matlab yeh nahi ki poori app ko kisi insaan ne click kiya. PriceTest.js Rs 50 aur pay click ke liye pass print karta hai. EmptyTest.js empty aur ready ke liye pass print karta hai. Print ke upar ke asserts padho. Akela pass shabd specification nahi hai. concept-model comment limit batata hai: koi React renderer nahi, koi browser nahi. Bolte waqt asserts ko pass shabd se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

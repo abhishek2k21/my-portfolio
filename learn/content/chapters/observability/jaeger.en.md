@@ -15,36 +15,7 @@ This page did not start Jaeger. No trace count, such as ten thousand per second,
 
 ## 1. What you look at
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: What you look at
-subtitle: Like Google showing one tree
-nodes: Root | Child | Time
-captions: root | child | time
-pill: ok | focus
-step: 1. Root | The root is the first span. | focus: 0
-step: 2. Child | A child is work inside. | focus: 1
-step: 3. Time | The time bar is length. | focus: 2
-:::
-
 ### 1.1 Tree
-
-:::steps
-title: Tree
-subtitle: Like Google and Tree
-nodes: Root | Child | Time
-captions: root | child | time
-pill: ok | focus
-step: 1. Root | The root is the first span. | focus: 0
-step: 2. Child | A child is work inside. | focus: 1
-step: 3. Time | The time bar is length. | focus: 2
-:::
 
 In the UI the root span is the request and the children are a database or the next service. A long bar is a slow span. The sample has no bar length, because no trace was rendered. The idea is the tree. First say the difference between a span and a trace, then read the file.
 
@@ -52,53 +23,13 @@ A span name should be the operation. If every span is named request, the tree is
 
 ### 1.2 Search
 
-:::steps
-title: Search
-subtitle: Like Google and Search
-nodes: Id | Service | Empty
-captions: id | service | empty
-pill: ok | focus
-step: 1. Id | An id finds one trace. | focus: 0
-step: 2. Service | A service finds a list. | focus: 1
-step: 3. Empty | Empty means no data. | focus: 2
-:::
-
 A trace id opens one trace. A service name opens a list of recent traces. The list in the sample is empty and we do not even write a count of 0, because the UI did not run. Do not treat a blank screen as zero traffic when the UI never started. The docs link is there so you can check the name yourself.
 
 If you search trace-demo-1 it will not be found. That id was not captured. Your own run's id will show in the UI. Do not paste it here. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. How data gets there
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: How data gets there
-subtitle: Like Google showing an export
-nodes: App | Collector | Jaeger
-captions: app | collector | jaeger
-pill: ok | focus
-step: 1. App | The app creates spans. | focus: 0
-step: 2. Collector | A collector can forward them. | focus: 1
-step: 3. Jaeger | Jaeger stores them. | focus: 2
-:::
-
 ### 2.1 Export
-
-:::steps
-title: Export
-subtitle: Like Google and Export
-nodes: App | Collector | Jaeger
-captions: app | collector | jaeger
-pill: ok | focus
-step: 1. App | The app creates spans. | focus: 0
-step: 2. Collector | A collector can forward them. | focus: 1
-step: 3. Jaeger | Jaeger stores them. | focus: 2
-:::
 
 The app sends OTLP to the collector. The collector can send to Jaeger with a Jaeger exporter. The sample collector was debug only, not a Jaeger exporter. The UI stays empty until you change the export. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -106,53 +37,13 @@ Jaeger all-in-one is for local learning. In production the storage is separate. 
 
 ### 2.2 Compare to logs
 
-:::steps
-title: Compare to logs
-subtitle: Like Google and Compare to logs
-nodes: Log | Trace | Both
-captions: log | trace | both
-pill: ok | focus
-step: 1. Log | A log is a line. | focus: 0
-step: 2. Trace | A trace is a tree. | focus: 1
-step: 3. Both | Both can share an id. | focus: 2
-:::
-
 A log says what happened. A trace says where the time went. You want both. Jaeger alone will not show the error text if you never wrote it on the span. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Metrics show a rate. A trace shows one request. The golden signals chapter had no p99. Jaeger can show that one slow request when there is data. There is no data now. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. Reading a tree without numbers
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Reading a tree without numbers
-subtitle: Like Google showing which span
-nodes: Which | Child | Next
-captions: which | child | next
-pill: ok | focus
-step: 1. Which | Which span is long. | focus: 0
-step: 2. Child | The child is inside it. | focus: 1
-step: 3. Next | Next is a service or a db. | focus: 2
-:::
-
 ### 3.1 Question
-
-:::steps
-title: Question
-subtitle: Like Google and Question
-nodes: Which | Child | Next
-captions: which | child | next
-pill: ok | focus
-step: 1. Which | Which span is long. | focus: 0
-step: 2. Child | The child is inside it. | focus: 1
-step: 3. Next | Next is a service or a db. | focus: 2
-:::
 
 The question is: which span holds the time. If the root is long and the child is short, the app itself is slow. If the child is long, that dependency is slow. Ask this when a tree is visible. There is no tree here. First say the difference between a span and a trace, then read the file.
 
@@ -160,53 +51,13 @@ There is no millisecond example, such as 240 ms, here. That will belong to your 
 
 ### 3.2 Errors on spans
 
-:::steps
-title: Errors on spans
-subtitle: Like Google and Errors on spans
-nodes: Status | Tag | Log
-captions: status | tag | log
-pill: ok | focus
-step: 1. Status | Status can be an error. | focus: 0
-step: 2. Tag | A tag is an attribute. | focus: 1
-step: 3. Log | Log text is separate. | focus: 2
-:::
-
 A span status can show an error. That is how you open the tree of a failed request. Keep the full error message in the log, and a short status on the span. Do not write the body on the span. The docs link is there so you can check the name yourself.
 
 The Google box is not a screenshot of their production traces. It only says a large site could look at one request in a UI. On-call is a role, not a person's private number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. What this page shows
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: What this page shows
-subtitle: Like Google showing no UI
-nodes: Docs | Idea | Your
-captions: docs | idea | your
-pill: ok | focus
-step: 1. Docs | There is a docs link. | focus: 0
-step: 2. Idea | The idea is the tree. | focus: 1
-step: 3. Your | Your run will differ. | focus: 2
-:::
-
 ### 4.1 Not a screenshot
-
-:::steps
-title: Not a screenshot
-subtitle: Like Google and Not a screenshot
-nodes: Docs | Idea | Your
-captions: docs | idea | your
-pill: ok | focus
-step: 1. Docs | There is a docs link. | focus: 0
-step: 2. Idea | The idea is the tree. | focus: 1
-step: 3. Your | Your run will differ. | focus: 2
-:::
 
 We are not attaching a screenshot, because it could contain a count or a duration we did not measure. Understand the tree from text. When you run Jaeger, keep the screenshot as yours. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ The example output says the UI did not start and trace-demo-1 was not stored. Th
 
 ### 4.2 Next human steps
 
-:::steps
-title: Next human steps
-subtitle: Like Google and Next human steps
-nodes: Oncall | Book | Page
-captions: oncall | book | page
-pill: ok | focus
-step: 1. Oncall | On-call is the next chapter. | focus: 0
-step: 2. Book | A book is the runbook. | focus: 1
-step: 3. Page | A page is the incident. | focus: 2
-:::
-
 Looking at a trace is one step of an incident, not the whole incident. On-call, the runbook, and the postmortem come next. Jaeger alone does not decide the page. Do not treat a placeholder id as a real trace id. This page did not start a collector. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 First read local all-in-one from the docs, then send one demo request, then look at the tree. Do not write a count report until you have your own UI. Do not put a secret, a phone number, or a customer body in a span. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Config
-subtitle: Like Google reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Google keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This Jaeger UI note is a real shape. There is no trace count, outage cost, or private phone number here. This site does not start Jaeger or a collector.
 
@@ -280,16 +92,6 @@ no trace count
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Google running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

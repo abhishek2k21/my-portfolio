@@ -14,38 +14,7 @@ Fresher teen methods copy karta hai. Teen baar wahi assert, teen baar wahi bug. 
 
 ## 1. Teen passes
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Teen passes
-subtitle: Jaise Zomato 100 0 10 dikhaye
-nodes: One | Two | Three | Index
-captions: 100 | 0 | 10 | i
-pill: ok | focus
-step: 1. One | case 1 pass 100. | focus: 0
-step: 2. Two | case 2 pass 0. | focus: 1
-step: 3. Three | case 3 pass 10. | focus: 2
-step: 4. Index | i se case number banta hai. | focus: 3
-:::
-
 ### 1.1 Loop
-
-:::steps
-title: Loop
-subtitle: Jaise Zomato aur Loop
-nodes: One | Two | Three | Index
-captions: 100 | 0 | 10 | i
-pill: ok | focus
-step: 1. One | case 1 pass 100. | focus: 0
-step: 2. Two | case 2 pass 0. | focus: 1
-step: 3. Three | case 3 pass 10. | focus: 2
-step: 4. Index | i se case number banta hai. | focus: 3
-:::
 
 DataLoop teen arrays rakhta hai: price, qty, expected. Index same hai. actual price guna qty hai. Match pe pass aur number. Zomato total 100 pehli row hai, 25 aur 4. Zero qty dusri row hai, total 0, jo valid hai jab rule zero allow kare. Teesri 5 guna 2 = 10. Teen cases ek for loop mein hain. Aap array sort mat karo. Order output ka hissa hai. Parameterized test yahi karta, rows table se. Yahan table array hai. Concept-model comment hai kyunki annotation nahi hai.
 
@@ -82,18 +51,6 @@ case 3 pass 10
 
 ### 1.2 Beech ka fail
 
-:::steps
-title: Beech ka fail
-subtitle: Jaise Zomato aur Beech ka fail
-nodes: First | Mid | Last | Go
-captions: pass | 9 | pass | on
-pill: ok | focus
-step: 1. First | case 1 pass. | focus: 0
-step: 2. Mid | case 2 fail expected 0 actual 9. | focus: 1
-step: 3. Last | case 3 pass. | focus: 2
-step: 4. Go | Loop teesre tak jaata hai. | focus: 3
-:::
-
 DataFail actual 100, 9, 10 rakhta hai aur expected 100, 0, 10. Beech galat hai. Line fail expected 0 actual 9 hai. Loop return nahi karta. Teesra pass dikhta hai. Zomato ki list mein ek galat row baaki ko chhupa nahi deni chahiye. Aap count 2 pass 1 fail likh sakte ho. Sirf pehla fail dikhana jhooth hai. Yahan pehla pass hai aur doosra fail, teesra pass. Report teeno lines rakhe. Real JUnit ek assert pe rukega agar aap ek method mein assert lagao. Is model mein har row apni line hai, isliye aage badhta hai. Farq yaad rakho.
 
 9 kahan se aaya, yeh bug ka sawal hai. Expected 0 tha, qty 0. Actual 9 matlab koi aur factor. Zomato total mein extra item ho sakta hai classroom story mein. Aap message se shuru karte ho. Sirf case 2 fail kaafi nahi. expected aur actual hain. Assertions chapter ka format yahi hai. Aap use loop mein le aaye. Naya shabd nahi. Wahi fail line. Teen cases, ek format.
@@ -127,38 +84,7 @@ case 3 pass
 
 ## 2. Ek method
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Ek method
-subtitle: Jaise Zomato rows alag dikhaye
-nodes: Once | Rows | Bug | Name
-captions: assert | three | one | case
-pill: ok | focus
-step: 1. Once | Assert ek jagah hai. | focus: 0
-step: 2. Rows | Teen rows data hain. | focus: 1
-step: 3. Bug | Ek bug teen methods mein nahi. | focus: 2
-step: 4. Name | case number naam hai. | focus: 3
-:::
-
 ### 2.1 Copy mat karo
-
-:::steps
-title: Copy mat karo
-subtitle: Jaise Zomato aur Copy mat karo
-nodes: Once | Rows | Bug | Name
-captions: assert | three | one | case
-pill: ok | focus
-step: 1. Once | Assert ek jagah hai. | focus: 0
-step: 2. Rows | Teen rows data hain. | focus: 1
-step: 3. Bug | Ek bug teen methods mein nahi. | focus: 2
-step: 4. Name | case number naam hai. | focus: 3
-:::
 
 Teen methods likhoge to multiply ka bug teen jagah fix hoga. Loop mein ek jagah. Zomato ke sau items hon to copy impossible hai. Teen rows se aap yeh mehsoos karte ho. Data alag array mein hai, logic loop mein. Framework ke data folder yahi idea tha. Yahan array us folder ka model hai. Annotation @CsvSource hota. Aap use likhte nahi kyunki import tootega. Comment concept-model kaafi hai. Interview mein bolo: one method, three rows, I did not import JUnit.
 
@@ -166,56 +92,13 @@ Row ka shape same rakho. price, qty, expected. Chaarva column tab jab har row us
 
 ### 2.2 Independent rows
 
-:::steps
-title: Independent rows
-subtitle: Jaise Zomato aur Independent rows
-nodes: Own | No | Order | Fresh
-captions: data | share | fixed | row
-pill: ok | focus
-step: 1. Own | Har row apna expected laati hai. | focus: 0
-step: 2. No | Row doosri row ka total nahi padhti. | focus: 1
-step: 3. Order | Order output ke liye fixed hai. | focus: 2
-step: 4. Fresh | Shared total flaky hai. | focus: 3
-:::
-
 Row 2 ko row 1 ke 100 ki zaroorat nahi. Woh apna 0 expect karti hai. Zomato ke do orders ek cart share na karen. Yahi independence hai. Agar aap running total rakho to order badalte hi assert tootega. Sample mein running total nahi hai. Har actual sirf us row ke price aur qty se banta hai. Parallel chapter iske baad aayega. Shared total wahan aur tez tootega. Abhi sequential mein bhi mat share karo.
 
 Fixed order ka matlab rows ek doosre pe depend karti hain, yeh nahi. Matlab output file stable hai. Zomato list user ke hisaab se sort ho sakti hai. Classroom array nahi hoti. Aap sort tab karo jab test sort ka ho. Yahan test multiply ka hai. Sort chupake mat karo. DataFail ka beech wala index 1 hai. Use hataoge to case numbers badlenge. Locked rakho.
 
 ## 3. Kitni rows
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Kitni rows
-subtitle: Jaise Zomato teen kaafi dikhaye
-nodes: Happy | Zero | Small | Stop
-captions: 100 | 0 | 10 | enough
-pill: ok | focus
-step: 1. Happy | 100 happy path hai. | focus: 0
-step: 2. Zero | 0 boundary hai. | focus: 1
-step: 3. Small | 10 doosra happy hai. | focus: 2
-step: 4. Stop | Teen se aage tab jab naya class ho. | focus: 3
-:::
-
 ### 3.1 Representatives
-
-:::steps
-title: Representatives
-subtitle: Jaise Zomato aur Representatives
-nodes: Happy | Zero | Small | Stop
-captions: 100 | 0 | 10 | enough
-pill: ok | focus
-step: 1. Happy | 100 happy path hai. | focus: 0
-step: 2. Zero | 0 boundary hai. | focus: 1
-step: 3. Small | 10 doosra happy hai. | focus: 2
-step: 4. Stop | Teen se aage tab jab naya class ho. | focus: 3
-:::
 
 Teen rows teen sawal hain: normal multiply, zero qty, chhota multiply. Zomato ke har dish ka row nahi chahiye. Equivalence: ek representative. 25 aur 4 normal class hai. 0 alag class hai kyunki total 0 hota hai. 5 aur 2 wahi normal class ka doosra sample hai, loop dikhane ke liye, naya rule nahi. Aap chaarva normal row se kuch naya nahi seekhte. Isliye teen. Homework mein naya rule ho to nayi row, nayi class. Purani teen mat badhana.
 
@@ -223,74 +106,19 @@ Negative qty is loop mein nahi hai. Woh throw wala case hai, assertions chapter 
 
 ### 3.2 Report
 
-:::steps
-title: Report
-subtitle: Jaise Zomato aur Report
-nodes: Lines | Count | Mid | All
-captions: three | 2 1 | show | keep
-pill: ok | focus
-step: 1. Lines | Har case ki line. | focus: 0
-step: 2. Count | 2 pass 1 fail likho. | focus: 1
-step: 3. Mid | Beech wala fail chhupao mat. | focus: 2
-step: 4. All | Teeno lines rakho. | focus: 3
-:::
-
 DataFail ki report 2 pass aur 1 fail hai. Sirf fail dikhana scope chhupata hai. Zomato ke dashboard mein bhi teeno hone chahiye. Aap dashboard claim nahi karte. Aap teen lines gin te ho. case 2 ka expected aur actual likho. Build lesson-42 notebook mein. Program build print nahi karta. Aap jodte ho. Percent 66 mat likho bina count ke. Count pehle. Do aur ek seedha hai.
 
 Agar runner pehle fail pe ruke to aap case 3 ka result nahi jaante. Note likho: model continued, real runner may stop. Yeh honesty hai. Zomato ke JUnit run mein case 3 skip ho sakta hai. Use pass mat samajhna. Skip alag hai. Is model mein skip nahi, pass hai, kyunki loop chalta hai. Dono duniya alag hain. Comment mein farq likho jab aap real runner pe jao. Abhi model ki teen lines sach hain.
 
 ## 4. Parallel se pehle
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Parallel se pehle
-subtitle: Jaise Zomato rows share mat karo dikhaye
-nodes: Two | Store | Print | No
-captions: results | first | fixed | race
-pill: ok | focus
-step: 1. Two | Do results honge. | focus: 0
-step: 2. Store | Pehle store. | focus: 1
-step: 3. Print | Phir fixed order. | focus: 2
-step: 4. No | Thread nahi. | focus: 3
-:::
-
 ### 4.1 Agle chapter ka join
-
-:::steps
-title: Agle chapter ka join
-subtitle: Jaise Zomato aur Agle chapter ka join
-nodes: Two | Store | Print | No
-captions: results | first | fixed | race
-pill: ok | focus
-step: 1. Two | Do results honge. | focus: 0
-step: 2. Store | Pehle store. | focus: 1
-step: 3. Print | Phir fixed order. | focus: 2
-step: 4. No | Thread nahi. | focus: 3
-:::
 
 Agle chapter mein do results join honge fixed order mein. Data rows yahan teen hain aur sequential hain. Parallel unhe ek saath chala sakta hai. Shared array kharab ho jayega. Zomato ke do orders ek list mein likhte waqt lock chahiye. Aap abhi lock nahi seekh rahe. Aap seekh rahe ho ki model race nahi karega. Pehle teen lines stable. Phir do results ko array mein rakh kar print. Thread nahi. Yahi agla page hai.
 
 Assignment: nayi class mein chaarva case 8 guna 2 = 16 pass, aur ek galat actual se fail line. Teen purane cases bhi rakho taaki loop chaar dikhe. concept-model. DataLoop.java mat badalna. Zomato dish ka naam mat jodna jab tak charon rows pe na ho. Output char lines. Case number 1 se. Expected aur actual fail pe likho.
 
 ### 4.2 Bolna
-
-:::steps
-title: Bolna
-subtitle: Jaise Zomato aur Bolna
-nodes: One | Three | Mid | Jar
-captions: method | rows | fail | none
-pill: ok | focus
-step: 1. One | Ek method. | focus: 0
-step: 2. Three | Teen rows. | focus: 1
-step: 3. Mid | Beech fail, loop aage. | focus: 2
-step: 4. Jar | JUnit import nahi. | focus: 3
-:::
 
 Ek minute: one method, three rows, 100 then 0 then 10. The middle fail is expected 0 actual 9 and the loop still prints case 3. I did not import ParameterizedTest. Zomato is the story. Phir DataLoop ki teen lines dikhao. Itna kaafi hai. Annotation ka syntax mat ratto. Loop dikhao.
 

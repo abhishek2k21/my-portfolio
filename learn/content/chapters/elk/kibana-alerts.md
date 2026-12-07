@@ -15,36 +15,7 @@ Rule ka naam checkout-error-lesson hai. Filter wahi KQL style hai: level ERROR a
 
 ## 1. Rule parts
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Rule parts
-subtitle: Jaise Uber ek rule dikhaye
-nodes: Every | Window | Choice
-captions: every | window | choice
-pill: ok | focus
-step: 1. Every | Every 1 minute check hai. | focus: 0
-step: 2. Window | Window 5 minute hai. | focus: 1
-step: 3. Choice | Choice aapki hai. | focus: 2
-:::
-
 ### 1.1 Schedule and window
-
-:::steps
-title: Schedule and window
-subtitle: Jaise Uber aur Schedule and window
-nodes: Every | Window | Choice
-captions: every | window | choice
-pill: ok | focus
-step: 1. Every | Every 1 minute check hai. | focus: 0
-step: 2. Window | Window 5 minute hai. | focus: 1
-step: 3. Choice | Choice aapki hai. | focus: 2
-:::
 
 Interval batata hai rule kitni der mein dobara chale. Window batati hai kitne time ka data dekhe. Sample 1m aur 5m hai taaki aap farak dekho: check tez ho sakta hai, window usse lambi. Yeh measured latency nahi hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
 
@@ -52,53 +23,13 @@ Har minute har rule cluster pe load hai. Bahut si rules mat bana dena sirf isliy
 
 ### 1.2 Threshold
 
-:::steps
-title: Threshold
-subtitle: Jaise Uber aur Threshold
-nodes: Filter | Number | Tune
-captions: filter | number | tune
-pill: ok | focus
-step: 1. Filter | Filter ERROR hai. | focus: 0
-step: 2. Number | Number 20 choice hai. | focus: 1
-step: 3. Tune | Tune baad mein. | focus: 2
-:::
-
 Threshold 20 ka matlab lesson mein: 5 minute mein 20 se zyada ERROR aayein to rule true ho. Aapka sach ka number alag hoga. 20 ko Uber ke errors mat samajhna. Use isliye chuna kyunki woh clearly round lesson number hai. Query ko filter ki tarah padho, result count ki tarah nahi.
 
 Bahut kam threshold har noise pe bajega. Bahut bada kabhi nahi bajega. Pehle table se dekho aapke demo mein errors kitni hain, phir number choose karo. Yahan woh table khali hai. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Actionable
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Actionable
-subtitle: Jaise Uber ek kaam dikhaye
-nodes: Page | Link | Runbook
-captions: page | link | runbook
-pill: ok | focus
-step: 1. Page | Page insaan ko jagaye. | focus: 0
-step: 2. Link | Link query ho. | focus: 1
-step: 3. Runbook | Runbook agla course hai. | focus: 2
-:::
-
 ### 2.1 Someone can do something
-
-:::steps
-title: Someone can do something
-subtitle: Jaise Uber aur Someone can do something
-nodes: Page | Link | Runbook
-captions: page | link | runbook
-pill: ok | focus
-step: 1. Page | Page insaan ko jagaye. | focus: 0
-step: 2. Link | Link query ho. | focus: 1
-step: 3. Runbook | Runbook agla course hai. | focus: 2
-:::
 
 Alert tab useful hai jab koi insaan agla step jaanta ho. Message mein filter ka link hona chahiye, sirf 'error' nahi. Runbook, yaani likha hua agla step, agle course mein hai. Yahan rule ka shape hai. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Har ERROR pe page mat bhejo. Pehle dashboard pe dekho. Page tab jab threshold cr
 
 ### 2.2 Not fired
 
-:::steps
-title: Not fired
-subtitle: Jaise Uber aur Not fired
-nodes: Rule | Fire | Count
-captions: rule | fire | count
-pill: ok | focus
-step: 1. Rule | Rule config hai. | focus: 0
-step: 2. Fire | Fire yahan nahi hua. | focus: 1
-step: 3. Count | Count nahi likha. | focus: 2
-:::
-
 Fired alert ek event hota hai jab condition true ho. Is page ne woh event nahi banaya. Isliye 'last week 14 fires' jaisa sentence yahan nahi hai. 14 invent hota. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Agar aapke Kibana mein fire dikhe to woh aapka incident hai. Use is chapter ke example output se match mat karna. Example sirf shape kehta hai. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. Tune without drama
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Tune without drama
-subtitle: Jaise Uber ek choice dikhaye
-nodes: One | Watch | Write
-captions: one | watch | write
-pill: ok | focus
-step: 1. One | One number badlo. | focus: 0
-step: 2. Watch | Watch kuch din. | focus: 1
-step: 3. Write | Write reason likho. | focus: 2
-:::
-
 ### 3.1 Change one number
-
-:::steps
-title: Change one number
-subtitle: Jaise Uber aur Change one number
-nodes: One | Watch | Write
-captions: one | watch | write
-pill: ok | focus
-step: 1. One | One number badlo. | focus: 0
-step: 2. Watch | Watch kuch din. | focus: 1
-step: 3. Write | Write reason likho. | focus: 2
-:::
 
 Threshold badalte waqt ek number badlo, interval aur filter ek saath nahi. Warna pata nahi chalta kya kaam aaya. Reason ek line mein likho: demo noise zyada tha. Yahan koi before-after percent nahi hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Window 5m ko 1m kar doge to threshold ka matlab badal jaata hai. 20 errors in 1 
 
 ### 3.2 Silence is a choice
 
-:::steps
-title: Silence is a choice
-subtitle: Jaise Uber aur Silence is a choice
-nodes: Quiet | Gap | Risk
-captions: quiet | gap | risk
-pill: ok | focus
-step: 1. Quiet | Quiet matlab page nahi. | focus: 0
-step: 2. Gap | Gap jaan boojh kar. | focus: 1
-step: 3. Risk | Risk yeh hai ki miss ho. | focus: 2
-:::
-
 Kabhi aap rule ko maintenance ke dauran silence karte ho. Yeh jaan boojh ka gap hai. Use bhool jao to real error miss ho sakta hai. Sample mein silence flag nahi hai. Idea yaad rakho. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Uber box unke on-call ka schedule nahi hai. Homepage hai. Kaun page lega, yeh aapki team likhegi. Yahan naam nahi hain. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 4. Read the JSON
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Read the JSON
-subtitle: Jaise Uber rule fields dikhaye
-nodes: Name | Filter | Threshold
-captions: name | filter | threshold
-pill: ok | focus
-step: 1. Name | Name lesson hai. | focus: 0
-step: 2. Filter | Filter KQL style hai. | focus: 1
-step: 3. Threshold | Threshold 20 hai. | focus: 2
-:::
-
 ### 4.1 Fields
-
-:::steps
-title: Fields
-subtitle: Jaise Uber aur Fields
-nodes: Name | Filter | Threshold
-captions: name | filter | threshold
-pill: ok | focus
-step: 1. Name | Name lesson hai. | focus: 0
-step: 2. Filter | Filter KQL style hai. | focus: 1
-step: 3. Threshold | Threshold 20 hai. | focus: 2
-:::
 
 JSON mein name, consumer alerts, schedule interval, aur params hain: index, filter, threshold, window. Example output kehta hai rule shape accepted, not fired, 20 is a lesson choice. Koi active alert id nahi. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Filter string mein escaped quotes hain kyunki woh JSON ke andar string hai. KQL 
 
 ### 4.2 What you set
 
-:::steps
-title: What you set
-subtitle: Jaise Uber aur What you set
-nodes: Yours | Tune | Link
-captions: yours | tune | link
-pill: ok | focus
-step: 1. Yours | Yours number alag hoga. | focus: 0
-step: 2. Tune | Tune ek change. | focus: 1
-step: 3. Link | Link query ka hoga. | focus: 2
-:::
-
 Apna threshold tab likho jab aapne table dekhi ho. 20 ko copy karke production mat banana. Interval bhi apni load ke hisaab se. Message mein query ka link dena taaki page pe koi andha na ho. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Yeh course monitoring aur on-call aage padhayega. Wahan SLI aur page ka idea hai. Yahan sirf log rule ka shape hai. Dono ko ek alert mat samajhna jab tak aap condition na padh lo. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
 
 ## 5. Commands aur config
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Uber config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Uber config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh alert rule shape asli config ka shape hai. Koi cluster stat invent nahi kiya gaya. Neeche ka output example hai, kyunki yeh site Elasticsearch, Logstash, ya Kibana start nahi karti.
 
@@ -290,16 +102,6 @@ no fire count
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Uber ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

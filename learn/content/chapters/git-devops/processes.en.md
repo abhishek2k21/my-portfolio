@@ -15,36 +15,7 @@ A foreground command holds the shell until it finishes. An ampersand, &, starts 
 
 ## 1. PID and the list
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: PID and the list
-subtitle: Like PhonePe showing PID and the list
-nodes: PID | PPID | CMD
-captions: id | parent | name
-pill: ok | focus
-step: 1. PID | PID is the number of this process. | focus: 0
-step: 2. PPID | PPID is the parent's number. | focus: 1
-step: 3. CMD | CMD is the command that is running. | focus: 2
-:::
-
 ### 1.1 What ps shows
-
-:::steps
-title: What ps shows
-subtitle: Like PhonePe and What ps shows
-nodes: PID | PPID | CMD
-captions: id | parent | name
-pill: ok | focus
-step: 1. PID | PID is the number of this process. | focus: 0
-step: 2. PPID | PPID is the parent's number. | focus: 1
-step: 3. CMD | CMD is the command that is running. | focus: 2
-:::
 
 The columns of ps -ef include UID, PID, PPID, time, and CMD. UID is which user. A TTY of ? means the process is not attached to a terminal. TIME is CPU time, not wall clock. CMD can include arguments, so you can see whether this is demo-worker or some other binary. ps aux also shows a CPU percentage and a memory percentage. That percentage is for that moment, not a company SLA. top or htop is a live view. ps is a snapshot. In an interview, say the difference between a snapshot and a live view.
 
@@ -52,53 +23,13 @@ A PID can be reused after the old process has exited. So do not kill a number un
 
 ### 1.2 The parent and PID 1
 
-:::steps
-title: The parent and PID 1
-subtitle: Like PhonePe and The parent and PID 1
-nodes: Parent | One | Tree
-captions: shell | init | pstree
-pill: ok | focus
-step: 1. Parent | The shell is often the parent of your command. | focus: 0
-step: 2. One | PID 1 is the first userspace process on the machine. | focus: 1
-step: 3. Tree | pstree shows parent and child as a tree. | focus: 2
-:::
-
 Every process has a parent, except PID 1. When a child exits, the parent should wait, so the kernel can hand over the exit status. The shell does this, which is why you get a status after the prompt returns. If the parent does not wait, the child can become a zombie. That is a later section. pstree -p shows the tree with numbers. In a long tree you can see who started whom. That is the first debug step when you want to know why a process is still alive. Someone started it, and that someone is the parent.
 
 Do not remove PID 1 with kill -9. It is the root of userspace after boot. Killing it can make the machine unstable or act like a reboot. In this course, signaling PID 1 is off limits. You signal your own demo-worker. PID 1 inside a container is a different story, because your app can become PID 1 there and can ignore signals if it does not behave like a proper init. That point belongs to the Docker chapter. Here, remember a normal Linux process table.
 
 ## 2. Foreground and background
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: Foreground and background
-subtitle: Like PhonePe showing Foreground and background
-nodes: Fore | Back | Jobs
-captions: wait | amp | list
-pill: ok | focus
-step: 1. Fore | The foreground holds the shell. | focus: 0
-step: 2. Back | & leaves the process in the background. | focus: 1
-step: 3. Jobs | jobs lists the shell's tasks. | focus: 2
-:::
-
 ### 2.1 Ampersand and jobs
-
-:::steps
-title: Ampersand and jobs
-subtitle: Like PhonePe and Ampersand and jobs
-nodes: Fore | Back | Jobs
-captions: wait | amp | list
-pill: ok | focus
-step: 1. Fore | The foreground holds the shell. | focus: 0
-step: 2. Back | & leaves the process in the background. | focus: 1
-step: 3. Jobs | jobs lists the shell's tasks. | focus: 2
-:::
 
 sleep 30 holds the shell for thirty seconds. sleep 30 & gives the prompt back at once. The shell keeps job control. The jobs list shows a number, such as [1], and a state of Running or Stopped. fg %1 brings that job to the foreground. bg %1 continues a stopped job in the background. These numbers are not PIDs. They are job numbers of this shell. In another terminal, jobs can be empty, because the job table belongs to that shell. The process still shows up in ps. Keep job control and the process table apart.
 
@@ -106,53 +37,13 @@ Ctrl-C sends SIGINT to the foreground process. Most programs exit on it. Ctrl-Z 
 
 ### 2.2 Which process is yours
 
-:::steps
-title: Which process is yours
-subtitle: Like PhonePe and Which process is yours
-nodes: User | Read | One
-captions: uid | cmd | pid
-pill: ok | focus
-step: 1. User | You can signal processes of your own UID. | focus: 0
-step: 2. Read | Read CMD before the signal. | focus: 1
-step: 3. One | Choose one PID, not a wide pattern. | focus: 2
-:::
-
 On a shared machine, another user's worker is not yours. Look at UID in ps. Confirm your own user with id. Then take only the PID whose CMD you recognize. In the demo the name is demo-worker. If the CMD is java or node and the arguments show your jar, still think before you signal. One process can hold many threads. ps can show one line by default. Threads are not separate processes. They share the address space. kill signals the process, not a random thread, unless you specifically choose a tid. For everyday work the PID is enough.
 
 Background does not mean the process will stand back up after a crash. & only frees the shell. On a crash the process is gone. Starting it again needs a supervisor, such as a systemd service. This chapter does not write that supervisor. Those are later production tools. Here you are learning to see a process, stop it, and leave it in the background. If you close an SSH session and want the process to remain, use nohup or a proper service. & alone is not enough, because a hangup can kill it.
 
 ## 3. Signals
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: Signals
-subtitle: Like PhonePe showing Signals
-nodes: Term | Kill | Int
-captions: 15 | 9 | 2
-pill: ok | focus
-step: 1. Term | SIGTERM 15 asks the process to exit. | focus: 0
-step: 2. Kill | SIGKILL 9 cannot be caught. | focus: 1
-step: 3. Int | SIGINT 2 is what Ctrl-C sends. | focus: 2
-:::
-
 ### 3.1 15 first, 9 later
-
-:::steps
-title: 15 first, 9 later
-subtitle: Like PhonePe and 15 first, 9 later
-nodes: Term | Kill | Int
-captions: 15 | 9 | 2
-pill: ok | focus
-step: 1. Term | SIGTERM 15 asks the process to exit. | focus: 0
-step: 2. Kill | SIGKILL 9 cannot be caught. | focus: 1
-step: 3. Int | SIGINT 2 is what Ctrl-C sends. | focus: 2
-:::
 
 kill 4242 and kill -15 4242 are the same. The default is TERM. A good program catches it, closes files, flushes buffers, and then exits. kill -9 4242 tells the kernel to remove the process at once. The program gets no chance. Open files can stay half written. A lock can stick. So use 15 first, wait a few seconds, look with ps to see whether the PID is gone, and only then use 9. A successful kill is silent. No output means the signal was delivered, not that the process accepted it and exited cleanly. Run ps again.
 
@@ -160,53 +51,13 @@ You can send only the signals you have a right to send. Killing another user pro
 
 ### 3.2 A zombie does not die from kill
 
-:::steps
-title: A zombie does not die from kill
-subtitle: Like PhonePe and A zombie does not die from kill
-nodes: Z | Wait | Reap
-captions: defunct | parent | init
-pill: ok | focus
-step: 1. Z | State Z means the process has already exited. | focus: 0
-step: 2. Wait | The parent has not waited, so the entry remains. | focus: 1
-step: 3. Reap | When the parent exits, PID 1 can clear the entry. | focus: 2
-:::
-
 A zombie, defunct or state Z in ps, is a finished process. The kernel keeps the exit status until the parent waits. A zombie uses almost no CPU or memory. It holds a PID slot. kill -9 cannot remove it, because it is already dead. A signal does not arrive at a dead process. The fix belongs to the parent: fix the parent so it waits, or stop the parent. When the parent exits, the children go to PID 1, and PID 1 waits and reaps the zombie. Killing the parent with 9 is a last option, and only when it is yours and you understand the side effect.
 
 An orphan is different. An orphan is a live process whose parent has exited. PID 1 adopts it. An orphan is running. A zombie is not running. Do not mix the two words in an interview. A zombie is dead and the entry remains. An orphan is alive and has a new parent. Treating both with kill -9 in the same way is wrong. 9 does nothing useful to a zombie. 15 to an orphan can be its normal exit, because it is still running code. The STAT column of ps shows this difference.
 
 ## 4. Stopping with care
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: Stopping with care
-subtitle: Like PhonePe showing Stopping with care
-nodes: Cmd | User | Signal
-captions: read | own | 15
-pill: ok | focus
-step: 1. Cmd | Read the CMD and the arguments. | focus: 0
-step: 2. User | See whether the UID is yours. | focus: 1
-step: 3. Signal | Keep the first signal at 15. | focus: 2
-:::
-
 ### 4.1 Identify first
-
-:::steps
-title: Identify first
-subtitle: Like PhonePe and Identify first
-nodes: Cmd | User | Signal
-captions: read | own | 15
-pill: ok | focus
-step: 1. Cmd | Read the CMD and the arguments. | focus: 0
-step: 2. User | See whether the UID is yours. | focus: 1
-step: 3. Signal | Keep the first signal at 15. | focus: 2
-:::
 
 Remember a short sequence. From ps, write down the PID and the CMD. From id, see your user. Send kill -15. Wait two or three seconds. Look at that PID again with ps -p. If it is gone, you are done. If it is alive, read the logs and let it exit gracefully if it can. Only then use -9. If STAT is Z, do not send -9. Find the parent. This sequence is the same in production, except there you tell the team first and you touch only the process that belongs to your incident. Here you practice on a demo PID.
 
@@ -214,54 +65,15 @@ nice and renice change priority, not a signal. You do not always have to kill a 
 
 ### 4.2 The limit of job control
 
-:::steps
-title: The limit of job control
-subtitle: Like PhonePe and The limit of job control
-nodes: Shell | Ps | Hup
-captions: local | all | logout
-pill: ok | focus
-step: 1. Shell | jobs are only this shell's tasks. | focus: 0
-step: 2. Ps | ps shows all visible processes. | focus: 1
-step: 3. Hup | Logout can kill a background job. | focus: 2
-:::
-
 If you opened two terminals, jobs from the first does not show in the second. ps shows in both, according to permissions. So do not SSH to a server and look for jobs when another session started the process. Use ps and pstree. tmux or screen can keep a session after logout. They sit one level above job control. Know their names. The detail can wait. For now it is enough that & is a feature of your current shell, not the machine's service manager.
 
 For practice, run sleep 300 &, look at jobs, find the PID in ps, send kill -15, and confirm with ps. Making a zombie can be hard without a small C program. Explaining a zombie in words is enough for an interview. Do not create one on purpose in production. An orphan means stopping the parent while the child stays alive. Do that carefully in a demo, and do not touch PID 1. Do not copy a company process list. 4242 is a tutorial.
 
 ## 5. Commands and config
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe ek atke hue process ko signal bhej kar rok sakti hai. Yeh PhonePe ka private process list nahi hai, sirf Linux signals ka idea hai.
-en: A team like PhonePe can stop a stuck process by sending a signal. This is not a private process list from PhonePe. It is the ordinary Linux signal idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like PhonePe reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like PhonePe keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 4242 is a tutorial PID. Confirm the CMD with ps first. The PID of sleep on your machine will differ. This is not a company process list.
 
@@ -293,16 +105,6 @@ Example output, not run in CI:
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like PhonePe running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

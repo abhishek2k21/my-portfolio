@@ -15,36 +15,7 @@ Grid do direction ka layout hai. Aap rows aur columns ek saath define karte ho. 
 
 ## 1. Tracks
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix jaisa shows ka board rows aur columns grid se bana sakta hai. Yeh Netflix ka private layout nahi hai, sirf seekhne ka example hai.
-en: A board of shows like Netflix can be rows and columns made with grid. This is a teaching example, not a private layout from Netflix.
-:::
-
-:::steps
-title: Tracks
-subtitle: Jaise Netflix teen show columns dikhaye
-nodes: grid | repeat | gap
-captions: container | three tracks | 16px
-pill: ok | focus
-step: 1. Turn on grid | display grid parent pe lagta hai. | focus: 0
-step: 2. Name the tracks | repeat teen same columns banata hai. | focus: 1
-step: 3. Space between | gap tracks ke beech add hota hai. | focus: 2
-:::
-
 ### 1.1 Columns define karna
-
-:::steps
-title: Columns define karna
-subtitle: Jaise Netflix aur Columns define karna
-nodes: grid | repeat | gap
-captions: container | three tracks | 16px
-pill: ok | focus
-step: 1. Turn on grid | display grid parent pe lagta hai. | focus: 0
-step: 2. Name the tracks | repeat teen same columns banata hai. | focus: 1
-step: 3. Space between | gap tracks ke beech add hota hai. | focus: 2
-:::
 
 `grid-template-columns: 1fr 1fr 1fr` teen columns hai. `repeat(3, 1fr)` wahi cheez chhoti hai. Repeat ka pehla number count hai, doosra track ka size. Aap mix kar sakte ho: `200px 1fr 1fr` pehla column fixed, baaki do free space baantte hain. Rows ke liye `grid-template-rows` hai. Agar aap rows na likho, grid items ke hisaab se implicit rows bana deta hai. Sample sirf columns likhti hai. Char items teen columns mein automatically agli row mein jaate hain.
 
@@ -73,53 +44,13 @@ Yeh char shows ki list hai. Pehla item feature class se do columns lega. File ru
 
 ### 1.2 fr aur minmax
 
-:::steps
-title: fr aur minmax
-subtitle: Jaise Netflix aur fr aur minmax
-nodes: fr | minmax | 0
-captions: share | range | allow shrink
-pill: ok | focus
-step: 1. A share | 1fr free space ka ek hissa hai. | focus: 0
-step: 2. A range | minmax minimum aur maximum track size hai. | focus: 1
-step: 3. Allow shrink | minmax 0, 1fr column ko content se dabne deta hai. | focus: 2
-:::
-
 `fr` fraction hai, pixel nahi. `1fr` aur `2fr` ek row mein hon to doosra column pehle se dugna free space leta hai, jab dono apne minimum se upar hon. Fixed `200px` pehle apni jagah leta hai. Bachi hui width fr tracks mein banti hai. Gap bhi pehle nikalta hai. Agar fr tracks ka minimum content itna bada ho ki free space negative ho jaye, to fr zero extra deta hai aur row overflow karti hai. Yahi wajah hai `minmax(0, 1fr)` ki. Minimum 0 content ke default minimum ko hara deta hai.
 
 `minmax(12rem, 1fr)` ka matlab track kam se kam 12rem ho aur free space mile to 1fr tak badhe. Yeh responsive columns ka base hai, bina media query ke, jab aap `repeat(auto-fit, minmax(12rem, 1fr))` likhte ho. auto-fit khali tracks ko hata deta hai taaki items stretch hon. auto-fill khali tracks ko rakhta hai. Dono ka farak tab dikhta hai jab items kam hon aur jagah zyada. Sample abhi fixed teen columns rakhti hai, taaki span ka hisaab saaf dikhe. auto-fit responsive chapter ke paas hai.
 
 ## 2. Lines aur placement
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix jaisa shows ka board rows aur columns grid se bana sakta hai. Yeh Netflix ka private layout nahi hai, sirf seekhne ka example hai.
-en: A board of shows like Netflix can be rows and columns made with grid. This is a teaching example, not a private layout from Netflix.
-:::
-
-:::steps
-title: Lines aur placement
-subtitle: Jaise Netflix ek feature jo do columns le dikhaye
-nodes: Line 1 | Track | Line 4
-captions: start | column | end
-pill: ok | focus
-step: 1. First line | Pehli line number 1 hai, zero nahi. | focus: 0
-step: 2. A track | Ek column do lines ke beech hota hai. | focus: 1
-step: 3. Last line | Teen columns ki aakhri line 4 hai. | focus: 2
-:::
-
 ### 2.1 Line numbers
-
-:::steps
-title: Line numbers
-subtitle: Jaise Netflix aur Line numbers
-nodes: Line 1 | Track | Line 4
-captions: start | column | end
-pill: ok | focus
-step: 1. First line | Pehli line number 1 hai, zero nahi. | focus: 0
-step: 2. A track | Ek column do lines ke beech hota hai. | focus: 1
-step: 3. Last line | Teen columns ki aakhri line 4 hai. | focus: 2
-:::
 
 Grid lines tracks ke kinare hain. Teen columns ki lines 1, 2, 3, aur 4 hain. Line 1 sabse baayi taraf hai, left-to-right writing mode mein. `grid-column: 1 / 3` item ko line 1 se line 3 tak rakhta hai, yaani pehle do columns. End line exclusive hai, jaise ek range. `span 2` wahi do tracks hai bina start line likhe. Auto-placement start khud chunta hai. Sample ka feature `span 2` use karta hai, isliye woh pehli row ke do columns leta hai aur agla item teesre column mein baithta hai.
 
@@ -127,53 +58,13 @@ Grid lines tracks ke kinare hain. Teen columns ki lines 1, 2, 3, aur 4 hain. Lin
 
 ### 2.2 Auto placement
 
-:::steps
-title: Auto placement
-subtitle: Jaise Netflix aur Auto placement
-nodes: Sparse | Next cell | Dense
-captions: default | skip | backfill
-pill: ok | focus
-step: 1. In order | Default items ko source order mein rakhta hai. | focus: 0
-step: 2. Skip a hole | Bada item agli row mein ja sakta hai aur peeche hole chhod sakta hai. | focus: 1
-step: 3. Dense fills holes | dense chhote items ko hole mein wapas la sakta hai. | focus: 2
-:::
-
 Auto-placement items ko source order mein khali cells mein rakhta hai. Feature span 2 pehli row mein do cells khata hai. Ek cell bachta hai, isliye agla episode wahin baithta hai. Phir nayi row shuru hoti hai. Agar koi item itna bada ho ki bachi hui cell mein na aaye, default algorithm use agli row mein le jata hai aur peeche khali jagah chhod sakta hai. Yeh sparse behavior hai. `grid-auto-flow: dense` chhote baad wale items ko us khali jagah mein bhar sakta hai.
 
 dense visual order ko source order se alag kar sakta hai. Chhota item jo HTML mein baad hai, screen pe pehle ke hole mein aa jata hai. Keyboard phir bhi HTML order mein chalta hai. Yeh wahi mismatch hai jo flex ke order property mein tha. dense ko tab use karo jab items ka order matter na kare, jaise ek gallery jisme koi sequence nahi. Shows ki list jisme episode 1 episode 2 se pehle hona chahiye, sparse default better hai. Hole ko span kam karke hatao, dense se nahi.
 
 ## 3. Alignment
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix jaisa shows ka board rows aur columns grid se bana sakta hai. Yeh Netflix ka private layout nahi hai, sirf seekhne ka example hai.
-en: A board of shows like Netflix can be rows and columns made with grid. This is a teaching example, not a private layout from Netflix.
-:::
-
-:::steps
-title: Alignment
-subtitle: Jaise Netflix ek cell ke andar ka text dikhaye
-nodes: stretch | place-items | Tracks
-captions: default | shorthand | the grid
-pill: ok | focus
-step: 1. Stretch the item | Default item cell ko bhar deta hai. | focus: 0
-step: 2. Place both axes | place-items align aur justify ko ek saath likhta hai. | focus: 1
-step: 3. The tracks stay | Alignment track ko nahi hataata. | focus: 2
-:::
-
 ### 3.1 Items aur tracks
-
-:::steps
-title: Items aur tracks
-subtitle: Jaise Netflix aur Items aur tracks
-nodes: stretch | place-items | Tracks
-captions: default | shorthand | the grid
-pill: ok | focus
-step: 1. Stretch the item | Default item cell ko bhar deta hai. | focus: 0
-step: 2. Place both axes | place-items align aur justify ko ek saath likhta hai. | focus: 1
-step: 3. The tracks stay | Alignment track ko nahi hataata. | focus: 2
-:::
 
 Grid item default mein apni cell ko stretch karta hai, dono axes pe, jab size auto ho. `justify-items` inline axis pe item ko cell ke andar rakhta hai. `align-items` block axis pe. `place-items: center` dono ko center kar deta hai. Pehle align, phir justify, yeh shorthand ka order hai. Ek item ke liye `place-self` hai. Stretch hatane ke liye start ya center likho. Sample items ko stretch hi rehne deta hai aur padding se text andar laata hai. Background poori cell ka hai, isliye stretch dikhta hai.
 
@@ -181,70 +72,19 @@ Grid item default mein apni cell ko stretch karta hai, dono axes pe, jab size au
 
 ### 3.2 Cell ke andar flex
 
-:::steps
-title: Cell ke andar flex
-subtitle: Jaise Netflix aur Cell ke andar flex
-nodes: Grid | Cell | Flex
-captions: page | one show | icon and title
-pill: ok | focus
-step: 1. Page grid | Grid poore board ke tracks hai. | focus: 0
-step: 2. One cell | Har item ek cell hai. | focus: 1
-step: 3. Inner row | Cell ke andar flex ek row ho sakta hai. | focus: 2
-:::
-
 Grid aur flex ek doosre ke dushman nahi hain. Board grid hai. Ek show card ke andar poster aur title ko row mein rakhna flex hai. Cell khud grid item hai aur apne andar flex container ban sakta hai. `display: flex` us item pe lagao. Bahar wala grid usse phir bhi ek item maanta hai. Nested grid bhi ho sakta hai: `display: grid` item pe, apni chhoti columns ke saath. Shuruat mein ek level kaafi hai. Poora page grid, card ka header flex. Yeh combination zyadatar product screens cover karta hai.
 
 HTML order yahan bhi reading order hai. Grid areas aur line numbers visual jagah dete hain. Unhe source ko ulta karne ke liye mat use karo. `grid-template-areas` named strings se layout likhta hai, jaise header header aur main aside. Yeh padhne mein saaf hai jab areas kam hon. Galat naam ya missing cell area ko tod deta hai. Sample areas use nahi karti, kyunki span aur repeat chhote board ke liye kaafi hain. Areas tab laana jab page ke bade regions hon.
 
 ## 4. Grid ya flex
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix jaisa shows ka board rows aur columns grid se bana sakta hai. Yeh Netflix ka private layout nahi hai, sirf seekhne ka example hai.
-en: A board of shows like Netflix can be rows and columns made with grid. This is a teaching example, not a private layout from Netflix.
-:::
-
-:::steps
-title: Grid ya flex
-subtitle: Jaise Netflix ek board aur ek row dikhaye
-nodes: Directions | Align | Pick
-captions: one or two | columns | tool
-pill: ok | focus
-step: 1. How many directions | Ek direction ho to flex. | focus: 0
-step: 2. Do columns line up | Agli row ko upar wali ke neeche baithna ho to grid. | focus: 1
-step: 3. Pick one | Dono ko ek hi kaam pe mat ladao. | focus: 2
-:::
-
 ### 4.1 Do sawal
-
-:::steps
-title: Do sawal
-subtitle: Jaise Netflix aur Do sawal
-nodes: Directions | Align | Pick
-captions: one or two | columns | tool
-pill: ok | focus
-step: 1. How many directions | Ek direction ho to flex. | focus: 0
-step: 2. Do columns line up | Agli row ko upar wali ke neeche baithna ho to grid. | focus: 1
-step: 3. Pick one | Dono ko ek hi kaam pe mat ladao. | focus: 2
-:::
 
 Pehla sawal: kya is group ki ek hi direction hai? Navbar, cart row, card ka title row: flex. Doosra sawal: kya agli line ke items ko upar wali line ke columns ke neeche baithna hai? Shows ka board: grid. Flex wrap items ko agli line bhej deta hai lekin unke left edges ek column line pe nahi aate, jab tak basis itna fixed na ho ki woh kebool se mil jaye. Grid columns promise karta hai. Agar aap promise chahte ho, grid likho. Agar aap sirf ek line chahte ho, flex likho.
 
 Overlap grid mein possible hai. Do items ko same cell de sakte ho, aur `z-index` se upar wala chuno. Flex overlap naturally nahi karta. Caption ko poster ke upar rakhna grid ya absolute positioning ka kaam hai. Absolute ko grid item se hata deta hai, isliye use carefully. Shuruat mein overlap mat karo. Sample ka feature span karta hai, overlap nahi. Do items ek cell mein tab hi rakho jab ek decorative ho aur reading order na toote. Warna source order ko visual ke neeche chhupa doge.
 
 ### 4.2 Chhoti checklist
-
-:::steps
-title: Chhoti checklist
-subtitle: Jaise Netflix aur Chhoti checklist
-nodes: Reset | Tracks | Span
-captions: list padding | minmax | feature
-pill: ok | focus
-step: 1. Reset the list | Bullets aur padding hatao, meaning mat hatao. | focus: 0
-step: 2. Write tracks | repeat aur minmax se columns likho. | focus: 1
-step: 3. Span on purpose | Feature ko span do, baaki auto rehne do. | focus: 2
-:::
 
 Checklist: container pe display grid. Columns repeat aur minmax ke saath. Gap ek number. List padding zero. Feature pe span 2. Baaki items pe placement mat likho, taaki auto-placement source order rakhe. Browser ko chauda karke teen columns dekho. Patla karke dekho ki minmax 0 row ko overflow se bachata hai. Agar ab bhi overflow ho, kisi item ka min-width auto check karo. Grid item pe bhi wahi minimum hota hai jo flex mein tha. `minmax(0, 1fr)` aksar kaafi hai. Item pe `min-width: 0` extra backup hai.
 

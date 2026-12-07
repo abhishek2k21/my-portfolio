@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Playwright smoke test for the static Learn site.
- * Serves learn/ and fails on console errors, overflow, or a broken diagram player.
+ * Serves learn/ and fails on console errors, overflow, or an old step diagram.
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -84,6 +84,8 @@ try {
     if (!response || response.status() >= 400) failures.push(`${rel}: HTTP ${response ? response.status() : "none"}`);
     const extra = await overflow(page);
     if (extra > 1) failures.push(`${rel}: horizontal overflow ${extra}px at 1280`);
+    const oldDiagram = await page.locator("[data-steps], .node__orb, [data-step='play']").count();
+    if (oldDiagram) failures.push(`${rel}: old circle step diagram markup (${oldDiagram})`);
   }
   await context.close();
 
@@ -107,52 +109,29 @@ try {
   const desk = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await desk.grantPermissions(["clipboard-read", "clipboard-write"]);
   const flow = await desk.newPage();
-  await flow.clock.install();
   track(flow, failures, "flow");
-  await flow.goto(`${base}/course/java-core/basics/`, { waitUntil: "load" });
+  await flow.goto(`${base}/course/sql/transactions-acid/`, { waitUntil: "load" });
   await flow.click("[data-lang-set='en']");
-  const diagram = flow.locator(".lang-en [data-steps]").first();
-  const play = diagram.locator("[data-step='play']");
-  const step = diagram.locator(".diagram__step");
-  const first = (await step.textContent()) || "";
-  if (!first.startsWith("1.")) failures.push(`first step was ${first}`);
-  await play.click();
-  if ((await play.textContent()) !== "Pause") failures.push("Play did not switch to Pause");
-  await flow.clock.fastForward(1500);
-  const mid = (await step.textContent()) || "";
-  if (mid === first) failures.push("Play did not advance the step");
-  if ((await play.textContent()) !== "Pause") failures.push("player stopped before the last step");
+  const diagram = flow.locator(".lang-en .fig").first();
   await diagram.scrollIntoViewIfNeeded();
-  await flow.screenshot({ path: path.join(ARTIFACTS, "play-desktop-light.png") });
-
+  const diagramText = (await diagram.innerText()) || "";
+  if (!/READ COMMITTED/.test(diagramText) || !/dirty read blocked/i.test(diagramText)) {
+    failures.push(`isolation diagram does not show READ COMMITTED blocking a dirty read: ${diagramText.slice(0, 180)}`);
+  }
+  if (await flow.locator("[data-step='play'], .node__orb, [data-steps]").count()) {
+    failures.push("transactions page still has a step player");
+  }
+  const animated = await diagram.locator("svg").evaluate((node) => node.getAnimations({ subtree: true }).length);
+  if (animated) failures.push(`diagram has ${animated} animations`);
+  await flow.screenshot({ path: path.join(ARTIFACTS, "acid-desktop-light.png") });
   await flow.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-  await flow.screenshot({ path: path.join(ARTIFACTS, "play-desktop-dark.png") });
+  await flow.screenshot({ path: path.join(ARTIFACTS, "acid-desktop-dark.png") });
   await flow.setViewportSize({ width: 390, height: 844 });
   await diagram.scrollIntoViewIfNeeded();
-  await flow.screenshot({ path: path.join(ARTIFACTS, "play-390-dark.png") });
+  await flow.screenshot({ path: path.join(ARTIFACTS, "acid-390-dark.png") });
   await flow.evaluate(() => document.documentElement.removeAttribute("data-theme"));
-  await flow.screenshot({ path: path.join(ARTIFACTS, "play-390-light.png") });
+  await flow.screenshot({ path: path.join(ARTIFACTS, "acid-390-light.png") });
   await flow.setViewportSize({ width: 1280, height: 900 });
-
-  await play.click();
-  if ((await play.textContent()) !== "Play") failures.push("Pause did not switch back to Play");
-  await diagram.locator("[data-step='next']").click();
-  await diagram.locator("[data-step='prev']").click();
-  await play.focus();
-  await flow.keyboard.press("ArrowRight");
-  const afterKey = (await step.textContent()) || "";
-  if (afterKey === first) failures.push("ArrowRight did not move the diagram");
-
-  const total = await diagram.locator(".node").count();
-  for (let i = 0; i < 8 && !((await step.textContent()) || "").startsWith("1."); i += 1) {
-    await diagram.locator("[data-step='prev']").click();
-  }
-  for (let i = 0; i < total - 1; i += 1) await diagram.locator("[data-step='next']").click();
-  const atEnd = (await step.textContent()) || "";
-  await play.click();
-  const restarted = (await step.textContent()) || "";
-  if (!restarted.startsWith("1.")) failures.push(`Play at the end did not restart, saw ${restarted} after ${atEnd}`);
-  if ((await play.textContent()) !== "Pause") failures.push("restart did not start playback");
 
   await flow.goto(`${base}/course/java-core/basics/`, { waitUntil: "load" });
   const lang = await flow.evaluate(() => document.documentElement.getAttribute("data-lang"));
@@ -181,16 +160,11 @@ try {
   const calm = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
   const still = await calm.newPage();
   track(still, failures, "reduced");
-  await still.goto(`${base}/course/java-core/basics/`, { waitUntil: "load" });
+  await still.goto(`${base}/course/sql/transactions-acid/`, { waitUntil: "load" });
   await still.click("[data-lang-set='en']");
-  const quiet = still.locator(".lang-en [data-steps]").first();
-  const before = await quiet.locator(".diagram__step").textContent();
-  await quiet.locator("[data-step='play']").click();
-  await still.waitForTimeout(1600);
-  const after = await quiet.locator(".diagram__step").textContent();
-  if (after === before) failures.push("reduced motion did not step the diagram");
-  const transform = await quiet.locator(".node.is-on .node__orb").evaluate((node) => getComputedStyle(node).transform);
-  if (transform && transform !== "none") failures.push(`reduced motion still scales the node (${transform})`);
+  const quiet = still.locator(".lang-en .fig").first();
+  if (!(await quiet.count())) failures.push("reduced motion page has no static diagram");
+  if (await still.locator("[data-step='play']").count()) failures.push("reduced motion page still has a play button");
   await calm.close();
 } finally {
   await browser.close();
@@ -202,4 +176,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
-console.log(`Smoke passed: ${pages.length} pages, diagram player, search, theme, language, copy, anchors.`);
+console.log(`Smoke passed: ${pages.length} pages, static diagrams, search, theme, language, copy, anchors.`);

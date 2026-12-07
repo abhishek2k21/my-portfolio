@@ -15,36 +15,7 @@ Trace id correlation id jaisa idea hai, lekin spans ke liye. Dono ko same id rak
 
 ## 1. Span and trace
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Span and trace
-subtitle: Jaise Uber ek request dikhaye
-nodes: Start | End | Name
-captions: start | end | name
-pill: ok | focus
-step: 1. Start | Start time shuru hai. | focus: 0
-step: 2. End | End time khatam hai. | focus: 1
-step: 3. Name | Name operation hai. | focus: 2
-:::
-
 ### 1.1 Span
-
-:::steps
-title: Span
-subtitle: Jaise Uber aur Span
-nodes: Start | End | Name
-captions: start | end | name
-pill: ok | focus
-step: 1. Start | Start time shuru hai. | focus: 0
-step: 2. End | End time khatam hai. | focus: 1
-step: 3. Name | Name operation hai. | focus: 2
-:::
 
 Span ka naam operation bataye, jaise GET /checkout ya db query. Duration end minus start hai. Sample mein duration number nahi hai, kyunki koi span record nahi hua. Naam seekho, millisecond baad mein. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Parent span child span ko rakhta hai. Checkout span ke andar payment span ho sak
 
 ### 1.2 Trace
 
-:::steps
-title: Trace
-subtitle: Jaise Uber aur Trace
-nodes: Id | Spans | Logs
-captions: id | spans | logs
-pill: ok | focus
-step: 1. Id | Id placeholder hai. | focus: 0
-step: 2. Spans | Spans kai ho sakte hain. | focus: 1
-step: 3. Logs | Logs same id se jud sakte hain. | focus: 2
-:::
-
 trace-demo-1 ko real W3C trace id mat samajhna. Asli id lambi hex hoti hai aur capture se aati hai. Humne chhota naam rakha taaki koi use production trace na samjhe. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Log ki cid aur trace id same rakhoge to ek line se trace khul jayega. Alag id rakhoge to join haath se karna padega. Lesson mein same id better hai. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. What not to put in a span
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: What not to put in a span
-subtitle: Jaise Uber safe attributes dikhaye
-nodes: Route | Status | NoBody
-captions: route | status | nobody
-pill: ok | focus
-step: 1. Route | Route theek hai. | focus: 0
-step: 2. Status | Status code theek hai. | focus: 1
-step: 3. NoBody | NoBody matlab body nahi. | focus: 2
-:::
-
 ### 2.1 Attributes
-
-:::steps
-title: Attributes
-subtitle: Jaise Uber aur Attributes
-nodes: Route | Status | NoBody
-captions: route | status | nobody
-pill: ok | focus
-step: 1. Route | Route theek hai. | focus: 0
-step: 2. Status | Status code theek hai. | focus: 1
-step: 3. NoBody | NoBody matlab body nahi. | focus: 2
-:::
 
 Span attribute mein route aur status code rakh sakte ho. Customer body, card, ya phone mat rakhna. Trace bhi log ki tarah backup mein rehti hai. Uber ke rider data ka sample nahi hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ High cardinality attribute, jaise raw user id har request pe, traces ko mehnga k
 
 ### 2.2 Sampling later
 
-:::steps
-title: Sampling later
-subtitle: Jaise Uber aur Sampling later
-nodes: All | Some | Later
-captions: all | some | later
-pill: ok | focus
-step: 1. All | All traces mehngi ho sakti hain. | focus: 0
-step: 2. Some | Some sample hota hai. | focus: 1
-step: 3. Later | Later apna faisla. | focus: 2
-:::
-
 Sampling ka matlab har trace store na karna. Head aur tail sampling baad ke topics hain. Sample config debug exporter hai, sampling percent nahi. Koi 10 percent rate invent nahi kiya. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Debug exporter traces ko log karta hai, store nahi. Yeh local seekhne ke liye hai. Production mein aap Jaeger ya kisi aur backend ko export karoge. Woh agla chapter hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. Collector
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Collector
-subtitle: Jaise Uber ek pipeline dikhaye
-nodes: OTLP | Debug | Pipe
-captions: otlp | debug | pipe
-pill: ok | focus
-step: 1. OTLP | OTLP port 4317 hai. | focus: 0
-step: 2. Debug | Debug exporter hai. | focus: 1
-step: 3. Pipe | Pipe traces ka hai. | focus: 2
-:::
-
 ### 3.1 Receive and export
-
-:::steps
-title: Receive and export
-subtitle: Jaise Uber aur Receive and export
-nodes: OTLP | Debug | Pipe
-captions: otlp | debug | pipe
-pill: ok | focus
-step: 1. OTLP | OTLP port 4317 hai. | focus: 0
-step: 2. Debug | Debug exporter hai. | focus: 1
-step: 3. Pipe | Pipe traces ka hai. | focus: 2
-:::
 
 Collector receivers, exporters, aur pipelines rakhta hai. Sample OTLP grpc 0.0.0.0:4317 pe sunta hai aur debug pe bhejta hai. 4317 common OTLP port hai, lesson port. Koi process yahan bind nahi hui. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Collector receivers, exporters, aur pipelines rakhta hai. Sample OTLP grpc 0.0.0
 
 ### 3.2 Not started
 
-:::steps
-title: Not started
-subtitle: Jaise Uber aur Not started
-nodes: File | Parse | Run
-captions: file | parse | run
-pill: ok | focus
-step: 1. File | File YAML hai. | focus: 0
-step: 2. Parse | Parse syntax hai. | focus: 1
-step: 3. Run | Run yahan nahi. | focus: 2
-:::
-
 YAML do spaces, koi tab nahi, koi anchor nahi. Example output shape accepted aur process not started kehta hai. Aap apni machine pe collector tab chalao jab binary ho. Neeche ka output example hai. Jaeger ya collector yahan start nahi hota. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 App ko collector ka endpoint dena padta hai. Woh endpoint is file ka receiver hai. App code yahan nahi hai. Pehle pipeline samjho. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 4. Read the file
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Read the file
-subtitle: Jaise Uber collector yaml dikhaye
-nodes: Receivers | Exporters | Service
-captions: receivers | exporters | service
-pill: ok | focus
-step: 1. Receivers | Receivers OTLP hai. | focus: 0
-step: 2. Exporters | Exporters debug hai. | focus: 1
-step: 3. Service | Service pipeline traces hai. | focus: 2
-:::
-
 ### 4.1 Three blocks
-
-:::steps
-title: Three blocks
-subtitle: Jaise Uber aur Three blocks
-nodes: Receivers | Exporters | Service
-captions: receivers | exporters | service
-pill: ok | focus
-step: 1. Receivers | Receivers OTLP hai. | focus: 0
-step: 2. Exporters | Exporters debug hai. | focus: 1
-step: 3. Service | Service pipeline traces hai. | focus: 2
-:::
 
 Teen blocks padho. Pipeline receivers list otlp aur exporters list debug. Naam match hone chahiye. Galat naam pe pipeline start nahi hoti, lekin yahan start hogi hi nahi. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Metrics aur logs pipelines baad mein ho sakti hain. Sample sirf traces hai taaki
 
 ### 4.2 Next UI
 
-:::steps
-title: Next UI
-subtitle: Jaise Uber aur Next UI
-nodes: Export | Jaeger | Count
-captions: export | jaeger | count
-pill: ok | focus
-step: 1. Export | Export backend hai. | focus: 0
-step: 2. Jaeger | Jaeger UI hai. | focus: 1
-step: 3. Count | Count agle chapter mein nahi hoga. | focus: 2
-:::
-
 Agle chapter mein Jaeger UI ka idea hai. Woh traces dikhata hai. Kitni traces hain yeh hum nahi kahenge, kyunki UI chala hi nahi. Yeh example hai, kisi company ki live trace ya outage nahi, isliye number ko measurement mat samajhna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 trace-demo-1 ko Jaeger mein dhoondhne ki koshish mat karna. Woh id capture nahi hui. Apni run ka id alag hoga. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 5. Commands aur config
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Uber config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Uber config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh OpenTelemetry collector config asli shape hai. Koi trace count, outage cost, ya private phone number yahan nahi hai. Yeh site Jaeger ya collector start nahi karti.
 
@@ -293,16 +105,6 @@ trace-demo-1 is a placeholder
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Uber ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

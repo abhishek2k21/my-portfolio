@@ -14,40 +14,11 @@ The chapter walks four stops: A process, A thread, What they share, and Why the 
 
 ## 1. A process
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: A process
-subtitle: Like Uber showing order 12 kept inside one process memory
-nodes: Program | Memory | Fence
-captions: one process | private | not shared
-pill: ok | focus
-step: 1. Program | Own memory means another process cannot grab your object through a pointer. | focus: 0
-step: 2. Memory | Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. | focus: 1
-step: 3. Fence | A wrong picture is that two Java processes share one static variable. They do not. | focus: 2
-:::
-
 Learn the rule by executing it once. A process means the operating system gave a program its own memory. Another process cannot read that memory directly. The execution is small on purpose: order 12, amount 100. Order 12 with amount 100 lives on this process heap, not on the neighbour process heap. After that execution, A process is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If one process crashes, the other process keeps running with its own amount 100. If you describe only the green case, a reviewer will ask what A process does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Its own memory
-
-:::steps
-title: Its own memory
-subtitle: Like Uber and Its own memory
-nodes: Program | Memory | Fence
-captions: one process | private | not shared
-pill: ok | focus
-step: 1. Program | Own memory means another process cannot grab your object through a pointer. | focus: 0
-step: 2. Memory | Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. | focus: 1
-step: 3. Fence | A wrong picture is that two Java processes share one static variable. They do not. | focus: 2
-:::
 
 Its own memory means this in plain words. Own memory means another process cannot grab your object through a pointer. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -55,57 +26,17 @@ The boundary for Its own memory is the case people skip. A wrong picture is that
 
 ### 1.2 A crash stays inside
 
-:::steps
-title: A crash stays inside
-subtitle: Like Uber and A crash stays inside
-nodes: Bug | Process | Other
-captions: dies | one jvm | still up
-pill: ok | focus
-step: 1. Bug | A crash takes down the process where the bug ran. The other process is in a different address space. | focus: 0
-step: 2. Process | If the process that holds order 12 and amount 100 dies, a second payment process can keep doing its own work. | focus: 1
-step: 3. Other | That is why putting everything in one process turns one crash into the whole shop going down. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. If the process that holds order 12 and amount 100 dies, a second payment process can keep doing its own work. Call this part A crash stays inside. A crash takes down the process where the bug ran. The other process is in a different address space. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. That is why putting everything in one process turns one crash into the whole shop going down. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A crash stays inside unfinished if you skip that line.
 
 ## 2. A thread
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: A thread
-subtitle: Like Uber showing two workers sharing order 12
-nodes: Heap | Thread | Read
-captions: one array | worker | 100
-pill: ok | focus
-step: 1. Heap | Sharing the heap means the object is visible to both threads. There is no automatic copy. | focus: 0
-step: 2. Thread | The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. | focus: 1
-step: 3. Read | Shared does not mean safe. If both write, a race can appear. Here the worker only reads. | focus: 2
-:::
-
 Hold the helper story to one order. A thread is cheaper than a process because no new address space is created, but a thread is not free. Do the arithmetic or the status check out loud. Two threads see amount 100 for order 12 in the same heap slot. That concrete line is the whole point of studying A thread with amount 100.
 
 Before you close the page, say the break without looking. Too many threads cost both memory and scheduling. A new thread per request gets expensive. Then say the success sample again: order 12, amount 100, under the name A thread. If either sentence is missing, the revision is not done.
 
 ### 2.1 Sharing the heap
-
-:::steps
-title: Sharing the heap
-subtitle: Like Uber and Sharing the heap
-nodes: Heap | Thread | Read
-captions: one array | worker | 100
-pill: ok | focus
-step: 1. Heap | Sharing the heap means the object is visible to both threads. There is no automatic copy. | focus: 0
-step: 2. Thread | The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. | focus: 1
-step: 3. Read | Shared does not mean safe. If both write, a race can appear. Here the worker only reads. | focus: 2
-:::
 
 Read this as a bug you want to prevent. Sharing the heap means the object is visible to both threads. There is no automatic copy. The safe walk uses order 12 and amount 100. The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. That is Sharing the heap with the numbers still visible, not a definition floating alone.
 
@@ -136,40 +67,11 @@ shared 100 order 12
 
 ### 2.2 Cheaper, not free
 
-:::steps
-title: Cheaper, not free
-subtitle: Like Uber and Cheaper, not free
-nodes: Process | Thread | Cost
-captions: new memory | shared heap | still a stack
-pill: ok | focus
-step: 1. Process | A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping. | focus: 0
-step: 2. Thread | Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough. | focus: 1
-step: 3. Cost | Treating a thread as free and creating unlimited ones slows the server down. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough. On the right write the name Cheaper, not free. A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Treating a thread as free and creating unlimited ones slows the server down. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Cheaper, not free. Keep the name Cheaper, not free tied to order 12 and amount 100 so the revision stays concrete.
 
 ## 3. What they share
-
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: What they share
-subtitle: Like Uber showing order 12 on the heap, not on the stack
-nodes: Object | Heap | Both
-captions: order | shared | see 100
-pill: ok | focus
-step: 1. Object | An object on the heap can be reached by any thread that has a reference. | focus: 0
-step: 2. Heap | Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. | focus: 1
-step: 3. Both | Passing a reference between threads is sharing. Constructing a new object is not sharing. | focus: 2
-:::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The object for order 12 is on the heap so both threads can see amount 100. A local int inside a method stays on the stack. Call this part What they share. Threads share the heap. Each thread has its own stack, where local variables live. A fresher should be able to repeat those two sentences without a slide.
 
@@ -177,33 +79,11 @@ Now break the sample on purpose. Another thread does not see a local variable un
 
 ### 3.1 Heap yes
 
-:::steps
-title: Heap yes
-subtitle: Like Uber and Heap yes
-nodes: Object | Heap | Both
-captions: order | shared | see 100
-pill: ok | focus
-step: 1. Object | An object on the heap can be reached by any thread that has a reference. | focus: 0
-step: 2. Heap | Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. | focus: 1
-step: 3. Both | Passing a reference between threads is sharing. Constructing a new object is not sharing. | focus: 2
-:::
-
 A reviewer asks what Heap yes changes for a single request. An object on the heap can be reached by any thread that has a reference. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. Order 12 and amount 100 stay on the page until the result is obvious.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Heap yes. Then apply this break: Passing a reference between threads is sharing. Constructing a new object is not sharing. Both checks belong in the spoken answer. Keep the name Heap yes tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 3.2 Stack no
-
-:::steps
-title: Stack no
-subtitle: Like Uber and Stack no
-nodes: Local | Stack | Private
-captions: int in method | one thread | hidden
-pill: ok | focus
-step: 1. Local | The stack is private. Another thread cannot read the local variable of your method. | focus: 0
-step: 2. Stack | If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns. | focus: 1
-step: 3. Private | If you put that local into an array on the heap, it becomes shared and the door to a race opens. | focus: 2
-:::
 
 Learn the rule by executing it once. The stack is private. Another thread cannot read the local variable of your method. The execution is small on purpose: order 12, amount 100. If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns. After that execution, Stack no is a thing you did, not a heading you memorised.
 
@@ -211,57 +91,17 @@ The failure mode is part of the feature. If you put that local into an array on 
 
 ## 4. Why the main thread matters
 
-:::company
-name: Uber
-url: https://www.uber.com/
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Why the main thread matters
-subtitle: Like Uber showing the worker for order 12 being joined
-nodes: Main | Worker | Both
-captions: starter | extra | same process
-pill: ok | focus
-step: 1. Main | Main is the thread the JVM creates for your main method. You can create another one yourself. | focus: 0
-step: 2. Worker | For order 12 and amount 100, the worker finishing before main prints is guaranteed only when you wait. | focus: 1
-step: 3. Both | It is wrong to think everything stops when main ends, if other user threads are still alive. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. The worker writes a label, and main prints with amount 100 only after join. Keep order 12 and amount 100 as the sample beside this case. On the right write the name Why the main thread matters. Main is a thread too. If it returns while a non-daemon worker is still alive, the process does not stop. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. A daemon thread does not keep the process alive. A user thread does. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Why the main thread matters.
 
 ### 4.1 Main is a thread
 
-:::steps
-title: Main is a thread
-subtitle: Like Uber and Main is a thread
-nodes: Main | Worker | Both
-captions: starter | extra | same process
-pill: ok | focus
-step: 1. Main | Main is the thread the JVM creates for your main method. You can create another one yourself. | focus: 0
-step: 2. Worker | For order 12 and amount 100, the worker finishing before main prints is guaranteed only when you wait. | focus: 1
-step: 3. Both | It is wrong to think everything stops when main ends, if other user threads are still alive. | focus: 2
-:::
-
 Separate the word from the effect. The word is Main is a thread. The effect on the sample is next. Main is the thread the JVM creates for your main method. You can create another one yourself. For order 12 and amount 100, the worker finishing before main prints is guaranteed only when you wait. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. It is wrong to think everything stops when main ends, if other user threads are still alive. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Main is a thread must handle.
 
 ### 4.2 Join
-
-:::steps
-title: Join
-subtitle: Like Uber and Join
-nodes: Start | Work | Join
-captions: returns now | writes label | then print
-pill: ok | focus
-step: 1. Start | Join means wait until this thread finishes. Start means schedule the work, not wait for it. | focus: 0
-step: 2. Work | The worker writes the label, and after join main prints that label with amount 100 and order 12. | focus: 1
-step: 3. Join | Forgetting join can print none, because the worker has not written the label yet. | focus: 2
-:::
 
 Hold the helper story to one order. Join means wait until this thread finishes. Start means schedule the work, not wait for it. Do the arithmetic or the status check out loud. The worker writes the label, and after join main prints that label with amount 100 and order 12. That concrete line is the whole point of studying Join with amount 100.
 

@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Deadlock circle, Lock order, Livelock, Bow rokn
 
 ## 1. Deadlock circle
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Deadlock circle
-subtitle: Jaise Swiggy order 12 do locks ka circle dikhaye
-nodes: Hold | Want | Wait
-captions: A | B | forever
-pill: ok | focus
-step: 1. Hold | Order 12 aur amount 100 is node Hold pe rakho. Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain. | focus: 0
-step: 2. Want | Ab Want pe jao aur sample chalao. Order 12 amount 100 likhne se pehle hi yeh circle ban sakta hai. | focus: 1
-step: 3. Wait | Akhiri node Wait pe boundary check karo. Teen locks se bhi circle banta hai. Do ka example bas sabse chhota hai. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Circle tab banta hai jab thread ek lock pakad kar doosra maange aur doosra thread ulta kare. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 ka kaam tab atak jayega jab ek taraf A phir B ho aur doosri taraf B phir A. Uske baad Deadlock circle woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Circle mein CPU busy nahi hota. Threads soye rehte hain. Isliye load average chhota aur request phir bhi latak sakti hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Deadlock circle kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Do locks ulta
-
-:::steps
-title: Do locks ulta
-subtitle: Jaise Swiggy aur Do locks ulta
-nodes: Hold | Want | Wait
-captions: A | B | forever
-pill: ok | focus
-step: 1. Hold | Order 12 aur amount 100 is node Hold pe rakho. Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain. | focus: 0
-step: 2. Want | Ab Want pe jao aur sample chalao. Order 12 amount 100 likhne se pehle hi yeh circle ban sakta hai. | focus: 1
-step: 3. Wait | Akhiri node Wait pe boundary check karo. Teen locks se bhi circle banta hai. Do ka example bas sabse chhota hai. | focus: 2
-:::
 
 Do locks ulta ka matlab yeh hai. Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 likhne se pehle hi yeh circle ban sakta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -55,40 +26,11 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Teen locks se bhi
 
 ### 1.2 Koi aage nahi
 
-:::steps
-title: Koi aage nahi
-subtitle: Jaise Swiggy aur Koi aage nahi
-nodes: A waits | B waits | Stuck
-captions: for B | for A | no print
-pill: ok | focus
-step: 1. A waits | Order 12 aur amount 100 is node A waits pe rakho. Jab tak koi lock na chhode, print tak pahunch hi nahi hoti. | focus: 0
-step: 2. B waits | Ab B waits pe jao aur sample chalao. Order 12 amount 100 wala println circle ke andar kabhi nahi chalta. | focus: 1
-step: 3. Stuck | Akhiri node Stuck pe boundary check karo. Isliye yahan hum circle chala kar nahi dikhate. Woh program return nahi karta. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 wala println circle ke andar kabhi nahi chalta. Is walk ka naam Koi aage nahi hai. Jab tak koi lock na chhode, print tak pahunch hi nahi hoti. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Isliye yahan hum circle chala kar nahi dikhate. Woh program return nahi karta. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Koi aage nahi ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Lock order
-
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Lock order
-subtitle: Jaise Swiggy order 12 dono taraf A phir B dikhaye
-nodes: A | B | Same
-captions: first | second | both sides
-pill: ok | focus
-step: 1. A | Order 12 aur amount 100 is node A pe rakho. Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata. | focus: 0
-step: 2. B | Ab B pe jao aur sample chalao. Order 12 amount 100 tabhi likha jata hai jab dono locks isi order mein mil jayein. | focus: 1
-step: 3. Same | Akhiri node Same pe boundary check karo. Kabhi B pehle lena ek hi jagah chhod doge to circle wapas aa jayega. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Ek shared order ka matlab hai har thread pehle chhota lock le, phir bada. Ulta koi nahi leta. Hisaab ya status check zor se bolo. Dono taraf A phir B ho to order 12 amount 100 safe kehlata hai. Amount 100 wala yeh concrete line hi Lock order padhne ka matlab hai.
 
@@ -96,33 +38,11 @@ Page band karne se pehle break bina dekhe bolo. Order ko comment mein likhna kaa
 
 ### 2.1 Pehle A phir B
 
-:::steps
-title: Pehle A phir B
-subtitle: Jaise Swiggy aur Pehle A phir B
-nodes: A | B | Same
-captions: first | second | both sides
-pill: ok | focus
-step: 1. A | Order 12 aur amount 100 is node A pe rakho. Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata. | focus: 0
-step: 2. B | Ab B pe jao aur sample chalao. Order 12 amount 100 tabhi likha jata hai jab dono locks isi order mein mil jayein. | focus: 1
-step: 3. Same | Akhiri node Same pe boundary check karo. Kabhi B pehle lena ek hi jagah chhod doge to circle wapas aa jayega. | focus: 2
-:::
-
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 tabhi likha jata hai jab dono locks isi order mein mil jayein. Yahi Pehle A phir B hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Kabhi B pehle lena ek hi jagah chhod doge to circle wapas aa jayega. Amount 100 ko Pehle A phir B ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Pehle A phir B ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 2.2 Check safe
-
-:::steps
-title: Check safe
-subtitle: Jaise Swiggy aur Check safe
-nodes: Left | Right | Safe
-captions: A then B | A then B | yes
-pill: ok | focus
-step: 1. Left | Order 12 aur amount 100 is node Left pe rakho. Check dono sequences compare karta hai. Barabar hon to safe. | focus: 0
-step: 2. Right | Ab Right pe jao aur sample chalao. Order 12 amount 100 ke saath output safe tab aata hai jab dono A phir B hon. | focus: 1
-step: 3. Safe | Akhiri node Safe pe boundary check karo. Yeh check circle ko todta nahi jo pehle se chal raha ho. Yeh naye code ko galat order se rokta hai. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ke saath output safe tab aata hai jab dono A phir B hon. Right side pe naam Check safe likho. Check dono sequences compare karta hai. Barabar hon to safe. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -152,40 +72,11 @@ safe order 12 amount 100
 
 ## 3. Livelock
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Livelock
-subtitle: Jaise Swiggy order 12 polite loop mein atke dikhaye
-nodes: Want | Yield | Again
-captions: both | step back | still want
-pill: ok | focus
-step: 1. Want | Order 12 aur amount 100 is node Want pe rakho. Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya. | focus: 0
-step: 2. Yield | Ab Yield pe jao aur sample chalao. Order 12 amount 100 ka kaam shuru nahi hota kyunki dono baar baar hat jaate hain. | focus: 1
-step: 3. Again | Akhiri node Again pe boundary check karo. CPU livelock mein busy dikhta hai. Deadlock mein CPU soya hota hai. Yeh farak logs mein kaam aata hai. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Do polite passes ke baad order 12 amount 100 wala simulation ruk jata hai. Is walk ka naam Livelock hai. Livelock mein threads rukte nahi. Woh baar baar ek doosre ko raasta dekar progress nahi karte. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Asli livelock rukta nahi. Yahan limit isliye hai taaki program return kare. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Livelock ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Dono side hatate hain
-
-:::steps
-title: Dono side hatate hain
-subtitle: Jaise Swiggy aur Dono side hatate hain
-nodes: Want | Yield | Again
-captions: both | step back | still want
-pill: ok | focus
-step: 1. Want | Order 12 aur amount 100 is node Want pe rakho. Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya. | focus: 0
-step: 2. Yield | Ab Yield pe jao aur sample chalao. Order 12 amount 100 ka kaam shuru nahi hota kyunki dono baar baar hat jaate hain. | focus: 1
-step: 3. Again | Akhiri node Again pe boundary check karo. CPU livelock mein busy dikhta hai. Deadlock mein CPU soya hota hai. Yeh farak logs mein kaam aata hai. | focus: 2
-:::
 
 Reviewer poochta hai ki Dono side hatate hain ek request pe kya badalta hai. Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ka kaam shuru nahi hota kyunki dono baar baar hat jaate hain. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
@@ -193,57 +84,17 @@ Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Dono side hatate h
 
 ### 3.2 Progress nahi
 
-:::steps
-title: Progress nahi
-subtitle: Jaise Swiggy aur Progress nahi
-nodes: Try | Back | Zero
-captions: enter | leave | no write
-pill: ok | focus
-step: 1. Try | Order 12 aur amount 100 is node Try pe rakho. Progress ka matlab hai amount likh diya. Sirf try karna progress nahi hai. | focus: 0
-step: 2. Back | Ab Back pe jao aur sample chalao. Order 12 pe amount 100 tab tak nahi likhta jab tak koi ek side ruk kar lock na rakhe. | focus: 1
-step: 3. Zero | Akhiri node Zero pe boundary check karo. Retry bina limit ke livelock ko lambi race bana deta hai. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Progress ka matlab hai amount likh diya. Sirf try karna progress nahi hai. Execution chhoti hai: order 12, amount 100. Order 12 pe amount 100 tab tak nahi likhta jab tak koi ek side ruk kar lock na rakhe. Uske baad Progress nahi woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Retry bina limit ke livelock ko lambi race bana deta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Progress nahi kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi. Naam Progress nahi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ## 4. Bow rokna
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Bow rokna
-subtitle: Jaise Swiggy order 12 do bows ke baad ruke dikhaye
-nodes: Bow | Bow | Stop
-captions: 1 | 2 | done
-pill: ok | focus
-step: 1. Bow | Order 12 aur amount 100 is node Bow pe rakho. Limit isliye hai taaki example khatam ho. Production mein limit ke saath asli rule bhi hona chahiye. | focus: 0
-step: 2. Bow | Ab Bow pe jao aur sample chalao. Order 12 amount 100 wala print bows 2 stopped kehta hai. | focus: 1
-step: 3. Stop | Akhiri node Stop pe boundary check karo. Limit 0 kar doge to loop ek baar bhi nahi chalega aur aap livelock dekho ge hi nahi. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Do bows ke baad loop band hota hai aur order 12 amount 100 ke saath stopped print hota hai. Right side pe naam Bow rokna likho. Rokne ka tarika hai ek limit, ya ek side ko pehle janeka hak dena, polite loop ko todna. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Random backoff kabhi madad karta hai lekin guarantee nahi. Lock order guarantee ke kareeb hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Bow rokna samjha rahe ho.
 
 ### 4.1 Do baar phir stop
-
-:::steps
-title: Do baar phir stop
-subtitle: Jaise Swiggy aur Do baar phir stop
-nodes: Bow | Bow | Stop
-captions: 1 | 2 | done
-pill: ok | focus
-step: 1. Bow | Order 12 aur amount 100 is node Bow pe rakho. Limit isliye hai taaki example khatam ho. Production mein limit ke saath asli rule bhi hona chahiye. | focus: 0
-step: 2. Bow | Ab Bow pe jao aur sample chalao. Order 12 amount 100 wala print bows 2 stopped kehta hai. | focus: 1
-step: 3. Stop | Akhiri node Stop pe boundary check karo. Limit 0 kar doge to loop ek baar bhi nahi chalega aur aap livelock dekho ge hi nahi. | focus: 2
-:::
 
 Shabd aur asar alag karo. Shabd Do baar phir stop hai. Limit isliye hai taaki example khatam ho. Production mein limit ke saath asli rule bhi hona chahiye. Order 12 amount 100 wala print bows 2 stopped kehta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
@@ -273,17 +124,6 @@ bows 2 stopped order 12 amount 100
 ```
 
 ### 4.2 Ek side ko pehla hak
-
-:::steps
-title: Ek side ko pehla hak
-subtitle: Jaise Swiggy aur Ek side ko pehla hak
-nodes: Rule | One | Other
-captions: order | keeps lock | waits
-pill: ok | focus
-step: 1. Rule | Order 12 aur amount 100 is node Rule pe rakho. Ek side ko pehla hak dena lock order jaisa hai. Doosra wait karta hai, dono hatate nahi. | focus: 0
-step: 2. One | Ab One pe jao aur sample chalao. Order 12 amount 100 tab likha jata hai jab ek thread lock rakhe aur doosra line mein ho. | focus: 1
-step: 3. Other | Akhiri node Other pe boundary check karo. Dono ko barabar polite banana achha lagta hai aur progress kha jata hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Ek side ko pehla hak dena lock order jaisa hai. Doosra wait karta hai, dono hatate nahi. Hisaab ya status check zor se bolo. Order 12 amount 100 tab likha jata hai jab ek thread lock rakhe aur doosra line mein ho. Amount 100 wala yeh concrete line hi Ek side ko pehla hak padhne ka matlab hai.
 

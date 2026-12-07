@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise WhatsApp yeh line timeline ya flow pe dikhaye
-nodes: Offer | Backup | Place | Confirm
-captions: one | second | where | lock
-pill: ok | focus
-step: 1. Offer | Ek din, ek time. | focus: 0
-step: 2. Backup | Ek backup. | focus: 1
-step: 3. Place | Jagah alag line. | focus: 2
-step: 4. Confirm | Teen cheezein dobara. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise WhatsApp aur Muh ki line
-nodes: Offer | Backup | Place | Confirm
-captions: one | second | where | lock
-pill: ok | focus
-step: 1. Offer | Ek din, ek time. | focus: 0
-step: 2. Backup | Ek backup. | focus: 1
-step: 3. Place | Jagah alag line. | focus: 2
-step: 4. Confirm | Teen cheezein dobara. | focus: 3
-:::
 
 Pehle yeh bolo: "Does Thursday at 7 work?" Thursday 7 baje chalega? Din aur time badal dena.
 
@@ -54,56 +23,13 @@ Ek option do, ruko, phir confirm. Teen din ek saans mein mat ginao. Backup ek ra
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise WhatsApp aur Flow dekho
-nodes: Offer | Backup | Place | Confirm
-captions: one | second | where | lock
-pill: ok | focus
-step: 1. Offer | Ek din, ek time. | focus: 0
-step: 2. Backup | Ek backup. | focus: 1
-step: 3. Place | Jagah alag line. | focus: 2
-step: 4. Confirm | Teen cheezein dobara. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Offer: Ek din, ek time. Backup: Ek backup. Place: Jagah alag line. Confirm: Teen cheezein dobara. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise WhatsApp line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise WhatsApp aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Does Thursday at 7 work?
 
@@ -111,56 +37,13 @@ Agar na, Friday at 7. Place alag line. Confirm: Friday at 7 at the cafe. Prepone
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise WhatsApp aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Prepone mat bolo. Can we move it earlier bolo. Sometime plan nahi hai. | focus: 0
-step: 2. Example | Example line: Does Thursday at 7 work? | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Prepone mat bolo.
 
 Prepone mat bolo. Can we move it earlier bolo. Sometime plan nahi hai. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "Does Thursday at 7 work?" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise WhatsApp wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Does Thursday at 7 work? | focus: 0
-step: 2. Line 2 | Yeh line bolo: Friday at 7 is fine. | focus: 1
-step: 3. Line 3 | Yeh line bolo: I will book a table. | focus: 2
-step: 4. Line 4 | Yeh line bolo: Just to confirm: Friday at 7. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise WhatsApp aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Does Thursday at 7 work? | focus: 0
-step: 2. Line 2 | Yeh line bolo: Friday at 7 is fine. | focus: 1
-step: 3. Line 3 | Yeh line bolo: I will book a table. | focus: 2
-step: 4. Line 4 | Yeh line bolo: Just to confirm: Friday at 7. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,74 +51,19 @@ Thursday 7, nahi to Friday 7, table book, confirm Friday 7. English mein wahi tu
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise WhatsApp aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Deadline Friday hai. | focus: 0
-step: 2. Street | Nikalte waqt text kar dena. | focus: 1
-step: 3. Home | 8 baje dinner, hamare yahan. | focus: 2
-step: 4. Ask | Yeh time chalega ya doosra chunun? | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "The deadline is Friday." — Deadline Friday hai. Street: "Text me when you leave." — Nikalte waqt text kar dena. Home: "Dinner at 8 at our place." — 8 baje dinner, hamare yahan. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise WhatsApp galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: We will see, maybe sometime | focus: 0
-step: 2. Why | Sometime mein din nahi hai. Thursday mein din hai. | focus: 1
-step: 3. Right | Iski jagah bolo: Does Thursday at 7 work? | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise WhatsApp aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: We will see, maybe sometime | focus: 0
-step: 2. Why | Sometime mein din nahi hai. Thursday mein din hai. | focus: 1
-step: 3. Right | Iski jagah bolo: Does Thursday at 7 work? | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "We will see, maybe sometime" mat bolo. "Does Thursday at 7 work?" bolo.
 
 Sometime mein din nahi hai. Thursday mein din hai.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.
 
 ### 4.2 Zor se repair
-
-:::steps
-title: Zor se repair
-subtitle: Jaise WhatsApp aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: Does Thursday at 7 work? | focus: 1
-step: 3. Pattern | Phir asli line: Does Thursday at 7 work? | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
 
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 

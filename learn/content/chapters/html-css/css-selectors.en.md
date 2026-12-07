@@ -15,53 +15,13 @@ The browser already brings a user agent stylesheet. That is why an h1 looks larg
 
 ## 1. What a selector is
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa product card CSS selectors se price ko alag dikha sakta hai. Yeh Myntra ka private stylesheet nahi hai, sirf seekhne ka example hai.
-en: A product card like Myntra can make a price look different with CSS selectors. This is a teaching example, not a private stylesheet from Myntra.
-:::
-
-:::steps
-title: What a selector is
-subtitle: Like Myntra showing a price rule
-nodes: Selector | Property | Value
-captions: who | what | how
-pill: ok | focus
-step: 1. Who matches | The selector chooses elements. | focus: 0
-step: 2. Which property | The property is the thing that changes, such as color. | focus: 1
-step: 3. The value | The value is the new setting. | focus: 2
-:::
-
 ### 1.1 Parts of a rule
-
-:::steps
-title: Parts of a rule
-subtitle: Like Myntra and Parts of a rule
-nodes: Selector | Property | Value
-captions: who | what | how
-pill: ok | focus
-step: 1. Who matches | The selector chooses elements. | focus: 0
-step: 2. Which property | The property is the thing that changes, such as color. | focus: 1
-step: 3. The value | The value is the new setting. | focus: 2
-:::
 
 A CSS rule starts with a selector and holds declarations inside curly braces. A declaration is property: value;. p { color: #222222; } means the text color of every paragraph is that dark gray. The selector is p, the property is color, and the value is #222222. The semicolon ends the declaration. One rule can hold several declarations. They do not win or lose together. Color is decided separately from margin. That is why half of one rule can apply if another property is stronger somewhere else.
 
 A selector works only when some element in the tree matches. A wrong name, such as a class prize instead of price, matches nobody and does not shout an error. The browser skips it. So the class in HTML and the selector in CSS need the same spelling. In HTML documents, CSS is case-sensitive for classes and ids. .Price and .price are different. Comments look like /* like this */. A double slash comment does not work in CSS.
 
 ### 1.2 Where the CSS lives
-
-:::steps
-title: Where the CSS lives
-subtitle: Like Myntra and Where the CSS lives
-nodes: File | link | style
-captions: sheet | head | avoid
-pill: ok | focus
-step: 1. A separate file | Most CSS lives in its own file. | focus: 0
-step: 2. Link it | A link tag in the head connects that file. | focus: 1
-step: 3. Avoid inline | Think of the style attribute only for a small spot. | focus: 2
-:::
 
 The clearest place is a separate .css file. In the HTML head, link rel="stylesheet" href="ShirtCard.css" connects that file. The browser parses the HTML, sees the link, and applies the CSS. One file can be shared by many pages. A style block in the head also works, but on a large site it gets mixed up. The style attribute is an inline declaration on the element. It is not a selector. It is stronger than normal author selectors, so it is harder to override later. Keep a separate file at the start.
 
@@ -89,36 +49,7 @@ This is a product card with an id, a class, and two paragraphs. The CSS file sel
 
 ## 2. Type, class, and id
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa product card CSS selectors se price ko alag dikha sakta hai. Yeh Myntra ka private stylesheet nahi hai, sirf seekhne ka example hai.
-en: A product card like Myntra can make a price look different with CSS selectors. This is a teaching example, not a private stylesheet from Myntra.
-:::
-
-:::steps
-title: Type, class, and id
-subtitle: Like Myntra showing a shirt card
-nodes: Name | All | Broad
-captions: p | every | careful
-pill: ok | focus
-step: 1. The tag name | A type selector matches the element name. | focus: 0
-step: 2. Every match | p applies to every paragraph. | focus: 1
-step: 3. Often too broad | Write a page-wide p only when they really are the same. | focus: 2
-:::
-
 ### 2.1 The type selector
-
-:::steps
-title: The type selector
-subtitle: Like Myntra and The type selector
-nodes: Name | All | Broad
-captions: p | every | careful
-pill: ok | focus
-step: 1. The tag name | A type selector matches the element name. | focus: 0
-step: 2. Every match | p applies to every paragraph. | focus: 1
-step: 3. Often too broad | Write a page-wide p only when they really are the same. | focus: 2
-:::
 
 A type selector is the tag name: p, h1, article, a. It matches every element of that name, anywhere on the page, unless you narrow it with a combinator. p { color: #222222; } applies to the price paragraph in the hero card and also to the teaching line under it. That is fine when every paragraph shares a base color. It is wrong when you only wanted to change the price. A class is for that. A type selector is the lightest kind in specificity.
 
@@ -126,53 +57,13 @@ The universal selector * matches every element. Its specificity weight is zero, 
 
 ### 2.2 class and id
 
-:::steps
-title: class and id
-subtitle: Like Myntra and class and id
-nodes: class | id | Many
-captions: group | one | reuse
-pill: ok | focus
-step: 1. A group | A class can sit on many elements. | focus: 0
-step: 2. One name | An id should belong to one element on the page. | focus: 1
-step: 3. Reuse the class | A new look is a new class, not a new id. | focus: 2
-:::
-
 A class selector is written with a dot: .price. It matches every element whose class list includes price. In HTML, class="card price" is two classes. In CSS, .card and .price are different selectors. One element can take many classes. An id selector is written with a hash: #hero. An id should be unique on the page. Giving two elements the same id is an HTML mistake, even if CSS still grabs the first. Prefer a class for styling. Keep an id when the page needs to jump to that one place, such as href="#hero".
 
 A class name should say the job, not the color. .price is fine. .green breaks the day the design turns brown. One class should do one job. If the price is both bold and green, those can live in one component class when they always arrive together. An id selector is very strong. To override #hero p you need another id or !important, and both are expensive. Select the parts inside a card with classes, not the whole tree with an id.
 
 ## 3. Combinators
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa product card CSS selectors se price ko alag dikha sakta hai. Yeh Myntra ka private stylesheet nahi hai, sirf seekhne ka example hai.
-en: A product card like Myntra can make a price look different with CSS selectors. This is a teaching example, not a private stylesheet from Myntra.
-:::
-
-:::steps
-title: Combinators
-subtitle: Like Myntra showing a p inside a card
-nodes: Space | Child | Group
-captions: inside | direct | comma
-pill: ok | focus
-step: 1. Anywhere inside | A space is a descendant, at any depth. | focus: 0
-step: 2. Direct child only | A greater-than sign is only a direct child. | focus: 1
-step: 3. Same declarations | A comma gives several selectors one rule. | focus: 2
-:::
-
 ### 3.1 Descendant and child
-
-:::steps
-title: Descendant and child
-subtitle: Like Myntra and Descendant and child
-nodes: Space | Child | Group
-captions: inside | direct | comma
-pill: ok | focus
-step: 1. Anywhere inside | A space is a descendant, at any depth. | focus: 0
-step: 2. Direct child only | A greater-than sign is only a direct child. | focus: 1
-step: 3. Same declarations | A comma gives several selectors one rule. | focus: 2
-:::
 
 article p is a descendant combinator. The space means the p can be anywhere inside the article. article > p is a child combinator. It is only a p that is a direct child of the article, not a grandchild. In the card, the price paragraph is a direct child, so both match. If you wrap the price in a div, article > p misses it and article p still finds it. A combinator does not add specificity by itself. The weight belongs to the selectors on either side.
 
@@ -180,70 +71,19 @@ h1, h2 { font-family: Georgia, serif; } is grouping. The comma means those decla
 
 ### 3.2 Pseudo-classes
 
-:::steps
-title: Pseudo-classes
-subtitle: Like Myntra and Pseudo-classes
-nodes: :hover | :focus-visible | Weight
-captions: pointer | keyboard | like a class
-pill: ok | focus
-step: 1. Pointer | :hover matches while the pointer is over the element. | focus: 0
-step: 2. Keyboard focus | :focus-visible matches keyboard focus. | focus: 1
-step: 3. Same weight as a class | A pseudo-class counts the same as a class. | focus: 2
-:::
-
 A pseudo-class names a state or a position of an element. :hover matches while a pointer is over the element. :focus-visible matches when the element is focused from the keyboard and the browser should show a ring. The accessibility chapter goes deeper. For now, know that :focus-visible has the same specificity as a class. a:hover is one type plus one pseudo-class, so it adds one in the class column. The pseudo-element ::before counts in the type column. Do not mix them up. One colon is a pseudo-class. Two colons are a pseudo-element.
 
 :first-child matches when the element is the first child of its parent. That is the first element, not the first p. If the first child of the article is an h1, p:first-child does not match. p:first-of-type is the first p. That difference creates bugs. Do not use state selectors to do layout. Do not change size so much on hover that the page jumps. And :hover alone is unreliable on a phone, because a touch can leave hover stuck. Do not replace keyboard focus with hover.
 
 ## 4. Cascade and specificity
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa product card CSS selectors se price ko alag dikha sakta hai. Yeh Myntra ka private stylesheet nahi hai, sirf seekhne ka example hai.
-en: A product card like Myntra can make a price look different with CSS selectors. This is a teaching example, not a private stylesheet from Myntra.
-:::
-
-:::steps
-title: Cascade and specificity
-subtitle: Like Myntra showing one color winner
-nodes: Origin | Specificity | Order
-captions: layer | tuple | later
-pill: ok | focus
-step: 1. Origin and importance | First see which layer it is, author or user agent. | focus: 0
-step: 2. Specificity | Then compare the tuple of the matching rules. | focus: 1
-step: 3. Source order | If the tuple ties, the later rule wins. | focus: 2
-:::
-
 ### 4.1 The cascade picks a winner
-
-:::steps
-title: The cascade picks a winner
-subtitle: Like Myntra and The cascade picks a winner
-nodes: Origin | Specificity | Order
-captions: layer | tuple | later
-pill: ok | focus
-step: 1. Origin and importance | First see which layer it is, author or user agent. | focus: 0
-step: 2. Specificity | Then compare the tuple of the matching rules. | focus: 1
-step: 3. Source order | If the tuple ties, the later rule wins. | focus: 2
-:::
 
 The cascade means one winner for one property on one element. Several declarations can match. The browser sorts them. First comes origin and importance. Your normal author style beats the user agent's normal style. !important changes importance. It is not a specificity point. An !important in an author stylesheet can even beat a normal inline style. That is why you keep !important rare. It locks the next file out. A normal inline style attribute beats normal selectors. Do not write inline styles at the start.
 
 When origin and importance are the same, specificity is compared. When that also ties, the declaration that comes later in the stylesheet wins. The order of link tags is source order too. A file linked later beats an earlier file at the same specificity. Each property runs its own cascade. In the sample CSS, .price sets color and #hero .price sets letter-spacing. The id rule does not change the color winner, because it never declares color. A property you did not write is not in the race.
 
 ### 4.2 Specificity is a tuple
-
-:::steps
-title: Specificity is a tuple
-subtitle: Like Myntra and Specificity is a tuple
-nodes: Id | Class | Type
-captions: first | second | third
-pill: ok | focus
-step: 1. Count ids | The first number is the count of id selectors. | focus: 0
-step: 2. Count classes | The second number counts classes, attributes, and pseudo-classes. | focus: 1
-step: 3. Count types | The third number counts types and pseudo-elements. | focus: 2
-:::
 
 Specificity is a tuple of three numbers, compared from the left, not added into one score. The first number counts id selectors. The second counts class selectors, attribute selectors, and pseudo-classes. The third counts type selectors and pseudo-elements. p is (0, 0, 1). .price is (0, 1, 0). #hero .price is (1, 1, 0). One id beats any number of classes. Eleven classes do not beat one id. That is why you should not learn it as 100, 10, and 1 points. That base-ten sum becomes wrong.
 

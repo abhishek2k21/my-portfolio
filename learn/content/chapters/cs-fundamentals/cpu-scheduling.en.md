@@ -14,36 +14,7 @@ The first program runs three jobs, bursts 3, 1, and 2. Start 0 end 3, then 3 to 
 
 ## 1. FCFS
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: FCFS
-subtitle: Like Amazon showing three jobs run in arrival order
-nodes: J1 | J2 | J3
-captions: 3 | 1 | 2
-pill: ok | focus
-step: 1. J1 | J1 runs from time 0 to 3. | focus: 0
-step: 2. J2 | J2 runs from time 3 to 4. | focus: 1
-step: 3. J3 | J3 runs from time 4 to 6. | focus: 2
-:::
-
 ### 1.1 The whole burst
-
-:::steps
-title: The whole burst
-subtitle: Like Amazon and The whole burst
-nodes: J1 | J2 | J3
-captions: 3 | 1 | 2
-pill: ok | focus
-step: 1. J1 | J1 runs from time 0 to 3. | focus: 0
-step: 2. J2 | J2 runs from time 3 to 4. | focus: 1
-step: 3. J3 | J3 runs from time 4 to 6. | focus: 2
-:::
 
 FcfsScheduleDemo uses the burst array 3, 1, and 2. Time starts at 0. Each job takes its whole burst, then the next. The print is job 1 start=0 end=3, job 2 start=3 end=4, job 3 start=4 end=6, total=6. Short job 2 waited behind long job 1, even though it only needed 1 time. That cost of FCFS is a convoy. The benefit is that it is easy to understand and the switches are few. There is no preemption, so a new short job does not remove an old long one in the middle.
 
@@ -78,53 +49,13 @@ total=6
 
 ### 1.2 Wait time
 
-:::steps
-title: Wait time
-subtitle: Like Amazon and Wait time
-nodes: Wait | Run | Sum
-captions: before | burst | average
-pill: ok | focus
-step: 1. Wait | Wait is the start time, if the job was ready at 0. | focus: 0
-step: 2. Run | Run is end minus start, the burst. | focus: 1
-step: 3. Sum | You can average the three waits. | focus: 2
-:::
-
 If everyone is ready at time 0, wait equals the start. Job 1 waits 0, job 2 waits 3, and job 3 waits 4. The average is 7/3. Turnaround is the end time under this assumption, 3, 4, and 6. The average is 13/3. These numbers come out of the printed start and end. The program does not write the average. You can add it. In FCFS the first job is happy and the last one waits. A convoy makes this average large.
 
 Response time is when the CPU is first given. In FCFS it matches wait, because the job finishes in one go. In round robin the response can be small and the turnaround large, because the job stops in the middle. The two metrics differ. In an interview, pick one metric and compute its number. Do not mix all three names without the arithmetic.
 
 ## 2. Round robin
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Round robin
-subtitle: Like Amazon showing a long job stopped by quantum 2
-nodes: Q | J1 | J2
-captions: 2 | burst 4 | burst 3
-pill: ok | focus
-step: 1. Q | Q is quantum 2. | focus: 0
-step: 2. J1 | J1 runs 2 first, and 2 remain. | focus: 1
-step: 3. J2 | J2 then runs 2, and 1 remains. | focus: 2
-:::
-
 ### 2.1 A slice of 2
-
-:::steps
-title: A slice of 2
-subtitle: Like Amazon and A slice of 2
-nodes: Q | J1 | J2
-captions: 2 | burst 4 | burst 3
-pill: ok | focus
-step: 1. Q | Q is quantum 2. | focus: 0
-step: 2. J1 | J1 runs 2 first, and 2 remain. | focus: 1
-step: 3. J2 | J2 then runs 2, and 1 remains. | focus: 2
-:::
 
 RoundRobinDemo uses the left array 4 and 3, quantum 2. The first slice is job 1, time 0 to 2, left 2. Then job 2, 2 to 4, left 1. Then job 1, 4 to 6, left 0, finished. Then job 2, 6 to 7, left 0, because the remainder 1 was smaller than the quantum. The slice is the minimum of quantum and left. That is why the last piece is 1, not 2. The total time is 7, bursts 4 plus 3. No time disappeared. Only the order changed.
 
@@ -167,53 +98,13 @@ job 2 6->7 left=0
 
 ### 2.2 Preemption
 
-:::steps
-title: Preemption
-subtitle: Like Amazon and Preemption
-nodes: Take | Save | Give
-captions: cpu | left | other
-pill: ok | focus
-step: 1. Take | Take the CPU before the job finishes. | focus: 0
-step: 2. Save | Save the remaining burst in left. | focus: 1
-step: 3. Give | Give it to the other ready job. | focus: 2
-:::
-
 Preemption does not happen in FCFS. It happens in round robin when left is larger than the quantum. Job 1 keeps left 2 the first time, which means it needs 2 more. It is not terminated. It is runnable. The word from the state chapter works here. Leave running, become runnable, and the other becomes running. The switch cost is not added into the time in this program. We assume the switch takes 0 time. On a real machine a switch takes a little. Say this assumption.
 
 Starvation is when some job never gets the CPU. Not in FCFS. Everyone's turn comes, late. Not in round robin either. The quantum keeps arriving. It can happen in priority scheduling if high priority keeps arriving. We did not write priority. The name is enough: priority is a number, and a high one goes first. Without aging, a low job can stay hungry. Aging raises priority slowly. That code is not here.
 
 ## 3. Which metric
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Which metric
-subtitle: Like Amazon showing response and turnaround kept apart
-nodes: Response | Turn | Pick
-captions: first cpu | end | goal
-pill: ok | focus
-step: 1. Response | Response is the first time the CPU is given. | focus: 0
-step: 2. Turn | Turn is the time when everything is finished. | focus: 1
-step: 3. Pick | Pick the scheduler from the goal. | focus: 2
-:::
-
 ### 3.1 First time and finish
-
-:::steps
-title: First time and finish
-subtitle: Like Amazon and First time and finish
-nodes: Response | Turn | Pick
-captions: first cpu | end | goal
-pill: ok | focus
-step: 1. Response | Response is the first time the CPU is given. | focus: 0
-step: 2. Turn | Turn is the time when everything is finished. | focus: 1
-step: 3. Pick | Pick the scheduler from the goal. | focus: 2
-:::
 
 In round robin job 2 gets the CPU at time 2, so the response is 2, even though it finishes at time 7. In FCFS, if job 2 were third, the response would be larger. An interactive screen wants a small response. A batch report wants turnaround, finished soon in total. So one scheduler is not right everywhere. A small quantum for a screen. FCFS or a long quantum for a long calculation. We are not writing their queue.
 
@@ -221,70 +112,19 @@ Throughput is how many jobs finish per time. In 6 time FCFS finished 3 jobs. Rou
 
 ### 3.2 One line on many cores
 
-:::steps
-title: One line on many cores
-subtitle: Like Amazon and One line on many cores
-nodes: One | Many | Model
-captions: this demo | real cpu | still one
-pill: ok | focus
-step: 1. One | This demo has one CPU. | focus: 0
-step: 2. Many | Many cores on a real machine can run together. | focus: 1
-step: 3. Model | The model is still one job per core. | focus: 2
-:::
-
 With two cores, two jobs can run together. The FCFS total of 6 is on one core. On two cores the time can be smaller if the jobs are independent. We kept one core so the timeline is one line. In an interview, say: this is a uniprocessor trace. On a multiprocessor the ready queue can be many and the cache also matters. That detail is not here. First one line should be correct.
 
 I/O wait is different. If a job waits for disk, the CPU can be free and another job can run. Our bursts are only CPU. There is no disk. If there were disk, FCFS could also give the CPU to someone else during I/O. That is not preemption. It is a block. The state is waiting. It is not in the trace. The name is enough.
 
 ## 4. Remember the numbers
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Remember the numbers
-subtitle: Like Amazon showing 6 and 7 not called the same jobs
-nodes: Fcfs | Rr | Same
-captions: total 6 | until 7 | not comparable
-pill: ok | focus
-step: 1. Fcfs | FCFS is three jobs, total 6. | focus: 0
-step: 2. Rr | Round robin is two jobs, until time 7. | focus: 1
-step: 3. Same | They are not the same jobs, so do not pick a winner from these prints. | focus: 2
-:::
-
 ### 4.1 Two timelines
-
-:::steps
-title: Two timelines
-subtitle: Like Amazon and Two timelines
-nodes: Fcfs | Rr | Same
-captions: total 6 | until 7 | not comparable
-pill: ok | focus
-step: 1. Fcfs | FCFS is three jobs, total 6. | focus: 0
-step: 2. Rr | Round robin is two jobs, until time 7. | focus: 1
-step: 3. Same | They are not the same jobs, so do not pick a winner from these prints. | focus: 2
-:::
 
 People see total 6 and 7 and call FCFS faster. The jobs differ. 3 plus 1 plus 2 is 6, and 4 plus 3 is 7. The scheduler did not create the time. The bursts did. A comparison is when the same bursts run on both policies. That can be an assignment. Here there are two different questions: what a convoy is, and what a quantum slice is. Do not make them one race.
 
 The output is deterministic because arrival and burst are fixed. There is no random priority. The test will be the same every run. When you look at a real OS scheduler, the numbers will change. The idea will stay: a ready queue, one CPU in this model, preemption or not. This is a trace of one queue.
 
 ### 4.2 Next is memory
-
-:::steps
-title: Next is memory
-subtitle: Like Amazon and Next is memory
-nodes: Time | Page | Go
-captions: done | address | vm
-pill: ok | focus
-step: 1. Time | Time here belongs to the CPU. | focus: 0
-step: 2. Page | A page in the next chapter is a piece of an address. | focus: 1
-step: 3. Go | Go to virtual memory after the scheduler. | focus: 2
-:::
 
 The account of the scheduling chapter: FCFS 0 to 3, 3 to 4, 4 to 6, total 6. Round robin quantum 2, left 4 and 3, last slice 1, time 7. Preemption only in round robin. Switch cost assumed 0. One core. The next chapter is virtual memory: page, frame, and page fault. There will be small numbers there too, 22 and a page size of 8.
 

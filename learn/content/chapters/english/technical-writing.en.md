@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like Google showing the line a person says first
-nodes: Goal | Step | Result | Warn
-captions: first | action | see | alone
-pill: ok | focus
-step: 1. Goal | The first line is the goal. | focus: 0
-step: 2. Step | What the reader does. | focus: 1
-step: 3. Result | The last line is what they see. | focus: 2
-step: 4. Warn | The warning is its own line. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like Google and The line in your mouth
-nodes: Goal | Step | Result | Warn
-captions: first | action | see | alone
-pill: ok | focus
-step: 1. Goal | The first line is the goal. | focus: 0
-step: 2. Step | What the reader does. | focus: 1
-step: 3. Result | The last line is what they see. | focus: 2
-step: 4. Warn | The warning is its own line. | focus: 3
-:::
 
 Say this first: "To reset the token, open Settings, choose Security, and select Reset". To reset the token: Settings, Security, Reset. Write what the reader does.
 
@@ -54,56 +23,13 @@ Steps in order. Known words. Start with the reader's action. Do not write this c
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like Google and Walk the flow
-nodes: Goal | Step | Result | Warn
-captions: first | action | see | alone
-pill: ok | focus
-step: 1. Goal | The first line is the goal. | focus: 0
-step: 2. Step | What the reader does. | focus: 1
-step: 3. Result | The last line is what they see. | focus: 2
-step: 4. Warn | The warning is its own line. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Goal: The first line is the goal. Step: What the reader does. Result: The last line is what they see. Warn: The warning is its own line. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "To reset the token, open Settings, choose Security, and select Reset" again.
 
 ## 2. How the line is built
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like Google showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like Google and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 The goal is the first line.
 
@@ -111,56 +37,13 @@ Number the steps when order matters. The result is the last line: The user is si
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like Google and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Replace as per the flow, kindly do the needful with a step. Which control, what the reader sees. | focus: 0
-step: 2. Example | Example line: To reset the token, open Settings, choose Security, and select Reset | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 Replace as per the flow, kindly do the needful with a step.
 
 Replace as per the flow, kindly do the needful with a step. Which control, what the reader sees. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "To reset the token, open Settings, choose Security, and select Reset".
 
 ## 3. Three situations, one fact
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like Google showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: To reset the token, open Settings. | focus: 0
-step: 2. Line 2 | Say this line: Choose Security. | focus: 1
-step: 3. Line 3 | Say this line: Select Reset. | focus: 2
-step: 4. Line 4 | Say this line: The user is signed out on every device. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like Google and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: To reset the token, open Settings. | focus: 0
-step: 2. Line 2 | Say this line: Choose Security. | focus: 1
-step: 3. Line 3 | Say this line: Select Reset. | focus: 2
-step: 4. Line 4 | Say this line: The user is signed out on every device. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,56 +51,13 @@ Here is the turn: To reset the token, open Settings. Choose Security. Select Res
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like Google and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: To rerun the job, open the pipeline and select the last green build. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: To reach the gate, take the metro exit and turn left. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: To pay the bill, open the app, choose Electricity, and confirm. | focus: 2
-step: 4. Ask | Then ask a return question: What does the reader see after the last step? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "To rerun the job, open the pipeline and select the last green build." Street: "To reach the gate, take the metro exit and turn left." Home: "To pay the bill, open the app, choose Electricity, and confirm." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like Google showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: This can be done by the user if required as per the flow | focus: 0
-step: 2. Why | The first line has no action. The second names the control and the result. | focus: 1
-step: 3. Right | Say this instead: To reset the token, open Settings, choose Security, and select Reset. The user is signed out | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like Google and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: This can be done by the user if required as per the flow | focus: 0
-step: 2. Why | The first line has no action. The second names the control and the result. | focus: 1
-step: 3. Right | Say this instead: To reset the token, open Settings, choose Security, and select Reset. The user is signed out | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "This can be done by the user if required as per the flow". Keep "To reset the token, open Settings, choose Security, and select Reset. The user is signed out".
 
@@ -225,69 +65,19 @@ The first line has no action. The second names the control and the result.  The 
 
 ### 4.2 Repair it out loud
 
-:::steps
-title: Repair it out loud
-subtitle: Like Google and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: To reset the token, open Settings, choose Security, and select Reset. The user is signed out | focus: 1
-step: 3. Pattern | Then the main line: To reset the token, open Settings, choose Security, and select Reset | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
-
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 
 If you stall on the repair, say "Let me think." and then "To reset the token, open Settings, choose Security, and select Reset". If order does not matter, do not number the lines. Numbers promise that the order matters.
 
 ## 5. Mistakes to drop
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Wrong then right
-subtitle: Like Google catching a wrong phrase
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | The first line is the one people say by habit. | focus: 0
-step: 2. Why | The middle line shows where a word-for-word translation stuck. | focus: 1
-step: 3. Right | The last line is the one a listener understands at once. | focus: 2
-:::
-
 Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
 
 ### 5.1 The slip and the fix
 
-:::steps
-title: Slip
-subtitle: Like Google marking a slip
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | The old line is here. | focus: 0
-step: 2. Fix | The new line is here. | focus: 1
-:::
-
 People say "This can be done by the user if required as per the flow". Say "To reset the token, open Settings, choose Security, and select Reset. The user is signed out" instead. The first line has no action. The second names the control and the result.
 
 ### 5.2 Say the right line
-
-:::steps
-title: Say it
-subtitle: Like Google hearing the right line
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Hear the right line first. | focus: 0
-step: 2. Repeat | Then say that same line yourself. | focus: 1
-:::
 
 :::speak
 voice: en-US

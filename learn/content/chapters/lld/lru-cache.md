@@ -14,38 +14,9 @@ Structure LinkedHashMap hai access order true ke saath, taaki get aur put key ko
 
 ## 1. Recent kya hai
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Recent kya hai
-subtitle: Jaise Uber jo key abhi chhui dikhaye
-nodes: Old | Touch | New
-captions: front | get | end
-pill: ok | focus
-step: 1. Old | Front sabse purani key hai. | focus: 0
-step: 2. Touch | get us key ko end pe le jata hai. | focus: 1
-step: 3. New | put bhi nayi key ko end pe rakhta hai. | focus: 2
-:::
-
 Cache chhoti memory hai jo baar baar wahi key jaldi de. Capacity fixed hai, list nahi badhti. LRU nikalne ka rule hai, random nahi. Yeh Uber ke trip cache ka size nahi hai. Capacity 2 isliye hai taaki teesra put kisi ko nikale. Capacity 100 pe eviction dry run mein nahi dikhegi.
 
 ### 1.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Uber aur Order
-nodes: Old | Touch | New
-captions: front | get | end
-pill: ok | focus
-step: 1. Old | Front sabse purani key hai. | focus: 0
-step: 2. Touch | get us key ko end pe le jata hai. | focus: 1
-step: 3. New | put bhi nayi key ko end pe rakhta hai. | focus: 2
-:::
 
 Dry run order: put 1 ke baad list sirf 1 hai. put 2 ke baad list 1, 2 hai, 1 older hai. get 1 list ko 2, 1 bana deta hai, 2 older ho gayi. put 3 list 2, 1, 3 banati hai phir size 3 hai, cap 2 hai, front 2 nikalta hai. Bacha 1, 3. Edge get ke bina put 3. Tab order 1, 2 rehta, front 1 nikalta, 2 bacha. Program get karta hai isliye 2 nikalta hai, 1 nahi. Uber jaisi app recent trip rakhna chahegi. Lesson keys 1, 2, 3 hain.
 
@@ -53,55 +24,15 @@ Front aur end ko ulta mat socho. Dry run evict 2 isliye hai kyunki 2 front pe th
 
 ### 1.2 Cap
 
-:::steps
-title: Cap
-subtitle: Jaise Uber aur Cap
-nodes: Size | Cap | Drop
-captions: 3 | 2 | evict
-pill: ok | focus
-step: 1. Size | put ke baad size dekho. | focus: 0
-step: 2. Cap | Cap 2 hai. | focus: 1
-step: 3. Drop | Size bada ho to ek key hatao. | focus: 2
-:::
-
 Evict put ke baad hota hai, get pe nahi. Dry run get 1 size nahi badhata. put 3 size 3 karta hai, phir ek hata kar 2 karta hai. Edge get pe evict kar dena. Get sirf order badalta hai. Capacity check put ka kaam hai. Uber jaisi app memory limit put pe sochti hai. Lesson bhi wahi karta hai. Line put 3 evict 2 isi order ko kehti hai: pehle put, phir evict.
 
 Cap 0 ya negative version one mein nahi hai. Dry run cap 2 aur cap 1 positive hain. Edge cap 0. Har put turant evict karega aur cache hamesha khali rahegi. Bolo reject a non-positive cap before any put. Program assume karta hai cap kam se kam 1 hai. Uber ka real cap yahan guess nahi hai. 2 lesson ka choice hai taaki teesra put dikhe.
 
 ## 2. Get aur put
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Get aur put
-subtitle: Jaise Uber evict 2 after get 1 dikhaye
-nodes: Put | Get | Evict
-captions: 1 and 2 | touch 1 | drop 2
-pill: ok | focus
-step: 1. Put | 1 aur 2 andar aate hain. | focus: 0
-step: 2. Get | get 1 value A deta hai aur 1 ko recent karta hai. | focus: 1
-step: 3. Evict | put 3 key 2 ko nikalta hai. | focus: 2
-:::
-
 LruTrace chhe lines print karta hai: put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, get 3 C. Capacity 2 hai. Yeh Uber ka metric dashboard nahi hai, kyunki keys lesson ke hain. Chhe lines poora LRU story hain: insert, touch, evict, miss, hit. Isse chhota trace eviction chhupa deta hai.
 
 ### 2.1 Chhe lines
-
-:::steps
-title: Chhe lines
-subtitle: Jaise Uber aur Chhe lines
-nodes: Put | Get | Evict
-captions: 1 and 2 | touch 1 | drop 2
-pill: ok | focus
-step: 1. Put | 1 aur 2 andar aate hain. | focus: 0
-step: 2. Get | get 1 value A deta hai aur 1 ko recent karta hai. | focus: 1
-step: 3. Evict | put 3 key 2 ko nikalta hai. | focus: 2
-:::
 
 Dry run output ke saath order likho. put 1: list 1. put 2: list 1, 2. get 1 A: value A, list 2, 1. put 3 evict 2: list 1, 3. get 2 miss: 2 gayab. get 3 C: 3 ab bhi hai. Edge get 1 ko hata dena. Tab put 3 evict 1 hoga, kyunki 1 front pe hogi. Program get karta hai, isliye expected evict 2 hai. Line change karoge to galat rule prove hoga. Uber jaisi app hit rate alag metric hai. Lesson hit ko value A se dikhata hai.
 
@@ -165,55 +96,15 @@ get 3 C
 
 ### 2.2 Refresh
 
-:::steps
-title: Refresh
-subtitle: Jaise Uber aur Refresh
-nodes: Again | Front | Who
-captions: put 1 | key 2 | not 1
-pill: ok | focus
-step: 1. Again | put 1 dubara 1 ko end pe le jata hai. | focus: 0
-step: 2. Front | 2 front pe reh jati hai. | focus: 1
-step: 3. Who | Agla naya key 2 ko nikalega. | focus: 2
-:::
-
 Paper refresh: capacity 2. put 1, put 2, put 1 again. List 2, 1 hoti hai, size ab bhi 2 hai, evict nahi, kyunki key nayi nahi thi. Phir put 3 evict 2. Dry run program yeh put 1 again nahi karta. Woh get 1 se refresh dikhata hai, jo same move hai. Edge refresh ko naya insert samajhna aur size 3 gina dena. Existing key size nahi badhati. Uber jaisi app same trip id dubara aane pe naya row nahi banati. Lesson bhi update hai, duplicate nahi.
 
 get missing key ko end pe nahi le jata, kyunki key hai hi nahi. Dry run get 2 miss ke baad list 1, 3 rehti hai, 2 wapas nahi aati. Edge miss pe key insert kar dena value null ke saath. Phir agla put us null ko evict karega aur asli data reh jayega ya nahi, confusion. Miss means absent. Insert sirf put karta hai. Interview mein yeh do verbs alag rakho.
 
 ## 3. Miss
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Miss
-subtitle: Jaise Uber get 9 insert nahi karta dikhaye
-nodes: Ask | Miss | Same
-captions: key 9 | no row | size 0
-pill: ok | focus
-step: 1. Ask | get 9 tab hai jab map khali hai. | focus: 0
-step: 2. Miss | Value null hai, shabd miss hai. | focus: 1
-step: 3. Same | Size 0 rehta hai. | focus: 2
-:::
-
 LruMiss paanch lines print karta hai: get 9 miss, put 4, put 5 evict 4, get 4 miss, get 5 E. Capacity 1 hai. Yeh Uber ka negative test nahi hai. Paanch lines yeh dikhati hain ki miss khali hai aur cap 1 pe doosra put pehle key ko hata deta hai.
 
 ### 3.1 Khaali get
-
-:::steps
-title: Khaali get
-subtitle: Jaise Uber aur Khaali get
-nodes: Ask | Miss | Same
-captions: key 9 | no row | size 0
-pill: ok | focus
-step: 1. Ask | get 9 tab hai jab map khali hai. | focus: 0
-step: 2. Miss | Value null hai, shabd miss hai. | focus: 1
-step: 3. Same | Size 0 rehta hai. | focus: 2
-:::
 
 Dry run ki pehli line get 9 miss hai. Map khali thi, get ne put nahi kiya. Phir put 4 size 1 karta hai, koi evict nahi kyunki size cap ke barabar hai, bada nahi. put 5 size 2 karta hai, cap 1, evict 4. get 4 miss. get 5 E. Edge pehli miss ke baad size 1 gina dena. Galat. Miss size nahi badalti. Uber jaisi app absent trip ko cache mein nahi likhti. Lesson bhi nahi.
 
@@ -275,72 +166,21 @@ get 5 E
 
 ### 3.2 Null value
 
-:::steps
-title: Null value
-subtitle: Jaise Uber aur Null value
-nodes: Absent | Stored | Word
-captions: miss | not used | separate
-pill: ok | focus
-step: 1. Absent | Key na ho to miss. | focus: 0
-step: 2. Stored | Is lesson mein value null store nahi hoti. | focus: 1
-step: 3. Word | Miss sirf absent ke liye hai. | focus: 2
-:::
-
 Java map get missing pe null deta hai, stored null pe bhi null de sakta hai. Dry run miss tab print hota hai jab get null de. Edge yeh hai ki hum null value allow kar dein. Phir stored null aur absent ek jaise dikhenge. Version one values A, B, C, D, E hain, null nahi. Bolo this cache does not store null. Agar null value chahiye to containsKey alag se use karo. Uber ka payload null ho sakta hai. Lesson strings non-null hain.
 
 D aur E names hain, capacity se related nahi. Dry run put 4 D aur put 5 E. Edge value ko capacity samajh lena. Capacity field hai, value nahi. Interview mein alag bolo. Uber jaisi app value ko object rakhegi. Lesson ek letter rakhta hai taaki line chhoti rahe. Letter badloge to expected badlega.
 
 ## 4. TTL nahi
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: TTL nahi
-subtitle: Jaise Uber time version two dikhaye
-nodes: Touch | Clock | Wait
-captions: get | not here | version two
-pill: ok | focus
-step: 1. Touch | get aur put touch hain. | focus: 0
-step: 2. Clock | Wall clock is trace mein nahi. | focus: 1
-step: 3. Wait | TTL ka naam baad mein. | focus: 2
-:::
-
 Time based expiry version two hai. Dry run mein koi clock nahi, isliye koi second count nahi hai. Evict sirf capacity se hota hai jab size cap se badi ho. Uber jaisi app TTL rakh sakti hai. Lesson clock guess nahi karta. Pehle order sahi hai: oldest by touch, not oldest by wall clock. Touch get aur put se aata hai.
 
 ### 4.1 Touch, clock nahi
-
-:::steps
-title: Touch, clock nahi
-subtitle: Jaise Uber aur Touch, clock nahi
-nodes: Touch | Clock | Wait
-captions: get | not here | version two
-pill: ok | focus
-step: 1. Touch | get aur put touch hain. | focus: 0
-step: 2. Clock | Wall clock is trace mein nahi. | focus: 1
-step: 3. Wait | TTL ka naam baad mein. | focus: 2
-:::
 
 Paper pe socho key 1 paanch minute purani hai aur abhi get hui. LRU use newest maanta hai, time purani hone ke bawajood. Dry run get 1 isi liye 1 ko bachata hai. Edge time se nikal dena kyunki insert purana tha. Woh LRU nahi, FIFO hai. FIFO get se order nahi badalta. Interview mein bolo if get does not change who leaves, it is not LRU. Uber ki real policy mix ho sakti hai. Lesson pure LRU hai.
 
 Thread safety version two hai. Dry run ek thread hai. Edge do threads ek saath put karein. LinkedHashMap akela safe nahi. Bolo a concurrent cache is a later chapter. Abhi order ki lines match karo. Lock laga kar trace ko complicate mat karo. Uber jaisi app concurrent hai. Lesson sequential hai taaki evict 2 saaf dikhe.
 
 ### 4.2 Close
-
-:::steps
-title: Close
-subtitle: Jaise Uber aur Close
-nodes: Trace | Miss | Later
-captions: evict 2 | get 9 | no clock
-pill: ok | focus
-step: 1. Trace | get 1 ke baad evict 2 bolo. | focus: 0
-step: 2. Miss | get 9 miss size nahi badalta. | focus: 1
-step: 3. Later | TTL aur threads version two hain. | focus: 2
-:::
 
 Close script. put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, get 3 C. Phir get 9 miss, put 4, put 5 evict 4, get 4 miss, get 5 E. Dry run yahi hai. Edge refresh existing key, aur FIFO jahan get order na badle. Uber ka cache size mat guess karo. Capacity 2 aur 1 lesson ke hain.
 

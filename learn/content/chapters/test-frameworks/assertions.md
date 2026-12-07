@@ -14,38 +14,7 @@ Fresher System.out aur assert ko ek samajhta hai. Print hamesha chalta hai. Asse
 
 ## 1. Equals
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Equals
-subtitle: Jaise Swiggy 100 aur 90 dikhaye
-nodes: Pass | Fail | Name | Nums
-captions: 100 | 90 | total | both
-pill: ok | focus
-step: 1. Pass | 100 expected pass total hai. | focus: 0
-step: 2. Fail | 90 fail line hai. | focus: 1
-step: 3. Name | total behaviour hai. | focus: 2
-step: 4. Nums | Dono numbers fail mein hain. | focus: 3
-:::
-
 ### 1.1 Do calls
-
-:::steps
-title: Do calls
-subtitle: Jaise Swiggy aur Do calls
-nodes: Pass | Fail | Name | Nums
-captions: 100 | 90 | total | both
-pill: ok | focus
-step: 1. Pass | 100 expected pass total hai. | focus: 0
-step: 2. Fail | 90 fail line hai. | focus: 1
-step: 3. Name | total behaviour hai. | focus: 2
-step: 4. Nums | Dono numbers fail mein hain. | focus: 3
-:::
 
 eq method actual, expected, aur name leta hai. Barabar hon to pass aur naam. Na hon to fail, naam, expected, actual. Swiggy total 100 classroom hai, 25 guna 4. 90 galat multiply hai. Aap sirf red nahi dekhte. Aap 10 ka farq dekhte ho. Google structure chapter ne method alag rakha. Yahan message alag hai. Dono milkar assert hain. Name total isliye hai taaki do totals hon to pata chale kaun. Ek hi total ho tab bhi naam rakho. Kal doosra aa jayega.
 
@@ -78,18 +47,6 @@ fail total expected 100 actual 90
 ```
 
 ### 1.2 Throw
-
-:::steps
-title: Throw
-subtitle: Jaise Swiggy aur Throw
-nodes: Bad | Catch | Good | No
-captions: qty | pass | 3 | crash
-pill: ok | focus
-step: 1. Bad | bad throw karta hai. | focus: 0
-step: 2. Catch | Catch pass threw qty kehta hai. | focus: 1
-step: 3. Good | 3 pass qty 3 hai. | focus: 2
-step: 4. No | Bina throw ke fail expected throw. | focus: 3
-:::
 
 parseQty bad pe IllegalArgumentException qty throw karta hai. main use pakad kar pass kehta hai. 3 parse hota hai aur pass qty 3. AssertThrows yahi chahta hai: exception aaye, aur galat type na aaye. Swiggy qty negative ho to throw theek hai. Classroom mein bad string hai, negative number nahi, taaki parse se pehle throw dikhe. Integer.parseInt bad pe NumberFormatException deta, hum use pehle rok dete hain taaki message qty ho. Message matter karta hai. Khaali catch sab kuch pass kar dega. Hum type check karte hain, catch (Exception) nahi.
 
@@ -133,38 +90,7 @@ pass qty 3
 
 ## 2. Message
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Message
-subtitle: Jaise Swiggy kyun fail hua dikhaye
-nodes: Want | Got | Gap | Fix
-captions: 100 | 90 | 10 | sign
-pill: ok | focus
-step: 1. Want | Expected 100 hai. | focus: 0
-step: 2. Got | Actual 90 hai. | focus: 1
-step: 3. Gap | Farq 10 hai. | focus: 2
-step: 4. Fix | Multiply ka sign ya number. | focus: 3
-:::
-
 ### 2.1 Numbers
-
-:::steps
-title: Numbers
-subtitle: Jaise Swiggy aur Numbers
-nodes: Want | Got | Gap | Fix
-captions: 100 | 90 | 10 | sign
-pill: ok | focus
-step: 1. Want | Expected 100 hai. | focus: 0
-step: 2. Got | Actual 90 hai. | focus: 1
-step: 3. Gap | Farq 10 hai. | focus: 2
-step: 4. Fix | Multiply ka sign ya number. | focus: 3
-:::
 
 10 ka farq aapko bug ki taraf le jata hai. 90 aksar 100 minus 10 ya 25 guna 3.6 jaisa kuch nahi, seedha galat factor. Swiggy total mein qty kam ho sakti hai. Aap message se shuru karte ho, code se nahi. Message na ho to aap poori method padhte ho. Message ho to aap ek line padhte ho. Isliye assert ka text mehnga hai. Use chhota aur poora rakho. total expected 100 actual 90 poora hai. total failed chhota hai aur adhoora. Google structure ne naam diya. Yahan numbers aaye.
 
@@ -172,56 +98,13 @@ String compare mein expected aur actual quote karke dikhao jab space matter kare
 
 ### 2.2 Galat assert
 
-:::steps
-title: Galat assert
-subtitle: Jaise Swiggy aur Galat assert
-nodes: Bare | True | Catch | Fix
-captions: fail | weak | wide | type
-pill: ok | focus
-step: 1. Bare | Sirf fail kamzor hai. | focus: 0
-step: 2. True | assert true chhupa sakta hai. | focus: 1
-step: 3. Catch | catch Exception bahut chauda hai. | focus: 2
-step: 4. Fix | Type aur numbers likho. | focus: 3
-:::
-
 assertTrue(actual == 100) fail pe sirf false deta hai. Aapko 90 nahi dikhta. Swiggy ke purane tests mein yeh pattern hota hoga. Aap use mat seekho. eq better hai. assertTrue tab theek hai jab sawal sach mein boolean ho, jaise cart empty. Numbers pe equals. Throw pe type. Teen tools, teen jagah. Ek tool sab jagah use karna message kharab karta hai. AssertThrow IllegalArgumentException pakadta hai, Exception nahi. Agar RuntimeException bhi pass ho jaye to aap galat bug chhupa doge.
 
 Message mein secret mat likho. expected token actual token nahi. Swiggy session id assert mein nahi aani chahiye. Classroom 100 aur 90 safe hain. qty bhi safe hai. Agar aap user ka phone assert karo to log mein chhap jayega. Mat karo. Id lesson-1 theek hai. Real phone nahi. Yahi reporting wala rule hai. Assert bhi report hai. Woh CI mein save hota hai. Saaf rakho.
 
 ## 3. Kitne asserts
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Kitne asserts
-subtitle: Jaise Swiggy ek sawal dikhaye
-nodes: One | Two | Ask | Split
-captions: clear | maybe | same | methods
-pill: ok | focus
-step: 1. One | Ek sawal ek assert. | focus: 0
-step: 2. Two | Do hisse ek behaviour ke ho sakte hain. | focus: 1
-step: 3. Ask | Poocho kya ek sawal hai. | focus: 2
-step: 4. Split | Nahi to do methods. | focus: 3
-:::
-
 ### 3.1 Smell
-
-:::steps
-title: Smell
-subtitle: Jaise Swiggy aur Smell
-nodes: One | Two | Ask | Split
-captions: clear | maybe | same | methods
-pill: ok | focus
-step: 1. One | Ek sawal ek assert. | focus: 0
-step: 2. Two | Do hisse ek behaviour ke ho sakte hain. | focus: 1
-step: 3. Ask | Poocho kya ek sawal hai. | focus: 2
-step: 4. Split | Nahi to do methods. | focus: 3
-:::
 
 total 100 aur qty throw ek sawal nahi. Do methods. Swiggy checkout mein total aur coupon alag asserts hain. Aap unhe ek test mein daaloge to pehla fail doosre ko chhupa dega. JUnit pehla assert pe ruk sakta hai. Hamara model dono print karta hai kyunki woh do calls hain, ek method ke do asserts nahi. Farq jaan lo. Data loop agle chapter mein teen cases print karega aur rukega nahi. Woh alag design hai: ek rule, kai rows. Yahan do rules hain.
 
@@ -229,74 +112,19 @@ Ek behaviour ke do hisse: total 100 aur currency INR. Dono milkar ek price line 
 
 ### 3.2 Soft
 
-:::steps
-title: Soft
-subtitle: Jaise Swiggy aur Soft
-nodes: Hard | Soft | Lesson | Later
-captions: stop | collect | hard | tool
-pill: ok | focus
-step: 1. Hard | Pehla fail ruk jata hai. | focus: 0
-step: 2. Soft | Soft sab collect karta hai. | focus: 1
-step: 3. Lesson | Lesson hard hai. | focus: 2
-step: 4. Later | Soft tab jab ek screen ke kai fields hon. | focus: 3
-:::
-
 Hard assert pehla fail pe rukta hai. Soft sab likh kar aakhir mein fail karta hai. Swiggy form pe kai fields hon to soft useful hai. Aap abhi hard seekhte ho kyunki message seedha rehta hai. DataFail agle chapter mein loop ke saath hard jaisa har row print karega, rukega nahi. Woh soft nahi hai. Woh kai tests hain ek loop mein. Naam alag rakho. Soft ek test ke andar hai. Loop kai cases hain. Google structure ne ek method ek test kaha. Yahan bhi.
 
 Assignment: nayi class jo 80 expected 100 pe fail line de aur ok string pe koi throw na kare to fail expected throw. concept-model. AssertModel.java mat badalna. Swiggy ka real total mat likhna. 100 classroom hai. Do ya teen lines. Message mein expected aur actual hon. Bare fail nahi. Import mat likhna aur network mat kholna.
 
 ## 4. Teen cases aage
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Teen cases aage
-subtitle: Jaise Swiggy ek loop dikhaye
-nodes: One | Two | Three | Mid
-captions: 100 | 0 | 10 | fail
-pill: ok | focus
-step: 1. One | case 1 pass 100. | focus: 0
-step: 2. Two | case 2 pass 0. | focus: 1
-step: 3. Three | case 3 pass 10. | focus: 2
-step: 4. Mid | Doosra program beech mein fail karega. | focus: 3
-:::
-
 ### 4.1 Kya dikhega
-
-:::steps
-title: Kya dikhega
-subtitle: Jaise Swiggy aur Kya dikhega
-nodes: One | Two | Three | Mid
-captions: 100 | 0 | 10 | fail
-pill: ok | focus
-step: 1. One | case 1 pass 100. | focus: 0
-step: 2. Two | case 2 pass 0. | focus: 1
-step: 3. Three | case 3 pass 10. | focus: 2
-step: 4. Mid | Doosra program beech mein fail karega. | focus: 3
-:::
 
 Agle chapter ka loop teen cases print karega. 25 guna 4, 10 guna 0, 5 guna 2. Swiggy totals ke teen rows. Ek method, kai data. Assertion yahi eq hai, loop ke andar. Aap pehle ek assert samajh chuke ho. Phir use teen baar chalaoge. Beech wala fail bhi dikhega, loop ruke bina. Yahi data-driven ka assert hai. Structure same. Rows badalti hain.
 
 Interview mein abhi bolo: I write expected and actual in the fail line, I catch the exact exception type, and I do not use the JUnit jar on this page. Swiggy is the story. 100 and 90 are classroom. Phir AssertModel ki do lines aur AssertThrow ki do lines. Itna kaafi hai. assertTrue ka pattern mat sikhao. Woh gap chhupata hai.
 
 ### 4.2 Yaad
-
-:::steps
-title: Yaad
-subtitle: Jaise Swiggy aur Yaad
-nodes: Nums | Type | Name | Clean
-captions: both | exact | total | no secret
-pill: ok | focus
-step: 1. Nums | Dono numbers likho. | focus: 0
-step: 2. Type | Exception ka type likho. | focus: 1
-step: 3. Name | Behaviour ka naam rakho. | focus: 2
-step: 4. Clean | Secret message mein nahi. | focus: 3
-:::
 
 Char lines yaad rakho. Numbers dono. Type exact. Naam behaviour. Secret nahi. Swiggy story hai. Jar nahi. Yahi assertions hain. Agla chapter inhe loop mein daalega teen cases ke saath. Aap ek assert ko teen rows tak le ja sakte ho bina naye shabd ke. Wahi pass aur fail. Classroom numbers 100 aur 90 hain.
 

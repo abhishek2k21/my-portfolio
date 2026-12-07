@@ -15,36 +15,7 @@ Merge aur rebase dono markers use karte hain, lekin ours aur theirs ke naam same
 
 ## 1. Markers
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Markers
-subtitle: Jaise Zomato Markers dikhaye
-nodes: Start | Mid | End
-captions: ours | split | theirs
-pill: ok | focus
-step: 1. Start | <<<<<<< current side ka start hai. | focus: 0
-step: 2. Mid | ======= dono sides ko alag karta hai. | focus: 1
-step: 3. End | >>>>>>> incoming side ka end hai. | focus: 2
-:::
-
 ### 1.1 Teen lines
-
-:::steps
-title: Teen lines
-subtitle: Jaise Zomato aur Teen lines
-nodes: Start | Mid | End
-captions: ours | split | theirs
-pill: ok | focus
-step: 1. Start | <<<<<<< current side ka start hai. | focus: 0
-step: 2. Mid | ======= dono sides ko alag karta hai. | focus: 1
-step: 3. End | >>>>>>> incoming side ka end hai. | focus: 2
-:::
 
 Ek conflict block aise dikhta hai. Pehli line <<<<<<< HEAD ya koi branch naam. Uske baad woh text jo current side chahti hai. Phir =======. Phir doosri side ka text. Phir >>>>>>> feature/menu. HEAD ka matlab yahan operation ke hisaab se badalta hai, isliye label padho, assume mat karo. Kai blocks ek hi file mein ho sakte hain. Har block ko alag resolve karo. Editor ke buttons bhi yahi teen hisse dikhate hain: current, incoming, aur dono. Button dabane se pehle code padho, kyunki dono buttons galat ho sakte hain agar asal jawab mix hai.
 
@@ -52,53 +23,13 @@ Markers ko comment samajh kar chhod dena sabse common bug hai. Code compile ho b
 
 ### 1.2 Index ki teen stages
 
-:::steps
-title: Index ki teen stages
-subtitle: Jaise Zomato aur Index ki teen stages
-nodes: Base | Ours | Theirs
-captions: 1 | 2 | 3
-pill: ok | focus
-step: 1. Base | Stage 1 common ancestor hai. | focus: 0
-step: 2. Ours | Stage 2 ours hai. | focus: 1
-step: 3. Theirs | Stage 3 theirs hai. | focus: 2
-:::
-
 Conflict ke time index us path ko ek normal entry ki tarah nahi rakhta. Woh teen stages rakhta hai. Stage 1 base hai, stage 2 ours, stage 3 theirs. git ls-files -u yeh unmerged entries dikhata hai. Working tree mein markers wali file aapke padhne ke liye hai. Jab aap final text likh kar git add karte ho, Git us file ko stage 0 pe normal entry bana deta hai aur upar ki stages hata deta hai. Yahi resolved ka matlab hai. Sirf file save karna kaafi nahi. Add ke bina Git ab bhi path ko unmerged maanta hai.
 
 git checkout --ours -- menu.txt working tree ko stage 2 se bhar deta hai. --theirs stage 3 se bharta hai. Uske baad bhi git add chahiye. Yeh tab theek hai jab poori file ek side ki honi chahiye, jaise generated file. Source code mein aksar mix chahiye, isliye checkout se poori file mat phenko. git show :1:menu.txt base dikhata hai, :2: ours, :3: theirs. Colon-number syntax stage choose karti hai. Yeh plumbing useful hai jab markers confuse karen. Aap base dekh kar decide kar sakte ho ki line add hui thi ya delete.
 
 ## 2. Ours aur theirs
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Ours aur theirs
-subtitle: Jaise Zomato Ours aur theirs dikhaye
-nodes: On | In | HEAD
-captions: main | feature | label
-pill: ok | focus
-step: 1. On | Aap jis branch pe ho woh ours hai. | focus: 0
-step: 2. In | Jo branch aap merge kar rahe ho woh theirs hai. | focus: 1
-step: 3. HEAD | Marker mein HEAD aksar ours ka label hai. | focus: 2
-:::
-
 ### 2.1 Merge pe naam seedhe hain
-
-:::steps
-title: Merge pe naam seedhe hain
-subtitle: Jaise Zomato aur Merge pe naam seedhe hain
-nodes: On | In | HEAD
-captions: main | feature | label
-pill: ok | focus
-step: 1. On | Aap jis branch pe ho woh ours hai. | focus: 0
-step: 2. In | Jo branch aap merge kar rahe ho woh theirs hai. | focus: 1
-step: 3. HEAD | Marker mein HEAD aksar ours ka label hai. | focus: 2
-:::
 
 git switch main aur phir git merge feature/menu. Is merge mein HEAD main hai. Marker ka upar wala hissa main ka text hai. Neeche wala feature/menu ka text hai. --ours main rakhega. --theirs feature rakhega. Yeh tabhi sahi hai jab aap sach mein poori file ek branch se lena chahte ho. Menu example mein main pe rice hai aur feature pe dal add hai. Agar dono chahiye to aap rice aur dal dono rakho aur markers hatao. Git yeh product decision nahi karega. Aapke tests yeh decision check kar sakte hain.
 
@@ -106,53 +37,13 @@ Agar aap ulta karo, feature pe khade hokar main ko merge karo, to ours feature b
 
 ### 2.2 Rebase pe naam ulat jaate hain
 
-:::steps
-title: Rebase pe naam ulat jaate hain
-subtitle: Jaise Zomato aur Rebase pe naam ulat jaate hain
-nodes: Onto | Patch | Read
-captions: ours | theirs | file
-pill: ok | focus
-step: 1. Onto | Jis branch pe aap rebase kar rahe ho woh ours hai. | focus: 0
-step: 2. Patch | Aapki replay ho rahi commit theirs hai. | focus: 1
-step: 3. Read | Naam se pehle file ka matlab padho. | focus: 2
-:::
-
 git rebase origin/main feature branch pe chalao. Git internally origin/main ko checkout karta hai aur aapki har commit ko cherry-pick karta hai. Cherry-pick mein current side woh hai jiske upar patch lag raha hai, yaani origin/main. Isliye --ours origin/main hai. Aapki commit, jo patch la rahi hai, --theirs hai. Yeh logon ko sabse zyada phasata hai. Agar aap soch kar --ours chala doge kyunki yeh meri branch hai, to aap apna kaam phenk doge aur main ka text rakh loge. Marker ke labels padho. feature/menu wala hissa aapka hai, chahe command use theirs kahe.
 
 Isliye main advice yeh hai ki --ours aur --theirs ko shortcut mat banao jab tak file chhoti generated na ho. Source file kholo, dono blocks padho, base yaad karo, aur final text likho. Phir markers ki search karo. Phir git add. Phir sahi continue. Rebase mein agla commit phir conflict kar sakti hai. Har stop pe wahi discipline. Agar aap thak jao to --abort, branch chhoti karo, aur dubara shuru karo. Lambi rebase ko beech mein adhoora chhod kar naya merge shuru mat karo. Ek operation khatam karo.
 
 ## 3. Resolved mark karna
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Resolved mark karna
-subtitle: Jaise Zomato Resolved mark karna dikhaye
-nodes: Edit | Add | Next
-captions: text | stage | op
-pill: ok | focus
-step: 1. Edit | Pehle final text likho, markers ke bina. | focus: 0
-step: 2. Add | git add path ko stage 0 pe le aata hai. | focus: 1
-step: 3. Next | Phir usi operation ka continue chalao. | focus: 2
-:::
-
 ### 3.1 add aur continue
-
-:::steps
-title: add aur continue
-subtitle: Jaise Zomato aur add aur continue
-nodes: Edit | Add | Next
-captions: text | stage | op
-pill: ok | focus
-step: 1. Edit | Pehle final text likho, markers ke bina. | focus: 0
-step: 2. Add | git add path ko stage 0 pe le aata hai. | focus: 1
-step: 3. Next | Phir usi operation ka continue chalao. | focus: 2
-:::
 
 git status clearly kehta hai ki operation kya hai. Agar merging likha hai to git commit ya git merge --continue. Dono merge ko khatam karte hain jab koi unmerged path na bache. Merge commit ke do parents rehte hain. Agar rebasing likha hai to git rebase --continue, jo agla patch lagata hai ya rebase khatam karta hai. Galat continue command fail hoti hai ya kuch nahi karti. Message ko padho. Khali git commit rebase ke beech extra commit bana sakta hai. Yeh wahi galti hai jo interactive rebase mein bhi hoti hai.
 
@@ -160,53 +51,13 @@ Agar resolution file ko delete karna hai, git rm path use karo. Add se aap file 
 
 ### 3.2 Check aur test
 
-:::steps
-title: Check aur test
-subtitle: Jaise Zomato aur Check aur test
-nodes: Check | Test | Status
-captions: markers | meaning | clean
-pill: ok | focus
-step: 1. Check | git diff --check bache markers dikhata hai. | focus: 0
-step: 2. Test | Tests yeh dekhte hain ki meaning sahi hai. | focus: 1
-step: 3. Status | Clean status ka matlab koi unmerged path nahi. | focus: 2
-:::
-
 Resolution ke baad teen cheezein karo. Pehli, git diff --check. Woh conflict markers report karta hai. Doosri, project ka test ya kam se kam file ko aankhon se padho. Teesri, git status. Koi unmerged path nahi honi chahiye. Phir continue. Agar aap markers ke saath commit kar doge, to woh commit valid Git commit hai. Git aapko nahi rokta. Baad mein woh markers production tak ja sakte hain. Isliye check aapki zimmedari hai. CI mein bhi yahi check daal sakte ho, lekin local pe pehle pakdo.
 
 git merge --abort ya git rebase --abort operation ko shuru wali state pe le jaata hai, agar aapne beech mein alag commits na jodi hon. Abort se pehle apna resolved text copy kar lo agar usme mehnat lagi ho, kyunki working tree purani ho sakti hai. Do operations ek saath mat chalao. Agar status merging kehta hai to pehle use khatam karo, phir rebase socho. Tool jaise mergetool ek editor khol sakta hai. Woh bhi akhir mein wahi add expect karta hai. Tool resolution ko automatic mat samjho.
 
 ## 4. Jo line conflict nahi hai
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Jo line conflict nahi hai
-subtitle: Jaise Zomato Jo line conflict nahi hai dikhaye
-nodes: Rename | Delete | Choose
-captions: both | one | you
-pill: ok | focus
-step: 1. Rename | Dono sides ne file ko alag naam de diya. | focus: 0
-step: 2. Delete | Ek side ne file hatayi, doosri ne badli. | focus: 1
-step: 3. Choose | Aap choose karte ho, Git nahi. | focus: 2
-:::
-
 ### 4.1 Rename aur delete
-
-:::steps
-title: Rename aur delete
-subtitle: Jaise Zomato aur Rename aur delete
-nodes: Rename | Delete | Choose
-captions: both | one | you
-pill: ok | focus
-step: 1. Rename | Dono sides ne file ko alag naam de diya. | focus: 0
-step: 2. Delete | Ek side ne file hatayi, doosri ne badli. | focus: 1
-step: 3. Choose | Aap choose karte ho, Git nahi. | focus: 2
-:::
 
 Git rename ko aksar delete plus add ki tarah detect karta hai jab content similar ho. Agar dono branches ne ek file ko alag naam de diya, to rename/rename conflict hota hai. Aap decide karte ho kaun sa naam rahega, ya dono files rakhenge ya nahi. Modify/delete mein ek taraf kaam hai aur doosri taraf file gayab hai. Kaam rakhna ho to add. Hataana ho to rm. In conflicts mein hamesha line markers nahi dikhte. Status ki unmerged list hi sach hai. Sirf file khol kar yeh mat socho ki conflict nahi hai kyunki <<<<<<< nahi dikha.
 
@@ -214,54 +65,15 @@ Directory conflict tab hota hai jab ek side ne folder banaya aur doosri ne usi n
 
 ### 4.2 Dobara hone se bachna
 
-:::steps
-title: Dobara hone se bachna
-subtitle: Jaise Zomato aur Dobara hone se bachna
-nodes: Small | Talk | Sync
-captions: branch | files | often
-pill: ok | focus
-step: 1. Small | Chhoti branch kam conflicts karti hai. | focus: 0
-step: 2. Talk | Same files pe do log baat karke kaam karein. | focus: 1
-step: 3. Sync | Base ko aksar update karo, mahine baad nahi. | focus: 2
-:::
-
 Conflict tool ki kami nahi hoti, late integration ki hoti hai. Agar feature mahine tak main se alag rahe, to same files badalne ka chance badh jaata hai. Roz ya kuch din mein rebase ya merge se base update karo. Yeh chapter rebase ko force nahi kar raha. Woh team policy hai. Point yeh hai ki chhota farq resolve karna aasan hai. Ek hi file mein sab kuch rakhna, jaise ek giant menu file, conflicts ko invite karta hai. Alag files alag logon ko alag regions deti hain. Yeh design advice hai, Git ka flag nahi.
 
 Jab conflict ho, message mein blame mat likho. Dono changes valid ho sakte hain. Final text woh hai jo product ko sahi rakhe. Apne resolution ko chhoti commit message mein kyun samjhao, khaas kar jab aapne dono sides ko mix kiya ho. Reviewer ko markers nahi, decision chahiye. Aur sample output ko company ka incident mat banao. Rice aur dal demo hain. Asli menu, asali prices, aur asali customer files is lesson mein nahi aati.
 
 ## 5. Commands aur config
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Zomato config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Zomato config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh tab dikhta hai jab main pe merge adhoora ho. UU ka matlab unmerged, dono ne file badli. File ke markers example hain.
 
@@ -292,16 +104,6 @@ Example output, CI mein nahi chalta:
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Zomato ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

@@ -14,40 +14,11 @@ The chapter walks four stops: Health, Info and metrics, What you expose, and Usi
 
 ## 1. Health
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Health
-subtitle: Like Netflix showing the order service showing UP or DOWN
-nodes: Check | Flag | Word
-captions: dependency | true or false | UP or DOWN
-pill: ok | focus
-step: 1. Check | UP means the required dependencies are fine. DOWN means at least one required dependency failed. | focus: 0
-step: 2. Flag | The service that owns order 12 shows UP when the database is up and DOWN when the database is down. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Word | Ignoring a full disk and staying UP keeps traffic coming while writes keep failing. | focus: 2
-:::
-
 Learn the rule by executing it once. The health endpoint says whether the app can take traffic. If a dependency fails, it should be DOWN. The execution is small on purpose: order 12, amount 100. When the database is up the result is UP, when it is down the result is DOWN, with sample order 12 beside it. Keep order 12 and amount 100 as the sample beside this case. After that execution, Health is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Always returning UP is not health. It is a lie. If you describe only the green case, a reviewer will ask what Health does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 UP and DOWN
-
-:::steps
-title: UP and DOWN
-subtitle: Like Netflix and UP and DOWN
-nodes: Check | Flag | Word
-captions: dependency | true or false | UP or DOWN
-pill: ok | focus
-step: 1. Check | UP means the required dependencies are fine. DOWN means at least one required dependency failed. | focus: 0
-step: 2. Flag | The service that owns order 12 shows UP when the database is up and DOWN when the database is down. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Word | Ignoring a full disk and staying UP keeps traffic coming while writes keep failing. | focus: 2
-:::
 
 UP and DOWN means this in plain words. UP means the required dependencies are fine. DOWN means at least one required dependency failed. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The service that owns order 12 shows UP when the database is up and DOWN when the database is down. Keep order 12 and amount 100 as the sample beside this case. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -76,57 +47,17 @@ UP DOWN order 12
 
 ### 1.2 A dependency check
 
-:::steps
-title: A dependency check
-subtitle: Like Netflix and A dependency check
-nodes: Db | Timeout | Status
-captions: ping | short | UP or DOWN
-pill: ok | focus
-step: 1. Db | A dependency check should be small. A long query makes health itself slow. | focus: 0
-step: 2. Timeout | Do not run the business query for order 12 and amount 100 on health. Run a ping or a tiny select. | focus: 1
-step: 3. Status | If the check is too slow, the load balancer will fail requests while it waits for health. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. Do not run the business query for order 12 and amount 100 on health. Run a ping or a tiny select. Call this part A dependency check. A dependency check should be small. A long query makes health itself slow. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If the check is too slow, the load balancer will fail requests while it waits for health. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A dependency check unfinished if you skip that line.
 
 ## 2. Info and metrics
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Info and metrics
-subtitle: Like Netflix showing order 12 counting one request
-nodes: Zero | Hit | One
-captions: start | one call | count 1
-pill: ok | focus
-step: 1. Zero | A counter only goes up. It is not an average. You add one on each request. | focus: 0
-step: 2. Hit | After one call for order 12 and amount 100, http.server.requests is 1. | focus: 1
-step: 3. One | A process restart sets the counter back to 0. Treat it as a total since launch, not a lifetime total. | focus: 2
-:::
-
 Hold the helper story to one order. A metric is a number that changes over time, such as a request count. Info is static text, such as a version. Do the arithmetic or the status check out loud. One request for order 12 and amount 100 moves the counter from 0 to 1. That concrete line is the whole point of studying Info and metrics with amount 100.
 
 Before you close the page, say the break without looking. A counter without a label will not tell you which path is slow. Then say the success sample again: order 12, amount 100, under the name Info and metrics. If either sentence is missing, the revision is not done. Keep the name Info and metrics tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 2.1 A request counter
-
-:::steps
-title: A request counter
-subtitle: Like Netflix and A request counter
-nodes: Zero | Hit | One
-captions: start | one call | count 1
-pill: ok | focus
-step: 1. Zero | A counter only goes up. It is not an average. You add one on each request. | focus: 0
-step: 2. Hit | After one call for order 12 and amount 100, http.server.requests is 1. | focus: 1
-step: 3. One | A process restart sets the counter back to 0. Treat it as a total since launch, not a lifetime total. | focus: 2
-:::
 
 Read this as a bug you want to prevent. A counter only goes up. It is not an average. You add one on each request. The safe walk uses order 12 and amount 100. After one call for order 12 and amount 100, http.server.requests is 1. That is A request counter with the numbers still visible, not a definition floating alone.
 
@@ -153,40 +84,11 @@ http.server.requests 1 amount 100
 
 ### 2.2 A tag on the metric
 
-:::steps
-title: A tag on the metric
-subtitle: Like Netflix and A tag on the metric
-nodes: Name | Tag | Slice
-captions: requests | path | one route
-pill: ok | focus
-step: 1. Name | A tag splits a metric into slices, such as by path. | focus: 0
-step: 2. Tag | A tag for the order 12 path keeps a separate count, so the route that returns amount 100 does not melt into the other routes. | focus: 1
-step: 3. Slice | Do not use a user id as a tag. High cardinality tags blow up storage. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. A tag for the order 12 path keeps a separate count, so the route that returns amount 100 does not melt into the other routes. On the right write the name A tag on the metric. A tag splits a metric into slices, such as by path. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Do not use a user id as a tag. High cardinality tags blow up storage. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain A tag on the metric.
 
 ## 3. What you expose
-
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: What you expose
-subtitle: Like Netflix showing health public for order 12, env not public
-nodes: List | Pick | Hide
-captions: many urls | health | env
-pill: ok | focus
-step: 1. List | Actuator has many urls. Do not open the ones meant for debugging on the public internet. | focus: 0
-step: 2. Pick | You can show health for order 12. Keep the env url that would reveal secrets around amount 100 closed. | focus: 1
-step: 3. Hide | Hiding the port is not enough if someone inside opens the full base path. | focus: 2
-:::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Health for the service that owns order 12 can be outside, but the env that holds the database password for amount 100 cannot. Call this part What you expose. Exposure says which endpoint is visible outside. Health is often wanted. Env and beans usually are not. A fresher should be able to repeat those two sentences without a slide.
 
@@ -194,33 +96,11 @@ Now break the sample on purpose. Exposing every endpoint is a default convenienc
 
 ### 3.1 Do not expose everything
 
-:::steps
-title: Do not expose everything
-subtitle: Like Netflix and Do not expose everything
-nodes: List | Pick | Hide
-captions: many urls | health | env
-pill: ok | focus
-step: 1. List | Actuator has many urls. Do not open the ones meant for debugging on the public internet. | focus: 0
-step: 2. Pick | You can show health for order 12. Keep the env url that would reveal secrets around amount 100 closed. | focus: 1
-step: 3. Hide | Hiding the port is not enough if someone inside opens the full base path. | focus: 2
-:::
-
 A reviewer asks what Do not expose everything changes for a single request. Actuator has many urls. Do not open the ones meant for debugging on the public internet. You answer with the sample, not with a diagram full of arrows. You can show health for order 12. Keep the env url that would reveal secrets around amount 100 closed. Order 12 and amount 100 stay on the page until the result is obvious.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Do not expose everything. Then apply this break: Hiding the port is not enough if someone inside opens the full base path. Both checks belong in the spoken answer. Keep the name Do not expose everything tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 3.2 Health versus env
-
-:::steps
-title: Health versus env
-subtitle: Like Netflix and Health versus env
-nodes: Health | Env | Risk
-captions: UP DOWN | keys | secret leak
-pill: ok | focus
-step: 1. Health | Health is a status. Env is a config dump. Do not give them one security rule. | focus: 0
-step: 2. Env | For order 12, health UP or DOWN is enough. The TAX value used on amount 100 should stay in env, not in the response. | focus: 1
-step: 3. Risk | Open env on an admin network only with an audit, and do not make a permanent public URL. | focus: 2
-:::
 
 Learn the rule by executing it once. Health is a status. Env is a config dump. Do not give them one security rule. The execution is small on purpose: order 12, amount 100. For order 12, health UP or DOWN is enough. The TAX value used on amount 100 should stay in env, not in the response. After that execution, Health versus env is a thing you did, not a heading you memorised.
 
@@ -228,57 +108,17 @@ The failure mode is part of the feature. Open env on an admin network only with 
 
 ## 4. Using it on call
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Using it on call
-subtitle: Like Netflix showing open health first when order 12 looks DOWN
-nodes: Page | Health | Next
-captions: alert | open | metrics
-pill: ok | focus
-step: 1. Page | The first URL is health because it tells you in seconds whether a dependency is alive. | focus: 0
-step: 2. Health | On an alert for order 12, open health. If it is DOWN, look at the database before the logic for amount 100. | focus: 1
-step: 3. Next | Reading health from the wrong environment is a common mistake. Match the host name to the alert. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. If order 12 looks failed and health is DOWN, do not blame the code for amount 100 first. Look at the dependency. On the right write the name Using it on call. The first url on call should be health, then metrics. Logs come after that. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. If health is UP and errors still happen, this is a business bug, not an infra outage. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Using it on call.
 
 ### 4.1 The first URL
 
-:::steps
-title: The first URL
-subtitle: Like Netflix and The first URL
-nodes: Page | Health | Next
-captions: alert | open | metrics
-pill: ok | focus
-step: 1. Page | The first URL is health because it tells you in seconds whether a dependency is alive. | focus: 0
-step: 2. Health | On an alert for order 12, open health. If it is DOWN, look at the database before the logic for amount 100. | focus: 1
-step: 3. Next | Reading health from the wrong environment is a common mistake. Match the host name to the alert. | focus: 2
-:::
-
 Separate the word from the effect. The word is The first URL. The effect on the sample is next. The first URL is health because it tells you in seconds whether a dependency is alive. On an alert for order 12, open health. If it is DOWN, look at the database before the logic for amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. Reading health from the wrong environment is a common mistake. Match the host name to the alert. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that The first URL must handle.
 
 ### 4.2 What DOWN means
-
-:::steps
-title: What DOWN means
-subtitle: Like Netflix and What DOWN means
-nodes: DOWN | Cause | Action
-captions: not ready | dependency | stop traffic
-pill: ok | focus
-step: 1. DOWN | DOWN means do not send new traffic. It does not always mean the process has crashed. | focus: 0
-step: 2. Cause | If the service for order 12 is DOWN, requests for amount 100 will fail until the dependency returns. | focus: 1
-step: 3. Action | Do not ignore DOWN and start a retry storm. Fix the dependency first. | focus: 2
-:::
 
 Hold the helper story to one order. DOWN means do not send new traffic. It does not always mean the process has crashed. Do the arithmetic or the status check out loud. If the service for order 12 is DOWN, requests for amount 100 will fail until the dependency returns. That concrete line is the whole point of studying What DOWN means with amount 100.
 

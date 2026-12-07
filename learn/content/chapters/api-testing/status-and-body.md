@@ -14,38 +14,7 @@ Fresher poori body ko ek string se equal kar deta hai. Ek space fail kar deta ha
 
 ## 1. Key se padho
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Key se padho
-subtitle: Jaise Flipkart id state name dikhaye
-nodes: Id | State | Name | Split
-captions: 10 | PLACED | missing | semi
-pill: ok | focus
-step: 1. Id | id 10 print hota hai. | focus: 0
-step: 2. State | state PLACED print hota hai. | focus: 1
-step: 3. Name | name missing print hota hai. | focus: 2
-step: 4. Split | Semicolon parts todta hai. | focus: 3
-:::
-
 ### 1.1 Teen keys
-
-:::steps
-title: Teen keys
-subtitle: Jaise Flipkart aur Teen keys
-nodes: Id | State | Name | Split
-captions: 10 | PLACED | missing | semi
-pill: ok | focus
-step: 1. Id | id 10 print hota hai. | focus: 0
-step: 2. State | state PLACED print hota hai. | focus: 1
-step: 3. Name | name missing print hota hai. | focus: 2
-step: 4. Split | Semicolon parts todta hai. | focus: 3
-:::
 
 BodyCheck body ko semicolon pe todta hai, phir har part ko pehle = pe. Key left hai, value right. id=10 se id aur 10. state=PLACED se state aur PLACED. name ke liye koi part nahi, isliye missing. Flipkart jaisa JSON curly braces use karta hoga. Aap abhi semicolon seekhte ho taaki logic dikhe bina parser library ke. Jab JSON aaye, split ka character badlega, loop same rahega: key dhundo, value lo, na mile to missing. Yahi skill hai. Library us loop ko chhupa deti hai. Aap loop dekh chuke ho.
 
@@ -86,18 +55,6 @@ name missing
 
 ### 1.2 Status match
 
-:::steps
-title: Status match
-subtitle: Jaise Flipkart aur Status match
-nodes: Same | Diff | Line | Family
-captions: 201 | 400 | words | group
-pill: ok | focus
-step: 1. Same | 201 aur 201 pass 201 hai. | focus: 0
-step: 2. Diff | 400 aur 201 fail line hai. | focus: 1
-step: 3. Line | Line mein expected aur actual dono hain. | focus: 2
-step: 4. Family | 400 client hai, 201 success. | focus: 3
-:::
-
 StatusMatch judge method do integers leta hai. Barabar hon to pass aur number. Na hon to fail expected X actual Y. Dono numbers line mein hain. Aap family yaad karke padhte ho: 400 client, 201 success. Flipkart jaisa create 201 de sakta hai. Aap 400 ko payload bug samajhte ho jab tak body na kahe ki server ne 500 diya. Yahan actual 400 hai, isliye client. Program family print nahi karta. Woh exact compare karta hai. Aap family ko report mein khud likhte ho. Do layers: program exact, aap family.
 
 Expected aap likhte ho, actual response se aata hai. Is lesson mein actual bhi aap dete ho kyunki koi response nahi aaya. Flipkart ke server se 400 nahi aaya. Aapne 400 pass kiya method ko. Yeh test ka unit hai. Integration tab hogi jab sachcha response aaye, aur woh is page pe nahi hai. Unit yahan useful hai kyunki aap message ka format dekhte ho. fail expected 201 actual 400 padh kar koi bhi samajh jata hai. Sirf fail padh kar nahi. Format hi quality hai.
@@ -130,38 +87,7 @@ fail expected 201 actual 400
 
 ## 2. Dono saath
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Dono saath
-subtitle: Jaise Flipkart status aur key dikhaye
-nodes: Status | Key | Value | Stop
-captions: code | name | text | skip
-pill: ok | focus
-step: 1. Status | Pehle status match. | focus: 0
-step: 2. Key | Phir key maujood hai ya nahi. | focus: 1
-step: 3. Value | Phir value expected hai ya nahi. | focus: 2
-step: 4. Stop | Status fail pe body skip. | focus: 3
-:::
-
 ### 2.1 Order of checks
-
-:::steps
-title: Order of checks
-subtitle: Jaise Flipkart aur Order of checks
-nodes: Status | Key | Value | Stop
-captions: code | name | text | skip
-pill: ok | focus
-step: 1. Status | Pehle status match. | focus: 0
-step: 2. Key | Phir key maujood hai ya nahi. | focus: 1
-step: 3. Value | Phir value expected hai ya nahi. | focus: 2
-step: 4. Stop | Status fail pe body skip. | focus: 3
-:::
 
 Order: status, phir key, phir value. Status 400 ho to body ka HTML missing key jaisa dikhega. Aap skip likho. Postman chapter yahi kehta tha. Flipkart jaisi 500 page HTML hoti hogi. Aap use JSON mat samjho. StatusMatch pehle chalao. Pass ho to BodyCheck. Name missing tab meaningful hai jab status 200 ya 201 ho. Warna missing ek jhoothi kahani hai. Report mein likho skipped body because status 400. Skip fail nahi hai.
 
@@ -169,56 +95,13 @@ Value check tab karo jab key mil jaye. state PLACED expected ho aur aaye PAID, t
 
 ### 2.2 Brittleness
 
-:::steps
-title: Brittleness
-subtitle: Jaise Flipkart aur Brittleness
-nodes: Whole | Key | Space | Order
-captions: equal | read | bad | ok
-pill: ok | focus
-step: 1. Whole | Poori body equal brittle hai. | focus: 0
-step: 2. Key | Key read order se free hai. | focus: 1
-step: 3. Space | Extra space alag case hai. | focus: 2
-step: 4. Order | state pehle ho to bhi id milta hai. | focus: 3
-:::
-
 Agar body state=PLACED;id=10 ho, parser phir bhi id 10 dega kyunki woh har part dekhta hai. Poori string equal is order pe fail ho jata. Flipkart JSON keys kisi bhi order mein aa sakte hain. Aapka loop theek hai. Extra space id=10 ke aage ho to equals match na ho. Classroom body mein space nahi hai. Aap jaante ho ki space ek bug ho sakta hai. Trim tab lagao jab contract space allow kare. Bina contract ke trim chhupa deta hai. Sample mein trim nahi hai. Output exact keys deta hai.
 
 Duplicate key ho to pehla jeet-ta hai, kyunki loop return kar deta hai. Do id hon to pehla. Flipkart response mein duplicate nahi hona chahiye. Agar ho to woh alag bug hai. Aapka parser use chup chap pehle se chala dega. Aap test mein duplicate daal kar dekh sakte ho, nayi class mein. Sample mein duplicate nahi hai. Output teen lines locked hain. Nayi class mein do id rakho aur likho first wins, aur ek assert likho ki duplicate hona khud fail hona chahiye. Do alag checks.
 
 ## 3. Report format
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Report format
-subtitle: Jaise Flipkart expected actual dikhaye
-nodes: Pass | Fail | Skip | Build
-captions: word | both | why | id
-pill: ok | focus
-step: 1. Pass | pass aur number ya value. | focus: 0
-step: 2. Fail | fail expected aur actual. | focus: 1
-step: 3. Skip | skip ka reason. | focus: 2
-step: 4. Build | lesson-42 notebook mein. | focus: 3
-:::
-
 ### 3.1 Ek style
-
-:::steps
-title: Ek style
-subtitle: Jaise Flipkart aur Ek style
-nodes: Pass | Fail | Skip | Build
-captions: word | both | why | id
-pill: ok | focus
-step: 1. Pass | pass aur number ya value. | focus: 0
-step: 2. Fail | fail expected aur actual. | focus: 1
-step: 3. Skip | skip ka reason. | focus: 2
-step: 4. Build | lesson-42 notebook mein. | focus: 3
-:::
 
 Style ek rakho. pass 201. fail expected 201 actual 400. skipped body because status 400. Build lesson-42 notebook mein, program mein nahi, taaki output chhota rahe. Flipkart ka build number nahi. Log ek style padh kar tez hote hain. Do styles mein woh translate karte rehte hain. Aap team ko ek format do. Yahan format program ka hai. Aap usi ko apne notes mein copy karo. Naya adjective mat jodo. OK ki jagah pass. BAD ki jagah fail. Do shabd poori track mein kaafi hain.
 
@@ -226,74 +109,19 @@ Body ki line bhi isi style mein ho. pass state PLACED. fail expected PLACED actu
 
 ### 3.2 Kya nahi
 
-:::steps
-title: Kya nahi
-subtitle: Jaise Flipkart aur Kya nahi
-nodes: Card | Html | Whole | Host
-captions: no | skip | brittle | no
-pill: ok | focus
-step: 1. Card | Card number report mein nahi. | focus: 0
-step: 2. Html | HTML body ko JSON mat kaho. | focus: 1
-step: 3. Whole | Poori body paste mat karo. | focus: 2
-step: 4. Host | Live host line mein nahi. | focus: 3
-:::
-
 Report chhoti rakho. Relevant key aur status. Poori Flipkart response paste karna secret aur noise dono la sakta hai. Classroom body chhoti hai isliye program use poora rakhta hai. Aap real response mein sirf failing key rakho. Card, address, phone hatao. Host mat likho. lesson path likho. Yeh safety hai. Parser aapko poori body dikha sakta hai kyunki woh aapka code hai. Log wali report mein poori body nahi jaati. Do audiences. Code aur log alag hain.
 
 HTML aaye to status pe ruk jao. BodyCheck HTML pe missing hi dega, jo jhooth hai. Aap pehle content type ya pehle character dekho. { ya id= ho to parser. < ho to skip. Flipkart ki error page < se shuru ho sakti hai. Classroom body < se shuru nahi hoti. Assignment mein ek HTML string dekar dikhao ki parser missing kehta hai, aur note likho yeh jhooth hai kyunki status 500 tha. Nayi class. Purane output mein HTML mat daalna.
 
 ## 4. Aage header
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Aage header
-subtitle: Jaise Flipkart naam aur token dikhaye
-nodes: Name | Value | Empty | Wrong
-captions: auth | demo | fail | fail
-pill: ok | focus
-step: 1. Name | Authorization sahi naam hai. | focus: 0
-step: 2. Value | demo-token pass hai. | focus: 1
-step: 3. Empty | Khali value fail hai. | focus: 2
-step: 4. Wrong | Galat naam fail hai. | focus: 3
-:::
-
 ### 4.1 Kya aayega
-
-:::steps
-title: Kya aayega
-subtitle: Jaise Flipkart aur Kya aayega
-nodes: Name | Value | Empty | Wrong
-captions: auth | demo | fail | fail
-pill: ok | focus
-step: 1. Name | Authorization sahi naam hai. | focus: 0
-step: 2. Value | demo-token pass hai. | focus: 1
-step: 3. Empty | Khali value fail hai. | focus: 2
-step: 4. Wrong | Galat naam fail hai. | focus: 3
-:::
 
 Agle chapter mein header hai. Status aur body ke baad header isliye kyunki 401 aksar header se hota hai, body se nahi. Flipkart jaisi API token maangti hogi. Aap demo-token use karoge. Real key nahi. Parser yahan header nahi padhta. Alag program padhega. Aap order yaad rakho: status, body, header jab 401 ho. 401 pe body skip, header check. 201 pe header assume mat karo pass. Header ka apna assert hai.
 
 Assignment: nayi class jo body state=PAID;id=10 se state aur id print kare, aur name missing. Saath mein status 200 expected 200 pass aur 404 expected 200 fail. Concept-model mat likhna, yeh seedha Java hai. URL mat likhna. Flipkart JSON mat paste karna. BodyCheck.java mat badalna. Output aap likho. Jab match ho, aap key read aur status compare dono kar chuke hoge, library ke bina.
 
 ### 4.2 Yaad
-
-:::steps
-title: Yaad
-subtitle: Jaise Flipkart aur Yaad
-nodes: Exact | Key | Skip | No
-captions: code | name | html | socket
-pill: ok | focus
-step: 1. Exact | Expected aur actual dono likho. | focus: 0
-step: 2. Key | Key se padho, poori body se nahi. | focus: 1
-step: 3. Skip | Status fail pe body skip. | focus: 2
-step: 4. No | Socket nahi. | focus: 3
-:::
 
 Yaad rakhne ki char lines. Expected aur actual ek style mein. Key se padho. Status fail pe body mat padho. Socket mat kholo. Flipkart ka server is chaar mein nahi aata. Aapka classroom string aata hai. Char lines bol ke aap is chapter ko band kar sakte ho. Parser chhota hai. Chhota parser samajh aata hai. Bada library tab jab chhota wala aapke muh se nikal sake.
 

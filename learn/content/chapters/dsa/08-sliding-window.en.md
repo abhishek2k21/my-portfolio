@@ -16,40 +16,18 @@ The array is `2, 1, 5, 1, 3` and the window size is `3`. The sums of three conti
 
 I think of the window as a bus window. Sometimes the width is fixed, such as always three seats. Sometimes the window opens from a seat until a rule breaks, such as the same letter showing twice. In both, you do not count the whole bus again every second. You look only at the seat that entered the window, and the seat that left the window.
 
+:::diagram
+title: A window of size 3 slides once
+caption: The row is 2, 1, 5, 1, 3. The first window is 2 + 1 + 5 = 8. It slides one slot: drop 2, take 1, and the sum is 7.
+lane: [2 1 5] | 1 | 3
+lane: 2 | [1 5 1] | 3
+:::
+
 ## 1. Fixed size
-
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.
-en: IRCTC keeps the sum of the last three orders by adding the newest order and removing the oldest. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Sum of the last three orders
-subtitle: Like IRCTC adding the last three orders
-nodes: Sum 8 | Sum 7 | Sum 9
-captions: 2+1+5 | drop 2 add 1 | drop 1 add 3
-pill: ok | best 9
-step: 1. First window | Indexes 0, 1, and 2 sum to 8, and that sum is the starting best | focus: 0
-step: 2. Slide | 2 leaves and 1 enters, so the sum is 7 and best stays 8 | focus: 1
-step: 3. Winner | 1 leaves and 3 enters, and 5+1+3 makes 9 the new best | focus: 2
-:::
 
 The width of a fixed window is known in advance. In this program the width is `k`, and the value of `k` is `3`. Three numbers are inside. When a new number arrives from the right, an old number leaves from the left. The width stays `3`.
 
 ### 1.1 First window
-
-:::steps
-title: First window
-subtitle: Like a worked trace of First window
-nodes: 0 | 1 | 2 | 5
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 0 | The first window is at indexes 0, 1, and 2. | focus: 0
-step: 2. 1 | That sum is built once by adding directly. | focus: 1
-step: 3. 2 | sum starts at zero, then the loop runs from i = 0 while i < k. | focus: 2
-step: 4. 5 | First 2 is added, and the sum is 2. | focus: 3
-:::
 
 The first window is at indexes `0`, `1`, and `2`. The values are `2`, `1`, and `5`. Their sum is `8`. That sum is built once by adding directly. `sum` starts at zero, then the loop runs from `i = 0` while `i < k`. First `2` is added, and the sum is `2`. Then `1` is added, and the sum is `3`. Then `5` is added, and the sum is `8`. This loop does not touch more than three slots, because `k` itself is three.
 
@@ -99,39 +77,9 @@ There is one line, because the question asks for the largest sum, not a list of 
 
 ## 2. A moving start
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.
-en: Uber grows an order-note window until a letter appears twice, then jump the start past the older copy. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Window until a letter repeats
-subtitle: Like a Uber order note with no repeated letter
-nodes: a | b | c | a
-captions: start 0 | length 2 | length 3 | start jumps
-pill: ok | length 3
-step: 1. Window grows | Through abc no letter appears twice, the length is 3, and best is 3 | focus: 0
-step: 4. Start jumps | The second a was at index 0, so start moves to 1 and bca still has length 3 | focus: 3
-step: 2. b | In "Window until a letter repeats", b sits between a and c. The note "length 2" is what you check on this stop: b means length 2 at this moment. | focus: 1
-step: 3. c | In "Window until a letter repeats", c sits between b and a. The note "length 3" is what you check on this stop: c means length 3 at this moment. | focus: 2
-:::
-
 Nobody hands the next window a width `k`. The rule is this: no letter may appear twice inside the substring. The end grows by one at every step. The start stays where it is while the rule holds, and it jumps forward when some letter shows up a second time inside the window.
 
 ### 2.1 No repeat
-
-:::steps
-title: No repeat
-subtitle: Like a worked trace of No repeat
-nodes: longest | abca | 3 | abc
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. longest | The method returns a length, not the substring itself. | focus: 0
-step: 2. abca | You can say abc or you can say bca. | focus: 1
-step: 3. 3 | The program does not print letters, only that length. | focus: 2
-step: 4. abc | Two characters cannot stay in one window, so the longest safe window is one character. | focus: 3
-:::
 
 The `longest` method returns a length, not the substring itself. The answer for `abca` is `3`. You can say `abc` or you can say `bca`. Both have length `3`. The program does not print letters, only that length. The answer for `bbbb` is `1`. Two `b` characters cannot stay in one window, so the longest safe window is one character.
 
@@ -188,38 +136,9 @@ The first line is `abca`. The length of the longest unique window is `3`. The se
 
 ## 3. Name the difference
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: bhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.
-en: Google Maps stores a fixed sum of three orders, or a moving start when the window grows until a repeat. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Fixed width or a moving start
-subtitle: Like a Google Maps window that is fixed or still growing
-nodes: k = 3 | start | best
-captions: width stays | jumps forward | longest kept
-pill: ok | one pass
-step: 1. Fixed slide | The new order is added and the old a[i - k] leaves the sum | focus: 0
-step: 2. Start jump | On a repeat, start moves to the index just after the older copy | focus: 1
-step: 3. best | In "Fixed width or a moving start", best is the last stop, after start. The note "longest kept" is what you check on this stop: best means longest kept at this moment. | focus: 2
-:::
-
 Both programs walk one line. In both, the right edge moves forward. The difference is the width, and the thing you keep in the extra variables.
 
 ### 3.1 Fixed versus grow-shrink
-
-:::steps
-title: Fixed versus grow-shrink
-subtitle: Like a worked trace of Fixed versus grow-shrink
-nodes: k | WindowSum | 3 | i - k + 1
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. k | In a fixed window, is still after every step. | focus: 0
-step: 2. WindowSum | A new number arrived, an old number left, and the width did not change. | focus: 1
-step: 3. 3 | You do not even keep the start in a separate variable. | focus: 2
-step: 4. i - k + 1 | The start comes out as when you need it. | focus: 3
-:::
 
 In a fixed window, `k` is still `k` after every step. In `WindowSum`, `k` is `3`. A new number arrived, an old number left, and the width did not change. You do not even keep the start in a separate variable. The start comes out as `i - k + 1` when you need it. In this sample the start is `0` first, then `1`, then `2`. Each time it is exactly one step.
 
@@ -230,18 +149,6 @@ In both, the end does not move backward. That is what keeps them apart from look
 If you keep adding a fixed window from the start the way a grow-shrink window might, the answer can come out the same and the work is larger. Add `2, 1, 5`, then add `1, 5, 1` from the start. The middle part is added twice. The slide removes that repetition. On a short list both ways give `9`. Keep the slide habit, so that on a long list each number is added once and subtracted once.
 
 ### 3.2 What you store
-
-:::steps
-title: What you store
-subtitle: Like a worked trace of What you store
-nodes: WindowSum | int | sum | best
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. WindowSum | does not keep a copy of the whole window. | focus: 0
-step: 2. int | It keeps two int values: the current sum, and the best so far. | focus: 1
-step: 3. sum | The meaning of the window comes out of the indexes. | focus: 2
-step: 4. best | is known, is known, so which three numbers are inside does not need a separate list. | focus: 3
-:::
 
 `WindowSum` does not keep a copy of the whole window. It keeps two `int` values: the current `sum`, and the `best` so far. The meaning of the window comes out of the indexes. `i` is known, `k` is known, so which three numbers are inside does not need a separate list. The sum updates by add and subtract. For a max-sum question that store is enough.
 

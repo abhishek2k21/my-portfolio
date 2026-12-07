@@ -14,40 +14,11 @@ The chapter walks four stops: Timeout, Retry, Circuit breaker, and Fallback. Eac
 
 ## 1. Timeout
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Timeout
-subtitle: Like Swiggy showing order 12 not waiting forever
-nodes: Call | Budget | Stop
-captions: out | 300 ms | give up
-pill: ok | focus
-step: 1. Call | Without a timeout one stuck thread eats the pool and new requests stall too. | focus: 0
-step: 2. Budget | The wait budget for order 12 and amount 100 is 300 milliseconds. | focus: 1
-step: 3. Stop | A very small timeout makes a healthy service look failed. Choose the number from a measurement. | focus: 2
-:::
-
 Learn the rule by executing it once. A timeout is the budget for how long one call may wait. After that, you treat it as a failure. The execution is small on purpose: order 12, amount 100. The call for order 12 and amount 100 stops after 300 milliseconds. After that execution, Timeout is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. After a timeout the server may already have done the work. The client does not know. If you describe only the green case, a reviewer will ask what Timeout does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Do not wait forever
-
-:::steps
-title: Do not wait forever
-subtitle: Like Swiggy and Do not wait forever
-nodes: Call | Budget | Stop
-captions: out | 300 ms | give up
-pill: ok | focus
-step: 1. Call | Without a timeout one stuck thread eats the pool and new requests stall too. | focus: 0
-step: 2. Budget | The wait budget for order 12 and amount 100 is 300 milliseconds. | focus: 1
-step: 3. Stop | A very small timeout makes a healthy service look failed. Choose the number from a measurement. | focus: 2
-:::
 
 Do not wait forever means this in plain words. Without a timeout one stuck thread eats the pool and new requests stall too. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The wait budget for order 12 and amount 100 is 300 milliseconds. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -55,57 +26,17 @@ The boundary for Do not wait forever is the case people skip. A very small timeo
 
 ### 1.2 Write the budget down
 
-:::steps
-title: Write the budget down
-subtitle: Like Swiggy and Write the budget down
-nodes: Connect | Read | Total
-captions: short | short | sum
-pill: ok | focus
-step: 1. Connect | Connect timeout and read timeout are different. The total budget should account for both. | focus: 0
-step: 2. Read | The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number. | focus: 1
-step: 3. Total | If you set only a connect timeout, you can connect and still wait forever for the response. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number. Call this part Write the budget down. Connect timeout and read timeout are different. The total budget should account for both. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If you set only a connect timeout, you can connect and still wait forever for the response. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Write the budget down unfinished if you skip that line.
 
 ## 2. Retry
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Retry
-subtitle: Like Swiggy showing a safe read for order 12 failing twice then succeeding
-nodes: Fail | Fail | Ok
-captions: try 1 | try 2 | try 3
-pill: ok | focus
-step: 1. Fail | You can retry a GET that only reads, because the second time does not create data again. | focus: 0
-step: 2. Fail | The read for order 12 becomes ok on try 3 and returns amount 100. | focus: 1
-step: 3. Ok | Leave a short wait between retries, or you make the dependency sicker. | focus: 2
-:::
-
 Hold the helper story to one order. A retry sends the same call again. It is safe only when the second effect matches the first. Do the arithmetic or the status check out loud. A read for order 12 fails twice and succeeds on the third try with amount 100. That concrete line is the whole point of studying Retry with amount 100.
 
 Before you close the page, say the break without looking. A payment retry without an idempotency key can create two charges. Then say the success sample again: order 12, amount 100, under the name Retry. If either sentence is missing, the revision is not done. Keep the name Retry tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 2.1 Retry a safe GET
-
-:::steps
-title: Retry a safe GET
-subtitle: Like Swiggy and Retry a safe GET
-nodes: Fail | Fail | Ok
-captions: try 1 | try 2 | try 3
-pill: ok | focus
-step: 1. Fail | You can retry a GET that only reads, because the second time does not create data again. | focus: 0
-step: 2. Fail | The read for order 12 becomes ok on try 3 and returns amount 100. | focus: 1
-step: 3. Ok | Leave a short wait between retries, or you make the dependency sicker. | focus: 2
-:::
 
 Read this as a bug you want to prevent. You can retry a GET that only reads, because the second time does not create data again. The safe walk uses order 12 and amount 100. The read for order 12 becomes ok on try 3 and returns amount 100. That is Retry a safe GET with the numbers still visible, not a definition floating alone.
 
@@ -136,57 +67,17 @@ tries 3 ok amount 100
 
 ### 2.2 Do not blindly retry a payment
 
-:::steps
-title: Do not blindly retry a payment
-subtitle: Like Swiggy and Do not blindly retry a payment
-nodes: Pay | Timeout | Risk
-captions: charge 100 | unknown | double
-pill: ok | focus
-step: 1. Pay | Retry a payment only when the server will not cut a second charge for the same key. | focus: 0
-step: 2. Timeout | If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged. | focus: 1
-step: 3. Risk | Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged. On the right write the name Do not blindly retry a payment. Retry a payment only when the server will not cut a second charge for the same key. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Do not blindly retry a payment.
 
 ## 3. Circuit breaker
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Circuit breaker
-subtitle: Like Swiggy showing order 12 skipped when the circuit is open
-nodes: Fail | Count | Open
-captions: errors | 3 | stop calling
-pill: ok | focus
-step: 1. Fail | Open means we will not send the call now, because recent calls have failed. | focus: 0
-step: 2. Count | After three failures the call for order 12 and amount 100 is skipped. | focus: 1
-step: 3. Open | Forgetting the count on process restart closes the circuit and the storm can start again. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. After three failures the next call for order 12 is skipped. Keep order 12 and amount 100 as the sample beside this case. Call this part Circuit breaker. A circuit breaker watches the failure count. After the limit, it skips calls for a short time. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Do not leave an open circuit closed forever. Use one trial call to see whether the dependency returned. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Circuit breaker unfinished if you skip that line.
 
 ### 3.1 Open after failures
-
-:::steps
-title: Open after failures
-subtitle: Like Swiggy and Open after failures
-nodes: Fail | Count | Open
-captions: errors | 3 | stop calling
-pill: ok | focus
-step: 1. Fail | Open means we will not send the call now, because recent calls have failed. | focus: 0
-step: 2. Count | After three failures the call for order 12 and amount 100 is skipped. | focus: 1
-step: 3. Open | Forgetting the count on process restart closes the circuit and the storm can start again. | focus: 2
-:::
 
 A reviewer asks what Open after failures changes for a single request. Open means we will not send the call now, because recent calls have failed. You answer with the sample, not with a diagram full of arrows. After three failures the call for order 12 and amount 100 is skipped. Order 12 and amount 100 stay on the page until the result is obvious.
 
@@ -213,40 +104,11 @@ open skip order 12
 
 ### 3.2 Skip the next call
 
-:::steps
-title: Skip the next call
-subtitle: Like Swiggy and Skip the next call
-nodes: Open | Skip | Fast
-captions: breaker | no network | fail quick
-pill: ok | focus
-step: 1. Open | The benefit of a skip is that you do not wait for a slow timeout. The failure arrives quickly. | focus: 0
-step: 2. Skip | When the circuit is open, no network call goes out for amount 100 on order 12. | focus: 1
-step: 3. Fast | Do not show a skip as success. The user should know the dependency is not available. | focus: 2
-:::
-
 Learn the rule by executing it once. The benefit of a skip is that you do not wait for a slow timeout. The failure arrives quickly. The execution is small on purpose: order 12, amount 100. When the circuit is open, no network call goes out for amount 100 on order 12. After that execution, Skip the next call is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Do not show a skip as success. The user should know the dependency is not available. If you describe only the green case, a reviewer will ask what Skip the next call does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. Fallback
-
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Fallback
-subtitle: Like Swiggy showing a degraded answer for order 12
-nodes: Fail | Fallback | Label
-captions: call down | weaker data | say so
-pill: ok | focus
-step: 1. Fail | Degraded means give the user less data, but do not say everything is fine. | focus: 0
-step: 2. Fallback | The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. | focus: 1
-step: 3. Label | Put a label on the degraded page so support can tell it is not a real empty result. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. A recommendation for order 12 can fall back, but payment success for amount 100 cannot be a fallback. On the right write the name Fallback. A fallback is the answer you give instead of the real call. It should be clearly weaker, not a lie. The two sides belong together, or the answer is only a slogan.
 
@@ -254,33 +116,11 @@ A service that only rehearses the success path will ship the bug. Monitor a fall
 
 ### 4.1 A degraded answer
 
-:::steps
-title: A degraded answer
-subtitle: Like Swiggy and A degraded answer
-nodes: Fail | Fallback | Label
-captions: call down | weaker data | say so
-pill: ok | focus
-step: 1. Fail | Degraded means give the user less data, but do not say everything is fine. | focus: 0
-step: 2. Fallback | The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. | focus: 1
-step: 3. Label | Put a label on the degraded page so support can tell it is not a real empty result. | focus: 2
-:::
-
 Separate the word from the effect. The word is A degraded answer. The effect on the sample is next. Degraded means give the user less data, but do not say everything is fine. The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. Put a label on the degraded page so support can tell it is not a real empty result. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that A degraded answer must handle.
 
 ### 4.2 Do not hide a money error as success
-
-:::steps
-title: Do not hide a money error as success
-subtitle: Like Swiggy and Do not hide a money error as success
-nodes: Pay | Fail | Show
-captions: 100 | not ok | error
-pill: ok | focus
-step: 1. Pay | Hiding a money failure behind a success fallback creates a wrong charge or a wrong refund. | focus: 0
-step: 2. Fail | If order 12 amount 100 fails, show the user an error. Do not show paid. | focus: 1
-step: 3. Show | Keep a fallback only on things where being wrong causes less harm, not more. | focus: 2
-:::
 
 Hold the helper story to one order. Hiding a money failure behind a success fallback creates a wrong charge or a wrong refund. Do the arithmetic or the status check out loud. If order 12 amount 100 fails, show the user an error. Do not show paid. That concrete line is the whole point of studying Do not hide a money error as success with amount 100.
 

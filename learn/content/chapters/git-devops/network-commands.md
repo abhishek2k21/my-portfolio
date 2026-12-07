@@ -15,36 +15,7 @@ curl ka exit code aur HTTP status alag hain. Bina --fail ke curl 404 page ko bhi
 
 ## 1. Address aur port
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: Address aur port
-subtitle: Jaise Uber Address aur port dikhaye
-nodes: Name | Address | Port
-captions: dns | host | app
-pill: ok | focus
-step: 1. Name | DNS naam ko address mein badalta hai. | focus: 0
-step: 2. Address | Address interface ko chunta hai. | focus: 1
-step: 3. Port | Port us address pe program chunta hai. | focus: 2
-:::
-
 ### 1.1 Naam, address, port
-
-:::steps
-title: Naam, address, port
-subtitle: Jaise Uber aur Naam, address, port
-nodes: Name | Address | Port
-captions: dns | host | app
-pill: ok | focus
-step: 1. Name | DNS naam ko address mein badalta hai. | focus: 0
-step: 2. Address | Address interface ko chunta hai. | focus: 1
-step: 3. Port | Port us address pe program chunta hai. | focus: 2
-:::
 
 Browser mein example.com/path likhne pe pehle naam resolve hota hai, phir us address ke port 443 pe connection jaata hai, phir path HTTP request mein jaata hai. Teen steps hain. Naam galat ho to aap server tak pahunchte hi nahi. Address galat ho to doosri machine. Port galat ho to sahi machine pe koi sun nahi raha, ya koi aur program sun raha hai. Isliye connection refused aur timeout alag hain. Refused ka matlab packet pahuncha aur us port pe koi listener nahi. Timeout ka matlab jawab hi nahi aaya, firewall ya rasta beech mein kha gaya.
 
@@ -52,53 +23,13 @@ Browser mein example.com/path likhne pe pehle naam resolve hota hai, phir us add
 
 ### 1.2 Kaun si file nahi, kaun sa socket
 
-:::steps
-title: Kaun si file nahi, kaun sa socket
-subtitle: Jaise Uber aur Kaun si file nahi, kaun sa socket
-nodes: Listen | Estab | Local
-captions: wait | open | bind
-pill: ok | focus
-step: 1. Listen | LISTEN ka matlab connection ka wait hai. | focus: 0
-step: 2. Estab | ESTAB ka matlab connection khula hai. | focus: 1
-step: 3. Local | Local address aur port bind hain. | focus: 2
-:::
-
 Socket network ka endpoint hai. Program bind karta hai, phir listen karta hai, phir accept karta hai. ss yeh state dikhata hai. LISTEN waiting hai. ESTAB established connection hai. Local Address:Port aapki side hai. Peer doosri side hai. Listen pe peer aksar 0.0.0.0:* hota hai, kyunki abhi koi client nahi. Recv-Q aur Send-Q queue hai. Interview mein queue ke exact kernel formula ki zaroorat nahi. Itna kaafi hai ki LISTEN aur ESTAB alag hain, aur port local address ke saath milkar socket banata hai.
 
 Ek port pe ek listener hota hai us address ke liye. Doosra program same 127.0.0.1:8080 pe bind kare to address already in use aata hai. Doosra interface ya doosra port theek hai. Isliye 8080 busy ho to aap 8081 choose kar sakte ho, ya purana process band karte ho. Process chapter ka kill yahan kaam aata hai, lekin pehle ss se PID confirm karo. Bina PID ke port ko free karne ki koshish mat karo. Galat process band ho sakta hai. Sample PID 4242 phir se tutorial hai.
 
 ## 2. ss
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: ss
-subtitle: Jaise Uber ss dikhaye
-nodes: Listen | Numeric | Tcp
-captions: -l | -n | -t
-pill: ok | focus
-step: 1. Listen | -l sirf listening sockets dikhata hai. | focus: 0
-step: 2. Numeric | -n naam resolve nahi karta. | focus: 1
-step: 3. Tcp | -t TCP dikhata hai aur -p process. | focus: 2
-:::
-
 ### 2.1 Flags
-
-:::steps
-title: Flags
-subtitle: Jaise Uber aur Flags
-nodes: Listen | Numeric | Tcp
-captions: -l | -n | -t
-pill: ok | focus
-step: 1. Listen | -l sirf listening sockets dikhata hai. | focus: 0
-step: 2. Numeric | -n naam resolve nahi karta. | focus: 1
-step: 3. Tcp | -t TCP dikhata hai aur -p process. | focus: 2
-:::
 
 ss -lntp roz ka command hai. -l listening. -n numeric, taaki DNS delay na ho. -t TCP. -p process name, jo aksar extra permission maangta hai. Bina permission ke socket dikhta hai aur process column khali reh sakta hai. UDP ke liye -u lagao, -t ki jagah ya saath. netstat purana command hai. Naye Linux pe ss seekho. netstat ho to bhi idea same hai: kaun sa port listen kar raha hai. Output ka exact spacing version pe badal sakta hai. State aur Local Address:Port columns yaad rakho.
 
@@ -106,53 +37,13 @@ ss -s summary deta hai, kitne TCP connections hain. Woh count ek moment ka hai, 
 
 ### 2.2 Process se port
 
-:::steps
-title: Process se port
-subtitle: Jaise Uber aur Process se port
-nodes: Pid | Cmd | Stop
-captions: ss | ps | term
-pill: ok | focus
-step: 1. Pid | ss -p PID ko socket se jodta hai. | focus: 0
-step: 2. Cmd | ps us PID ka CMD confirm karta hai. | focus: 1
-step: 3. Stop | Band karna ho to pehle SIGTERM. | focus: 2
-:::
-
 Port busy ho to ss -lntp se process nikalo. Phir ps -p PID -o pid,user,cmd se confirm karo ki yeh wahi demo hai. Phir kill -15. Phir ss dobara. Port gayab hona chahiye. Agar process gayab hai aur port ab bhi hai, to koi aur process ne use le liya, ya aap galat address dekh rahe ho. IPv6 alag line ho sakti hai. Sirf 127.0.0.1 wali line hatane se :: wali line reh sakti hai. Dono lines padho. Yahi reason hai ki numeric output useful hai. Naam localhost dono ko chhupa sakta hai.
 
 lsof -i :8080 bhi port ka process dikha sakta hai, jahan lsof installed ho. ss kaafi hai is course ke liye. Dono ko root ke bina adhura dikh sakta hai. Permission denied ko mystery mat banao. Woh keh raha hai process column aapke user ko nahi dikhega. Socket phir bhi list ho sakta hai. Interview mein bolo: pehle ss se state aur port, phir ps se command, phir signal. Company ke production port numbers yahan invent nahi karne. 8080 demo hai.
 
 ## 3. curl
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: curl
-subtitle: Jaise Uber curl dikhaye
-nodes: Transfer | Http | Fail
-captions: exit | code | flag
-pill: ok | focus
-step: 1. Transfer | curl ka exit transfer ke baare mein hai. | focus: 0
-step: 2. Http | HTTP status body se pehle ka code hai. | focus: 1
-step: 3. Fail | --fail 400 aur upar pe curl ko fail karta hai. | focus: 2
-:::
-
 ### 3.1 Status alag hai exit se
-
-:::steps
-title: Status alag hai exit se
-subtitle: Jaise Uber aur Status alag hai exit se
-nodes: Transfer | Http | Fail
-captions: exit | code | flag
-pill: ok | focus
-step: 1. Transfer | curl ka exit transfer ke baare mein hai. | focus: 0
-step: 2. Http | HTTP status body se pehle ka code hai. | focus: 1
-step: 3. Fail | --fail 400 aur upar pe curl ko fail karta hai. | focus: 2
-:::
 
 curl URL ka response lata hai. -s silent hai, progress bar nahi. -S silent mein bhi errors dikhata hai. -o /dev/null body ko phenk deta hai. -w "%{http_code}" sirf status number print karwata hai. Isse aap 200, 404, ya 500 dekhte ho bina HTML ke. Bina --fail ke exit code 0 ho sakta hai jab server ne 404 bheja, kyunki bytes aa gaye. --fail ya -f pe curl HTTP 400 aur upar ko apni failure maanta hai aur exit 22 deta hai. Script mein set -e tabhi HTTP error pe rukega jab -f ho. Yeh bahut common interview point hai.
 
@@ -160,53 +51,13 @@ curl URL ka response lata hai. -s silent hai, progress bar nahi. -S silent mein 
 
 ### 3.2 Local app ko kaise poochte hain
 
-:::steps
-title: Local app ko kaise poochte hain
-subtitle: Jaise Uber aur Local app ko kaise poochte hain
-nodes: Local | Path | Down
-captions: loop | url | refused
-pill: ok | focus
-step: 1. Local | 127.0.0.1:8080 local listener hai. | focus: 0
-step: 2. Path | Path URL ka hissa hai, port nahi. | focus: 1
-step: 3. Down | Connection refused ka matlab listener nahi. | focus: 2
-:::
-
 curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/health local health ko poochta hai. Agar connection refused aaye, to us port pe koi sun nahi raha. Pehle ss -lnt. Agar timeout aaye, to aap galat address pe ho, jaise doosri machine ka private IP apne laptop se. 127.0.0.1 kabhi remote nahi hota. Health path 200 de sakta hai jab app up ho, aur 500 jab dependency fail ho. Status ko business success mat samajhna. Woh sirf is URL ka HTTP code hai. App khud decide karti hai ki 200 kab dena hai.
 
 HTTPS local pe certificate error de sakta hai. curl default mein verify karta hai. -k insecure hai, certificate check band karta hai. Use sirf apne local demo pe, kabhi company API pe habit mat banao. Sahi fix certificate ko trust karna hai, check hatana nahi. Is chapter mein HTTP example kaafi hai. TLS ka detail baad ke security topics mein aata hai. Yahan itna jaano ki https:// port 443 assume karta hai jab tak aap :8443 na likho. http:// 80 assume karta hai. Explicit port URL mein colon ke baad aata hai.
 
 ## 4. ping ki seema
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: ping ki seema
-subtitle: Jaise Uber ping ki seema dikhaye
-nodes: Send | Reply | Block
-captions: echo | alive | silent
-pill: ok | focus
-step: 1. Send | ping ICMP echo request bhejta hai. | focus: 0
-step: 2. Reply | Jawab ka matlab host ne ICMP accept kiya. | focus: 1
-step: 3. Block | Koi jawab nahi, host down prove nahi karta. | focus: 2
-:::
-
 ### 4.1 ICMP echo
-
-:::steps
-title: ICMP echo
-subtitle: Jaise Uber aur ICMP echo
-nodes: Send | Reply | Block
-captions: echo | alive | silent
-pill: ok | focus
-step: 1. Send | ping ICMP echo request bhejta hai. | focus: 0
-step: 2. Reply | Jawab ka matlab host ne ICMP accept kiya. | focus: 1
-step: 3. Block | Koi jawab nahi, host down prove nahi karta. | focus: 2
-:::
 
 ping -c 2 example.com do packets bhejta hai aur ruk jaata hai. Bina -c ke ping chalta rehta hai, Ctrl-C se ruko. Output mein address, sequence, ttl, aur time dikhta hai. Time us packet ki RTT hai, aapke users ka average nahi. TTL routing ka hint hai, is course ka focus nahi. Packet loss 0% is demo mein ho sakta hai aur aapke network pe nahi. Example output ko measurement mat kehna. Woh shape dikhane ke liye hai. Asli run aap khud karo aur apne numbers alag expect karo.
 
@@ -214,54 +65,15 @@ Kai production hosts ICMP block karte hain aur phir bhi HTTPS serve karte hain. 
 
 ### 4.2 Debug ka order
 
-:::steps
-title: Debug ka order
-subtitle: Jaise Uber aur Debug ka order
-nodes: Local | Http | Icmp
-captions: ss | curl | ping
-pill: ok | focus
-step: 1. Local | Pehle local port ss se dekho. | focus: 0
-step: 2. Http | Phir us URL pe curl chalao. | focus: 1
-step: 3. Icmp | Ping aakhri hint hai, faisla nahi. | focus: 2
-:::
-
 App local hai aur browser fail ho raha hai. Pehle ss -lnt se dekho 8080 listen kar raha hai ya nahi, aur kis address pe. Sirf 127.0.0.1 pe hai to doosri machine se nahi khulega. Phir curl se status lo. 200 hai to network theek hai aur problem browser ya path mein hai. 500 hai to app chal rahi hai aur request fail ho rahi hai. Connection refused hai to process hi nahi sun raha. Timeout hai to rasta ya firewall. Ping ko is list mein step four rakho, step one nahi.
 
 DNS alag fail ho sakta hai. curl: (6) Could not resolve host ka matlab naam address mein nahi badla. Ping bhi usi naam pe fail hoga. Tab /etc/resolv.conf ya company DNS ki jagah, apne demo mein, getent hosts example.com try kar sakte ho. getent resolver use karta hai. nslookup ya dig bhi hain. Ek tool kaafi hai. Agar getent address deta hai aur curl nahi, to problem naam ki nahi, port ya HTTP ki hai. Tools ko stack ki layer se yaad karo, ek bag of commands ki tarah nahi.
 
 ## 5. Commands aur config
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Ek team jaise Uber dekh sakti hai ki kaun sa port sun raha hai. Yeh Uber ka private network map nahi hai, sirf ss aur curl ka idea hai.
-en: A team like Uber can see which port is listening. This is not a private network map from Uber. It is the ordinary ss and curl idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Uber config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Uber config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Output ka shape example hai. Process column bina permission ke khali ho sakta hai. 8080 aur PID 4242 demo hain.
 
@@ -289,16 +101,6 @@ Example output, CI mein nahi chalta:
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Uber ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

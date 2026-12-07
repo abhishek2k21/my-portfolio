@@ -18,36 +18,7 @@ Maven chapter ka `pom` JUnit Jupiter `5.11.0` ko `test` scope pe rakhta hai. Moc
 
 ## 1. Why tests
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: price total ka test baar baar chalaye, taaki rule tootne pe pata chale.
-en: Swiggy reruns a test of a price total so a broken rule shows up before a bad charge. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Price total check
-subtitle: Jaise Swiggy price total ka test rakhe
-nodes: Price | Qty | Total
-captions: inputs | call | expected
-pill: ok | rerunnable
-step: 1. Rule likho | Chaar items ka total 100 rehna chahiye | focus: 0
-step: 2. Dobara chalao | Test wahi result maangta hai | focus: 1
-step: 3. Total | "Price total check" mein Total aakhri stop hai, Qty ke baad. Neeche likha "expected" batata hai ki is stop pe kya dekhna hai: Total ka matlab yahan expected hai. | focus: 2
-:::
-
 ### 1.1 A check you can rerun
-
-:::steps
-title: A check you can rerun
-subtitle: Jaise A check you can rerun ko chhote example se trace karo
-nodes: main | 100 | total | +
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. main | Ek baar chala kar dekh lena ek experiment hai. | focus: 0
-step: 2. 100 | Kal aap ke andar laga doge, phir se chalana yaad nahi rahega. | focus: 1
-step: 3. total | Test us experiment ko file mein likh deta hai. | focus: 2
-step: 4. + | Command saari files ko dobara chalati hai. | focus: 3
-:::
 
 Ek baar `main` chala kar `100` dekh lena ek experiment hai. Kal aap `total` ke andar `+` laga doge, phir se `main` chalana yaad nahi rahega. Test us experiment ko file mein likh deta hai. Command `mvn test` saari files ko dobara chalati hai. Jo rule toota, woh laal ho jaata hai. Jo rule zinda hai, woh hare rehta hai.
 
@@ -95,36 +66,7 @@ Ek test ek baat pakde. `100` wala test exception ki baat mat kare. Exception wal
 
 ## 2. JUnit 5
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: jUnit se price total assert kare aur negative quantity pe exception maange.
-en: Netflix asserts a price total with JUnit and expect an exception for a negative quantity. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Assert the total
-subtitle: Jaise Netflix JUnit se total check kare
-nodes: Expect | Call | Result
-captions: wanted | total | pass or fail
-pill: ok | expected first
-step: 1. Equals | assertEquals pehle 100 maangta hai | focus: 0
-step: 2. Throws | Negative quantity IllegalArgumentException deti hai | focus: 1
-step: 3. Result | "Assert the total" mein Result aakhri stop hai, Call ke baad. Neeche likha "pass or fail" batata hai ki is stop pe kya dekhna hai: Result ka matlab yahan pass or fail hai. | focus: 2
-:::
-
 ### 2.1 @Test and assertEquals
-
-:::steps
-title: @Test and assertEquals
-subtitle: Jaise @Test and assertEquals ko chhote example se trace karo
-nodes: @Test | void | main | mvn test
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. @Test | JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai. | focus: 0
-step: 2. void | method ke upar lagta hai. | focus: 1
-step: 3. main | Runner us method ko bulata hai. | focus: 2
-step: 4. mvn test | Method ka return hota hai. | focus: 3
-:::
 
 JUnit 5 woh library hai jo test methods dhundhti hai aur unhe chalati hai. `@Test` method ke upar lagta hai. Runner us method ko bulata hai. Method ka return `void` hota hai. Naam aapka hai. Koi `main` test class mein zaroori nahi. `mvn test` runner ko chalata hai, aap `java PriceCalculatorTest` nahi likhte.
 
@@ -168,36 +110,7 @@ Zero ko is test mein mat daalna. `total(10, 0)` exception nahi deta. Woh `0` det
 
 ## 3. Mockito
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: test mein notifier ka fake banaye aur verify kare ki send hua.
-en: IRCTC fakes a notifier in a test and verify that send was called. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Fake notifier
-subtitle: Jaise IRCTC notifier ka fake banaye
-nodes: Fake | Send | Verify
-captions: mock | saved | call happened
-pill: ok | no real send
-step: 1. Fake banao | mock Notifier console pe print nahi karta | focus: 0
-step: 3. Verify | send saved ek baar hua ya test fail | focus: 2
-step: 2. Send | "Fake notifier" mein Send Fake aur Verify ke beech hai. Neeche likha "saved" batata hai ki is stop pe kya dekhna hai: Send ka matlab yahan saved hai. | focus: 1
-:::
-
 ### 3.1 A fake collaborator
-
-:::steps
-title: A fake collaborator
-subtitle: Jaise A fake collaborator ko chhote example se trace karo
-nodes: PriceCalculator | NotifyDemo | Notifier | send
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. PriceCalculator | Use kisi aur object ki zaroorat nahi. | focus: 0
-step: 2. NotifyDemo | Use ek chahiye jo message le jaaye. | focus: 1
-step: 3. Notifier | Asli duniya mein woh email ho sakta hai. | focus: 2
-step: 4. send | Test mein email nahi bhejni. | focus: 3
-:::
 
 `PriceCalculator` akela tha. Use kisi aur object ki zaroorat nahi. `NotifyDemo` akela nahi hai. Use ek `Notifier` chahiye jo message le jaaye. Asli duniya mein woh email ho sakta hai. Test mein email nahi bhejni. Aap ek fake chahte ho jo call yaad rakhe aur bahar kuch na kare.
 
@@ -236,18 +149,6 @@ saved
 `Notifier` aur `ConsoleNotifier` isi file mein hain, public class `NotifyDemo` hai. Test sample inhe naam se bulata hai. Woh sample `junit` fence mein hai, isliye is page pe compile nahi hota. Maven project mein `NotifyDemo.java` main mein hoga aur test file test folder mein. Dono default package ho to package-private interface test ko dikhega. Alag package ho to interface `public` hona chahiye. Chhoti misaal default package pe rehti hai.
 
 ### 3.2 when and verify
-
-:::steps
-title: when and verify
-subtitle: Jaise when and verify ko chhote example se trace karo
-nodes: when(...).thenReturn(...) | send | thenReturn | doNothing().when(notifier).s
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. when(...).thenReturn(...) | tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho. | focus: 0
-step: 2. send | Return karne ko kuch nahi hai. | focus: 1
-step: 3. thenReturn | Void method pe fake pehle se kuch nahi karta. | focus: 2
-step: 4. doNothing().when(notifier).s | usi default ko likh kar dikhata hai. | focus: 3
-:::
 
 `when(...).thenReturn(...)` tab chahiye jab method koi value deti hai aur aap woh value fake se chahte ho. `send` void hai. Return karne ko kuch nahi hai. Isliye `thenReturn` yahan nahi hai. Void method pe fake pehle se kuch nahi karta. `doNothing().when(notifier).send("saved")` usi default ko likh kar dikhata hai. Likhna zaroori nahi, lekin padhte waqt saaf hai: is call pe koi asar nahi.
 

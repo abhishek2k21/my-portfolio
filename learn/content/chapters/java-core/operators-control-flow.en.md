@@ -18,38 +18,9 @@ Backend code meets these lines every day. A discount calculation, an age check, 
 
 ## 1. Arithmetic operators
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: bill price aur quantity se total nikal hai, phir discount kaat hai.
-en: Google Maps multiplies price and quantity into a total, then cut a discount. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Bill then discount
-subtitle: Like Google Maps cutting a discount on an order
-nodes: Price times qty | Total | Payable
-captions: 120 x 3 | divide by 10 | minus discount
-pill: ok | 324 payable
-step: 1. Build the total | Three items multiply to 360 | focus: 0
-step: 2. Drop the fraction | Integer division leaves the payable amount | focus: 1
-step: 3. Payable | In "Bill then discount", Payable is the last stop, after Total. The note "minus discount" is what you check on this stop: Payable means minus discount at this moment. | focus: 2
-:::
-
 The operators that work on numbers start here. On an `int`, their result stays an `int` as well, until you yourself build a `double`.
 
 ### 1.1 Plus, minus, and multiply
-
-:::steps
-title: Plus, minus, and multiply
-subtitle: Like a worked trace of Plus, minus, and multiply
-nodes: + | - | * | String
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. + | Both sides should be numbers. | focus: 0
-step: 2. - | When one side is a String, + joins text instead of adding numbers. | focus: 1
-step: 3. * | That string form of belongs to the next chapter. | focus: 2
-step: 4. String | For now keep an on both sides, so the operator does maths. | focus: 3
-:::
 
 `+` adds. `-` subtracts. `*` multiplies. Both sides should be numbers. When one side is a `String`, `+` joins text instead of adding numbers. That string form of `+` belongs to the next chapter. For now keep an `int` on both sides, so the operator does maths.
 
@@ -114,38 +85,9 @@ Swiggy builds an order total from price and quantity, then take ten percent off 
 
 ## 2. Decisions
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: order age aur din ke hisaab se alag raasta chun hai.
-en: Zomato chooses a different path from the customer's age and the day of the order. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Choose a path
-subtitle: Like Zomato branching on age and the day
-nodes: Age check | Day cases | Message
-captions: if else | switch | printed line
-pill: ok | path chosen
-step: 1. If and else | Age 17 takes the not-allowed path | focus: 0
-step: 2. Switch | Day 3 lands on the name Wednesday | focus: 1
-step: 3. Message | In "Choose a path", Message is the last stop, after Day cases. The note "printed line" is what you check on this stop: Message means printed line at this moment. | focus: 2
-:::
-
 Arithmetic builds a new number. A decision sends the program to a different line. The condition has to be a `boolean`: `true` or `false`.
 
 ### 2.1 if and else
-
-:::steps
-title: if and else
-subtitle: Like a worked trace of if and else
-nodes: if | else | age | 17
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. if | When the condition is true, its block runs. | focus: 0
-step: 2. else | When the condition is false, the block runs, if an is written. | focus: 1
-step: 3. age | The two blocks do not run together. | focus: 2
-step: 4. 17 | In the gate program, age is 17. | focus: 3
-:::
 
 `if` checks a condition. When the condition is true, its block runs. When the condition is false, the `else` block runs, if an `else` is written. The two blocks do not run together. In the gate program, `age` is `17`. `17 >= 18` is false, so `else` runs and `not allowed` is printed.
 
@@ -218,38 +160,9 @@ Swiggy checks an age before letting an order through, then pick a day name from 
 
 ## 3. Loops
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: orders ki line pe loop chala kar sum ya bache hue orders ka count nikal hai.
-en: Swiggy loops over orders to add a sum or count how many are still left. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Repeat across orders
-subtitle: Like Swiggy looping over orders
-nodes: First order | Later orders | Total
-captions: add | keep going | stop
-pill: ok | sum ready
-step: 1. For a known range | Orders 1 through 5 add into the sum | focus: 0
-step: 2. While some remain | The count grows until no orders are left | focus: 1
-step: 3. Total | In "Repeat across orders", Total is the last stop, after Later orders. The note "stop" is what you check on this stop: Total means stop at this moment. | focus: 2
-:::
-
 A loop repeats the same work while a condition is true. Skip the fifteen copied lines. Write one loop, and let the condition be the boss.
 
 ### 3.1 for
-
-:::steps
-title: for
-subtitle: Like a worked trace of for
-nodes: for | i | 1 | i <= 5
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. for | for is clear when you know the start, the stop, and the step of each pass. | focus: 0
-step: 2. i | There are three parts, separated by semicolons. | focus: 1
-step: 3. 1 | The first part runs once: i starts at 1. | focus: 2
-step: 4. i <= 5 | The second part is checked before every pass: i <= 5. | focus: 3
-:::
 
 `for` is clear when you know the start, the stop, and the step of each pass. There are three parts, separated by semicolons.
 
@@ -268,18 +181,6 @@ The trace looks like this. `i = 1`, sum is `1`. `i = 2`, sum is `3`. `i = 3`, su
 When does `i` start at `0`? In arrays, in the next chapter. There the first index is `0`. In this sum the first number is `1`, so `i` starts at `1` as well. Match the start of the loop to the start of the data.
 
 ### 3.2 while
-
-:::steps
-title: while
-subtitle: Like a worked trace of while
-nodes: while | n | n > 0 | count
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. while | While the condition is true, the body runs. | focus: 0
-step: 2. n | You write the step yourself, inside the body. | focus: 1
-step: 3. n > 0 | While n > 0, count grows by one and n shrinks by one. | focus: 2
-step: 4. count | Trace: n = 3, count is 1, and n is now 2. | focus: 3
-:::
 
 `while` keeps only a condition. While the condition is true, the body runs. You write the step yourself, inside the body. Here `n` starts at three. While `n > 0`, `count` grows by one and `n` shrinks by one.
 

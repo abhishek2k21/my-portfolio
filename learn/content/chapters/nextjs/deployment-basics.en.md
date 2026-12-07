@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. PAY_KEY is named NEXT_PUBLIC_PAY_KEY
 
 ## 1. Two hosts
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a preview host kept apart from production, and a secret kept on the server. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Two hosts
-subtitle: Like Amazon showing how preview stays apart from production
-nodes: Branch | Live | Empty
-captions: preview | prod | reject
-pill: ok | focus
-step: 1. Branch | A branch is checked on the preview host. | focus: 0
-step: 2. Live | People use the production host. | focus: 1
-step: 3. Empty | An empty env is rejected. | focus: 2
-:::
-
 ### 1.1 Preview
-
-:::steps
-title: Preview
-subtitle: Like Amazon and Preview
-nodes: Branch | Live | Empty
-captions: preview | prod | reject
-pill: ok | focus
-step: 1. Branch | A branch is checked on the preview host. | focus: 0
-step: 2. Live | People use the production host. | focus: 1
-step: 3. Empty | An empty env is rejected. | focus: 2
-:::
 
 Two hosts is the idea to name first. Preview is where you look at a branch. Production is where customers are. An empty env is not a host. Amazon prints host:preview, host:production, and rejected. Do not share a preview URL as the real shop link. Preview can use test keys. Production uses the real server key, still not in the browser. When you speak, keep preview separate from production.
 
@@ -75,53 +46,13 @@ rejected
 
 ### 1.2 Build then start
 
-:::steps
-title: Build then start
-subtitle: Like Amazon and Build then start
-nodes: Build | Start | Fail
-captions: out | serve | stop
-pill: ok | focus
-step: 1. Build | Build makes the output. | focus: 0
-step: 2. Start | Start serves that output. | focus: 1
-step: 3. Fail | A failed build does not start. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Build and start. Build compiles the app into output. Start serves that output. If the build fails, you do not start it. An Amazon deploy waits for a green build before the new host takes traffic. A laptop run is not the same as the host build. The host may use different env. Rollback means the previous good build keeps serving if the new one fails health. When you speak, keep build separate from start.
 
 Say the trap out loud so you can hear it. The team starts the host from uncommitted files because the branch build was red. Nobody can rebuild that host later. The red errors were skipped. Fix the build, then start the output the build produced. An Amazon host should serve a built artifact, not a laptop folder. I start the output of a green build. I do not start a red one.
 
 ## 2. Env
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a preview host kept apart from production, and a secret kept on the server. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Env
-subtitle: Like Amazon showing how a secret stays out of the client bundle
-nodes: Public | Secret | Prefix
-captions: site | pay | only
-pill: ok | focus
-step: 1. Public | NEXT_PUBLIC can go to the client. | focus: 0
-step: 2. Secret | PAY_KEY stays on the server. | focus: 1
-step: 3. Prefix | Give the prefix only to public names. | focus: 2
-:::
-
 ### 2.1 The public prefix
-
-:::steps
-title: The public prefix
-subtitle: Like Amazon and The public prefix
-nodes: Public | Secret | Prefix
-captions: site | pay | only
-pill: ok | focus
-step: 1. Public | NEXT_PUBLIC can go to the client. | focus: 0
-step: 2. Secret | PAY_KEY stays on the server. | focus: 1
-step: 3. Prefix | Give the prefix only to public names. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand NEXT_PUBLIC. A name that starts with NEXT_PUBLIC is available in the browser bundle. Every other env name stays on the server. Amazon prints client:NEXT_PUBLIC_SITE and server:PAY_KEY. Assume the client bundle is public. Do not hide a key by hoping nobody looks. Server code can read PAY_KEY. A client component cannot, unless you wrongly add the prefix. When you speak, keep a public name separate from a server name.
 
@@ -149,53 +80,13 @@ server:PAY_KEY
 
 ### 2.2 Not in git
 
-:::steps
-title: Not in git
-subtitle: Like Amazon and Not in git
-nodes: Names | Values | Split
-captions: example | host | two
-pill: ok | focus
-step: 1. Names | An example file shows names only. | focus: 0
-step: 2. Values | Values are set in the host env. | focus: 1
-step: 3. Split | Preview and production hold different values. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Where values live. Commit an example of the names. Set the real values on the host. Preview and production can differ. Amazon's PAY_KEY is a host setting, not a line in the repo. If a secret was committed, rotate it. Deleting the file later does not erase history. Do not paste the key into chat, a ticket, or a screenshot. When you speak, keep the example file separate from the host env.
 
 In review, hunt for this pattern first. The .env file with real keys is committed because the deploy failed without it. The repo is the wrong store. Many people and many tools can read it. Set the values on the host and remove the secret from history by rotating it. An Amazon key in git is a leak even if the folder looks private. I commit names. I set secrets on the host. I rotate a key that was committed.
 
 ## 3. Health and rollback
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a preview host kept apart from production, and a secret kept on the server. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Health and rollback
-subtitle: Like Amazon showing how a new build waits before it takes traffic
-nodes: Ok | Wait | Quiet
-captions: up | hold | no-data
-pill: ok | focus
-step: 1. Ok | Health says ok when the app is up. | focus: 0
-step: 2. Wait | Traffic does not come before ok. | focus: 1
-step: 3. Quiet | Health does not show business data. | focus: 2
-:::
-
 ### 3.1 Health
-
-:::steps
-title: Health
-subtitle: Like Amazon and Health
-nodes: Ok | Wait | Quiet
-captions: up | hold | no-data
-pill: ok | focus
-step: 1. Ok | Health says ok when the app is up. | focus: 0
-step: 2. Wait | Traffic does not come before ok. | focus: 1
-step: 3. Quiet | Health does not show business data. | focus: 2
-:::
 
 A health route is the idea to name first. A health route returns a small ok when the process is ready. Traffic moves to the new host only after that. An Amazon deploy can keep the old host until the new health route says ok. The body is ok, not a list of orders or a password. A failed health check is a reason to keep the old build, not a reason to ignore it. When you speak, keep health separate from the shop page.
 
@@ -203,70 +94,19 @@ Retire this slip before it becomes a habit. The health route prints the database
 
 ### 3.2 Rollback
 
-:::steps
-title: Rollback
-subtitle: Like Amazon and Rollback
-nodes: Old | New | Data
-captions: keep | back | apart
-pill: ok | focus
-step: 1. Old | On failure the old build stays. | focus: 0
-step: 2. New | The new build can be taken back. | focus: 1
-step: 3. Data | A database change is not undone by a code rollback. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Rollback. Rollback points traffic back at the previous working build. It does not undo a database migration. If a new Amazon page throws, the previous build can keep serving. Plan migrations so a code rollback still leaves the database usable. Do not invent a deploy time or an error rate. Say the rule: health first, then traffic. When you speak, keep the old build separate from a migration.
 
 Say the trap out loud so you can hear it. The team deletes a column and says rollback will bring the data back. The code rollback serves old files. The deleted rows are already gone. Ship a migration that can run beside the old code, then remove the column later. An Amazon order column should not vanish in the same minute as a risky page. Code rollback restores the previous build. It does not restore deleted data.
 
 ## 4. How to say it
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a preview host kept apart from production, and a secret kept on the server. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Amazon showing how to say a deploy in three points
-nodes: Hosts | Secret | Health
-captions: two | server | first
-pill: ok | focus
-step: 1. Hosts | Preview and production are different. | focus: 0
-step: 2. Secret | The secret stays on the server. | focus: 1
-step: 3. Health | Traffic comes after health. | focus: 2
-:::
-
 ### 4.1 Three points
-
-:::steps
-title: Three points
-subtitle: Like Amazon and Three points
-nodes: Hosts | Secret | Health
-captions: two | server | first
-pill: ok | focus
-step: 1. Hosts | Preview and production are different. | focus: 0
-step: 2. Secret | The secret stays on the server. | focus: 1
-step: 3. Health | Traffic comes after health. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Three points. Name the two hosts, say where the secret lives, and say traffic waits for health. Amazon's two files show the hosts and the env prefix. Do not quote a company's deploy count or uptime. Mention rollback does not undo a migration. When you speak, keep health separate from traffic.
 
 Write the wrong move down, then replace it. The answer says the site is live because it ran on a laptop. The laptop is not the production host and may not have the host env. Say the build is green on the host, health is ok, then traffic moves. An Amazon page on a laptop is not the shop customers open. I ship a green build to the right host, with secrets on the server, after health is ok.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Amazon and The model
-nodes: Names | Host | Comment
-captions: only | real | model
-pill: ok | focus
-step: 1. Names | The model only prints names. | focus: 0
-step: 2. Host | A real host is a different system. | focus: 1
-step: 3. Comment | The comment says concept-model. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in labels preview, production, and where a name lives. It does not upload a build. DeployHost.js and EnvPlace.js are the Amazon lesson. PAY_KEY in the sample is a name, not a real secret. On a real host, set the value in the env store and never print it. When you speak, keep the model separate from a live deploy.
 

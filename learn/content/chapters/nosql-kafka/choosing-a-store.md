@@ -14,36 +14,7 @@ Pehla program chaar jobs ko chaar stores se jodata hai. Doosra program ek hi ord
 
 ## 1. Chaar jobs
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Chaar jobs
-subtitle: Jaise Myntra har job ko alag store se jod kar dikhaye
-nodes: Balance | Menu | Session
-captions: table | document | key
-pill: ok | focus
-step: 1. Balance | Balance sahi rehni chahiye, table. | focus: 0
-step: 2. Menu | Menu ka shape badle, document. | focus: 1
-step: 3. Session | Session ek key se, key-value. | focus: 2
-:::
-
 ### 1.1 Job pehle
-
-:::steps
-title: Job pehle
-subtitle: Jaise Myntra aur Job pehle
-nodes: Balance | Menu | Session
-captions: table | document | key
-pill: ok | focus
-step: 1. Balance | Balance sahi rehni chahiye, table. | focus: 0
-step: 2. Menu | Menu ka shape badle, document. | focus: 1
-step: 3. Session | Session ek key se, key-value. | focus: 2
-:::
 
 PickStoreDemo chaar lines deta hai. Balances that must stay correct go to relational tables, kyunki transaction aur constraints hain. Menu whose shape changes goes to a document store, kyunki fields har document par same nahi. Session lookup by one key goes to key-value, kyunki andar ki query nahi chahiye. Fan out order events goes to a log, kyunki kai readers dubara padhenge. Chaar lines, chaar faisle. Koi port nahi.
 
@@ -74,53 +45,13 @@ job=fan out order events -> log
 
 ### 1.2 Bura sawal
 
-:::steps
-title: Bura sawal
-subtitle: Jaise Myntra aur Bura sawal
-nodes: Join | Range | Replay
-captions: tables | not a key | log
-pill: ok | focus
-step: 1. Join | Join kai tables ka kaam SQL mein seedha hai. | focus: 0
-step: 2. Range | Range key-value par saari values padhti hai. | focus: 1
-step: 3. Replay | Replay log ka kaam hai, cache ka nahi. | focus: 2
-:::
-
 Har store ka ek bura sawal yaad rakho. Table par bahut flexible nested menu kabhi behtar document hai. Document par shared balance baar baar update hona lost update ka risk hai. Key-value par price range har value padhti hai. Log par sirf latest session dhoondhna offset se chalna padta hai, seedha key nahi. Bura sawal bolo to aap sirf sales pitch nahi de rahe. Aap choose kar rahe ho.
 
 Graph is list mein nahi hai kyunki roz ka Myntra jaisa catalog aksar graph nahi maangta. Jab sawal do teen hop ka ho, jaise kaun si cheez aksar saath kharidi gayi, tab graph ya careful SQL. Ek hop foreign key hai. Graph ko chaar jobs mein jabran mat daalo. Paanchva tab jab walk hi sawal ho.
 
 ## 2. Row ya document
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Row ya document
-subtitle: Jaise Myntra ek order ko do shaklon mein dikha kar dikhaye
-nodes: Row | Doc | Ask
-captions: total | items | which job
-pill: ok | focus
-step: 1. Row | Row orders id o1 user Asha total 180 hai. | focus: 0
-step: 2. Doc | Doc id o1 user Asha items idli hai. | focus: 1
-step: 3. Ask | Ask pehle yeh ki update hai ya ek read. | focus: 2
-:::
-
 ### 2.1 Wahi order, do prints
-
-:::steps
-title: Wahi order, do prints
-subtitle: Jaise Myntra aur Wahi order, do prints
-nodes: Row | Doc | Ask
-captions: total | items | which job
-pill: ok | focus
-step: 1. Row | Row orders id o1 user Asha total 180 hai. | focus: 0
-step: 2. Doc | Doc id o1 user Asha items idli hai. | focus: 1
-step: 3. Ask | Ask pehle yeh ki update hai ya ek read. | focus: 2
-:::
 
 SqlOrDocDemo pehle row print karta hai, phir document. Row mein total 180 hai, items nahi. Document mein items idli hai, balance ka constraint nahi. Phir do lines: row choose karo jab join aur balance update ho. Document choose karo jab ek read poora menu de. Dono prints ek hi order ki hain. Matlab data ek hai, sawal do hain. Aap ek copy rakh sakte ho jo dusre se bani ho, par source ek honi chahiye. Do sources do sach banate hain.
 
@@ -151,53 +82,13 @@ choose document when one read should return the whole menu
 
 ### 2.2 Source ek
 
-:::steps
-title: Source ek
-subtitle: Jaise Myntra aur Source ek
-nodes: Write | Copy | Read
-captions: table | event | document
-pill: ok | focus
-step: 1. Write | Write wahi store jo sahi hona zaroori hai. | focus: 0
-step: 2. Copy | Copy doosra store ho sakta hai, der se. | focus: 1
-step: 3. Read | Read copy se tab karo jab purana data chal jaaye. | focus: 2
-:::
-
 Balance ka source table hai. Menu screen document se padh sakti hai agar thodi purani price chal jaaye. Bill banate waqt table se padho, document se nahi, warna galat total. Yeh denormalize wala trade hai. Chhupao mat. Screen ke neeche likh sakte ho ki price kuch second purani ho sakti hai. Bill par woh line mat likho. Bill ko source chahiye.
 
 Session ka source Redis ho sakta hai kyunki loss bardasht hai: user dubara login karega. Balance ka source Redis nahi, kyunki eviction data loss hai cache mein, table mein nahi. Log source of history hai, source of latest balance nahi, jab tak aap saari events dubara na jodo. Jodna alag job hai. Use har request par mat chalao.
 
 ## 3. Ek se zyada
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Ek se zyada
-subtitle: Jaise Myntra doosra store tab jod kar jab pehla dukhe dikhaye
-nodes: Slow | Wrong | Add
-captions: read | shape | second
-pill: ok | focus
-step: 1. Slow | Slow tab jab ek key ki latest value ke liye table bhaari ho. | focus: 0
-step: 2. Wrong | Wrong tab jab nested menu har migration maange. | focus: 1
-step: 3. Add | Add doosra store un signals par, pehle nahi. | focus: 2
-:::
-
 ### 3.1 Dukh ka signal
-
-:::steps
-title: Dukh ka signal
-subtitle: Jaise Myntra aur Dukh ka signal
-nodes: Slow | Wrong | Add
-captions: read | shape | second
-pill: ok | focus
-step: 1. Slow | Slow tab jab ek key ki latest value ke liye table bhaari ho. | focus: 0
-step: 2. Wrong | Wrong tab jab nested menu har migration maange. | focus: 1
-step: 3. Add | Add doosra store un signals par, pehle nahi. | focus: 2
-:::
 
 Pehla store jab tak sawal seedha kare, use rakho. Session har request par table se aaye aur slow ho, tab key-value. Menu ki nayi field har hafte ALTER maange, tab document socho. Order events kai services ko chahiye aur table poll ho, tab log. Signal ke bina Redis aur Kafka dono rakhna resume ke liye hai. Interview mein signal bolo. Tool ka naam signal ke baad.
 
@@ -205,70 +96,19 @@ Doosra store operability ka kharcha hai. Backup, monitor, aur on-call badhte hai
 
 ### 3.2 Consistency alag hai
 
-:::steps
-title: Consistency alag hai
-subtitle: Jaise Myntra aur Consistency alag hai
-nodes: Strong | Stale | Say
-captions: balance | menu | which
-pill: ok | focus
-step: 1. Strong | Strong balance galat nahi hona chahiye. | focus: 0
-step: 2. Stale | Stale menu thodi der purana chal sakta hai. | focus: 1
-step: 3. Say | Say har screen par kaun sa level hai. | focus: 2
-:::
-
 Consistency ka matlab yahan yeh hai ki do reads ek jaise hon ya nahi. Balance par strong chahiye. Menu par stale chal sakta hai. Ek hi database strong nahi banata har cheez ko agar aap cache laga do. Cache stale laata hai. Bolo screen ke hisaab se. Poori app ko strong ya poori app ko eventual mat kehdo. Eventual ka matlab hai der se mil jaayega, kabhi nahi yeh nahi. Der kitni hai, number yahan nahi.
 
 Transactions table mein kai rows ko ek saath sahi rakhte hain. Document ka ek document atomic ho sakta hai, kai documents nahi, kai engines mein. Isliye balance jo kai rows chhuye, table. Menu jo ek document ho, document. Yeh pehle wale embed faisle se milta hai. Kai documents ka balance ek transaction maange to aap phir table ki taraf jaa rahe ho.
 
 ## 4. Naam baad mein
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Naam baad mein
-subtitle: Jaise Myntra Mongo aur Kafka se pehle sawal bol kar dikhaye
-nodes: Ask | Shape | Name
-captions: job | store | optional
-pill: ok | focus
-step: 1. Ask | Ask balance, menu, session, ya events. | focus: 0
-step: 2. Shape | Shape table, document, key, ya log. | focus: 1
-step: 3. Name | Name Postgres, Mongo, Redis, Kafka tab jab shape tay ho. | focus: 2
-:::
-
 ### 4.1 Product map nahi hai
-
-:::steps
-title: Product map nahi hai
-subtitle: Jaise Myntra aur Product map nahi hai
-nodes: Ask | Shape | Name
-captions: job | store | optional
-pill: ok | focus
-step: 1. Ask | Ask balance, menu, session, ya events. | focus: 0
-step: 2. Shape | Shape table, document, key, ya log. | focus: 1
-step: 3. Name | Name Postgres, Mongo, Redis, Kafka tab jab shape tay ho. | focus: 2
-:::
 
 Log product se shuru karte hain: hum Kafka lenge. Phir sawal dhoondhte hain. Ulta karo. Sawal events dubara padhna hai, shape log hai, product Kafka ho sakta hai ya koi aur log. Redis tab jab key-value chahiye. Mongo tab jab document chahiye. Postgres tab jab table chahiye. Naam badal sakta hai. Shape sawal se judi rehti hai. Interview mein shape pehle likho.
 
 Version aur license is chapter mein nahi hain. Ek version bol kar purana feature assume mat karo. Hamare programs un products ko import nahi karte. Woh Java prints hain. Concept-model comment hai. Jab aap driver lagao, yahi chaar lines checklist hain. Driver syntax alag chapter maangta hai. Yahan faisla hai.
 
 ### 4.2 NoSQL yahin band
-
-:::steps
-title: NoSQL yahin band
-subtitle: Jaise Myntra aur NoSQL yahin band
-nodes: Four | Two | Stop
-captions: jobs | shapes | no server
-pill: ok | focus
-step: 1. Four | Four jobs ka map yaad rakho. | focus: 0
-step: 2. Two | Two shapes of one order, row aur document. | focus: 1
-step: 3. Stop | Stop server ke bina, faisla ke saath. | focus: 2
-:::
 
 Is module ka ant: chaar NoSQL shapes, document embed, filter aur projection, Redis types, cache lock rate, topic, partition, group, delivery, aur yeh choice. Koi bhi program broker ya database process nahi hai. Sab concept-model hain jahan server ki zarurat thi. Agla module CS fundamentals hai: process, memory, network. Wahan bhi chhota Java trace hoga, cluster nahi.
 

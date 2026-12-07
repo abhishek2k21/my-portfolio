@@ -12,25 +12,14 @@ Spring Security and JWT is a rule you should be able to say out loud in a backen
 
 The chapter walks four stops: Authentication and authorization, Filter chain, JWT shape, and 401 and 403. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: no token is 401, and a token with the wrong role is 403. Those are not the same status. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
+:::diagram
+title: The filter runs before the controller
+caption: The filter runs before the controller. A bad token stops the request. A good token lets the controller run. The filter itself is not the controller.
+lane: request | auth filter | token ok | controller
+lane: request | auth filter | token bad | stop
+:::
+
 ## 1. Authentication and authorization
-
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Authentication and authorization
-subtitle: Like Google showing who and what before order 12
-nodes: Token | User | Identity
-captions: presented | parsed | known
-pill: ok | focus
-step: 1. Token | Authentication means the server now believes which user this request belongs to. | focus: 0
-step: 2. User | Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. | focus: 1
-step: 3. Identity | Sending a user id in the body is not authentication, because anyone can type id 12. | focus: 2
-:::
 
 Learn the rule by executing it once. Authentication is identity. Authorization is permission. First who, then what is allowed. The execution is small on purpose: order 12, amount 100. A USER can read order 12. A GUEST cannot read amount 100 on that same route. After that execution, Authentication and authorization is a thing you did, not a heading you memorised.
 
@@ -38,33 +27,11 @@ The failure mode is part of the feature. Showing a login page with 403 is wrong 
 
 ### 1.1 Who you are
 
-:::steps
-title: Who you are
-subtitle: Like Google and Who you are
-nodes: Token | User | Identity
-captions: presented | parsed | known
-pill: ok | focus
-step: 1. Token | Authentication means the server now believes which user this request belongs to. | focus: 0
-step: 2. User | Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. | focus: 1
-step: 3. Identity | Sending a user id in the body is not authentication, because anyone can type id 12. | focus: 2
-:::
-
 Who you are means this in plain words. Authentication means the server now believes which user this request belongs to. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Who you are is the case people skip. Sending a user id in the body is not authentication, because anyone can type id 12. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 What you may do
-
-:::steps
-title: What you may do
-subtitle: Like Google and What you may do
-nodes: Role | Rule | Allow
-captions: USER | read order | 200
-pill: ok | focus
-step: 1. Role | Authorization means this identity is or is not allowed to do this action. | focus: 0
-step: 2. Rule | Role USER can read order 12 and amount 100. Role GUEST receives 403. | focus: 1
-step: 3. Allow | Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. | focus: 2
-:::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Role USER can read order 12 and amount 100. Role GUEST receives 403. Call this part What you may do. Authorization means this identity is or is not allowed to do this action. A fresher should be able to repeat those two sentences without a slide.
 
@@ -93,40 +60,11 @@ public class JwtRoleCheck {
 
 ## 2. Filter chain
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Filter chain
-subtitle: Like Google showing order 12 passing through filters
-nodes: Enter | Filter | Method
-captions: http | check | controller
-pill: ok | focus
-step: 1. Enter | Every request walks the chain from the top. The method is at the end. | focus: 0
-step: 2. Filter | The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. | focus: 1
-step: 3. Method | Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. | focus: 2
-:::
-
 Hold the helper story to one order. The filter chain is an ordered list. Each filter can pass the request on or stop it. Do the arithmetic or the status check out loud. Order 12 and amount 100 reach the method only when both the token filter and the role filter pass. That concrete line is the whole point of studying Filter chain with amount 100.
 
 Before you close the page, say the break without looking. If the filter order is wrong, the role check runs before the token and the user is still null. Then say the success sample again: order 12, amount 100, under the name Filter chain. If either sentence is missing, the revision is not done.
 
 ### 2.1 A request passes filters
-
-:::steps
-title: A request passes filters
-subtitle: Like Google and A request passes filters
-nodes: Enter | Filter | Method
-captions: http | check | controller
-pill: ok | focus
-step: 1. Enter | Every request walks the chain from the top. The method is at the end. | focus: 0
-step: 2. Filter | The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. | focus: 1
-step: 3. Method | Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. | focus: 2
-:::
 
 Read this as a bug you want to prevent. Every request walks the chain from the top. The method is at the end. The safe walk uses order 12 and amount 100. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That is A request passes filters with the numbers still visible, not a definition floating alone.
 
@@ -134,40 +72,11 @@ Interviews stall on the edge, not on the definition. Leaving a health url outsid
 
 ### 2.2 Stop on failure
 
-:::steps
-title: Stop on failure
-subtitle: Like Google and Stop on failure
-nodes: Check | Fail | Status
-captions: token or role | stop | 401 or 403
-pill: ok | focus
-step: 1. Check | On failure the filter writes the response and does not continue the chain. The controller is not called. | focus: 0
-step: 2. Fail | The method that would return amount 100 for order 12 does not run when the token is empty. | focus: 1
-step: 3. Status | Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. The method that would return amount 100 for order 12 does not run when the token is empty. On the right write the name Stop on failure. On failure the filter writes the response and does not continue the chain. The controller is not called. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Stop on failure.
 
 ## 3. JWT shape
-
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: JWT shape
-subtitle: Like Google showing a three part token before order 12
-nodes: Header | Payload | Signature
-captions: alg | claims | check
-pill: ok | focus
-step: 1. Header | The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. | focus: 0
-step: 2. Payload | Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. | focus: 1
-step: 3. Signature | Allowing algorithm none removes the signature, and anyone can build a payload. | focus: 2
-:::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The signature is checked before order 12 is read. Amount 100 is not a secret stored in the payload. Call this part JWT shape. A JWT has a header, a payload, and a signature. The signature shows the payload was not edited. A fresher should be able to repeat those two sentences without a slide.
 
@@ -175,33 +84,11 @@ Now break the sample on purpose. The payload is base64, not encrypted. Anything 
 
 ### 3.1 Three parts
 
-:::steps
-title: Three parts
-subtitle: Like Google and Three parts
-nodes: Header | Payload | Signature
-captions: alg | claims | check
-pill: ok | focus
-step: 1. Header | The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. | focus: 0
-step: 2. Payload | Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. | focus: 1
-step: 3. Signature | Allowing algorithm none removes the signature, and anyone can build a payload. | focus: 2
-:::
-
 A reviewer asks what Three parts changes for a single request. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. You answer with the sample, not with a diagram full of arrows. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. Order 12 and amount 100 stay on the page until the result is obvious.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Three parts. Then apply this break: Allowing algorithm none removes the signature, and anyone can build a payload. Both checks belong in the spoken answer. Keep the name Three parts tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 3.2 Do not put the secret in the token
-
-:::steps
-title: Do not put the secret in the token
-subtitle: Like Google and Do not put the secret in the token
-nodes: Secret | Sign | Payload
-captions: server only | makes signature | no password
-pill: ok | focus
-step: 1. Secret | The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. | focus: 0
-step: 2. Sign | Order 12 and amount 100 can be claims, but a database password cannot be a claim. | focus: 1
-step: 3. Payload | Do not write the whole token in the log. A leaked signature can be sent again until it expires. | focus: 2
-:::
 
 Learn the rule by executing it once. The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. The execution is small on purpose: order 12, amount 100. Order 12 and amount 100 can be claims, but a database password cannot be a claim. After that execution, Do not put the secret in the token is a thing you did, not a heading you memorised.
 
@@ -209,40 +96,11 @@ The failure mode is part of the feature. Do not write the whole token in the log
 
 ## 4. 401 and 403
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: 401 and 403
-subtitle: Like Google showing order 12 without a token returning 401
-nodes: Empty | Filter | 401
-captions: no token | stops | unauthorized
-pill: ok | focus
-step: 1. Empty | Send 401 when the token is absent, expired, or the signature is wrong. | focus: 0
-step: 2. Filter | With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. | focus: 1
-step: 3. 401 | Do not write in the 401 body that the user does not exist, or you hand out a list of usernames. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. An empty token on order 12 returns 401. A GUEST role returns 403. Amount 100 is returned in neither case. On the right write the name 401 and 403. 401 means no identity was found. 403 means an identity was found but the action is forbidden. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Turning both into 404 leaves the client unsure whether to log in or to ask for permission. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain 401 and 403.
 
 ### 4.1 Missing token is 401
-
-:::steps
-title: Missing token is 401
-subtitle: Like Google and Missing token is 401
-nodes: Empty | Filter | 401
-captions: no token | stops | unauthorized
-pill: ok | focus
-step: 1. Empty | Send 401 when the token is absent, expired, or the signature is wrong. | focus: 0
-step: 2. Filter | With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. | focus: 1
-step: 3. 401 | Do not write in the 401 body that the user does not exist, or you hand out a list of usernames. | focus: 2
-:::
 
 Separate the word from the effect. The word is Missing token is 401. The effect on the sample is next. Send 401 when the token is absent, expired, or the signature is wrong. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
@@ -267,17 +125,6 @@ public class JwtNoToken {
 ```
 
 ### 4.2 Wrong role is 403
-
-:::steps
-title: Wrong role is 403
-subtitle: Like Google and Wrong role is 403
-nodes: User | Role | 403
-captions: known | too weak | forbidden
-pill: ok | focus
-step: 1. User | 403 is used when the server knows who you are, but this action is not allowed. | focus: 0
-step: 2. Role | A GUEST cannot read amount 100 for order 12, so the status is 403, not 401. | focus: 1
-step: 3. 403 | A retry does not fix 403. Change the role or do not send the request. | focus: 2
-:::
 
 Hold the helper story to one order. 403 is used when the server knows who you are, but this action is not allowed. Do the arithmetic or the status check out loud. A GUEST cannot read amount 100 for order 12, so the status is 403, not 401. That concrete line is the whole point of studying Wrong role is 403 with amount 100.
 
