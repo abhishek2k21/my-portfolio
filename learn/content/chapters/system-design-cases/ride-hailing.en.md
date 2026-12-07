@@ -1,331 +1,125 @@
 ---
-title: "Ride Hailing"
+title: "Ride hailing"
 slug: ride-hailing
 section: system-design-cases
-description: "Ride hailing matches a rider to the nearest driver in the same map cell, because a location arrives every few seconds. This lesson divides 20000 drivers by 4 to get the update rate."
-tags: [ride-hailing, system-design, case-study]
+description: "Drivers report location on a grid. A match reads nearby cells, then one conditional assign."
+tags: ["ride-hailing","geo","match"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-In this chapter you design a ride matched to the nearest driver in one map cell, the way a short interview asks you to. A rider is asking for a car from the current spot. The three functional jobs are these. Create a ride request. Accept a driver location update. Match the request to the nearest driver in that cell. Latency means the wait for one request. Throughput means how many jobs finish in one second. A shard means one slice of the data, a replica means a copy of that data, and idempotency means a repeated request does not do the work twice. You will use those words in this case only when they are part of the design. This is not an internal system from Ola.
+Finding a nearby driver by scanning every driver on every request will not survive the location firehose. Drivers move. The index has to answer 'who is in this area' without reading the whole table. Assigning the driver is a second problem: two riders must not be told they have the same car.
 
-The numbers are a lesson assumption. divide 20000 by 4 to get 5000. The unit is location updates per second. The first quantity means one driver counted in this city lesson The second quantity means the seconds between two location updates from that driver The deep dive has a separate number, 1. Distances 800, 150, and 400 meters, and the smallest is 150 at index 1. Do not attach these to private Ola traffic. You can compute them on paper, and the program is the checkpoint. The seven sections stay in this order: requirements, estimation, API, data model, high-level design, deep dive, and trade-offs.
+Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+
+## Requirements
+
+Take a location update from a driver. Take a ride request from a rider. Offer the ride to a nearby driver and assign at most one. A second accept for the same ride fails. Do not plan pricing or maps rendering here.
+
+## Estimates
+
+10000 drivers reporting every 5 seconds is 10000 divided by 5, which is 2000 location writes a second. That stream is the write load. Match reads are rarer and must stay inside a few cells, or each ride request becomes a scan of 10000 rows.
+
+| Assumption | Value |
+| --- | --- |
+| Drivers | 10000 |
+| Update interval | 5 seconds |
+| Location writes per second | 2000 |
+| Match | rider cell plus neighbor cells |
+
+If the interval drops to 1 second, writes become 10000 a second. The cell index has to absorb that before you talk about a fancier ranker.
+
+## High-level design
+
+A location writer updates the driver's current cell. A match service reads the rider's cell and the neighbor cells, picks a candidate, and tries one conditional assign. The assign is the source of truth for who got the ride.
 
 :::diagram
-title: The phone does not scan every driver
-caption: The match service reads driver locations and picks one nearby driver. The rider's phone does not scan every driver itself.
-lane: rider request | match service | nearby driver
+title: Locations in, one assignment out
+caption: Drivers write a cell id often. A ride request reads that cell and its neighbors, then one conditional update assigns a single driver.
+lane: driver | location writer | cell index
+lane: rider | match | cell index | conditional assign
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements split in two, and the first part is functional, meaning which jobs a person can finish. For a ride matched to the nearest driver in one map cell there are three jobs. Create a ride request. Accept a driver location update. Match the request to the nearest driver in that cell. If the first job passes and the second returns the wrong result, the product is broken, even when the machines are up. The second part is non-functional: how long, how much load, and which mistake you refuse. The match should return before the rider gives up and closes the app. This is not a private requirements list from Ola. It is the scope of the lesson, so you do not add a microservice tour outside this scope yet.
+Store the latest point and a cell id, such as a geohash prefix, not a history of every point, unless you have a requirement to replay trips. The match reads one cell plus the adjacent cells so a driver just across the border is visible. Rank inside that small set by distance. Then update the ride row with a condition: only if it is still unassigned. Zero rows updated means someone else won, and you try the next candidate or tell the rider to wait. Do not hold a lock across the push to the driver's phone. The phone can be slow. The row assignment is the commit. A queue can carry the offer, and the offer handler must use that same conditional update. Two workers offering the same ride then cannot both succeed.
 
-### 1.1 Functional jobs
+## Trade-offs
 
-Write the functional list as verbs, not as boxes. Create a ride request. Without that, you start choosing a database while the question is what the person receives. Accept a driver location update. Match the request to the nearest driver in that cell. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Ola feature announcement, because we are building a small lesson system.
+A finer cell makes the candidate set small and makes you read more neighbor cells so you do not miss a driver on the edge. A coarser cell is one read and a bigger sort. Updating location every second is fresher and five times the write rate of this lesson. Skipping the conditional update is simpler and double-assigns the car.
 
-A wrong functional answer is 'the system should scale.' That is a non-functional line, not a job. A job is something you can demo: distances 800, 150, and 400 meters, and the pick is index 1. Without a demo, a requirement is a wish. So you also keep an example input and an example output in mind, even if you write them in the API section. If the demo shows the wrong output, you cannot repair it by adding servers. Correct result first, then load.
-
-### 1.2 Non-functional limits
-
-Non-functional lines need a number, or they are slogans. The match should return before the rider gives up and closes the app. This lesson divides 20000 drivers by 4 seconds to get 5000 location updates each second. matching a driver whose last point is in a different cell. Latency means the wait for one request. Throughput means how many jobs finish in one second. Do not melt both into the word fast. There is no private Ola SLA here. The number will come from the next section's lesson assumption, so here you name the unit and there you multiply.
-
-Another non-functional point is availability, but do not leave it half-said with a partition story before the CAP ideas are in place. In this case it is enough that This lesson divides 20000 drivers by 4 seconds to get 5000 location updates each second. Do not invent a percent uptime and attribute it to Ola. Say lesson assumption, and say the condition where you accept a failure. The difference between failing open and failing closed belongs in the deep dive or the trade-off. Here, write which wrong result the person must not see.
-
-## 2. Estimation
-
-The first sentence of an estimation is the assumption, not a dashboard. The first quantity means one driver counted in this city lesson The second quantity means the seconds between two location updates from that driver The lesson assumption says: divide 20000 by 4 to get 5000. The result is 5000 location updates per second. The program prints 5000. This is not Ola traffic. Do not turn 5000 into a headcount without a unit. Throughput is a rate, not a census.
-
-### 2.1 Compute on paper
-
-On paper write three lines. divide 20000 by 4 to get 5000. 20000 drivers each send a point every 4 seconds, so the update rate is 20000 divided by 4, which is 5000. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Ola.
-
-If the first quantity doubles to 40000 and the divisor stays 4, the new result is 10000. Remembering the old 5000 is useless once the assumption changes. So remember the formula, not a recited output. A peak would be a separate assumption. The number in this lesson is the straight arithmetic you were given. Do not quietly hide a peak inside 5000.
-
-### 2.2 Check with the program
-
-The program is worth trusting only after you have the same number on paper. 20000 drivers each send a point every 4 seconds, so the update rate is 20000 divided by 4, which is 5000. The output 5000 is a checkpoint, not a revelation. If you run the program first and memorize the number, you will freeze on the next assumption. Read the comment. It states the lesson assumption. The name Ola is not a claim inside that comment.
-
-The second program, NearestDriver.java, is not a substitute for the estimation. It computes the deep-dive number 1. Do not add the two outputs unless the units match. 5000 and 1 answer different questions. So only the first program sits in the estimation section. The second comes later, after you have explained the mechanism.
-
-This program runs one estimation sum for a ride matched to the nearest driver in one map cell. The lesson assumption is: 20000 drivers each send a point every 4 seconds, so the update rate is 20000 divided by 4, which is 5000. The output is 5000. This is not a private Ola QPS or storage figure, because the numbers are fixed in the source so you can match them on paper. There is no input prompt. You put the unit back in the sentence. The program prints only the integer result.
-
-```java DriverUpdates.java run
-public class DriverUpdates {
-    public static void main(String[] args) {
-        // lesson assumption: 20000 drivers each send a location every 4 seconds
-        int drivers = 20000;
-        int everySeconds = 4;
-        System.out.println(drivers / everySeconds);
-    }
-}
-```
-
-**Expected output**
-
-```output
-5000
-```
-
-## 3. API
-
-An API is made of resource names, not of verbs stuffed into the path. The two calls in this case are these. POST /rides creates a request. POST /locations stores a driver point. GET /rides/{id} returns the match. The status code tells the client what to do next. 400 means the point has no cell. 404 means that ride id does not exist. Do not put a secret in the path, because logs keep the URL. This is not a real public API document from Ola. It is a small lesson contract, so two calls are enough.
-
-### 3.1 Two resources
-
-Do not glue create and read onto one path where the method difference disappears. POST /rides creates a request. POST /locations stores a driver point. GET /rides/{id} returns the match. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-
-The response should carry the fields the client needs for the next step, not the entire row. The rider needs the driver id and a status, not every driver in the city. Stuffing extra fields makes an internal column public, and you cannot remove it later. A page or a cursor is needed when a list is long. In this case, the match returns one driver, not a paged list of the whole cell. All of this is a lesson contract. Do not guess the shape of Ola's production JSON.
-
-### 3.2 Bad input and a missing row
-
-Do not merge 400 and 404 into one word, error. 400 means the point has no cell. 404 means that ride id does not exist. On a 400, a retry with the same input is useless. On a 404, a retry is useless until someone creates the resource. 500 means the server itself broke. Do not disguise it as 400, because the client cannot beat a 500 by fixing input. This lesson is not counting 500s. It is keeping the client's mistakes separate.
-
-Keep a short code and one sentence in the body that names the next action. The location has no cell id. No ride row exists for that id. Do not give the client a stack trace. A stack trace reveals an internal path and does not tell the person the next step. Idempotency, meaning a repeated request does not do the work twice, is a separate API rule. Mention it when a write can be retried. In this case the retry risk on the write is: a retried ride request without a key can open two rides for one rider.
-
-## 4. Data model
-
-The data model is the rows the two API calls stand on. A ride row holds id, rider, cell, status, and driver id. A location row holds driver, cell, and the latest point. The primary key is the column that keeps one row distinct from another. The ride id is the primary key the rider polls. Locations are keyed by driver id. Without a key you will treat two rows as one, or one row as two. This is not a schema dump from Ola. It is the smallest table for the lesson, so add a column only when some call reads it.
-
-### 4.1 Which row
-
-Map the row to the API. The create call inserts the row. The read call finds that row by key. A ride row holds id, rider, cell, status, and driver id. A location row holds driver, cell, and the latest point. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. The location time tells you whether the point is fresh enough to match. Keep names plain. A clever abbreviation will stall you next week.
-
-Do not stuff two facts into one row when their lives differ. A ride status changes through the trip. A location point is replaced every few seconds. Different lives means one fact updates and the other does not. Keep them in one row and you get locks and stale data together. This lesson stops at one primary table so the picture stays small. Name a second table when a list starts hiding inside the first row.
-
-### 4.2 Key and lookup
-
-When you choose the key, ask whether the read path has that value. The ride id is the primary key the rider polls. Locations are keyed by driver id. If the client has only a different identifier, you either add a second index or the API must return the first key. The difference between a random key and a sequential key belongs in the deep dive when order or guessability matters. Here, the key must be unique. A duplicate key should fail the insert, not silently create a second row.
-
-Do not make the lookup a full table scan. At 5000 location updates per second, a scan is expensive, because every read touches every row. An index on the key takes you straight to the row. That idea belongs to the SQL course. This is only a reminder. If you choose the wrong key, the index lands on the wrong column and the read path gets slow. So the key and the most common read should be the same.
-
-## 5. High-level design
-
-A high-level design should fit in three boxes, or you will get lost in detail. The three boxes are the ride API, a cell index of drivers, and the location writer. Write path: store the request in a cell, read drivers in that cell, and keep the smallest distance. The read path reads that same data by key, and if there is a cache box it looks there first. Do not say 'then magic happens' on the line between boxes. 5000 location updates per second sit on the read path, and writes are 20000 per second. This is not an architecture diagram from Ola.
-
-### 5.1 Three boxes
-
-Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the ride API, a cell index of drivers, and the location writer. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 5000 and writes are 20000, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-
-Say failure with the box. If the store is down, writes stop. If the service is down, the client gets a 500, not a 400. If the cache is down, the read can fall through to the store, more slowly, if you wrote it that way. If location updates stop, the match uses the last point and should say that the point is old. Without that line you drew only the happy path. That is the interviewer's next question.
-
-### 5.2 Write path and read path
-
-Say the write path as numbered steps. store the request in a cell, read drivers in that cell, and keep the smallest distance. Validation should stop at The location has no cell id. and should not reach the store. The read path is the reverse: take the key, load the row, and if it is missing, No ride row exists for that id. Show the two paths as separate arrows. One arrow will mix create and the later read.
-
-Do not make the read path as heavy as the write path. Reads are 4 times the writes in this assumption, so their path should be short. If every read asks another service for permission, you created 5000 extra calls. Do not scan every driver in the city when the cell already limits the set. Keep a permission check or an extra lookup only when the wrong result would otherwise reach the person. Otherwise do it once on the write path and store the result in the row.
-
-## 6. Deep dive
-
-The deep dive stops at the one place the design can break. The hard part is choosing the minimum distance inside one cell, not the first driver you happen to read. The program computes this part's number, 1. Distances 800, 150, and 400 meters, and the smallest is 150 at index 1. Do not draw the other boxes again here. The interviewer accepted the high-level picture. Now they want to see you run one mechanism in steps. This is not a claim about an internal Ola algorithm.
-
-### 6.1 The one mechanism
-
-The hard part is choosing the minimum distance inside one cell, not the first driver you happen to read. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 1. Start at index 0. Replace the pick when a later distance is strictly smaller. 150 is smaller than 800 and smaller than 400 is false, so the pick stays 1. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-
-Tie the risk to a number. Taking the first driver in the list can send a car that is 800 meters away while one at 150 meters is idle. If the risk is rare, say how rare, using the lesson assumption, not the phrase 'sometimes'. If you hide the risk and only show the happy number 1, the interviewer will ask for the edge and you will have no line ready. Write the edge now. It returns in the practice.
-
-### 6.2 Check the number
-
-Distances 800, 150, and 400 meters, and the smallest is 150 at index 1. Write this walk before the program. The output 1 means something only if you can say which line produced it. If the code has a loop, write one iteration on paper, not all of them, until the pattern shows. Then match the full output. This is not a screenshot of a Ola production metric.
-
-If the output does not match, check the assumption, then the operator. An off-by-one usually appears when you ignore a remainder or treat a boundary as inclusive by mistake. If two distances are equal, the earlier index stays, because the check is strict less-than. Do not edit the program until the paper gives the same wrong number. Otherwise you are turning the code into an answer key.
-
-This second program computes the deep-dive number: Distances 800, 150, and 400 meters, and the smallest is 150 at index 1. The output is 1. This is also a lesson assumption, not a measured production counter from Ola. Run the same steps on paper first, then match stdout. The file is one public class, with a comment, and it ends by itself.
-
-```java NearestDriver.java run
-public class NearestDriver {
-    public static void main(String[] args) {
-        // the match picks the smallest distance in the same map cell
-        int[] distanceM = {800, 150, 400};
-        int best = 0;
-        for (int i = 1; i < distanceM.length; i++) {
-            if (distanceM[i] < distanceM[best]) best = i;
-        }
-        System.out.println(best);
-    }
-}
-```
-
-**Expected output**
-
-```output
-1
-```
-
-## 7. Trade-offs
-
-A trade-off means you accept a loss along with a gain. Frequent location updates make the match fresh and cost 5000 writes a second in this lesson. Rare updates are cheaper and staler. Do not call either side best without a cost. The interviewer will ask for the cost. The lesson numbers, 20000 writes and 5000 location updates per second, show which side is expensive. This is not an internal policy of Ola. You state the choice with the assumption, so if the assumption changes tomorrow the choice can change too.
-
-### 7.1 What you gain
-
-the rider is offered the closest car currently in the cell The gain shows up when Accept a driver location update. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 5000 or to 1. Do not write a gain you cannot justify with a number. Do not say that Ola made this choice. You do not have that fact.
-
-Say the gain in one sentence, then wait for the cost. A long list of benefits hides the cost. the rider is offered the closest car currently in the cell That is enough. The next subsection names the loss. Keep both in mind, or you become a lawyer for one side.
-
-### 7.2 What you give up
-
-drivers send a point every 4 seconds, which is 5000 updates a second at 20000 drivers Do not change 5000 just to make this cost look small. If the cost shows the person a wrong result, it can be larger than latency. Taking the first driver in the list can send a car that is 800 meters away while one at 150 meters is idle. Say which person feels the cost: A rider is asking for a car from the current spot. If no person feels it, you may have chosen the wrong cost and you are turning an infrastructure inconvenience into a product loss.
-
-Write the switch rule in advance. the update rate saturates the location store, and you can accept a staler point Without a rule you stay stuck on the first choice, even if 4 changes to 1. The last interview line is: assumption, choice, cost, and the number where you would switch. Then stop. Do not invent a roadmap for Ola.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this ride hailing lesson. | The three jobs are the functional scope.
-line: The lesson assumption says divide 20000 by 4 to get 5000. | Say the lesson assumption as divide 20000 by 4 to get 5000.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 1.
-line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private Ola measurement.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
 
 ## Summary
 
-- **1. Requirements.** Write the functional list as verbs, not as boxes. Create a ride request. Without that, you start choosing a database while the question is what the person receives. Accept a driver location update. Match the request to the nearest driver in that cell. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Ola feature announcement, because we are building a small lesson system.
-- **2. Estimation.** On paper write three lines. divide 20000 by 4 to get 5000. 20000 drivers each send a point every 4 seconds, so the update rate is 20000 divided by 4, which is 5000. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Ola.
-- **3. API.** Do not glue create and read onto one path where the method difference disappears. POST /rides creates a request. POST /locations stores a driver point. GET /rides/{id} returns the match. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-- **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. A ride row holds id, rider, cell, status, and driver id. A location row holds driver, cell, and the latest point. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. The location time tells you whether the point is fresh enough to match. Keep names plain. A clever abbreviation will stall you next week.
-- **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the ride API, a cell index of drivers, and the location writer. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 5000 and writes are 20000, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
+- 10000 drivers every 5 seconds are 2000 location writes a second.
+- Index drivers by cell. A match reads the rider cell and its neighbors.
+- Do not scan every driver for every ride request.
+- Assign with a conditional update so only one rider wins the car.
+- Do not hold that decision open while the driver's phone is slow.
 
-## Practice Questions
+## Practice
 
-1. What is the lesson-assumption result? The first quantity is 20000 and the second is 4.
-
-:::answer
-**Answer:** On paper, divide 20000 by 4 to get 5000. The unit is location updates per second.
-
-1. The first quantity is 20000.
-2. The second quantity is 4.
-3. Arithmetic: divide 20000 by 4 to get 5000.
-4. This is location updates per second, not users.
-
-**Edges:** If the first quantity doubles to 40000 and the divisor stays 4, the new result is 10000.
-:::
-
-2. What does the deep-dive program NearestDriver.java print, and which rule produces that number?
+1. What is 10000 divided by 5?
 
 :::answer
-**Answer:** The output is 1. Write the rule in one line on paper.
-
-1. Input: distances 800, 150, 400
-2. Rule: Start at index 0. Replace the pick when a later distance is strictly smaller. 150 is smaller than 800 and smaller than 400 is false, so the pick stays 1.
-3. The paper result should be 1.
-4. Match the program. Do not treat the program as the first answer.
-
-**Edges:** If two distances are equal, the earlier index stays, because the check is strict less-than.
+2000 location writes per second.
 :::
 
-3. If the first quantity stays 20000 and the second quantity becomes 1, what is the new result?
+2. Which drivers does a match read?
 
 :::answer
-**Answer:** The second quantity changed, so apply the operator again.
-
-1. The first quantity is still 20000.
-2. The second quantity is now 1.
-3. A multiply gives 20000 times 1 = 20000. A divide gives 20000 / 1 = 20000.
-4. The old 5000 stays right only when it already equals 20000.
-
-**Edges:** Do not add a peak into this new rate. A peak is a separate assumption.
+Those in the rider's cell and the adjacent cells, not the full table of 10000.
 :::
 
-4. The client sends bad input. Which status, and what does a retry mean?
+3. What does zero rows updated mean?
 
 :::answer
-**Answer:** Bad input is 400. A retry with the same input is useless.
-
-1. The location has no cell id.
-2. The status is 400.
-3. A retry with the same body will not change the result.
-4. The client has to change the input.
-
-**Edges:** If the row is missing, that is not 400. It is 404. No ride row exists for that id.
+The ride was already assigned. This candidate did not get it.
 :::
 
-5. Which key does the read path use to find the row?
-
-:::answer
-**Answer:** The key the client has, and the key that is unique.
-
-1. The ride id is the primary key the rider polls. Locations are keyed by driver id.
-2. The create call writes this key or returns it.
-3. The read call looks up with it.
-4. A duplicate key should fail the insert.
-
-**Edges:** If the client does not have this key, you need an index on another column or the API must return the key.
-:::
-
-6. When would you drop the first choice?
-
-:::answer
-**Answer:** Tie the switch rule to a number in the assumption.
-
-1. Current choice: the rider is offered the closest car currently in the cell
-2. Cost: drivers send a point every 4 seconds, which is 5000 updates a second at 20000 drivers
-3. Switch when the update rate saturates the location store, and you can accept a staler point
-4. Until then, keep the first choice on the assumption of 20000 and 5000.
-
-**Edges:** If 4 changes to 1, read the switch rule again. The old decision does not stay automatically.
-:::
-
-## Assignment
-
-In your copy, change the first quantity to 40000 and keep the second quantity 4 the same. Compute the new result on paper, then change the estimation program's numbers and match the output. Leave the deep-dive program alone. Under that, write one line that the new result is still a lesson assumption, not Ola traffic, and that the switch rule (the update rate saturates the location store, and you can accept a staler point) must be read again at this new result.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are the functional requirements for Ride Hailing?
+Why a cell index?
 ---
-There are three jobs. Create a ride request. Accept a driver location update. Match the request to the nearest driver in that cell. Check them by the person's result, not by the name of a box.
-
-If the first job works and the second returns the wrong result, the design has failed. Being scalable is not a functional requirement, because that is a statement about load. This is not a private feature list from Ola.
+Because 2000 writes a second is tolerable, and a match must not become a scan of every driver.
 :::
 
 :::qa
-How do you compute the lesson-assumption read rate?
+Why neighbor cells?
 ---
-The arithmetic is: divide 20000 by 4 to get 5000. The unit is location updates per second. The first quantity means one driver counted in this city lesson The program prints 5000 after you have the same figure on paper.
-
-This is not a Ola QPS. A peak is not hidden inside this number. If the assumption changes, apply the operator again. Do not keep saying the old 5000 as if it were still true.
+A driver standing on the other side of a cell border is close. Reading only the exact cell hides them.
 :::
 
 :::qa
-What do you do when the client sends bad input?
+Why a conditional update?
 ---
-Return 400. The location has no cell id. A retry with the same input is useless. The client must change the input. Keep the lesson assumption next to this answer, and do not present it as a private company fact.
-
-404 is different. No ride row exists for that id. Do not disguise a 500 as a 400. Do not send a stack trace to the client. This is a lesson contract, not a real error catalog from Ola.
+Two matchers can pick the same driver or the same ride. The database lets one update win. Recompute it if the lesson assumption changes.
 :::
 
 :::qa
-What is the primary key, and why?
+What do you store for location?
 ---
-The ride id is the primary key the rider polls. Locations are keyed by driver id. The read path finds the row with it, so the key and the common read should be the same thing.
-
-An insert with a duplicate key should fail. A full table scan is expensive at 5000 location updates per second. This is not a Ola schema. Add a column only when some call reads it.
+The latest point and the cell. A full trail is a different requirement. Recompute it if the lesson assumption changes.
 :::
 
 :::qa
-What do you run in the deep dive?
+What is not in this case?
 ---
-The hard part is choosing the minimum distance inside one cell, not the first driver you happen to read. The program output is 1. Start at index 0. Replace the pick when a later distance is strictly smaller. 150 is smaller than 800 and smaller than 400 is false, so the pick stays 1.
-
-Taking the first driver in the list can send a car that is 800 meters away while one at 150 meters is idle. Do not open a new box here. Run one mechanism on paper, then match the program. This is not an internal algorithm from Ola.
+Pricing and map tiles. Adding them hides the match and the assign, which are the design. Recompute it if the lesson assumption changes.
 :::
 
-:::qa
-What is the trade-off?
----
-Frequent location updates make the match fresh and cost 5000 writes a second in this lesson. Rare updates are cheaper and staler. Gain: the rider is offered the closest car currently in the cell Cost: drivers send a point every 4 seconds, which is 5000 updates a second at 20000 drivers
+## Problems
 
-Switch when the update rate saturates the location store, and you can accept a staler point The assumption is 20000 writes and 5000 location updates per second. This is not a Ola policy. Do not change the number to make the cost look small.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

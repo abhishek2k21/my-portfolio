@@ -1,330 +1,127 @@
 ---
-title: Chat
+title: "Chat"
 slug: chat
 section: system-design-cases
-description: "Chat mein ek message doosre insaan ke inbox tak jaata hai, kyunki 1:1 baat ka matlab hai copy uske liye save ho. Unread cursor batata hai kaun se message abhi naye hain."
-tags: [chat, system-design, case-study]
+description: "Message accept karo, inbox write queue karo, aur unread ko latest minus cursor gino."
+tags: ["chat","inbox","cursor"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter mein aap woh system design karte ho jisme ek 1:1 message jo doosre insaan ke liye store hota hai, us tarah jaise ek chhota interview hota hai. Ek insaan ek dost ko chhota text bhej raha hai. Teen functional kaam yeh hain. Ek conversation mein message bhejo. Us conversation ke cursor ke baad ke messages ki list do. Read cursor aage badhao taaki purane messages unread na rahein. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein finish hone wale kaam ka count hai. Shard ka matlab data ka ek tukda hai, replica ka matlab us data ki copy hai, aur idempotency ka matlab hai ki same request dobara aaye to kaam do baar na ho. In sab ko is case mein tab use karenge jab woh is design ka hissa hon. Yeh WhatsApp ka andar ka system nahi hai.
+Jo chat send doosre insaan ke phone ke online hone ka wait kare woh tunnel mein timeout ho jaayega. Send tab khatam hona chahiye jab message durable ho. Delivery doosra step hai. Unread har message ki scan nahi hai. Woh gap hai latest id aur us id ke beech jise reader dekh chuka hai.
 
-Numbers lesson assumption hain. 2000 ko 1000 se multiply karke 2000000 milta hai. Unit bytes jo har second store hote hain hai. Pehli quantity ka matlab hai ek message jo conversation mein accept hota hai Doosri ka matlab hai us message ke liye 1000 bytes store hona Deep dive ka alag number 2 hai. Messages 1 se 5 hain aur read cursor 3 pe hai, isliye id 4 aur 5 unread hain, count 2 hai. Inhe WhatsApp ke private traffic se mat jodo. Aap inhe paper pe nikal sakte ho, aur program checkpoint hai. Saat sections ka order fix hai: requirements, estimation, API, data model, high-level design, deep dive, trade-offs.
+Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+
+## Requirements
+
+Conversation mein message bhejo aur id wapas pao. Doosre participant ko deliver karo jab woh connected hon, aur rakho jab woh na hon. Unread count dikhao. Push fail ho to message mat khona. Push bhejne se use read mat mark karo. Read woh cursor hai jise client aage badhata hai.
+
+## Estimates
+
+200 bytes ke 5000 messages ek second mein 1000000 bytes hain, naye message body ka lagbhag 1 MB/s. Yeh disk ke liye halka rate hai aur gambhir fanout problem hai agar har message push, unread update, aur search index write bhi bane. Lesson mein unread 55 minus 40 hai, yaani 15. Cursor har reader har conversation ka ek number hai, har unread message ki row nahi.
+
+| Assumption | Value |
+| --- | --- |
+| Messages per second | 5000 |
+| Bytes per message | 200 |
+| Bytes per second | 1000000 |
+| Reader cursor | 40 |
+| Latest message id | 55 |
+| Unread | 15 |
+
+Unread count 15 dikhane ke liye 15 rows mat rakho. Cursor rakho. Bytes per second body bytes hain, push traffic nahi, jise aap tab jodo jab interviewer mobile fanout pooche.
+
+## High-level design
+
+API message likhta hai aur sender ko acknowledge karta hai. Queue 'conversation, message id, recipient' inbox worker ko le jaati hai. Connection registry live socket pe push karta hai. Inbox rehti hai agar koi connected na ho.
 
 :::diagram
-title: Sender seedha phone nahi kholta
-caption: Server message rakhta hai, phir recipient ke connection ko deta hai. Sender recipient ke phone se seedha socket nahi kholta.
-lane: sender | chat server | recipient inbox
-lane: recipient | socket | message
+title: Accept, then deliver
+caption: The API stores the message and returns. A queue carries the inbox update to the recipient. The socket push is best effort after the row exists.
+lane: sender | API | message store
+lane: API | queue | inbox | recipient socket
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements do hisse mein bat'te hain, aur pehla hissa functional hai, matlab user kaun sa kaam khatam kar sake. Is ek 1:1 message jo doosre insaan ke liye store hota hai mein teen kaam hain. Ek conversation mein message bhejo. Us conversation ke cursor ke baad ke messages ki list do. Read cursor aage badhao taaki purane messages unread na rahein. Agar pehla kaam pass ho jaaye aur doosra galat result de, to product toota hua hai, chahe machines up hon. Doosra hissa non-functional hai: kitni der, kitna load, aur kaun si galti bardasht nahi. Send tab return kare jab message store ho, dost ke app kholne ka wait nahi. Yeh WhatsApp ki private requirement list nahi hai. Yeh lesson ka scope hai, isliye aap isi scope ke bahar microservices ka naam abhi nahi jodte.
+Message row source of truth hai, us id se ordered jo us conversation mein sirf badhti hai. Recipient inbox us id ko store karti hai, body ki doosri copy nahi, agar aap lookup seh sako. Unread count latest id minus cursor hai. Jab reader thread kholta hai, client naya cursor bhejta hai aur count girta hai. Push ek hint hai. Agar socket down ho, queue phir bhi inbox update karti hai, aur agla connect cursor se aage padhta hai. Push service ko akela store mat banao. Queue message ka retry safe hona chahiye: inbox mein wahi message id do baar likhna do messages nahi banata. Conversations ko conversation id se shard karo taaki ek thread ki history ek shard ho. User ki inbox list alag key hai. Bolo aapne kaun si query optimize ki.
 
-### 1.1 Functional kaam
+## Trade-offs
 
-Functional list ko verb se likho, box se nahi. Ek conversation mein message bhejo. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Us conversation ke cursor ke baad ke messages ki list do. Read cursor aage badhao taaki purane messages unread na rahein. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh WhatsApp ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
+Store pe acknowledge send ko tez karta hai aur iska matlab hai doosra insaan abhi na dekhe. Socket pe acknowledge sender ko wait karwata hai aur tunnel mein fail hota hai. Body ko har inbox mein copy karna reads sasti karta hai aur storage bada karta hai. Sirf id rakhna storage chhoti karta hai aur lookup jodta hai.
 
-Ek galat functional jawab yeh hai ki 'system scalable ho'. Woh non-functional line hai, kaam nahi. Kaam woh hai jo aap demo kar sako: paanch messages bhejo, cursor 3 karo, aur do unread ids gino, 4 aur 5. Demo ke bina requirement ek wish hai. Isliye aap example input aur example output bhi soch ke rakhte ho, chahe API section mein likho. Agar demo galat output dikhaye, aap aur servers add karke use theek nahi kar sakte. Pehle sahi result, phir load.
-
-### 1.2 Non-functional seema
-
-Non-functional lines ko number chahiye, warna woh slogan hain. Send tab return kare jab message store ho, dost ke app kholne ka wait nahi. Yeh lesson har message ke 1000 bytes store karta hai aur media pipeline ka promise nahi karta. cursor ke aage nikal chuke message ko unread dikhana. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein kitne kaam finish hote hain. In dono ko ek word 'fast' mein mat ghulao. WhatsApp ka private SLA yahan nahi hai. Jo number hai woh agle section ki lesson assumption se aayega, isliye yahan aap unit ka naam lete ho aur wahan aap multiply karte ho.
-
-Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina adhoora mat chhodo agar aap partition ki baat karte ho. Is case mein itna kaafi hai ki Yeh lesson har message ke 1000 bytes store karta hai aur media pipeline ka promise nahi karta. Aap percent uptime invent karke WhatsApp ka mat banao. Bolo 'lesson assumption' aur woh condition jisme aap fail karna accept karte ho. Fail-open aur fail-closed ka farak deep dive ya trade-off mein aayega. Yahan sirf yeh likho ki kaun sa galat result user ko nahi dikhana.
-
-## 2. Estimation
-
-Estimation ka pehla sentence assumption hai, dashboard nahi. Pehli quantity ka matlab hai ek message jo conversation mein accept hota hai Doosri quantity ka matlab hai us message ke liye 1000 bytes store hona Lesson assumption: 2000 ko 1000 se multiply karke 2000000 milta hai. Result 2000000 bytes jo har second store hote hain hai. Program yahi 2000000 print karta hai. Yeh WhatsApp ka traffic nahi hai. Aap unit likhe bina 2000000 ko logo ki sankhya mat bana dena. Throughput ek rate hai, headcount nahi.
-
-### 2.1 Paper pe hisaab
-
-Paper pe teen lines likho. 2000 ko 1000 se multiply karke 2000000 milta hai. har second 2000 messages aur har message pe 1000 bytes, isliye 2000000 bytes har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. WhatsApp ke andar ki monitoring file se copy nahi hui.
-
-Agar pehli quantity 4000 ho jaaye aur doosri 1000 rahe, to naya result 4000000 hai. Purana 2000000 yaad rakhna bekaar hai jab assumption badle. Isliye aap formula yaad rakho, output ko ratta mat banao. Peak alag assumption hogi. Is lesson mein diya hua number average jaisa seedha hisaab hai, peak ko chupke se 2000000 ke andar mat gino.
-
-### 2.2 Program se check
-
-Program tabhi trust ke layak hai jab aapne pehle paper pe wahi number nikal liya ho. har second 2000 messages aur har message pe 1000 bytes, isliye 2000000 bytes har second. Output 2000000 ek checkpoint hai, naya revelation nahi. Agar aap program ko pehle chala kar number yaad karte ho, aap agle assumption pe atak jaoge. Comment padho. Wahan lesson assumption likha hai. WhatsApp ka naam comment mein claim ki tarah nahi hai.
-
-Doosra program, UnreadCount.java, estimation ka substitute nahi hai. Woh deep dive ka number 2 nikalta hai. Dono outputs ko ek dusre se add mat karna jab tak units same na hon. 2000000 aur 2 alag sawal hain. Isliye estimation section mein sirf pehla program baithta hai. Doosra baad mein aayega, jab aap mechanism samjha chuke ho.
-
-Yeh program ek 1:1 message jo doosre insaan ke liye store hota hai ke estimation ka ek hisaab chalata hai. Lesson assumption yeh hai: har second 2000 messages aur har message pe 1000 bytes, isliye 2000000 bytes har second. Output 2000000 hai. Yeh WhatsApp ka private QPS ya storage number nahi hai, kyunki numbers source mein fixed hain taaki aap paper se match kar sako. Scanner nahi hai. Unit ko aap sentence mein wapas lagate ho, program sirf integer ya integers print karta hai.
-
-```java ChatBytesDay.java run
-public class ChatBytesDay {
-    public static void main(String[] args) {
-        // lesson assumption: 2000 messages per second, 1000 bytes each
-        long bytesPerSecond = 2000L * 1000;
-        System.out.println(bytesPerSecond);
-    }
-}
-```
-
-**Expected output**
-
-```output
-2000000
-```
-
-## 3. API
-
-API resources ke naam se banti hai, verbs ke path se nahi. Is case ki do calls yeh hain. POST /messages sender, conversation, aur body store karta hai. GET /conversations/{id}/messages?after= tail deta hai. Status code batata hai client agla kya kare. 400 ka matlab body ya conversation id missing hai. 404 ka matlab woh conversation hai hi nahi. Path mein secret mat daalo, kyunki logs URL ko rakh lete hain. Yeh WhatsApp ka asli public API document nahi hai. Yeh lesson ka chhota contract hai, isliye do calls kaafi hain.
-
-### 3.1 Do resources
-
-Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /messages sender, conversation, aur body store karta hai. GET /conversations/{id}/messages?after= tail deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-
-Response mein wahi fields hon jo client ko agle step ke liye chahiye, poori row nahi. Bhejne wale ko naya message id chahiye. Padhne wale ko tail aur naya cursor chahiye. Extra fields chipkaane se aap internal column ko public bana dete ho, aur baad mein use hata nahi paate. Pagination ya cursor tab chahiye jab list lambi ho. Is case mein tail cursor ke baad ki list hai, isliye cursor hi page boundary hai. Yeh sab lesson contract hai. WhatsApp ke production JSON ka shape guess mat karo.
-
-### 3.2 Galat input aur missing row
-
-400 aur 404 ko ek 'error' mein mat milaao. 400 ka matlab body ya conversation id missing hai. 404 ka matlab woh conversation hai hi nahi. 400 pe retry bina badle hue input ke bekaar hai. 404 pe retry tab tak bekaar hai jab tak koi create na ho. 500 tab hai jab server khud toot jaaye. Use 400 mat banao, kyunki client apna input theek karke 500 ko nahi hara payega. Is lesson mein hum 500 ko count nahi kar rahe. Hum client ki galtiyon ko alag rakh rahe hain.
-
-Body mein ek short code aur ek sentence rakho jo next action bole. Body khaali hai ya conversation id missing hai. Us id ki conversation row nahi hai. Stack trace client ko mat do. Stack trace aapka internal path bataati hai aur user ko agla step nahi batati. Idempotency, matlab same request dobara karne se kaam do baar na ho, API ka alag rule hai. Yahan use tab mention karo jab write retry ho sakti hai. Is case mein write retry ka risk yeh hai: bina idempotency key ke send retry wahi text do baar store kar sakta hai.
-
-## 4. Data model
-
-Data model woh rows hain jinpe API ke dono calls tikte hain. Message row mein id, conversation id, sender, body, aur time hai. Primary key woh column hai jo ek row ko doosri se alag karti hai. Primary key message id hai, aur read us conversation ki rows cursor ke baad dhoondhti hai. Bina key ke aap do rows ko ek maan loge ya ek row ko do. Yeh WhatsApp ka schema dump nahi hai. Yeh lesson ki kam se kam table hai, isliye extra columns tabhi jodna jab koi call unhe padhti ho.
-
-### 4.1 Kaun si row
-
-Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Message row mein id, conversation id, sender, body, aur time hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Time tail ko order deta hai jab sirf do ids order samjha na paayein. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-
-Ek row mein do alag facts mat ghusaao agar unki life alag hai. Message body aur per-user cursor alag clock pe badalte hain, isliye cursor ki apni row hai. Alag life ka matlab hai ek fact update hota hai aur doosra nahi. Unhe ek row mein rakhoge to lock aur stale data ek saath aayenge. Is lesson mein hum ek primary table pe rukte hain taaki picture chhoti rahe. Doosri table ka naam tab lo jab pehli row ke andar list ghusne lage.
-
-### 4.2 Key aur lookup
-
-Key choose karte waqt yeh poochho ki read path ke paas woh value hai ya nahi. Primary key message id hai, aur read us conversation ki rows cursor ke baad dhoondhti hai. Agar client ke paas sirf doosra identifier hai, to ya to aap doosra index banate ho ya API ko pehli key wapas deni padti hai. Random key aur sequential key ka farak deep dive mein hai jab order ya guessability matter kare. Yahan itna hai ki key unique honi chahiye. Duplicate key pe insert fail hona chahiye, chup chaap doosri row nahi.
-
-Lookup ko poori table scan mat banana. 2000000 bytes jo har second store hote hain pe scan mahanga hai, kyunki har read saari rows ko chhuta hai. Key pe index se aap seedha row pe pahunchte ho. Yeh SQL course wala idea hai, yahan sirf itna yaad dilana hai. Agar aap key galat choose karte ho, index bhi galat column pe lag jaayega aur read path slow ho jayega. Isliye key aur sabse common read ek hi hone chahiye.
-
-## 5. High-level design
-
-High-level design teen boxes mein fit hona chahiye, warna aap detail mein kho jaoge. Teen boxes hain: API, message table, aur per-user cursor. Write path: body check karo, message row store karo, aur id wapas do. Doosra insaan apne cursor ke baad padhta hai. Read path usi data ko key se padhta hai, aur agar cache box hai to pehle cache. Boxes ke beech ek hi line se yeh mat kaho ki 'phir magic hota hai'. 2000000 bytes jo har second store hote hain read path pe hain, writes 2000 per second. Yeh WhatsApp ka architecture diagram nahi hai.
-
-### 5.1 Teen boxes
-
-Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API, message table, aur per-user cursor. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 2000000 hai aur writes 2000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-
-Failure bhi box ke saath bolo. Store down ho to writes rukte hain. Service down ho to client ko 500 milta hai, 400 nahi. Cache down ho to read store pe ja sakta hai, slow hoke, agar aapne aisa likha ho. Agar store down ho, send fail hota hai aur client text retry ke liye rakhta hai. Is line ke bina aapne sirf happy path draw kiya hai. Interviewer agla sawal wahi poochhta hai.
-
-### 5.2 Write aur read ka rasta
-
-Write path ko numbered steps mein bolo. body check karo, message row store karo, aur id wapas do. Doosra insaan apne cursor ke baad padhta hai. Beech mein validation Body khaali hai ya conversation id missing hai. pe rukni chahiye, store tak mat jaane do. Read path ulta hai: key lo, row nikaalo, na mile to Us id ki conversation row nahi hai. Dono paths ko ek diagram mein alag arrows se dikhao. Ek hi arrow se aap create aur redirect ko mix kar doge.
-
-Read path ko write path jitna bhaari mat banao. Reads 1000 guna zyada hain is assumption mein, isliye unka rasta chhota hona chahiye. Agar har read pe aap doosri service se permission poochhte ho, aapne 2000000 extra calls bana di. Tail load karte waqt us conversation ke saare purane messages scan mat karo. Permission ya extra lookup tabhi rakho jab bina uske galat result user tak pahunchta ho. Warna use write path pe ek baar karo aur row mein result rakh do.
-
-## 6. Deep dive
-
-Deep dive us ek jagah pe rukta hai jahan design toot sakta hai. Mushkil hissa un ids ko ginna hai jo read cursor se strictly upar hon, taaki cursor wala message padha hua maana jaaye. Program is hisse ka number 2 nikalta hai. Messages 1 se 5 hain aur read cursor 3 pe hai, isliye id 4 aur 5 unread hain, count 2 hai. Baaki boxes ko yahan dobara mat draw karo. Interviewer ne high-level maan liya. Ab woh yeh dekhna chahta hai ki aap ek mechanism ko steps mein chala sakte ho. Yeh WhatsApp ka internal algorithm claim nahi hai.
-
-### 6.1 Woh ek mechanism
-
-Mushkil hissa un ids ko ginna hai jo read cursor se strictly upar hon, taaki cursor wala message padha hua maana jaaye. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 2. Ids 1, 2, 3, 4, 5 pe chalo aur sirf 3 se bade ko gino. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-
-Risk ko number se jodo. Agar cursor ke barabar id ko unread gino, to insaan woh message phir dekhega jo woh padh chuka hai. Agar yeh risk rare hai, bolo kitni rare, lesson assumption ke hisaab se, na ki 'kabhi kabhi'. Agar aap risk ko chhupa kar sirf happy number 2 dikhate ho, interviewer edge poochhega aur aapke paas line nahi hogi. Edge ko abhi likh lo, practice mein bhi yahi aayega.
-
-### 6.2 Number check
-
-Messages 1 se 5 hain aur read cursor 3 pe hai, isliye id 4 aur 5 unread hain, count 2 hai. Is walk ko program se pehle likho. Output 2 tabhi meaningful hai jab aap bata sako kaun si line ne use banaya. Agar code mein loop hai, loop ki ek iteration paper pe likho, saari nahi, jab tak pattern na dikhe. Phir poora output milao. Yeh WhatsApp ke production metric ka screenshot nahi hai.
-
-Agar output match na ho, assumption check karo, phir operator. Off-by-one aksar tab aata hai jab aap remainder ko ignore karte ho ya boundary ko inclusive galat maan lete ho. Agar cursor 5 ho, har id usse chhoti ya barabar hai, isliye unread count 0 hai. Program ko tab tak edit mat karo jab tak paper wahi galat number na de. Warna aap code ko answer key bana rahe ho.
-
-Yeh doosra program deep dive ka number nikalta hai: Messages 1 se 5 hain aur read cursor 3 pe hai, isliye id 4 aur 5 unread hain, count 2 hai. Output 2 hai. Yeh bhi lesson assumption hai, WhatsApp ka measured production counter nahi. Pehle paper pe wahi steps chalao, phir stdout se milao. Code ek hi public class hai, comment ke saath, aur khud khatam ho jaata hai.
-
-```java UnreadCount.java run
-public class UnreadCount {
-    public static void main(String[] args) {
-        // messages with an id above the read cursor are still unread
-        int[] delivered = {1, 2, 3, 4, 5};
-        int readUpTo = 3;
-        int unread = 0;
-        for (int id : delivered) if (id > readUpTo) unread++;
-        System.out.println(unread);
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-```
-
-## 7. Trade-offs
-
-Trade-off ka matlab hai aap ek achhai ke saath ek nuksan maan ke chalte ho. Push client ko turant batata hai aur live connection maangta hai. Cursor pe pull simple hai aur thoda baad mein aata hai. Dono taraf ko bina cost ke 'best' mat kaho. Interviewer cost poochhega. Is lesson ke numbers, 2000 writes aur 2000000 bytes jo har second store hote hain, batate hain kaun si taraf mehengi hai. Yeh WhatsApp ki internal policy nahi hai. Aap assumption ke saath choice bolte ho, isliye kal assumption badle to choice bhi badal sakti hai.
-
-### 7.1 Jo milta hai
-
-padhne wala sirf cursor ke baad ki tail maang sakta hai aur history chhod sakta hai Yeh gain tab dikhta hai jab Us conversation ke cursor ke baad ke messages ki list do. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 2000000 ya 2 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. WhatsApp ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
-
-Gain ko ek sentence mein bolo, phir cost ka intezaar karo. Lambi list of benefits se aap cost chhupaate ho. padhne wala sirf cursor ke baad ki tail maang sakta hai aur history chhod sakta hai Itna kaafi hai. Agla subsection nuksan batata hai. Dono ko ek saath yaad rakho, warna aap ek taraf ke lawyer ban jaate ho.
-
-### 7.2 Jo dena padta hai
-
-bina push channel ke doosra insaan message tabhi dekhega jab woh agli pull kare Is cost ko chhota dikhane ke liye 2000000 ko mat badlo. Agar cost user ko galat result dikhati hai, to woh latency se bhi badi ho sakti hai. Agar cursor ke barabar id ko unread gino, to insaan woh message phir dekhega jo woh padh chuka hai. Bolo kaun sa user is cost ko mehsoos karta hai: Ek insaan ek dost ko chhota text bhej raha hai. Agar koi user mehsoos nahi karta, shayad cost galat choose hui hai aur aap infrastructure ki inconvenience ko product ka nuksan bana rahe ho.
-
-Switch ka rule pehle se likho. product ko message ek second mein dikhana ho chahe reader pull na kare Bina rule ke aap hamesha pehli choice pe atke rahoge, chahe 1000 badal kar 1 ho jaaye. Interview ka aakhri line yeh ho: assumption, choice, cost, aur woh number jispe aap switch karoge. Phir ruko. WhatsApp ka roadmap invent mat karo.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this chat lesson. | Teen kaam is Chat lesson ka functional scope hain.
-line: The lesson assumption says multiply 2000 by 1000 to get 2000000. | Lesson assumption yeh hai ki 2000 ko 1000 se multiply karke 2000000 milta hai.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: Deep dive ka check 2 print karta hai.
-line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: Yeh figures lesson assumption hain, WhatsApp ka private measurement nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
 
 ## Summary
 
-- **1. Requirements.** Functional list ko verb se likho, box se nahi. Ek conversation mein message bhejo. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Us conversation ke cursor ke baad ke messages ki list do. Read cursor aage badhao taaki purane messages unread na rahein. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh WhatsApp ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
-- **2. Estimation.** Paper pe teen lines likho. 2000 ko 1000 se multiply karke 2000000 milta hai. har second 2000 messages aur har message pe 1000 bytes, isliye 2000000 bytes har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. WhatsApp ke andar ki monitoring file se copy nahi hui.
-- **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /messages sender, conversation, aur body store karta hai. GET /conversations/{id}/messages?after= tail deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-- **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Message row mein id, conversation id, sender, body, aur time hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Time tail ko order deta hai jab sirf do ids order samjha na paayein. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-- **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API, message table, aur per-user cursor. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 2000000 hai aur writes 2000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
+- Send tab khatam hota hai jab message row maujood ho, jab phone online ho tab nahi.
+- 200 bytes ke 5000 messages har second 1000000 bytes hain.
+- Unread 55 minus 40 hai, yaani 15. Cursor rakho, 15 rows nahi.
+- Queue inbox update karti hai. Socket push uske upar ek hint hai.
+- Wahi message id do baar likhi jaaye to do messages nahi banne chahiye.
 
-## Practice Questions
+## Practice
 
-1. Lesson assumption ka result kya hai? Pehli quantity 2000 hai, doosri 1000.
-
-:::answer
-**Jawab:** Paper pe 2000 ko 1000 se multiply karke 2000000 milta hai. Unit bytes jo har second store hote hain hai.
-
-1. Pehli quantity 2000 hai.
-2. Doosri quantity 1000 hai.
-3. Hisaab: 2000 ko 1000 se multiply karke 2000000 milta hai.
-4. Yeh bytes jo har second store hote hain hai, users nahi.
-
-**Edges:** Agar pehli quantity 4000 ho jaaye aur doosri 1000 rahe, to naya result 4000000 hai.
-:::
-
-2. Deep dive program UnreadCount.java kya print karta hai, aur woh number kis rule se aata hai?
+1. 5000 guna 200 kya hai?
 
 :::answer
-**Jawab:** Output 2 hai. Rule ko paper pe ek line mein likho.
-
-1. Input: delivered ids 1 2 3 4 5 aur read cursor 3
-2. Rule: Ids 1, 2, 3, 4, 5 pe chalo aur sirf 3 se bade ko gino.
-3. Paper ka result 2 hona chahiye.
-4. Program se milao, program ko pehle answer mat banao.
-
-**Edges:** Agar cursor 5 ho, har id usse chhoti ya barabar hai, isliye unread count 0 hai.
+Is lesson mein message body ke 1000000 bytes per second.
 :::
 
-3. Agar pehli quantity 2000 rahe aur doosri quantity 1 ho jaaye, naya result kya hai?
+2. Unread kya hai jab cursor 40 ho aur latest id 55 ho?
 
 :::answer
-**Jawab:** Doosri quantity badli, isliye operator dubara lagao.
-
-1. Pehli quantity ab bhi 2000 hai.
-2. Doosri quantity ab 1 hai.
-3. Multiply ho to 2000 times 1 = 2000. Divide ho to 2000 / 1 = 2000.
-4. Purana 2000000 tabhi sahi rehta hai jab woh 2000 ke barabar ho.
-
-**Edges:** Peak ko is naye rate mein mat jodna. Peak alag assumption hai.
+15. Yeh subtraction hai, stored unread rows ki ginti nahi.
 :::
 
-4. Client galat input bhejta hai. Kaun sa status, aur retry ka kya matlab hai?
+3. Source of truth kya hai?
 
 :::answer
-**Jawab:** Galat input 400 hai. Same input ka retry bekaar hai.
-
-1. Body khaali hai ya conversation id missing hai.
-2. Status 400 hai.
-3. Same body se retry result nahi badlega.
-4. Client ko input badalna hai.
-
-**Edges:** Agar row missing ho to 400 nahi, 404. Us id ki conversation row nahi hai.
+Message row. Push fail ho sakta hai. Inbox aur agla connect phir bhi cursor se padhte hain.
 :::
 
-5. Read path kis key se row dhoondhta hai?
-
-:::answer
-**Jawab:** Woh key jo client ke paas hoti hai aur unique hoti hai.
-
-1. Primary key message id hai, aur read us conversation ki rows cursor ke baad dhoondhti hai.
-2. Create call yeh key likhti ya wapas karti hai.
-3. Read call isi se lookup karti hai.
-4. Duplicate key insert fail hona chahiye.
-
-**Edges:** Agar client ke paas yeh key nahi hai, to ya index doosre column pe chahiye ya API key wapas kare.
-:::
-
-6. Aap pehli choice kab chhodoge?
-
-:::answer
-**Jawab:** Switch rule ko assumption ke number se jodo.
-
-1. Abhi choice: padhne wala sirf cursor ke baad ki tail maang sakta hai aur history chhod sakta hai
-2. Cost: bina push channel ke doosra insaan message tabhi dekhega jab woh agli pull kare
-3. Switch jab product ko message ek second mein dikhana ho chahe reader pull na kare
-4. Tab tak 2000 aur 2000000 wali assumption pe pehli choice rakho.
-
-**Edges:** Agar 1000 badal kar 1 ho jaaye, switch rule dobara padho. Purana decision automatic nahi rehta.
-:::
-
-## Assignment
-
-Apni copy mein pehli quantity ko 4000 kar do aur doosri quantity 1000 same rakho. Naya result paper pe nikalo, phir estimation program ke numbers badal kar output milao. Deep dive program ko mat chhedo. Neeche ek line likho ki naya result bhi lesson assumption hai, WhatsApp ka traffic nahi, aur switch rule (product ko message ek second mein dikhana ho chahe reader pull na kare) is naye result pe phir se padhna hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Chat ke functional requirements kya hain?
+Recipient ka wait kyun nahi?
 ---
-Teen kaam hain. Ek conversation mein message bhejo. Us conversation ke cursor ke baad ke messages ki list do. Read cursor aage badhao taaki purane messages unread na rahein. Inhe user ke result se check karo, box ke naam se nahi.
-
-Agar pehla kaam chal jaaye aur doosra galat result de, design fail hai. Scalable hona functional requirement nahi hai, kyunki woh load ki baat hai. Yeh WhatsApp ki private feature list nahi hai.
+Unka phone offline ho sakta hai. Sender ki request timeout tak baithti. Durability woh ack hai jo aap imaandari se de sako.
 :::
 
 :::qa
-Lesson assumption ka read rate kaise nikalte ho?
+Queue retry se double delivery kaise rokte ho?
 ---
-Hisaab yeh hai: 2000 ko 1000 se multiply karke 2000000 milta hai. Unit bytes jo har second store hote hain hai. Pehli quantity ka matlab ek message jo conversation mein accept hota hai Program 2000000 print karta hai, paper ke baad.
-
-Yeh WhatsApp ka QPS nahi hai. Peak is number ke andar chhupa hua nahi hai. Assumption badlo to operator dubara lagao, purana 2000000 mat bolna jaise woh ab bhi sach ho. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Inbox write message id se keyed hai. Doosri write id dhoondh leti hai aur naya kuch nahi karti.
 :::
 
 :::qa
-Client galat input bheje to kya karte ho?
+Cursor ek number kyun hai?
 ---
-400 do. Body khaali hai ya conversation id missing hai. Same input se retry bekaar hai, client ko input badalna hai. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-404 alag hai. Us id ki conversation row nahi hai. 500 ko 400 mat banao. Stack trace client ko mat do. Yeh lesson contract hai, WhatsApp ka asli error catalog nahi. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Reader ne us id tak sab dekh liya. Unread latest id tak ka gap hai. Har row pe flag nahi chahiye.
 :::
 
 :::qa
-Primary key kya hai aur kyun?
+Queue kya le jaati hai?
 ---
-Primary key message id hai, aur read us conversation ki rows cursor ke baad dhoondhti hai. Read path isi se row dhoondhta hai, isliye key aur common read ek hi hone chahiye.
-
-Duplicate key pe insert fail hona chahiye. Full table scan 2000000 bytes jo har second store hote hain pe mahanga hai. Yeh WhatsApp ka schema nahi hai. Extra column tabhi jodo jab koi call use padhe.
+Yeh baat ki recipient ko ek message id ke baare mein pata chalna chahiye. Woh message store ki jagah nahi leti.
 :::
 
 :::qa
-Deep dive mein aap kya chalate ho?
+History read ke liye kaun si shard key fit hai?
 ---
-Mushkil hissa un ids ko ginna hai jo read cursor se strictly upar hon, taaki cursor wala message padha hua maana jaaye. Program ka output 2 hai. Ids 1, 2, 3, 4, 5 pe chalo aur sirf 3 se bade ko gino.
-
-Agar cursor ke barabar id ko unread gino, to insaan woh message phir dekhega jo woh padh chuka hai. Yahan naya box mat kholo. Ek mechanism ko paper pe chalao, phir program se milao. Yeh WhatsApp ka internal algorithm nahi hai.
+Conversation id. Ek thread saath rehta hai. User ki inbox list doosra access path hai, aur aapko yeh bolna chahiye.
 :::
 
-:::qa
-Trade-off kya hai?
----
-Push client ko turant batata hai aur live connection maangta hai. Cursor pe pull simple hai aur thoda baad mein aata hai. Gain: padhne wala sirf cursor ke baad ki tail maang sakta hai aur history chhod sakta hai Cost: bina push channel ke doosra insaan message tabhi dekhega jab woh agli pull kare
+## Problems
 
-Switch jab product ko message ek second mein dikhana ho chahe reader pull na kare Assumption 2000 writes aur 2000000 bytes jo har second store hote hain hai. Yeh WhatsApp ki policy nahi hai. Cost ko chhota dikhane ke liye number mat badlo.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

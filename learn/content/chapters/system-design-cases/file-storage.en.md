@@ -1,329 +1,193 @@
 ---
-title: "File Storage"
+title: "File storage"
 slug: file-storage
 section: system-design-cases
-description: "File storage keeps metadata in a database and bytes in chunks, because a large file does not fit in one row. In this lesson a 4 MB file becomes 4 chunks of 1 MB."
-tags: [file-storage, system-design, case-study]
+description: "Twenty uploads of 50 MB are 1000 MB/s. A 50 MB file in 8 MB chunks is 7 chunks."
+tags: ["file-storage","chunks","cdn"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-In this chapter you design an uploaded file stored as chunks with metadata beside it, the way a short interview asks you to. A person is uploading a 4 MB file. The three functional jobs are these. Create file metadata and receive an id. Upload the bytes in chunks. Download the file by id, from the edge when the file is popular. Latency means the wait for one request. Throughput means how many jobs finish in one second. A shard means one slice of the data, a replica means a copy of that data, and idempotency means a repeated request does not do the work twice. You will use those words in this case only when they are part of the design. This is not an internal system from Google.
+A 50 MB file should not pass through your API process. That process would move 1000 MB every second in this lesson and do nothing else useful. The bytes belong in object storage. The API belongs on the small record that says which chunks make the file.
 
-The numbers are a lesson assumption. multiply 50 by 4 to get 200. The unit is megabytes per second. The first quantity means one upload The second quantity means 4 MB, the average size in this lesson The deep dive has a separate number, 4. A 4 MB file split by 1 MB chunks needs 4 chunks, rounding up. Do not attach these to private Google traffic. You can compute them on paper, and the program is the checkpoint. The seven sections stay in this order: requirements, estimation, API, data model, high-level design, deep dive, and trade-offs.
+Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+
+## Requirements
+
+Upload a file in pieces so a failed connection can resume. Download the finished file. Know when the file is complete. A public file can be cached at the edge. A private file cannot be a permanent public URL. Do not design photo filters here.
+
+## Estimates
+
+20 uploads a second times 50 MB is 1000 MB/s of ingress. An 8 MB chunk means a 50 MB file is 7 chunks, because 6 chunks are 48 MB and the last holds the remaining 2 MB. The manifest is tiny next to the bytes. Size object storage for 1000 MB/s and the database for 20 manifest writes a second, not for 1000 MB/s of rows.
+
+| Assumption | Value |
+| --- | --- |
+| Uploads per second | 20 |
+| Megabytes per file | 50 |
+| Megabytes per second | 1000 |
+| Chunk size in MB | 8 |
+| Chunks per file | 7 |
+
+A retry of one chunk is 8 MB again, not another 50 MB, if the client only resends the missing piece. That is why chunks exist.
+
+## High-level design
+
+The client uploads chunks to object storage. The API writes a manifest: file id, chunk count, checksums, and whether the set is complete. Downloads of a public file go to a CDN in front of object storage.
 
 :::diagram
-title: Bytes and metadata live apart
-caption: The metadata row stores the id and the owner. The bytes live in the object store, addressed by that id. A listing reads metadata, not every byte.
-lane: client | metadata service | object id
-lane: client | object store | bytes
+title: Chunks to object storage, manifest in the database
+caption: The client uploads chunks straight to object storage. The database stores the manifest. A finished public file is served from the CDN. The API does not proxy the bytes.
+lane: client | object storage chunks
+lane: client | API | manifest database
+lane: download | CDN | object storage
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements split in two, and the first part is functional, meaning which jobs a person can finish. For an uploaded file stored as chunks with metadata beside it there are three jobs. Create file metadata and receive an id. Upload the bytes in chunks. Download the file by id, from the edge when the file is popular. If the first job passes and the second returns the wrong result, the product is broken, even when the machines are up. The second part is non-functional: how long, how much load, and which mistake you refuse. A failed chunk should resume without sending the whole file again. This is not a private requirements list from Google. It is the scope of the lesson, so you do not add a microservice tour outside this scope yet.
+Seven chunk keys for one file, named by file id and index, so a resume asks which indexes are missing instead of starting over. The manifest row flips to complete only when every index has a checksum. Until then a download returns 409 or 404, not a partial file pretending to be whole. Object storage holds the bytes and can be the same system that a CDN fills from. Do not stream the 50 MB through the API. Give the client a direct upload for each chunk. A private file gets a short-lived URL after an authorization check. A long public CDN cache of a private object is a leak. Deletes remove the manifest and the chunk keys. A CDN purge lags, so a deleted public file can still be fetched until the edge drops it. Say that lag.
 
-### 1.1 Functional jobs
+## Trade-offs
 
-Write the functional list as verbs, not as boxes. Create file metadata and receive an id. Without that, you start choosing a database while the question is what the person receives. Upload the bytes in chunks. Download the file by id, from the edge when the file is popular. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Google feature announcement, because we are building a small lesson system.
+Smaller chunks resume faster and multiply requests. Larger chunks waste more on a retry and finish in fewer calls. A direct-to-storage upload takes load off the API and means the API must verify checksums instead of seeing the bytes. A CDN makes public downloads cheap and makes delete slow to become true everywhere.
 
-A wrong functional answer is 'the system should scale.' That is a non-functional line, not a job. A job is something you can demo: a 4 MB file and a 1 MB chunk size produce 4 chunks. Without a demo, a requirement is a wish. So you also keep an example input and an example output in mind, even if you write them in the API section. If the demo shows the wrong output, you cannot repair it by adding servers. Correct result first, then load.
 
-### 1.2 Non-functional limits
-
-Non-functional lines need a number, or they are slogans. A failed chunk should resume without sending the whole file again. This lesson assumes 50 uploads a second at 4 MB each. marking the file complete when a chunk is still missing. Latency means the wait for one request. Throughput means how many jobs finish in one second. Do not melt both into the word fast. There is no private Google SLA here. The number will come from the next section's lesson assumption, so here you name the unit and there you multiply.
-
-Another non-functional point is availability, but do not leave it half-said with a partition story before the CAP ideas are in place. In this case it is enough that This lesson assumes 50 uploads a second at 4 MB each. Do not invent a percent uptime and attribute it to Google. Say lesson assumption, and say the condition where you accept a failure. The difference between failing open and failing closed belongs in the deep dive or the trade-off. Here, write which wrong result the person must not see.
-
-## 2. Estimation
-
-The first sentence of an estimation is the assumption, not a dashboard. The first quantity means one upload The second quantity means 4 MB, the average size in this lesson The lesson assumption says: multiply 50 by 4 to get 200. The result is 200 megabytes per second. The program prints 200. This is not Google traffic. Do not turn 200 into a headcount without a unit. Throughput is a rate, not a census.
-
-### 2.1 Compute on paper
-
-On paper write three lines. multiply 50 by 4 to get 200. 50 uploads each second at 4 MB each, so 200 MB each second. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Google.
-
-If the first quantity doubles to 100 and the second stays 4, the new result is 400. Remembering the old 200 is useless once the assumption changes. So remember the formula, not a recited output. A peak would be a separate assumption. The number in this lesson is the straight arithmetic you were given. Do not quietly hide a peak inside 200.
-
-### 2.2 Check with the program
-
-The program is worth trusting only after you have the same number on paper. 50 uploads each second at 4 MB each, so 200 MB each second. The output 200 is a checkpoint, not a revelation. If you run the program first and memorize the number, you will freeze on the next assumption. Read the comment. It states the lesson assumption. The name Google is not a claim inside that comment.
-
-The second program, FileChunks.java, is not a substitute for the estimation. It computes the deep-dive number 4. Do not add the two outputs unless the units match. 200 and 4 answer different questions. So only the first program sits in the estimation section. The second comes later, after you have explained the mechanism.
-
-This program runs one estimation sum for an uploaded file stored as chunks with metadata beside it. The lesson assumption is: 50 uploads each second at 4 MB each, so 200 MB each second. The output is 200. This is not a private Google QPS or storage figure, because the numbers are fixed in the source so you can match them on paper. There is no input prompt. You put the unit back in the sentence. The program prints only the integer result.
-
-```java UploadMbps.java run
-public class UploadMbps {
-    public static void main(String[] args) {
-        // lesson assumption: 50 uploads per second at 4 MB each
-        long mbPerSec = 50L * 4;
-        System.out.println(mbPerSec);
-    }
-}
-```
-
-**Expected output**
-
-```output
-200
-```
-
-## 3. API
-
-An API is made of resource names, not of verbs stuffed into the path. The two calls in this case are these. POST /files creates metadata. PUT uploads one chunk. GET /files/{id} downloads. The status code tells the client what to do next. 400 means the declared size is missing. 404 means that file id does not exist. Do not put a secret in the path, because logs keep the URL. This is not a real public API document from Google. It is a small lesson contract, so two calls are enough.
-
-### 3.1 Two resources
-
-Do not glue create and read onto one path where the method difference disappears. POST /files creates metadata. PUT uploads one chunk. GET /files/{id} downloads. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-
-The response should carry the fields the client needs for the next step, not the entire row. The client needs the file id and which chunk indexes are still missing. Stuffing extra fields makes an internal column public, and you cannot remove it later. A page or a cursor is needed when a list is long. In this case, chunk indexes are a short sequence, returned as the missing set, not a public catalog. All of this is a lesson contract. Do not guess the shape of Google's production JSON.
-
-### 3.2 Bad input and a missing row
-
-Do not merge 400 and 404 into one word, error. 400 means the declared size is missing. 404 means that file id does not exist. On a 400, a retry with the same input is useless. On a 404, a retry is useless until someone creates the resource. 500 means the server itself broke. Do not disguise it as 400, because the client cannot beat a 500 by fixing input. This lesson is not counting 500s. It is keeping the client's mistakes separate.
-
-Keep a short code and one sentence in the body that names the next action. The declared size is missing. No file row exists for that id. Do not give the client a stack trace. A stack trace reveals an internal path and does not tell the person the next step. Idempotency, meaning a repeated request does not do the work twice, is a separate API rule. Mention it when a write can be retried. In this case the retry risk on the write is: a retried chunk upload with the same index replaces that chunk instead of adding a second copy of the bytes in the metadata.
-
-## 4. Data model
-
-The data model is the rows the two API calls stand on. A file row holds id, name, size, and owner. A chunk row holds file id, index, and the byte location. A replica would be a second byte copy, not a second metadata row. The primary key is the column that keeps one row distinct from another. The file id is the primary key. Chunks are found by file id plus index. Without a key you will treat two rows as one, or one row as two. This is not a schema dump from Google. It is the smallest table for the lesson, so add a column only when some call reads it.
-
-### 4.1 Which row
-
-Map the row to the API. The create call inserts the row. The read call finds that row by key. A file row holds id, name, size, and owner. A chunk row holds file id, index, and the byte location. A replica would be a second byte copy, not a second metadata row. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. A completed time is set only when every chunk index from 0 to n-1 exists. Keep names plain. A clever abbreviation will stall you next week.
-
-Do not stuff two facts into one row when their lives differ. Metadata is small and queried often. Bytes are large and should not sit in the metadata row. Different lives means one fact updates and the other does not. Keep them in one row and you get locks and stale data together. This lesson stops at one primary table so the picture stays small. Name a second table when a list starts hiding inside the first row.
-
-### 4.2 Key and lookup
-
-When you choose the key, ask whether the read path has that value. The file id is the primary key. Chunks are found by file id plus index. If the client has only a different identifier, you either add a second index or the API must return the first key. The difference between a random key and a sequential key belongs in the deep dive when order or guessability matters. Here, the key must be unique. A duplicate key should fail the insert, not silently create a second row.
-
-Do not make the lookup a full table scan. At 200 megabytes per second, a scan is expensive, because every read touches every row. An index on the key takes you straight to the row. That idea belongs to the SQL course. This is only a reminder. If you choose the wrong key, the index lands on the wrong column and the read path gets slow. So the key and the most common read should be the same.
-
-## 5. High-level design
-
-A high-level design should fit in three boxes, or you will get lost in detail. The three boxes are the metadata API, the object store for bytes, and the edge for popular downloads. Write path: create the metadata row, upload chunks, and mark complete when the count matches. The read path reads that same data by key, and if there is a cache box it looks there first. Do not say 'then magic happens' on the line between boxes. 200 megabytes per second sit on the read path, and writes are 50 per second. This is not an architecture diagram from Google.
-
-### 5.1 Three boxes
-
-Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the metadata API, the object store for bytes, and the edge for popular downloads. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 200 and writes are 50, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-
-Say failure with the box. If the store is down, writes stop. If the service is down, the client gets a 500, not a 400. If the cache is down, the read can fall through to the store, more slowly, if you wrote it that way. If one chunk upload fails, the other chunks stay, and the client retries only the missing index. Without that line you drew only the happy path. That is the interviewer's next question.
-
-### 5.2 Write path and read path
-
-Say the write path as numbered steps. create the metadata row, upload chunks, and mark complete when the count matches. Validation should stop at The declared size is missing. and should not reach the store. The read path is the reverse: take the key, load the row, and if it is missing, No file row exists for that id. Show the two paths as separate arrows. One arrow will mix create and the later read.
-
-Do not make the read path as heavy as the write path. Reads are 4 times the writes in this assumption, so their path should be short. If every read asks another service for permission, you created 200 extra calls. A download of a hot file should hit the edge, not pull every byte from the origin. Keep a permission check or an extra lookup only when the wrong result would otherwise reach the person. Otherwise do it once on the write path and store the result in the row.
-
-## 6. Deep dive
-
-The deep dive stops at the one place the design can break. The hard part is counting how many chunks a file needs, rounding up so a remainder still gets a chunk. The program computes this part's number, 4. A 4 MB file split by 1 MB chunks needs 4 chunks, rounding up. Do not draw the other boxes again here. The interviewer accepted the high-level picture. Now they want to see you run one mechanism in steps. This is not a claim about an internal Google algorithm.
-
-### 6.1 The one mechanism
-
-The hard part is counting how many chunks a file needs, rounding up so a remainder still gets a chunk. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 4. chunks equals (fileMb + chunkMb - 1) / chunkMb. 4 plus 1 minus 1, divided by 1, is 4. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-
-Tie the risk to a number. Integer division of 4 by 1 is fine, but a 5 MB file with 2 MB chunks is 3 chunks, and a plain 5/2 equals 2 drops the tail. If the risk is rare, say how rare, using the lesson assumption, not the phrase 'sometimes'. If you hide the risk and only show the happy number 4, the interviewer will ask for the edge and you will have no line ready. Write the edge now. It returns in the practice.
-
-### 6.2 Check the number
-
-A 4 MB file split by 1 MB chunks needs 4 chunks, rounding up. Write this walk before the program. The output 4 means something only if you can say which line produced it. If the code has a loop, write one iteration on paper, not all of them, until the pattern shows. Then match the full output. This is not a screenshot of a Google production metric.
-
-If the output does not match, check the assumption, then the operator. An off-by-one usually appears when you ignore a remainder or treat a boundary as inclusive by mistake. A 5 MB file with 2 MB chunks needs 3, because (5 + 2 - 1) / 2 = 3. Do not edit the program until the paper gives the same wrong number. Otherwise you are turning the code into an answer key.
-
-This second program computes the deep-dive number: A 4 MB file split by 1 MB chunks needs 4 chunks, rounding up. The output is 4. This is also a lesson assumption, not a measured production counter from Google. Run the same steps on paper first, then match stdout. The file is one public class, with a comment, and it ends by itself.
-
-```java FileChunks.java run
-public class FileChunks {
-    public static void main(String[] args) {
-        // a 4 MB file split into 1 MB chunks
-        int fileMb = 4;
-        int chunkMb = 1;
-        int chunks = (fileMb + chunkMb - 1) / chunkMb;
-        System.out.println(chunks);
-    }
-}
-```
-
-**Expected output**
-
-```output
-4
-```
-
-## 7. Trade-offs
-
-A trade-off means you accept a loss along with a gain. Small chunks resume easily and create more metadata. One big blob is simple and must restart from the first byte. Do not call either side best without a cost. The interviewer will ask for the cost. The lesson numbers, 50 writes and 200 megabytes per second, show which side is expensive. This is not an internal policy of Google. You state the choice with the assumption, so if the assumption changes tomorrow the choice can change too.
-
-### 7.1 What you gain
-
-a failed upload retries one chunk, not the whole 4 MB The gain shows up when Upload the bytes in chunks. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 200 or to 4. Do not write a gain you cannot justify with a number. Do not say that Google made this choice. You do not have that fact.
-
-Say the gain in one sentence, then wait for the cost. A long list of benefits hides the cost. a failed upload retries one chunk, not the whole 4 MB That is enough. The next subsection names the loss. Keep both in mind, or you become a lawyer for one side.
-
-### 7.2 What you give up
-
-you store a chunk row per piece, here 4 rows for one file Do not change 200 just to make this cost look small. If the cost shows the person a wrong result, it can be larger than latency. Integer division of 4 by 1 is fine, but a 5 MB file with 2 MB chunks is 3 chunks, and a plain 5/2 equals 2 drops the tail. Say which person feels the cost: A person is uploading a 4 MB file. If no person feels it, you may have chosen the wrong cost and you are turning an infrastructure inconvenience into a product loss.
-
-Write the switch rule in advance. files are tiny and the metadata of chunks costs more than resending the file Without a rule you stay stuck on the first choice, even if 4 changes to 1. The last interview line is: assumption, choice, cost, and the number where you would switch. Then stop. Do not invent a roadmap for Google.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this file storage lesson. | The three jobs are the functional scope.
-line: The lesson assumption says multiply 50 by 4 to get 200. | Say the lesson assumption as multiply 50 by 4 to get 200.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 4.
-line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private Google measurement.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Requirements.** Write the functional list as verbs, not as boxes. Create file metadata and receive an id. Without that, you start choosing a database while the question is what the person receives. Upload the bytes in chunks. Download the file by id, from the edge when the file is popular. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Google feature announcement, because we are building a small lesson system.
-- **2. Estimation.** On paper write three lines. multiply 50 by 4 to get 200. 50 uploads each second at 4 MB each, so 200 MB each second. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Google.
-- **3. API.** Do not glue create and read onto one path where the method difference disappears. POST /files creates metadata. PUT uploads one chunk. GET /files/{id} downloads. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-- **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. A file row holds id, name, size, and owner. A chunk row holds file id, index, and the byte location. A replica would be a second byte copy, not a second metadata row. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. A completed time is set only when every chunk index from 0 to n-1 exists. Keep names plain. A clever abbreviation will stall you next week.
-- **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the metadata API, the object store for bytes, and the edge for popular downloads. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 200 and writes are 50, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
+- 20 files of 50 MB are 1000 MB/s. Those bytes do not pass through the API.
+- An 8 MB chunk size makes a 50 MB file 7 chunks.
+- The manifest in the database says when every chunk is present.
+- Public downloads use a CDN. Private files use a short-lived URL.
+- A delete is late at the edge. Say that lag.
 
-## Practice Questions
+## Practice
 
-1. What is the lesson-assumption result? The first quantity is 50 and the second is 4.
-
-:::answer
-**Answer:** On paper, multiply 50 by 4 to get 200. The unit is megabytes per second.
-
-1. The first quantity is 50.
-2. The second quantity is 4.
-3. Arithmetic: multiply 50 by 4 to get 200.
-4. This is megabytes per second, not users.
-
-**Edges:** If the first quantity doubles to 100 and the second stays 4, the new result is 400.
-:::
-
-2. What does the deep-dive program FileChunks.java print, and which rule produces that number?
+1. What is 20 times 50?
 
 :::answer
-**Answer:** The output is 4. Write the rule in one line on paper.
-
-1. Input: file 4 MB and chunk 1 MB
-2. Rule: chunks equals (fileMb + chunkMb - 1) / chunkMb. 4 plus 1 minus 1, divided by 1, is 4.
-3. The paper result should be 4.
-4. Match the program. Do not treat the program as the first answer.
-
-**Edges:** A 5 MB file with 2 MB chunks needs 3, because (5 + 2 - 1) / 2 = 3.
+1000 megabytes per second of upload, aimed at object storage.
 :::
 
-3. If the first quantity stays 50 and the second quantity becomes 1, what is the new result?
+2. Why 7 chunks?
 
 :::answer
-**Answer:** The second quantity changed, so apply the operator again.
-
-1. The first quantity is still 50.
-2. The second quantity is now 1.
-3. A multiply gives 50 times 1 = 50. A divide gives 50 / 1 = 50.
-4. The old 200 stays right only when it already equals 50.
-
-**Edges:** Do not add a peak into this new rate. A peak is a separate assumption.
+Six chunks of 8 MB are 48 MB. The last chunk holds the remaining 2 MB. The file is not complete at 6.
 :::
 
-4. The client sends bad input. Which status, and what does a retry mean?
+3. What does the API store?
 
 :::answer
-**Answer:** Bad input is 400. A retry with the same input is useless.
-
-1. The declared size is missing.
-2. The status is 400.
-3. A retry with the same body will not change the result.
-4. The client has to change the input.
-
-**Edges:** If the row is missing, that is not 400. It is 404. No file row exists for that id.
+The manifest: ids, checksums, and completeness. Not the 50 MB body.
 :::
 
-5. Which key does the read path use to find the row?
-
-:::answer
-**Answer:** The key the client has, and the key that is unique.
-
-1. The file id is the primary key. Chunks are found by file id plus index.
-2. The create call writes this key or returns it.
-3. The read call looks up with it.
-4. A duplicate key should fail the insert.
-
-**Edges:** If the client does not have this key, you need an index on another column or the API must return the key.
-:::
-
-6. When would you drop the first choice?
-
-:::answer
-**Answer:** Tie the switch rule to a number in the assumption.
-
-1. Current choice: a failed upload retries one chunk, not the whole 4 MB
-2. Cost: you store a chunk row per piece, here 4 rows for one file
-3. Switch when files are tiny and the metadata of chunks costs more than resending the file
-4. Until then, keep the first choice on the assumption of 50 and 200.
-
-**Edges:** If 4 changes to 1, read the switch rule again. The old decision does not stay automatically.
-:::
-
-## Assignment
-
-In your copy, change the first quantity to 100 and keep the second quantity 4 the same. Compute the new result on paper, then change the estimation program's numbers and match the output. Leave the deep-dive program alone. Under that, write one line that the new result is still a lesson assumption, not Google traffic, and that the switch rule (files are tiny and the metadata of chunks costs more than resending the file) must be read again at this new result.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are the functional requirements for File Storage?
+What does a URL shortener cache?
 ---
-There are three jobs. Create file metadata and receive an id. Upload the bytes in chunks. Download the file by id, from the edge when the file is popular. Check them by the person's result, not by the name of a box.
-
-If the first job works and the second returns the wrong result, the design has failed. Being scalable is not a functional requirement, because that is a statement about load. This is not a private feature list from Google.
+The short code to the long URL. A hit returns 302 without the database. The database remains the source, sharded by the code.
 :::
 
 :::qa
-How do you compute the lesson-assumption read rate?
+How big is base62 length 6?
 ---
-The arithmetic is: multiply 50 by 4 to get 200. The unit is megabytes per second. The first quantity means one upload The program prints 200 after you have the same figure on paper.
-
-This is not a Google QPS. A peak is not hidden inside this number. If the assumption changes, apply the operator again. Do not keep saying the old 200 as if it were still true.
+56800235584 codes. This lesson creates about 3.15 billion a year at 100 a second, so length 6 lasts and length 5 does not.
 :::
 
 :::qa
-What do you do when the client sends bad input?
+Why is a rate limit not in the API process?
 ---
-Return 400. The declared size is missing. A retry with the same input is useless. The client must change the input. Keep the lesson assumption next to this answer, and do not present it as a private company fact.
-
-404 is different. No file row exists for that id. Do not disguise a 500 as a 400. Do not send a stack trace to the client. This is a lesson contract, not a real error catalog from Google.
+A second process would grant a second budget. The token spend is one atomic update in a shared store. Ten million keys at 64 bytes are 640000000 bytes.
 :::
 
 :::qa
-What is the primary key, and why?
+How do you count unread chat?
 ---
-The file id is the primary key. Chunks are found by file id plus index. The read path finds the row with it, so the key and the common read should be the same thing.
-
-An insert with a duplicate key should fail. A full table scan is expensive at 200 megabytes per second. This is not a Google schema. Add a column only when some call reads it.
+Latest message id minus the reader's cursor. 55 minus 40 is 15. You do not store 15 unread rows.
 :::
 
 :::qa
-What do you run in the deep dive?
+When do you stop fanning out a feed?
 ---
-The hard part is counting how many chunks a file needs, rounding up so a remainder still gets a chunk. The program output is 4. chunks equals (fileMb + chunkMb - 1) / chunkMb. 4 plus 1 minus 1, divided by 1, is 4.
-
-Integer division of 4 by 1 is fine, but a 5 MB file with 2 MB chunks is 3 chunks, and a plain 5/2 equals 2 drops the tail. Do not open a new box here. Run one mechanism on paper, then match the program. This is not an internal algorithm from Google.
+At the lesson cutoff of 10000 followers. Below that, 100 posts times 400 followers is 40000 writes a second. Above that, the read pulls the celebrity.
 :::
 
 :::qa
-What is the trade-off?
+What is 100 events times 3 channels?
 ---
-Small chunks resume easily and create more metadata. One big blob is simple and must restart from the first byte. Gain: a failed upload retries one chunk, not the whole 4 MB Cost: you store a chunk row per piece, here 4 rows for one file
-
-Switch when files are tiny and the metadata of chunks costs more than resending the file The assumption is 50 writes and 200 megabytes per second. This is not a Google policy. Do not change the number to make the cost look small.
+300 notification jobs a second. A repeated event id sends once. One channel's failure does not retry the channel that succeeded.
 :::
 
+:::qa
+How many location writes do 10000 drivers make?
+---
+2000 a second if each reports every 5 seconds. Match reads a cell and its neighbors, then one conditional assign.
+:::
+
+:::qa
+Who carries 40 Gbps of video?
+---
+The CDN. 10000 plays at 4 Mbps is 40 Gbps. The origin stores renditions. A stall steps to 1.5 Mbps.
+:::
+
+:::qa
+How many ledger lines do three payment retries write?
+---
+One, for one idempotency key. The line is append-only and commits with the outbox row. Recompute it if the lesson assumption changes.
+:::
+
+:::qa
+What does autocomplete read on a keystroke?
+---
+Memory, or a cache of hot prefixes. 2000 queries times 5 suggestions is 10000 slots a second. The frequency log is rebuilt on a schedule.
+:::
+
+:::qa
+Where does cache key 42 go?
+---
+Node 2 of 4, because 42 modulo 4 is 2. A replica can serve it and can be behind. 50000 gets of 1000 bytes are 50 MB/s.
+:::
+
+:::qa
+How do you sell the last unit?
+---
+A conditional update that changes a row only when stock is at least 1. 200 orders times 3 items is 600 item rows a second. Zero rows means do not sell.
+:::
+
+:::qa
+How many chunks are in a 50 MB file?
+---
+7, at 8 MB each, because 48 MB plus a 2 MB tail. Twenty such uploads are 1000 MB/s into object storage, not through the API.
+:::
+
+:::qa
+What is a lesson assumption?
+---
+An input you wrote down so someone else can change it and recompute. None of these rates are a company's measured traffic.
+:::
+
+:::qa
+What does the diagram have to show?
+---
+Boxes for processes and stores, arrows for requests or messages. The deep dive then names the cache, queue, shard, CDN, or conditional write that fails first.
+:::
+
+:::qa
+What do you say after the number?
+---
+The unit, the factors, and the trade-off. A faster read that can be stale, a shard that makes the other query ask every machine, a CDN that makes delete late.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

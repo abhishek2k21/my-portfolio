@@ -1,329 +1,126 @@
 ---
-title: Notifications
+title: "Notifications"
 slug: notifications
 section: system-design-cases
-description: "A notification sends one order event on the channels the user allowed, because each channel fails differently. The same event id a second time does not send again."
-tags: [notifications, system-design, case-study]
+description: "One event becomes one job per channel. A repeated event id sends once."
+tags: ["notifications","queue","dedupe"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-In this chapter you design an order event delivered on the channels a user allowed, the way a short interview asks you to. A person is waiting to hear that an order moved. The three functional jobs are these. Accept an order event. Read which channels that user allowed. Record a delivery attempt and skip an event id already sent. Latency means the wait for one request. Throughput means how many jobs finish in one second. A shard means one slice of the data, a replica means a copy of that data, and idempotency means a repeated request does not do the work twice. You will use those words in this case only when they are part of the design. This is not an internal system from Swiggy.
+The thing that happened, an order shipped, is not the same as the three messages you might send about it. If the API sends email itself, a slow mailbox holds up the request, and a retry sends a second email. Split the fact from the sends. Remember the event id so the retry is boring.
 
-The numbers are a lesson assumption. multiply 300 by 3 to get 900. The unit is channel jobs per second. The first quantity means one order event accepted The second quantity means one channel job, and this lesson uses 3 channels The deep dive has a separate number, 3. The ids e1, e1, e2, e3, e2 contain 3 distinct values, so 3 sends happen. Do not attach these to private Swiggy traffic. You can compute them on paper, and the program is the checkpoint. The seven sections stay in this order: requirements, estimation, API, data model, high-level design, deep dive, and trade-offs.
+Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+
+## Requirements
+
+Accept an event once. Deliver it on the channels the user allows, such as push and email. A repeated event id must not notify twice. A failed channel retries without blocking the channel that already succeeded. The API returns when the event is stored, not when every phone has displayed it.
+
+## Estimates
+
+100 events a second and 3 channels is 300 channel jobs a second. That is the queue's arrival rate, not 100. Each job is small. The cost is the external send, which you do not pretend is instant. Dedupe state is one row or one key per event id for the retry window.
+
+| Assumption | Value |
+| --- | --- |
+| Events per second | 100 |
+| Channels per event | 3 |
+| Jobs per second | 300 |
+| Duplicate deliveries of one id | 1 send |
+
+If you add a fourth channel, jobs become 400 a second. Change the 3 before you change the worker count.
+
+## High-level design
+
+The API writes the event and enqueues work. Workers pull by channel. A dedupe store sits beside the workers so a second copy of the same id stops.
 
 :::diagram
-title: One event, two channels
-caption: One event can go to push and to email. Those are separate sends. A failure in email does not by itself undo the push.
-lane: event | notification service | push
-lane: notification service | email
+title: One event, a job per channel
+caption: The API records the event and returns. A queue feeds a worker per channel. A second delivery of the same event id does not send again.
+lane: API | event store | queue
+lane: queue | push worker
+lane: queue | email worker
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements split in two, and the first part is functional, meaning which jobs a person can finish. For an order event delivered on the channels a user allowed there are three jobs. Accept an order event. Read which channels that user allowed. Record a delivery attempt and skip an event id already sent. If the first job passes and the second returns the wrong result, the product is broken, even when the machines are up. The second part is non-functional: how long, how much load, and which mistake you refuse. A duplicate event must not buzz the phone twice. This is not a private requirements list from Swiggy. It is the scope of the lesson, so you do not add a microservice tour outside this scope yet.
+Store the event id first. The queue message names the event and the channel. The worker sends, then marks that pair done. If the process dies after the send and before the mark, a retry might send twice, so the mark has to be attempted before the send when the provider can accept an idempotency key, or the provider's own id must be checked. At least record the event id in a set that the second worker reads first. Do not let the email worker's failure requeue the push. Separate messages. A user preference is read at send time so an opt-out after the event still stops the email.
 
-### 1.1 Functional jobs
+## Trade-offs
 
-Write the functional list as verbs, not as boxes. Accept an order event. Without that, you start choosing a database while the question is what the person receives. Read which channels that user allowed. Record a delivery attempt and skip an event id already sent. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Swiggy feature announcement, because we are building a small lesson system.
+Returning at store time makes the API fast and the user may see the email later. Returning after every channel makes the API as slow as the slowest provider. Dedupe storage costs a key per event and saves a duplicate ding. Skipping dedupe is cheaper until the first retry.
 
-A wrong functional answer is 'the system should scale.' That is a non-functional line, not a job. A job is something you can demo: feed ids e1, e1, e2, e3, e2 and send only 3. Without a demo, a requirement is a wish. So you also keep an example input and an example output in mind, even if you write them in the API section. If the demo shows the wrong output, you cannot repair it by adding servers. Correct result first, then load.
-
-### 1.2 Non-functional limits
-
-Non-functional lines need a number, or they are slogans. A duplicate event must not buzz the phone twice. This lesson turns one event into 3 channel jobs. sending the same event id on a second delivery. Latency means the wait for one request. Throughput means how many jobs finish in one second. Do not melt both into the word fast. There is no private Swiggy SLA here. The number will come from the next section's lesson assumption, so here you name the unit and there you multiply.
-
-Another non-functional point is availability, but do not leave it half-said with a partition story before the CAP ideas are in place. In this case it is enough that This lesson turns one event into 3 channel jobs. Do not invent a percent uptime and attribute it to Swiggy. Say lesson assumption, and say the condition where you accept a failure. The difference between failing open and failing closed belongs in the deep dive or the trade-off. Here, write which wrong result the person must not see.
-
-## 2. Estimation
-
-The first sentence of an estimation is the assumption, not a dashboard. The first quantity means one order event accepted The second quantity means one channel job, and this lesson uses 3 channels The lesson assumption says: multiply 300 by 3 to get 900. The result is 900 channel jobs per second. The program prints 900. This is not Swiggy traffic. Do not turn 900 into a headcount without a unit. Throughput is a rate, not a census.
-
-### 2.1 Compute on paper
-
-On paper write three lines. multiply 300 by 3 to get 900. 300 events each second and 3 channel jobs for each event, so 900 jobs each second. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Swiggy.
-
-If the first quantity doubles to 600 and the second stays 3, the new result is 1800. Remembering the old 900 is useless once the assumption changes. So remember the formula, not a recited output. A peak would be a separate assumption. The number in this lesson is the straight arithmetic you were given. Do not quietly hide a peak inside 900.
-
-### 2.2 Check with the program
-
-The program is worth trusting only after you have the same number on paper. 300 events each second and 3 channel jobs for each event, so 900 jobs each second. The output 900 is a checkpoint, not a revelation. If you run the program first and memorize the number, you will freeze on the next assumption. Read the comment. It states the lesson assumption. The name Swiggy is not a claim inside that comment.
-
-The second program, NotifyDedupe.java, is not a substitute for the estimation. It computes the deep-dive number 3. Do not add the two outputs unless the units match. 900 and 3 answer different questions. So only the first program sits in the estimation section. The second comes later, after you have explained the mechanism.
-
-This program runs one estimation sum for an order event delivered on the channels a user allowed. The lesson assumption is: 300 events each second and 3 channel jobs for each event, so 900 jobs each second. The output is 900. This is not a private Swiggy QPS or storage figure, because the numbers are fixed in the source so you can match them on paper. There is no input prompt. You put the unit back in the sentence. The program prints only the integer result.
-
-```java NotifyJobs.java run
-public class NotifyJobs {
-    public static void main(String[] args) {
-        // lesson assumption: 300 events per second, each copied to 3 channels
-        System.out.println(300 * 3);
-    }
-}
-```
-
-**Expected output**
-
-```output
-900
-```
-
-## 3. API
-
-An API is made of resource names, not of verbs stuffed into the path. The two calls in this case are these. POST /events accepts an event id and a user. GET /preferences returns the allowed channels. The status code tells the client what to do next. 400 means the event id or the user is missing. 404 means that user has no preference row yet. Do not put a secret in the path, because logs keep the URL. This is not a real public API document from Swiggy. It is a small lesson contract, so two calls are enough.
-
-### 3.1 Two resources
-
-Do not glue create and read onto one path where the method difference disappears. POST /events accepts an event id and a user. GET /preferences returns the allowed channels. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-
-The response should carry the fields the client needs for the next step, not the entire row. The caller needs to know the event was accepted, not the full provider response. Stuffing extra fields makes an internal column public, and you cannot remove it later. A page or a cursor is needed when a list is long. In this case, preferences are a small fixed set, not a paged list. All of this is a lesson contract. Do not guess the shape of Swiggy's production JSON.
-
-### 3.2 Bad input and a missing row
-
-Do not merge 400 and 404 into one word, error. 400 means the event id or the user is missing. 404 means that user has no preference row yet. On a 400, a retry with the same input is useless. On a 404, a retry is useless until someone creates the resource. 500 means the server itself broke. Do not disguise it as 400, because the client cannot beat a 500 by fixing input. This lesson is not counting 500s. It is keeping the client's mistakes separate.
-
-Keep a short code and one sentence in the body that names the next action. The event id or the user id is missing. No preference row exists for that user. Do not give the client a stack trace. A stack trace reveals an internal path and does not tell the person the next step. Idempotency, meaning a repeated request does not do the work twice, is a separate API rule. Mention it when a write can be retried. In this case the retry risk on the write is: the queue can deliver the same event twice, which is why the id must be stored.
-
-## 4. Data model
-
-The data model is the rows the two API calls stand on. An event row holds the event id, the user, and a status. A preference row holds the user and the channels. The primary key is the column that keeps one row distinct from another. The primary key is the event id, because dedupe looks up that id. Without a key you will treat two rows as one, or one row as two. This is not a schema dump from Swiggy. It is the smallest table for the lesson, so add a column only when some call reads it.
-
-### 4.1 Which row
-
-Map the row to the API. The create call inserts the row. The read call finds that row by key. An event row holds the event id, the user, and a status. A preference row holds the user and the channels. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. A created time explains retry delay, but the id alone decides the duplicate. Keep names plain. A clever abbreviation will stall you next week.
-
-Do not stuff two facts into one row when their lives differ. The preference changes when the user edits it. The event row is written once. Different lives means one fact updates and the other does not. Keep them in one row and you get locks and stale data together. This lesson stops at one primary table so the picture stays small. Name a second table when a list starts hiding inside the first row.
-
-### 4.2 Key and lookup
-
-When you choose the key, ask whether the read path has that value. The primary key is the event id, because dedupe looks up that id. If the client has only a different identifier, you either add a second index or the API must return the first key. The difference between a random key and a sequential key belongs in the deep dive when order or guessability matters. Here, the key must be unique. A duplicate key should fail the insert, not silently create a second row.
-
-Do not make the lookup a full table scan. At 900 channel jobs per second, a scan is expensive, because every read touches every row. An index on the key takes you straight to the row. That idea belongs to the SQL course. This is only a reminder. If you choose the wrong key, the index lands on the wrong column and the read path gets slow. So the key and the most common read should be the same.
-
-## 5. High-level design
-
-A high-level design should fit in three boxes, or you will get lost in detail. The three boxes are the event API, a queue, and one worker per channel. Write path: store the event id, read preferences, and enqueue one job per allowed channel. The read path reads that same data by key, and if there is a cache box it looks there first. Do not say 'then magic happens' on the line between boxes. 900 channel jobs per second sit on the read path, and writes are 300 per second. This is not an architecture diagram from Swiggy.
-
-### 5.1 Three boxes
-
-Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the event API, a queue, and one worker per channel. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 900 and writes are 300, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-
-Say failure with the box. If the store is down, writes stop. If the service is down, the client gets a 500, not a 400. If the cache is down, the read can fall through to the store, more slowly, if you wrote it that way. If one channel worker fails, the other channels still send, and the failed job retries. Without that line you drew only the happy path. That is the interviewer's next question.
-
-### 5.2 Write path and read path
-
-Say the write path as numbered steps. store the event id, read preferences, and enqueue one job per allowed channel. Validation should stop at The event id or the user id is missing. and should not reach the store. The read path is the reverse: take the key, load the row, and if it is missing, No preference row exists for that user. Show the two paths as separate arrows. One arrow will mix create and the later read.
-
-Do not make the read path as heavy as the write path. Reads are 3 times the writes in this assumption, so their path should be short. If every read asks another service for permission, you created 900 extra calls. Do not read the whole order history just to send one status line. Keep a permission check or an extra lookup only when the wrong result would otherwise reach the person. Otherwise do it once on the write path and store the result in the row.
-
-## 6. Deep dive
-
-The deep dive stops at the one place the design can break. The hard part is sending an event id once even when the queue hands you the same id again. The program computes this part's number, 3. The ids e1, e1, e2, e3, e2 contain 3 distinct values, so 3 sends happen. Do not draw the other boxes again here. The interviewer accepted the high-level picture. Now they want to see you run one mechanism in steps. This is not a claim about an internal Swiggy algorithm.
-
-### 6.1 The one mechanism
-
-The hard part is sending an event id once even when the queue hands you the same id again. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 3. Insert the id into a set. The set grows only when the id is new. The size of the set is the send count. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-
-Tie the risk to a number. Without the set, five deliveries become five buzzes, including the two repeated ids. If the risk is rare, say how rare, using the lesson assumption, not the phrase 'sometimes'. If you hide the risk and only show the happy number 3, the interviewer will ask for the edge and you will have no line ready. Write the edge now. It returns in the practice.
-
-### 6.2 Check the number
-
-The ids e1, e1, e2, e3, e2 contain 3 distinct values, so 3 sends happen. Write this walk before the program. The output 3 means something only if you can say which line produced it. If the code has a loop, write one iteration on paper, not all of them, until the pattern shows. Then match the full output. This is not a screenshot of a Swiggy production metric.
-
-If the output does not match, check the assumption, then the operator. An off-by-one usually appears when you ignore a remainder or treat a boundary as inclusive by mistake. If every id is new, the send count equals the length of the list. Do not edit the program until the paper gives the same wrong number. Otherwise you are turning the code into an answer key.
-
-This second program computes the deep-dive number: The ids e1, e1, e2, e3, e2 contain 3 distinct values, so 3 sends happen. The output is 3. This is also a lesson assumption, not a measured production counter from Swiggy. Run the same steps on paper first, then match stdout. The file is one public class, with a comment, and it ends by itself.
-
-```java NotifyDedupe.java run
-public class NotifyDedupe {
-    public static void main(String[] args) {
-        // the same event id is sent once even if the queue delivers it again
-        String[] ids = {"e1", "e1", "e2", "e3", "e2"};
-        java.util.HashSet<String> seen = new java.util.HashSet<String>();
-        int sent = 0;
-        for (String id : ids) if (seen.add(id)) sent++;
-        System.out.println(sent);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-## 7. Trade-offs
-
-A trade-off means you accept a loss along with a gain. At least once delivery can buzz twice unless the id is stored. Exactly once is harder and not this lesson. Do not call either side best without a cost. The interviewer will ask for the cost. The lesson numbers, 300 writes and 900 channel jobs per second, show which side is expensive. This is not an internal policy of Swiggy. You state the choice with the assumption, so if the assumption changes tomorrow the choice can change too.
-
-### 7.1 What you gain
-
-a repeated event id does not buzz the phone again The gain shows up when Read which channels that user allowed. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 900 or to 3. Do not write a gain you cannot justify with a number. Do not say that Swiggy made this choice. You do not have that fact.
-
-Say the gain in one sentence, then wait for the cost. A long list of benefits hides the cost. a repeated event id does not buzz the phone again That is enough. The next subsection names the loss. Keep both in mind, or you become a lawyer for one side.
-
-### 7.2 What you give up
-
-you store every sent id, and a worker must read that set before each send Do not change 900 just to make this cost look small. If the cost shows the person a wrong result, it can be larger than latency. Without the set, five deliveries become five buzzes, including the two repeated ids. Say which person feels the cost: A person is waiting to hear that an order moved. If no person feels it, you may have chosen the wrong cost and you are turning an infrastructure inconvenience into a product loss.
-
-Write the switch rule in advance. the product can tolerate a second buzz and you want to drop the dedupe read Without a rule you stay stuck on the first choice, even if 3 changes to 1. The last interview line is: assumption, choice, cost, and the number where you would switch. Then stop. Do not invent a roadmap for Swiggy.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this notifications lesson. | The three jobs are the functional scope.
-line: The lesson assumption says multiply 300 by 3 to get 900. | Say the lesson assumption as multiply 300 by 3 to get 900.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 3.
-line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private Swiggy measurement.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
 
 ## Summary
 
-- **1. Requirements.** Write the functional list as verbs, not as boxes. Accept an order event. Without that, you start choosing a database while the question is what the person receives. Read which channels that user allowed. Record a delivery attempt and skip an event id already sent. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Swiggy feature announcement, because we are building a small lesson system.
-- **2. Estimation.** On paper write three lines. multiply 300 by 3 to get 900. 300 events each second and 3 channel jobs for each event, so 900 jobs each second. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Swiggy.
-- **3. API.** Do not glue create and read onto one path where the method difference disappears. POST /events accepts an event id and a user. GET /preferences returns the allowed channels. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-- **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. An event row holds the event id, the user, and a status. A preference row holds the user and the channels. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. A created time explains retry delay, but the id alone decides the duplicate. Keep names plain. A clever abbreviation will stall you next week.
-- **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the event API, a queue, and one worker per channel. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 900 and writes are 300, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
+- An event is a fact. A channel job is one send.
+- 100 events times 3 channels is 300 jobs a second.
+- The API returns when the event is stored.
+- A repeated event id must not send a second time.
+- One channel's failure does not requeue the channel that succeeded.
 
-## Practice Questions
+## Practice
 
-1. What is the lesson-assumption result? The first quantity is 300 and the second is 3.
-
-:::answer
-**Answer:** On paper, multiply 300 by 3 to get 900. The unit is channel jobs per second.
-
-1. The first quantity is 300.
-2. The second quantity is 3.
-3. Arithmetic: multiply 300 by 3 to get 900.
-4. This is channel jobs per second, not users.
-
-**Edges:** If the first quantity doubles to 600 and the second stays 3, the new result is 1800.
-:::
-
-2. What does the deep-dive program NotifyDedupe.java print, and which rule produces that number?
+1. What is 100 times 3?
 
 :::answer
-**Answer:** The output is 3. Write the rule in one line on paper.
-
-1. Input: ids e1, e1, e2, e3, e2
-2. Rule: Insert the id into a set. The set grows only when the id is new. The size of the set is the send count.
-3. The paper result should be 3.
-4. Match the program. Do not treat the program as the first answer.
-
-**Edges:** If every id is new, the send count equals the length of the list.
+300 channel jobs per second.
 :::
 
-3. If the first quantity stays 300 and the second quantity becomes 1, what is the new result?
+2. When does the API return?
 
 :::answer
-**Answer:** The second quantity changed, so apply the operator again.
-
-1. The first quantity is still 300.
-2. The second quantity is now 1.
-3. A multiply gives 300 times 1 = 300. A divide gives 300 / 1 = 300.
-4. The old 900 stays right only when it already equals 300.
-
-**Edges:** Do not add a peak into this new rate. A peak is a separate assumption.
+When the event is stored and the jobs are queued, not when the email provider has accepted the message.
 :::
 
-4. The client sends bad input. Which status, and what does a retry mean?
+3. What stops a retry from dinging twice?
 
 :::answer
-**Answer:** Bad input is 400. A retry with the same input is useless.
-
-1. The event id or the user id is missing.
-2. The status is 400.
-3. A retry with the same body will not change the result.
-4. The client has to change the input.
-
-**Edges:** If the row is missing, that is not 400. It is 404. No preference row exists for that user.
+The worker checks the event id before it sends. The id was stored with the first attempt.
 :::
 
-5. Which key does the read path use to find the row?
-
-:::answer
-**Answer:** The key the client has, and the key that is unique.
-
-1. The primary key is the event id, because dedupe looks up that id.
-2. The create call writes this key or returns it.
-3. The read call looks up with it.
-4. A duplicate key should fail the insert.
-
-**Edges:** If the client does not have this key, you need an index on another column or the API must return the key.
-:::
-
-6. When would you drop the first choice?
-
-:::answer
-**Answer:** Tie the switch rule to a number in the assumption.
-
-1. Current choice: a repeated event id does not buzz the phone again
-2. Cost: you store every sent id, and a worker must read that set before each send
-3. Switch when the product can tolerate a second buzz and you want to drop the dedupe read
-4. Until then, keep the first choice on the assumption of 300 and 900.
-
-**Edges:** If 3 changes to 1, read the switch rule again. The old decision does not stay automatically.
-:::
-
-## Assignment
-
-In your copy, change the first quantity to 600 and keep the second quantity 3 the same. Compute the new result on paper, then change the estimation program's numbers and match the output. Leave the deep-dive program alone. Under that, write one line that the new result is still a lesson assumption, not Swiggy traffic, and that the switch rule (the product can tolerate a second buzz and you want to drop the dedupe read) must be read again at this new result.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are the functional requirements for Notifications?
+Why is the rate 300 and not 100?
 ---
-There are three jobs. Accept an order event. Read which channels that user allowed. Record a delivery attempt and skip an event id already sent. Check them by the person's result, not by the name of a box.
-
-If the first job works and the second returns the wrong result, the design has failed. Being scalable is not a functional requirement, because that is a statement about load. This is not a private feature list from Swiggy.
+Each event becomes one job per channel. Three channels triple the queue arrivals. Recompute it if the lesson assumption changes.
 :::
 
 :::qa
-How do you compute the lesson-assumption read rate?
+Why a queue at all?
 ---
-The arithmetic is: multiply 300 by 3 to get 900. The unit is channel jobs per second. The first quantity means one order event accepted The program prints 900 after you have the same figure on paper.
-
-This is not a Swiggy QPS. A peak is not hidden inside this number. If the assumption changes, apply the operator again. Do not keep saying the old 900 as if it were still true.
+The mailbox and the push provider are slow and fail. The request that recorded the event should not wait on them.
 :::
 
 :::qa
-What do you do when the client sends bad input?
+How do you dedupe?
 ---
-Return 400. The event id or the user id is missing. A retry with the same input is useless. The client must change the input. Keep the lesson assumption next to this answer, and do not present it as a private company fact.
-
-404 is different. No preference row exists for that user. Do not disguise a 500 as a 400. Do not send a stack trace to the client. This is a lesson contract, not a real error catalog from Swiggy.
+Persist the event id and consult it before sending. A second worker that sees the id does not send.
 :::
 
 :::qa
-What is the primary key, and why?
+Why separate messages per channel?
 ---
-The primary key is the event id, because dedupe looks up that id. The read path finds the row with it, so the key and the common read should be the same thing.
-
-An insert with a duplicate key should fail. A full table scan is expensive at 900 channel jobs per second. This is not a Swiggy schema. Add a column only when some call reads it.
+So a retry of email does not also retry a push that already succeeded. Recompute it if the lesson assumption changes.
 :::
 
 :::qa
-What do you run in the deep dive?
+When do you read the opt-out?
 ---
-The hard part is sending an event id once even when the queue hands you the same id again. The program output is 3. Insert the id into a set. The set grows only when the id is new. The size of the set is the send count.
-
-Without the set, five deliveries become five buzzes, including the two repeated ids. Do not open a new box here. Run one mechanism on paper, then match the program. This is not an internal algorithm from Swiggy.
+At send time. A preference stored only at enqueue time will email someone who opted out while the job waited.
 :::
 
-:::qa
-What is the trade-off?
----
-At least once delivery can buzz twice unless the id is stored. Exactly once is harder and not this lesson. Gain: a repeated event id does not buzz the phone again Cost: you store every sent id, and a worker must read that set before each send
+## Problems
 
-Switch when the product can tolerate a second buzz and you want to drop the dedupe read The assumption is 300 writes and 900 channel jobs per second. This is not a Swiggy policy. Do not change the number to make the cost look small.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

@@ -1196,17 +1196,31 @@ function validateCourseTemplate(file, blocks) {
   const h2 = blocks
     .filter((block) => block.type === "heading" && block.level === 2)
     .map((block) => block.text.trim().toLowerCase());
-  const expect = [
-    "why it matters",
-    "definition",
-    "example",
-    "dry run",
-    "common mistakes",
-    "summary",
-    "practice",
-    "interview q&a",
-    "problems",
-  ];
+  const caseStudy = course === "system-design-cases";
+  const expect = caseStudy
+    ? [
+        "why it matters",
+        "requirements",
+        "estimates",
+        "high-level design",
+        "deep dive",
+        "trade-offs",
+        "summary",
+        "practice",
+        "interview q&a",
+        "problems",
+      ]
+    : [
+        "why it matters",
+        "definition",
+        "example",
+        "dry run",
+        "common mistakes",
+        "summary",
+        "practice",
+        "interview q&a",
+        "problems",
+      ];
   expect.forEach((title, index) => {
     if (h2[index] !== title) errors.push(`${course} heading ${index + 1} must be "## ${title}"`);
   });
@@ -1215,13 +1229,17 @@ function validateCourseTemplate(file, blocks) {
   const words = wordCount(plainText(blocks.filter((block) => block.type !== "code")));
   if (words < 1200 || words > 1800) errors.push(`${course} chapter is ${words} words; keep it between 1200 and 1800`);
 
-  const example = sectionBlocks(blocks, "example");
-  const exampleText = example ? plainText(example) : "";
-  if (!/\bbrute\b/i.test(exampleText) || !/\bbetter\b/i.test(exampleText) || !/\boptimal\b/i.test(exampleText)) {
-    errors.push("Example must walk brute, then better, then optimal");
+  if (!caseStudy) {
+    const example = sectionBlocks(blocks, "example");
+    const exampleText = example ? plainText(example) : "";
+    if (!/\bbrute\b/i.test(exampleText) || !/\bbetter\b/i.test(exampleText) || !/\boptimal\b/i.test(exampleText)) {
+      errors.push("Example must walk brute, then better, then optimal");
+    }
+    const dry = sectionBlocks(blocks, "dry run");
+    if (!dry || wordCount(plainText(dry)) < 40) errors.push("Dry run must walk the sample in at least 40 words");
+  } else if (blocks.some((block) => block.type === "code" && block.lang === "java")) {
+    errors.push("a case study explains the design in prose and a diagram, not a toy Java loop");
   }
-  const dry = sectionBlocks(blocks, "dry run");
-  if (!dry || wordCount(plainText(dry)) < 40) errors.push("Dry run must walk the sample in at least 40 words");
 
   const practice = sectionBlocks(blocks, "practice");
   const questions = practice
@@ -1235,7 +1253,7 @@ function validateCourseTemplate(file, blocks) {
   const slug = chapterKeyFromFile(file).split("/")[1] || "";
   const qa = sectionBlocks(blocks, "interview q&a");
   const qaCount = qa ? qa.filter((block) => block.type === "qa").length : 0;
-  const capstone = slug === "interview-patterns" || slug === "junit-mockito" || slug === "service-calls" || slug === "redis" || slug === "virtual-threads-and-futures" || slug === "estimation";
+  const capstone = slug === "interview-patterns" || slug === "junit-mockito" || slug === "service-calls" || slug === "redis" || slug === "virtual-threads-and-futures" || slug === "estimation" || slug === "file-storage";
   if (capstone) {
     if (qaCount < 15 || qaCount > 20) errors.push(`${slug} needs 15 to 20 :::qa model answers, found ${qaCount}`);
   } else if (qaCount < 5 || qaCount > 8) {
@@ -1263,7 +1281,7 @@ function validateCourseTemplate(file, blocks) {
     if (!/\bMySQL\b/.test(problemText + plainText(blocks)) || !/\bPostgres\b/.test(plainText(blocks))) {
       errors.push("a SQL chapter must name MySQL and Postgres where their behavior differs");
     }
-  } else if (course === "system-design") {
+  } else if (course === "system-design" || course === "system-design-cases") {
     const links = problemText.match(/https:\/\/docs\.aws\.amazon\.com\/\S+|https:\/\/www\.postgresql\.org\/docs\/\S+|https:\/\/www\.rfc-editor\.org\/\S+|https:\/\/developer\.mozilla\.org\/\S+|https:\/\/redis\.io\/docs\/\S+/gi) || [];
     if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 AWS, Postgres, RFC, MDN, or Redis doc links, found ${links.length}`);
   } else if (course === "spring") {
@@ -1314,7 +1332,7 @@ async function checkFoodOrder() {
 function validateChapter(file, blocks, codeKind, lang = "hi") {
   const errors = [];
   const courseKey = chapterKeyFromFile(file);
-  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/") || courseKey.startsWith("system-design/");
+  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/") || courseKey.startsWith("system-design/") || courseKey.startsWith("system-design-cases/");
   if (usesCourseTemplate) {
     errors.push(...validateCourseTemplate(file, blocks));
   } else {

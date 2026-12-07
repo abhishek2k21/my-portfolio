@@ -1,334 +1,127 @@
 ---
-title: "URL Shortener"
+title: "URL shortener"
 slug: url-shortener
 section: system-design-cases
-description: "A URL shortener takes a long link and returns a short code, because a long URL is awkward to share. A redirect sends that code back to the long link."
-tags: [url-shortener, system-design, case-study]
+description: "Create a short code, redirect with 302, and keep the mapping in a cache and a sharded store."
+tags: ["url-shortener","redirect","cache"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-In this chapter you design a short code that redirects to one long URL, the way a short interview asks you to. A person is pasting a long link into a chat box. The three functional jobs are these. Create a short code for one long URL. Redirect a visitor from that code to the long URL. Refuse a code that is missing or past its expiry. Latency means the wait for one request. Throughput means how many jobs finish in one second. A shard means one slice of the data, a replica means a copy of that data, and idempotency means a repeated request does not do the work twice. You will use those words in this case only when they are part of the design. This is not an internal system from Google.
+A long link is awkward in a chat box. The product is small: turn one long URL into a short code, and later send the visitor to that same long URL. The hard part is not the string. The read path is a hundred times busier than the write path in this lesson, so a redirect that always hits the database will fall over while creates still look fine. You design the lookup, the cache, and the shard key before you name a framework.
 
-The numbers are a lesson assumption. multiply 100 by 100 to get 10000. The unit is redirects per second. The first quantity means one new short code stored for a long URL The second quantity means one redirect that looks the code up The deep dive has a separate number, 5. An id of 62 to the fourth power needs 5 digits when you keep dividing by 62. Do not attach these to private Google traffic. You can compute them on paper, and the program is the checkpoint. The seven sections stay in this order: requirements, estimation, API, data model, high-level design, deep dive, and trade-offs.
+Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+
+## Requirements
+
+Functional jobs are the ones you can demo. POST a long URL and receive a code. GET that code and receive a 302 whose Location is the same long URL. A missing code is 404. An expired code is 410. A empty long URL is 400. Non-functional: the redirect is the hot path, creates are the cold path, and a repeated GET must not create a second code. Do not add accounts, analytics, or custom domains until the interviewer asks. Those are new products.
+
+## Estimates
+
+Assume 100 new codes each second and 100 redirects for each new code. The product is 10000 redirects each second. Each stored pair is 500 bytes in this lesson, so a day of creates is 100 times 500 times 86400, which is 4320000000 bytes, about 4.3 GB before indexes. A year is that figure times 365, about 1.6 TB. Length 6 in base 62 holds 56800235584 codes. At 100 creates a second, a year is about 3.15 billion creates, so length 6 covers many years of this lesson. Length 5 holds only 916132832 codes, which this write rate would pass.
+
+| Assumption | Value |
+| --- | --- |
+| New codes per second | 100 |
+| Redirects per new code | 100 |
+| Redirects per second | 10000 |
+| Bytes per stored pair | 500 |
+| Bytes stored per day | 4320000000 |
+| Base62 codes of length 6 | 56800235584 |
+
+Do not divide 10000 by 86400 and call it daily users. 10000 is redirects per second. Storage is bytes, not requests. If creates double to 200 a second and the read ratio stays 100, redirects become 20000 and the daily bytes double. Remember the factors.
+
+## High-level design
+
+Two paths. The create path accepts the long URL, mints an id, encodes it, and stores the pair. The open path looks up the code and redirects. A cache sits on the open path because that path is the 10000. The database is the source of truth for both paths.
 
 :::diagram
-title: Writes and reads are different paths
-caption: Creating a link writes the pair. Opening the short code reads the pair and redirects. The read path does not create a new code.
-lane: long URL | id | short code | store
-lane: GET short code | lookup | redirect
+title: Create stores the pair, open redirects
+caption: POST writes the long URL and the short code into the database. GET reads the code from the cache or the database and answers 302. The read path does not mint a new code.
+lane: client | POST long URL | API | database
+lane: client | GET code | cache or database | 302
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements split in two, and the first part is functional, meaning which jobs a person can finish. For a short code that redirects to one long URL there are three jobs. Create a short code for one long URL. Redirect a visitor from that code to the long URL. Refuse a code that is missing or past its expiry. If the first job passes and the second returns the wrong result, the product is broken, even when the machines are up. The second part is non-functional: how long, how much load, and which mistake you refuse. A redirect should be a short wait, because the person is only passing through. This is not a private requirements list from Google. It is the scope of the lesson, so you do not add a microservice tour outside this scope yet.
+Mint a numeric id that only grows, then encode it in base 62 so the code is short and has no ambiguous lookup. Do not hash the long URL into the code if two people may shorten the same URL and you still want two codes. Shard the table by the short code. A redirect then asks one shard, not every shard. The cache key is the code and the value is the long URL plus the expiry. A hit returns 302 without the database. A miss reads the shard, fills the cache, and returns 302. A 404 is not cached for long, or a newly created code stays invisible. Expiry is a timestamp on the row. When it has passed, the read returns 410 and the cache entry is deleted. The CDN is a poor home for the mapping itself: the object is tiny, and a stale edge copy would send people to the wrong URL after an expiry. Put a CDN in front only if you later serve a preview page, not for the 302 lookup.
 
-### 1.1 Functional jobs
+## Trade-offs
 
-Write the functional list as verbs, not as boxes. Create a short code for one long URL. Without that, you start choosing a database while the question is what the person receives. Redirect a visitor from that code to the long URL. Refuse a code that is missing or past its expiry. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Google feature announcement, because we are building a small lesson system.
+A cache makes the 10000 cheap and can serve a code you just expired until you delete the key. Encoding a counter makes codes short and guessable. Random codes are harder to guess and waste the key space, so you need a longer string or a collision check. Sharding by code makes one redirect one query and makes 'list every link for this user' a scatter across shards. Skip that list until it is a requirement.
 
-A wrong functional answer is 'the system should scale.' That is a non-functional line, not a job. A job is something you can demo: POST a long URL and then GET the code, and the Location header matches that same URL. Without a demo, a requirement is a wish. So you also keep an example input and an example output in mind, even if you write them in the API section. If the demo shows the wrong output, you cannot repair it by adding servers. Correct result first, then load.
-
-### 1.2 Non-functional limits
-
-Non-functional lines need a number, or they are slogans. A redirect should be a short wait, because the person is only passing through. Reads are far above writes in this lesson, so the read path has to stay small. sending the visitor to the wrong long URL. Latency means the wait for one request. Throughput means how many jobs finish in one second. Do not melt both into the word fast. There is no private Google SLA here. The number will come from the next section's lesson assumption, so here you name the unit and there you multiply.
-
-Another non-functional point is availability, but do not leave it half-said with a partition story before the CAP ideas are in place. In this case it is enough that Reads are far above writes in this lesson, so the read path has to stay small. Do not invent a percent uptime and attribute it to Google. Say lesson assumption, and say the condition where you accept a failure. The difference between failing open and failing closed belongs in the deep dive or the trade-off. Here, write which wrong result the person must not see.
-
-## 2. Estimation
-
-The first sentence of an estimation is the assumption, not a dashboard. The first quantity means one new short code stored for a long URL The second quantity means one redirect that looks the code up The lesson assumption says: multiply 100 by 100 to get 10000. The result is 10000 redirects per second. The program prints 10000. This is not Google traffic. Do not turn 10000 into a headcount without a unit. Throughput is a rate, not a census.
-
-### 2.1 Compute on paper
-
-On paper write three lines. multiply 100 by 100 to get 10000. 100 new codes each second and 100 redirects for each new code, so 10000 redirects each second. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Google.
-
-If the first quantity doubles to 200 and the second stays 100, the new result is 20000. Remembering the old 10000 is useless once the assumption changes. So remember the formula, not a recited output. A peak would be a separate assumption. The number in this lesson is the straight arithmetic you were given. Do not quietly hide a peak inside 10000.
-
-### 2.2 Check with the program
-
-The program is worth trusting only after you have the same number on paper. 100 new codes each second and 100 redirects for each new code, so 10000 redirects each second. The output 10000 is a checkpoint, not a revelation. If you run the program first and memorize the number, you will freeze on the next assumption. Read the comment. It states the lesson assumption. The name Google is not a claim inside that comment.
-
-The second program, Base62Len.java, is not a substitute for the estimation. It computes the deep-dive number 5. Do not add the two outputs unless the units match. 10000 and 5 answer different questions. So only the first program sits in the estimation section. The second comes later, after you have explained the mechanism.
-
-This program runs one estimation sum for a short code that redirects to one long URL. The lesson assumption is: 100 new codes each second and 100 redirects for each new code, so 10000 redirects each second. The output is 10000. This is not a private Google QPS or storage figure, because the numbers are fixed in the source so you can match them on paper. There is no input prompt. You put the unit back in the sentence. The program prints only the integer result.
-
-```java ShortReads.java run
-public class ShortReads {
-    public static void main(String[] args) {
-        // lesson assumption: 100 new links per second and 100 reads per write
-        int writes = 100;
-        int readsPerWrite = 100;
-        System.out.println(writes * readsPerWrite);
-    }
-}
-```
-
-**Expected output**
-
-```output
-10000
-```
-
-## 3. API
-
-An API is made of resource names, not of verbs stuffed into the path. The two calls in this case are these. POST /links accepts the long URL and returns the code. GET /{code} answers 302 with a Location header. The status code tells the client what to do next. 400 means the long URL is empty. 404 means the code is not in the table. 410 means the code expired. Do not put a secret in the path, because logs keep the URL. This is not a real public API document from Google. It is a small lesson contract, so two calls are enough.
-
-### 3.1 Two resources
-
-Do not glue create and read onto one path where the method difference disappears. POST /links accepts the long URL and returns the code. GET /{code} answers 302 with a Location header. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-
-The response should carry the fields the client needs for the next step, not the entire row. The create response needs the code and nothing else the client will not show. Stuffing extra fields makes an internal column public, and you cannot remove it later. A page or a cursor is needed when a list is long. In this case, there is no list call, so a cursor is out of scope. All of this is a lesson contract. Do not guess the shape of Google's production JSON.
-
-### 3.2 Bad input and a missing row
-
-Do not merge 400 and 404 into one word, error. 400 means the long URL is empty. 404 means the code is not in the table. 410 means the code expired. On a 400, a retry with the same input is useless. On a 404, a retry is useless until someone creates the resource. 500 means the server itself broke. Do not disguise it as 400, because the client cannot beat a 500 by fixing input. This lesson is not counting 500s. It is keeping the client's mistakes separate.
-
-Keep a short code and one sentence in the body that names the next action. The long URL is empty or has no scheme. No row exists for that code. Do not give the client a stack trace. A stack trace reveals an internal path and does not tell the person the next step. Idempotency, meaning a repeated request does not do the work twice, is a separate API rule. Mention it when a write can be retried. In this case the retry risk on the write is: a second POST without a stored key can mint a second code for the same URL.
-
-## 4. Data model
-
-The data model is the rows the two API calls stand on. One links row holds code, long_url, created_at, and expires_at. The primary key is the column that keeps one row distinct from another. The primary key is the short code, because the redirect looks up by code. Without a key you will treat two rows as one, or one row as two. This is not a schema dump from Google. It is the smallest table for the lesson, so add a column only when some call reads it.
-
-### 4.1 Which row
-
-Map the row to the API. The create call inserts the row. The read call finds that row by key. One links row holds code, long_url, created_at, and expires_at. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. expires_at is the column that turns a later read into a 410. Keep names plain. A clever abbreviation will stall you next week.
-
-Do not stuff two facts into one row when their lives differ. The long URL and the click log have different lives, so clicks do not belong on this row. Different lives means one fact updates and the other does not. Keep them in one row and you get locks and stale data together. This lesson stops at one primary table so the picture stays small. Name a second table when a list starts hiding inside the first row.
-
-### 4.2 Key and lookup
-
-When you choose the key, ask whether the read path has that value. The primary key is the short code, because the redirect looks up by code. If the client has only a different identifier, you either add a second index or the API must return the first key. The difference between a random key and a sequential key belongs in the deep dive when order or guessability matters. Here, the key must be unique. A duplicate key should fail the insert, not silently create a second row.
-
-Do not make the lookup a full table scan. At 10000 redirects per second, a scan is expensive, because every read touches every row. An index on the key takes you straight to the row. That idea belongs to the SQL course. This is only a reminder. If you choose the wrong key, the index lands on the wrong column and the read path gets slow. So the key and the most common read should be the same.
-
-## 5. High-level design
-
-A high-level design should fit in three boxes, or you will get lost in detail. The three boxes are the API service, the link table, and a cache of hot codes. Write path: validate the URL, take the next id, encode it, insert the row, and return the code. The read path reads that same data by key, and if there is a cache box it looks there first. Do not say 'then magic happens' on the line between boxes. 10000 redirects per second sit on the read path, and writes are 100 per second. This is not an architecture diagram from Google.
-
-### 5.1 Three boxes
-
-Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the API service, the link table, and a cache of hot codes. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 10000 and writes are 100, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-
-Say failure with the box. If the store is down, writes stop. If the service is down, the client gets a 500, not a 400. If the cache is down, the read can fall through to the store, more slowly, if you wrote it that way. If the cache is down, the redirect still reads the table, only slower. Without that line you drew only the happy path. That is the interviewer's next question.
-
-### 5.2 Write path and read path
-
-Say the write path as numbered steps. validate the URL, take the next id, encode it, insert the row, and return the code. Validation should stop at The long URL is empty or has no scheme. and should not reach the store. The read path is the reverse: take the key, load the row, and if it is missing, No row exists for that code. Show the two paths as separate arrows. One arrow will mix create and the later read.
-
-Do not make the read path as heavy as the write path. Reads are 100 times the writes in this assumption, so their path should be short. If every read asks another service for permission, you created 10000 extra calls. A redirect should not call a second service to re-check the URL. Keep a permission check or an extra lookup only when the wrong result would otherwise reach the person. Otherwise do it once on the write path and store the result in the row.
-
-## 6. Deep dive
-
-The deep dive stops at the one place the design can break. The hard part is turning a numeric id into a short base62 code and knowing how many characters that takes. The program computes this part's number, 5. An id of 62 to the fourth power needs 5 digits when you keep dividing by 62. Do not draw the other boxes again here. The interviewer accepted the high-level picture. Now they want to see you run one mechanism in steps. This is not a claim about an internal Google algorithm.
-
-### 6.1 The one mechanism
-
-The hard part is turning a numeric id into a short base62 code and knowing how many characters that takes. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 5. Start from 62 to the fourth and count how many times you can divide by 62 before the value becomes 0. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-
-Tie the risk to a number. A counter code is short and easy to guess, so a stranger can walk neighboring codes. If the risk is rare, say how rare, using the lesson assumption, not the phrase 'sometimes'. If you hide the risk and only show the happy number 5, the interviewer will ask for the edge and you will have no line ready. Write the edge now. It returns in the practice.
-
-### 6.2 Check the number
-
-An id of 62 to the fourth power needs 5 digits when you keep dividing by 62. Write this walk before the program. The output 5 means something only if you can say which line produced it. If the code has a loop, write one iteration on paper, not all of them, until the pattern shows. Then match the full output. This is not a screenshot of a Google production metric.
-
-If the output does not match, check the assumption, then the operator. An off-by-one usually appears when you ignore a remainder or treat a boundary as inclusive by mistake. If the id were 62 to the third, the loop would print 4, not 5. Do not edit the program until the paper gives the same wrong number. Otherwise you are turning the code into an answer key.
-
-This second program computes the deep-dive number: An id of 62 to the fourth power needs 5 digits when you keep dividing by 62. The output is 5. This is also a lesson assumption, not a measured production counter from Google. Run the same steps on paper first, then match stdout. The file is one public class, with a comment, and it ends by itself.
-
-```java Base62Len.java run
-public class Base62Len {
-    public static void main(String[] args) {
-        // how many base62 digits an id of 62^4 needs
-        long id = 62L * 62 * 62 * 62;
-        int len = 0;
-        long n = id;
-        while (n > 0) {
-            n /= 62;
-            len++;
-        }
-        System.out.println(len);
-    }
-}
-```
-
-**Expected output**
-
-```output
-5
-```
-
-## 7. Trade-offs
-
-A trade-off means you accept a loss along with a gain. A counter gives short codes and a simple insert. Random codes are harder to guess and use more characters. Do not call either side best without a cost. The interviewer will ask for the cost. The lesson numbers, 100 writes and 10000 redirects per second, show which side is expensive. This is not an internal policy of Google. You state the choice with the assumption, so if the assumption changes tomorrow the choice can change too.
-
-### 7.1 What you gain
-
-you get a 5 character code from a counter and a redirect that can be cached The gain shows up when Redirect a visitor from that code to the long URL. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 10000 or to 5. Do not write a gain you cannot justify with a number. Do not say that Google made this choice. You do not have that fact.
-
-Say the gain in one sentence, then wait for the cost. A long list of benefits hides the cost. you get a 5 character code from a counter and a redirect that can be cached That is enough. The next subsection names the loss. Keep both in mind, or you become a lawyer for one side.
-
-### 7.2 What you give up
-
-neighbors can guess the next code, and a stale cache can redirect to an old URL until it expires Do not change 10000 just to make this cost look small. If the cost shows the person a wrong result, it can be larger than latency. A counter code is short and easy to guess, so a stranger can walk neighboring codes. Say which person feels the cost: A person is pasting a long link into a chat box. If no person feels it, you may have chosen the wrong cost and you are turning an infrastructure inconvenience into a product loss.
-
-Write the switch rule in advance. the product must hide codes from strangers, or the read rate drops near the write rate Without a rule you stay stuck on the first choice, even if 100 changes to 1. The last interview line is: assumption, choice, cost, and the number where you would switch. Then stop. Do not invent a roadmap for Google.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this url shortener lesson. | The three jobs are the functional scope.
-line: The lesson assumption says multiply 100 by 100 to get 10000. | Say the lesson assumption as multiply 100 by 100 to get 10000.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 5.
-line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private Google measurement.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
 
 ## Summary
 
-- **1. Requirements.** Write the functional list as verbs, not as boxes. Create a short code for one long URL. Without that, you start choosing a database while the question is what the person receives. Redirect a visitor from that code to the long URL. Refuse a code that is missing or past its expiry. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Google feature announcement, because we are building a small lesson system.
-- **2. Estimation.** On paper write three lines. multiply 100 by 100 to get 10000. 100 new codes each second and 100 redirects for each new code, so 10000 redirects each second. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Google.
-- **3. API.** Do not glue create and read onto one path where the method difference disappears. POST /links accepts the long URL and returns the code. GET /{code} answers 302 with a Location header. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-- **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. One links row holds code, long_url, created_at, and expires_at. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. expires_at is the column that turns a later read into a 410. Keep names plain. A clever abbreviation will stall you next week.
-- **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the API service, the link table, and a cache of hot codes. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 10000 and writes are 100, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
+- Create stores a pair. Open returns 302 to the same long URL.
+- 100 creates a second and 100 reads each make 10000 redirects a second.
+- A day of 500-byte pairs is 4320000000 bytes. Length 6 in base 62 holds 56800235584 codes.
+- Cache the code, shard by the code, and treat the database as the source.
+- Do not keep the mapping only on a CDN. Expiry would lie.
 
-## Practice Questions
+## Practice
 
-1. What is the lesson-assumption result? The first quantity is 100 and the second is 100.
-
-:::answer
-**Answer:** On paper, multiply 100 by 100 to get 10000. The unit is redirects per second.
-
-1. The first quantity is 100.
-2. The second quantity is 100.
-3. Arithmetic: multiply 100 by 100 to get 10000.
-4. This is redirects per second, not users.
-
-**Edges:** If the first quantity doubles to 200 and the second stays 100, the new result is 20000.
-:::
-
-2. What does the deep-dive program Base62Len.java print, and which rule produces that number?
+1. What is 100 times 100 in this lesson, and what is the unit?
 
 :::answer
-**Answer:** The output is 5. Write the rule in one line on paper.
-
-1. Input: the id is 62*62*62*62
-2. Rule: Start from 62 to the fourth and count how many times you can divide by 62 before the value becomes 0.
-3. The paper result should be 5.
-4. Match the program. Do not treat the program as the first answer.
-
-**Edges:** If the id were 62 to the third, the loop would print 4, not 5.
+10000 redirects per second. The factors are new codes per second and redirects per new code.
 :::
 
-3. If the first quantity stays 100 and the second quantity becomes 1, what is the new result?
+2. Why is the cache key the short code?
 
 :::answer
-**Answer:** The second quantity changed, so apply the operator again.
-
-1. The first quantity is still 100.
-2. The second quantity is now 1.
-3. A multiply gives 100 times 1 = 100. A divide gives 100 / 1 = 100.
-4. The old 10000 stays right only when it already equals 100.
-
-**Edges:** Do not add a peak into this new rate. A peak is a separate assumption.
+The hot path is GET by code. A hit must return the long URL without asking every shard.
 :::
 
-4. The client sends bad input. Which status, and what does a retry mean?
+3. Why is length 5 too small here?
 
 :::answer
-**Answer:** Bad input is 400. A retry with the same input is useless.
-
-1. The long URL is empty or has no scheme.
-2. The status is 400.
-3. A retry with the same body will not change the result.
-4. The client has to change the input.
-
-**Edges:** If the row is missing, that is not 400. It is 404. No row exists for that code.
+62 to the fifth is 916132832 codes. This lesson creates about 3.15 billion codes a year, so length 5 would run out.
 :::
 
-5. Which key does the read path use to find the row?
-
-:::answer
-**Answer:** The key the client has, and the key that is unique.
-
-1. The primary key is the short code, because the redirect looks up by code.
-2. The create call writes this key or returns it.
-3. The read call looks up with it.
-4. A duplicate key should fail the insert.
-
-**Edges:** If the client does not have this key, you need an index on another column or the API must return the key.
-:::
-
-6. When would you drop the first choice?
-
-:::answer
-**Answer:** Tie the switch rule to a number in the assumption.
-
-1. Current choice: you get a 5 character code from a counter and a redirect that can be cached
-2. Cost: neighbors can guess the next code, and a stale cache can redirect to an old URL until it expires
-3. Switch when the product must hide codes from strangers, or the read rate drops near the write rate
-4. Until then, keep the first choice on the assumption of 100 and 10000.
-
-**Edges:** If 100 changes to 1, read the switch rule again. The old decision does not stay automatically.
-:::
-
-## Assignment
-
-In your copy, change the first quantity to 200 and keep the second quantity 100 the same. Compute the new result on paper, then change the estimation program's numbers and match the output. Leave the deep-dive program alone. Under that, write one line that the new result is still a lesson assumption, not Google traffic, and that the switch rule (the product must hide codes from strangers, or the read rate drops near the write rate) must be read again at this new result.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are the functional requirements for URL Shortener?
+What are the two paths?
 ---
-There are three jobs. Create a short code for one long URL. Redirect a visitor from that code to the long URL. Refuse a code that is missing or past its expiry. Check them by the person's result, not by the name of a box.
-
-If the first job works and the second returns the wrong result, the design has failed. Being scalable is not a functional requirement, because that is a statement about load. This is not a private feature list from Google.
+Create writes the long URL and the code. Open reads the code and answers 302. Open must not mint a code.
 :::
 
 :::qa
-How do you compute the lesson-assumption read rate?
+Where does a redirect look first?
 ---
-The arithmetic is: multiply 100 by 100 to get 10000. The unit is redirects per second. The first quantity means one new short code stored for a long URL The program prints 10000 after you have the same figure on paper.
-
-This is not a Google QPS. A peak is not hidden inside this number. If the assumption changes, apply the operator again. Do not keep saying the old 10000 as if it were still true.
+The cache, keyed by the short code. A miss reads the shard that owns that code, then fills the cache.
 :::
 
 :::qa
-What do you do when the client sends bad input?
+Why shard by the code and not by the user?
 ---
-Return 400. The long URL is empty or has no scheme. A retry with the same input is useless. The client must change the input. Keep the lesson assumption next to this answer, and do not present it as a private company fact.
-
-404 is different. No row exists for that code. Do not disguise a 500 as a 400. Do not send a stack trace to the client. This is a lesson contract, not a real error catalog from Google.
+The hot query is one code. Sharding by user would send every redirect for popular links through one key's shard only if the code lived there, and a code lookup would not know the user.
 :::
 
 :::qa
-What is the primary key, and why?
+What is 410 for?
 ---
-The primary key is the short code, because the redirect looks up by code. The read path finds the row with it, so the key and the common read should be the same thing.
-
-An insert with a duplicate key should fail. A full table scan is expensive at 10000 redirects per second. This is not a Google schema. Add a column only when some call reads it.
+The code existed and has expired. 404 means it was never stored. The client can tell those apart.
 :::
 
 :::qa
-What do you run in the deep dive?
+Why not hash the long URL as the code?
 ---
-The hard part is turning a numeric id into a short base62 code and knowing how many characters that takes. The program output is 5. Start from 62 to the fourth and count how many times you can divide by 62 before the value becomes 0.
-
-A counter code is short and easy to guess, so a stranger can walk neighboring codes. Do not open a new box here. Run one mechanism on paper, then match the program. This is not an internal algorithm from Google.
+Two creates of the same URL would collide or share one code. A counter plus base 62 gives a new code each time.
 :::
 
-:::qa
-What is the trade-off?
----
-A counter gives short codes and a simple insert. Random codes are harder to guess and use more characters. Gain: you get a 5 character code from a counter and a redirect that can be cached Cost: neighbors can guess the next code, and a stale cache can redirect to an old URL until it expires
+## Problems
 
-Switch when the product must hide codes from strangers, or the read rate drops near the write rate The assumption is 100 writes and 10000 redirects per second. This is not a Google policy. Do not change the number to make the cost look small.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

@@ -1,329 +1,125 @@
 ---
-title: "Video Streaming"
+title: "Video streaming"
 slug: video-streaming
 section: system-design-cases
-description: "Video streaming title ka manifest deta hai aur chunks edge se aate hain, kyunki ek hi bitrate har network pe nahi chalti. Stall pe player neeche wali rung pe utar jaata hai."
-tags: [video-streaming, system-design, case-study]
+description: "4 Mbps ki das hazaar plays 40 Gbps hain, transcoding ke baad CDN se."
+tags: ["video","cdn","bitrate"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter mein aap woh system design karte ho jisme ek title jo chunks mein us bitrate pe chalta hai jo network sambhal sake, us tarah jaise ek chhota interview hota hai. Ek insaan ne play dabaya aur dekh raha hai. Teen functional kaam yeh hain. Title aur uski bitrate ladder lao. Current rung pe edge se chunks chalao. Jab player stall ho, ek rung neeche utro. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein finish hone wale kaam ka count hai. Shard ka matlab data ka ek tukda hai, replica ka matlab us data ki copy hai, aur idempotency ka matlab hai ki same request dobara aaye to kaam do baar na ho. In sab ko is case mein tab use karenge jab woh is design ka hissa hon. Yeh Netflix ka andar ka system nahi hai.
+Ek saath dekhne wale das hazaar log sab us machine se connect nahi karenge jisne file store ki. Bytes bahut hain aur har viewer ke liye lagbhag same hain. Origin mehenga kaam ek baar kare. Edge use dohraye.
 
-Numbers lesson assumption hain. 1000 ko 3 se multiply karke 3000 milta hai. Unit megabits per second hai. Pehli quantity ka matlab hai ek concurrent play Doosri ka matlab hai us play ke liye har second 3 megabits Deep dive ka alag number 800 hai. Ladder 300, 800, 1600, 3000 hai. Index 2 par 1600 hai. Ek stall index 1 pe le jaata hai, jo 800 hai. Inhe Netflix ke private traffic se mat jodo. Aap inhe paper pe nikal sakte ho, aur program checkpoint hai. Saat sections ka order fix hai: requirements, estimation, API, data model, high-level design, deep dive, trade-offs.
+Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+
+## Requirements
+
+Upload accept karo. Use us quality pe chalao jo network seh sake. Agar player stall ho, ghumne ki jagah bitrate girao. Yahan comments ya recommendations mat design karo.
+
+## Estimates
+
+4 megabits per second ki 10000 concurrent plays hai 40000 megabits per second, yaani 40 gigabits per second. Yahi CDN ki problem hai. Origin ko upload aur har segment ki pehli fill dikhe, 40 Gbps ki steady playback nahi. Lesson mein stall player ko 4 Mbps se 1.5 Mbps pe le jaata hai.
+
+| Assumption | Value |
+| --- | --- |
+| Concurrent plays | 10000 |
+| Bitrate | 4 Mbps |
+| Aggregate | 40 Gbps |
+| After a stall | 1.5 Mbps |
+
+Agar aadhe viewers neeche wali seedhi pe hon, aggregate girta hai, aur aapko 40 ko taqdeer kehne ki jagah dubara hisaab karna chahiye. 40 hai 10000 guna 4, unit bits per second hai, bytes nahi.
+
+## High-level design
+
+Upload object storage mein jaata hai. Transcoder renditions likhta hai. Packager segments kaatta hai. Players CDN se segments maangte hain. Origin cache fill hai, steady path nahi.
 
 :::diagram
-title: Player ek chunk maangta hai
-caption: Player ek waqt pe ek chunk maangta hai. Edge ke paas ho to edge deta hai. Origin har chunk ka rasta nahi hai, sirf fallback hai.
-lane: player | CDN edge | video chunk
+title: Origin once, CDN for every play
+caption: Upload lands in object storage. A transcoder writes several bitrates. Players pull segments from the CDN. A stall steps the player down to a lower bitrate.
+lane: upload | object storage | transcoder
+lane: player | CDN | segments
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements do hisse mein bat'te hain, aur pehla hissa functional hai, matlab user kaun sa kaam khatam kar sake. Is ek title jo chunks mein us bitrate pe chalta hai jo network sambhal sake mein teen kaam hain. Title aur uski bitrate ladder lao. Current rung pe edge se chunks chalao. Jab player stall ho, ek rung neeche utro. Agar pehla kaam pass ho jaaye aur doosra galat result de, to product toota hua hai, chahe machines up hon. Doosra hissa non-functional hai: kitni der, kitna load, aur kaun si galti bardasht nahi. Stall ko rung badalna chahiye, hamesha ghumte rehna nahi. Yeh Netflix ki private requirement list nahi hai. Yeh lesson ka scope hai, isliye aap isi scope ke bahar microservices ka naam abhi nahi jodte.
+Original upload ko source rakho. Use chhote set of bitrates mein transcode karo, is lesson mein 4 aur 1.5 Mbps samet, aur unhe chhote segments mein kaato. Manifest segments aur bitrates ki list hai. Player manifest padhta hai, CDN se segments kheenchta hai, aur stall pe neeche wali seedhi chunta hai. Segments ko edge pe rendition aur time range ki key se cache karo. Manifest ko itni der cache mat karo ki live stream jhoot bole, agar baad mein live jodo. Is on-demand lesson mein lambi edge cache hi point hai. Origin segments store karta hai aur miss ka jawab deta hai. Authorization, agar video private ho, CDN URL dene se pehle check honi chahiye, warna edge us URL wale kisi ko bhi bytes khushi se de dega.
 
-### 1.1 Functional kaam
+## Trade-offs
 
-Functional list ko verb se likho, box se nahi. Title aur uski bitrate ladder lao. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Current rung pe edge se chunks chalao. Jab player stall ho, ek rung neeche utro. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh Netflix ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
+Zyada renditions stalls ko smooth karti hain aur storage aur transcode time ko guna karti hain. Lamba segment achhi tarah cache hota hai aur player ko react karne mein dheema karta hai. Origin se serve karna saral hai aur 40 Gbps pe mar jaata hai. Public CDN URL tez hai aur private video ko leak karta hai.
 
-Ek galat functional jawab yeh hai ki 'system scalable ho'. Woh non-functional line hai, kaam nahi. Kaam woh hai jo aap demo kar sako: ladder 300, 800, 1600, 3000 kbps hai, shuruaat index 2 hai, aur ek stall 800 pe le jaata hai. Demo ke bina requirement ek wish hai. Isliye aap example input aur example output bhi soch ke rakhte ho, chahe API section mein likho. Agar demo galat output dikhaye, aap aur servers add karke use theek nahi kar sakte. Pehle sahi result, phir load.
-
-### 1.2 Non-functional seema
-
-Non-functional lines ko number chahiye, warna woh slogan hain. Stall ko rung badalna chahiye, hamesha ghumte rehna nahi. Yeh lesson 1000 plays ko 3 megabits per second maanta hai. aisi rung pe atke rehna jise network bhar hi na sake. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein kitne kaam finish hote hain. In dono ko ek word 'fast' mein mat ghulao. Netflix ka private SLA yahan nahi hai. Jo number hai woh agle section ki lesson assumption se aayega, isliye yahan aap unit ka naam lete ho aur wahan aap multiply karte ho.
-
-Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina adhoora mat chhodo agar aap partition ki baat karte ho. Is case mein itna kaafi hai ki Yeh lesson 1000 plays ko 3 megabits per second maanta hai. Aap percent uptime invent karke Netflix ka mat banao. Bolo 'lesson assumption' aur woh condition jisme aap fail karna accept karte ho. Fail-open aur fail-closed ka farak deep dive ya trade-off mein aayega. Yahan sirf yeh likho ki kaun sa galat result user ko nahi dikhana.
-
-## 2. Estimation
-
-Estimation ka pehla sentence assumption hai, dashboard nahi. Pehli quantity ka matlab hai ek concurrent play Doosri quantity ka matlab hai us play ke liye har second 3 megabits Lesson assumption: 1000 ko 3 se multiply karke 3000 milta hai. Result 3000 megabits per second hai. Program yahi 3000 print karta hai. Yeh Netflix ka traffic nahi hai. Aap unit likhe bina 3000 ko logo ki sankhya mat bana dena. Throughput ek rate hai, headcount nahi.
-
-### 2.1 Paper pe hisaab
-
-Paper pe teen lines likho. 1000 ko 3 se multiply karke 3000 milta hai. 1000 plays, har ek 3 megabits per second, isliye 3000 megabits har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. Netflix ke andar ki monitoring file se copy nahi hui.
-
-Agar pehli quantity 2000 ho jaaye aur doosri 3 rahe, to naya result 6000 hai. Purana 3000 yaad rakhna bekaar hai jab assumption badle. Isliye aap formula yaad rakho, output ko ratta mat banao. Peak alag assumption hogi. Is lesson mein diya hua number average jaisa seedha hisaab hai, peak ko chupke se 3000 ke andar mat gino.
-
-### 2.2 Program se check
-
-Program tabhi trust ke layak hai jab aapne pehle paper pe wahi number nikal liya ho. 1000 plays, har ek 3 megabits per second, isliye 3000 megabits har second. Output 3000 ek checkpoint hai, naya revelation nahi. Agar aap program ko pehle chala kar number yaad karte ho, aap agle assumption pe atak jaoge. Comment padho. Wahan lesson assumption likha hai. Netflix ka naam comment mein claim ki tarah nahi hai.
-
-Doosra program, BitrateDown.java, estimation ka substitute nahi hai. Woh deep dive ka number 800 nikalta hai. Dono outputs ko ek dusre se add mat karna jab tak units same na hon. 3000 aur 800 alag sawal hain. Isliye estimation section mein sirf pehla program baithta hai. Doosra baad mein aayega, jab aap mechanism samjha chuke ho.
-
-Yeh program ek title jo chunks mein us bitrate pe chalta hai jo network sambhal sake ke estimation ka ek hisaab chalata hai. Lesson assumption yeh hai: 1000 plays, har ek 3 megabits per second, isliye 3000 megabits har second. Output 3000 hai. Yeh Netflix ka private QPS ya storage number nahi hai, kyunki numbers source mein fixed hain taaki aap paper se match kar sako. Scanner nahi hai. Unit ko aap sentence mein wapas lagate ho, program sirf integer ya integers print karta hai.
-
-```java PlayMegabits.java run
-public class PlayMegabits {
-    public static void main(String[] args) {
-        // lesson assumption: 1000 plays at 3 megabits per second
-        long megabits = 1000L * 3;
-        System.out.println(megabits);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3000
-```
-
-## 3. API
-
-API resources ke naam se banti hai, verbs ke path se nahi. Is case ki do calls yeh hain. GET /titles/{id} title deta hai. GET /titles/{id}/manifest ladder deta hai. Chunks edge se aate hain. Status code batata hai client agla kya kare. 400 ka matlab title id ki shape galat hai. 404 ka matlab woh title catalog mein nahi hai. Path mein secret mat daalo, kyunki logs URL ko rakh lete hain. Yeh Netflix ka asli public API document nahi hai. Yeh lesson ka chhota contract hai, isliye do calls kaafi hain.
-
-### 3.1 Do resources
-
-Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. GET /titles/{id} title deta hai. GET /titles/{id}/manifest ladder deta hai. Chunks edge se aate hain. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-
-Response mein wahi fields hon jo client ko agle step ke liye chahiye, poori row nahi. Player ko ladder aur chunk URL ka pattern chahiye, origin ka disk path nahi. Extra fields chipkaane se aap internal column ko public bana dete ho, aur baad mein use hata nahi paate. Pagination ya cursor tab chahiye jab list lambi ho. Is case mein ladder chhoti fixed list hai, paged catalog nahi. Yeh sab lesson contract hai. Netflix ke production JSON ka shape guess mat karo.
-
-### 3.2 Galat input aur missing row
-
-400 aur 404 ko ek 'error' mein mat milaao. 400 ka matlab title id ki shape galat hai. 404 ka matlab woh title catalog mein nahi hai. 400 pe retry bina badle hue input ke bekaar hai. 404 pe retry tab tak bekaar hai jab tak koi create na ho. 500 tab hai jab server khud toot jaaye. Use 400 mat banao, kyunki client apna input theek karke 500 ko nahi hara payega. Is lesson mein hum 500 ko count nahi kar rahe. Hum client ki galtiyon ko alag rakh rahe hain.
-
-Body mein ek short code aur ek sentence rakho jo next action bole. Title id ki shape galat hai. Us id ki title row nahi hai. Stack trace client ko mat do. Stack trace aapka internal path bataati hai aur user ko agla step nahi batati. Idempotency, matlab same request dobara karne se kaam do baar na ho, API ka alag rule hai. Yahan use tab mention karo jab write retry ho sakti hai. Is case mein write retry ka risk yeh hai: play ka retry usi title ko resume kare, is lesson mein doosra session shuru na kare.
-
-## 4. Data model
-
-Data model woh rows hain jinpe API ke dono calls tikte hain. Title row mein id aur name hai. Ladder row mein title id, rung index, aur kbps hai. Primary key woh column hai jo ek row ko doosri se alag karti hai. Title id primary key hai. Ladder usi id se dhoondhi jaati hai. Bina key ke aap do rows ko ek maan loge ya ek row ko do. Yeh Netflix ka schema dump nahi hai. Yeh lesson ki kam se kam table hai, isliye extra columns tabhi jodna jab koi call unhe padhti ho.
-
-### 4.1 Kaun si row
-
-Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Title row mein id aur name hai. Ladder row mein title id, rung index, aur kbps hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Playback position seconds mein store hoti hai taaki resume zero se shuru na ho. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-
-Ek row mein do alag facts mat ghusaao agar unki life alag hai. Ladder catalog data hai. Playback position har insaan ki hai aur har kuch second mein badalti hai. Alag life ka matlab hai ek fact update hota hai aur doosra nahi. Unhe ek row mein rakhoge to lock aur stale data ek saath aayenge. Is lesson mein hum ek primary table pe rukte hain taaki picture chhoti rahe. Doosri table ka naam tab lo jab pehli row ke andar list ghusne lage.
-
-### 4.2 Key aur lookup
-
-Key choose karte waqt yeh poochho ki read path ke paas woh value hai ya nahi. Title id primary key hai. Ladder usi id se dhoondhi jaati hai. Agar client ke paas sirf doosra identifier hai, to ya to aap doosra index banate ho ya API ko pehli key wapas deni padti hai. Random key aur sequential key ka farak deep dive mein hai jab order ya guessability matter kare. Yahan itna hai ki key unique honi chahiye. Duplicate key pe insert fail hona chahiye, chup chaap doosri row nahi.
-
-Lookup ko poori table scan mat banana. 3000 megabits per second pe scan mahanga hai, kyunki har read saari rows ko chhuta hai. Key pe index se aap seedha row pe pahunchte ho. Yeh SQL course wala idea hai, yahan sirf itna yaad dilana hai. Agar aap key galat choose karte ho, index bhi galat column pe lag jaayega aur read path slow ho jayega. Isliye key aur sabse common read ek hi hone chahiye.
-
-## 5. High-level design
-
-High-level design teen boxes mein fit hona chahiye, warna aap detail mein kho jaoge. Teen boxes hain: catalog API, origin jo chunks store karta hai, aur edge jo unhe serve karta hai. Write path: manifest padho, ek rung chuno, aur agla chunk edge se lao. Read path usi data ko key se padhta hai, aur agar cache box hai to pehle cache. Boxes ke beech ek hi line se yeh mat kaho ki 'phir magic hota hai'. 3000 megabits per second read path pe hain, writes 1000 per second. Yeh Netflix ka architecture diagram nahi hai.
-
-### 5.1 Teen boxes
-
-Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: catalog API, origin jo chunks store karta hai, aur edge jo unhe serve karta hai. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 3000 hai aur writes 1000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-
-Failure bhi box ke saath bolo. Store down ho to writes rukte hain. Service down ho to client ko 500 milta hai, 400 nahi. Cache down ho to read store pe ja sakta hai, slow hoke, agar aapne aisa likha ho. Agar edge pe miss ho, chunk origin se aa sakta hai, aur woh path slow hai. Is line ke bina aapne sirf happy path draw kiya hai. Interviewer agla sawal wahi poochhta hai.
-
-### 5.2 Write aur read ka rasta
-
-Write path ko numbered steps mein bolo. manifest padho, ek rung chuno, aur agla chunk edge se lao. Beech mein validation Title id ki shape galat hai. pe rukni chahiye, store tak mat jaane do. Read path ulta hai: key lo, row nikaalo, na mile to Us id ki title row nahi hai. Dono paths ko ek diagram mein alag arrows se dikhao. Ek hi arrow se aap create aur redirect ko mix kar doge.
-
-Read path ko write path jitna bhaari mat banao. Reads 3 guna zyada hain is assumption mein, isliye unka rasta chhota hona chahiye. Agar har read pe aap doosri service se permission poochhte ho, aapne 3000 extra calls bana di. Jab edge pe file ho, har chunk ke liye origin se mat maango. Permission ya extra lookup tabhi rakho jab bina uske galat result user tak pahunchta ho. Warna use write path pe ek baar karo aur row mein result rakh do.
-
-## 6. Deep dive
-
-Deep dive us ek jagah pe rukta hai jahan design toot sakta hai. Mushkil hissa stall pe exactly ek rung neeche utarna hai, ek hi move mein sabse neeche nahi koodna. Program is hisse ka number 800 nikalta hai. Ladder 300, 800, 1600, 3000 hai. Index 2 par 1600 hai. Ek stall index 1 pe le jaata hai, jo 800 hai. Baaki boxes ko yahan dobara mat draw karo. Interviewer ne high-level maan liya. Ab woh yeh dekhna chahta hai ki aap ek mechanism ko steps mein chala sakte ho. Yeh Netflix ka internal algorithm claim nahi hai.
-
-### 6.1 Woh ek mechanism
-
-Mushkil hissa stall pe exactly ek rung neeche utarna hai, ek hi move mein sabse neeche nahi koodna. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 800. Agar stalls 0 se bade hon aur index 0 se bada ho, index mein se ek ghatao aur woh kbps padho. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-
-Risk ko number se jodo. Stall ke dauran 1600 kbps pe rukne se spinner chalta rehta hai. Ek step mein 300 pe girna zarurat se zyada kharab dikhta hai. Agar yeh risk rare hai, bolo kitni rare, lesson assumption ke hisaab se, na ki 'kabhi kabhi'. Agar aap risk ko chhupa kar sirf happy number 800 dikhate ho, interviewer edge poochhega aur aapke paas line nahi hogi. Edge ko abhi likh lo, practice mein bhi yahi aayega.
-
-### 6.2 Number check
-
-Ladder 300, 800, 1600, 3000 hai. Index 2 par 1600 hai. Ek stall index 1 pe le jaata hai, jo 800 hai. Is walk ko program se pehle likho. Output 800 tabhi meaningful hai jab aap bata sako kaun si line ne use banaya. Agar code mein loop hai, loop ki ek iteration paper pe likho, saari nahi, jab tak pattern na dikhe. Phir poora output milao. Yeh Netflix ke production metric ka screenshot nahi hai.
-
-Agar output match na ho, assumption check karo, phir operator. Off-by-one aksar tab aata hai jab aap remainder ko ignore karte ho ya boundary ko inclusive galat maan lete ho. Agar index pehle se 0 hai, stall hilata nahi, kyunki neeche koi rung nahi hai. Program ko tab tak edit mat karo jab tak paper wahi galat number na de. Warna aap code ko answer key bana rahe ho.
-
-Yeh doosra program deep dive ka number nikalta hai: Ladder 300, 800, 1600, 3000 hai. Index 2 par 1600 hai. Ek stall index 1 pe le jaata hai, jo 800 hai. Output 800 hai. Yeh bhi lesson assumption hai, Netflix ka measured production counter nahi. Pehle paper pe wahi steps chalao, phir stdout se milao. Code ek hi public class hai, comment ke saath, aur khud khatam ho jaata hai.
-
-```java BitrateDown.java run
-public class BitrateDown {
-    public static void main(String[] args) {
-        // one stall steps the player down one rung on the ladder
-        int[] ladder = {300, 800, 1600, 3000};
-        int current = 2;
-        int stalls = 1;
-        if (stalls > 0 && current > 0) current--;
-        System.out.println(ladder[current]);
-    }
-}
-```
-
-**Expected output**
-
-```output
-800
-```
-
-## 7. Trade-offs
-
-Trade-off ka matlab hai aap ek achhai ke saath ek nuksan maan ke chalte ho. Kai rungs kharab network mein bhi chalti hain aur extra stored copies ka cost hai. Ek rung sasti hai aur stall karti hai. Dono taraf ko bina cost ke 'best' mat kaho. Interviewer cost poochhega. Is lesson ke numbers, 1000 writes aur 3000 megabits per second, batate hain kaun si taraf mehengi hai. Yeh Netflix ki internal policy nahi hai. Aap assumption ke saath choice bolte ho, isliye kal assumption badle to choice bhi badal sakti hai.
-
-### 7.1 Jo milta hai
-
-ek stall 1600 kbps se 800 kbps pe le jaata hai, picture rokne ki jagah Yeh gain tab dikhta hai jab Current rung pe edge se chunks chalao. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 3000 ya 800 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Netflix ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
-
-Gain ko ek sentence mein bolo, phir cost ka intezaar karo. Lambi list of benefits se aap cost chhupaate ho. ek stall 1600 kbps se 800 kbps pe le jaata hai, picture rokne ki jagah Itna kaafi hai. Agla subsection nuksan batata hai. Dono ko ek saath yaad rakho, warna aap ek taraf ke lawyer ban jaate ho.
-
-### 7.2 Jo dena padta hai
-
-usi title ki kai copies store karni padti hain, har rung ki ek Is cost ko chhota dikhane ke liye 3000 ko mat badlo. Agar cost user ko galat result dikhati hai, to woh latency se bhi badi ho sakti hai. Stall ke dauran 1600 kbps pe rukne se spinner chalta rehta hai. Ek step mein 300 pe girna zarurat se zyada kharab dikhta hai. Bolo kaun sa user is cost ko mehsoos karta hai: Ek insaan ne play dabaya aur dekh raha hai. Agar koi user mehsoos nahi karta, shayad cost galat choose hui hai aur aap infrastructure ki inconvenience ko product ka nuksan bana rahe ho.
-
-Switch ka rule pehle se likho. extra rungs ka storage cost un stalls se bada ho jaaye jo aap dekh rahe ho Bina rule ke aap hamesha pehli choice pe atke rahoge, chahe 3 badal kar 1 ho jaaye. Interview ka aakhri line yeh ho: assumption, choice, cost, aur woh number jispe aap switch karoge. Phir ruko. Netflix ka roadmap invent mat karo.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this video streaming lesson. | Teen kaam is Video Streaming lesson ka functional scope hain.
-line: The lesson assumption says multiply 1000 by 3 to get 3000. | Lesson assumption yeh hai ki 1000 ko 3 se multiply karke 3000 milta hai.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: Deep dive ka check 800 print karta hai.
-line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: Yeh figures lesson assumption hain, Netflix ka private measurement nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
 
 ## Summary
 
-- **1. Requirements.** Functional list ko verb se likho, box se nahi. Title aur uski bitrate ladder lao. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Current rung pe edge se chunks chalao. Jab player stall ho, ek rung neeche utro. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh Netflix ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
-- **2. Estimation.** Paper pe teen lines likho. 1000 ko 3 se multiply karke 3000 milta hai. 1000 plays, har ek 3 megabits per second, isliye 3000 megabits har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. Netflix ke andar ki monitoring file se copy nahi hui.
-- **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. GET /titles/{id} title deta hai. GET /titles/{id}/manifest ladder deta hai. Chunks edge se aate hain. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-- **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Title row mein id aur name hai. Ladder row mein title id, rung index, aur kbps hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Playback position seconds mein store hoti hai taaki resume zero se shuru na ho. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-- **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: catalog API, origin jo chunks store karta hai, aur edge jo unhe serve karta hai. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 3000 hai aur writes 1000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
+- 4 Mbps ki 10000 plays 40 Gbps hain. Woh traffic CDN pe hai.
+- Origin upload aur segments store karta hai. Woh steady playback nahi uthata.
+- Ek se zyada bitrate mein transcode karo. Stall 4 Mbps se 1.5 Mbps pe jaata hai.
+- Segments edge pe cache karo. Private video ka URL banane se pehle permission check karo.
+- 40 viewers guna bits per second hai. Bitrate mix badle to dubara nikaalo.
 
-## Practice Questions
+## Practice
 
-1. Lesson assumption ka result kya hai? Pehli quantity 1000 hai, doosri 3.
-
-:::answer
-**Jawab:** Paper pe 1000 ko 3 se multiply karke 3000 milta hai. Unit megabits per second hai.
-
-1. Pehli quantity 1000 hai.
-2. Doosri quantity 3 hai.
-3. Hisaab: 1000 ko 3 se multiply karke 3000 milta hai.
-4. Yeh megabits per second hai, users nahi.
-
-**Edges:** Agar pehli quantity 2000 ho jaaye aur doosri 3 rahe, to naya result 6000 hai.
-:::
-
-2. Deep dive program BitrateDown.java kya print karta hai, aur woh number kis rule se aata hai?
+1. 10000 guna 4 kya hai, aur unit kya hai?
 
 :::answer
-**Jawab:** Output 800 hai. Rule ko paper pe ek line mein likho.
-
-1. Input: ladder 300, 800, 1600, 3000 aur current index 2, ek stall
-2. Rule: Agar stalls 0 se bade hon aur index 0 se bada ho, index mein se ek ghatao aur woh kbps padho.
-3. Paper ka result 800 hona chahiye.
-4. Program se milao, program ko pehle answer mat banao.
-
-**Edges:** Agar index pehle se 0 hai, stall hilata nahi, kyunki neeche koi rung nahi hai.
+40000 megabits per second, yaani 40 gigabits per second.
 :::
 
-3. Agar pehli quantity 1000 rahe aur doosri quantity 1 ho jaaye, naya result kya hai?
+2. Steady playback kaun serve karta hai?
 
 :::answer
-**Jawab:** Doosri quantity badli, isliye operator dubara lagao.
-
-1. Pehli quantity ab bhi 1000 hai.
-2. Doosri quantity ab 1 hai.
-3. Multiply ho to 1000 times 1 = 1000. Divide ho to 1000 / 1 = 1000.
-4. Purana 3000 tabhi sahi rehta hai jab woh 1000 ke barabar ho.
-
-**Edges:** Peak ko is naye rate mein mat jodna. Peak alag assumption hai.
+CDN. Origin upload aur cache misses ke liye hai.
 :::
 
-4. Client galat input bhejta hai. Kaun sa status, aur retry ka kya matlab hai?
+3. Is lesson mein stall pe kya hota hai?
 
 :::answer
-**Jawab:** Galat input 400 hai. Same input ka retry bekaar hai.
-
-1. Title id ki shape galat hai.
-2. Status 400 hai.
-3. Same body se retry result nahi badlega.
-4. Client ko input badalna hai.
-
-**Edges:** Agar row missing ho to 400 nahi, 404. Us id ki title row nahi hai.
+Player 4 Mbps se 1.5 Mbps pe neeche aata hai.
 :::
 
-5. Read path kis key se row dhoondhta hai?
-
-:::answer
-**Jawab:** Woh key jo client ke paas hoti hai aur unique hoti hai.
-
-1. Title id primary key hai. Ladder usi id se dhoondhi jaati hai.
-2. Create call yeh key likhti ya wapas karti hai.
-3. Read call isi se lookup karti hai.
-4. Duplicate key insert fail hona chahiye.
-
-**Edges:** Agar client ke paas yeh key nahi hai, to ya index doosre column pe chahiye ya API key wapas kare.
-:::
-
-6. Aap pehli choice kab chhodoge?
-
-:::answer
-**Jawab:** Switch rule ko assumption ke number se jodo.
-
-1. Abhi choice: ek stall 1600 kbps se 800 kbps pe le jaata hai, picture rokne ki jagah
-2. Cost: usi title ki kai copies store karni padti hain, har rung ki ek
-3. Switch jab extra rungs ka storage cost un stalls se bada ho jaaye jo aap dekh rahe ho
-4. Tab tak 1000 aur 3000 wali assumption pe pehli choice rakho.
-
-**Edges:** Agar 3 badal kar 1 ho jaaye, switch rule dobara padho. Purana decision automatic nahi rehta.
-:::
-
-## Assignment
-
-Apni copy mein pehli quantity ko 2000 kar do aur doosri quantity 3 same rakho. Naya result paper pe nikalo, phir estimation program ke numbers badal kar output milao. Deep dive program ko mat chhedo. Neeche ek line likho ki naya result bhi lesson assumption hai, Netflix ka traffic nahi, aur switch rule (extra rungs ka storage cost un stalls se bada ho jaaye jo aap dekh rahe ho) is naye result pe phir se padhna hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Video Streaming ke functional requirements kya hain?
+Har play origin pe kyun nahi?
 ---
-Teen kaam hain. Title aur uski bitrate ladder lao. Current rung pe edge se chunks chalao. Jab player stall ho, ek rung neeche utro. Inhe user ke result se check karo, box ke naam se nahi.
-
-Agar pehla kaam chal jaaye aur doosra galat result de, design fail hai. Scalable hona functional requirement nahi hai, kyunki woh load ki baat hai. Yeh Netflix ki private feature list nahi hai.
+Same bytes ka 40 Gbps ek storage cluster pe baith jaayega. Edge cacheable bytes dohrane ke liye hai.
 :::
 
 :::qa
-Lesson assumption ka read rate kaise nikalte ho?
+Rendition kya hai?
 ---
-Hisaab yeh hai: 1000 ko 3 se multiply karke 3000 milta hai. Unit megabits per second hai. Pehli quantity ka matlab ek concurrent play Program 3000 print karta hai, paper ke baad.
-
-Yeh Netflix ka QPS nahi hai. Peak is number ke andar chhupa hua nahi hai. Assumption badlo to operator dubara lagao, purana 3000 mat bolna jaise woh ab bhi sach ho. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Wahi video doosri bitrate pe encoded. Player chunta hai. Yeh lesson 4 aur 1.5 Mbps ka naam leta hai.
 :::
 
 :::qa
-Client galat input bheje to kya karte ho?
+Segments kyun?
 ---
-400 do. Title id ki shape galat hai. Same input se retry bekaar hai, client ko input badalna hai. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-404 alag hai. Us id ki title row nahi hai. 500 ko 400 mat banao. Stack trace client ko mat do. Yeh lesson contract hai, Netflix ka asli error catalog nahi. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Player segment ki boundary pe bitrate badal sakta hai. Ek badi file beech mein quality nahi gira sakti bina naye download ke.
 :::
 
 :::qa
-Primary key kya hai aur kyun?
+Private video CDN ko kahan todta hai?
 ---
-Title id primary key hai. Ladder usi id se dhoondhi jaati hai. Read path isi se row dhoondhta hai, isliye key aur common read ek hi hone chahiye. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-Duplicate key pe insert fail hona chahiye. Full table scan 3000 megabits per second pe mahanga hai. Yeh Netflix ka schema nahi hai. Extra column tabhi jodo jab koi call use padhe.
+Agar URL public aur lambi umar ka ho, koi bhi segment kheench sakta hai. Pehle permission check karo, ya chhoti umar ka URL use karo.
 :::
 
 :::qa
-Deep dive mein aap kya chalate ho?
+Aapne kya design nahi kiya?
 ---
-Mushkil hissa stall pe exactly ek rung neeche utarna hai, ek hi move mein sabse neeche nahi koodna. Program ka output 800 hai. Agar stalls 0 se bade hon aur index 0 se bada ho, index mein se ek ghatao aur woh kbps padho.
-
-Stall ke dauran 1600 kbps pe rukne se spinner chalta rehta hai. Ek step mein 300 pe girna zarurat se zyada kharab dikhta hai. Yahan naya box mat kholo. Ek mechanism ko paper pe chalao, phir program se milao. Yeh Netflix ka internal algorithm nahi hai.
+Recommendations aur comments. Woh alag read paths hain aur byte problem ko chhupa denge. Lesson assumption badle to ise dubara nikaalo.
 :::
 
-:::qa
-Trade-off kya hai?
----
-Kai rungs kharab network mein bhi chalti hain aur extra stored copies ka cost hai. Ek rung sasti hai aur stall karti hai. Gain: ek stall 1600 kbps se 800 kbps pe le jaata hai, picture rokne ki jagah Cost: usi title ki kai copies store karni padti hain, har rung ki ek
+## Problems
 
-Switch jab extra rungs ka storage cost un stalls se bada ho jaaye jo aap dekh rahe ho Assumption 1000 writes aur 3000 megabits per second hai. Yeh Netflix ki policy nahi hai. Cost ko chhota dikhane ke liye number mat badlo.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
