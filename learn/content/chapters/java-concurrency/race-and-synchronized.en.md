@@ -2,46 +2,37 @@
 title: "Race and synchronized"
 slug: race-and-synchronized
 section: java-concurrency
-description: "Learn a race and synchronized by tracing order 12, where two adds without a lock can stay at 50 and with a lock reach 100."
-tags: [race, synchronized, lock]
+description: "Two reads of 0 can both write 50. The same lock makes the two adds print 100."
+tags: ["race","synchronized","happens-before"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Race and synchronized is a rule you should be able to say out loud in a backend interview. A race means two threads read and write a shared variable in between each other and lose an update. synchronized gives that block to one thread at a time. A picture that helps: two people write 50 on the same slip after both saw 0, so the slip ends at 50 instead of 100. By the end you should trace those two numbers without guessing.
+Two cooks read a slip that says 0. Each adds 50 in their head and writes 50. The slip ends at 50, and one cook's work vanished. That is a lost update. The program does not throw. A green test can hide it, because a lucky schedule still prints 100. synchronized is the door on that slip. One thread holds the lock, does the read and the write, and releases the lock. The other thread waits. The counter then moves from 0 to 50 to 100. This chapter shows the lost update as a fixed trace, then the locked adds that print 100.
 
-The chapter walks four stops: A race, synchronized, Two different locks, and synchronized is not join. The edge case that should stay in your notes is this: synchronizing on different objects shares no lock, and the race stays as it was. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. A race
+plates += 50 is three steps: read the int, add 50, write the int back. If two threads do those steps on the same field with no happens-before between them, both can read 0 and both can write 50. LostUpdateSim performs that interleaving on purpose, on one thread, so the output is 50 every time. A real race is the same steps on two threads, and one run can still print 100. One lucky 100 is not a proof. synchronized (lock) means the running thread acquires that object's monitor. Another thread that synchronizes on the same object waits. An unlock on a monitor happens-before every later lock on that same monitor. The lock is the object's identity. A different object is a different lock, and two different locks do not exclude each other. The same thread may enter a monitor it already holds. That is reentrancy. LockedAdds uses one lock for both adds, then joins, and prints 100.
 
-Learn the rule by executing it once. A lost update happens when both threads read the old value and both write from that same old value. The execution is small on purpose: order 12, amount 100. Both read 0, the first writes 50, the second also writes 50, so order 12 shows lost 50 instead of expected 100. After that execution, A race is a thing you did, not a heading you memorised.
+Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
 
-The failure mode is part of the feature. The program does not crash. The bug is a wrong total, so it does not show up as an exception. If you describe only the green case, a reviewer will ask what A race does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Example
 
-### 1.1 Both read 0
+Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
 
-Both read 0 means this in plain words. count++ is three steps: read, add, write. Another thread can enter in the middle. Walk the numbers before you add tool names. On order 12 both threads read 0, each add was 50, and the expected total was 100. If you cannot recompute that by hand, the definition is still foggy.
-
-The boundary for Both read 0 is the case people skip. This race does not happen on one thread. A race needs at least two writers. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 The second write erases the first
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 prints lost 50 when the expected total was 100. Call this part The second write erases the first. The second write replaces the whole variable. It does not add onto the first write. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. A lucky run can still show 100. One green run does not end the race. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave The second write erases the first unfinished if you skip that line.
-
-This program shows The second write erases the first with the JDK only. It is real JDK code, and it is not a framework simulation.
+Both reads capture 0. The second write stores 50. The first write of 50 is gone. This file does the interleaving on one thread so the lost update is stable.
 
 ```java LostUpdateSim.java run
+// The build checks this run.
 public class LostUpdateSim {
     public static void main(String[] args) {
-        // One thread walks the lost update: both reads see 0, so the second write keeps 50.
-        int count = 0;
-        int readA = count;
-        int readB = count;
-        count = readA + 50;
-        count = readB + 50;
-        System.out.println("lost " + count + " expected 100 order 12");
+        int plates = 0;
+        int readA = plates;
+        int readB = plates;
+        plates = readA + 50;
+        plates = readB + 50;
+        System.out.println(plates);
     }
 }
 ```
@@ -49,36 +40,24 @@ public class LostUpdateSim {
 **Expected output**
 
 ```output
-lost 50 expected 100 order 12
+50
 ```
 
-## 2. synchronized
-
-Hold the helper story to one order. A synchronized block acquires one lock object. While that thread is inside, another thread waits on the same lock. Do the arithmetic or the status check out loud. Two threads add 50 and 50, and with the lock the count is 100 for order 12. That concrete line is the whole point of studying synchronized with amount 100.
-
-Before you close the page, say the break without looking. Lines outside the lock do not become safe. Only the code inside the block is limited to one thread. Then say the success sample again: order 12, amount 100, under the name synchronized. If either sentence is missing, the revision is not done.
-
-### 2.1 One thread in the block
-
-Read this as a bug you want to prevent. Only one thread owns that lock at a time. The other waits at the door of the block. On order 12 the first adds 50, then the second adds 50, and the total is 100. That is One thread in the block with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Long work inside the block, such as a network call, stops the other threads. Keep the block small. Keep amount 100 as the good input for One thread in the block, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows One thread in the block with the JDK only. It is real JDK code, and it is not a framework simulation.
+Both threads add 50 inside synchronized on one lock, then main joins them.
 
 ```java LockedAdds.java run
+// The build checks this run.
 public class LockedAdds {
-    static int count = 0;
+    static int plates = 0;
     static final Object lock = new Object();
     public static void main(String[] args) throws Exception {
-        // synchronized keeps 50 plus 50 from losing an update.
-        Thread a = new Thread(() -> { synchronized (lock) { count += 50; } });
-        Thread b = new Thread(() -> { synchronized (lock) { count += 50; } });
+        Thread a = new Thread(() -> { synchronized (lock) { plates += 50; } });
+        Thread b = new Thread(() -> { synchronized (lock) { plates += 50; } });
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println("count " + count + " order 12");
+        System.out.println(plates);
     }
 }
 ```
@@ -86,206 +65,93 @@ public class LockedAdds {
 **Expected output**
 
 ```output
-count 100 order 12
+100
 ```
 
-### 2.2 The same lock
+Walk the lost update with numbers. plates is 0. readA stores 0. readB stores 0. The first assignment writes 0 + 50. The second assignment writes 0 + 50 again. The printed value is 50, and the expected 100 never existed in this trace. Now walk the lock. Thread A or thread B acquires lock first. It adds 50. It releases the lock. The other thread acquires the same lock and adds 50. main joins both, so the print sees 100. The print is outside the lock and is still safe here because it is after both joins. A read that did not share the lock and did not join could still be a race.
 
-Picture a whiteboard. The 50 plus 50 for order 12 stay at 100 only when the lock is the one shared object. On the right write the name The same lock. Both threads need the same lock object. A new object every time means a different lock. The two sides belong together, or the answer is only a slogan.
+Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
 
-A service that only rehearses the success path will ship the bug. Locking on a string literal can be dangerous because that same string may be used elsewhere. Keep a private final object. Write the bad input under the good one.
+## Dry run
 
-## 3. Two different locks
+Lost update: start at 0, both readers keep 0, both writers store 50, print 50. Locked adds: start at 0, the first thread to enter the monitor writes 50, the second writes 100, both joins return, print 100. The monitor in the second file is the one object named lock. A second object would be a second door, and the lost update could return.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. The counter for order 12 can still end at 50 when each thread synchronizes on its own lock and each add is 50. Call this part Two different locks. Two different lock objects do not see each other. Both threads can be inside at the same time. A fresher should be able to repeat those two sentences without a slide.
+## Common mistakes
 
-Now break the sample on purpose. Mixing this and some other object means the field is protected sometimes and not always. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Two different locks unfinished if you skip that line.
-
-### 3.1 A different object
-
-A reviewer asks what A different object changes for a single request. Lock identity belongs to the object, not to the class. Two instances are two locks. You answer with the sample, not with a diagram full of arrows. Order 12 expected amount 100, but with different locks the total can stay 50.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of A different object. Then apply this break: Creating a new Object inside every method and synchronizing on it does nothing useful. Both checks belong in the spoken answer.
-
-### 3.2 One lock for the field
-
-Learn the rule by executing it once. Every read and write of a shared field should sit inside the same lock. The execution is small on purpose: order 12, amount 100. The count 100 for order 12 is trustworthy only when both adds and the final read happen with that lock. After that execution, One lock for the field is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Reading outside the lock before print can show a stale value. If you describe only the green case, a reviewer will ask what One lock for the field does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. synchronized is not join
-
-Picture a whiteboard. Print the total 100 for order 12 after both joins. Taking the lock inside the worker is not enough by itself. On the right write the name synchronized is not join. synchronized makes one section mutually exclusive. It does not wait for the thread to finish. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. As soon as the lock is released the other thread may enter. Main can still print first. Write the bad input under the good one.
-
-### 4.1 The lock is not the thread end
-
-Separate the word from the effect. The word is The lock is not the thread end. The effect on the sample is next. Releasing the lock means another thread may enter the block. It does not mean the worker has returned. Write the final print of amount 100 for order 12 after join.
-
-Put the boundary next to the result. A synchronized method does not stop the thread. If you called start, you still need join or a pool shutdown. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Business steps outside the block
-
-Hold the helper story to one order. A line outside the block can overlap with another thread. Do the arithmetic or the status check out loud. The add for order 12 reaches 100 inside the lock, but a list updated outside the lock can still race. That concrete line is the whole point of studying Business steps outside the block with amount 100.
-
-Before you close the page, say the break without looking. Locking the whole method looks safe and becomes slow. Keep only the shared write inside. Then say the success sample again: order 12, amount 100, under the name Business steps outside the block. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: count++ is three steps: read, add, write. Another thread can enter in the middle.
-line: The second write replaces the whole variable. It does not add onto the first write.
-line: Only one thread owns that lock at a time. The other waits at the door of the block.
-line: Both threads need the same lock object. A new object every time means a different lock.
-line: Lock identity belongs to the object, not to the class. Two instances are two locks.
-line: Every read and write of a shared field should sit inside the same lock.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Treating one run that printed 100 as proof that the race is gone.
+- Synchronizing on two different objects and expecting one door.
+- Leaving the read outside the block and only locking the write.
+- Calling synchronized a join. The lock excludes. join waits for termination.
 
 ## Summary
 
-- **1. A race.** Both read 0 means this in plain words. count++ is three steps: read, add, write. Another thread can enter in the middle. Walk the numbers before you add tool names. On order 12 both threads read 0, each add was 50, and the expected total was 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. synchronized.** Read this as a bug you want to prevent. Only one thread owns that lock at a time. The other waits at the door of the block. On order 12 the first adds 50, then the second adds 50, and the total is 100. That is One thread in the block with the numbers still visible, not a definition floating alone.
-- **3. Two different locks.** A reviewer asks what A different object changes for a single request. Lock identity belongs to the object, not to the class. Two instances are two locks. You answer with the sample, not with a diagram full of arrows. Order 12 expected amount 100, but with different locks the total can stay 50.
-- **4. synchronized is not join.** Separate the word from the effect. The word is The lock is not the thread end. The effect on the sample is next. Releasing the lock means another thread may enter the block. It does not mean the worker has returned. Write the final print of amount 100 for order 12 after join.
-- **5. Edge.** Boundary: This race does not happen on one thread. A race needs at least two writers. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- plates += 50 is a read, an add, and a write. Two threads can both read 0.
+- The fixed trace prints 50. A lucky real race can still print 100.
+- synchronized acquires one object's monitor. A different object is a different lock.
+- Unlock happens-before a later lock on that same monitor.
+- LockedAdds prints 100 because both adds use one lock and main joins both threads.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: count++ is three steps: read, add, write. Another thread can enter in the middle. Sample: On order 12 both threads read 0, each add was 50, and the expected total was 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Read holds that sample.
-2. Apply the rule: count++ is three steps: read, add, write. Another thread can enter in the middle.
-3. Compute the sample result: On order 12 both threads read 0, each add was 50, and the expected total was 100.
-4. After that, write the boundary: This race does not happen on one thread. A race needs at least two writers.
-
-**Edges:** Boundary: This race does not happen on one thread. A race needs at least two writers. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run The second write erases the first. Start from order 12 with amount 100. What do you write on the page?
+1. What does LostUpdateSim print, and which write survives?
 
 :::answer
-**Answer:** Direct answer: The second write replaces the whole variable. It does not add onto the first write. Sample: Order 12 prints lost 50 when the expected total was 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Write holds that sample.
-2. Apply the rule: The second write replaces the whole variable. It does not add onto the first write.
-3. Compute the sample result: Order 12 prints lost 50 when the expected total was 100.
-4. After that, write the boundary: A lucky run can still show 100. One green run does not end the race.
-
-**Edges:** Boundary: A lucky run can still show 100. One green run does not end the race. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+It prints 50. Both reads saw 0, so the second write stores 50 and the first write of 50 is replaced.
 :::
 
-3. Why does One thread in the block change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What does LockedAdds print?
 
 :::answer
-**Answer:** Direct answer: Only one thread owns that lock at a time. The other waits at the door of the block. Sample: On order 12 the first adds 50, then the second adds 50, and the total is 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Lock holds that sample.
-2. Apply the rule: Only one thread owns that lock at a time. The other waits at the door of the block.
-3. Compute the sample result: On order 12 the first adds 50, then the second adds 50, and the total is 100.
-4. After that, write the boundary: Long work inside the block, such as a network call, stops the other threads. Keep the block small.
-
-**Edges:** Boundary: Long work inside the block, such as a network call, stops the other threads. Keep the block small. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+It prints 100. Each thread adds 50 while holding the same lock, and main prints after both joins.
 :::
 
-4. Walk The same lock by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why is a different lock object not enough?
 
 :::answer
-**Answer:** Direct answer: Both threads need the same lock object. A new object every time means a different lock. Sample: The 50 plus 50 for order 12 stay at 100 only when the lock is the one shared object.
-
-1. Write the inputs: order id 12 and amount 100. The node Object holds that sample.
-2. Apply the rule: Both threads need the same lock object. A new object every time means a different lock.
-3. Compute the sample result: The 50 plus 50 for order 12 stay at 100 only when the lock is the one shared object.
-4. After that, write the boundary: Locking on a string literal can be dangerous because that same string may be used elsewhere. Keep a private final object.
-
-**Edges:** Boundary: Locking on a string literal can be dangerous because that same string may be used elsewhere. Keep a private final object. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+Exclusion is per object. Two threads that synchronize on two objects can still both read 0 and both write 50.
 :::
 
-5. In a code reading of A different object, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: Lock identity belongs to the object, not to the class. Two instances are two locks. Sample: Order 12 expected amount 100, but with different locks the total can stay 50.
-
-1. Write the inputs: order id 12 and amount 100. The node Lock A holds that sample.
-2. Apply the rule: Lock identity belongs to the object, not to the class. Two instances are two locks.
-3. Compute the sample result: Order 12 expected amount 100, but with different locks the total can stay 50.
-4. After that, write the boundary: Creating a new Object inside every method and synchronizing on it does nothing useful.
-
-**Edges:** Boundary: Creating a new Object inside every method and synchronizing on it does nothing useful. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach One lock for the field to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: Every read and write of a shared field should sit inside the same lock. Sample: The count 100 for order 12 is trustworthy only when both adds and the final read happen with that lock.
-
-1. Write the inputs: order id 12 and amount 100. The node Field holds that sample.
-2. Apply the rule: Every read and write of a shared field should sit inside the same lock.
-3. Compute the sample result: The count 100 for order 12 is trustworthy only when both adds and the final read happen with that lock.
-4. After that, write the boundary: Reading outside the lock before print can show a stale value.
-
-**Edges:** Boundary: Reading outside the lock before print can show a stale value. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Race and synchronized. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for PhonePe.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is One thread in the block, in one definition a fresher can repeat?
+What is a lost update?
 ---
-Only one thread owns that lock at a time. The other waits at the door of the block. The sample for this answer is order 12 with amount 100. On order 12 the first adds 50, then the second adds 50, and the total is 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Long work inside the block, such as a network call, stops the other threads. Keep the block small. The success case and the break both belong in the answer.
+Both threads read the old value and both write a new value computed from that old value. One write replaces the other. The counter can stay at 50 when the story expected 100.
 :::
 
 :::qa
-How do you dry-run The same lock on order 12 with amount 100?
+Why does the lost-update file use one thread?
 ---
-Both threads need the same lock object. A new object every time means a different lock. The sample for this answer is order 12 with amount 100. The 50 plus 50 for order 12 stay at 100 only when the lock is the one shared object. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Locking on a string literal can be dangerous because that same string may be used elsewhere. Keep a private final object. The success case and the break both belong in the answer.
+So the interleaving is the lesson, not a schedule. The output is 50 on every run. A real race would sometimes print 100, and the build could not check a single fence.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of A different object?
+What does synchronized actually lock?
 ---
-Lock identity belongs to the object, not to the class. Two instances are two locks. The sample for this answer is order 12 with amount 100. Order 12 expected amount 100, but with different locks the total can stay 50. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Creating a new Object inside every method and synchronizing on it does nothing useful. The success case and the break both belong in the answer.
+It locks the monitor of one object. The variable's type is not the lock. Two instances mean two monitors.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for One lock for the field?
+What is the happens-before for a monitor?
 ---
-Every read and write of a shared field should sit inside the same lock. The sample for this answer is order 12 with amount 100. The count 100 for order 12 is trustworthy only when both adds and the final read happen with that lock. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Reading outside the lock before print can show a stale value. The success case and the break both belong in the answer.
+An unlock happens-before every subsequent lock of that same monitor. Actions inside the first block are visible to the thread that later enters the same block.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Both read 0?
+Is synchronized reentrant?
 ---
-count++ is three steps: read, add, write. Another thread can enter in the middle. The sample for this answer is order 12 with amount 100. On order 12 both threads read 0, each add was 50, and the expected total was 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. This race does not happen on one thread. A race needs at least two writers. The success case and the break both belong in the answer.
+Yes. The thread that holds the monitor can enter it again. A different thread cannot enter until the hold count returns to zero.
 :::
 
-:::qa
-Which small numbers do you write for The second write erases the first, and why those numbers?
----
-The second write replaces the whole variable. It does not add onto the first write. The sample for this answer is order 12 with amount 100. Order 12 prints lost 50 when the expected total was 100. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. A lucky run can still show 100. One green run does not end the race. The success case and the break both belong in the answer.
-:::
+Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

@@ -1,42 +1,37 @@
 ---
-description: "Thread aur Runnable ko ek chhota example se samjho, kyunki task alag hai aur worker alag hai, aur start join se pehle return ho jata hai."
 title: "Thread aur Runnable"
 slug: thread-and-runnable
 section: java-concurrency
-
-tags: [runnable, thread, join]
+description: "Runnable task hai. start use schedule karta hai. run caller pe call karta hai. join wait karta hai."
+tags: ["thread","runnable","start","join"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Thread aur Runnable woh rule hai jo backend interview mein zor se bolna chahiye. Runnable woh kaam hai jo run method mein likha hai. Thread woh worker hai jo us kaam ko schedule karta hai. Ek tasveer jo madad karti hai: recipe alag hai, cook alag hai. Recipe ko counter pe rakh dena cooking nahi hai. Cook ko start karna padta hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Task aur worker alag objects hain. Runnable, ya woh lambda jo aap Thread constructor ko dete ho, task hai. Thread woh worker hai jo use chala sakta hai. Log run call karte hain aur samajhte hain ki worker start ho gaya. Nahi hua. run current thread pe ek aam method call hai. start woh request hai jo schedule banati hai. join wait hai. Agar aap join se pehle result print karte ho, to aap worker se race kar rahe ho, chahe task khud sahi ho. Yeh chapter un teen calls ko do programs se alag karta hai jin ki lines swap nahi ho sakti.
 
-Is chapter mein char stops hain: Runnable, Thread, join, start turant return. Jo edge notes mein rehni chahiye woh yeh hai: run ko seedha call karoge to naya thread nahi banta. start ke bina join ka koi worker nahi hota. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Runnable
+Thread Runnable ko implement karta hai, isliye Thread ka run method bhi hota hai. Us method ko call karna runtime se naya thread nahi maangta. StartVersusRun farak printed name mein dikhata hai. Pehli task line main kehti hai, kyunki worker.run() main pe chala. Doosri task line Thread-0 kehti hai, kyunki start ne wahi task naye thread pe schedule kiya. start sirf ek baar call kar sakte ho. Doosri start IllegalThreadStateException deti hai. Yeh file woh nahi karti. Jo thread construct hua aur start nahi hua, uska task kabhi nahi chalta. join caller ko tab tak rokta hai jab tak worker khatam na ho. Worker ki actions join ke return se pehle happen-before hoti hain. Isliye JoinSequence cooked ke baad served append kar sakta hai aur line cooked served hoti hai, coin flip nahi. setDaemon(true) us thread ko mark karta hai jo JVM ko zinda nahi rakhna chahiye. Yeh samples daemon nahi hain. Woh join hote hain, isliye process kaam ke baad khatam hota hai.
 
-Rule ko ek baar chala kar seekho. Runnable ek interface hai jisme run method hota hai. Woh kuch return nahi karta. Execution chhoti hai: order 12, amount 100. Task order 12 ke box mein amount 100 likhta hai. Uske baad Runnable woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
 
-Failure mode feature ka hissa hai. Runnable se result wapas nahi aata. Result chahiye to shared box ya Future use karo. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Runnable kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Example
 
-### 1.1 Task
+Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
 
-Task ka matlab yeh hai. Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ka task amount 100 box mein rakhta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+run task main print karta hai, kyunki caller ne task khud call kiya. start phir task Thread-0 print karta hai.
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Task poora nahi hota.
-
-Yeh program Task ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java RunnableAmount.java run
-public class RunnableAmount {
+```java StartVersusRun.java run
+// The build checks this run.
+public class StartVersusRun {
     public static void main(String[] args) throws Exception {
-        // Runnable is the task. Thread is the worker. join makes the print stable.
-        int[] amount = {0};
-        Runnable task = () -> amount[0] = 100;
-        Thread worker = new Thread(task);
+        Thread worker = new Thread(() -> System.out.println("task " + Thread.currentThread().getName()));
+        System.out.println("caller " + Thread.currentThread().getName());
+        worker.run();
         worker.start();
         worker.join();
-        System.out.println("order 12 amount " + amount[0]);
     }
 }
 ```
@@ -44,65 +39,23 @@ public class RunnableAmount {
 **Expected output**
 
 ```output
-order 12 amount 100
+caller main
+task main
+task Thread-0
 ```
 
-### 1.2 Return nahi
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 box mein likha jata hai, return value mein nahi. Is walk ka naam Return nahi hai. run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. Return nahi ko edge ke bina chhodna nahi chahiye.
-
-## 2. Thread
-
-Ek hi order ki kahani rakho. Thread worker hai. start naya thread schedule karta hai. run seedha isi thread pe task chala deta hai. Hisaab ya status check zor se bolo. Order 12 amount 100 tabhi worker pe likhta hai jab start call ho. Amount 100 wala yeh concrete line hi Thread padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. start ko do baar same thread pe call karna illegal state hai. Phir success sample dobara bolo: order 12, amount 100, naam Thread. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Worker
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Worker OS ko bolta hai is task ko alag stack pe chalao. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi Worker hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. Amount 100 ko Worker ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 start, run nahi
-
-Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati. Right side pe naam start, run nahi likho. start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi. Good input ke neeche bad input likho.
-
-## 3. join
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Pehla thread first likhta hai, join ke baad doosra second likhta hai, phir order 12 print hota hai. Is walk ka naam join hai. join tab tak rukta hai jab tak woh thread khatam na ho. Start ke turant baad print karna race hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. join ke bina log ka order badal sakta hai. Output ko exam mein guarantee mat do. join ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Kaam khatam hone ka wait
-
-Reviewer poochta hai ki Kaam khatam hone ka wait ek request pe kya badalta hai. join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab print karo jab join return kar de.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Kaam khatam hone ka wait ka happy path hai. Phir yeh break lagao: Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Do tasks ka order
-
-Rule ko ek baar chala kar seekho. Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Execution chhoti hai: order 12, amount 100. Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Uske baad Do tasks ka order woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Do tasks ka order kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-Yeh program Do tasks ka order ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
+Worker cooked append karta hai. main served tab append karta hai jab join return ho.
 
 ```java JoinSequence.java run
+// The build checks this run.
 public class JoinSequence {
     public static void main(String[] args) throws Exception {
-        // The second worker starts only after the first join, so the log order is fixed.
-        StringBuilder log = new StringBuilder();
-        Thread first = new Thread(() -> log.append("first "));
-        Thread second = new Thread(() -> log.append("second"));
-        first.start();
-        first.join();
-        second.start();
-        second.join();
-        System.out.println(log + " order 12");
+        StringBuilder box = new StringBuilder();
+        Thread worker = new Thread(() -> box.append("cooked"));
+        worker.start();
+        worker.join();
+        box.append(" served");
+        System.out.println(box);
     }
 }
 ```
@@ -110,182 +63,93 @@ public class JoinSequence {
 **Expected output**
 
 ```output
-first second order 12
+cooked served
 ```
 
-## 4. start turant return
+StartVersusRun ko order mein padho. Pehli print caller ki hai, aur naam main hai. worker.run() phir task main print karta hai. Sirf worker.start() task Thread-0 print karta hai, aur main join karta hai taaki process jaldi exit na kare. JoinSequence doosra hissa hai. Worker shared StringBuilder mein cooked append karta hai. main served tab tak append nahi karta jab tak join return na ho. StringBuilder khud concurrent collection nahi hai. Yahan woh isliye safe hai kyunki appends overlap nahi karte: doosra append join ke baad hai. Agar served ka append join se upar le jao, to build ek line ka promise nahi kar sakti.
 
-Order 12 amount 100 start ke return se pehle bhi likh sakta hai aur baad mein bhi. Join pakka karta hai. Right side pe naam start turant return likho. start return iska matlab nahi ki kaam ho gaya. Iska matlab kaam schedule ho gaya. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Sleep se order pakka nahi hota. Sleep and hope race chhupata hai, mitata nahi. Good input ke neeche bad input likho.
+## Dry run
 
-### 4.1 Schedule hua, khatam nahi
+Caller caller main print karta hai. Seedha run task main print karta hai. start task schedule karta hai, naya thread task Thread-0 print karta hai, aur join return hota hai. Doosra program worker start karta hai, wait karta hai, phir space aur served append karta hai. Builder ka text cooked served hai. Is file mein koi path served ko pehle print nahi karta, kyunki woh append main pe baad ka statement hai.
 
-Shabd aur asar alag karo. Shabd Schedule hua, khatam nahi hai. start caller ko turant control deta hai. Worker parallel mein chal sakta hai. Order 12 amount 100 isliye join ke baad padho, start ke turant baad nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+## Common mistakes
 
-Result ke bagal mein boundary rakho. Agar CPU busy ho to worker start ke bahut baad chal sakta hai. Timing pe depend mat karo. Company ka private number mat ghado.
-
-### 4.2 sleep se order nahi
-
-Ek hi order ki kahani rakho. sleep current thread ko rokta hai. Woh doosre thread ko pehle khatam karne ka wada nahi deta. Hisaab ya status check zor se bolo. Order 12 amount 100 ke liye sleep 10 lagana kabhi pass kabhi fail test banata hai. Amount 100 wala yeh concrete line hi sleep se order nahi padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Interview mein sleep ko synchronization mat bolna. Join ya lock bolo. Phir success sample dobara bolo: order 12, amount 100, naam sleep se order nahi. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti.
-line: run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye.
-line: Worker OS ko bolta hai is task ko alag stack pe chalao.
-line: start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai.
-line: join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai.
-line: Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- run call karke yeh maan lena ki naya thread start ho gaya. Printed naam phir bhi main hota hai.
+- start do baar call karna. Doosri call IllegalThreadStateException deti hai.
+- join se pehle result append karna. Ho sakta hai worker ne abhi likha hi na ho.
+- Non-daemon thread ko chalta chhod kar yeh expect karna ki process khatam ho jayega.
 
 ## Summary
 
-- **1. Runnable.** Task ka matlab yeh hai. Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ka task amount 100 box mein rakhta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Thread.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Worker OS ko bolta hai is task ko alag stack pe chalao. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi Worker hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. join.** Reviewer poochta hai ki Kaam khatam hone ka wait ek request pe kya badalta hai. join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab print karo jab join return kar de.
-- **4. start turant return.** Shabd aur asar alag karo. Shabd Schedule hua, khatam nahi hai. start caller ko turant control deta hai. Worker parallel mein chal sakta hai. Order 12 amount 100 isliye join ke baad padho, start ke turant baad nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- Runnable task hai. Thread woh worker hai jo us task ko chala sakta hai.
+- run caller pe chalta hai. start task ko naye thread pe schedule karta hai.
+- start ek baar allowed hai. Doosri start IllegalThreadStateException deti hai.
+- Successful join worker ki har action ke baad hota hai.
+- JoinSequence cooked served print karta hai kyunki served join ke baad append hota hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Sample: Order 12 ka task amount 100 box mein rakhta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Task yahi sample hai.
-2. Rule lagao: Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti.
-3. Sample ka result nikaalo: Order 12 ka task amount 100 box mein rakhta hai.
-4. Uske baad boundary likho: Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai.
-
-**Edges:** Boundary: Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Return nahi ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. Kaun si call task main print karti hai, aur kaun si task Thread-0?
 
 :::answer
-**Jawab:** Seedha jawab: run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye. Sample: Order 12 amount 100 box mein likha jata hai, return value mein nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Run yahi sample hai.
-2. Rule lagao: run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye.
-3. Sample ka result nikaalo: Order 12 amount 100 box mein likha jata hai, return value mein nahi.
-4. Uske baad boundary likho: Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo.
-
-**Edges:** Boundary: Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+worker.run() task main print karta hai. worker.start() task Thread-0 print karta hai. Pehli print, caller main, khud main hai, dono calls se pehle.
 :::
 
-3. Worker amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Doosre program ki line cooked served kyun hai, served cooked kyun nahi?
 
 :::answer
-**Jawab:** Seedha jawab: Worker OS ko bolta hai is task ko alag stack pe chalao. Sample: Order 12 ka worker start hone ke baad amount 100 likhta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Thread yahi sample hai.
-2. Rule lagao: Worker OS ko bolta hai is task ko alag stack pe chalao.
-3. Sample ka result nikaalo: Order 12 ka worker start hone ke baad amount 100 likhta hai.
-4. Uske baad boundary likho: Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai.
-
-**Edges:** Boundary: Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Worker cooked append karta hai. main served join return hone ke baad append karta hai. Doosra append pehle nahi chal sakta.
 :::
 
-4. start, run nahi ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Agar start kabhi call na karo to kya hota hai?
 
 :::answer
-**Jawab:** Seedha jawab: start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. Sample: Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati.
-
-1. Inputs likho: order id 12 aur amount 100. Node start yahi sample hai.
-2. Rule lagao: start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai.
-3. Sample ka result nikaalo: Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati.
-4. Uske baad boundary likho: run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi.
-
-**Edges:** Boundary: run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Task nahi chalta. Thread construct karna sirf object banata hai. start woh request hai jo use schedule karti hai.
 :::
 
-5. Kaam khatam hone ka wait ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Sample: Order 12 amount 100 tab print karo jab join return kar de.
-
-1. Inputs likho: order id 12 aur amount 100. Node Start yahi sample hai.
-2. Rule lagao: join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai.
-3. Sample ka result nikaalo: Order 12 amount 100 tab print karo jab join return kar de.
-4. Uske baad boundary likho: Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi.
-
-**Edges:** Boundary: Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Do tasks ka order sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Sample: Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node First yahi sample hai.
-2. Rule lagao: Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai.
-3. Sample ka result nikaalo: Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai.
-4. Uske baad boundary likho: Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta.
-
-**Edges:** Boundary: Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Thread aur Runnable pe ek chhota note likho. Kam se kam char line hon, aur Ola ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Worker kya hai, ek aisi definition mein jo fresher dohra sake?
+Task aur worker mein kya farak hai?
 ---
-Worker OS ko bolta hai is task ko alag stack pe chalao. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. Happy path aur break dono chahiye.
+Task Runnable ya lambda hai. Worker Thread hai. Baad mein aap wahi tarah ka task pool ko de sakte ho. Task khud schedule nahi hota.
 :::
 
 :::qa
-start, run nahi ko ek chhota example pe kaise dry-run karoge?
+run main kyun print karta hai?
 ---
-start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi. Happy path aur break dono chahiye.
+Kyunki caller ne run ko aam method ki tarah call kiya. Naya thread nahi banta. Us line ka thread name caller ka naam hai.
 :::
 
 :::qa
-Agar team Kaam khatam hone ka wait ki boundary ignore kare to kaun sa bug ship hota hai?
+start naye thread ke baare mein kya promise karta hai?
 ---
-join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Order 12 amount 100 tab print karo jab join return kar de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. Happy path aur break dono chahiye.
+Caller ki woh actions jo start se pehle hain, started thread ki kisi bhi action se pehle happen-before hoti hain. Naya thread phir task chalata hai. Aap exact instant nahi chunte jab woh schedule hoga.
 :::
 
 :::qa
-Do tasks ka order ke liye sirf happy path interview mein kamzor jawab kyun hai?
+Worker ka result use karne se pehle join kyun?
 ---
-Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta. Happy path aur break dono chahiye.
+join tab return hota hai jab worker khatam ho chuka ho, aur worker ke writes us return se pehle happen-before hote hain. Result ko pehle use karna race hai, chahe ek run theek dikha ho.
 :::
 
 :::qa
-Task samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Daemon thread kya hai?
 ---
-Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Order 12 ka task amount 100 box mein rakhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. Happy path aur break dono chahiye.
+Daemon JVM ko zinda nahi rakhta. Jab sirf daemon threads bachein, process exit kar sakta hai. Yeh samples non-daemon rehte hain aur join hote hain, isliye kaam process khatam hone se pehle poora hota hai.
 :::
 
-:::qa
-Return nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye. Order 12 amount 100 box mein likha jata hai, return value mein nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

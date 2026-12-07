@@ -1,43 +1,41 @@
 ---
-title: Atomics
+title: "Atomics"
 slug: atomics
 section: java-concurrency
-description: "Learn AtomicInteger where addAndGet is one step and compareAndSet wins only if the value is unchanged."
-tags: [atomic, cas, volatile]
+description: "addAndGet of 50 and 50 prints 100. A compareAndSet that expects 0 fails once the value is 100."
+tags: ["atomic","compare-and-set","volatile"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Atomics is a rule you should be able to say out loud in a backend interview. Atomic means the read and the write happen as one step so another thread cannot slip in between. AtomicInteger is that kind of int. A picture that helps: one press on the counter adds 50. Two people cannot both see 0 and both write 50. By the end you should trace those two numbers without guessing.
+A lock around one add is correct and sometimes heavier than the hardware step you needed. AtomicInteger.addAndGet does the read, the add, and the write as one atomic update. Two threads can call it and the counter ends at 100 without a synchronized block in your code. volatile is the neighbor people confuse with this. A volatile write happens-before a later volatile read of that same variable, so a flag can publish a value. volatile does not make a compound increment atomic. volatile plates++ can still lose an update. compareAndSet is the tool when the new value depends on the old one and you must notice that someone else changed it.
 
-The chapter walks four stops: AtomicInteger, addAndGet, compareAndSet, and volatile is not enough. The edge case that should stay in your notes is this: two compareAndSet calls that both expect 100 cannot both win. The second fails. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. AtomicInteger
+AtomicInteger keeps an int and updates it with compare-and-set. addAndGet(50) loops inside the JDK until it replaces the observed value with that value plus 50. If two threads both observe 0, only one swap succeeds. The other observes 50 and swaps in 100. AtomicAdds joins both threads and prints 100. compareAndSet(expect, update) returns true only when the current value equals expect, and then it stores update. CasPlates starts at 0. The first call expects 0 and stores 100, so it prints true. The second call still expects 0, the value is 100, so it prints false and the value stays 100. A failed compareAndSet does not write. Two separate atomic fields are not one atomic story. Updating price and then quantity can still be seen halfway. volatile is for a single read or a single write. It publishes that write to a later read. It is not a substitute for addAndGet.
 
-Learn the rule by executing it once. AtomicInteger is a class whose updates behave like one hardware step. The execution is small on purpose: order 12, amount 100. Two threads add 50 and 50, and the count for order 12 is 100. After that execution, AtomicInteger is a thing you did, not a heading you memorised.
+Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
 
-The failure mode is part of the feature. get and then set are each atomic, but the pair is not. Someone else can write in between. If you describe only the green case, a reviewer will ask what AtomicInteger does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Example
 
-### 1.1 One step
+Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
 
-One step means this in plain words. One step means another thread does not see a half finished update. Walk the numbers before you add tool names. On order 12, 50 plus 50 become 100 through atomic adds. If you cannot recompute that by hand, the definition is still foggy.
-
-The boundary for One step is the case people skip. A plain int plus plus is not one step. Replace it with atomic when the field is shared. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-This program shows One step with the JDK only. It is real JDK code, and it is not a framework simulation.
+Two threads call addAndGet(50) on one AtomicInteger. main joins them and prints the value.
 
 ```java AtomicAdds.java run
+// The build checks this run.
+import java.util.concurrent.atomic.AtomicInteger;
 public class AtomicAdds {
     public static void main(String[] args) throws Exception {
-        // addAndGet is one step, so 50 plus 50 stays 100 after both joins.
-        java.util.concurrent.atomic.AtomicInteger count = new java.util.concurrent.atomic.AtomicInteger(0);
-        Thread a = new Thread(() -> count.addAndGet(50));
-        Thread b = new Thread(() -> count.addAndGet(50));
+        AtomicInteger plates = new AtomicInteger(0);
+        Thread a = new Thread(() -> plates.addAndGet(50));
+        Thread b = new Thread(() -> plates.addAndGet(50));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println("count " + count.get() + " order 12");
+        System.out.println(plates.get());
     }
 }
 ```
@@ -45,55 +43,20 @@ public class AtomicAdds {
 **Expected output**
 
 ```output
-count 100 order 12
+100
 ```
 
-### 1.2 get then set is a gap
+compareAndSet(0, 100) succeeds. compareAndSet(0, 50) fails because the value is already 100.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Getting amount 100 for order 12 and setting later is a race. addAndGet is not. Call this part get then set is a gap. get returns the value. set replaces it. Between them someone else can set. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. This pattern is called check then act. The atomic class gives compareAndSet for it. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave get then set is a gap unfinished if you skip that line.
-
-## 2. addAndGet
-
-Hold the helper story to one order. addAndGet adds a number and returns the new total, in one call. Do the arithmetic or the status check out loud. The first adds 50, the second adds 50, and the count for order 12 is 100. That concrete line is the whole point of studying addAndGet with amount 100.
-
-Before you close the page, say the break without looking. If you ignore the return value and keep using an old local variable, your own math stays old. Then say the success sample again: order 12, amount 100, under the name addAndGet. If either sentence is missing, the revision is not done.
-
-### 2.1 Add and return the new value
-
-Read this as a bug you want to prevent. The return is the new value, not the old one. The next line can use that new number. After two addAndGet calls of 50, the total for order 12 is 100. That is Add and return the new value with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. Keep amount 100 as the good input for Add and return the new value, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 Join, then print
-
-Picture a whiteboard. Print 100 for order 12 only after both threads have been joined. On the right write the name Join, then print. An atomic add does not wait for the thread to finish. Join or a future is that wait. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Even with atomic updates, skipping join can show anything from 0 up to 100. Write the bad input under the good one.
-
-## 3. compareAndSet
-
-Start from the sample, then attach the name. Order 12 carries amount 100. The first CAS turns 100 into 80 and returns true. The second expects 100, returns false, for order 12. Call this part compareAndSet. compareAndSet changes the value only when it is still the value you saw. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Ignoring false and moving on brings the lost update back. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave compareAndSet unfinished if you skip that line.
-
-### 3.1 Only if the value is still the same
-
-A reviewer asks what Only if the value is still the same changes for a single request. CAS does two things together: compare and set. Nobody can enter in the middle. You answer with the sample, not with a diagram full of arrows. On order 12 the first call changes amount 100 to 80.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Only if the value is still the same. Then apply this break: Retrying in a loop on false is common. Without a limit it can burn CPU. Both checks belong in the spoken answer.
-
-This program shows Only if the value is still the same with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java CasAmount.java run
-public class CasAmount {
+```java CasPlates.java run
+// The build checks this run.
+import java.util.concurrent.atomic.AtomicInteger;
+public class CasPlates {
     public static void main(String[] args) {
-        // The second compareAndSet fails because the value is no longer 100.
-        java.util.concurrent.atomic.AtomicInteger amount = new java.util.concurrent.atomic.AtomicInteger(100);
-        boolean first = amount.compareAndSet(100, 80);
-        boolean second = amount.compareAndSet(100, 70);
-        System.out.println("first " + first + " second " + second + " now " + amount.get() + " order 12");
+        AtomicInteger plates = new AtomicInteger(0);
+        System.out.println(plates.compareAndSet(0, 100));
+        System.out.println(plates.compareAndSet(0, 50));
+        System.out.println(plates.get());
     }
 }
 ```
@@ -101,188 +64,95 @@ public class CasAmount {
 **Expected output**
 
 ```output
-first true second false now 80 order 12
+true
+false
+100
 ```
 
-### 3.2 The second fails
+AtomicAdds can schedule the threads in either order. The atomic update is why the print does not depend on that order. One add moves 0 to 50. The other moves 50 to 100. join makes the print late enough to see both. CasPlates is single-threaded on purpose. true means the expect matched. false means someone, here the previous line, already changed the 0. The third line is 100, not 50, because the failed call did not store 50. If you needed to retry, you would read the new value and call compareAndSet again. The file shows the failure instead of hiding it in a loop.
 
-Learn the rule by executing it once. The second CAS still expects 100, but the value is already 80, so it returns false. The execution is small on purpose: order 12, amount 100. For order 12 the value stays 80. 70 is not written. After that execution, The second fails is a thing you did, not a heading you memorised.
+Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
 
-The failure mode is part of the feature. False does not always mean a bug. Sometimes it means someone else updated first. If you describe only the green case, a reviewer will ask what The second fails does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Dry run
 
-## 4. volatile is not enough
+Adds: start 0, first successful addAndGet stores 50, second stores 100, print 100. Compare-and-set: expect 0 and store 100, print true. Expect 0 again, observe 100, print false. Print the value, which is still 100. The false line is the missed expect, and the last line shows the stored int did not become 50.
 
-Picture a whiteboard. Both threads can see the latest 100 and still both write 101 from it on the counter for order 12. On the right write the name volatile is not enough. volatile shows the latest write. It does not turn three steps into one step. The two sides belong together, or the answer is only a slogan.
+## Common mistakes
 
-A service that only rehearses the success path will ship the bug. volatile is fine for a flag with one writer and many readers. It is not fine for a counter. Write the bad input under the good one.
-
-### 4.1 The latest value
-
-Separate the word from the effect. The word is The latest value. The effect on the sample is next. The promise of volatile is visibility. An old cached copy will not be what you read. If the flag for order 12 becomes true after amount 100, a reader will see true.
-
-Put the boundary next to the result. Visibility does not mean an atomic increment. Keep the two words apart in an interview. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Atomic for a counter
-
-Hold the helper story to one order. A counter needs atomic because two latest reads can still see the same number. Do the arithmetic or the status check out loud. On order 12 both saw 100 and both wrote 101, so one increment was lost. That concrete line is the whole point of studying Atomic for a counter with amount 100.
-
-Before you close the page, say the break without looking. volatile does not fix int plus plus. AtomicInteger incrementAndGet does. Then say the success sample again: order 12, amount 100, under the name Atomic for a counter. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: One step means another thread does not see a half finished update.
-line: get returns the value. set replaces it. Between them someone else can set.
-line: The return is the new value, not the old one. The next line can use that new number.
-line: An atomic add does not wait for the thread to finish. Join or a future is that wait.
-line: CAS does two things together: compare and set. Nobody can enter in the middle.
-line: The second CAS still expects 100, but the value is already 80, so it returns false.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Using volatile++ and calling it atomic. The increment is still a read and a write.
+- Ignoring a false compareAndSet. The value changed, and your update did not land.
+- Updating two AtomicIntegers and calling the pair one atomic action.
+- Skipping join after addAndGet and printing from the caller too early.
 
 ## Summary
 
-- **1. AtomicInteger.** One step means this in plain words. One step means another thread does not see a half finished update. Walk the numbers before you add tool names. On order 12, 50 plus 50 become 100 through atomic adds. If you cannot recompute that by hand, the definition is still foggy.
-- **2. addAndGet.** Read this as a bug you want to prevent. The return is the new value, not the old one. The next line can use that new number. After two addAndGet calls of 50, the total for order 12 is 100. That is Add and return the new value with the numbers still visible, not a definition floating alone.
-- **3. compareAndSet.** A reviewer asks what Only if the value is still the same changes for a single request. CAS does two things together: compare and set. Nobody can enter in the middle. You answer with the sample, not with a diagram full of arrows. On order 12 the first call changes amount 100 to 80.
-- **4. volatile is not enough.** Separate the word from the effect. The word is The latest value. The effect on the sample is next. The promise of volatile is visibility. An old cached copy will not be what you read. If the flag for order 12 becomes true after amount 100, a reader will see true.
-- **5. Edge.** Boundary: A plain int plus plus is not one step. Replace it with atomic when the field is shared. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- addAndGet replaces the int in one atomic step. Two adds of 50 print 100.
+- Only one compare-and-set wins when both threads observed the same old value.
+- compareAndSet returns false and does not write when the expect is stale.
+- volatile orders one write with a later read. It does not make ++ atomic.
+- Two atomic fields are still two updates. A reader can see the first alone.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: One step means another thread does not see a half finished update. Sample: On order 12, 50 plus 50 become 100 through atomic adds.
-
-1. Write the inputs: order id 12 and amount 100. The node Read holds that sample.
-2. Apply the rule: One step means another thread does not see a half finished update.
-3. Compute the sample result: On order 12, 50 plus 50 become 100 through atomic adds.
-4. After that, write the boundary: A plain int plus plus is not one step. Replace it with atomic when the field is shared.
-
-**Edges:** Boundary: A plain int plus plus is not one step. Replace it with atomic when the field is shared. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run get then set is a gap. Start from order 12 with amount 100. What do you write on the page?
+1. What does AtomicAdds print?
 
 :::answer
-**Answer:** Direct answer: get returns the value. set replaces it. Between them someone else can set. Sample: Getting amount 100 for order 12 and setting later is a race. addAndGet is not.
-
-1. Write the inputs: order id 12 and amount 100. The node Get holds that sample.
-2. Apply the rule: get returns the value. set replaces it. Between them someone else can set.
-3. Compute the sample result: Getting amount 100 for order 12 and setting later is a race. addAndGet is not.
-4. After that, write the boundary: This pattern is called check then act. The atomic class gives compareAndSet for it.
-
-**Edges:** Boundary: This pattern is called check then act. The atomic class gives compareAndSet for it. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+100. Each addAndGet(50) lands, and main prints after both joins.
 :::
 
-3. Why does Add and return the new value change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What are the three lines from CasPlates?
 
 :::answer
-**Answer:** Direct answer: The return is the new value, not the old one. The next line can use that new number. Sample: After two addAndGet calls of 50, the total for order 12 is 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Old holds that sample.
-2. Apply the rule: The return is the new value, not the old one. The next line can use that new number.
-3. Compute the sample result: After two addAndGet calls of 50, the total for order 12 is 100.
-4. After that, write the boundary: A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race.
-
-**Edges:** Boundary: A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+true, false, and 100. The first expect matches 0. The second expect of 0 does not match 100, so 50 is not stored.
 :::
 
-4. Walk Join, then print by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why is volatile plates++ still a race?
 
 :::answer
-**Answer:** Direct answer: An atomic add does not wait for the thread to finish. Join or a future is that wait. Sample: Print 100 for order 12 only after both threads have been joined.
-
-1. Write the inputs: order id 12 and amount 100. The node Start holds that sample.
-2. Apply the rule: An atomic add does not wait for the thread to finish. Join or a future is that wait.
-3. Compute the sample result: Print 100 for order 12 only after both threads have been joined.
-4. After that, write the boundary: Even with atomic updates, skipping join can show anything from 0 up to 100.
-
-**Edges:** Boundary: Even with atomic updates, skipping join can show anything from 0 up to 100. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The volatile rule covers one read or one write. ++ reads, adds, and writes. Another thread can slip between the read and the write.
 :::
 
-5. In a code reading of Only if the value is still the same, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: CAS does two things together: compare and set. Nobody can enter in the middle. Sample: On order 12 the first call changes amount 100 to 80.
-
-1. Write the inputs: order id 12 and amount 100. The node Expect holds that sample.
-2. Apply the rule: CAS does two things together: compare and set. Nobody can enter in the middle.
-3. Compute the sample result: On order 12 the first call changes amount 100 to 80.
-4. After that, write the boundary: Retrying in a loop on false is common. Without a limit it can burn CPU.
-
-**Edges:** Boundary: Retrying in a loop on false is common. Without a limit it can burn CPU. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach The second fails to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: The second CAS still expects 100, but the value is already 80, so it returns false. Sample: For order 12 the value stays 80. 70 is not written.
-
-1. Write the inputs: order id 12 and amount 100. The node First holds that sample.
-2. Apply the rule: The second CAS still expects 100, but the value is already 80, so it returns false.
-3. Compute the sample result: For order 12 the value stays 80. 70 is not written.
-4. After that, write the boundary: False does not always mean a bug. Sometimes it means someone else updated first.
-
-**Edges:** Boundary: False does not always mean a bug. Sometimes it means someone else updated first. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Atomics. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Zerodha.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Add and return the new value, in one definition a fresher can repeat?
+What does addAndGet do if two threads see the same value?
 ---
-The return is the new value, not the old one. The next line can use that new number. The sample for this answer is order 12 with amount 100. After two addAndGet calls of 50, the total for order 12 is 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. The success case and the break both belong in the answer.
+One compare-and-set succeeds. The other retries, sees the new value, and adds 50 to that. The sample ends at 100 rather than 50.
 :::
 
 :::qa
-How do you dry-run Join, then print on order 12 with amount 100?
+What does a false compareAndSet mean?
 ---
-An atomic add does not wait for the thread to finish. Join or a future is that wait. The sample for this answer is order 12 with amount 100. Print 100 for order 12 only after both threads have been joined. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Even with atomic updates, skipping join can show anything from 0 up to 100. The success case and the break both belong in the answer.
+The current value was not the expected value, so the method did not store the update. CasPlates leaves the int at 100.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Only if the value is still the same?
+What does volatile guarantee?
 ---
-CAS does two things together: compare and set. Nobody can enter in the middle. The sample for this answer is order 12 with amount 100. On order 12 the first call changes amount 100 to 80. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Retrying in a loop on false is common. Without a limit it can burn CPU. The success case and the break both belong in the answer.
+A write to a volatile variable happens-before every later read of that same variable. It does not glue a read and a later write into one atomic update.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for The second fails?
+Can two atomic updates be seen separately?
 ---
-The second CAS still expects 100, but the value is already 80, so it returns false. The sample for this answer is order 12 with amount 100. For order 12 the value stays 80. 70 is not written. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. False does not always mean a bug. Sometimes it means someone else updated first. The success case and the break both belong in the answer.
+Yes. Each AtomicInteger is atomic by itself. A reader can observe the new price and the old quantity if you wrote them as two calls.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining One step?
+Why does AtomicAdds join?
 ---
-One step means another thread does not see a half finished update. The sample for this answer is order 12 with amount 100. On order 12, 50 plus 50 become 100 through atomic adds. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A plain int plus plus is not one step. Replace it with atomic when the field is shared. The success case and the break both belong in the answer.
+The atomic update makes the arithmetic safe. join makes the print happen after both updates. Without join the caller could print 0 or 50.
 :::
 
-:::qa
-Which small numbers do you write for get then set is a gap, and why those numbers?
----
-get returns the value. set replaces it. Between them someone else can set. The sample for this answer is order 12 with amount 100. Getting amount 100 for order 12 and setting later is a race. addAndGet is not. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. This pattern is called check then act. The atomic class gives compareAndSet for it. The success case and the break both belong in the answer.
-:::
+Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

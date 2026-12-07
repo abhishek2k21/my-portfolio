@@ -1,119 +1,49 @@
 ---
-description: "Deadlock aur livelock ko ek chhota example se samjho, kyunki ulta lock order circle banata hai aur polite loop progress rokta hai."
 title: "Deadlock aur livelock"
 slug: deadlock-and-livelock
 section: java-concurrency
-
-tags: [deadlock, livelock, lock-order]
+description: "Ek lock order dono adds ko 100 pe khatam karta hai. Polite step-aside tab tak progress nahi jab tak koi yield karna na roke."
+tags: ["deadlock","livelock","lock-order"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Deadlock aur livelock woh rule hai jo backend interview mein zor se bolna chahiye. Deadlock ka matlab hai do threads ek doosre ka lock pakad kar wait karen aur koi aage na badhe. Livelock ka matlab hai dono side hatate rahen aur kaam phir bhi na ho. Ek tasveer jo madad karti hai: do log ek hi darwaze mein se nikalna chahein, dono ek dusre ko pehle jane dein, aur dono bahar hi khade rahen. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Deadlock do log hain ek darwaze mein, har ek woh side pakde hai jo doosra chahta hai, har ek wait kar raha hai. Thread A lock first hold karta hai aur lock second ka wait karta hai. Thread B lock second hold karta hai aur lock first ka wait karta hai. Koi call return nahi hoti. Kisi bhi thread pe join return nahi hota, aur build time out ho jati. Ilaaj woh lock order hai jo aap chuno aur har thread maane. SameLockOrder dono threads pe pehle first, phir second lock karta hai, aur 100 print karta hai. Livelock alag hai. Threads park nahi hote. Har ek isliye aside hota rehta hai kyunki doosra aside hua. Woh time jalate hain aur plate serve nahi hoti. PoliteOnce ek thread ki picture hai: ek aside, phir rukna, phir served. Asli livelock mein rukna tabhi hai jab aap use jod do.
 
-Is chapter mein char stops hain: Deadlock circle, Lock order, Livelock, Bow rokna. Jo edge notes mein rehni chahiye woh yeh hai: asli deadlock wala program return nahi karta. Is page ka code order check karke ruk jata hai, circle chalata nahi. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Deadlock circle
+Deadlock waits ka cycle hai. Har thread woh lock hold karta hai jo agla thread chahta hai, aur koi unlock nahi kar sakta kyunki har ek us call ke andar atka hai jo agla lock chahta hai. JDK un do objects ka order nahi banata jo aapne create kiye. Aap banate ho. Ek total order, jaise hamesha second se pehle first lock karo, cycle todta hai kyunki koi baad wala lock hold karke pehle wale ka wait nahi karta. SameLockOrder woh order dono threads mein use karta hai. Adds dono monitors ke andar hain, phir dono threads join hote hain, aur print 100 hai. File woh thread start nahi karti jo first se pehle second lock kare. Woh program deadlock hota, aur khatam nahi hota. Livelock woh progress hai jo aati nahi. Threads runnable hain. Har ek doosre ke jawab mein peeche hata hai, isliye shared step hota hi nahi. PoliteOnce ek aside record karta hai aur phir yield hata deta hai. Print aside 1 hai, phir served. Starvation teesri kahani hai: ek thread runnable rehta hai, ya waiting, aur doosre threads lock pehle lete rehte hain. Yeh chapter starvation schedule nahi chalata.
 
-Rule ko ek baar chala kar seekho. Circle tab banta hai jab thread ek lock pakad kar doosra maange aur doosra thread ulta kare. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 ka kaam tab atak jayega jab ek taraf A phir B ho aur doosri taraf B phir A. Uske baad Deadlock circle woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
 
-Failure mode feature ka hissa hai. Circle mein CPU busy nahi hota. Threads soye rehte hain. Isliye load average chhota aur request phir bhi latak sakti hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Deadlock circle kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Example
 
-### 1.1 Do locks ulta
+Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
 
-Do locks ulta ka matlab yeh hai. Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 likhne se pehle hi yeh circle ban sakta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Teen locks se bhi circle banta hai. Do ka example bas sabse chhota hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Do locks ulta poora nahi hota.
-
-### 1.2 Koi aage nahi
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 wala println circle ke andar kabhi nahi chalta. Is walk ka naam Koi aage nahi hai. Jab tak koi lock na chhode, print tak pahunch hi nahi hoti. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Isliye yahan hum circle chala kar nahi dikhate. Woh program return nahi karta. Koi aage nahi ko edge ke bina chhodna nahi chahiye.
-
-## 2. Lock order
-
-Ek hi order ki kahani rakho. Ek shared order ka matlab hai har thread pehle chhota lock le, phir bada. Ulta koi nahi leta. Hisaab ya status check zor se bolo. Dono taraf A phir B ho to order 12 amount 100 safe kehlata hai. Amount 100 wala yeh concrete line hi Lock order padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Order ko comment mein likhna kaafi nahi. Review mein har naya lock usi order se milao. Phir success sample dobara bolo: order 12, amount 100, naam Lock order. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Pehle A phir B
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata. Order 12 amount 100 tabhi likha jata hai jab dono locks isi order mein mil jayein. Yahi Pehle A phir B hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Kabhi B pehle lena ek hi jagah chhod doge to circle wapas aa jayega. Amount 100 ko Pehle A phir B ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 Check safe
-
-Order 12 amount 100 ke saath output safe tab aata hai jab dono A phir B hon. Right side pe naam Check safe likho. Check dono sequences compare karta hai. Barabar hon to safe. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Yeh check circle ko todta nahi jo pehle se chal raha ho. Yeh naye code ko galat order se rokta hai. Good input ke neeche bad input likho.
-
-Yeh program Check safe ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
+Dono threads pehle first aur phir second lock karte hain, 50 jodte hain, aur main 100 print karta hai. Ulta order execute nahi hota.
 
 ```java SameLockOrder.java run
+// The build checks this run.
 public class SameLockOrder {
-    public static void main(String[] args) {
-        // Both sides take A then B, so this check calls the order safe.
-        String first = "A";
-        String second = "B";
-        String otherFirst = "A";
-        String otherSecond = "B";
-        boolean safe = first.equals(otherFirst) && second.equals(otherSecond);
-        System.out.println(safe ? "safe order 12 amount 100" : "deadlock risk");
+    static final Object first = new Object();
+    static final Object second = new Object();
+    static int plates = 0;
+    public static void main(String[] args) throws Exception {
+        Thread a = new Thread(() -> add(50));
+        Thread b = new Thread(() -> add(50));
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(plates);
     }
-}
-```
-
-**Expected output**
-
-```output
-safe order 12 amount 100
-```
-
-## 3. Livelock
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Do polite passes ke baad order 12 amount 100 wala simulation ruk jata hai. Is walk ka naam Livelock hai. Livelock mein threads rukte nahi. Woh baar baar ek doosre ko raasta dekar progress nahi karte. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Asli livelock rukta nahi. Yahan limit isliye hai taaki program return kare. Livelock ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Dono side hatate hain
-
-Reviewer poochta hai ki Dono side hatate hain ek request pe kya badalta hai. Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ka kaam shuru nahi hota kyunki dono baar baar hat jaate hain.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Dono side hatate hain ka happy path hai. Phir yeh break lagao: CPU livelock mein busy dikhta hai. Deadlock mein CPU soya hota hai. Yeh farak logs mein kaam aata hai. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Progress nahi
-
-Rule ko ek baar chala kar seekho. Progress ka matlab hai amount likh diya. Sirf try karna progress nahi hai. Execution chhoti hai: order 12, amount 100. Order 12 pe amount 100 tab tak nahi likhta jab tak koi ek side ruk kar lock na rakhe. Uske baad Progress nahi woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Retry bina limit ke livelock ko lambi race bana deta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Progress nahi kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Bow rokna
-
-Do bows ke baad loop band hota hai aur order 12 amount 100 ke saath stopped print hota hai. Right side pe naam Bow rokna likho. Rokne ka tarika hai ek limit, ya ek side ko pehle janeka hak dena, polite loop ko todna. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Random backoff kabhi madad karta hai lekin guarantee nahi. Lock order guarantee ke kareeb hai. Good input ke neeche bad input likho.
-
-### 4.1 Do baar phir stop
-
-Shabd aur asar alag karo. Shabd Do baar phir stop hai. Limit isliye hai taaki example khatam ho. Production mein limit ke saath asli rule bhi hona chahiye. Order 12 amount 100 wala print bows 2 stopped kehta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Limit 0 kar doge to loop ek baar bhi nahi chalega aur aap livelock dekho ge hi nahi. Company ka private number mat ghado.
-
-Yeh program Do baar phir stop ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java PoliteStop.java run
-public class PoliteStop {
-    public static void main(String[] args) {
-        // Two polite passes are enough in this model. The loop then stops.
-        int bows = 0;
-        boolean bothWant = true;
-        while (bothWant && bows < 2) {
-            bows += 1;
-            if (bows == 2) bothWant = false;
+    static void add(int n) {
+        synchronized (first) {
+            synchronized (second) {
+                plates += n;
+            }
         }
-        System.out.println("bows " + bows + " stopped order 12 amount 100");
     }
 }
 ```
@@ -121,170 +51,119 @@ public class PoliteStop {
 **Expected output**
 
 ```output
-bows 2 stopped order 12 amount 100
+100
 ```
 
-### 4.2 Ek side ko pehla hak
+Dono taraf step aside karte. Picture ek aside ginti hai, phir yield rok kar served print karti hai.
 
-Ek hi order ki kahani rakho. Ek side ko pehla hak dena lock order jaisa hai. Doosra wait karta hai, dono hatate nahi. Hisaab ya status check zor se bolo. Order 12 amount 100 tab likha jata hai jab ek thread lock rakhe aur doosra line mein ho. Amount 100 wala yeh concrete line hi Ek side ko pehla hak padhne ka matlab hai.
+```java PoliteOnce.java run
+// The build checks this run.
+public class PoliteOnce {
+    public static void main(String[] args) {
+        boolean aYields = true;
+        boolean bYields = true;
+        int asides = 0;
+        if (aYields && bYields) {
+            asides += 1;
+            aYields = false;
+        }
+        System.out.println("aside " + asides);
+        System.out.println("served");
+    }
+}
+```
 
-Page band karne se pehle break bina dekhe bolo. Dono ko barabar polite banana achha lagta hai aur progress kha jata hai. Phir success sample dobara bolo: order 12, amount 100, naam Ek side ko pehla hak. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
+**Expected output**
 
-## Speak it
+```output
+aside 1
+served
+```
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+Naam first aur second chuno aur har method mein doosra order mana karo. Thread A aur thread B dono pehle first mein jate hain, phir second, 50 jodte hain, aur first se pehle second chhodte hain. Nested unlock synchronized blocks ka ant hai. main dono joins ke baad 100 dekhta hai. Agar ek thread unhe ulta nest kare, woh thread second hold kar sakta hai jab doosra first hold kare, aur dono joins wahi baithe rehte. PoliteOnce do threads nahi hai. Woh kahani hai jisme hang hata diya gaya hai. asides 1 banta hai, aYields false hota hai, aur agali line served hai. aYields ko hamesha true chhodna livelock hota. File woh nahi karti, kyunki lesson ko khatam hona hai.
 
-:::speak
-voice: en-US
-line: Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain.
-line: Jab tak koi lock na chhode, print tak pahunch hi nahi hoti.
-line: Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata.
-line: Check dono sequences compare karta hai. Barabar hon to safe.
-line: Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya.
-line: Progress ka matlab hai amount likh diya. Sirf try karna progress nahi hai.
-:::
+Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
 
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+## Dry run
+
+Lock order: dono threads pehle first acquire karte hain, phir second, har ek 50 jodta hai, release, join, 100 print. Mana hua schedule, jo chala nahi, ek thread hai jo second mein first ka wait kare aur doosra first mein second ka wait kare. Polite picture: dono yield karte, ek aside gino, yield roko, served print karo.
+
+## Common mistakes
+
+- CI mein ulta lock order chalana. joins kabhi return nahi hote aur build fail hoti hai.
+- Yeh maan lena ki JDK aapke do objects ka order banata hai. Order aap chunte ho.
+- Livelock ko deadlock kehna. Deadlock wait karta hai. Livelock chalta rehta hai aur khatam nahi hota.
+- Bina bound ke polite retry. Bina ruke, aside hamesha dohra sakta hai.
 
 ## Summary
 
-- **1. Deadlock circle.** Do locks ulta ka matlab yeh hai. Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 likhne se pehle hi yeh circle ban sakta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Lock order.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata. Order 12 amount 100 tabhi likha jata hai jab dono locks isi order mein mil jayein. Yahi Pehle A phir B hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Livelock.** Reviewer poochta hai ki Dono side hatate hain ek request pe kya badalta hai. Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ka kaam shuru nahi hota kyunki dono baar baar hat jaate hain.
-- **4. Bow rokna.** Shabd aur asar alag karo. Shabd Do baar phir stop hai. Limit isliye hai taaki example khatam ho. Production mein limit ke saath asli rule bhi hona chahiye. Order 12 amount 100 wala print bows 2 stopped kehta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Teen locks se bhi circle banta hai. Do ka example bas sabse chhota hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- Deadlock ek cycle hai: har thread woh lock hold karta hai jo agla thread chahta hai.
+- Ek lock order, pehle first phir second, woh cycle todta hai. Sample 100 print karta hai.
+- Ulta order bataya gaya hai aur execute nahi hua, kyunki woh khatam nahi hota.
+- Livelock bina progress ke motion hai. PoliteOnce ek aside ginta hai aur phir serve karta hai.
+- Starvation woh thread hai jo lock doosron se haarta rehta hai. Yeh chapter use schedule nahi karta.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain. Sample: Order 12 amount 100 likhne se pehle hi yeh circle ban sakta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Hold yahi sample hai.
-2. Rule lagao: Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain.
-3. Sample ka result nikaalo: Order 12 amount 100 likhne se pehle hi yeh circle ban sakta hai.
-4. Uske baad boundary likho: Teen locks se bhi circle banta hai. Do ka example bas sabse chhota hai.
-
-**Edges:** Boundary: Teen locks se bhi circle banta hai. Do ka example bas sabse chhota hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Koi aage nahi ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. SameLockOrder kya print karta hai, aur kaun sa lock pehle acquire hota hai?
 
 :::answer
-**Jawab:** Seedha jawab: Jab tak koi lock na chhode, print tak pahunch hi nahi hoti. Sample: Order 12 amount 100 wala println circle ke andar kabhi nahi chalta.
-
-1. Inputs likho: order id 12 aur amount 100. Node A waits yahi sample hai.
-2. Rule lagao: Jab tak koi lock na chhode, print tak pahunch hi nahi hoti.
-3. Sample ka result nikaalo: Order 12 amount 100 wala println circle ke andar kabhi nahi chalta.
-4. Uske baad boundary likho: Isliye yahan hum circle chala kar nahi dikhate. Woh program return nahi karta.
-
-**Edges:** Boundary: Isliye yahan hum circle chala kar nahi dikhate. Woh program return nahi karta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Woh 100 print karta hai. Dono threads pehle first acquire karte hain aur tab second. Har ek dono locks ke andar 50 jodta hai.
 :::
 
-3. Pehle A phir B amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Ulta order file mein kyun nahi hai?
 
 :::answer
-**Jawab:** Seedha jawab: Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata. Sample: Order 12 amount 100 tabhi likha jata hai jab dono locks isi order mein mil jayein.
-
-1. Inputs likho: order id 12 aur amount 100. Node A yahi sample hai.
-2. Rule lagao: Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata.
-3. Sample ka result nikaalo: Order 12 amount 100 tabhi likha jata hai jab dono locks isi order mein mil jayein.
-4. Uske baad boundary likho: Kabhi B pehle lena ek hi jagah chhod doge to circle wapas aa jayega.
-
-**Edges:** Boundary: Kabhi B pehle lena ek hi jagah chhod doge to circle wapas aa jayega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Woh order deadlock kar sakta hai. join return nahi hota, aur build run fail kar deti. Prose use naam deti hai taaki aap use pehchan sako.
 :::
 
-4. Check safe ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. PoliteOnce ki do lines ka matlab kya hai?
 
 :::answer
-**Jawab:** Seedha jawab: Check dono sequences compare karta hai. Barabar hon to safe. Sample: Order 12 amount 100 ke saath output safe tab aata hai jab dono A phir B hon.
-
-1. Inputs likho: order id 12 aur amount 100. Node Left yahi sample hai.
-2. Rule lagao: Check dono sequences compare karta hai. Barabar hon to safe.
-3. Sample ka result nikaalo: Order 12 amount 100 ke saath output safe tab aata hai jab dono A phir B hon.
-4. Uske baad boundary likho: Yeh check circle ko todta nahi jo pehle se chal raha ho. Yeh naye code ko galat order se rokta hai.
-
-**Edges:** Boundary: Yeh check circle ko todta nahi jo pehle se chal raha ho. Yeh naye code ko galat order se rokta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+aside 1 ek polite yield hai. served rukna hai. Livelock woh yield hai jiski served line nahi.
 :::
 
-5. Dono side hatate hain ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya. Sample: Order 12 amount 100 ka kaam shuru nahi hota kyunki dono baar baar hat jaate hain.
-
-1. Inputs likho: order id 12 aur amount 100. Node Want yahi sample hai.
-2. Rule lagao: Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya.
-3. Sample ka result nikaalo: Order 12 amount 100 ka kaam shuru nahi hota kyunki dono baar baar hat jaate hain.
-4. Uske baad boundary likho: CPU livelock mein busy dikhta hai. Deadlock mein CPU soya hota hai. Yeh farak logs mein kaam aata hai.
-
-**Edges:** Boundary: CPU livelock mein busy dikhta hai. Deadlock mein CPU soya hota hai. Yeh farak logs mein kaam aata hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Progress nahi sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Progress ka matlab hai amount likh diya. Sirf try karna progress nahi hai. Sample: Order 12 pe amount 100 tab tak nahi likhta jab tak koi ek side ruk kar lock na rakhe.
-
-1. Inputs likho: order id 12 aur amount 100. Node Try yahi sample hai.
-2. Rule lagao: Progress ka matlab hai amount likh diya. Sirf try karna progress nahi hai.
-3. Sample ka result nikaalo: Order 12 pe amount 100 tab tak nahi likhta jab tak koi ek side ruk kar lock na rakhe.
-4. Uske baad boundary likho: Retry bina limit ke livelock ko lambi race bana deta hai.
-
-**Edges:** Boundary: Retry bina limit ke livelock ko lambi race bana deta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Deadlock aur livelock pe ek chhota note likho. Kam se kam char line hon, aur Swiggy ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Pehle A phir B kya hai, ek aisi definition mein jo fresher dohra sake?
+Deadlock ko kaise pehchano?
 ---
-Same order line banata hai, circle nahi. Doosra thread A pe wait karta hai, B jaldi nahi uthata. Order 12 amount 100 tabhi likha jata hai jab dono locks isi order mein mil jayein. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Kabhi B pehle lena ek hi jagah chhod doge to circle wapas aa jayega. Happy path aur break dono chahiye.
+Threads lock calls mein atke hain, har ek woh lock hold karta hai jo doosre ko chahiye. Koi spin nahi kar raha. Stack unhe ek doosre ke monitors pe wait karte dikhata.
 :::
 
 :::qa
-Check safe ko ek chhota example pe kaise dry-run karoge?
+Livelock ko kaise pehchano?
 ---
-Check dono sequences compare karta hai. Barabar hon to safe. Order 12 amount 100 ke saath output safe tab aata hai jab dono A phir B hon. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Yeh check circle ko todta nahi jo pehle se chal raha ho. Yeh naye code ko galat order se rokta hai. Happy path aur break dono chahiye.
+Threads runnable rehte hain aur ek doosre ki wajah se raasta badalte rehte hain. CPU use hota hai. Plate kabhi nahi uthti. Monitor wait ka cycle nahi hota.
 :::
 
 :::qa
-Agar team Dono side hatate hain ki boundary ignore kare to kaun sa bug ship hota hai?
+Sample kaun sa lock order use karta hai?
 ---
-Yield ka matlab hai maine lock chhod diya taaki tum le lo, aur tumne bhi wahi kiya. Order 12 amount 100 ka kaam shuru nahi hota kyunki dono baar baar hat jaate hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. CPU livelock mein busy dikhta hai. Deadlock mein CPU soya hota hai. Yeh farak logs mein kaam aata hai. Happy path aur break dono chahiye.
+Pehle first, phir second, har thread mein. Nested synchronized blocks ulta chhodte hain, jo blocks ka aam ant hai, aur acquire order woh hai jo matter karta hai.
 :::
 
 :::qa
-Progress nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
+Do naye objects ka order kaun deta hai?
 ---
-Progress ka matlab hai amount likh diya. Sirf try karna progress nahi hai. Order 12 pe amount 100 tab tak nahi likhta jab tak koi ek side ruk kar lock na rakhe. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Retry bina limit ke livelock ko lambi race bana deta hai. Happy path aur break dono chahiye.
+Aap dete ho. Objects ki identity ke saath locking sequence nahi aati. Order likho aur har method mein use karo jise dono chahiye.
 :::
 
 :::qa
-Do locks ulta samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Starvation kya hai?
 ---
-Har thread ek lock rakh kar dusra chahta hai. Dono wait mein hain. Order 12 amount 100 likhne se pehle hi yeh circle ban sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Teen locks se bhi circle banta hai. Do ka example bas sabse chhota hai. Happy path aur break dono chahiye.
+Ek thread jo ready hai, ya waiting, aur doosre threads lock usse pehle lete rehte hain. Fair locks policy badalte hain. Is chapter ka sample starved thread nahi dikhata.
 :::
 
-:::qa
-Koi aage nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Jab tak koi lock na chhode, print tak pahunch hi nahi hoti. Order 12 amount 100 wala println circle ke andar kabhi nahi chalta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Isliye yahan hum circle chala kar nahi dikhate. Woh program return nahi karta. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

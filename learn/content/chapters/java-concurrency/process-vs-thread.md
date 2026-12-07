@@ -1,61 +1,65 @@
 ---
-description: "Process aur thread ko ek chhota example se samjho, kyunki process ki memory alag hoti hai aur thread heap share karte hain."
 title: "Process aur thread"
 slug: process-vs-thread
 section: java-concurrency
-
-tags: [process, thread, heap]
+description: "Ek JVM ke threads heap share karte hain. Har thread ka apna stack hota hai."
+tags: ["process","thread","heap","stack"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Process aur thread woh rule hai jo backend interview mein zor se bolna chahiye. Process ek chal raha program hai jiski apni memory hoti hai. Thread us process ke andar ka chhota worker hai jo heap share karta hai. Ek tasveer jo madad karti hai: ek dukaan ek process hai. Do cashiers usi cash box ko dekhte hain, lekin har cashier ki apni notebook hoti hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Ek kitchen mein ek fridge hai aur kai cooks hain. Fridge heap hai. Har cook ka cutting board us thread ka stack hai. Agar aap new Thread ko naya operating-system process samajh lo, to aap private plates expect karoge aur galat hoge. JVM ek process hai. Jo thread aap start karte ho woh usi ke andar rehta hai aur wahi static field padh sakta hai. Isliye class ka counter har request thread ko dikhta hai, aur local int nahi dikhta. Yeh chapter har lock se pehle wali picture hai. Bina iske synchronized mantra lagta hai, shared memory ka rule nahi.
 
-Is chapter mein char stops hain: Process, Thread, Kya share hota hai, Main thread. Jo edge notes mein rehni chahiye woh yeh hai: worker ko join na karo to main amount 100 se pehle print kar sakta hai, ya process worker ke kaam se pehle band ho sakta hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Process
+Process ka apna address space hota hai. Operating system ek process ko doosre process ki memory nahi padhne deta, jab tak woh jaan kar shared memory na banayein. Java ka Thread woh nahi hai. Thread.start fork nahi bulata. Woh JVM process ke andar execution ka thread banata hai. Us process ke threads heap share karte hain. Static fields class ke saath us shared heap pe rehte hain, isliye SharedPlates.plates har thread ke liye ek hi int hai. Har thread ka apna stack hota hai. mine jaisa local tab banta hai jab woh method us thread pe chale. Worker ka mine aur main ka mine naam share karte hain, aur kuch nahi. Jo lambda local ka naam leta hai woh effectively final value ki copy pakadta hai. Woh aapka stack slot doosre thread ko nahi deta. Program counter bhi har thread ka alag hota hai, isliye do threads same method ki alag lines pe ho sakte hain.
 
-Rule ko ek baar chala kar seekho. Process ka matlab hai operating system ne ek program ko alag memory di. Doosra process us memory ko seedha nahi padh sakta. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 is process ke heap pe rehta hai, padosi process ke heap pe nahi. Uske baad Process woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
 
-Failure mode feature ka hissa hai. Ek process crash ho to doosra process apna amount 100 sambhal kar chalta rehta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Process kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Example
 
-### 1.1 Apni memory
+Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
 
-Apni memory ka matlab yeh hai. Apni memory ka matlab hai doosra process pointer se aapka object nahi pakad sakta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 is process ke andar hai. Doosri process ko message bhejna padta hai, seedha read nahi. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Ek static field. Pehla thread 40 rakhta hai aur join hota hai. Doosra thread 60 jodta hai. Dono threads ne wahi plates use kiye.
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Galat samajh yeh hai ki do Java processes ek static variable share karte hain. Woh nahi karte. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Apni memory poora nahi hota.
-
-### 1.2 Crash andar rehta hai
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 wala process gir jaye to payment wala doosra process apna kaam jaari rakh sakta hai. Is walk ka naam Crash andar rehta hai hai. Crash usi process ko giraata hai jisme bug chala. Doosra process alag address space mein hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Isliye sab kuch ek hi process mein rakhna ek crash ko poori dukaan bana deta hai. Crash andar rehta hai ko edge ke bina chhodna nahi chahiye.
-
-## 2. Thread
-
-Ek hi order ki kahani rakho. Thread process se sasta hota hai kyunki naya address space nahi banta, lekin thread muft nahi hota. Hisaab ya status check zor se bolo. Do threads order 12 ka amount 100 same heap slot mein dekhte hain. Amount 100 wala yeh concrete line hi Thread padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Bahut saare threads memory aur scheduling dono khate hain. Har request pe naya thread mehnga padta hai. Phir success sample dobara bolo: order 12, amount 100, naam Thread. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Heap share
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Heap share ka matlab hai object dono threads ko dikhta hai. Copy automatic nahi hoti. Order 12 ka box amount 100 rakhta hai, worker use padh kar join ke baad main wahi 100 print karta hai. Yahi Heap share hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Share ka matlab safe nahi. Dono likhein to race ho sakti hai. Yahan worker sirf padhta hai. Amount 100 ko Heap share ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-Yeh program Heap share ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java SharedHeapRead.java run
-public class SharedHeapRead {
+```java SharedPlates.java run
+// The build checks this run.
+public class SharedPlates {
+    static int plates = 0;
     public static void main(String[] args) throws Exception {
-        // Two threads in one process share this heap slot. The worker only reads.
-        final int[] box = {100};
+        Thread first = new Thread(() -> plates = 40);
+        first.start();
+        first.join();
+        Thread second = new Thread(() -> plates = plates + 60);
+        second.start();
+        second.join();
+        System.out.println(plates);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100
+```
+
+shared ek field hai. Worker ke andar ka mine, main ke mine se alag local hai.
+
+```java TwoStacks.java run
+// The build checks this run.
+public class TwoStacks {
+    static int shared = 1;
+    public static void main(String[] args) throws Exception {
         Thread worker = new Thread(() -> {
-            if (box[0] != 100) box[0] = 100;
+            int mine = 2;
+            System.out.println(shared + mine);
         });
         worker.start();
         worker.join();
-        System.out.println("shared " + box[0] + " order 12");
+        int mine = 3;
+        System.out.println(shared + mine);
     }
 }
 ```
@@ -63,227 +67,94 @@ public class SharedHeapRead {
 **Expected output**
 
 ```output
-shared 100 order 12
+3
+4
 ```
 
-### 2.2 Sasta par muft nahi
+SharedPlates 100 print karta hai. Pehla thread 40 assign karta hai, aur main use join karta hai, isliye assignment doosre thread ke start se pehle happen-before hai. Doosra thread woh 40 padhta hai aur 100 likhta hai. Join ki wajah se number stable hai. TwoStacks pehle 3 print karta hai, phir 4. Worker shared 1 aur apna 2 jodta hai. main wahi shared 1 aur alag local 3 jodta hai. Agar plates main ke andar local hota aur worker ko milta hi nahi, to worker main ke stack ko update nahi kar pata. Static field shared fridge hai. Locals cutting boards hain.
 
-Order 12 amount 100 padhne ke liye hazaar threads banana fayda nahi, ek worker kaafi hai. Right side pe naam Sasta par muft nahi likho. Thread sasta isliye hai kyunki OS naya process nahi banata. Phir bhi har thread ka stack aur bookkeeping hota hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Thread ko process se sasta samajh kar unlimited banana server ko slow kar deta hai. Good input ke neeche bad input likho.
+## Dry run
 
-## 3. Kya share hota hai
+plates 0 se shuru karo. Thread ek plates = 40 karta hai aur khatam hota hai. main join se return hota hai. Thread do plates = plates + 60 karta hai, yaani 40 + 60, aur khatam hota hai. main use join karta hai aur 100 print karta hai. Doosri file mein shared 1 hai. Worker ka mine 2 hai, isliye pehli line 3 hai. main ka mine 3 hai, isliye doosri line 4 hai. Worker main ke mine ko nahi badalta.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ka object heap pe hai isliye dono threads amount 100 dekh sakte hain. Method ka local int stack pe rehta hai. Is walk ka naam Kya share hota hai hai. Threads heap share karte hain. Har thread ka stack alag hota hai, jahan local variables rehte hain. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+## Common mistakes
 
-Ab sample ko jaan boojh kar todo. Local variable ko doosra thread nahi dekhta, jab tak aap use heap pe object mein na daal do. Kya share hota hai ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Heap haan
-
-Reviewer poochta hai ki Heap haan ek request pe kya badalta hai. Heap pe pada object kisi bhi thread se reachable ho sakta hai jis ke paas reference ho. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 heap array mein hai, isliye worker aur main dono use dekhte hain.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Heap haan ka happy path hai. Phir yeh break lagao: Reference ko thread ke beech bhejna share hai. Naya object banana share nahi hai. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Stack nahi
-
-Rule ko ek baar chala kar seekho. Stack private hota hai. Doosra thread aapke method ke local variable ko nahi padh sakta. Execution chhoti hai: order 12, amount 100. Order 12 ki method ke andar amount 100 local ho to woh sirf usi thread ko dikhta hai jab tak return na ho. Uske baad Stack nahi woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Local ko array mein daal kar heap pe bhejoge to woh share ho jayega aur race ka darwaza khulega. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Stack nahi kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Main thread
-
-Worker label likhta hai, main join ke baad hi amount 100 ke saath print karta hai. Right side pe naam Main thread likho. Main bhi ek thread hai. Woh return kare aur koi non-daemon worker zinda ho to process rukta nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Daemon thread process ko zinda nahi rakhta. User thread rakhta hai. Good input ke neeche bad input likho.
-
-### 4.1 Main bhi thread hai
-
-Shabd aur asar alag karo. Shabd Main bhi thread hai hai. Main woh thread hai jo JVM aapke main method ke liye banati hai. Aap khud ek aur bana sakte ho. Order 12 amount 100 main ke print se pehle worker apna kaam kare, yeh tabhi pakka hai jab aap wait karo. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Main ke khatam hote hi sab ruk gaya, yeh tab galat hai jab aur user threads zinda hon. Company ka private number mat ghado.
-
-### 4.2 Join
-
-Ek hi order ki kahani rakho. Join ka matlab hai is thread ke khatam hone ka wait karo. Start ka matlab hai kaam schedule karo, wait nahi. Hisaab ya status check zor se bolo. Worker label likhta hai, join ke baad main amount 100 order 12 ke saath worker label print karta hai. Amount 100 wala yeh concrete line hi Join padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Join bhoolne se print none reh sakta hai, kyunki worker ne abhi label nahi likha hota. Phir success sample dobara bolo: order 12, amount 100, naam Join. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-Yeh program Join ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java WorkerLabel.java run
-public class WorkerLabel {
-    public static void main(String[] args) throws Exception {
-        // The worker writes a fixed label, and main joins before printing.
-        String[] label = {"none"};
-        Thread worker = new Thread(() -> label[0] = "worker");
-        worker.start();
-        worker.join();
-        System.out.println(label[0] + " amount 100 order 12");
-    }
-}
-```
-
-**Expected output**
-
-```output
-worker amount 100 order 12
-```
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Apni memory ka matlab hai doosra process pointer se aapka object nahi pakad sakta.
-line: Crash usi process ko giraata hai jisme bug chala. Doosra process alag address space mein hai.
-line: Heap share ka matlab hai object dono threads ko dikhta hai. Copy automatic nahi hoti.
-line: Thread sasta isliye hai kyunki OS naya process nahi banata. Phir bhi har thread ka stack aur bookkeeping hota hai.
-line: Heap pe pada object kisi bhi thread se reachable ho sakta hai jis ke paas reference ho.
-line: Stack private hota hai. Doosra thread aapke method ke local variable ko nahi padh sakta.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- new Thread ko naya process kehna. Woh usi JVM ka doosra thread hai.
+- Yeh expect karna ki local int doosre thread ko dikhe. Woh local caller ke stack pe rehta hai.
+- Do threads se static field padhna, bina join aur bina lock ke, phir ek lucky 100 pe bharosa karna.
+- Yeh samajhna ki lambda stack slot share karta hai. Woh value capture karta hai, aur woh value effectively final honi chahiye.
 
 ## Summary
 
-- **1. Process.** Apni memory ka matlab yeh hai. Apni memory ka matlab hai doosra process pointer se aapka object nahi pakad sakta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 is process ke andar hai. Doosri process ko message bhejna padta hai, seedha read nahi. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Thread.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Heap share ka matlab hai object dono threads ko dikhta hai. Copy automatic nahi hoti. Order 12 ka box amount 100 rakhta hai, worker use padh kar join ke baad main wahi 100 print karta hai. Yahi Heap share hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Kya share hota hai.** Reviewer poochta hai ki Heap haan ek request pe kya badalta hai. Heap pe pada object kisi bhi thread se reachable ho sakta hai jis ke paas reference ho. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 heap array mein hai, isliye worker aur main dono use dekhte hain.
-- **4. Main thread.** Shabd aur asar alag karo. Shabd Main bhi thread hai hai. Main woh thread hai jo JVM aapke main method ke liye banati hai. Aap khud ek aur bana sakte ho. Order 12 amount 100 main ke print se pehle worker apna kaam kare, yeh tabhi pakka hai jab aap wait karo. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Galat samajh yeh hai ki do Java processes ek static variable share karte hain. Woh nahi karte. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- JVM ek process hai. Thread.start operating-system process nahi banata.
+- Static fields shared heap pe hain. Har thread SharedPlates.plates dekh sakta hai.
+- Har thread ka apna stack hota hai. mine naam ke do locals do variables hain.
+- Successful join worker ke writes ko join ke baad ke code tak visible karta hai.
+- Lambda value capture karta hai. Woh aapka stack slot publish nahi karta.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Apni memory ka matlab hai doosra process pointer se aapka object nahi pakad sakta. Sample: Order 12 amount 100 is process ke andar hai. Doosri process ko message bhejna padta hai, seedha read nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Program yahi sample hai.
-2. Rule lagao: Apni memory ka matlab hai doosra process pointer se aapka object nahi pakad sakta.
-3. Sample ka result nikaalo: Order 12 amount 100 is process ke andar hai. Doosri process ko message bhejna padta hai, seedha read nahi.
-4. Uske baad boundary likho: Galat samajh yeh hai ki do Java processes ek static variable share karte hain. Woh nahi karte.
-
-**Edges:** Boundary: Galat samajh yeh hai ki do Java processes ek static variable share karte hain. Woh nahi karte. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Crash andar rehta hai ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. SharedPlates kya print karta hai, aur woh 40 kyun nahi hai?
 
 :::answer
-**Jawab:** Seedha jawab: Crash usi process ko giraata hai jisme bug chala. Doosra process alag address space mein hai. Sample: Order 12 amount 100 wala process gir jaye to payment wala doosra process apna kaam jaari rakh sakta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Bug yahi sample hai.
-2. Rule lagao: Crash usi process ko giraata hai jisme bug chala. Doosra process alag address space mein hai.
-3. Sample ka result nikaalo: Order 12 amount 100 wala process gir jaye to payment wala doosra process apna kaam jaari rakh sakta hai.
-4. Uske baad boundary likho: Isliye sab kuch ek hi process mein rakhna ek crash ko poori dukaan bana deta hai.
-
-**Edges:** Boundary: Isliye sab kuch ek hi process mein rakhna ek crash ko poori dukaan bana deta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Woh 100 print karta hai. Pehla thread 40 rakhta hai, main join karta hai, aur doosra thread 60 jodta hai. Dono threads ne ek hi static field use kiya.
 :::
 
-3. Heap share amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. TwoStacks do alag sums kyun print karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Heap share ka matlab hai object dono threads ko dikhta hai. Copy automatic nahi hoti. Sample: Order 12 ka box amount 100 rakhta hai, worker use padh kar join ke baad main wahi 100 print karta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Heap yahi sample hai.
-2. Rule lagao: Heap share ka matlab hai object dono threads ko dikhta hai. Copy automatic nahi hoti.
-3. Sample ka result nikaalo: Order 12 ka box amount 100 rakhta hai, worker use padh kar join ke baad main wahi 100 print karta hai.
-4. Uske baad boundary likho: Share ka matlab safe nahi. Dono likhein to race ho sakti hai. Yahan worker sirf padhta hai.
-
-**Edges:** Boundary: Share ka matlab safe nahi. Dono likhein to race ho sakti hai. Yahan worker sirf padhta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+shared dono lines ke liye 1 hai. Worker ka local mine 2 hai, isliye line 3 hai. main ka local mine 3 hai, isliye line 4 hai.
 :::
 
-4. Sasta par muft nahi ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Agar dono join hata do aur phir bhi 100 expect karo, to kya bigadta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Thread sasta isliye hai kyunki OS naya process nahi banata. Phir bhi har thread ka stack aur bookkeeping hota hai. Sample: Order 12 amount 100 padhne ke liye hazaar threads banana fayda nahi, ek worker kaafi hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Process yahi sample hai.
-2. Rule lagao: Thread sasta isliye hai kyunki OS naya process nahi banata. Phir bhi har thread ka stack aur bookkeeping hota hai.
-3. Sample ka result nikaalo: Order 12 amount 100 padhne ke liye hazaar threads banana fayda nahi, ek worker kaafi hai.
-4. Uske baad boundary likho: Thread ko process se sasta samajh kar unlimited banana server ko slow kar deta hai.
-
-**Edges:** Boundary: Thread ko process se sasta samajh kar unlimited banana server ko slow kar deta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Print dono writes se pehle chal sakta hai. Join is run ko stable banata hai. Bina uske yeh race hota, aur build ek output pe bharosa nahi kar sakti.
 :::
 
-5. Heap haan ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Heap pe pada object kisi bhi thread se reachable ho sakta hai jis ke paas reference ho. Sample: Order 12 amount 100 heap array mein hai, isliye worker aur main dono use dekhte hain.
-
-1. Inputs likho: order id 12 aur amount 100. Node Object yahi sample hai.
-2. Rule lagao: Heap pe pada object kisi bhi thread se reachable ho sakta hai jis ke paas reference ho.
-3. Sample ka result nikaalo: Order 12 amount 100 heap array mein hai, isliye worker aur main dono use dekhte hain.
-4. Uske baad boundary likho: Reference ko thread ke beech bhejna share hai. Naya object banana share nahi hai.
-
-**Edges:** Boundary: Reference ko thread ke beech bhejna share hai. Naya object banana share nahi hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Stack nahi sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Stack private hota hai. Doosra thread aapke method ke local variable ko nahi padh sakta. Sample: Order 12 ki method ke andar amount 100 local ho to woh sirf usi thread ko dikhta hai jab tak return na ho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Local yahi sample hai.
-2. Rule lagao: Stack private hota hai. Doosra thread aapke method ke local variable ko nahi padh sakta.
-3. Sample ka result nikaalo: Order 12 ki method ke andar amount 100 local ho to woh sirf usi thread ko dikhta hai jab tak return na ho.
-4. Uske baad boundary likho: Local ko array mein daal kar heap pe bhejoge to woh share ho jayega aur race ka darwaza khulega.
-
-**Edges:** Boundary: Local ko array mein daal kar heap pe bhejoge to woh share ho jayega aur race ka darwaza khulega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Process aur thread pe ek chhota note likho. Kam se kam char line hon, aur Uber ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Heap share kya hai, ek aisi definition mein jo fresher dohra sake?
+Kya Thread.start process banata hai?
 ---
-Heap share ka matlab hai object dono threads ko dikhta hai. Copy automatic nahi hoti. Order 12 ka box amount 100 rakhta hai, worker use padh kar join ke baad main wahi 100 print karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Share ka matlab safe nahi. Dono likhein to race ho sakti hai. Yahan worker sirf padhta hai. Happy path aur break dono chahiye.
+Nahi. JVM pehle se ek process hai. start us process ke andar doosra thread schedule karta hai. Naya thread heap share karta hai aur apna stack rakhta hai.
 :::
 
 :::qa
-Sasta par muft nahi ko ek chhota example pe kaise dry-run karoge?
+static int kahan rehta hai?
 ---
-Thread sasta isliye hai kyunki OS naya process nahi banata. Phir bhi har thread ka stack aur bookkeeping hota hai. Order 12 amount 100 padhne ke liye hazaar threads banana fayda nahi, ek worker kaafi hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Thread ko process se sasta samajh kar unlimited banana server ko slow kar deta hai. Happy path aur break dono chahiye.
+Woh class ke saath rehta hai, us heap pe jise threads share karte hain. SharedPlates.plates ek int hai. Isliye doosra thread pehle thread ke 40 mein 60 jod sakta hai.
 :::
 
 :::qa
-Agar team Heap haan ki boundary ignore kare to kaun sa bug ship hota hai?
+local int kahan rehta hai?
 ---
-Heap pe pada object kisi bhi thread se reachable ho sakta hai jis ke paas reference ho. Order 12 amount 100 heap array mein hai, isliye worker aur main dono use dekhte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Reference ko thread ke beech bhejna share hai. Naya object banana share nahi hai. Happy path aur break dono chahiye.
+Woh us thread ke stack pe rehta hai jo woh method chala raha hai. Worker ka mine aur main ka mine alag variables hain jin ka naam ek jaisa hai.
 :::
 
 :::qa
-Stack nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
+Successful join kya promise karta hai?
 ---
-Stack private hota hai. Doosra thread aapke method ke local variable ko nahi padh sakta. Order 12 ki method ke andar amount 100 local ho to woh sirf usi thread ko dikhta hai jab tak return na ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Local ko array mein daal kar heap pe bhejoge to woh share ho jayega aur race ka darwaza khulega. Happy path aur break dono chahiye.
+Joined thread ki har action caller ke aage badhne se pehle happen-before hoti hai. Isliye main doosre join ke baad 100 print kar sakta hai aur build wahi line dekhti hai.
 :::
 
 :::qa
-Apni memory samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Lambda kya capture karta hai?
 ---
-Apni memory ka matlab hai doosra process pointer se aapka object nahi pakad sakta. Order 12 amount 100 is process ke andar hai. Doosri process ko message bhejna padta hai, seedha read nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Galat samajh yeh hai ki do Java processes ek static variable share karte hain. Woh nahi karte. Happy path aur break dono chahiye.
+Woh ek local ki value capture karta hai jo effectively final ho. Woh doosre thread ko aapke stack slot mein likhne nahi deta. Shared counter chahiye to field use karo.
 :::
 
-:::qa
-Crash andar rehta hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Crash usi process ko giraata hai jisme bug chala. Doosra process alag address space mein hai. Order 12 amount 100 wala process gir jaye to payment wala doosra process apna kaam jaari rakh sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Isliye sab kuch ek hi process mein rakhna ek crash ko poori dukaan bana deta hai. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

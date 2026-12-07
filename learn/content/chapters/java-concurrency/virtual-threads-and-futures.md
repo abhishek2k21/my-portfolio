@@ -1,46 +1,42 @@
 ---
-description: "Virtual threads aur CompletableFuture ko ek chhota example se samjho, kyunki join ab bhi chahiye aur future ka result tabhi pakka hai jab woh complete ho."
 title: "Virtual threads aur CompletableFuture"
 slug: virtual-threads-and-futures
 section: java-concurrency
-
-tags: [virtual-threads, completablefuture, join]
+description: "Virtual thread true print karta hai aur 100 return karta hai. Future 40 aur 60 jodta hai, aur join 100 print karta hai."
+tags: ["virtual-thread","completable-future","carrier"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Virtual threads aur CompletableFuture woh rule hai jo backend interview mein zor se bolna chahiye. Virtual thread Java 21 ka halka thread hai jo carrier platform thread pe chalta hai. CompletableFuture ek result hai jo baad mein ready ho sakta hai aur uspe aage ka kaam jud sakta hai. Ek tasveer jo madad karti hai: ek chhota token counter pe kaam likhwa deta hai, lekin aap tab tak receipt nahi padhte jab tak token complete na ho. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Platform thread operating-system thread ka wrapper hai. Aap blocked request ke liye unmein se ek afford nahi kar sakte. Virtual thread phir bhi java.lang.Thread hai, jise JVM carrier platform thread pe schedule karta hai. Blocking IO virtual thread ko unmount kar sakta hai taaki carrier kuch aur chalaye. Yahi wajah hai unhe waits ke liye use karne ki, tight CPU loop ke liye nahi. CompletableFuture alag tool hai. Woh pipeline hai: value aati hai, function chalta hai, join wait karta hai. join bhoolne se kuch useful print nahi hota aur caller stage se race karta hai. Yeh aakhri chapter dono tools chalata hai, phir un sawalon ke jawab deta hai jo pehle chapters ne khole.
 
-Is chapter mein char stops hain: Platform aur virtual, Join ab bhi, CompletableFuture, CPU aur IO. Jo edge notes mein rehni chahiye woh yeh hai: virtual thread ko join na karo to main amount 100 se pehle print kar sakta hai. CPU heavy kaam ke liye hazaar virtual threads fayda nahi dete. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Platform aur virtual
+Java 21 ka virtual-thread page kehta hai ki platform thread apne OS thread pe chalta hai, aur virtual thread carrier platform thread pe mount hota hai. Kuch code ke baad virtual thread unmount ho sakta hai, aam taur pe blocking IO pe, aur carrier free ho jata hai. Java 21 mein virtual thread apne carrier pe pin hota hai jab woh synchronized ke andar chale, ya native method mein, ya foreign function mein. Pinning program ko galat nahi banata. Woh yeh seema laga sakta hai ki kitne virtual threads aage badhein, kyunki carrier unmount nahi kar sakta. synchronized ke andar lambi blocking call woh case hai jise chhota karo ya ReentrantLock pe le jao, jo us tarah pin nahi karta. VirtualPlate newVirtualThreadPerTaskExecutor use karta hai. Task Thread.currentThread().isVirtual() print karta hai, jo true hai, aur 100 return karta hai. future.get 100 print karta hai. try-with-resources close call karta hai, jo executor ko shut down karta hai aur wait karta hai. CompletableFuture.supplyAsync bina executor ke common pool use karta hai. thenApply 40 leta hai aur 100 return karta hai. join wait karta hai aur CompletionException throw karta hai, jo unchecked hai, agar stage fail ho. get checked ExecutionException throw karta hai. Sample join karta hai, isliye print addition ke baad hai. supplyAsync ko virtual-thread executor dena allowed hai. Yeh file default pool use karti hai taaki do ideas do programs mein rahein.
 
-Rule ko ek baar chala kar seekho. Platform thread OS thread hai. Virtual thread uske upar chalane wala halka thread hai. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 virtual thread mein likha jata hai aur join ke baad print hota hai. Uske baad Platform aur virtual woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
 
-Failure mode feature ka hissa hai. Blocking call virtual thread pe sasti hai. Lambi CPU calculation ke liye chhota platform pool behtar rehta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Platform aur virtual kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Example
 
-### 1.1 OS thread
+Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
 
-OS thread ka matlab yeh hai. Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Task virtual thread pe chalta hai, true print karta hai, aur 100 return karta hai. get woh 100 print karta hai. close executor ka wait karta hai.
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se OS thread poora nahi hota.
-
-### 1.2 Halka thread
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 likhne wala virtual thread join ke baad hi main ko number deta hai. Is walk ka naam Halka thread hai. Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. synchronized ke andar lamba block carrier ko pin kar sakta hai. Chhota lock rakho. Halka thread ko edge ke bina chhodna nahi chahiye.
-
-Yeh program Halka thread ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java VirtualAmount.java run
-public class VirtualAmount {
+```java VirtualPlate.java run
+// The build checks this run.
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+public class VirtualPlate {
     public static void main(String[] args) throws Exception {
-        // A virtual thread still needs join, or main could print before the write.
-        int[] amount = {0};
-        Thread worker = Thread.ofVirtual().start(() -> amount[0] = 100);
-        worker.join();
-        System.out.println("order 12 amount " + amount[0]);
+        try (ExecutorService exec = Executors.newVirtualThreadPerTaskExecutor()) {
+            Future<Integer> future = exec.submit(() -> {
+                System.out.println(Thread.currentThread().isVirtual());
+                return 40 + 60;
+            });
+            System.out.println(future.get());
+        }
     }
 }
 ```
@@ -48,55 +44,21 @@ public class VirtualAmount {
 **Expected output**
 
 ```output
-order 12 amount 100
+true
+100
 ```
 
-## 2. Join ab bhi
+supplyAsync 40 return karta hai. thenApply 60 jodta hai. join wait karta hai aur print 100 hai.
 
-Ek hi order ki kahani rakho. Virtual hone se join ki zaroorat nahi mit-ti. Start ab bhi turant return hota hai. Hisaab ya status check zor se bolo. Bina join ke order 12 amount 100 se pehle 0 print ho sakta hai. Amount 100 wala yeh concrete line hi Join ab bhi padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Daemon jaisa behavior assume mat karo. Join likho jab result chahiye. Phir success sample dobara bolo: order 12, amount 100, naam Join ab bhi. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 start phir bhi jaldi
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Order 12 amount 100 join ke baad padho. Yahi start phir bhi jaldi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Sleep se virtual thread ko bhi order mat dena. Woh flaky test banega. Amount 100 ko start phir bhi jaldi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 Result ke baad print
-
-Order 12 ki line amount 100 tabhi stable hai jab join return kar chuka ho. Right side pe naam Result ke baad print likho. Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Future ho to join ki jagah future ka join ya get use kar sakte ho, dono wait hain. Good input ke neeche bad input likho.
-
-## 3. CompletableFuture
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Id 12 pe thenApply amount 100 return karta hai. Is walk ka naam CompletableFuture hai. CompletableFuture result ka dabba hai. completedFuture pehle se bhara hota hai. thenApply agli calculation lagata hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. supplyAsync common pool use karta hai. Use band karne ka tarika alag hai, isliye yahan completed future se demo hai. CompletableFuture ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Pehle se complete
-
-Reviewer poochta hai ki Pehle se complete ek request pe kya badalta hai. completedFuture mein result pehle se hai. join block nahi karta. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 turant mil jata hai kyunki future complete hai.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Pehle se complete ka happy path hai. Phir yeh break lagao: Khali future pe join hamesha ruk sakta hai. Use complete karna ya timeout dena mat bhoolna. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 thenApply
-
-Rule ko ek baar chala kar seekho. thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai. Execution chhoti hai: order 12, amount 100. Id 12 hone pe amount 100 aata hai, warna 0. Uske baad thenApply woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. thenApply ke andar exception future ko complete exceptionally kar deti hai. join use phenkega. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe thenApply kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-Yeh program thenApply ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java CompletedAmount.java run
-public class CompletedAmount {
+```java NextPlate.java run
+// The build checks this run.
+import java.util.concurrent.CompletableFuture;
+public class NextPlate {
     public static void main(String[] args) {
-        // completedFuture is already done. thenApply reads id 12 and returns 100.
-        java.util.concurrent.CompletableFuture<Integer> future =
-            java.util.concurrent.CompletableFuture.completedFuture(12)
-                .thenApply(id -> id == 12 ? 100 : 0);
-        System.out.println("order 12 amount " + future.join());
+        int plates = CompletableFuture.supplyAsync(() -> 40)
+            .thenApply(n -> n + 60)
+            .join();
+        System.out.println(plates);
     }
 }
 ```
@@ -104,182 +66,159 @@ public class CompletedAmount {
 **Expected output**
 
 ```output
-order 12 amount 100
+100
 ```
 
-## 4. CPU aur IO
+VirtualPlate ka task main pe true print nahi kar sakta. isVirtual tabhi true hai jab executor ne worker start kiya ho. main pe get us return ka wait karta hai, isliye doosri line 100 hai aur woh true se pehle nahi aa sakti. close phir executor ke terminate hone ka wait karta hai. NextPlate mein printed true nahi hai. Common pool supplier aur function chalata hai, join main ko rokta hai, aur main 100 print karta hai. Agar join hata do, main function chalne se pehle method khatam kar sakta hai, aur process bina line ke exit kar sakta hai, kyunki common-pool threads daemon hain. Sample join rakhta hai. Virtual thread happens-before ki jagah nahi leta. start, join, unlock, aur volatile ka matlab wahi hai jo pehle chapters ne kaha. Pinning lock ko cancel nahi karta. Woh sirf pin ki lambai tak carrier ko virtual thread ke neeche chipkaata hai.
 
-Order 12 amount 100 ka chhota hisaab ek thread pe kaafi hai. Hazaar virtual threads use tez nahi banate. Right side pe naam CPU aur IO likho. IO wait pe virtual thread achha hai kyunki carrier doosra kaam kar sakta hai. CPU pe virtual thread magic nahi karta. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Common pool pe blocking task daalna platform threads ko bhar deta hai. Alag pool ya virtual thread socho. Good input ke neeche bad input likho.
 
-### 4.1 IO pe virtual
+## Dry run
 
-Shabd aur asar alag karo. Shabd IO pe virtual hai. Database ya HTTP ka wait virtual thread pe sasta hai kyunki OS thread ek kaam pe atka nahi rehta. Order 12 amount 100 ki remote call virtual thread pe wait kar sakti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+Virtual task: carrier lambda chalata hai, isVirtual true print karta hai, lambda 100 return karta hai, get 100 print karta hai, close return hota hai. Future: supplier 40 return karta hai, thenApply 60 jodta hai, join 100 return karta hai, main 100 print karta hai. Koi file 40 print nahi karti. 40 agle step ka input hai, line nahi.
 
-Result ke bagal mein boundary rakho. Timeout phir bhi lagao. Virtual thread infinite wait ko theek nahi karta. Company ka private number mat ghado.
+## Common mistakes
 
-### 4.2 CPU pe chhota pool
-
-Ek hi order ki kahani rakho. CPU kaam cores se zyada threads se tez nahi hota. Context switch badh jata hai. Hisaab ya status check zor se bolo. Order 12 amount 100 ka loop ek chhote pool pe rakho, hazaar virtual threads pe nahi. Amount 100 wala yeh concrete line hi CPU pe chhota pool padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Dono ko mix karoge to IO wala fayda CPU queue mein kho jayega. Phir success sample dobara bolo: order 12, amount 100, naam CPU pe chhota pool. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai.
-line: Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale.
-line: start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua.
-line: Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do.
-line: completedFuture mein result pehle se hai. join block nahi karta.
-line: thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- CPU loop tez karne ke liye virtual threads use karna. Woh tab madad karte hain jab kaam block kare.
+- Virtual thread pe synchronized ke andar lamba block chhodna. Java 21 mein woh carrier ko pin karta hai.
+- Pinning ko galat jawab padhna. Page kehta hai program phir bhi sahi ho sakta hai.
+- join ya get hata dena. Caller phir stage se race karta hai, aur daemon pool pehle exit kar sakta hai.
 
 ## Summary
 
-- **1. Platform aur virtual.** OS thread ka matlab yeh hai. Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Join ab bhi.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Order 12 amount 100 join ke baad padho. Yahi start phir bhi jaldi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. CompletableFuture.** Reviewer poochta hai ki Pehle se complete ek request pe kya badalta hai. completedFuture mein result pehle se hai. join block nahi karta. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 turant mil jata hai kyunki future complete hai.
-- **4. CPU aur IO.** Shabd aur asar alag karo. Shabd IO pe virtual hai. Database ya HTTP ka wait virtual thread pe sasta hai kyunki OS thread ek kaam pe atka nahi rehta. Order 12 amount 100 ki remote call virtual thread pe wait kar sakti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- Platform thread OS thread ko wrap karta hai. Virtual thread carrier pe mount hota hai.
+- Java 21 virtual thread ko synchronized ke andar aur native code mein pin karta hai. Pinning scalability ki seema hai.
+- VirtualPlate true aur phir 100 print karta hai. close executor ko shut down karta hai aur wait karta hai.
+- supplyAsync, thenApply, aur join 100 print karte hain. join wait karta hai. Bina uske caller stage se race karta hai.
+- Virtual threads join, locks, ya volatile ki jagah nahi lete. Woh rules ab bhi hain.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Sample: Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node OS yahi sample hai.
-2. Rule lagao: Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai.
-3. Sample ka result nikaalo: Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi.
-4. Uske baad boundary likho: Pool size ko CPU count ke aas paas rakho jab kaam calculation ho.
-
-**Edges:** Boundary: Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Halka thread ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. VirtualPlate kya print karta hai, aur pehli line true kyun hai?
 
 :::answer
-**Jawab:** Seedha jawab: Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale. Sample: Order 12 amount 100 likhne wala virtual thread join ke baad hi main ko number deta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Virtual yahi sample hai.
-2. Rule lagao: Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale.
-3. Sample ka result nikaalo: Order 12 amount 100 likhne wala virtual thread join ke baad hi main ko number deta hai.
-4. Uske baad boundary likho: synchronized ke andar lamba block carrier ko pin kar sakta hai. Chhota lock rakho.
-
-**Edges:** Boundary: synchronized ke andar lamba block carrier ko pin kar sakta hai. Chhota lock rakho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+true, phir 100. Task isVirtual us thread pe call karta hai jise virtual-thread executor ne start kiya. get return hua 100 print karta hai.
 :::
 
-3. start phir bhi jaldi amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. NextPlate kya print karta hai, aur kaun si call wait karti hai?
 
 :::answer
-**Jawab:** Seedha jawab: start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Sample: Order 12 amount 100 join ke baad padho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Start yahi sample hai.
-2. Rule lagao: start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua.
-3. Sample ka result nikaalo: Order 12 amount 100 join ke baad padho.
-4. Uske baad boundary likho: Sleep se virtual thread ko bhi order mat dena. Woh flaky test banega.
-
-**Edges:** Boundary: Sleep se virtual thread ko bhi order mat dena. Woh flaky test banega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+100. join wait karta hai jab tak thenApply 40 mein 60 na jod de. 40 apni output line nahi hai.
 :::
 
-4. Result ke baad print ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Kya pinning locked program ko galat banati hai?
 
 :::answer
-**Jawab:** Seedha jawab: Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do. Sample: Order 12 ki line amount 100 tabhi stable hai jab join return kar chuka ho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Write yahi sample hai.
-2. Rule lagao: Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do.
-3. Sample ka result nikaalo: Order 12 ki line amount 100 tabhi stable hai jab join return kar chuka ho.
-4. Uske baad boundary likho: Future ho to join ki jagah future ka join ya get use kar sakte ho, dono wait hain.
-
-**Edges:** Boundary: Future ho to join ki jagah future ka join ya get use kar sakte ho, dono wait hain. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Nahi. Java 21 ka page kehta hai pinning application ko incorrect nahi banati. Woh carrier ko doosra virtual thread chalane se rok sakti hai jab tak pin khatam na ho.
 :::
 
-5. Pehle se complete ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: completedFuture mein result pehle se hai. join block nahi karta. Sample: Order 12 amount 100 turant mil jata hai kyunki future complete hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Done yahi sample hai.
-2. Rule lagao: completedFuture mein result pehle se hai. join block nahi karta.
-3. Sample ka result nikaalo: Order 12 amount 100 turant mil jata hai kyunki future complete hai.
-4. Uske baad boundary likho: Khali future pe join hamesha ruk sakta hai. Use complete karna ya timeout dena mat bhoolna.
-
-**Edges:** Boundary: Khali future pe join hamesha ruk sakta hai. Use complete karna ya timeout dena mat bhoolna. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko thenApply sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai. Sample: Id 12 hone pe amount 100 aata hai, warna 0.
-
-1. Inputs likho: order id 12 aur amount 100. Node Id yahi sample hai.
-2. Rule lagao: thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai.
-3. Sample ka result nikaalo: Id 12 hone pe amount 100 aata hai, warna 0.
-4. Uske baad boundary likho: thenApply ke andar exception future ko complete exceptionally kar deti hai. join use phenkega.
-
-**Edges:** Boundary: thenApply ke andar exception future ko complete exceptionally kar deti hai. join use phenkega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Virtual threads aur CompletableFuture pe ek chhota note likho. Kam se kam char line hon, aur Netflix ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-start phir bhi jaldi kya hai, ek aisi definition mein jo fresher dohra sake?
+Platform thread kya hai?
 ---
-start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Order 12 amount 100 join ke baad padho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Sleep se virtual thread ko bhi order mat dena. Woh flaky test banega. Happy path aur break dono chahiye.
+Platform thread java.lang.Thread hai jo operating-system thread ka patla wrapper hai. Woh Java code us OS thread pe chalata hai.
 :::
 
 :::qa
-Result ke baad print ko ek chhota example pe kaise dry-run karoge?
+Virtual thread kya hai?
 ---
-Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do. Order 12 ki line amount 100 tabhi stable hai jab join return kar chuka ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Future ho to join ki jagah future ka join ya get use kar sakte ho, dono wait hain. Happy path aur break dono chahiye.
+Virtual thread bhi java.lang.Thread hai. JVM use carrier platform thread pe mount karta hai aur unmount kar sakta hai, aam taur pe jab woh IO pe block kare.
 :::
 
 :::qa
-Agar team Pehle se complete ki boundary ignore kare to kaun sa bug ship hota hai?
+Java 21 virtual thread ko kab pin karta hai?
 ---
-completedFuture mein result pehle se hai. join block nahi karta. Order 12 amount 100 turant mil jata hai kyunki future complete hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Khali future pe join hamesha ruk sakta hai. Use complete karna ya timeout dena mat bhoolna. Happy path aur break dono chahiye.
+Woh virtual thread ko carrier pe pin karta hai jab woh synchronized block ya method ke andar ho, aur jab native method ya foreign function ke andar ho. Pinning program ko galat nahi banata.
 :::
 
 :::qa
-thenApply ke liye sirf happy path interview mein kamzor jawab kyun hai?
+VirtualPlate kya print karta hai?
 ---
-thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai. Id 12 hone pe amount 100 aata hai, warna 0. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. thenApply ke andar exception future ko complete exceptionally kar deti hai. join use phenkega. Happy path aur break dono chahiye.
+Task true print karta hai kyunki us worker pe isVirtual true hai. get phir 100 print karta hai, jo 40 plus 60 hai.
 :::
 
 :::qa
-OS thread samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+ExecutorService pe close kya karta hai?
 ---
-Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Happy path aur break dono chahiye.
+try-with-resources close call karta hai. close executor ko shut down karta hai aur submitted tasks ka wait karta hai. Sample block khatam hone se pehle get bhi call karta hai.
 :::
 
 :::qa
-Halka thread ke liye kaun se chhote number likhte ho, aur wohi kyun?
+CompletableFuture.join kis ka wait karta hai?
 ---
-Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale. Order 12 amount 100 likhne wala virtual thread join ke baad hi main ko number deta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. synchronized ke andar lamba block carrier ko pin kar sakta hai. Chhota lock rakho. Happy path aur break dono chahiye.
+Woh stage ke complete hone ka wait karta hai aur value return karta hai. NextPlate ka stage 40 hai, phir 60 juda, isliye join ka caller 100 print karta hai.
 :::
 
+:::qa
+join Future.get se kaise alag hai?
+---
+join unchecked CompletionException throw karta hai agar stage fail ho. get checked ExecutionException throw karta hai. Dono wait karte hain.
+:::
+
+:::qa
+Future sample join kyun call karta hai?
+---
+Bina join caller aage badh sakta hai jab stage abhi chal raha ho. Common-pool threads daemon hain, isliye process print se pehle exit kar sakta hai.
+:::
+
+:::qa
+Kya virtual thread lock ki jagah hai?
+---
+Nahi. Mutual exclusion aur happens-before ab bhi synchronized, ReentrantLock, volatile, aur join se aate hain. Virtual thread scheduler ka choice hai.
+:::
+
+:::qa
+static field kahan rehta hai?
+---
+Process ke har thread ke shared heap pe, virtual threads ke saath bhi. Local phir bhi us thread ke stack pe rehta hai jo woh method chala raha hai.
+:::
+
+:::qa
+start woh kya karta hai jo run nahi karta?
+---
+start task ko naye thread pe schedule karta hai. run task ko caller pe call karta hai. StartVersusRun isliye pehle task main aur phir task Thread-0 print karta hai.
+:::
+
+:::qa
+Lost update ne 50 kyun print kiya?
+---
+Dono reads ne 0 pakda, isliye dono writes ne 50 store kiya. Doosre write ne pehle ko replace kiya. Poore add ke ird-gird lock woh hai jo LockedAdds ko 100 print karwata hai.
+:::
+
+:::qa
+wait ki condition loop kyun hai?
+---
+wait bina notify ke return ho sakta hai. Loop flag ko phir test karta hai. Flag us notify ko bhi bachata hai jo wait se pehle ho chuka ho, warna woh lost rehta.
+:::
+
+:::qa
+false compareAndSet ka matlab kya hai?
+---
+Value expected value nahi thi, isliye update store nahi hua. CasPlates false print karta hai aur int ko 100 pe chhodta hai.
+:::
+
+:::qa
+Pool ko shut down kyun karna hai?
+---
+newSingleThreadExecutor non-daemon worker use karta hai. shutdown submitted kaam khatam karne deta hai aur phir process ko exit. Bhoolne se JVM zinda reh sakta hai.
+:::
+
+:::qa
+putIfAbsent null aur phir 100 kyun print karta hai?
+---
+Pehli call 100 store karti hai aur null return karti hai kyunki key absent thi. Doosri call 100 dhoondhti hai aur use return karti hai, isliye 50 store nahi hota.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
+
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

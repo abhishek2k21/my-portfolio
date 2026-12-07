@@ -1,54 +1,58 @@
 ---
-description: "wait aur notify ko ek chhota example se samjho, kyunki flag ke bina signal kho sakta hai aur thread hamesha so sakta hai."
 title: "wait aur notify"
 slug: wait-notify
 section: java-concurrency
-
-tags: [wait, notify, condition]
+description: "wait tab sota hai jab flag false ho. notifyAll waiter ko jagata hai, jo flag phir se check karta hai."
+tags: ["wait","notify","monitor"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-wait aur notify woh rule hai jo backend interview mein zor se bolna chahiye. wait thread ko lock chhod kar sula deta hai jab tak koi notify na kare. notify us lock pe soye thread ko jagata hai. Ek tasveer jo madad karti hai: counter pe tab tak baithe raho jab tak slip pe ready na likh jaye. Sirf awaaz pe bharosa mat karo, slip dekho. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Server ko cook ke khatam hone tak core jala kar spin nahi karna chahiye. wait server ko park karta hai aur monitor chhodta hai taaki cook andar aa sake. notifyAll parked threads ko jagata hai. Jagana khaana nahi hai. Server ko flag phir se dekhna chahiye, kyunki wake spurious ho sakti hai aur kyunki cook kisi aur condition ke liye notify kar raha ho sakta hai. Flag missed signal ko bhi bachata hai. Agar cook ready ko server ke wait se pehle set kar de, to server flag dekh kar wait karta hi nahi. Bina flag ke, jo notify jaldi ho chuka hai woh gayab hai, aur wait hamesha ke liye ruk sakta hai. Yeh build forever wait nahi rakh sakti, isliye dono programs khatam hote hain.
 
-Is chapter mein char stops hain: Condition, Flag, while loop, notify aur notifyAll. Jo edge notes mein rehni chahiye woh yeh hai: notify se pehle wait na ho aur flag na ho to signal kho jata hai aur baad wala wait hamesha so sakta hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Condition
+Object.wait, notify, aur notifyAll us thread ko call karna chahiye jo us object ka monitor own karta ho. Warna call IllegalMonitorStateException deti hai. WaitForPlates unhe synchronized (box) ke andar call karta hai. wait monitor chhodta hai aur caller ko park karta hai. Cook phir box acquire kar sakta hai, 100 store kar sakta hai, ready set kar sakta hai, aur notifyAll call kar sakta hai. notifyAll monitor waiter ko nahi deta. Cook pehle synchronized block chhodta hai. Waiter phir monitor dubara acquire karta hai aur wait se return hota hai. Condition while loop hai, ek if nahi. wait ka JavaDoc kehta hai ki thread bina notify, interrupt, ya timeout ke jag sakta hai. Yahi spurious wakeup hai. Loop phir wait karta hai agar ready ab bhi false ho. FlagBeforeWait ready ko pehle se true lekar shuru hota hai, isliye loop ka body kabhi nahi chalta aur program already 100 print karta hai. Yahi missed-signal case safe bana hai. Bina flag ke notify, jo wait se pehle ho, waiter ko parked chhod deta. Yeh chapter woh hang nahi chalata.
 
-Rule ko ek baar chala kar seekho. Condition woh haqeeqat hai jiska wait kar rahe ho, jaise amount set ho chuka hai. Execution chhoti hai: order 12, amount 100. Worker amount 100 likhta hai, ready true karta hai, phir main order 12 print karta hai. Uske baad Condition woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
 
-Failure mode feature ka hissa hai. wait ko synchronized ke bahar call karna IllegalMonitorStateException hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Condition kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Example
 
-### 1.1 Jab tak amount na ho
+Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
 
-Jab tak amount na ho ka matlab yeh hai. Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 tab print hota hai jab amount 100 box mein aa chuka ho. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Server tab wait karta hai jab ready false ho. Cook 100 rakhta hai, ready set karta hai, aur notifyAll call karta hai. Print 100 hai.
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Condition ko comment mein mat chhodna. Use variable banao taaki dono threads wahi padhein. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Jab tak amount na ho poora nahi hota.
-
-Yeh program Jab tak amount na ho ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java WaitForAmount.java run
-public class WaitForAmount {
+```java WaitForPlates.java run
+// The build checks this run.
+public class WaitForPlates {
+    static final Object box = new Object();
+    static int plates = 0;
+    static boolean ready = false;
     public static void main(String[] args) throws Exception {
-        // The flag closes the missed-signal gap, so main never waits forever.
-        final Object lock = new Object();
-        final int[] amount = {0};
-        final boolean[] ready = {false};
-        Thread worker = new Thread(() -> {
-            synchronized (lock) {
-                amount[0] = 100;
-                ready[0] = true;
-                lock.notifyAll();
+        Thread server = new Thread(() -> {
+            synchronized (box) {
+                while (!ready) {
+                    try {
+                        box.wait();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+                System.out.println(plates);
             }
         });
-        worker.start();
-        synchronized (lock) {
-            while (!ready[0]) {
-                lock.wait();
+        Thread cook = new Thread(() -> {
+            synchronized (box) {
+                plates = 100;
+                ready = true;
+                box.notifyAll();
             }
-        }
-        worker.join();
-        System.out.println("order 12 amount " + amount[0]);
+        });
+        server.start();
+        cook.start();
+        server.join();
+        cook.join();
     }
 }
 ```
@@ -56,47 +60,24 @@ public class WaitForAmount {
 **Expected output**
 
 ```output
-order 12 amount 100
+100
 ```
 
-### 1.2 Lock ke andar
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ka worker amount 100 tabhi likh pata hai jab main wait pe lock chhod de. Is walk ka naam Lock ke andar hai. wait lock chhod deta hai, warna notifier kabhi andar nahi aa payega aur dono hamesha rukenge. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. notify lock turant nahi chhodta. Woh synchronized block ke end pe chhodta hai. Lock ke andar ko edge ke bina chhodna nahi chahiye.
-
-## 2. Flag
-
-Ek hi order ki kahani rakho. Flag condition ko yaad rakhta hai. Awaz chali gayi aur koi sun nahi raha tha, to flag phir bhi true rehta hai. Hisaab ya status check zor se bolo. Sender pehle ready karta hai, join ho jata hai, phir main dekhta hai signal mil chuka hai, order 12. Amount 100 wala yeh concrete line hi Flag padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Sirf notify pe bharosa karke flag na ho to late waiter hamesha so sakta hai. Phir success sample dobara bolo: order 12, amount 100, naam Flag. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Signal yaad rahe
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai. Order 12 ka sender amount style signal true kar deta hai, isliye baad wala wait call hi nahi karta. Yahi Signal yaad rahe hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Flag ko lock ke bahar padhna aur likhna visibility ka bug la sakta hai. Dono ko lock mein rakho. Amount 100 ko Signal yaad rahe ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-Yeh program Signal yaad rahe ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
+ready pehle se true hai, isliye while loop wait call hi nahi karta. Print already 100 hai.
 
 ```java FlagBeforeWait.java run
+// The build checks this run.
 public class FlagBeforeWait {
     public static void main(String[] args) throws Exception {
-        // join the sender first. The flag is already true, so main does not call wait.
-        final Object lock = new Object();
-        final boolean[] sent = {false};
-        Thread sender = new Thread(() -> {
-            synchronized (lock) {
-                sent[0] = true;
-                lock.notifyAll();
+        final Object box = new Object();
+        boolean ready = true;
+        int plates = 100;
+        synchronized (box) {
+            while (!ready) {
+                box.wait();
             }
-        });
-        sender.start();
-        sender.join();
-        synchronized (lock) {
-            if (!sent[0]) lock.wait(1);
+            System.out.println("already " + plates);
         }
-        System.out.println(sent[0] ? "order 12 got signal" : "missed");
     }
 }
 ```
@@ -104,206 +85,93 @@ public class FlagBeforeWait {
 **Expected output**
 
 ```output
-order 12 got signal
+already 100
 ```
 
-### 2.2 Missed signal
+WaitForPlates ke dono threads ka koi bhi order 100 pe khatam hota hai. Agar server pehle jata hai, ready false hai, isliye woh wait karta hai aur box chhodta hai. Cook plates ko 100 aur ready ko true karta hai, notify karta hai, aur nikalta hai. Server jagta hai, ready dekhta hai, aur 100 print karta hai. Agar cook pehle jata hai, server jab monitor acquire karta hai tab flag pehle se true hota hai, isliye while loop wait nahi karta, aur print phir bhi 100 hai. FlagBeforeWait wahi doosra path hai, bina doosre thread ke. Loop ki condition turant fail hoti hai. synchronized ke bahar wait call karna exception path hai. Yeh files block ke andar rehti hain, isliye woh throw karne ki jagah print karti hain.
 
-Order 12 amount 100 set ho chuka ho aur aap phir bhi wait pe chale jao bina flag dekhe, to so jaoge. Right side pe naam Missed signal likho. Missed signal tab hota hai jab notify us waqt ho jab koi wait pe nahi hai, aur flag bhi nahi hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Is bug ko timeout se chhupana test ko dheema banata hai. Flag sahi fix hai. Good input ke neeche bad input likho.
+## Dry run
 
-## 3. while loop
+Server path: ready false hai, wait, cook 100 aur ready likhta hai, notifyAll, server 100 print karta hai. Cook-first path: ready server ke test se pehle true hai, loop wait call nahi karta, server 100 print karta hai. FlagBeforeWait already 100 print karta hai kyunki flag true se shuru hota hai. Koi file 0 print nahi karti, kyunki print us loop ke baad hai jo ready maangta hai.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Jab tak ready false hai, order 12 wala main wait karta rehta hai. Amount 100 aane ke baad loop khatam hota hai. Is walk ka naam while loop hai. wait ke baad condition dubara check karo. Spurious wakeup ya galat notify aapko jaldi jaga sakte hain. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+## Common mistakes
 
-Ab sample ko jaan boojh kar todo. if lagakar ek baar wait karna galat hai, kyunki jagne ke baad condition phir false ho sakti hai. while loop ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Jagne ke baad check
-
-Reviewer poochta hai ki Jagne ke baad check ek request pe kya badalta hai. Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke bagair jagne pe phir wait karo.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Jagne ke baad check ka happy path hai. Phir yeh break lagao: Loop ke andar wait bhool gaye to ready false pe CPU jal jayegi. Woh wait nahi, spin hai. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 if kaafi nahi
-
-Rule ko ek baar chala kar seekho. if ek baar check karta hai. Doosri baar condition false ho to aap galat aage badh jaoge. Execution chhoti hai: order 12, amount 100. Order 12 pe amount 100 se pehle aage badhna galat total print karega. Uske baad if kaafi nahi woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. while (true) bina condition ke hamesha nahi rukta. Condition flag honi chahiye. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe if kaafi nahi kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. notify aur notifyAll
-
-Order 12 amount 100 ready ho to notifyAll sab readers ko mauka deta hai condition check karne ka. Right side pe naam notify aur notifyAll likho. notify ek waiter ko jagata hai, kaun sa, yeh guarantee nahi. notifyAll sab ko jagata hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. notify galat waiter ko jaga de aur woh phir wait na kare, to sahi waiter soya reh jata hai. Good input ke neeche bad input likho.
-
-### 4.1 Ek waiter
-
-Shabd aur asar alag karo. Shabd Ek waiter hai. Jab pata ho sirf ek thread wait kar raha hai, notify kaafi ho sakta hai. Order 12 amount 100 ka ek main wait kar raha ho to ek notify use jaga deta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Baad mein doosra waiter jod doge aur notify chhod doge to woh bug chhup kar aayega. Company ka private number mat ghado.
-
-### 4.2 Kai waiters
-
-Ek hi order ki kahani rakho. notifyAll sab ko jagata hai. Har waiter while loop mein apni condition dubara dekhta hai. Hisaab ya status check zor se bolo. Order 12 amount 100 pe kai readers jagte hain, jo condition pass kare wahi aage badhta hai. Amount 100 wala yeh concrete line hi Kai waiters padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. notifyAll mehnga lagta hai lekin galat waiter ke bug se sasta hai. Phir success sample dobara bolo: order 12, amount 100, naam Kai waiters. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho.
-line: wait lock chhod deta hai, warna notifier kabhi andar nahi aa payega aur dono hamesha rukenge.
-line: Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai.
-line: Missed signal tab hota hai jab notify us waqt ho jab koi wait pe nahi hai, aur flag bhi nahi hai.
-line: Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai.
-line: if ek baar check karta hai. Doosri baar condition false ho to aap galat aage badh jaoge.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Monitor own kiye bina wait ya notify call karna. Woh IllegalMonitorStateException deta hai.
+- while ki jagah if use karna. Spurious wake flag false rehne pe bhi aage badh sakti hai.
+- Yeh maan lena ki notifyAll waiter ko tab chalata hai jab notifier abhi block mein hai.
+- Bina flag ke notify karna. Jo signal wait se pehle aaye woh lost hai, aur wait hang ho sakta hai.
 
 ## Summary
 
-- **1. Condition.** Jab tak amount na ho ka matlab yeh hai. Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 tab print hota hai jab amount 100 box mein aa chuka ho. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Flag.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai. Order 12 ka sender amount style signal true kar deta hai, isliye baad wala wait call hi nahi karta. Yahi Signal yaad rahe hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. while loop.** Reviewer poochta hai ki Jagne ke baad check ek request pe kya badalta hai. Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke bagair jagne pe phir wait karo.
-- **4. notify aur notifyAll.** Shabd aur asar alag karo. Shabd Ek waiter hai. Jab pata ho sirf ek thread wait kar raha hai, notify kaafi ho sakta hai. Order 12 amount 100 ka ek main wait kar raha ho to ek notify use jaga deta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Condition ko comment mein mat chhodna. Use variable banao taaki dono threads wahi padhein. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- wait, notify, aur notifyAll ko us object ke monitor ki ownership chahiye.
+- wait monitor chhodta hai. Waiter ko wake ke baad use phir se acquire karna hota hai.
+- Flag ko while loop mein check karo. if spurious wakeup se haar jata hai.
+- Flag us notify ko bachata hai jo pehle ho chuka ho, taaki signal lost na ho.
+- Dono programs khatam 100 print karte hain. Koi bhi hamesha wait nahi karta.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho. Sample: Order 12 tab print hota hai jab amount 100 box mein aa chuka ho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Wait yahi sample hai.
-2. Rule lagao: Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho.
-3. Sample ka result nikaalo: Order 12 tab print hota hai jab amount 100 box mein aa chuka ho.
-4. Uske baad boundary likho: Condition ko comment mein mat chhodna. Use variable banao taaki dono threads wahi padhein.
-
-**Edges:** Boundary: Condition ko comment mein mat chhodna. Use variable banao taaki dono threads wahi padhein. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Lock ke andar ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. Agar server pehle start ho to WaitForPlates kya print karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: wait lock chhod deta hai, warna notifier kabhi andar nahi aa payega aur dono hamesha rukenge. Sample: Order 12 ka worker amount 100 tabhi likh pata hai jab main wait pe lock chhod de.
-
-1. Inputs likho: order id 12 aur amount 100. Node Sync yahi sample hai.
-2. Rule lagao: wait lock chhod deta hai, warna notifier kabhi andar nahi aa payega aur dono hamesha rukenge.
-3. Sample ka result nikaalo: Order 12 ka worker amount 100 tabhi likh pata hai jab main wait pe lock chhod de.
-4. Uske baad boundary likho: notify lock turant nahi chhodta. Woh synchronized block ke end pe chhodta hai.
-
-**Edges:** Boundary: notify lock turant nahi chhodta. Woh synchronized block ke end pe chhodta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+100. Server tab wait karta hai jab ready false ho. Cook plates aur ready set karta hai, notifyAll call karta hai, aur server flag phir se check karke print karta hai.
 :::
 
-3. Signal yaad rahe amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. FlagBeforeWait kya print karta hai, aur hang kyun nahi hota?
 
 :::answer
-**Jawab:** Seedha jawab: Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai. Sample: Order 12 ka sender amount style signal true kar deta hai, isliye baad wala wait call hi nahi karta.
-
-1. Inputs likho: order id 12 aur amount 100. Node Set yahi sample hai.
-2. Rule lagao: Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai.
-3. Sample ka result nikaalo: Order 12 ka sender amount style signal true kar deta hai, isliye baad wala wait call hi nahi karta.
-4. Uske baad boundary likho: Flag ko lock ke bahar padhna aur likhna visibility ka bug la sakta hai. Dono ko lock mein rakho.
-
-**Edges:** Boundary: Flag ko lock ke bahar padhna aur likhna visibility ka bug la sakta hai. Dono ko lock mein rakho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Woh already 100 print karta hai. ready true se shuru hota hai, isliye while ki condition false hai aur wait kabhi call nahi hota.
 :::
 
-4. Missed signal ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Condition while kyun hai, if kyun nahi?
 
 :::answer
-**Jawab:** Seedha jawab: Missed signal tab hota hai jab notify us waqt ho jab koi wait pe nahi hai, aur flag bhi nahi hai. Sample: Order 12 amount 100 set ho chuka ho aur aap phir bhi wait pe chale jao bina flag dekhe, to so jaoge.
-
-1. Inputs likho: order id 12 aur amount 100. Node Notify yahi sample hai.
-2. Rule lagao: Missed signal tab hota hai jab notify us waqt ho jab koi wait pe nahi hai, aur flag bhi nahi hai.
-3. Sample ka result nikaalo: Order 12 amount 100 set ho chuka ho aur aap phir bhi wait pe chale jao bina flag dekhe, to so jaoge.
-4. Uske baad boundary likho: Is bug ko timeout se chhupana test ko dheema banata hai. Flag sahi fix hai.
-
-**Edges:** Boundary: Is bug ko timeout se chhupana test ko dheema banata hai. Flag sahi fix hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+wait bina notify ke return ho sakta hai. Loop ready ko phir dekhta hai aur wait karta hai agar khaana ab bhi nahi aaya.
 :::
 
-5. Jagne ke baad check ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai. Sample: Order 12 amount 100 ke bagair jagne pe phir wait karo.
-
-1. Inputs likho: order id 12 aur amount 100. Node Wake yahi sample hai.
-2. Rule lagao: Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai.
-3. Sample ka result nikaalo: Order 12 amount 100 ke bagair jagne pe phir wait karo.
-4. Uske baad boundary likho: Loop ke andar wait bhool gaye to ready false pe CPU jal jayegi. Woh wait nahi, spin hai.
-
-**Edges:** Boundary: Loop ke andar wait bhool gaye to ready false pe CPU jal jayegi. Woh wait nahi, spin hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko if kaafi nahi sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: if ek baar check karta hai. Doosri baar condition false ho to aap galat aage badh jaoge. Sample: Order 12 pe amount 100 se pehle aage badhna galat total print karega.
-
-1. Inputs likho: order id 12 aur amount 100. Node if yahi sample hai.
-2. Rule lagao: if ek baar check karta hai. Doosri baar condition false ho to aap galat aage badh jaoge.
-3. Sample ka result nikaalo: Order 12 pe amount 100 se pehle aage badhna galat total print karega.
-4. Uske baad boundary likho: while (true) bina condition ke hamesha nahi rukta. Condition flag honi chahiye.
-
-**Edges:** Boundary: while (true) bina condition ke hamesha nahi rukta. Condition flag honi chahiye. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-wait aur notify pe ek chhota note likho. Kam se kam char line hon, aur IRCTC ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Signal yaad rahe kya hai, ek aisi definition mein jo fresher dohra sake?
+synchronized ke bahar wait se kaun sa exception milta hai?
 ---
-Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai. Order 12 ka sender amount style signal true kar deta hai, isliye baad wala wait call hi nahi karta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Flag ko lock ke bahar padhna aur likhna visibility ka bug la sakta hai. Dono ko lock mein rakho. Happy path aur break dono chahiye.
+IllegalMonitorStateException. Caller ko object ka monitor own karna hota hai. Wahi rule notify aur notifyAll pe lagta hai.
 :::
 
 :::qa
-Missed signal ko ek chhota example pe kaise dry-run karoge?
+Kya wait lock rakhta hai?
 ---
-Missed signal tab hota hai jab notify us waqt ho jab koi wait pe nahi hai, aur flag bhi nahi hai. Order 12 amount 100 set ho chuka ho aur aap phir bhi wait pe chale jao bina flag dekhe, to so jaoge. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Is bug ko timeout se chhupana test ko dheema banata hai. Flag sahi fix hai. Happy path aur break dono chahiye.
+Nahi. wait monitor chhodta hai taaki doosra thread synchronized block mein aa sake aur condition true kar sake.
 :::
 
 :::qa
-Agar team Jagne ke baad check ki boundary ignore kare to kaun sa bug ship hota hai?
+Kya notifyAll lock waiter ko de deta hai?
 ---
-Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai. Order 12 amount 100 ke bagair jagne pe phir wait karo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Loop ke andar wait bhool gaye to ready false pe CPU jal jayegi. Woh wait nahi, spin hai. Happy path aur break dono chahiye.
+Nahi. Notify karne wala thread monitor tab tak rakhta hai jab tak woh block na chhode. Waiter uske baad acquire karta hai aur tab wait se return hota hai.
 :::
 
 :::qa
-if kaafi nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
+Signal ke saath boolean kyun rakhte hain?
 ---
-if ek baar check karta hai. Doosri baar condition false ho to aap galat aage badh jaoge. Order 12 pe amount 100 se pehle aage badhna galat total print karega. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. while (true) bina condition ke hamesha nahi rukta. Condition flag honi chahiye. Happy path aur break dono chahiye.
+notify yaad nahi rehta. Agar woh wait se pehle ho, aur ready ab bhi false ho, to waiter ke paas dekhne ko kuch nahi aur woh hamesha wait kar sakta hai. Flag hi memory hai.
 :::
 
 :::qa
-Jab tak amount na ho samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Spurious wakeup kya hai?
 ---
-Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho. Order 12 tab print hota hai jab amount 100 box mein aa chuka ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Condition ko comment mein mat chhodna. Use variable banao taaki dono threads wahi padhein. Happy path aur break dono chahiye.
+wait se aisa return jisme notify nahi, interrupt nahi, aur timeout nahi. while loop isliye hai taaki thread phir wait kare jab condition ab bhi false ho.
 :::
 
-:::qa
-Lock ke andar ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-wait lock chhod deta hai, warna notifier kabhi andar nahi aa payega aur dono hamesha rukenge. Order 12 ka worker amount 100 tabhi likh pata hai jab main wait pe lock chhod de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. notify lock turant nahi chhodta. Woh synchronized block ke end pe chhodta hai. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)
