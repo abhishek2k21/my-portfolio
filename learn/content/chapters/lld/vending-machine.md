@@ -1,44 +1,27 @@
 ---
-title: "Vending machine refund"
+title: "Vending machine"
 slug: vending-machine
 section: lld
-description: "50 daalne pe 20 ki item milti hai aur 30 refund hota hai. Item na ho to 15 poora refund, doosri baar 0."
-tags: [vending, refund, lld]
+description: "Price 20, 50 daalo, refund 30. Cancel coins lautata hai, aur doosra cancel 0 lautata hai."
+tags: ["vending","refund","state"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Vending machine ka version one ek item aur ek coin box hai. Item ki price 20 hai. Customer 50 daalta hai. vend item deta hai aur refund 30, kyunki 50 minus 20 = 30. Coins box zero ho jata hai, taaki doosri vend khali box pe na chale. Cancel wala dry run alag hai: 15 insert, item nahi mila, refund 15, phir dubara cancel refund 0. Yeh IRCTC ke station machine ka live price nahi hai. 20 aur 50 lesson ke hain. Card payment aur stock count version two hain.
+Vending machine ek chhoti state machine hai jise aap ek field mein pakad sako: box mein kitne coins hain. Vend aur cancel akle tarike hain jin se woh field zero pe lautti hai, aur unke kaam alag hain. Agar dono paths coins clear karna bhool jaayein, agla customer pichhle customer ke paise se kharidega.
 
-Do classes isliye hain kyunki do sawal hain. CoinMachine price jaanti hai aur vend karti hai. CancelTill price nahi jaanti, sirf coins lautati hai. Unhe ek method mein mat jodo, warna refund 30 aur refund 15 ka reason mix ho jayega. Edge kam paise hai: 10 daalne pe need 10, item nahi. Edge doosra double cancel hai jo 0 deta hai, negative nahi. Machine kabhi customer ko apne paise nahi deti. Box zero se neeche nahi jata.
+## Definition
 
-## 1. Price aur box
+CoinMachine price aur coin total store karta hai. insert jodta hai aur total batata hai. vend mana karta hai jab total price se kam ho aur coins box mein chhod deta hai. Jab total kaafi ho, vend refund nikalta hai coins minus price, coins ko 0 karta hai, aur refund return karta hai. CancelTill ke paas price nahi. cancel jo box mein hai woh return karta hai aur use 0 karta hai. Doosra cancel 0 return karta hai kyunki field pehle se khaali hai. Do classes same idea ki do states hain: coins wapas do, ya to sale ke baad ya sale ki jagah.
 
-Requirement: insert coins, then either take the item and the change, or take all the coins back. Price 20 field hai. Coins box field hai. Yeh IRCTC ka tariff nahi hai. 20 lesson price hai. Do prices ek machine mein version two hain. Abhi ek price, taaki refund ka arithmetic ek subtraction ho.
+Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
 
-### 1.1 Ek price
+## Example
 
-Dry run subtraction: inserted 50, price 20, refund 30. Box uske baad 0 hai. Edge box ko 50 pe chhod dena. Phir doosri vend bina naye coin ke phir se item de degi aur refund 30 dubara, machine nuqsan mein. Program box zero karta hai. Interview mein bolo the sale clears the box. IRCTC jaisi machine agla customer alag dekhti hai. Lesson ek sale ke baad box khali rakhta hai.
+Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
 
-Price change version two hai. Dry run 20 fixed hai. Edge beech mein price 15 kar dena jab box mein 50 ho. Refund 35 ban jayega aur expected 30 toot jayega. Bolo price is fixed for the sale. IRCTC ka real price yahan guess nahi hai. 20 lesson lock hai. Badloge to lines badlegi.
-
-### 1.2 Kam paise
-
-Paper dry run: insert 10, vend, need 10. Box 10 pe rehta hai, zero nahi. Program yeh call print nahi karta, 50 wala happy path print karta hai. Edge need pe bhi box zero kar dena. Customer ke 10 gayab, item bhi nahi. Galat. Bolo failure keeps the coins. IRCTC jaisi machine message dikhati hai. Lesson string need 10 hai. Item tabhi jab coins >= price.
-
-need ka number price minus coins hai. Dry run 20 - 10 = 10. Edge message mein sirf need likhna, number ke bina. Caller ko pata nahi kitna aur daale. Isliye number hai. Zero need tab hota jab coins price ke barabar hon. 20 insert, refund 0, item phir bhi milna chahiye. Woh exact change hai, failure nahi. Program 50 chalata hai, 20 paper pe hai.
-
-## 2. Vend
-
-VendRefund do lines print karta hai: inserted 50, phir item refund 30. Price constructor mein 20 hai. Yeh IRCTC ka bill nahi hai, kyunki 20 lesson ki price hai. Do lines sale ka poora trace hain: paise aaye, item gaya, change gaya, box khali. Isse chhoti line change ko chhupa deti hai.
-
-### 2.1 50 se 30
-
-Dry run: insert(50) coins 50 karta hai aur inserted 50 print karta hai. vend dekhta hai 50 >= 20, refund 30 nikalta hai, coins 0 karta hai, item refund 30 print karta hai. Edge check ke baad box clear karna bhoolna. Agli call phir se item degi. Program clear karta hai. Interview mein teen steps bolo: compare, compute change, zero the box. IRCTC jaisi machine yahi order rakhti hai. Lesson ek item pe yahi order dikhata hai.
-
-Item ka naam cola nahi, sirf shabd item hai. Dry run stock count nahi ghatata. Edge stock 0 hone pe bhi item refund 30 de dena. Woh cancel ka case hai, vend ka nahi. Is program mein stock infinite hai, version one. Bolo stock is version two. Jab stock ho, cancel poora coin lautata hai, vend change. Dono ko milao mat. IRCTC ka real stock yahan nahi hai.
-
-Yeh machine 50 leti hai, 20 ki item deti hai, aur 30 refund karti hai.
+Cola 20 ka hai. 50 daalo. Machine item deti hai aur 30 lautati hai.
 
 ```java VendRefund.java run
 class CoinMachine {
@@ -81,23 +64,7 @@ inserted 50
 item refund 30
 ```
 
-### 2.2 Exact 20
-
-Paper exact change: insert 20, vend, item refund 0. Box 0. Yeh failure nahi hai. Dry run program 50 chalata hai taaki change dikhe. Edge refund 0 ko need samajh lena aur item rok dena. Galat, kyunki >= price pass hai. Bolo zero refund is a successful sale. IRCTC jaisi machine exact note bhi leti hai. Lesson 0 ko success maanta hai jab item diya gaya ho.
-
-Do insert: 10 phir 40. Box 50, phir wahi vend. Dry run program ek insert karta hai. Edge doosra insert pehle ko bhool jaaye. 40 se vend need 20 dega aur pehle ke 10 gayab. Program coins += amount karta hai, replace nahi. Interview mein bolo insert adds. Replace customer ka paisa mitata hai. IRCTC machine accumulate karti hai. Lesson bhi.
-
-## 3. Cancel
-
-CancelRefund teen lines print karta hai: coin 15, refund 15, refund 0. Item out of stock hai, isliye vend nahi, cancel hai. Yeh IRCTC ka complaint form nahi hai. Teen lines yeh dikhati hain ki pehli cancel poora box deti hai aur doosri cancel machine se extra nahi nikal sakti.
-
-### 3.1 Poora 15
-
-Dry run: insert(15) coin 15 print karta hai. cancel box ko variable mein save karta hai, box 0 karta hai, refund 15 print karta hai. Order zaroori hai: pehle save, phir zero. Edge zero pehle, phir save. Refund 0 aa jayega aur customer ka 15 box mein atak jayega, kyunki zero ke baad save 0 hai. Program save pehle karta hai. Interview mein bolo copy, then clear. IRCTC jaisi machine yahi order rakhegi. Lesson teen lines mein yahi prove karta hai.
-
-Doosri line refund 0 hai. Dry run box already 0 hai. Edge doosri cancel pe negative, jaise refund -15, machine apni jeb se de. Program 0 deta hai. Bolo a second cancel is safe. Customer ko extra nahi milta. IRCTC machine bhi do baar button dabane pe do baar note nahi ugalti. Lesson 0 ko honest empty kehta hai.
-
-Yeh program 15 poora refund karta hai, aur doosri cancel 0 deti hai.
+15 daalo aur cancel karo. Refund 15 hai. Phir cancel karo aur refund 0 hai.
 
 ```java CancelRefund.java run
 class CancelTill {
@@ -134,183 +101,156 @@ refund 15
 refund 0
 ```
 
-### 3.2 Vend ya cancel
+20 ke price wali machine mein 50 daalo. Line inserted 50 hai. vend dekhta hai 50, 20 se kam nahi, 30 refund karta hai, aur box 0 hai. Agar aap phir vend karo to need 20 sunoge, kyunki kuch bacha nahi. Cancel file 15 daalti hai, 15 refund karti hai, aur agla cancel 0 refund karta hai. Coins pehle cancel pe nikal chuke the.
 
-Do shabd jaan boojh kar alag hain. item refund 30 ka matlab item mila aur change mila. refund 15 ka matlab sirf coins wapas, item nahi. Dry run dono programs mein yeh farq hai. Edge dono ko refund keh dena. Caller ko nahi pata item nikla ya nahi. Interview mein bolo the word item means the sale happened. Sirf refund means the sale did not. IRCTC display bhi alag message rakhti hai. Lesson strings se wahi karta hai.
+Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
 
-Stock count version two mein vend se pehle check hoga. Dry run abhi caller choose karta hai kaun sa program chalana hai. Edge stock 0 pe bhi vend call kar dena. Phir item refund 30 jhoot hai. Bolo the caller must pick cancel when stock is 0. Machine khud yeh choose kare, yeh version two hai. Abhi do classes do choices hain. Unhe ek if mein chhupaoge to trace mushkil ho jayega.
+## Dry run
 
-## 4. Card baad mein
+50 daale. 50 minus 20 hai 30. Box clear. Cancel: 15 andar, 15 bahar, agle cancel pe 0. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
 
-Card payment version two hai. Dry run sirf coins hai, 50 aur 15. IRCTC machine card bhi le sakti hai, lekin yahan nahi. Lesson card ka network nahi kholta, kyunki trace memory mein rehta hai. Pehle coin refund sahi hai. Card aaye to alag class, coin box ko card se overwrite mat karo.
+## Common mistakes
 
-### 4.1 Coins kaafi
-
-Card ka dry run is chapter mein nahi. Edge Http call se 50 authorize karna. Program compile ho bhi jaye to trace network pe depend karega. Bolo no network in version one. IRCTC ka real gateway yahan nahi hai. Coin box memory mein hai. 50 aur 15 wahi se aate hain. Socket mat kholo.
-
-Note jam version two hai. Dry run assume karta hai coin box mein aa gaya. Edge jam pe bhi inserted 50 print kar dena jab coin gir gaya ho. Jhoot. Bolo a jam is a later state. Abhi insert method seedha box badalta hai. IRCTC machine jam detect kar sakti hai. Lesson nahi. Pehle refund math sahi rakho.
-
-### 4.2 Close
-
-Close script. inserted 50. item refund 30. coin 15. refund 15. refund 0. Dry run yahi paanch lines hain, kyunki yahi proof hai. Edge box na khali karna, need pe coins mitana, aur doosri cancel pe negative. IRCTC ka price mat guess karo. Ek price 20, ek box, do sawal alag classes.
-
-Course yahin band hota hai. Machine ka refund board ke jump se alag hai, cache ke evict se alag hai, aur bill ke share se alag hai. Dry run ki lines mix mat karo. IRCTC ka station yahan ek classroom machine hai. Aapne item aur change, ya poora coin wapas, dono traces dikha diye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Insert 50 for a price of 20 and the refund is 30. | 50 daalo, price 20, refund 30.
-line: If the coins are 10, the machine says need 10 and keeps the coins. | 10 pe need 10, coins rehte hain.
-line: Exact 20 is item refund 0, and that is still a sale. | Exact 20 pe refund 0, phir bhi sale.
-line: Cancel returns 15, and the next cancel returns 0. | Cancel 15 deta hai, phir 0.
-line: item refund means the sale happened. refund alone means it did not. | item refund sale hai. sirf refund sale nahi.
-line: I will not add a card network to this coin trace. | Is coin trace mein card network nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Coin field clear kiye bina vend karna.
+- Coins minus price ki jagah price refund karna.
+- Cancel pe coins return karke unhe box mein chhod dena.
+- Chhote insert ko vend maan na. File need print karti, item nahi.
 
 ## Summary
 
-- **1. Price aur box.** Dry run subtraction: inserted 50, price 20, refund 30. Box uske baad 0 hai. Edge box ko 50 pe chhod dena. Phir doosri vend bina naye coin ke phir se item de degi aur refund 30 dubara, machine nuqsan mein. Program box zero karta hai. Interview mein bolo the sale clears the box. IRCTC jaisi machine agla customer alag dekhti hai. Lesson ek sale ke baad box khali rakhta hai.
-- **2. Vend.** Dry run: insert(50) coins 50 karta hai aur inserted 50 print karta hai. vend dekhta hai 50 >= 20, refund 30 nikalta hai, coins 0 karta hai, item refund 30 print karta hai. Edge check ke baad box clear karna bhoolna. Agli call phir se item degi. Program clear karta hai. Interview mein teen steps bolo: compare, compute change, zero the box. IRCTC jaisi machine yahi order rakhti hai. Lesson ek item pe yahi order dikhata hai.
-- **3. Cancel.** Dry run: insert(15) coin 15 print karta hai. cancel box ko variable mein save karta hai, box 0 karta hai, refund 15 print karta hai. Order zaroori hai: pehle save, phir zero. Edge zero pehle, phir save. Refund 0 aa jayega aur customer ka 15 box mein atak jayega, kyunki zero ke baad save 0 hai. Program save pehle karta hai. Interview mein bolo copy, then clear. IRCTC jaisi machine yahi order rakhegi. Lesson teen lines mein yahi prove karta hai.
-- **4. Card baad mein.** Card ka dry run is chapter mein nahi. Edge Http call se 50 authorize karna. Program compile ho bhi jaye to trace network pe depend karega. Bolo no network in version one. IRCTC ka real gateway yahan nahi hai. Coin box memory mein hai. 50 aur 15 wahi se aate hain. Socket mat kholo.
-- **5. Edge.** Box 50 pe chhodo to doosri vend muft mein chal jayegi.
+- Coin field state hai. Vend aur cancel exits hain.
+- Price 20 aur insert 50, inserted 50 print karte hain, phir item refund 30.
+- Refund 50 minus 20 hai, aur box 0 pe lautta hai.
+- 15 ka cancel refund 15 print karta hai. Agla cancel refund 0 print karta hai.
+- Chhota insert vend nahi karta. Coins tab tak rehte hain jab tak cancel ya agla coin na aaye.
 
-## Practice Questions
+## Practice
 
-1. 50 insert aur price 20 pe kya milta hai?
-
-:::answer
-**Jawab:** item refund 30. Box uske baad 0 hai.
-
-1. inserted 50 likho.
-2. 50 >= 20 check karo.
-3. 30 refund likho.
-4. Box 0 karo.
-
-**Edges:** Box 50 pe chhodo to doosri vend muft mein chal jayegi.
-:::
-
-2. 10 insert pe vend kya kehta hai?
+1. Refund kya hai jab price 20 ho aur insert 50 ho?
 
 :::answer
-**Jawab:** need 10. Box 10 pe rehta hai. Item nahi milta.
-
-1. 20 minus 10 = 10.
-2. need 10 likho.
-3. Box mat chhedo.
-4. Item mat do.
-
-**Edges:** need pe box zero karoge to customer ka coin gayab hai.
+30. Line item refund 30 hai.
 :::
 
-3. Exact 20 pe refund kya hai?
+2. Doosra cancel kya print karta hai?
 
 :::answer
-**Jawab:** item refund 0. Yeh success hai, need nahi.
-
-1. Coins 20 rakho.
-2. >= price pass hai.
-3. Refund 0 likho.
-4. Item do.
-
-**Edges:** 0 ko failure bolne se exact change ruk jayega.
+refund 0. Pehla cancel box khali kar chuka hai.
 :::
 
-4. Cancel 15 ke baad doosri baar kya deta hai?
+3. Agar price se kam coins pe vend karo to kya hota hai?
 
 :::answer
-**Jawab:** Pehli refund 15. Doosri refund 0.
-
-1. Box 15 save karo.
-2. Phir box 0 karo.
-3. refund 15 likho.
-4. Dubara cancel pe 0 likho.
-
-**Edges:** Zero pehle karoge to refund 0 aa jayega aur 15 atak jayega.
+Method need aur farak return karta hai. Woh box clear nahi karta. Yeh file kaafi-coins wala path dikhati hai.
 :::
 
-5. item refund aur refund mein farq kya hai?
-
-:::answer
-**Jawab:** item refund ka matlab sale hui. refund ka matlab sirf coins wapas.
-
-1. 30 wali line mein item rakho.
-2. 15 wali line mein item mat rakho.
-3. Stock 0 pe vend mat chalao.
-4. Do classes alag rakho.
-
-**Edges:** Ek hi shabd se caller ko item ka pata nahi chalega.
-:::
-
-6. Card is version mein kyun nahi?
-
-:::answer
-**Jawab:** Network trace ko tod dega. Coins 50 aur 15 memory mein hain.
-
-1. Coin box rakho.
-2. HTTP mat likho.
-3. Card ko version two kaho.
-4. Refund math pehle match karo.
-
-**Edges:** Gateway bina coin box ke lesson ka output nahi dega.
-:::
-
-## Assignment
-
-Machine likho jiski price 20 ho. 50 insert karke inserted 50 aur item refund 30 print karo, box 0 karo. Alag class mein 15 insert karke refund 15 do, phir dubara cancel pe refund 0. Doosri cancel negative mat ho. Card ya network mat lagana. Keyboard se mat padho. Public class file jaisi ho. Yeh IRCTC ka price nahi hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Vend ka trace kya hai?
+Private balance kya bachata hai?
 ---
-inserted 50, phir item refund 30. Price 20 hai. 50 minus 20 = 30. Box uske baad 0 hai, taaki doosri vend muft na chale.
-
-need tab hai jab coins kam hon, jaise 10 pe need 10, aur box rehta hai. Yeh IRCTC ka bill nahi hai.
+Pay ka rule. Wallet 100 se 60 jaata hai aur phir rukta hai. Public field pay ko chhod sakta hai.
 :::
 
 :::qa
-Cancel ka trace kya hai?
+Bike aur cab kya share karte hain?
 ---
-coin 15, refund 15, refund 0. Pehle box save, phir zero. Doosri cancel machine se extra nahi nikalti.
-
-Zero pehle karoge to refund 0 aayega aur 15 atak jayega. Copy, then clear.
+fare method. Bike 30 deta hai. Cab 88 deta hai. Caller Ride pakadta hai. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Exact change failure kyun nahi hai?
+Amount kaun si class check karti hai, aur line kaun print karti hai?
 ---
-Coins 20 aur price 20. >= pass hai. item refund 0 success hai. Item milna chahiye.
-
-0 ko need bolne se exact note ruk jayega. Program 50 dikhata hai taaki change dikhe. 20 paper pe hai.
+AmountGate check karta hai. ReceiptLine print karti hai. Zero reject hai. Sau ok order-12 100 banta hai.
 :::
 
 :::qa
-Do shabd refund ke kyun hain?
+Checkout desk kis pe depend karta hai?
 ---
-item refund 30 ka matlab sale hui. refund 15 ka matlab sirf coins wapas, stock nahi tha.
-
-Ek shabd caller ko item ke baare mein andhere mein chhod deta hai. Do classes do sawal hain. Unhe ek if mein mat chhupao.
+PayPort pe. Main card lane ya wallet lane deta hai. Desk charge ke andar vendor ka naam liye bina card 100 ya wallet 100 print karta hai.
 :::
 
 :::qa
-Box sale ke baad zero kyun hota hai?
+Cart box ke teen hisson kya hain?
 ---
-Warna agla vend bina naye coin ke item refund 30 dubara dega. Machine nuqsan mein hai.
-
-need pe zero mat karo. Failure coins rakhti hai. Sirf success clear karti hai. IRCTC ka agla customer alag hai.
+Naam Cart, field itemCount, aur method addItem. Asha ki link phir do ids rakhti hai, 12 aur 13.
 :::
 
 :::qa
-Card is chapter mein kyun nahi?
+Meal desk soup ka kya karta hai?
 ---
-HTTP call trace ko network pe le jayegi. 50 aur 15 memory ke coins hain. Gateway IRCTC ka guess hai.
-
-Pehle subtraction aur cancel sahi karo. Card alag class hogi. Coin box ko overwrite mat karo.
+Mana karta hai. veg veg thali hai. egg egg thali hai. soup refused soup hai. Printed line ek input pe rule hai.
 :::
 
+:::qa
+250 paise kya hain, aur 99 kya hain?
+---
+2 rupees, aur 0 rupees. 100 se integer division remainder gira deta hai. Wrap phir shirt 800 ko shirt+wrap 840 bana deta hai.
+:::
+
+:::qa
+Do fare plans kya print karte hain?
+---
+bike 30 aur auto 52. Show-12 ka ek publish inbox aur banner tak jaata hai. Printed line ek input pe rule hai.
+:::
+
+:::qa
+Sentence ki kaat mein kaun se words rehte hain?
+---
+customer, order, aur dish classes hain. place method hai. quickly chhoot jaata hai. Ticket order 12, idli, 40 hai.
+:::
+
+:::qa
+Parking ka invariant kya hai?
+---
+Ek plate ya kuch nahi. A1 KA01AB1234 park karta hai aur agla car mana karta hai. Galat leave missing hai. Sahi leave bay khali karti hai.
+:::
+
+:::qa
+Missing seat taken seat se kaise alag hai?
+---
+B9 no seat hai. Neha ke liye booked A1 doosri koshish pe taken hai. A2 free rehta hai. Printed line ek input pe rule hai.
+:::
+
+:::qa
+press 9 kya karta hai?
+---
+reject 9 print karta hai aur floor nahi hilata. Press 3, 0 se 3 jaata hai. Direction up, down, ya stay hai.
+:::
+
+:::qa
+100 ko 3 se baantne pe kya bachta hai?
+---
+share 33 remainder 1. 300 ko 3 se baantna share 100 hai, remainder 0. A ne pay kiya, isliye B aur C A ko denge.
+:::
+
+:::qa
+put 3, 2 ko kyun nikalta hai?
+---
+get 1 ne key 1 ko recent banaya. Capacity 2 hai, isliye purani key 2 hai. get 9 jaisa miss insert nahi karta.
+:::
+
+:::qa
+Square 14 token ko kahan bhejta hai?
+---
+7 pe. Square 3 use 11 pe bhejta hai. 18 se 5 ka roll 18 pe rehta hai kyunki 23, 20 se aage hai.
+:::
+
+:::qa
+Vend aur cancel coin field ka kya karna hi hai?
+---
+Paise lautane ke baad use 0 karna. Price 20 aur insert 50, refund 30. 15 ka cancel 15 lautata hai, aur agla cancel 0 lautata hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
+
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

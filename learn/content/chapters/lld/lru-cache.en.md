@@ -2,43 +2,26 @@
 title: "LRU cache"
 slug: lru-cache
 section: lld
-description: "At capacity 2, get 1 makes that key recent, so put 3 evicts key 2. A miss does not insert."
-tags: [lru, cache, lld]
+description: "Capacity 2: get makes key 1 recent, so put 3 evicts 2. A miss does not insert."
+tags: ["lru","cache","evict"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-LRU means least recently used. The key that was used longest ago leaves first when capacity is full. Capacity in this lesson is 2. put 1 A, put 2 B, get 1 A, then put 3 C evicts key 2 because get made 1 recent. get 2 is a miss. get 3 is C. The second program, at capacity 1, shows that get 9 miss does not insert, and put 5 evicts key 4. This is not a live cache from Uber. The keys belong to the lesson.
+A cache that forgets at random will drop the key the caller just read. Least recently used means a get counts as a use. The order is the design. The map is just the storage that can remember that order.
 
-The structure is a LinkedHashMap with access order true, so get and put move a key to the end. The oldest key is the first one from the iterator. When size exceeds cap, remove that key. One edge is a miss, which does not create a row in the map. A second edge is a refresh of an existing key: put 1 again makes 1 recent, so the next new key evicts 2, not 1. The program does not run that refresh in a separate file. Write that trace on paper. Keep a null value apart from a miss, because the word miss is for an absent key.
+## Definition
 
-## 1. What recent means
+RecentBox uses a LinkedHashMap in access order. Capacity is 2. put adds. When size passes the cap, the first key in iteration order is the least recently used, and it is removed. get of a present key moves it to the recent end because the map is built with access order. get of a missing key returns miss and does not insert. LruMiss shows that on capacity 1: get 9 miss, put 4, put 5 evicts 4.
 
-A cache is a small memory that returns the same key quickly when it is asked again. Capacity is fixed. The list does not grow forever. LRU is the rule for who leaves, not random. This is not the size of a trip cache at Uber. Capacity is 2 so that a third put removes someone. At capacity 100 the eviction would not show up in the dry run.
+Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
 
-### 1.1 The order
+## Example
 
-Dry run the order. After put 1 the list is only 1. After put 2 the list is 1 then 2, and 1 is older. get 1 turns the list into 2 then 1, so 2 became older. put 3 makes the list 2, 1, 3, size is 3, cap is 2, and the front key 2 leaves. What remains is 1 and 3. The edge is put 3 with no get. Then the order stays 1, 2, the front key 1 leaves, and 2 remains. The program does the get, so 2 leaves and 1 does not. An app like Uber may want to keep a recent trip. The lesson keys are 1, 2, and 3.
+Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
 
-Do not reverse front and end. The dry run evicts 2 because 2 was at the front after get. The edge is treating the end as the oldest. Then you would remove 1 or 3 and the output would not match evict 2. In an interview, draw a line: left is oldest, right is newest. get and put move a key to the right. Remove happens from the left. A real cache at Uber might not be drawn left to right. The idea is the same.
-
-### 1.2 The cap
-
-Evict happens after put, not on get. The dry run get 1 does not grow the size. put 3 makes size 3, then one removal brings it back to 2. The edge is evicting on get. get only changes order. The capacity check belongs to put. An app like Uber thinks about a memory limit on put. The lesson does the same. The line put 3 evict 2 says that order: put first, then evict.
-
-Cap 0 or negative is not in version one. The dry run uses positive caps 2 and 1. The edge is cap 0. Every put would evict immediately and the cache would stay empty. Say reject a non-positive cap before any put. The program assumes cap is at least 1. A real cap at Uber is not a guess here. 2 is the lesson choice so the third put is visible.
-
-## 2. Get and put
-
-LruTrace prints six lines: put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, and get 3 C. Capacity is 2. This is not a metric dashboard from Uber, because the keys belong to the lesson. The six lines are the whole LRU story: insert, touch, evict, miss, and hit. A shorter trace would hide the eviction.
-
-### 2.1 Six lines
-
-Write the order beside the dry-run output. put 1: list 1. put 2: list 1, 2. get 1 A: value A, list 2, 1. put 3 evict 2: list 1, 3. get 2 miss: 2 is gone. get 3 C: 3 is still there. The edge is removing the get 1. Then put 3 would evict 1, because 1 would be at the front. The program does the get, so the expected eviction is 2. Change the line and you prove the wrong rule. Hit rate at an app like Uber is a separate metric. The lesson shows a hit as the value A.
-
-The value is a string and the key is an int. The dry run values are A, B, and C, and the keys are 1, 2, and 3. The edge is printing key and value swapped, such as put A evict B. The expected result is about keys. In an interview, say the key decides order and the value is what get returns. Do not make both the same number. A real id at Uber might be a string. The lesson uses int keys so the order stays small.
-
-This LRU cache has capacity 2. After get 1, put 3 evicts key 2.
+Capacity 2. put 1, put 2, get 1, put 3 evicts 2.
 
 ```java LruTrace.java run
 class RecentBox {
@@ -94,23 +77,7 @@ get 2 miss
 get 3 C
 ```
 
-### 2.2 Refresh
-
-Paper refresh: capacity 2. put 1, put 2, put 1 again. The list becomes 2, 1, size is still 2, and there is no evict, because the key was not new. Then put 3 evicts 2. The program dry run does not do put 1 again. It shows the refresh with get 1, which is the same move. The edge is treating a refresh as a new insert and counting size 3. An existing key does not grow the size. An app like Uber does not create a new row when the same trip id arrives again. The lesson is an update, not a duplicate.
-
-get does not move a missing key to the end, because the key is not there. After the dry run get 2 miss, the list stays 1, 3, and 2 does not come back. The edge is inserting the key on a miss with a null value. Then the next put evicts that null and you will not know whether real data remained. Miss means absent. Only put inserts. In an interview, keep those two verbs apart.
-
-## 3. A miss
-
-LruMiss prints five lines: get 9 miss, put 4, put 5 evict 4, get 4 miss, and get 5 E. Capacity is 1. This is not a negative test from Uber. The five lines show that a miss is empty and that at cap 1 the second put removes the first key.
-
-### 3.1 An empty get
-
-The first line of the dry run is get 9 miss. The map was empty, and get did not put. Then put 4 makes size 1, with no evict, because size equals cap and is not greater. put 5 makes size 2, cap is 1, evict 4. get 4 is miss. get 5 is E. The edge is counting size 1 after the first miss. That is wrong. A miss does not grow size. An app like Uber does not write an absent trip into the cache. The lesson does not either.
-
-Cap 1 means only one key stays alive. In the dry run, after put 4 only 4 is present, and after put 5 only 5 is present. The edge is keeping both. Then capacity is a lie. The line put 5 evict 4 exists to stop that lie. get 4 miss confirms that 4 is gone. The evict line alone is not enough, because a print can lie and 4 can still sit in the map. The second get is the proof.
-
-This program shows that a miss does not insert, and at capacity 1 the second put removes the first key.
+get 9 is a miss and does not create a key. Capacity 1 then evicts 4 when 5 arrives.
 
 ```java LruMiss.java run
 class TinyRecent {
@@ -164,183 +131,90 @@ get 4 miss
 get 5 E
 ```
 
-### 3.2 A null value
+put 1, put 2. The older key is 1. get 1 returns A and makes 1 recent, so 2 is now older. put 3 must evict 2. get 2 is miss. get 3 is C. Separately, get 9 on an empty cache is miss and the size stays 0. put 4 fills it. put 5 evicts 4. get 4 is miss. get 5 is E.
 
-Java map get returns null for a missing key, and it can also return null for a stored null. The dry run prints miss when get returns null. The edge is allowing a null value. Then a stored null and an absent key look the same. Version one values are A, B, C, D, and E, not null. Say this cache does not store null. If a null value is required, use containsKey as well. A payload at Uber might be null. The lesson strings are non-null.
+An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
 
-D and E are names, not related to capacity. The dry run is put 4 D and put 5 E. The edge is treating the value as the capacity. Capacity is a field, not the value. In an interview, say them apart. An app like Uber would keep an object as the value. The lesson keeps one letter so the line stays short. Change the letter and the expected result changes.
+## Dry run
 
-## 4. No TTL
+Order after get 1: key 2 then key 1. put 3 drops 2. Miss on 9 inserts nothing. Capacity 1: 4 then 5, and 4 is gone. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
 
-Time based expiry is version two. The dry run has no clock, so there is no count of seconds. Evict happens only because of capacity, when size grows past the cap. An app like Uber might keep a TTL. The lesson does not guess a clock. First the order is right: oldest by touch, not oldest by wall clock. Touch comes from get and put.
+## Common mistakes
 
-### 4.1 Touch, not a clock
-
-On paper, picture key 1 as five minutes old and just touched by get. LRU treats it as newest, even though the time is old. The dry run get 1 saves 1 for that reason. The edge is removing it because the insert was old. That is FIFO, not LRU. FIFO does not change order on get. In an interview, say if get does not change who leaves, it is not LRU. A real policy at Uber might be a mix. The lesson is pure LRU.
-
-Thread safety is version two. The dry run is one thread. The edge is two threads putting at once. A LinkedHashMap alone is not safe. Say a concurrent cache is a later chapter. Match the order lines for now. Do not add a lock and complicate the trace. An app like Uber is concurrent. The lesson is sequential so evict 2 stays clear.
-
-### 4.2 Close
-
-Close with this script. put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, get 3 C. Then get 9 miss, put 4, put 5 evict 4, get 4 miss, get 5 E. That is the dry run. The edges are a refresh of an existing key, and FIFO where get does not change order. Do not guess a cache size from Uber. Capacities 2 and 1 belong to the lesson.
-
-The next chapter is a board game, not a cache. Do not turn key 2 into a square, because here 2 is a cache key. Evict does not mean a jump there. Each problem keeps its own verb. The expected lines are not roughly the same. Do not call a miss a snake. A new board needs a new trace, and these lines end here.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: After get 1, put 3 evicts key 2, not key 1. | Touch makes 1 recent.
-line: get 2 is a miss, and get 3 still returns C. | 2 left, 3 stayed.
-line: A miss does not insert. get 9 leaves the size at 0. | Only put adds a row.
-line: At capacity 1, put 5 evicts 4, and get 4 is a miss. | Confirm with get, not only the evict line.
-line: Putting an existing key again updates order and does not grow size. | It is a refresh.
-line: If get does not change who leaves, the cache is not LRU. | That would be FIFO.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Evicting the key you just got.
+- Treating a miss as a put of a null value.
+- Using a HashMap and hoping the iteration order is recency.
+- Forgetting that access order is a constructor flag. The default map does not move keys on get.
 
 ## Summary
 
-- **1. What recent means.** Dry run the order. After put 1 the list is only 1. After put 2 the list is 1 then 2, and 1 is older. get 1 turns the list into 2 then 1, so 2 became older. put 3 makes the list 2, 1, 3, size is 3, cap is 2, and the front key 2 leaves. What remains is 1 and 3. The edge is put 3 with no get. Then the order stays 1, 2, the front key 1 leaves, and 2 remains. The program does the get, so 2 leaves and 1 does not. An app like Uber may want to keep a recent trip. The lesson keys are 1, 2, and 3.
-- **2. Get and put.** Write the order beside the dry-run output. put 1: list 1. put 2: list 1, 2. get 1 A: value A, list 2, 1. put 3 evict 2: list 1, 3. get 2 miss: 2 is gone. get 3 C: 3 is still there. The edge is removing the get 1. Then put 3 would evict 1, because 1 would be at the front. The program does the get, so the expected eviction is 2. Change the line and you prove the wrong rule. Hit rate at an app like Uber is a separate metric. The lesson shows a hit as the value A.
-- **3. A miss.** The first line of the dry run is get 9 miss. The map was empty, and get did not put. Then put 4 makes size 1, with no evict, because size equals cap and is not greater. put 5 makes size 2, cap is 1, evict 4. get 4 is miss. get 5 is E. The edge is counting size 1 after the first miss. That is wrong. A miss does not grow size. An app like Uber does not write an absent trip into the cache. The lesson does not either.
-- **4. No TTL.** On paper, picture key 1 as five minutes old and just touched by get. LRU treats it as newest, even though the time is old. The dry run get 1 saves 1 for that reason. The edge is removing it because the insert was old. That is FIFO, not LRU. FIFO does not change order on get. In an interview, say if get does not change who leaves, it is not LRU. A real policy at Uber might be a mix. The lesson is pure LRU.
-- **5. Edge.** Without the get, the eviction is 1.
+- Least recently used is an order. get updates that order.
+- Capacity 2: put 1, put 2, get 1, put 3 evicts 2.
+- get 2 is then a miss. get 3 returns C.
+- A miss does not insert. get 9 on an empty box stays a miss.
+- LinkedHashMap in access order is what makes get move the key.
 
-## Practice Questions
+## Practice
 
-1. Who does put 3 remove at capacity 2?
-
-:::answer
-**Answer:** Key 2, because get 1 made 1 recent.
-
-1. Write put 1, put 2.
-2. Use get 1 to make the order 2, 1.
-3. On put 3, remove front key 2.
-4. Write get 2 miss and get 3 C.
-
-**Edges:** Without the get, the eviction is 1.
-:::
-
-2. What does get 9 miss do to the size?
+1. Why does put 3 evict 2 and not 1?
 
 :::answer
-**Answer:** Nothing. The size stays 0. Only put inserts.
-
-1. get 9 on an empty map.
-2. Write miss.
-3. Keep size 0.
-4. Create the first entry with put 4.
-
-**Edges:** Inserting a null on a miss makes absent and stored look the same.
+get 1 ran after put 2, so 1 is newer than 2.
 :::
 
-3. What does the second put do at cap 1?
+2. What does get 9 print?
 
 :::answer
-**Answer:** put 5 evicts 4. get 4 is miss. get 5 is E.
-
-1. After put 4 the size is 1.
-2. put 5 makes size 2.
-3. Remove front key 4.
-4. Take proof from get 4.
-
-**Edges:** An evict print alone is not enough. Confirm the key is gone with get.
+get 9 miss. The cache does not gain a key.
 :::
 
-4. Why does putting an existing key again not grow the size?
+3. What does capacity 1 evict?
 
 :::answer
-**Answer:** It is an update. The place in the list changes, and there is no new row.
-
-1. Do put 1, put 2.
-2. put 1 again makes the order 2, 1.
-3. Keep size 2.
-4. put 3 will remove 2.
-
-**Edges:** If you count a refresh as a new insert, the eviction is wrong.
+4, when 5 is put. get 4 is then a miss and get 5 is E.
 :::
 
-5. What is the difference between LRU and FIFO?
-
-:::answer
-**Answer:** LRU changes order on get. FIFO does not.
-
-1. After get 1, call 2 older.
-2. If 1 stays older, that is FIFO.
-3. Say the eviction from that order.
-4. Keep a clock as TTL in version two.
-
-**Edges:** Removing by insert time is not LRU.
-:::
-
-6. Why not run cap 0?
-
-:::answer
-**Answer:** Every put would leave immediately. The cache would stay empty. Cap is at least 1.
-
-1. Caps 2 and 1 are positive.
-2. Call 0 a reject.
-3. Check before put.
-4. Do not guess a lesson cap from a company.
-
-**Edges:** A non-positive cap makes eviction meaningless.
-:::
-
-## Assignment
-
-Write a cache of capacity 2. After put 1, put 2, get 1, and put 3, evict 2, get 2 is a miss, and get 3 returns the value. Separately, at capacity 1, get 9 miss must not grow the size, and put 5 must remove key 4. Do not insert on a miss. Do not add a TTL. Do not read from the keyboard. Keep the public class name the same as the file name. This is not an Uber cache.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the LRU trace at capacity 2?
+What does access order mean?
 ---
-put 1, put 2, get 1 A, put 3 evict 2, get 2 miss, get 3 C. get made 1 recent, so 2 became oldest.
-
-Without the get, the eviction is 1. This is not a dashboard from Uber. The keys belong to the lesson.
+A get of an existing key moves it to the most recent end. The other end is the one put evicts.
 :::
 
 :::qa
-Why does a miss not insert?
+Why not HashMap?
 ---
-get 9 on an empty map is a miss and the size stays 0. Insert is put's job. A null value on a miss makes absent and stored look the same.
-
-Version one does not store a null value. The values run from A to E.
+HashMap does not promise that the first key is the least recently used. This design needs that order.
 :::
 
 :::qa
-What is the trace at cap 1?
+Does a miss count as use?
 ---
-get 9 miss, put 4, put 5 evict 4, get 4 miss, get 5 E. The second get is proof that 4 is really gone.
-
-The evict line alone can lie if the key remains in the map. Confirm with get.
+No. There is no key to move. The method returns miss and leaves the map alone. The printed line is the rule on one input.
 :::
 
 :::qa
-What happens when you put an existing key again?
+Where is the capacity checked?
 ---
-The size does not grow. The key moves to the end. After put 1, put 2, and put 1 again, the list is 2, 1. put 3 will evict 2.
-
-The program shows this refresh with get. The paper put is the same move. Do not create a duplicate row.
+After put. If size is above the cap, remove the current eldest key. The printed line is the rule on one input.
 :::
 
 :::qa
-How is LRU different from FIFO?
+What is a later limit?
 ---
-FIFO does not change order on get. LRU does. After get 1, 2 should be oldest, not 1.
-
-If 1 still leaves after get, that is FIFO. A TTL clock is version two. The lesson removes the oldest by touch.
+Time to live. This cache has no clock. Age is only uses. The printed line is the rule on one input.
 :::
 
-:::qa
-Why is concurrency absent from this chapter?
----
-If two threads put, a LinkedHashMap alone is not safe. The dry run is one thread so evict 2 stays clear.
+## Problems
 
-Do not add a lock and muddy the trace. A concurrent cache is a later chapter. Uber is concurrent in real use. The lesson is sequential.
-:::
+Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

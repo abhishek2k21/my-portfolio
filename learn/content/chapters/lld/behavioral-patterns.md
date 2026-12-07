@@ -2,43 +2,26 @@
 title: "Strategy aur observer"
 slug: behavioral-patterns
 section: lld
-description: "Strategy 4 kilometre pe bike 30 ya auto 52 deta hai, observer ek drop pe inbox aur banner dono ko batata hai."
-tags: [strategy, observer, behavioral]
+description: "Ek trip, do fare plans. Ek drop inbox aur banner ko batata hai."
+tags: ["strategy","observer","behavioral"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Behavioral patterns objects ke beech kaam ka flow decide karte hain. Strategy ka matlab hai algorithm bahar ho aur trip same rahe. 4 kilometre pe bike plan 10 + 5*4 = 30 deta hai, auto plan 20 + 8*4 = 52. Observer ka matlab hai ek event kai listeners ko bataye. Show-12 drop hone pe inbox aur banner dono print hote hain. Yeh Netflix ka live recommendation engine nahi hai. Show-12 lesson ka naam hai. State pattern alag hai: object khud apna behaviour badalta hai. Yahan caller plan badalta hai, object apne aap nahi.
+Trip ke andar fare ka if-ladder har baar badalta hai jab naya vehicle aaye. Strategy object plan hai, trip ko edit kiye bina badla ja sakta hai. Observer doosri shape hai: ek drop, kai listeners, aur drop nahi jaanta ki woh banner se baat kar raha hai.
 
-Pehle null plan ka edge samjho, phir FareStrategy chalao, phir ShowAlert chalao, phir choose karo kaun sa pattern hai. Strategy ek plan rakhta hai. Observer kai fans rakhta hai. Zero fans pe koi line nahi aati, jo quiet success hai, crash nahi. Strategy ko null plan dena crash hai. Dono edges alag hain. Agar aap observer se fare choose karoge to dono plans charge kar sakte hain. Wahi galat pattern hai.
+## Definition
 
-## 1. Plan bahar hai
+FareStrategy ek plan rakhta hai. Bike plan bike 30 print karta hai. Auto plan auto 52 print karta hai. Trip class plan ko call karti hai. ShowAlert listeners ki list rakhta hai. publish ek id bhejta hai. Har listener apna label aur wahi id print karta hai, isliye aap inbox Show-12 aur banner Show-12 dekhte ho. Teesra listener list mein add hai, publish ke body ka edit nahi.
 
-TripQuote kilometres rakhta hai aur FarePlan ko call karta hai. BikePlan aur AutoPlan alag classes hain. Trip ke andar if bike mat likho. Naya plan nayi class hai, trip edit nahi. Yeh Netflix ke price test ka code nahi hai, ek chhota fare lesson hai. Dry run se pehle formula likho taaki 30 aur 52 yaad na ho, calculate hon. 4 fixed hai is chapter mein.
+Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
 
-### 1.1 Formula
+## Example
 
-Paper dry run: kilometres 4. Bike base 10 aur per km 5, total 30. Auto base 20 aur per km 8, total 52. Trip same object reh sakta hai, setPlan se plan badalta hai. Edge galat formula copy hai. Auto bhi 10 + 5*km use kare to dono lines 30 hongi. Pattern dikhega hi nahi. Netflix jaisi app mein plans kai ho sakte hain. Yahan do hain taaki farq ek subtraction se dikhe: 52 - 30 = 22.
+Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
 
-Null plan crash karega. quote() seedha plan.cost(km) call karta hai. Dry run mein constructor hamesha BikePlan se shuru hota hai, null se nahi. Edge setPlan(null) hai. Interview mein bolo strategy object should always hold a plan. Default plan bike ho sakta hai. Khaali trip mat banana. State pattern se farq yahi hai ki yahan caller setPlan karta hai. State mein object apne andar next plan choose karta, jaise playing se paused. Woh is program mein nahi hai.
-
-### 1.2 If hatao
-
-Galat dry run: quote ke andar if bike 30, if auto 52, if van 70. Teesra plan trip ko edit karta hai. Sahi dry run: van alag class, trip ka quote same. Edge string plan hai. plan.equals(bike) spelling pe tutega, Bike aur bike alag. Class pe compiler pakad leta hai. Isliye strategy string switch nahi hai. Netflix jaisi app ka A/B test bhi plan swap ho sakta hai. Yahan swap setPlan hai, network nahi.
-
-Ek plan ek sawal. BikePlan sirf bike formula jaanta hai. AutoPlan auto formula. Trip sirf current plan jaanta hai. Dry run 30 phir 52 isi split ka result hai. Edge god class hai jo teeno formula rakhe aur strategy ka naam le. Naam se pattern nahi banta. Interview mein method kholo. Agar if types dikhein to abhi strategy nahi hai. Agar cost() delegate ho to hai.
-
-## 2. Strategy program
-
-FareStrategy main ek TripQuote banata hai, pehle BikePlan, quote(4) se bike 30. Phir setPlan(AutoPlan), quote(4) se auto 52. Kilometres dono calls mein 4 hain. Yeh Netflix ka billing file nahi hai, kyunki numbers lesson ke hain. Output do lines hain aur dono plan ke naam ke saath hain taaki number akela na rahe. Hum yahan sum 82 nahi banate.
-
-### 2.1 30 phir 52
-
-Program ka dry run output se padho. Pehli line bike 30 hai. Doosri auto 52 hai. Beech mein setPlan hua, naya trip nahi bana. Edge yeh hai ki doosra quote pehle wale plan ko bhool jaaye aur aap socho naya object chahiye tha. Nahi. Wahi trip, naya plan. Agar aap new TripQuote dobara banaoge to bhi numbers same aayenge, lekin point swap ka hai. Interview mein object identity bolo: one trip, two plans, two lines.
-
-Formula code mein hai, print mein hard-code nahi. BikePlan 10 + 5*km return karta hai. AutoPlan 20 + 8*km. Dry run 4 pe 30 aur 52 isi math se aate hain. Edge km 0 hai. Bike 10 + 0 = 10, auto 20. Program 0 nahi chalata. Paper pe likh lo. Negative km is code mein negative fare de sakta hai, jaise bike 10 + 5*(-1) = 5, jo ab bhi positive hai, aur -3 km pe 10 - 15 = -5. Guard version two hai. Version one 4 pe locked hai.
-
-Yeh strategy 4 kilometre pe pehle bike 30 phir auto 52 print karti hai.
+Trip ek plan se poochti hai. Bike plan 30 deta hai. Auto plan 52 deta hai.
 
 ```java FareStrategy.java run
 interface FarePlan {
@@ -91,23 +74,7 @@ bike 30
 auto 52
 ```
 
-### 2.2 Ek plan
-
-Strategy list nahi rakhta. Dry run mein bike ke baad auto aata hai, dono ek saath charge nahi hote. 30 + 52 = 82 galat total hoga is trip ka. Edge yahi hai ki koi plans ki list bana de aur quote har plan ko jod de. Woh observer jaisa ho jayega aur customer double pay karega. Interview mein bolo: strategy selects one behaviour. Observer notifies many. Agar output mein bike 30 aur auto 52 alag lines hain to woh do quotes hain, ek joda hua bill nahi.
-
-Test do asserts rakhe, ek sum nahi. Dry run ki lines alag hain. Edge ek assert bike 30 auto 52 ek string mein, jisme order ulat jaye to poora fail ho aur aapko formula ka bug lage. Alag lines se pata chalta hai kaun sa plan toota. Netflix jaisi app mein yeh alag metric hota. Yahan do println hain. Unhe jodna mat.
-
-## 3. Observer
-
-Observer mein subject list rakhta hai aur event pe har listener ko call karta hai. ShowCatalog drop(Show-12) inbox aur banner ko batata hai. Order subscribe ka order hai. Yeh Netflix ka push system nahi hai. Fans memory mein hain, koi socket nahi. Zero subscribers pe loop kuch nahi karta. Woh khali success hai.
-
-### 3.1 Show-12
-
-ShowAlert ka dry run do lines hai. Catalog khali shuru hota hai. subscribe inbox, phir subscribe banner. drop(Show-12) loop chalata hai. Pehle InboxNote onDrop print karta hai inbox Show-12. Phir BannerNote banner Show-12. Edge order ulta hai. Agar banner pehle subscribe ho to lines ulti hongi. Program order fix hai. Interview mein bolo notification order follows subscribe order unless you sort. Yahan sort nahi hai. Netflix jaisi app priority laga sakti hai. Lesson priority nahi lagata.
-
-Har fan ko poora event milta hai, half nahi. Dry run mein dono ko Show-12 milta hai, ek ko Show aur doosre ko 12 nahi. Edge filter hai. Inbox sirf drama chahe aur Show-12 comedy ho to inbox ko skip kar sakte ho. Program filter nahi karta. Agar filter lagao to output ek line ho sakti hai aur woh bug nahi, rule hai. Rule likho. Chup chaap ek fan hataoge to reader sochega notify toota. Zero fans alag edge hai: koi line nahi, exception nahi.
-
-Yeh observer Show-12 drop pe inbox aur banner dono ko print karta hai.
+Ek show id publish hoti hai. Inbox aur banner dono Show-12 print karte hain.
 
 ```java ShowAlert.java run
 interface FanNote {
@@ -158,183 +125,90 @@ inbox Show-12
 banner Show-12
 ```
 
-### 3.2 Unsubscribe
+Same trip distance, do plans, do lines: bike 30 aur auto 52. Phir Show-12 ka ek publish. Inbox listener chalta hai, phir banner listener. Dono ne id dekhi. Kisi listener ne doosre ko call nahi kiya.
 
-Is program mein unsubscribe method nahi hai. Dry run do fans add karke ek drop karta hai. Edge yeh hai ki banner ko hata na sako aur doosra drop phir banner Show-12 print kare jab user ne alerts band kar diye hon. Version two remove(fan) list se hataega. Version one list sirf badhti hai. Interview mein yeh gap bolo, chhupao mat. Netflix jaisi app mein unsubscribe zaroori hota hai. Lesson ka catalog chhota hai aur ek hi drop hai, isliye remove dikhaya nahi gaya.
+Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
 
-Loop ke andar list mat badlo. Dry run mein drop ke dauran koi subscribe nahi hota, isliye ConcurrentModification jaisa issue nahi aata. Edge yahi hai: onDrop ke andar catalog.subscribe. Java ki ArrayList loop ke dauran add pe fail ho sakti hai. Version one fans drop se pehle add hote hain. Interview mein bolo mutate the list before the event, not inside the callback. Yeh threading chapter nahi hai. Single thread pe bhi yeh edge hai.
+## Dry run
 
-## 4. Kaun sa pattern
+Bike plan: 30. Auto plan: 52. Show-12 do listeners ko publish. Pehli line inbox Show-12. Doosri line banner Show-12. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
 
-Sawal yeh hai: ek number chahiye ya kai logon ko batana hai? Ek number strategy hai, jaise 30 ya 52. Kai log observer hain, jaise inbox aur banner. State tab hai jab object ka mode khud badle. Yeh Netflix ka pattern catalog nahi hai. Galat chunav double charge ya missed alert deta hai. Dry run ke output se naam choose karo, naam se output mat banao.
+## Common mistakes
 
-### 4.1 Ek ya kai
-
-Decision dry run. Customer ek trip ka ek price maangta hai. 4 km, ek plan, ek number: 30 ya 52. Strategy. Catalog ek show drop karta hai aur do screens update chahta hai. Observer, lines inbox Show-12 aur banner Show-12. Edge mix hai. Dono plans ko fans bana ke drop karo to bike bhi charge kare aur auto bhi. 30 + 52. Galat. Fans tab hai jab side effect alag ho, bill ek ho. Bill ke liye ek plan rakho.
-
-State ko strategy se is line se alag karo. Strategy: caller setPlan(auto) likhta hai. State: trip.arrive() andar plan ko walking se waiting kar de, caller ko next class ka naam na pata ho. Dry run is chapter mein setPlan dikhta hai, arrive() nahi. Edge yeh hai ki aap state ka naam bolo jab code mein setPlan saaf dikhe. Interviewer method poochega. Dikha do. Netflix jaisi app mein player state alag problem hai. Yahan fare aur alert hain.
-
-### 4.2 Output se naam
-
-Output pehle. bike 30, auto 52: strategy. inbox Show-12, banner Show-12: observer. Dry run yahi hai. Edge null aur zero ko in outputs mein mat ghusaana. Woh alag cases hain. Null plan exception hai. Zero fans empty output hai, exception nahi. Interview mein happy lines bolo, phir ek edge. Dono ek saans mein mat mila dena. Netflix ka real fan-out yahan nahi hai. Do listeners lesson ke hain.
-
-Agla chapter requirements se classes banayega. Patterns tab lagana jab do algorithms ya kai listeners dikhein. Dry run ke numbers wahan bhi chhote rahenge. Edge yeh hai ki har class pe strategy ka naam chipka do. Ek method wali class ko pattern nahi chahiye. Pehle noun, phir zarurat pade to pattern. Is chapter ko band karo in lines se: one trip two quotes, one drop two prints, null crashes, zero fans stay quiet.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: For 4 kilometres the bike plan returns 30 and the auto plan returns 52. | 4 km pe bike 30, auto 52.
-line: One trip charges one plan. Do not add 30 and 52. | Ek trip ek plan. 30 aur 52 mat jodo.
-line: A null plan crashes. A strategy object should always hold a plan. | Null plan crash karta hai.
-line: One drop of Show-12 prints inbox first and banner second. | Show-12 pe inbox phir banner.
-line: Zero fans are a quiet success, not an exception. | Zero fans pe koi exception nahi.
-line: Strategy selects one behaviour. Observer notifies many listeners. | Strategy ek, observer kai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Trip ke andar vehicle type pe switch karna.
+- Show ko inbox aur banner ko concrete class se call karwana.
+- Yeh expect karna ki listeners us magic order mein chalen jis order mein aapne unhe add nahi kiya.
+- Fare numbers trip mein bhi rakhna aur plan mein bhi.
 
 ## Summary
 
-- **1. Plan bahar hai.** Paper dry run: kilometres 4. Bike base 10 aur per km 5, total 30. Auto base 20 aur per km 8, total 52. Trip same object reh sakta hai, setPlan se plan badalta hai. Edge galat formula copy hai. Auto bhi 10 + 5*km use kare to dono lines 30 hongi. Pattern dikhega hi nahi. Netflix jaisi app mein plans kai ho sakte hain. Yahan do hain taaki farq ek subtraction se dikhe: 52 - 30 = 22.
-- **2. Strategy program.** Program ka dry run output se padho. Pehli line bike 30 hai. Doosri auto 52 hai. Beech mein setPlan hua, naya trip nahi bana. Edge yeh hai ki doosra quote pehle wale plan ko bhool jaaye aur aap socho naya object chahiye tha. Nahi. Wahi trip, naya plan. Agar aap new TripQuote dobara banaoge to bhi numbers same aayenge, lekin point swap ka hai. Interview mein object identity bolo: one trip, two plans, two lines.
-- **3. Observer.** ShowAlert ka dry run do lines hai. Catalog khali shuru hota hai. subscribe inbox, phir subscribe banner. drop(Show-12) loop chalata hai. Pehle InboxNote onDrop print karta hai inbox Show-12. Phir BannerNote banner Show-12. Edge order ulta hai. Agar banner pehle subscribe ho to lines ulti hongi. Program order fix hai. Interview mein bolo notification order follows subscribe order unless you sort. Yahan sort nahi hai. Netflix jaisi app priority laga sakti hai. Lesson priority nahi lagata.
-- **4. Kaun sa pattern.** Decision dry run. Customer ek trip ka ek price maangta hai. 4 km, ek plan, ek number: 30 ya 52. Strategy. Catalog ek show drop karta hai aur do screens update chahta hai. Observer, lines inbox Show-12 aur banner Show-12. Edge mix hai. Dono plans ko fans bana ke drop karo to bike bhi charge kare aur auto bhi. 30 + 52. Galat. Fans tab hai jab side effect alag ho, bill ek ho. Bill ke liye ek plan rakho.
-- **5. Edge.** Dono ko jod kar 82 mat banana.
+- Strategy badalne layak plan hai. Bike 30 hai. Auto 52 hai.
+- Trip ke andar fare numbers nahi hain.
+- Observer list ek publish leti hai.
+- inbox Show-12 aur banner Show-12 do listeners hain, ek id.
+- Naya listener list mein judta hai. publish wahi rehta hai.
 
-## Practice Questions
+## Practice
 
-1. 4 kilometre pe bike aur auto kitna dete hain?
-
-:::answer
-**Jawab:** bike 30 aur auto 52. Formula 10+5*km aur 20+8*km hai.
-
-1. 4 ko bike formula mein rakho.
-2. 30 likho.
-3. 4 ko auto formula mein rakho.
-4. 52 likho.
-
-**Edges:** Dono ko jod kar 82 mat banana.
-:::
-
-2. setPlan ke baad naya trip kyun nahi banta?
+1. Do fare lines kya hain?
 
 :::answer
-**Jawab:** Wahi TripQuote rehta hai. Sirf plan field badalta hai.
-
-1. Bike se shuru karo.
-2. quote(4) se 30 lo.
-3. setPlan auto karo.
-4. quote(4) se 52 lo.
-
-**Edges:** setPlan(null) crash karega.
+bike 30 aur auto 52.
 :::
 
-3. Show-12 drop pe kaun si lines aati hain?
+2. Dono listeners kya print karte hain?
 
 :::answer
-**Jawab:** inbox Show-12 phir banner Show-12, subscribe order mein.
-
-1. Inbox pehle subscribe karo.
-2. Banner baad mein.
-3. drop ek baar chalao.
-4. Do lines usi order mein likho.
-
-**Edges:** Banner pehle ho to lines ulti ho jati hain.
+Wahi id, Show-12, aage apna label ke saath.
 :::
 
-4. Zero fans pe kya hota hai?
+3. Teesra listener kahan jodte ho?
 
 :::answer
-**Jawab:** Koi line nahi, koi exception nahi. Khali success hai.
-
-1. List khali rakho.
-2. drop chalao.
-3. Output khali expect karo.
-4. Use crash mat kaho.
-
-**Edges:** Unsubscribe na ho to band alert phir bhi print hoga.
+List mein. Aap publish method ko nayi class ka naam dene ke liye edit nahi karte.
 :::
 
-5. Strategy aur observer ka ek line farq kya hai?
-
-:::answer
-**Jawab:** Strategy ek behaviour choose karta hai. Observer kai listeners ko batata hai.
-
-1. Fare ke liye ek plan rakho.
-2. Alert ke liye list rakho.
-3. Plans ko fans mat banao.
-4. 30+52 ko galat total kaho.
-
-**Edges:** Dono plans charge karenge agar unhe fans bana doge.
-:::
-
-6. State pattern is code mein kahan nahi hai?
-
-:::answer
-**Jawab:** Caller setPlan likhta hai. Object khud arrive() se plan nahi badalta.
-
-1. setPlan dhundo.
-2. arrive() mat dhundo, hai nahi.
-3. Naam state mat do.
-4. Player state ko alag problem rakho.
-
-**Edges:** Naam bolna jab method saaf ho, galat pattern hai.
-:::
-
-## Assignment
-
-TripQuote likho jo BikePlan se 4 km pe 30 de aur setPlan ke baad AutoPlan se 52 de. Plan null mat chhodna. Alag ShowCatalog likho jo inbox aur banner ko Show-12 drop pe usi order mein print kare. Fans ko fare mat bana dena. Keyboard se mat padho. Public class file jaisi ho. Yeh Netflix ka billing nahi hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Strategy ka dry run kya hai?
+Strategy trip ke subclass se kaise alag hai?
 ---
-Ek TripQuote, pehle bike. quote(4) bike 30 deta hai, kyunki 10 + 5*4 = 30. setPlan auto ke baad quote(4) auto 52 deta hai, kyunki 20 + 8*4 = 52.
-
-Dono ko 82 mat jodo. Ek trip ek plan charge karta hai. Null plan crash karega. Yeh Netflix ka price test nahi hai.
+Aap plan badalte ho bina har vehicle ke liye nayi trip class ke. Trip ek class rehti hai. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Observer ka dry run kya hai?
+publish kya jaanta hai?
 ---
-Inbox pehle subscribe hota hai, banner baad mein. drop(Show-12) pehle inbox Show-12 print karta hai, phir banner Show-12. Order subscribe ka order hai.
-
-Zero fans pe koi line nahi aur koi exception nahi. Unsubscribe is program mein nahi hai. Doosra drop banner ko phir se alert karega.
+Ki uske paas listeners ki list hai. Woh shabd inbox ya banner nahi jaanta. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Strategy aur state mein farq kya hai?
+Dono lines mein Show-12 kyun tha?
 ---
-Strategy mein caller setPlan likhta hai aur next class ka naam uske paas hota hai. State mein object andar se mode badalta hai, jaise playing se paused, aur caller ko class ka naam nahi dikhta.
-
-Is chapter mein setPlan hai, arrive() nahi. Isliye naam strategy hai. Player state Netflix ka alag sawal hai.
+Ek event, do listeners. Id event hai. Label listener hai. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Plans ko listeners banana galat kyun hai?
+Lines ka order kya hai?
 ---
-Kyunki dono charge kar denge. Bike 30 aur auto 52 ek hi trip pe 82 ban jayenge. Strategy ek behaviour choose karta hai. Observer kai side effects ke liye hai.
-
-Bill ke liye ek plan rakho. Screens ke liye list rakho. Mix double charge hai.
+Jis order mein listeners add hue. Yeh sorted order nahi hai. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Loop ke andar subscribe kyun nahi karte?
+Observer zyada kab hai?
 ---
-ArrayList loop ke dauran add pe fail ho sakti hai. Dry run fans drop se pehle add karta hai, isliye yeh edge program mein nahi dikhta.
-
-Rule: list ko event se pehle badlo, callback ke andar nahi. Yeh single thread pe bhi sach hai.
+Jab hamesha exactly ek listener ho. Seedhi call saaf hai. Sample mein do hain, isliye list apni jagah kamati hai.
 :::
 
-:::qa
-Pattern ka naam output se kaise chunte ho?
----
-bike 30 aur auto 52 dekho to strategy. inbox Show-12 aur banner Show-12 dekho to observer. Pehle lines, phir naam.
+## Problems
 
-Null plan exception hai. Zero fans khali output hai. Unhe happy lines mein mat milaao. Har class pe pattern ka stamp mat lagao.
-:::
+Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

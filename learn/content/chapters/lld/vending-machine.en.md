@@ -1,44 +1,27 @@
 ---
-title: "Vending machine refund"
+title: "Vending machine"
 slug: vending-machine
 section: lld
-description: "Insert 50 for an item priced at 20 and the refund is 30. If the item is unavailable, 15 comes back in full, and the next cancel returns 0."
-tags: [vending, refund, lld]
+description: "Price 20, insert 50, refund 30. Cancel returns the coins, and a second cancel returns 0."
+tags: ["vending","refund","state"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Version one of a vending machine is one item and one coin box. The item price is 20. The customer inserts 50. vend gives the item and a refund of 30, because 50 minus 20 = 30. The coin box becomes zero, so a second vend cannot run on an empty box by mistake. The cancel dry run is separate: insert 15, the item is unavailable, refund 15, then cancel again returns refund 0. This is not a live price from a station machine at IRCTC. 20 and 50 belong to the lesson. Card payment and a stock count are version two.
+A vending machine is a small state machine you can hold in one field: how many coins are in the box. Vend and cancel are the only ways that field returns to zero, and they do different jobs. If both paths can forget to clear the coins, the next customer buys with the previous customer's money.
 
-There are two classes because there are two questions. CoinMachine knows the price and vends. CancelTill does not know the price. It only returns coins. Do not join them in one method, or the reason for refund 30 and refund 15 will mix. One edge is too little money: insert 10 and the result is need 10, no item. A second edge is a double cancel, which returns 0, not a negative. The machine never pays the customer from its own pocket. The box does not go below zero.
+## Definition
 
-## 1. Price and the box
+CoinMachine stores a price and a coin total. insert adds and reports the total. vend refuses when the total is below the price and leaves the coins in the box. When the total is enough, vend computes refund as coins minus price, sets coins to 0, and returns the refund. CancelTill has no price. cancel returns whatever is in the box and sets it to 0. A second cancel returns 0 because the field is already empty. The two classes are two states of the same idea: give the coins back, either after a sale or instead of a sale.
 
-The requirement: insert coins, then either take the item and the change, or take all the coins back. Price 20 is a field. The coin box is a field. This is not a tariff from IRCTC. 20 is the lesson price. Two prices in one machine are version two. Right now there is one price, so the refund arithmetic is one subtraction.
+Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
 
-### 1.1 One price
+## Example
 
-Dry run the subtraction: inserted 50, price 20, refund 30. The box is 0 after that. The edge is leaving the box at 50. Then a second vend with no new coin would give the item again and refund 30 again, and the machine loses money. The program sets the box to zero. In an interview, say the sale clears the box. A machine like one at IRCTC treats the next customer as separate. The lesson keeps the box empty after one sale.
+Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
 
-A price change is version two. The dry run keeps 20 fixed. The edge is changing the price to 15 in the middle, while the box holds 50. The refund would become 35 and the expected 30 would break. Say the price is fixed for the sale. A real price at IRCTC is not a guess here. 20 is locked for the lesson. Change it and the lines change.
-
-### 1.2 Too little money
-
-Paper dry run: insert 10, vend, need 10. The box stays at 10. It does not become zero. The program does not print this call. It prints the happy path of 50. The edge is clearing the box even on need. The customer's 10 vanishes, and there is still no item. That is wrong. Say failure keeps the coins. A machine like one at IRCTC shows a message. The lesson string is need 10. The item comes only when coins >= price.
-
-The need number is price minus coins. The dry run is 20 - 10 = 10. The edge is a message that only says need, with no number. The caller will not know how much more to insert. That is why the number is there. A need of zero happens when coins equal the price. Insert 20, refund 0, and the item should still come. That is exact change, not a failure. The program runs 50. 20 lives on paper.
-
-## 2. Vend
-
-VendRefund prints two lines: inserted 50, then item refund 30. The price in the constructor is 20. This is not a bill from IRCTC, because 20 is the lesson price. The two lines are the whole sale trace: coins arrived, the item left, the change left, and the box is empty. A shorter line would hide the change.
-
-### 2.1 50 down to 30
-
-Dry run: insert(50) sets coins to 50 and prints inserted 50. vend sees 50 >= 20, computes refund 30, sets coins to 0, and prints item refund 30. The edge is forgetting to clear the box after the check. The next call would give the item again. The program clears it. In an interview, say three steps: compare, compute the change, zero the box. A machine like one at IRCTC keeps that order. The lesson shows that order on one item.
-
-The item has no name cola. The word is item. The dry run does not decrease a stock count. The edge is returning item refund 30 even when stock is 0. That is the cancel case, not the vend case. In this program stock is infinite, which is version one. Say stock is version two. When there is stock, vend returns change. When there is no stock, cancel returns the full coin. Do not mix them. Real stock at IRCTC is not here.
-
-This machine takes 50, gives an item priced at 20, and refunds 30.
+Cola costs 20. Insert 50. The machine vends and refunds 30.
 
 ```java VendRefund.java run
 class CoinMachine {
@@ -81,23 +64,7 @@ inserted 50
 item refund 30
 ```
 
-### 2.2 Exact 20
-
-Paper exact change: insert 20, vend, item refund 0. The box is 0. This is not a failure. The program dry run uses 50 so the change is visible. The edge is treating refund 0 as need and holding the item back. That is wrong, because >= price is a pass. Say a zero refund is a successful sale. A machine like one at IRCTC accepts an exact note too. The lesson treats 0 as success when the item was given.
-
-Two inserts: 10 then 40. The box is 50, then the same vend. The program dry run does one insert. The edge is the second insert forgetting the first. Vend on 40 would return need something and the first 10 would be gone. The program does coins += amount. It does not replace. In an interview, say insert adds. Replace erases the customer's money. An IRCTC machine accumulates. The lesson does too.
-
-## 3. Cancel
-
-CancelRefund prints three lines: coin 15, refund 15, and refund 0. The item is out of stock, so this is cancel, not vend. This is not a complaint form from IRCTC. The three lines show that the first cancel returns the whole box and the second cancel cannot pull extra money out of the machine.
-
-### 3.1 The full 15
-
-Dry run: insert(15) prints coin 15. cancel saves the box into a variable, sets the box to 0, and prints refund 15. The order matters: save first, then zero. The edge is zero first, then save. The refund becomes 0 and the customer's 15 sticks in the box, because the save after zero reads 0. The program saves first. In an interview, say copy, then clear. A machine like one at IRCTC would keep that order. The lesson proves it in three lines.
-
-The next line is refund 0. In the dry run the box is already 0. The edge is a negative on the second cancel, such as refund -15, the machine paying from its own pocket. The program returns 0. Say a second cancel is safe. The customer does not receive extra. An IRCTC machine also does not spit a second note when the button is pressed again. The lesson calls 0 an honest empty.
-
-This program refunds the full 15, and the next cancel returns 0.
+Insert 15 and cancel. The refund is 15. Cancel again and the refund is 0.
 
 ```java CancelRefund.java run
 class CancelTill {
@@ -134,183 +101,156 @@ refund 15
 refund 0
 ```
 
-### 3.2 Vend or cancel
+Insert 50 into a machine priced at 20. The line is inserted 50. vend sees 50 is at least 20, refunds 30, and the box is 0. If you vend again you would hear need 20, because nothing remains. The cancel file inserts 15, refunds 15, and the next cancel refunds 0. The coins were taken out on the first cancel.
 
-The two words are different on purpose. item refund 30 means the item was given and the change was given. refund 15 means only the coins came back, no item. The dry run shows that split across the two programs. The edge is calling both refund. The caller cannot tell whether the item came out. In an interview, say the word item means the sale happened. refund alone means the sale did not. An IRCTC display keeps different messages too. The lesson does that with strings.
+An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
 
-A stock count in version two will be checked before vend. The dry run for now lets the caller choose which program runs. The edge is calling vend even when stock is 0. Then item refund 30 is a lie. Say the caller must pick cancel when stock is 0. The machine choosing this itself is version two. Right now the two classes are the two choices. Hide them in one if and the trace gets harder.
+## Dry run
 
-## 4. A card later
+50 inserted. 50 minus 20 is 30. Box cleared. Cancel: 15 in, 15 out, 0 on the next cancel. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
 
-Card payment is version two. The dry run is coins only, 50 and 15. An IRCTC machine might take a card too. The lesson does not open a card network. First the coin refund is correct. When a card arrives, it is a separate class. Do not overwrite the coin box with a card.
+## Common mistakes
 
-### 4.1 Coins are enough
-
-There is no card dry run in this chapter. The edge is authorizing 50 with an HTTP call. Even if the program compiles, the trace would depend on the network. Say no network in version one. A real gateway at IRCTC is not here. The coin box is in memory. 50 and 15 come from there. Do not open a socket.
-
-A note jam is version two. The dry run assumes the coin reached the box. The edge is printing inserted 50 even when the coin fell on the floor. That is a lie. Say a jam is a later state. For now the insert method changes the box directly. An IRCTC machine might detect a jam. The lesson does not. Keep the refund math right first.
-
-### 4.2 Close
-
-Close with this script. inserted 50. item refund 30. coin 15. refund 15. refund 0. Those five lines are the dry run. The edges are not clearing the box, deleting coins on need, and a negative on the second cancel. Do not guess a price from IRCTC. One price of 20, one box, and two questions in separate classes.
-
-The course closes here. The machine refund is different from a board jump, different from a cache evict, and different from a bill share. Do not mix the dry-run lines. A station at IRCTC is a classroom machine in this lesson. You showed both traces: the item plus change, or the full coin back.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Insert 50 for a price of 20 and the refund is 30. | Then the box is empty.
-line: If the coins are 10, the machine says need 10 and keeps the coins. | Failure does not clear the box.
-line: Exact 20 is item refund 0, and that is still a sale. | Zero change is not a failure.
-line: Cancel returns 15, and the next cancel returns 0. | Copy the box, then clear it.
-line: item refund means the sale happened. refund alone means it did not. | Keep the words apart.
-line: I will not add a card network to this coin trace. | 50 and 15 stay in memory.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Vending without clearing the coin field.
+- Refunding the price instead of coins minus price.
+- Cancel returning the coins and leaving them in the box.
+- Treating a short insert as a vend. The file would print need, not item.
 
 ## Summary
 
-- **1. Price and the box.** Dry run the subtraction: inserted 50, price 20, refund 30. The box is 0 after that. The edge is leaving the box at 50. Then a second vend with no new coin would give the item again and refund 30 again, and the machine loses money. The program sets the box to zero. In an interview, say the sale clears the box. A machine like one at IRCTC treats the next customer as separate. The lesson keeps the box empty after one sale.
-- **2. Vend.** Dry run: insert(50) sets coins to 50 and prints inserted 50. vend sees 50 >= 20, computes refund 30, sets coins to 0, and prints item refund 30. The edge is forgetting to clear the box after the check. The next call would give the item again. The program clears it. In an interview, say three steps: compare, compute the change, zero the box. A machine like one at IRCTC keeps that order. The lesson shows that order on one item.
-- **3. Cancel.** Dry run: insert(15) prints coin 15. cancel saves the box into a variable, sets the box to 0, and prints refund 15. The order matters: save first, then zero. The edge is zero first, then save. The refund becomes 0 and the customer's 15 sticks in the box, because the save after zero reads 0. The program saves first. In an interview, say copy, then clear. A machine like one at IRCTC would keep that order. The lesson proves it in three lines.
-- **4. A card later.** There is no card dry run in this chapter. The edge is authorizing 50 with an HTTP call. Even if the program compiles, the trace would depend on the network. Say no network in version one. A real gateway at IRCTC is not here. The coin box is in memory. 50 and 15 come from there. Do not open a socket.
-- **5. Edge.** If you leave the box at 50, a second vend runs for free.
+- The coin field is the state. Vend and cancel are the exits.
+- Price 20 and insert 50 print inserted 50, then item refund 30.
+- The refund is 50 minus 20, and the box returns to 0.
+- Cancel of 15 prints refund 15. The next cancel prints refund 0.
+- A short insert does not vend. The coins stay until cancel or a later coin.
 
-## Practice Questions
+## Practice
 
-1. What do you get after inserting 50 for a price of 20?
-
-:::answer
-**Answer:** item refund 30. The box is 0 after that.
-
-1. Write inserted 50.
-2. Check 50 >= 20.
-3. Write a refund of 30.
-4. Set the box to 0.
-
-**Edges:** If you leave the box at 50, a second vend runs for free.
-:::
-
-2. What does vend say after inserting 10?
+1. What is the refund when the price is 20 and the insert is 50?
 
 :::answer
-**Answer:** need 10. The box stays at 10. There is no item.
-
-1. 20 minus 10 = 10.
-2. Write need 10.
-3. Do not touch the box.
-4. Do not give the item.
-
-**Edges:** Zeroing the box on need makes the customer's coin vanish.
+30. The line is item refund 30.
 :::
 
-3. What is the refund on an exact 20?
+2. What does the second cancel print?
 
 :::answer
-**Answer:** item refund 0. That is a success, not need.
-
-1. Keep coins at 20.
-2. >= price is a pass.
-3. Write refund 0.
-4. Give the item.
-
-**Edges:** Calling 0 a failure blocks exact change.
+refund 0. The first cancel already emptied the box.
 :::
 
-4. What does cancel return the second time after 15?
+3. What happens if you vend with fewer coins than the price?
 
 :::answer
-**Answer:** The first is refund 15. The second is refund 0.
-
-1. Save the box of 15.
-2. Then set the box to 0.
-3. Write refund 15.
-4. Write 0 on the next cancel.
-
-**Edges:** If you zero first, the refund is 0 and 15 sticks.
+The method returns need and the difference. It does not clear the box. This file shows the enough-coins path.
 :::
 
-5. What is the difference between item refund and refund?
-
-:::answer
-**Answer:** item refund means the sale happened. refund means only the coins came back.
-
-1. Keep item on the line with 30.
-2. Do not put item on the line with 15.
-3. Do not run vend when stock is 0.
-4. Keep the two classes apart.
-
-**Edges:** One word means the caller cannot tell whether the item came out.
-:::
-
-6. Why is there no card in this version?
-
-:::answer
-**Answer:** A network would break the trace. Coins 50 and 15 live in memory.
-
-1. Keep the coin box.
-2. Do not write HTTP.
-3. Call card version two.
-4. Match the refund math first.
-
-**Edges:** A gateway without the coin box will not produce the lesson output.
-:::
-
-## Assignment
-
-Write a machine whose price is 20. Insert 50 and print inserted 50 and item refund 30, and set the box to 0. In a separate class, insert 15 and return refund 15, then return refund 0 on the next cancel. The second cancel must not be negative. Do not add a card or a network. Do not read from the keyboard. Keep the public class name the same as the file name. This is not an IRCTC price.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the vend trace?
+What does a private balance protect?
 ---
-inserted 50, then item refund 30. The price is 20. 50 minus 20 = 30. The box is 0 after that, so a second vend is not free.
-
-need is when the coins are short, such as need 10 on 10, and the box stays. This is not a bill from IRCTC.
+The pay rule. The wallet goes from 100 to 60 and then blocks. A public field could skip pay.
 :::
 
 :::qa
-What is the cancel trace?
+What do the bike and the cab share?
 ---
-coin 15, refund 15, refund 0. Save the box first, then zero it. The second cancel does not pull extra money from the machine.
-
-If you zero first, the refund is 0 and 15 sticks. Copy, then clear.
+The fare method. The bike returns 30. The cab returns 88. The caller holds a Ride. The printed line is the rule on one input.
 :::
 
 :::qa
-Why is exact change not a failure?
+Which class checks an amount, and which prints a line?
 ---
-Coins are 20 and the price is 20. >= is a pass. item refund 0 is a success. The item should come out.
-
-Calling 0 need blocks an exact note. The program shows 50 so the change is visible. 20 lives on paper.
+AmountGate checks. ReceiptLine prints. Zero is reject. One hundred becomes ok order-12 100.
 :::
 
 :::qa
-Why are there two refund words?
+What does the checkout desk depend on?
 ---
-item refund 30 means the sale happened. refund 15 means only the coins came back, because there was no stock.
-
-One word leaves the caller in the dark about the item. Two classes are two questions. Do not hide them in one if.
+PayPort. Main passes a card lane or a wallet lane. The desk prints card 100 or wallet 100 without naming the vendor inside charge.
 :::
 
 :::qa
-Why is the box zero after a sale?
+What are the three parts of the Cart box?
 ---
-Otherwise the next vend gives item refund 30 again with no new coin. The machine loses money.
-
-Do not zero on need. Failure keeps the coins. Only success clears them. The next customer at IRCTC is a separate person.
+The name Cart, the field itemCount, and the method addItem. Asha's link then holds two ids, 12 and 13.
 :::
 
 :::qa
-Why is a card absent from this chapter?
+What does the meal desk do with soup?
 ---
-An HTTP call would take the trace onto the network. 50 and 15 are coins in memory. A gateway is a guess about IRCTC.
-
-Get the subtraction and the cancel right first. A card will be a separate class. Do not overwrite the coin box.
+It refuses it. veg is veg thali. egg is egg thali. soup is refused soup. The printed line is the rule on one input.
 :::
 
+:::qa
+What is 250 paise, and what is 99?
+---
+2 rupees, and 0 rupees. Integer division by 100 drops the remainder. The wrap then turns shirt 800 into shirt+wrap 840.
+:::
+
+:::qa
+What do the two fare plans print?
+---
+bike 30 and auto 52. One publish of Show-12 reaches an inbox and a banner. The printed line is the rule on one input.
+:::
+
+:::qa
+Which words survive the sentence cut?
+---
+customer, order, and dish are classes. place is a method. quickly is skipped. The ticket is order 12, idli, 40.
+:::
+
+:::qa
+What is the parking invariant?
+---
+One plate or none. A1 parks KA01AB1234 and refuses the next car. A wrong leave is missing. The right leave frees the bay.
+:::
+
+:::qa
+How is a missing seat different from a taken seat?
+---
+B9 is no seat. A1 booked for Neha is taken on the second try. A2 stays free. The printed line is the rule on one input.
+:::
+
+:::qa
+What does press 9 do?
+---
+It prints reject 9 and does not move the floor. Press 3 goes from 0 to 3. Direction is up, down, or stay.
+:::
+
+:::qa
+What is left over when 100 is split by 3?
+---
+share 33 remainder 1. 300 split by 3 is share 100 with remainder 0. A paid, so B and C owe A.
+:::
+
+:::qa
+Why does put 3 evict 2?
+---
+get 1 made key 1 recent. Capacity is 2, so the older key is 2. A miss such as get 9 does not insert.
+:::
+
+:::qa
+Where does square 14 send the token?
+---
+To 7. Square 3 sends it to 11. A roll from 18 by 5 stays at 18 because 23 is past 20. The printed line is the rule on one input.
+:::
+
+:::qa
+What must vend and cancel both do to the coin field?
+---
+Set it to 0 after they return the money. Price 20 and insert 50 refund 30. Cancel of 15 refunds 15, and the next cancel refunds 0.
+:::
+
+## Problems
+
+Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
+
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

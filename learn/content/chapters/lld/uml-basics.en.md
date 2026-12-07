@@ -1,28 +1,27 @@
 ---
-title: "Class box, association, multiplicity"
+title: "Class box and multiplicity"
 slug: uml-basics
 section: lld
-description: "The class box is in words, an association is a lasting link, and multiplicity is 1, 0..1, or 1..*. The steps diagram is the picture."
-tags: [uml, association, multiplicity]
+description: "A Cart box names a field and a method. Asha's order link holds two ids."
+tags: ["uml","association","multiplicity"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-UML is a drawing language, and this chapter has no separate image file. The steps diagram is the picture: the nodes are the boxes, and the lines under them are the order for reading those boxes. A class box has the name on top, fields in the middle, and methods at the bottom. An association is a lasting link: one object keeps a reference to another object after the method that created the link has returned. Multiplicity is how many objects can sit on each end of that link. 1 means exactly one. 0..1 means zero or one. 1..* means one or more. This is not a private diagram from Flipkart.
+A class diagram is a sentence you can point at. The top of the box is the noun. The middle is the data. The bottom is the verb. An arrow between boxes is not decoration. It says one object knows another, and the numbers at the ends say how many.
 
-The dry run is in two programs. ClassCard prints three lines: class Cart, field itemCount, method addItem. OrderLink joins Asha to ticket 12 and ticket 13, and the output is Asha orders 2 ids 12,13. The multiplicity here is 1 shopper to 1..* tickets. The edge is that a method parameter which is not stored is a dependency, not an association. A second edge: 1..* means at least one ticket. Do not call zero tickets a completed order. Also say the arrow direction: in this lesson the list lives on the shopper, and the ticket does not keep a list of shoppers.
+## Definition
 
-## 1. The class box in words
+ClassCard prints class Cart, field itemCount, method addItem. That is one box: name, field, method. An association is a field that points at another object, not a number. OrderLink keeps a list of ids for one customer. Multiplicity 1 on the customer side means this link belongs to one Asha. Multiplicity 1..* on the order side means she can hold many ids. The program stores two, so the print is Asha orders 2 ids 12,13. Zero orders would still be one customer. The 1..* allows many. It does not require two.
 
-A class box is not a copy of the code. It answers three questions: what is the name, what data stays, and what work exists. Cart, itemCount, and addItem are the short answers. The steps diagram is the picture on this page, so you read the boxes from left to right. This is not a real diagram of a catalogue class at Flipkart. If you write SQL or a private URL inside the box, that is a leak, not a map. The name is enough.
+Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
 
-### 1.1 Three lines
+## Example
 
-The ClassCard dry run is three prints. The box method takes the name Cart, the field itemCount, and the method addItem. The output is exactly class Cart, then field itemCount, then method addItem. No GIF is created. The steps diagram can show those three lines as nodes, and that is the picture. The edge is people writing a getter as a field. If itemCount() is a method, put it on the method line, not the field line. The wrong line makes a reader think the count is stored when it is calculated.
+Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
 
-A small visibility mark on the box is optional. People say minus for private and plus for public, and this lesson's program prints the words field and method so a beginner does not have to memorise the symbol. The three dry-run lines are still a box without symbols. The edge is pasting a whole method body into the box. The loop inside addItem turns the diagram into code, and the conversation stops. In an interview, say the three lines, then stop. Open the code when the interviewer asks for the body.
-
-This program prints the three lines of a class box: name, field, and method.
+The card prints the class name, one field, and one method. That is the box, in text.
 
 ```java ClassCard.java run
 public class ClassCard {
@@ -47,23 +46,7 @@ field itemCount
 method addItem
 ```
 
-### 1.2 What stays out of the box
-
-The point of the box is the conversation, not the compile. From Cart, itemCount, and addItem you can say that the count changes when an item is added. The three dry-run lines are that conversation. The edge is the framework. If you write @Entity or a table name in the box, the design sticks to the database, and tomorrow a renamed table makes the diagram a lie. A catalogue app like Flipkart has tables, and you do not guess their names here. Keep only the domain name in the lesson box.
-
-One box is one class. Make two boxes when there are two reasons, such as Cart and Payment. The dry run so far is one box and three lines. The edge is stuffing payment methods and cart methods into that one box. Then there is no place to say multiplicity, because the second box does not exist. The S from SOLID shows up on the diagram here: one box, one reason. If you are writing more than the three lines, you may need a second box. Separate first, then write the number on the link.
-
-## 2. Association
-
-Association, stated again so the link stays clear, is a lasting link: one object keeps a reference to another after the method has returned. Asha keeps ticket 12 and ticket 13 in a list. That is not a parameter which is printed and then dropped. This is not a private foreign key from an order table at Flipkart. In the lesson the list lives in memory. If the reference is dropped at the end of the method, that was a dependency, not an association.
-
-### 2.1 Asha and two tickets
-
-The OrderLink dry run is an association. A Shopper named Asha is created. ShopTicket 12 and ShopTicket 13 are added to the list. summary() builds the string Asha orders 2 ids 12,13. After the method returns, the list is still inside the object, so this is an association. The edge is a dependency. Picture a method printTicket(ShopTicket t) that prints t and does not store it in a field. The call ends and the link ends. Do not give that a association line. In an interview, ask: is the reference a field? If yes, association. If no, dependency.
-
-Say the direction. In this code the Shopper has the list. The ticket does not have a shopper field. Think of the arrow from the shopper toward the tickets, because the shopper is the owner. The dry-run output prints the ids with the shopper's name, not the other way around. The edge is a two-way link. If the ticket also keeps the shopper, the association exists on both sides, and a forgotten update shows 12 on Asha while Asha's list has no 12. This lesson keeps one direction so the dry run fits in one string.
-
-This program links Asha to tickets 12 and 13 and prints the count.
+Asha is one customer. The link stores two order ids, 12 and 13.
 
 ```java OrderLink.java run
 class ShopTicket {
@@ -116,199 +99,90 @@ public class OrderLink {
 Asha orders 2 ids 12,13
 ```
 
-### 2.2 A dependency is different
+Read the box top to bottom before you draw an arrow. Cart is the class. itemCount is what it remembers. addItem is what it can do. Then the link: one customer name, a list that grows by add. Two adds produce size 2 and the ids 12 and 13. If the diagram said 1 on the order end, the second add would be a lie. The code allows many, so the diagram must say 1..*.
 
-A dependency dry run is different from the association output. A method format(ShopTicket t) that only prints t.id and does not add to this.tickets can return a line 12, and it will never build Asha orders 2, because the list never changed. The edge is a beginner turning every parameter into a line between boxes. The diagram becomes a crowd of lines. The rule: a field is an association. A parameter alone is a dependency, and you can think of it as a small dashed mark, while on this page the steps diagram is still the picture.
+An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
 
-Check with lifetime too. An association lasts as long as the owner object lives. Asha's tickets exist while Asha exists. A dependency lasts one call. The dry run Asha orders 2 ids 12,13 is honest only when the list is a field. The edge is a static list. If tickets were static, a second shopper Rohan would also see 12 and 13. That is not an association. It is a shared global. In an interview, say which object's field holds the link, and whether the link dies with that object.
+## Dry run
 
-## 3. Multiplicity
+Line one is the class name Cart. Line two is the field itemCount. Line three is the method addItem. Then Asha adds 12 and 13. The count is 2. The print names both ids. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
 
-Multiplicity is the number on each end of an association. 1 is exactly one. 0..1 is zero or one, which is where an optional parent or a null shows up. 1..* is one or more, and zero is not allowed. In this lesson the shopper is 1 and the tickets are 1..*, because Asha has 2 tickets and 2 fits one-or-more. This is not an order limit from Flipkart. If you write only a star and also allow zero, 1..* and * get mixed up. Say the number, not the symbol alone.
+## Common mistakes
 
-### 3.1 1 and 1..*
-
-The dry run checks multiplicity. Asha is 1 shopper. There are 2 tickets, ids 12 and 13, which sits inside 1..*. The output Asha orders 2 ids 12,13 shows that number. The edge is zero. If the list is empty and you still print orders 0 and call it completed, 1..* broke. 1..* means at least one. An empty cart can exist when the multiplicity is 0..*. Change the words and the rule changes. A completed order in this lesson is 1..*, so at least one ticket is required.
-
-Tie 0..1 to null. Picture an optional coupon on a ticket. When there is no coupon the reference is null, and the multiplicity is 0..1. The dry run does not show a coupon on Asha's tickets, because that is not part of this program. The edge is writing 1 where you meant 0..1 and then crashing on null. In an interview, say: 1 means the code may assume the object exists. 0..1 means the code must handle null. 1..* means a loop that should not see an empty list for a completed order. Three sentences, three numbers.
-
-### 3.2 The number in code
-
-Code shows multiplicity through the field type. One Shopper field is 1 or 0..1. A list or an array is 1..* or 0..*. In the dry run the field is a List and the size is 2, so the output shows 2 ids. The edge is the wrong type. If you make tickets a single ShopTicket field, the second id 13 is never stored, and the multiplicity becomes 1 without you saying so. The number on the diagram and the type of the field should match. If they do not, fix the diagram first, then the code.
-
-An upper bound is multiplicity too, even though * is open in this lesson. Picture a max of 3 tickets. 2 is allowed and 4 is rejected. The dry run is 2, so it passes. The edge is 4, which the program does not run, and you can still say: if size > 3, do not add. Do not guess a real cart limit from an app like Flipkart. Write a lesson max only when the requirement writes it. Otherwise keep * and keep the zero edge apart from 1..*. A number the code does not enforce is a lie on the diagram.
-
-## 4. Reading the diagram
-
-The picture on this page is the steps diagram. You read the node name, then the caption, then the line underneath. A class box, an association, and a multiplicity can all appear in that picture without an image file. There is no secret board from Flipkart here. Keep the reading order fixed: the box name first, then the owner of the link, then the number. Read it backwards and the ticket starts to look like the shopper. The dry run Asha orders 2 ids 12,13 is the check for that order.
-
-### 4.1 Left to right
-
-One reading dry run is this. Box: Shopper and ShopTicket. Owner: the Shopper holds the list. Count: 1 to 1..*, and the size now is 2, ids 12,13. Three sentences are the whole diagram. The steps diagram focuses those three nodes, so it is the picture. The edge is a reversed arrow. If you say the ticket holds shoppers, you are lying about the code, because the field is not on the ticket. In an interview, say the sentence before you draw. If the sentence matches the code, the arrow is right.
-
-Keep a single link between two boxes until a second one is required. The dry run has only shopper-to-tickets. A payment link is not in this picture, because the program does not store it. The edge is an extra link with no field in the code. People draw coupon, address, and audit at once. Then every link needs its own multiplicity, and a beginner stamps one star on all of them. Do not draw a line for a field that does not exist. Keep the picture small, then confirm the box with the three lines from ClassCard.
-
-### 4.2 An interview walk
-
-The interview walk is a script for the dry run. Say: the class box Cart has field itemCount and method addItem. Say: association means Asha keeps tickets 12 and 13 after the method returns. Say: multiplicity is 1 shopper to 1..* tickets, and the run shows 2. Then read the output line. The edge is drifting into diamonds, arrowheads, and colour while the output does not match. Symbols come later. The sentence and the string come first. This is not an internal review script from Flipkart. It is the lesson order.
-
-If an interviewer asks for the name of a diagram tool, say that on this page the steps diagram is the picture. You can read those nodes. The dry run is proved by the output of ClassCard and OrderLink, not by a PNG. The edge is using a missing tool as an excuse for a missing design. Three lines and one number on paper are enough. Keep 1, 0..1, and 1..* ready. Prove the association from the field. Then stop. The next chapter teaches how objects are built, not how boxes are drawn.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A class box has a name, a field, and a method. | Three lines, then stop.
-line: The steps diagram on this page is the picture. | No separate image file.
-line: An association is a reference that stays after the method returns. | A field, not a parameter.
-line: Asha keeps tickets 12 and 13, so the multiplicity is 1 to 1..*. | One shopper, one or more tickets.
-line: Zero tickets is not a completed order when the number is 1..*. | At least one.
-line: 0..1 means the code must handle null. | Optional one, so check null.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Drawing a box with only a name and calling it a design.
+- Using a number field when you mean a link to another object.
+- Writing * when the rule is exactly one, or 1 when the list can grow.
+- Forgetting that 1..* allows one as well as many.
 
 ## Summary
 
-- **1. The class box in words.** The ClassCard dry run is three prints. The box method takes the name Cart, the field itemCount, and the method addItem. The output is exactly class Cart, then field itemCount, then method addItem. No GIF is created. The steps diagram can show those three lines as nodes, and that is the picture. The edge is people writing a getter as a field. If itemCount() is a method, put it on the method line, not the field line. The wrong line makes a reader think the count is stored when it is calculated.
-- **2. Association.** The OrderLink dry run is an association. A Shopper named Asha is created. ShopTicket 12 and ShopTicket 13 are added to the list. summary() builds the string Asha orders 2 ids 12,13. After the method returns, the list is still inside the object, so this is an association. The edge is a dependency. Picture a method printTicket(ShopTicket t) that prints t and does not store it in a field. The call ends and the link ends. Do not give that a association line. In an interview, ask: is the reference a field? If yes, association. If no, dependency.
-- **3. Multiplicity.** The dry run checks multiplicity. Asha is 1 shopper. There are 2 tickets, ids 12 and 13, which sits inside 1..*. The output Asha orders 2 ids 12,13 shows that number. The edge is zero. If the list is empty and you still print orders 0 and call it completed, 1..* broke. 1..* means at least one. An empty cart can exist when the multiplicity is 0..*. Change the words and the rule changes. A completed order in this lesson is 1..*, so at least one ticket is required.
-- **4. Reading the diagram.** One reading dry run is this. Box: Shopper and ShopTicket. Owner: the Shopper holds the list. Count: 1 to 1..*, and the size now is 2, ids 12,13. Three sentences are the whole diagram. The steps diagram focuses those three nodes, so it is the picture. The edge is a reversed arrow. If you say the ticket holds shoppers, you are lying about the code, because the field is not on the ticket. In an interview, say the sentence before you draw. If the sentence matches the code, the arrow is right.
-- **5. Edge.** Pasting a method body into the box turns the diagram into code.
+- A class box is a name, the fields, and the methods.
+- The sample box is Cart, itemCount, addItem.
+- An association is a reference, not a copied integer.
+- Asha holds two order ids. The print is Asha orders 2 ids 12,13.
+- Multiplicity 1 to 1..* matches one customer and many orders.
 
-## Practice Questions
+## Practice
 
-1. What are the three lines of the class box?
-
-:::answer
-**Answer:** class Cart, field itemCount, method addItem.
-
-1. Write the name on top.
-2. Write the field in the middle.
-3. Write the method at the bottom.
-4. Do not turn a getter into a field.
-
-**Edges:** Pasting a method body into the box turns the diagram into code.
-:::
-
-2. What is the difference between an association and a dependency?
+1. What three lines does the class card print?
 
 :::answer
-**Answer:** An association stays in a field. A dependency is only a parameter and dies on return.
-
-1. Read Asha's list as a field.
-2. Look at the output 12,13.
-3. Call an unstored argument a dependency.
-4. Do not call a static list an association.
-
-**Edges:** A second shopper would see 12 and 13 through a static list.
+class Cart, field itemCount, and method addItem.
 :::
 
-3. What do 1, 0..1, and 1..* mean?
+2. How many orders does Asha have?
 
 :::answer
-**Answer:** 1 is exactly one. 0..1 is zero or one. 1..* is one or more.
-
-1. Write 1 on the shopper side.
-2. Write 1..* on the ticket side.
-3. Call size 2 a pass.
-4. Do not call size 0 completed.
-
-**Edges:** Writing 1 where you meant 0..1 crashes on null.
+2. The ids are 12 and 13.
 :::
 
-4. Which way does the arrow go in this lesson?
+3. What does 1..* allow that a plain 1 does not?
 
 :::answer
-**Answer:** The shopper holds the list of tickets. The ticket does not hold a list of shoppers.
-
-1. Find the field.
-2. Say the owner: Asha.
-3. Say ids 12 and 13 from that owner.
-4. Do not say the reversed sentence.
-
-**Edges:** With a link on both sides, a forgotten update can lose 12.
+More than one order on the same customer. A plain 1 would make the second id illegal.
 :::
 
-5. Why is the steps diagram called the picture?
-
-:::answer
-**Answer:** This chapter has no separate image file. The nodes are the boxes.
-
-1. Read the node name.
-2. Read the caption.
-3. Take the order from the line.
-4. Do not wait for a PNG.
-
-**Edges:** Do not use a missing tool as an excuse for a missing design.
-:::
-
-6. How does a single field change multiplicity compared with a list?
-
-:::answer
-**Answer:** A single field becomes 1 and id 13 is not stored. A list stays 1..*.
-
-1. Write the number from the diagram.
-2. Write the field type.
-3. Match it with the list of size 2.
-4. If the type differs, fix the diagram first.
-
-**Edges:** A max of 3 without a requirement can be a lie on the diagram.
-:::
-
-## Assignment
-
-On paper, write two boxes: Shopper and ShopTicket. Under Shopper write a field named tickets. On the link write 1 and 1..*. Then in Java, build the same string as the lesson from Asha, ticket 12, and ticket 13: Asha orders 2 ids 12,13. Do not call an empty list completed. Do not read from the keyboard. Keep the public class name the same as the file name. This is not a diagram from Flipkart.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What do you write in a class box?
+What are the three parts of a class box?
 ---
-Three lines: name, field, method. In the lesson they are class Cart, field itemCount, and method addItem. The steps diagram is the picture of those lines. The body, SQL, and a table name do not go in the box.
-
-Do not write a getter as a field. Do not put two reasons in one box. This is not an internal diagram from Flipkart.
+The name, the fields, and the methods. Cart, itemCount, addItem is the whole sample. The printed line is the rule on one input.
 :::
 
 :::qa
 What is an association?
 ---
-An association is a lasting link. One object keeps a reference to another after the method returns. Asha's list keeps ticket 12 and ticket 13, so the output Asha orders 2 ids 12,13 shows the association.
-
-Something that is only a parameter and is not stored is a dependency. A static list is not an association. It is a shared global.
+A field whose type is another class, or a collection of that class. Asha's list of order ids is the association in the second program.
 :::
 
 :::qa
-Which three multiplicity numbers should you know?
+What is multiplicity?
 ---
-1 is exactly one. 0..1 is zero or one, and that is where null comes from. 1..* is one or more, and zero is not allowed for a completed order. Asha's 2 tickets fit 1..*.
-
-A single field becomes 1 and id 13 is dropped. The number on the diagram and the field type should match.
+How many objects sit at that end of the link. 1 is one customer. 1..* is one or more orders.
 :::
 
 :::qa
-How do you decide the arrow direction?
+Why print the ids?
 ---
-The object that has the field is the owner. In this lesson the field is on the Shopper, not on the ticket. So the list points from the shopper toward the tickets.
-
-The reversed sentence would lie about the code. On a two-way link, one forgotten update can leave 12 on one side and not on the other.
+So the link is visible. A diagram that says 1..* and a list that stays empty do not prove the same fact.
 :::
 
 :::qa
-Where is the picture of the diagram?
+What does the diagram not show?
 ---
-This chapter has no separate image. The steps diagram is the picture. You read the node, the caption, and the line. The three lines from ClassCard are the box. The string from OrderLink is the proof of the association and the multiplicity.
-
-If there is no tool, write those three lines on paper. Waiting for a PNG does not block the design.
+The algorithm inside addItem. The box names the method. The code is the deep dive. The printed line is the rule on one input.
 :::
 
-:::qa
-How would you separate 0..* and 1..* in an interview?
----
-0..* allows an empty list, such as a cart with no item yet. 1..* does not treat an empty list as completed. Asha's dry run has size 2, so it passes both. The difference shows up at zero.
+## Problems
 
-Do not write an upper bound without a requirement. Do not put a number on the diagram if the code never checks it.
-:::
+Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

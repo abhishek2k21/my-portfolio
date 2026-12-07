@@ -2,43 +2,26 @@
 title: "From a requirement to classes"
 slug: requirements-to-classes
 section: lld
-description: "A noun becomes a class, a verb becomes a method, and a word such as quickly is skipped. The first ticket is order 12 idli 40."
-tags: [requirements, nouns, classes]
+description: "Customer, order, and dish are nouns. Place is a verb. The first ticket is idli at 40."
+tags: ["requirements","classes","nouns"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Low level design starts when one sentence becomes classes. The sentence is: a customer places an order for one dish at a restaurant. The nouns customer, order, dish, and restaurant are class candidates. The verb places is a method candidate. An adverb such as quickly is a skip, because it does not become a class. The NounPick program prints those words as class, method, or skip. The second program, DeskOrder, builds a plate idli at price 40 and ticket 12. This is not a live order schema from Zomato. The price 40 belongs to the lesson.
+A requirement is a sentence. A design is the nouns you promote to classes and the verbs you promote to methods. Adverbs such as quickly are not classes. If you skip this cut, you invent a Manager class and the sentence is still unbuilt.
 
-Keep this order. First cut the sentence into nouns and verbs. Then read the program's list of class and method. Then build one ticket, order 12 idli 40. At the end, name what version one will not include: a payment gateway, a map, a rating. One edge is turning an adjective into a class, such as FastOrder. A second edge is an empty dish whose price is 0 and a ticket that still gets created. Version one expects one dish, one price, and one id.
+## Definition
 
-## 1. Cutting the sentence
+NounPick walks the words. customer, order, and dish become classes. place becomes a method. quickly is skipped. DeskOrder then builds that cut: a customer places an order whose dish is idli and whose price is 40. The printed ticket is the proof the nouns became fields. A class with no fields and no methods is a noun you have not finished.
 
-Do not paste a whole paragraph on the design board. Keep one sentence that shows the work. A customer places an order for one dish at a restaurant. That line has four nouns and one verb. This is not a copy of a product document from Zomato. You will treat the sentence as the lesson requirement and pull classes from it. If the sentence has two jobs, such as place and cancel, there are two methods, not two systems.
+Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
 
-### 1.1 Noun and verb
+## Example
 
-Dry run on the sentence: underline customer, order, dish, and restaurant. Circle places. Cross out quickly. An underline goes toward a class. A circle goes toward a method. A cross is a skip. The edge is treating order as both a verb and a noun. In this sentence order is a noun and places is the verb. If you create an Order() method and an Order class, the names collide. Keep the class Order and the method place. In an app like Zomato, order is a noun. The lesson does the same.
+Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
 
-A noun does not always become a class. Restaurant is in the sentence, and in version one you can keep it as a name string if it has no method. The dry run still calls it a class candidate, not a final class. The edge is making a class for every noun and ending with fifty files. In an interview, say candidate, then look for a method. If there is no method, it may be a field. A dish has a price, so the dish stays a class. Restaurant has no method in this lesson, so it can drop later.
-
-### 1.2 One job
-
-If the requirement has both pay and place, write two sentences. The dry run in this chapter is one sentence about place only. The edge is one long line that contains place, pay, rate, and track. Pull classes from that and everything lands in version one, and you finish nothing. An app like Zomato does all of those. The lesson stops at one ticket. Name the rest on a version-two list. Do not make the classes yet.
-
-Write the actor too. The customer places. The restaurant in this sentence is a location, not an actor, until it accepts. In the dry run the actor is the customer and the method place belongs to that story. The edge is turning the system into the actor: System places the order. Then a class named System appears and does everything. Refuse that. An actor is someone with a goal. The customer wants an idli. The system has no goal. It is the machine.
-
-## 2. The list program
-
-NounPick prints four words: customer class, place method, quickly skip, order class. This is a small dictionary, not a tool that understands a whole language. It is not NLP from Zomato. You check your rule against the expected lines. A new noun means adding a name to the if. An unknown word stays a skip.
-
-### 2.1 Four lines
-
-The program dry run is a fixed array: customer, place, quickly, order. kind() calls customer and order a class, place a method, and quickly a skip. The output is four lines in that order. The edge is capital Customer. equals is case sensitive, so Customer would become a skip. The lesson inputs are lower case. In an interview, say normalise case before the lookup, or the same noun becomes a skip. Version one does not normalise, so the edge stays visible.
-
-The dictionary is small on purpose. dish and restaurant are classes inside kind(), and they are not in this run's array. Do not treat the four-line dry run as the full list. The edge is calling a word the program never saw a class, with no sentence behind it. Sentence first, then lookup. A menu in an app like Zomato is long. The lesson shows the rule with four words. If you add a word, the expected output changes too. Do not edit the array quietly.
-
-This program calls a noun a class, a verb a method, and quickly a skip.
+The sentence is scanned for nouns and verbs. Quickly is skipped. Place stays a method.
 
 ```java NounPick.java run
 public class NounPick {
@@ -71,23 +54,7 @@ quickly skip
 order class
 ```
 
-### 2.2 What skip means
-
-Skip does not mean the word is useless. The dry run does not turn quickly into a class. The edge is speed becoming a number in version two, such as minutes 20. That can be a field on Restaurant or Order, not a separate class named Fast. If you build a Fast class, one order has two objects and no link. Skip first, and if you need it later, make a field. An app like Zomato shows an ETA. The lesson does not keep an ETA yet.
-
-A method candidate can also wait if it is not version one's job. Cancel is not in the sentence. The dry run calls place a method and does not put cancel in the array at all. The edge is turning cancel into a class now. Cancel is a verb. If it arrives later, it will be Order.cancel(), not a Cancel class. In an interview, say verbs become methods on the noun they change. Place changes the order. So the method lives on the order, not on a separate system.
-
-## 3. The first ticket
-
-Now pick two classes from the candidates that actually hold data. PlateItem keeps a name and a price. FoodTicket keeps an id and a plate. The dry run is order 12 idli 40. A restaurant string is not in this program, because it has no method. This is not a bill from Zomato. One ticket is the whole system for version one.
-
-### 3.1 Idli at 40
-
-The DeskOrder dry run is one line. A PlateItem idli at 40 is created. FoodTicket 12 keeps that plate in a field, so this is an association, not only a parameter. line() returns order 12 idli 40. The edge is price 0. The program does not reject 0. On paper, idli 0 would still print. Version two can add a gate, such as no ticket when price <= 0. Version one shows that the object graph is small and honest.
-
-Two plates on one ticket are not in this program. The multiplicity right now is 1 ticket to 1 plate. The dry run shows one id and one name. The edge is adding a second idli with no list. The second price overwrites the first and 40 disappears. If the requirement says one dish, 1 is correct. Many dishes later become 1..* and a list appears. An app like Zomato keeps many dishes on one order. The lesson stops at one dish so the graph stays clear.
-
-This program prints order 12 idli 40 from one plate and one ticket.
+The desk places one order. The line is order 12, dish idli, price 40.
 
 ```java DeskOrder.java run
 class PlateItem {
@@ -130,183 +97,90 @@ public class DeskOrder {
 order 12 idli 40
 ```
 
-### 3.2 Field or class
+Read customer class, place method, quickly skip, order class. That is the first program. The second program places order 12 for idli at 40. The id is the order's identity. The dish and the price are fields, not a second class stuffed into the print by accident. If the sentence later says the kitchen accepts the order, accept is another method. It is not a new noun.
 
-Do not make price a class. In the dry run, 40 is a field on PlateItem. It has no methods, only a value. The edge is a Money class with no method, only a wrapped int. That is an extra file. A Money class earns a reason when you must convert currency. Right now there is one unit. In an interview, say the rule: data with behaviour becomes a class, and data alone becomes a field. 40 is data alone. place is behaviour, so it is a method.
+An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
 
-The id is a field too, not a class. In the dry run, 12 sits on the ticket. The edge is building an Id class and writing UUID logic now. Version one uses the literal 12 so the output stays stable. A generator can arrive later. An app like Zomato creates real ids. The lesson id 12 is locked. If you use a random id, the expected line will not match. The first ticket in a design should be boring and fixed.
+## Dry run
 
-## 4. The version-two list
+Keep the nouns customer, order, and dish. Keep the verb place as a method. Drop the adverb quickly because it is not data. The ticket from that cut is order 12 for the dish idli at price 40. The id is the identity of that one order. The dish name and the price are fields on it. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
 
-Version one ends at order 12 idli 40. Payment, map, rating, and coupon are names for version two. Do not make their classes yet. This is not a roadmap from Zomato. It is the lesson boundary. Saying the boundary is part of the design. Without a boundary you will write gateway code and the ticket will never print.
+## Common mistakes
 
-### 4.1 Write the name, not the class
-
-The dry run of the list is four names: payment, map, rating, coupon. There is no constructor. The edge is writing a Payment class anyway because an interview mentioned a gateway. That class has no input from this sentence. It is a guess. An app like Zomato uses a gateway. Write it as version two and keep order 12 idli 40 as the proof of version one. The proof should stay small.
-
-Treating a coupon as a dish is wrong. In the dry run the plate price is 40, and there is no coupon of minus 10. The edge is printing price 30 with no coupon object, then explaining it later. An interviewer will ask for the source. 40 came from the field. 30 came from nowhere. Do not write it. Version two can make a coupon a class or a field when the requirement says so. Right now 40 is the truth.
-
-### 4.2 The next problems
-
-Parking, booking, a lift, a split, a cache, a board, and a vending machine will open the same way. The dry run here was order 12 idli 40. There you will see one car, one seat, one floor. The edge is carrying a Payment class into the next chapter because the name was on this list. Each chapter has a new sentence. Do not copy the old version-two list. A coupon from the Zomato lesson does not belong in a parking lot.
-
-Close with three lines. Nouns were class candidates, place was a method, and quickly was a skip. The first object graph printed order 12 idli 40. Payment stayed a name. That is the first minute of the interview. After that, add a pattern when two algorithms show up. One place is enough for now. Do not read input from the keyboard. Keep the fixed id 12 so the trace matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Nouns are class candidates. The verb place is a method. Quickly is a skip. | Cut the sentence before you code.
-line: The lookup prints customer class, place method, quickly skip, and order class. | A small dictionary, not a language tool.
-line: The first ticket prints order 12 idli 40. | One plate, one ticket.
-line: A price of 40 is a field, not a Money class. | Data alone stays a field.
-line: Payment, map, rating, and coupon stay names until version two. | No constructor yet.
-line: A second dish needs a list, or the price 40 is overwritten. | Multiplicity is 1 for now.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Making a class called Quickly.
+- Making one class called System that places, cooks, and prints.
+- Losing the price because it was a number, not a fancy noun.
+- Starting with a database table before the sentence has nouns.
 
 ## Summary
 
-- **1. Cutting the sentence.** Dry run on the sentence: underline customer, order, dish, and restaurant. Circle places. Cross out quickly. An underline goes toward a class. A circle goes toward a method. A cross is a skip. The edge is treating order as both a verb and a noun. In this sentence order is a noun and places is the verb. If you create an Order() method and an Order class, the names collide. Keep the class Order and the method place. In an app like Zomato, order is a noun. The lesson does the same.
-- **2. The list program.** The program dry run is a fixed array: customer, place, quickly, order. kind() calls customer and order a class, place a method, and quickly a skip. The output is four lines in that order. The edge is capital Customer. equals is case sensitive, so Customer would become a skip. The lesson inputs are lower case. In an interview, say normalise case before the lookup, or the same noun becomes a skip. Version one does not normalise, so the edge stays visible.
-- **3. The first ticket.** The DeskOrder dry run is one line. A PlateItem idli at 40 is created. FoodTicket 12 keeps that plate in a field, so this is an association, not only a parameter. line() returns order 12 idli 40. The edge is price 0. The program does not reject 0. On paper, idli 0 would still print. Version two can add a gate, such as no ticket when price <= 0. Version one shows that the object graph is small and honest.
-- **4. The version-two list.** The dry run of the list is four names: payment, map, rating, coupon. There is no constructor. The edge is writing a Payment class anyway because an interview mentioned a gateway. That class has no input from this sentence. It is a guess. An app like Zomato uses a gateway. Write it as version two and keep order 12 idli 40 as the proof of version one. The proof should stay small.
-- **5. Edge.** Order is a noun. Keep the method name as place.
+- Nouns become classes. Verbs become methods. Adverbs are skipped.
+- customer, order, and dish stay. quickly goes.
+- place is a method, not a class.
+- The first ticket is order 12, idli, 40.
+- A class needs fields or methods. A bare name is not a design.
 
-## Practice Questions
+## Practice
 
-1. What are the nouns and the verb in the sentence?
-
-:::answer
-**Answer:** The nouns are customer, order, dish, and restaurant. The verb is places. Quickly is a skip.
-
-1. Underline the nouns.
-2. Circle places.
-3. Cross out quickly.
-4. Do not turn Order into a method.
-
-**Edges:** Order is a noun. Keep the method name as place.
-:::
-
-2. What are the four lines from NounPick?
+1. Which word is skipped?
 
 :::answer
-**Answer:** customer class, place method, quickly skip, order class.
-
-1. Do not change the array order.
-2. customer and order are classes.
-3. place is a method.
-4. quickly is a skip.
-
-**Edges:** A capital Customer becomes a skip.
+quickly. It is not a noun and not a verb you can put on a class.
 :::
 
-3. What does the first ticket print?
+2. What is the first ticket?
 
 :::answer
-**Answer:** order 12 idli 40. The plate is a field, and the ticket links to it.
-
-1. Build a plate idli at 40.
-2. Link ticket 12 to it.
-3. Print one line.
-4. Keep a price of 0 as a version-two gate.
-
-**Edges:** A second idli with no list overwrites 40.
+order 12, dish idli, price 40.
 :::
 
-4. Why is price not a class?
+3. What is place?
 
 :::answer
-**Answer:** 40 is only data. There is no behaviour, so it is a field.
-
-1. Keep 40 on the plate.
-2. Do not open a Money class.
-3. Stop if there is no convert reason.
-4. Leave place as the method.
-
-**Edges:** Wrapping an int alone is an extra file.
+A method. The noun is order. The verb is place.
 :::
 
-5. Which names sit in version two?
-
-:::answer
-**Answer:** Payment, map, rating, and coupon. They have no constructor yet.
-
-1. Write the four names.
-2. Do not create a class file.
-3. Keep ticket 12 as the proof.
-4. Do not invent a coupon of 30.
-
-**Edges:** A gateway guess is not in the sentence.
-:::
-
-6. Why can the restaurant class drop in version one?
-
-:::answer
-**Answer:** It has no method in this lesson. It was a candidate, not a final class.
-
-1. See restaurant in the sentence.
-2. Look for a method.
-3. If none, keep a string or drop it.
-4. Do not drop the dish. It has a price.
-
-**Edges:** A file for every noun produces fifty classes.
-:::
-
-## Assignment
-
-Write the sentence: a customer places an order for one dish at a restaurant. List the nouns, the verb, and the skip separately. Then in Java, print the line order 12 idli 40 from a PlateItem idli at 40 and a FoodTicket 12. Do not create a Payment class. Do not read from the keyboard. Keep the public class name the same as the file name. This is not a Zomato schema.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-How do a noun and a verb become a class?
+How do you cut a sentence?
 ---
-A noun is a candidate. Customer, order, dish, and restaurant are candidates. The verb places is a method. Quickly is an adverb, so it is a skip. A class becomes final when it has data or behaviour.
-
-Restaurant has no method, so it can drop in version one. A dish has the price 40, so it stays a class.
+Underline nouns and verbs. Drop adverbs and adjectives unless they are real data, like a price.
 :::
 
 :::qa
-What does NounPick prove?
+Why is dish a class or a field?
 ---
-It is a small dictionary. The lines are customer class, place method, quickly skip, and order class. It is not a tool that understands language.
-
-A capital Customer becomes a skip because equals is case sensitive. Sentence first, then lookup. This is not NLP from Zomato.
+In this lesson the ticket stores the dish name and the price on the order. If dishes later have their own menu rules, dish earns its own class. Say which version you are in.
 :::
 
 :::qa
-What is the first object graph?
+What did NounPick print for quickly?
 ---
-A PlateItem idli at price 40, and a FoodTicket 12 that keeps the plate in a field. The output is order 12 idli 40. That is an association.
-
-A price of 0 is not rejected yet. A second dish with no list overwrites the first price. The multiplicity is 1 for now.
+skip. That word does not become a type. The printed line is the rule on one input. The printed line is the rule on one input.
 :::
 
 :::qa
-Why not make price a class?
+What is the id for?
 ---
-40 is only a number. It has no method. The field stays on the plate. A Money class belongs when you must convert currency.
-
-Wrapping an int alone is an extra file. Data with behaviour is a class. place is a method, and 40 is a field.
+Identity. Order 12 is one order. A second place would be another id. The printed line is the rule on one input.
 :::
 
 :::qa
-What do you keep on the version-two list?
+What is the next class after this cut?
 ---
-Payment, map, rating, and coupon. Write the names. Do not write a constructor. The sentence did not say pay.
-
-Do not turn the price into 30 with a coupon. 40 came from the field. 30 has no source. A gateway is a guess.
+Only a noun the sentence still needs. Do not add a Manager because the list looks short. The printed line is the rule on one input.
 :::
 
-:::qa
-How does this rule apply to the next design problems?
----
-Each problem will open with one sentence and one trace. Parking gets one car, booking gets one seat. The payment from this chapter is not copied into those chapters.
+## Problems
 
-Add a pattern when two algorithms show up. Nouns and one output come first. Keep id 12 fixed.
-:::
+Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
