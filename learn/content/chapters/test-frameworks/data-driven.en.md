@@ -134,7 +134,7 @@ line: One method runs three cases. | One method, three cases.
 line: The cases are 100, 0, and 10. | 100, 0, and 10.
 line: The middle fail does not stop the loop in this model. | The middle fail does not stop the loop.
 line: I did not import a parameterized test annotation. | No parameterized annotation import.
-line: Each row brings its own expected result. | Each row brings its own expected result.
+line: Each row brings its own expected result.
 line: A real runner may stop. This model continues. | A runner may stop. This model continues.
 :::
 
@@ -146,6 +146,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. One method.** If you write three methods, a multiply bug is fixed in three places. In the loop it is one place. A hundred Zomato items make the copy impossible. Three rows let you feel that. The data is in a separate array. The logic is in the loop. The data folder of the framework was this idea. Here the array is the model of that folder. The annotation would be CsvSource. You do not write it because the import would break. The concept-model comment is enough. In an interview say: one method, three rows, I did not import JUnit.
 - **3. How many rows.** The three rows are three questions: a normal multiply, a zero qty, and a small multiply. You do not need a row for every Zomato dish. Equivalence: one representative. 25 and 4 are the normal class. 0 is a different class because the total is 0. 5 and 2 are a second sample of the same normal class, there to show the loop, not a new rule. A fourth normal row teaches nothing new. That is why three. If homework has a new rule, add a new row in a new class. Do not grow the old three.
 - **4. Before parallel.** The next chapter will join two results in a fixed order. The data rows here are three and sequential. Parallel can run them together. A shared array will break. Two Zomato orders need a lock when they write one list. You are not learning the lock now. You are learning that the model will not race. First the three lines are stable. Then two results sit in an array and print. No thread. That is the next page.
+- **5. Edge.** Write that the model continued when the difference matters.
 
 ## Practice Questions
 

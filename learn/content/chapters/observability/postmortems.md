@@ -119,9 +119,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Blameless.** Agar likho 'X ne galat button dabaya' to log chhupayenge. Likho kaun sa guard missing tha, jaise review ya flag. Template blameless true rakhta hai. Naam nahi hai. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **2. Timeline and impact.** Template teen shabd deta hai, timestamps nahi. Timestamps aapki incident notes se aayenge. Yahan koi 14:02 UTC nahi hai kyunki koi incident nahi hua. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
-- **3. Action items.** Action item mein teen cheezein: kaun (role), kab (date aapki), aur check kya hai. Bina check ke item kabhi khatam nahi hota. Sample mein placeholder words hain, asli calendar date nahi. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the template.** JSON title demo checkout template, blameless true, impact instruction, timeline teen words, action_items teen words. Example output no revenue number, no real date. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+- **2. Timeline and impact.** Template teen shabd deta hai, timestamps nahi. Timestamps aapki incident notes se aayenge. Yahan koi 14:02 UTC nahi hai kyunki koi incident nahi hua. Pehle span aur trace ka farak bolo, phir file padho. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+- **3. Action items.** Action item mein teen cheezein: kaun (role), kab (date aapki), aur check kya hai. Bina check ke item kabhi khatam nahi hota. Sample mein placeholder words hain, asli calendar date nahi. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna.
+- **4. Read the template.** JSON title demo checkout template, blameless true, impact instruction, timeline teen words, action_items teen words. Example output no revenue number, no real date.
+- **5. Edge.** Button wala sentence mat likho.
 
 ## Practice Questions
 

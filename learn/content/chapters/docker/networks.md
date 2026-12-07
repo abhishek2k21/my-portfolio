@@ -129,6 +129,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Publish.** -p 8080:80 har interface pe 8080 khol sakta hai. Laptop ke doosre machines bhi aa sakte hain agar firewall na roke. -p 127.0.0.1:8080:80 sirf us machine ke loopback pe kholta hai. Demo ke liye loopback safer hai. Production mein reverse proxy aksar 80 ya 443 sunta hai aur container tak andar ke network se jaata hai, host pe app port publish kiye bina. Woh baad ka design hai. Abhi -p ko samjho: yeh DNS naam nahi hai. Yeh host ka socket hai.
 - **3. Inspect aur debug.** docker network inspect demo-net ke Containers object mein naam aur IP hote hain. Agar api list mein nahi, to woh network pe nahi hai. docker network connect demo-net api baad mein jod sakta hai, recreate ke bina. Disconnect alag karta hai. Running container ko move kar sakte ho. Phir bhi naye run mein --network likhna better hai taaki compose ya script bhool na jaaye. Inspect ka IP example hai. Use config mein copy mat karna.
 - **4. Galat assumption.** Log inspect se IP copy karke application.properties mein daal dete hain. Agli deploy pe IP badal jaata hai aur app toot jaata hai. Env variable API_BASE=http://api:8080 rakho. Woh naam network ke saath chalta hai. Properties file image mein bake karke IP rakhna dono galtiyan ek saath hain: layer mein environment, aur unstable address. Runtime -e use karo. Sample mein APP jaisa naam kaafi hai. Koi real service discovery product yahan required nahi.
+- **5. Edge.** Laptop un naam ko nahi jaanta. Use publish chahiye.
 
 ## Practice Questions
 

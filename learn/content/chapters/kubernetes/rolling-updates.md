@@ -159,6 +159,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Commands.** kubectl rollout status deployment/web exit 0 tab deta hai jab available ho. Script mein yeh wait useful hai. Timeout laga sakte ho. Bina timeout ke woh atke rollout pe ruk sakta hai, jo theek hai debug mein aur bura CI mein. get rs do rows dikhata hai, ek purani desired 0 ki taraf, ek nayi desired 3. Pods ke naam ka hash alag hota hai. Purane hash wale kam hote jaate hain. Naye badhte hain. Yahi rolling dikhta hai.
 - **3. Image change.** kubectl set image deployment/web web=web:1.4 template badalta hai aur rollout shuru karta hai. File mein bhi tag badlo, warna agli apply purana tag wapas le aayegi. Source of truth file hai, jaise replicas mein tha. set image emergency ho sakta hai. Uske baad commit karo. latest tag har apply pe naya ho sakta hai agar pull policy Always ho. Pin karo. Digest sabse tight hai. Sample web:1.3 se 1.4 ka idea dikhata hai.
 - **4. Safe release.** Release se pehle history dekho, current revision likho. Phir apply. Phir status. Fail ho to undo us number pe. Yeh chhota runbook hai. Company ka release calendar yahan nahi hai. Aap local pe nginx ya demo image se yahi practice kar sakte ho. Do tags chahiye. Ek hi tag ho to rollout dikhai nahi dega. Dusri image ka alag repo bhi chalega, jaise nginx:1.27 se nginx:1.26, sirf practice ke liye.
+- **5. Edge.** Readiness fail poori release rok sakti hai. Woh safety hai jab app kharab ho.
 
 ## Practice Questions
 

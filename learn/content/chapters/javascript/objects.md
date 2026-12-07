@@ -119,10 +119,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: An object is a group of keys and values. | Object keys aur values ka group hai.
 line: Use brackets when the key is a variable. | Key variable ho to bracket.
-line: const blocks the name, not the fields. | const naam rokta hai, fields nahi.
+line: const naam rokta hai, fields nahi.
 line: In a method call, this is the object before the dot. | Method call mein this dot se pehle wala object hai.
-line: A naked call drops this. | Nangi call this gira deti hai.
-line: find returns the same object, not a copy. | find wahi object deta hai, copy nahi.
+line: Nangi call this gira deti hai.
+line: find wahi object deta hai, copy nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -133,6 +133,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Method aur this.** add(count) { this.items += count; return this.items; } method hai. cart.add(2) pehle items 0 mein 2 jodta hai aur 2 return karta hai. Doosri call 1 jod kar 3 deti hai. this.items likhna zaroori hai. Sirf items likhoge to woh parameter ya bahar ka naam dhundhega, field nahi. Sample 2 aur 3 print karti hai. Method shorthand arrow nahi hai. Arrow hota to this cart na hota. Functions chapter ne yahi kaha tha. Method ko normal function rakho.
 - **3. Nesting.** const order = { id: "A1", items: [{ name: "idli", price: 40 }, { name: "dosa", price: 80 }] }. order.items array hai. order.items[0].price 40 hai. map: order.items.map((item) => item.price) [40, 80] deta hai. Optional chaining item?.price missing item pe undefined deti hai, throw nahi. ?. aur ?? operators chapter se jude hain. ?. null ya undefined pe ruk jata hai. price 0 pe rukta nahi, kyunki 0 nullish nahi. Yahan bhi ?? aur ?. ka farak yaad rakho.
 - **4. Naam aur structure.** id, qty, price jaise chhote nouns rakho. data, info, temp mat rakho. Woh kuch nahi kehte. Boolean field isPaid ya paid rakho, flag nahi. Method verb rakho: add, total, rename. Field aur method ka farak call se dikhta hai: order.id value hai, cart.add(1) kaam hai. Dono ko ek jaise naam mat do. Sample cart.items field hai aur add method hai. Padhne wala dot ke baad turant samajh jata hai. Yahi naming baad ke class chapter mein constructor ke fields banegi.
+- **5. Edge.** Space wali key dot se nahi padhi jati.
 
 ## Practice Questions
 

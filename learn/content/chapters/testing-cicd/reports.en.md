@@ -125,6 +125,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The source.** There are three files. The Jenkinsfile is a command. tests.yml is a command. The result json is counts. None of them is a Zomato pipeline. If a report says Jenkins produced 1 fail, that is a lie. Jenkins did not run. Actions did not run. You wrote the json. The source name should be the result json. The company name is not the source.
 - **3. The row.** A safe row: tests 12, failed 1, skipped 0, source the lesson json, label lesson assumption, tool not started, not a Zomato suite. Put derived 11 pass in a separate clause. Test name not in file. Say that and stop. Do not add down. Do not add an owner. Do not add Jenkins. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 - **4. Remember.** One minute: 12, 1, and 0 are a lesson assumption. Skip is not pass. The name is not in the file. It is not a Zomato suite. Jenkins did not give these numbers. The tool did not start. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
+- **5. Edge.** 12 is not part of the pyramid picture.
 
 ## Practice Questions
 

@@ -213,6 +213,7 @@ Farak syntax ka hai aur thoda model ka. Maven XML aur ek lamba fixed lifecycle m
 - **3. Gradle.** Gradle mein bhi ek build file hoti hai, aksar `build.gradle`.
 - build tool classpath banata hai aur ek command se compile, test, package karta hai. Coordinate `group:artifact:version` hai. `1.0.0` release hai. `1.0.0-SNAPSHOT` abhi hil raha hai. Maven XML bolta hai, Gradle script. Dono ka folder `src/main/java` hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Ek nayi library aate hi haath se classpath kyun tootne lagti hai?

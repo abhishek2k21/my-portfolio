@@ -125,8 +125,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Rule parts.** The interval says how soon the rule runs again. The window says how much time of data it looks at. The sample uses 1m and 5m so you see the difference: the check can be faster than the window is long. This is not a measured latency. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
 - **2. Actionable.** An alert is useful when a person knows the next step. The message should include a link to the filter, not only the word error. A runbook, a written next step, is in a later course. Here you have the shape of the rule. The docs link is there so you can check a field name yourself.
-- **3. Tune without drama.** When you change a threshold, change one number, not the interval and the filter together. Otherwise you cannot tell what helped. Write the reason in one line: demo noise was high. There is no before-after percent here. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
-- **4. Read the JSON.** The JSON has a name, consumer alerts, a schedule interval, and params: index, filter, threshold, and window. The example output says the rule shape was accepted, it did not fire, and 20 is a lesson choice. There is no active alert id. The docs link is there so you can check a field name yourself.
+- **3. Tune without drama.** When you change a threshold, change one number, not the interval and the filter together. Otherwise you cannot tell what helped. Write the reason in one line: demo noise was high. There is no before-after percent here.
+- **4. Read the JSON.** The JSON has a name, consumer alerts, a schedule interval, and params: index, filter, threshold, and window. The example output says the rule shape was accepted, it did not fire, and 20 is a lesson choice. There is no active alert id.
+- **5. Edge.** It was chosen because it is round.
 
 ## Practice Questions
 

@@ -329,7 +329,7 @@ Logical order is what the result means. The engine may use an index and do less 
 - **3. IN, BETWEEN, LIKE, and IS NULL.** `city IN ('Delhi','Pune')` means either of those two.
 - **4. DISTINCT, ORDER BY, LIMIT, OFFSET.** `DISTINCT name` collapses two Anand rows into one.
 - **5. Logical order of a query.** The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
-- `WHERE` does not keep unknown. Do not write `= NULL`. `AND` drops a row on unknown when the other side is not true. `LIMIT` cuts after the sort.
+
 ## Practice Questions
 
 1. Why is `city = 'Delhi' AND veg = 1` only id 1 in the sample? Why does Spice drop?

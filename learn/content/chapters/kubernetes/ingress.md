@@ -143,6 +143,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Path types.** Prefix /api /api/menu ko match karta hai aur /apiary ko bhi match kar sakta hai kuch versions mein, kyunki prefix string hai. Naye rules /api ko path segment ki tarah treat karte hain taaki /apiary na chhute. Behavior version pe depend karti hai. Isliye path ko /api/ trailing slash ke saath sochna aur test karna zaroori hai. Exact /api sirf /api hai, /api/menu nahi. API ke liye Prefix zyada useful hai. Sample Prefix hai. Apne controller ke docs se ek example chalao, yaad se assume mat karo.
 - **3. TLS briefly.** spec.tls hosts aur secretName leta hai. Secret type kubernetes.io/tls hota hai, tls.crt aur tls.key ke saath. Key ko git mein mat daalo. Cert-manager jaisa tool baad mein cert bana sakta hai. Sample is complexity ko chhodta hai. Interview mein itna bolo: Ingress TLS terminate kar sakta hai controller pe, phir Service tak HTTP ho sakta hai andar. End-to-end TLS alag design hai. Dono ko ek mat kaho.
 - **4. Kya yaad rakho.** Interview ka ek minute: client host aur path bhejta hai, controller rule padhta hai, Service ready pods pe bhejti hai, pod answer deta hai. Chaar actors. Ingress akela kuch nahi sunta. Service L4 hai, Ingress L7. Dono chahiye jab bahar se HTTP aaye. Sirf cluster ke andar ho to Ingress ki zaroorat nahi, Service kaafi hai. Sample bahar ke host ko dikhata hai isliye Ingress hai.
+- **5. Edge.** Path /api container port 8080 nahi hai.
 
 ## Practice Questions
 

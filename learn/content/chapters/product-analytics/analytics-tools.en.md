@@ -116,8 +116,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Mixpanel as events.** Mixpanel is useful when the event name matches the plan. order_placed stays the same. The funnel stays the same ordered steps. The cohort stays the same sign_up week. The tool does not invent a number. It shows your data when you have data. Do not paste an assumption on a chart as if it were a real company result.
 - **2. Google Analytics as pages.** GA4 measures pages and sessions, and recommended events too. A product funnel often feels more direct in an event tool such as Mixpanel. Both can exist together. There is no property id here, because that is like an account id and we do not invent one. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing.
-- **3. Concept, not a login.** We are not attaching a screenshot, because it would contain a live number we did not measure. Concept names and docs are enough. When you log in, the number will be yours. Do not paste an assumption on a chart as if it were a real company result. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the note.** The text note writes the two tools' roles and says no dashboard number. The example output is concept only. The docs links are above. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. Concept, not a login.** We are not attaching a screenshot, because it would contain a live number we did not measure. Concept names and docs are enough. When you log in, the number will be yours. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **4. Read the note.** The text note writes the two tools' roles and says no dashboard number. The example output is concept only. The docs links are above. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing.
+- **5. Edge.** The tool does not invent a number when there is no data.
 
 ## Practice Questions
 

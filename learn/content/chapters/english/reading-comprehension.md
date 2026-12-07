@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "The point of this note is that the rollout is paused". Note ka point: rollout ruka hai. Poora note mat padh ke sunao.
-- **2. Line kaise banti hai.** Teen sawal pehle likho.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will read every word aloud and hope the point appears" mat bolo. "The point is that the rollout is paused until Friday" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

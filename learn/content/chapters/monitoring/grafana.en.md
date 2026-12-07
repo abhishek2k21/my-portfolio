@@ -120,8 +120,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Dashboard and panel.** A dashboard JSON has a title, a timezone, a schemaVersion, panels, and time. schemaVersion 39 is a number of Grafana's model, not your data. panels [] means no chart. This is a starter. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 - **2. Datasource.** In this setup Grafana does not store the metrics itself. It asks Prometheus. A datasource is a connection. A uid such as PROM is a placeholder name. The empty sample leaves the uid out so you do not connect with a fake uid. Treat the number as a lesson line, not a live scrape, because no server was scraped here.
-- **3. Time range.** now-1h means the previous hour according to the viewer. It is a choice of query window. The file does not say how many requests arrived in that hour. There is no sparkline value. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the JSON.** The JSON is strict. panels is an empty array, not null. The example output says panels are empty and there is no series value. Do not treat schemaVersion as your data. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. Time range.** now-1h means the previous hour according to the viewer. It is a choice of query window. The file does not say how many requests arrived in that hour. There is no sparkline value. The output below is an example.
+- **4. Read the JSON.** The JSON is strict. panels is an empty array, not null. The example output says panels are empty and there is no series value. Do not treat schemaVersion as your data.
+- **5. Edge.** Many panels make refresh expensive.
 
 ## Practice Questions
 

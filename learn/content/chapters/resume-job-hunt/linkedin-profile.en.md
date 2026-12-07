@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Headline: SDET, checkout and API tests, Pune. | Headline: SDET, checkout and API tests, Pune. Seeking opportunities is empty.
+line: Headline: SDET, checkout and API tests, Pune. Seeking opportunities is empty.
 line: I will not paste the whole resume into About. | Use this with a teammate or a manager.
 line: The headline fits in one line on a phone. | Use this outside, with a driver, a shop, or a stranger.
 line: I will rewrite the headline tonight and stop. | Use this at home, with family or the people you live with.
@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** About: role, one result, what you are looking for.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Seeking opportunities in a reputed organisation". Keep "SDET. Checkout and API tests. Pune. Open to product companies".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

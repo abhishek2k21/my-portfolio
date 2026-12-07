@@ -137,7 +137,7 @@ line: Round robin on 10 requests and 3 servers prints 4 3 3. | 10 requests aur 3
 line: Least connections picks index 1 when the open jobs are 2, 0, and 1. | Open jobs 2, 0, aur 1 hon to least connections index 1 chunta hai.
 line: I remove a dead machine before I count the split. | Main split ginne se pehle dead machine hata deta hoon, kyunki warna error bhi count ho jaata hai.
 line: Sticky is for a local session, not the default. | Sticky local session ke liye hai, default nahi.
-line: These counts are a lesson assumption, not a private traffic split. | Yeh counts lesson assumption hain, koi private traffic split nahi.
+line: Yeh counts lesson assumption hain, koi private traffic split nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -148,6 +148,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Round robin.** Paper pe teen khane banao, 0, 1, aur 2. Har request pe agli khane mein ek danda lagao, teesri ke baad wapas pehli pe. Das dande ke baad 4, 3, 3 dikhega. Agar aapko 5, 5, 0 aaye, aapne do servers ko alternate kiya aur teesre ko bhool gaye. Program wahi danda lagata hai, HashMap se nahi, ek int array se. Output mein spaces hain: 4 space 3 space 3. Extra word mat expect karo.
 - **3. Least connections.** Dry run seedha hai. pick = 0 se shuru karo, open 2. i = 1 pe open 0 hai, jo 2 se chhota hai, isliye pick = 1. i = 2 pe open 1 hai, jo 0 se chhota nahi hai, isliye pick 1 hi rehta hai. Print 1. Agar aapne 2 print kiya, aapne last index return kar diya, minimum nahi. Agar aapne 0 print kiya, aapne pehli machine ko hamesha jeetne diya. Dono galatiyan loop ki condition bhoolne se aati hain.
 - **4. Health aur stickiness.** Socho round robin ki teen machines mein se index 1 dead ho. 10 requests ab 0 aur 2 pe bantengi. 5 aur 5, ya 6 aur 4, is baat pe depend karega ki aap dead index ko loop mein skip kaise karte ho. Is chapter ka program dead machine nahi ginta, taaki 4 3 3 wala output saaf rahe. Aap practice mein skip khud karoge. Interview mein bolo: 'I remove unhealthy targets before I apply round robin.' Warna aap healthy count ko full fleet count se milaa doge.
+- **5. Edge.** Agar requests 9 hon to 3 3 3. Agar 11 hon to 4 4 3.
 
 ## Practice Questions
 

@@ -170,6 +170,7 @@ manager
 - **3. Polymorphism.** Polymorphism ka seedha matlab yahan yeh hai: ek reference type, kai object shapes.
 - variable ka type batata hai kaun si method call kar sakte ho. Object ki class batati hai kaun si body chalegi. Isi ko dynamic dispatch kehte hain.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `Bike` agar `fuel` na likhe to `new Bike().fuel()` kya return karega, aur kyun?

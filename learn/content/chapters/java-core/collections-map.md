@@ -179,6 +179,7 @@ Insertion order alag cheez hai. Woh sorted order nahi hai. Jo pehle `put` hua wo
 - **3. Walking the map.** Kabhi aapko har pair dekhna hota hai, ek jaani hui key nahi.
 - same key pe naya put purani value hata deta hai, aur HashMap ko seedha print mat karna, uska order pakka nahi hota.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Phone book mein `put` teen baar hota hai aur `size` 2 kyun hai?

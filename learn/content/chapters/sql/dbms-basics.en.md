@@ -312,9 +312,7 @@ A boolean on MySQL often shows up as `TINYINT` 0 or 1. Postgres has a real `BOOL
 - **3. Why a file ledger breaks.** The first subtracts `30` and writes `70`.
 - **4. Types and NULL.** SQLite is loose about types, but you should still keep a firm meaning for each column.
 - **5. DDL, DML, DCL, and TCL.** DDL (data definition language) changes shape: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`.
-- **6. MySQL and Postgres, the dialects a backend meets.** H2 runs the Java programs in this chapter.
-- a schema is the shape, an instance is the rows. Degree is columns. Cardinality is rows. The header row is not part of the cardinality.
-- a database is data, a DBMS is software, and SQL is the language. NULL is unknown. `= NULL` returns no rows. `IS NULL` does.
+
 ## Practice Questions
 
 1. What is the difference between a database, a DBMS, and SQL? What extra promise does an RDBMS make?

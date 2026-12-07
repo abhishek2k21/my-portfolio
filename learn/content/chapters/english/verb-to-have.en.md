@@ -96,7 +96,6 @@ line: I have two years of experience. | You hold two years of experience. Do not
 line: I have a blocker on the refund test. | Use this with a teammate or a manager.
 line: I have the booking on my phone. | Use this outside, with a driver, a shop, or a stranger.
 line: We have milk, but we do not have bread. | Use this at home, with family or the people you live with.
-line: I have two years of experience. | Experience is something you hold. It is not a meal in progress. Have is the verb. Am having is the wrong shape.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Do you have the receipt? | Ask this back so the other person has a turn.
 line: I have a question about the refund. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** I have, you have, we have, they have.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I am having two years of experience". Keep "I have two years of experience".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

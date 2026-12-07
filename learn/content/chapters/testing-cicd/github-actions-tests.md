@@ -130,6 +130,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Kya nahi.** Workflow mein token nahi hai. env block nahi hai. Yeh jaan boojh kar hai. Google ka key is lesson mein nahi aata. Agar koi env SECRET jode, aap hataate ho. sh ya run ke andar curl bhi nahi. Network band hai. Example output mein no secret likho. Jenkins wali file bhi secret-free thi. Dono ko waise hi rakho.
 - **3. Padhna.** Upar se neeche. name, on, jobs, verify, runs-on, steps, checkout, unit. Google ka extra matrix yahan nahi hai. Matrix jodoge to kai OS ka claim ban jaayega. Ek runner label kaafi hai, aur woh bhi text hai. Aap har key ka kaam ek line mein bol sakte ho. Yahi padhna hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 - **4. Yaad.** Char checks. Indent do spaces. Command mvn -B test. Koi secret nahi. State not run. Google story hai. Source yaml hai. Runner nahi hai. Itna Actions chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+- **5. Edge.** checkout action code layega jab runner ho.
 
 ## Practice Questions
 

@@ -123,8 +123,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. What you save.** Log yeh nahi kehta ki aapne kaam kar liya. Saved file kehti hai. Agar pipeline ke end pe koi jar, zip, ya report archive nahi hoti to agli stage ke paas rakhne ko kuch nahi hota. Demo order service mein socho ki app.txt wahi receipt hai jo aage jayegi. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
 - **2. archiveArtifacts.** archiveArtifacts artifacts: 'build/app.txt' Jenkins ko woh relative path archive karne ko kehta hai. Path workspace ke andar hona chahiye. Galat folder likh doge to step ko file nahi milegi. Default yeh hai ki koi match na ho to build fail ho, jo ek acchi gate hai. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
-- **3. What not to archive.** Artifact mein password file, key, ya customer export mat daalna. Archive aksar team download kar sakti hai. Jo bhi pattern mein aa gaya woh save ho jaata hai. Pattern ko chhota rakho: ek jar ya ek report. Poora home directory mat archive kar dena. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
-- **4. Read the sample.** Stage ka naam Package hai. Steps mein pehli line file banati hai aur doosri archive karti hai. Dono ek hi stage mein hain taaki beech mein koi aur stage file ko na hata de. Aap padhte waqt path build/app.txt ko dono lines mein dhoondho. Woh match hona chahiye. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
+- **3. What not to archive.** Artifact mein password file, key, ya customer export mat daalna. Archive aksar team download kar sakti hai. Jo bhi pattern mein aa gaya woh save ho jaata hai. Pattern ko chhota rakho: ek jar ya ek report. Poora home directory mat archive kar dena.
+- **4. Read the sample.** Stage ka naam Package hai. Steps mein pehli line file banati hai aur doosri archive karti hai. Dono ek hi stage mein hain taaki beech mein koi aur stage file ko na hata de. Aap padhte waqt path build/app.txt ko dono lines mein dhoondho. Woh match hona chahiye.
+- **5. Edge.** Same git sha bhi do alag files de sakta hai agar tool version badal gaya ho.
 
 ## Practice Questions
 

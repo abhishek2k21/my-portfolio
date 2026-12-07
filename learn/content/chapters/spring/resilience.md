@@ -1,16 +1,17 @@
 ---
+description: "Timeout, retry, aur circuit breaker ko ek chhota example se samjho, kyunki dheemi dependency poori service ko nahi rokni chahiye."
 title: "Resilience: timeout, retry, circuit breaker"
 slug: resilience
 section: spring
-description: "Timeout, retry, aur circuit breaker ko order 12 aur amount 100 se samjho, kyunki dheemi dependency poori service ko nahi rokni chahiye."
+
 tags: [timeout, retry, circuit-breaker]
 ---
 
 ## Introduction
 
-Resilience: timeout, retry, circuit breaker woh rule hai jo backend interview mein zor se bolna chahiye. Resilience ka matlab hai dependency fail ho to aapki service poori tarah na ruke, aur user ko clear failure ya limited fallback mile. Ek tasveer jo madad karti hai: door ki ghanti do baar bajao, teesri baar koi na khole to ghar ke bahar khade mat raho. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Resilience: timeout, retry, circuit breaker woh rule hai jo backend interview mein zor se bolna chahiye. Resilience ka matlab hai dependency fail ho to aapki service poori tarah na ruke, aur user ko clear failure ya limited fallback mile. Ek tasveer jo madad karti hai: door ki ghanti do baar bajao, teesri baar koi na khole to ghar ke bahar khade mat raho. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Timeout, Retry, Circuit breaker, Fallback. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: payment jaise unsafe call ko blind retry mat karo, warna amount 100 do baar kat sakta hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Timeout, Retry, Circuit breaker, Fallback. Jo edge notes mein rehni chahiye woh yeh hai: payment jaise unsafe call ko blind retry mat karo, warna amount 100 do baar kat sakta hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Timeout
 
@@ -20,7 +21,7 @@ Failure mode feature ka hissa hai. Timeout ke baad server ne kaam kar liya ho sa
 
 ### 1.1 Hamesha wait mat karo
 
-Hamesha wait mat karo ka matlab yeh hai. Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Hamesha wait mat karo ka matlab yeh hai. Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Hamesha wait mat karo poora nahi hota.
 
@@ -28,21 +29,21 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Bahut chhota time
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ki call ka total budget likha hua hona chahiye, code mein magic number chhupa nahi. Is walk ka naam Budget likho hai. Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Sirf connect timeout lagaoge to server se jud to jaoge lekin response ka wait infinite reh sakta hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Budget likho ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Sirf connect timeout lagaoge to server se jud to jaoge lekin response ka wait infinite reh sakta hai. Budget likho ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Retry
 
 Ek hi order ki kahani rakho. Retry wahi call dubara karta hai. Yeh tabhi safe hai jab doosri baar ka effect pehli baar jaisa ho. Hisaab ya status check zor se bolo. Order 12 ki read do baar fail hoti hai aur teesri baar amount 100 ke saath ok hoti hai. Amount 100 wala yeh concrete line hi Retry padhne ka matlab hai.
 
-Page band karne se pehle break bina dekhe bolo. Payment retry bina idempotency key ke do charge bana sakti hai. Phir success sample dobara bolo: order 12, amount 100, naam Retry. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye. Naam Retry ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Page band karne se pehle break bina dekhe bolo. Payment retry bina idempotency key ke do charge bana sakti hai. Phir success sample dobara bolo: order 12, amount 100, naam Retry. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Safe GET retry
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Safe walk mein order 12 aur amount 100 hai. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi Safe GET retry hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi Safe GET retry hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Retry ke beech thoda wait rakho, warna aap hi dependency ko aur bimaar kar doge. Amount 100 ko Safe GET retry ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Safe GET retry ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Retry ke beech thoda wait rakho, warna aap hi dependency ko aur bimaar kar doge. Amount 100 ko Safe GET retry ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Safe GET retry ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Safe GET retry ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java RetryThenOk.java run
 public class RetryThenOk {
@@ -67,23 +68,23 @@ tries 3 ok amount 100
 
 ### 2.2 Payment blind retry nahi
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ki pehli call timeout ho aur aap dubara bhejo, to 200 kat sakte hain. Right side pe naam Payment blind retry nahi likho. Payment retry tabhi karo jab server same key pe doosri charge na kaate. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 ki pehli call timeout ho aur aap dubara bhejo, to 200 kat sakte hain. Right side pe naam Payment blind retry nahi likho. Payment retry tabhi karo jab server same key pe doosri charge na kaate. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Unknown result ko success maan kar retry chhod dena bhi galat hai. Status alag se poocho. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Payment blind retry nahi samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Unknown result ko success maan kar retry chhod dena bhi galat hai. Status alag se poocho. Good input ke neeche bad input likho.
 
 ## 3. Circuit breaker
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Teen failures ke baad order 12 ki agli call skip hoti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Circuit breaker hai. Circuit breaker fail count dekhta hai. Limit ke baad woh thodi der call skip karta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Teen failures ke baad order 12 ki agli call skip hoti hai. Is walk ka naam Circuit breaker hai. Circuit breaker fail count dekhta hai. Limit ke baad woh thodi der call skip karta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Open circuit ko hamesha ke liye band mat chhodna. Ek trial call se dekho dependency wapas aayi ya nahi. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Circuit breaker ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Open circuit ko hamesha ke liye band mat chhodna. Ek trial call se dekho dependency wapas aayi ya nahi. Circuit breaker ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Failures ke baad open
 
-Reviewer poochta hai ki Failures ke baad open ek request pe kya badalta hai. Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Jawab sample se do, arrow wale diagram se nahi. Teen failures ke baad order 12 amount 100 ki call skip hoti hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Failures ke baad open ek request pe kya badalta hai. Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Jawab sample se do, arrow wale diagram se nahi. Teen failures ke baad order 12 amount 100 ki call skip hoti hai.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Failures ke baad open ka happy path hai. Phir yeh break lagao: Count ko process restart pe bhool jana circuit ko band kar deta hai aur storm phir shuru ho jata hai. Dono check boli hui answer mein hone chahiye.
 
-Yeh program Failures ke baad open ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Failures ke baad open ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java CircuitSkip.java run
 public class CircuitSkip {
@@ -110,15 +111,15 @@ Failure mode feature ka hissa hai. Skip ko success mat dikhana. User ko pata cha
 
 ## 4. Fallback
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki recommendation gir sakti hai, lekin amount 100 ki payment success fallback nahi ho sakti. Right side pe naam Fallback likho. Fallback woh jawab hai jo asli call ke bajaye dete ho. Woh clearly kam hona chahiye, jhoot nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ki recommendation gir sakti hai, lekin amount 100 ki payment success fallback nahi ho sakti. Right side pe naam Fallback likho. Fallback woh jawab hai jo asli call ke bajaye dete ho. Woh clearly kam hona chahiye, jhoot nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Fallback jo hamesha khali list de, use monitor karo, warna aap andhe ho jaoge ki asli service mari hui hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Fallback samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Fallback jo hamesha khali list de, use monitor karo, warna aap andhe ho jaoge ki asli service mari hui hai. Good input ke neeche bad input likho.
 
 ### 4.1 Degraded answer
 
 Shabd aur asar alag karo. Shabd Degraded answer hai. Degraded ka matlab hai user ko kam data do, lekin yeh mat kaho ki sab theek hai. Order 12 ki suggestion list khali ho sakti hai jab service down ho, amount 100 wala paid flag nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Degraded page pe label lagao taaki support ko pata chale yeh asli empty nahi hai. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Degraded answer ko handle karna hai. Naam Degraded answer ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Degraded page pe label lagao taaki support ko pata chale yeh asli empty nahi hai. Company ka private number mat ghado.
 
 ### 4.2 Paisa error ko success mat chhupao
 
@@ -132,26 +133,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Without a timeout one stuck thread eats the pool and new requests. | Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain.
-line: Connect timeout and read timeout are different The total budget should account. | Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye.
-line: You can retry a GET that only reads, because the second time. | GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta.
-line: Retry a payment only when the server will not cut a second. | Payment retry tabhi karo jab server same key pe doosri charge na kaate.
-line: Open means we will not send the call now, because recent calls. | Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain.
-line: The benefit of a skip is that you do not wait for. | Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai.
+line: Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain.
+line: Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye.
+line: GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta.
+line: Payment retry tabhi karo jab server same key pe doosri charge na kaate.
+line: Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain.
+line: Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Timeout.** Hamesha wait mat karo ka matlab yeh hai. Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Retry.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Safe walk mein order 12 aur amount 100 hai. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi Safe GET retry hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Circuit breaker.** Reviewer poochta hai ki Failures ke baad open ek request pe kya badalta hai. Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Jawab sample se do, arrow wale diagram se nahi. Teen failures ke baad order 12 amount 100 ki call skip hoti hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Timeout.** Hamesha wait mat karo ka matlab yeh hai. Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Retry.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi Safe GET retry hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Circuit breaker.** Reviewer poochta hai ki Failures ke baad open ek request pe kya badalta hai. Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Jawab sample se do, arrow wale diagram se nahi. Teen failures ke baad order 12 amount 100 ki call skip hoti hai.
 - **4. Fallback.** Shabd aur asar alag karo. Shabd Degraded answer hai. Degraded ka matlab hai user ko kam data do, lekin yeh mat kaho ki sab theek hai. Order 12 ki suggestion list khali ho sakti hai jab service down ho, amount 100 wala paid flag nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Hamesha wait mat karo ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Sample: Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai.
@@ -231,22 +233,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Resilience: timeout, retry, circuit breaker pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Swiggy ka koi private number mat likhna.
+Resilience: timeout, retry, circuit breaker pe ek chhota note likho. Kam se kam char line hon, aur Swiggy ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Safe GET retry kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Retry ke beech thoda wait rakho, warna aap hi dependency ko aur bimaar kar doge. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Payment blind retry nahi ko order 12 aur amount 100 pe kaise dry-run karoge?
+Payment blind retry nahi ko ek chhota example pe kaise dry-run karoge?
 ---
-Payment retry tabhi karo jab server same key pe doosri charge na kaate. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki pehli call timeout ho aur aap dubara bhejo, to 200 kat sakte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Payment retry tabhi karo jab server same key pe doosri charge na kaate. Order 12 amount 100 ki pehli call timeout ho aur aap dubara bhejo, to 200 kat sakte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Unknown result ko success maan kar retry chhod dena bhi galat hai. Status alag se poocho. Happy path aur break dono chahiye.
 :::
@@ -254,7 +256,7 @@ Boundary alag se bolo. Unknown result ko success maan kar retry chhod dena bhi g
 :::qa
 Agar team Failures ke baad open ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Is sawal ka sample order 12 aur amount 100 hai. Teen failures ke baad order 12 amount 100 ki call skip hoti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Teen failures ke baad order 12 amount 100 ki call skip hoti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Count ko process restart pe bhool jana circuit ko band kar deta hai aur storm phir shuru ho jata hai. Happy path aur break dono chahiye.
 :::
@@ -262,7 +264,7 @@ Boundary alag se bolo. Count ko process restart pe bhool jana circuit ko band ka
 :::qa
 Agli call skip ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 open hone pe amount 100 ke liye network call nahi jaati. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai. Order 12 open hone pe amount 100 ke liye network call nahi jaati. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Skip ko success mat dikhana. User ko pata chalna chahiye ki dependency available nahi hai. Happy path aur break dono chahiye.
 :::
@@ -270,7 +272,7 @@ Boundary alag se bolo. Skip ko success mat dikhana. User ko pata chalna chahiye 
 :::qa
 Hamesha wait mat karo samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno. Happy path aur break dono chahiye.
 :::
@@ -278,7 +280,7 @@ Boundary alag se bolo. Bahut chhota timeout healthy service ko bhi fail dikha de
 :::qa
 Budget likho ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki call ka total budget likha hua hona chahiye, code mein magic number chhupa nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye. Order 12 amount 100 ki call ka total budget likha hua hona chahiye, code mein magic number chhupa nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Sirf connect timeout lagaoge to server se jud to jaoge lekin response ka wait infinite reh sakta hai. Happy path aur break dono chahiye.
 :::

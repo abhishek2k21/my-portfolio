@@ -153,6 +153,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The selector.** If the selector is app: menu-api and the template label is app: other, create fails. The error looks like selector does not match template labels. This happens when someone renames a label and forgets the selector. Changing the selector of an old Deployment is hard. It is immutable in many versions. A new name is a new Deployment. Deleting the old one and creating a new one can be downtime. So get the label right on day one. Keep the app name stable.
 - **3. Commands.** kubectl get deploy menu-api can show READY 3/3. UP-TO-DATE is how many pods are on the latest template. AVAILABLE is how many have been ready for the minimum time. During a rollout, UP-TO-DATE and AVAILABLE can differ. For a static count, all three should be 3 when things are fine. 0/3 is an image pull or a crash. describe deployment shows events. ReplicaFailure is there. Use get rs to see whether CURRENT is 0.
 - **4. How many replicas.** replicas: 0 removes the pods and leaves the Deployment object. Setting it back to 3 brings the pods back. This is different from delete. Maintenance sometimes scales to zero. If you forget, the app looks gone and the object still exists in get deploy. When you see READY 0/0, you understand. The sample keeps 3. A production number comes from capacity, not from this file. There is no claim that a company uses 3.
+- **5. Edge.** The scale command can drift from the file. Update the file.
 
 ## Practice Questions
 

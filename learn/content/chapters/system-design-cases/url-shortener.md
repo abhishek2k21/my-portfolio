@@ -183,9 +183,9 @@ voice: en-US
 line: The three jobs are the functional scope for this url shortener lesson. | Teen kaam is URL Shortener lesson ka functional scope hain.
 line: The lesson assumption says multiply 100 by 100 to get 10000. | Lesson assumption yeh hai ki 100 ko 100 se multiply karke 10000 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 5. | Deep dive ka check 5 print karta hai.
+line: Deep dive ka check 5 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private Google measurement. | Yeh figures lesson assumption hain, Google ka private measurement nahi.
+line: Yeh figures lesson assumption hain, Google ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -197,8 +197,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /links lamba URL leta hai aur code wapas karta hai. GET /{code} 302 deta hai Location header ke saath. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Ek links row mein code, long_url, created_at, aur expires_at hain. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. expires_at woh column hai jo baad ki read ko 410 bana deta hai. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API service, link table, aur garam codes ka cache. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 10000 hai aur writes 100 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa numeric id ko chhote base62 code mein badalna hai, aur yeh jaanna hai ki kitne characters lagenge. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 5. 62 ki chaarvi power se shuru karo aur gino ki 62 se kitni baar divide karte hi value 0 hoti hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** counter se 5 character ka code milta hai aur redirect cache ho sakta hai Yeh gain tab dikhta hai jab Us code se visitor ko lambe URL pe bhejo. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 10000 ya 5 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Google ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

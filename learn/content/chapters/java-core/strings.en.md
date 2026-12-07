@@ -162,7 +162,8 @@ Zomato grows a dish line in one buffer: a short start, then `append` for the res
 - **2. Comparing text.** The question is whether you are comparing letters, or whether both variables point at one object.
 - **3. Building text.** Joining a name, joining a path, and joining a log line are everyday work.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** `trim` on `""` still returns blank text. A string of only spaces becomes `""` after `trim`. A space in the middle, as in `"Abhi shek"`, stays. `trim()` on `null` throws `NullPointerException`. Two calls can make two new results while the original `raw` stays one object.
+
 ## Practice Questions
 
 1. Call `raw.trim()` and then print `raw`. Why do the spaces remain? Where did the result go?

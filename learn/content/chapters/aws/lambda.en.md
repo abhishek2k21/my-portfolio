@@ -121,8 +121,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Event in, result out.** The handler runs when an event arrives, such as an HTTP call or a queue message. The sample does not show an event JSON, so you keep function config and event payload apart. The payload will belong to your app later. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
 - **2. Timeout and memory.** Timeout 10 means the function gets no more than 10 seconds in this sample. That is short for a long job. MemorySize 256 MB is also a small lesson choice. In Lambda, CPU scales with memory, but an exact CPU percent is not written here. The docs link is there so you can check the field names yourself instead of inventing them.
-- **3. The role stays outside.** A Lambda function needs an IAM role so it can write logs or call another API. A role ARN contains an account id. The sample omits the Role field. Create the role, then put your own ARN in. Do not copy one from here. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
-- **4. Read the JSON.** The fields are FunctionName, Runtime, Handler, Timeout, and MemorySize. There is no Role, no VPC config, and no environment. It is small so you see a function as an event plus limits. The docs link is there so you can check the field names yourself instead of inventing them. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+- **3. The role stays outside.** A Lambda function needs an IAM role so it can write logs or call another API. A role ARN contains an account id. The sample omits the Role field. Create the role, then put your own ARN in. Do not copy one from here.
+- **4. Read the JSON.** The fields are FunctionName, Runtime, Handler, Timeout, and MemorySize. There is no Role, no VPC config, and no environment. It is small so you see a function as an event plus limits. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+- **5. Edge.** The event payload is separate.
 
 ## Practice Questions
 

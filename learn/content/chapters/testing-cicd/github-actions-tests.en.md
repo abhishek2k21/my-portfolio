@@ -130,6 +130,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What you skip.** The workflow has no token. There is no env block. That is on purpose. A Google key does not belong in this lesson. If someone adds env SECRET, you remove it. There is no curl inside run either. The network stays closed. Write no secret in the example output. The Jenkins file was secret-free too. Keep both that way.
 - **3. How you read it.** Top to bottom. name, on, jobs, verify, runs-on, steps, checkout, unit. There is no extra matrix from Google here. If you add a matrix, it becomes a claim about many operating systems. One runner label is enough, and even that is text. You can say the job of each key in one line. That is the reading.
 - **4. Remember.** Four checks. Indent is two spaces. The command is mvn -B test. There is no secret. The state is not run. Google is the story. The source is the yaml. There is no runner. That is the Actions chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
+- **5. Edge.** A key does not come from Google here.
 
 ## Practice Questions
 

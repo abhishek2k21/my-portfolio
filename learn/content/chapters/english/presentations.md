@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Today I will show why checkout failed, what we changed, and what I need from you". Teen hisse: kyun fail hua, kya badla, aapse kya chahiye.
-- **2. Line kaise banti hai.** Opening teen promises.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will read every bullet on the slide" mat bolo. "Checkout failed for an hour. We rolled back. I need a decision on the tax rule" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

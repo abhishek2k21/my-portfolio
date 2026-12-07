@@ -321,7 +321,7 @@ Group ki condition `WHERE` mein hai to error `misuse of aggregate: SUM()` aata h
 - **3. WHERE before the group, HAVING after.** Jo row yahan girti hai, woh kisi bucket mein nahi jaati, aur uska amount kisi `SUM` mein nahi jaata.
 - **4. What the SELECT list may hold.** Jab `GROUP BY` ho, to list mein sirf woh columns hon jo `GROUP BY` mein hain, ya aggregate hon.
 - **5. Logical order of a grouped query.** Logical order yeh hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
-- `COUNT(*)` rows ginnta hai, `COUNT(column)` NULL chhodta hai. `SUM` aur `AVG` NULL ko zero nahi maante. `WHERE` pehle rows kaatta hai. `HAVING` baad mein groups kaatta hai. `SUM` `WHERE` mein nahi likhte.
+
 ## Practice Questions
 
 1. `pay` mein chaar rows hain. `COUNT(*)` 4 kyun hai aur `COUNT(amount)` 3 kyun hai? Kaun si row farak banati hai?

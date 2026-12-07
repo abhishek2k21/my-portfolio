@@ -155,6 +155,7 @@ Heap ka maximum number print karke seekhna is chapter ka raasta nahi. Woh number
 - **3. Leaks and errors.** Java mein leak ka matlab C wala bhoola hua `free` nahi hai.
 - local variables stack frame mein rehte hain, objects heap pe. Collector unreachable object hata sakta hai. `System.gc` sirf hint hai. `OutOfMemoryError` heap ki dikkat hai. `StackOverflowError` stack ki dikkat hai. Is page ka code dono errors se pehle ruk jaata hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `depth(4)` chaar kyun return karti hai, aur har call ka `left` alag kyun hai?

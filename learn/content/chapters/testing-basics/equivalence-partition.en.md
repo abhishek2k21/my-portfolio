@@ -141,7 +141,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: An equivalence class is a set of inputs with the same treatment. | A class shares one treatment.
-line: One representative stands for the whole set. | One representative stands for the set.
+line: One representative stands for the set.
 line: One hundred is valid on the closed lesson range. | On the closed lesson range, 100 is valid.
 line: I keep text in its own class. | Text stays in its own class.
 line: Overlap means one value sits in two classes. | Overlap puts one value in two classes.
@@ -156,6 +156,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The representative.** AmountClass prints five values: 99 below, 100 valid, 2500 valid, 5000 valid, and 5001 above. 100 and 5000 are there so the closed ends show up in the valid bucket. 2500 is the middle representative. 99 and 5001 are invalid representatives just outside the edge. Match the output to your table. If you marked 100 as below, either your range is open or the table is wrong. The lesson is closed, so 100 is valid. The program comment says the bounds are a classroom assumption. No HTTP call runs. The bucket method is only if statements.
 - **3. Class and edge together.** Keep this order of work. First find the different treatments in the requirement: reject small, accept, reject big. Then one class per treatment. Then one representative from each class, a little inside the edge. Then boundary values where the class changes. A representative of the valid class looks like 2550. The boundaries are 100 and 5000, with 99 and 5001 outside. You can call 99 a representative of the below class, and it sits so close to the edge that the boundary list is the cleaner home. Keep 50 as the representative and 99 as the edge. The two rows stay separate.
 - **4. The interview line.** In an interview, say the definition, then the example, then that the numbers are a lesson. The definition: an equivalence class is a set of inputs the rule should treat the same way, so one value represents the set. The example: 100 to 5000 inclusive is valid. The representatives: 50, 2550, and 5050. The edges: 99, 100, 5000, and 5001. Then one line: you would also keep a separate class for text and for an empty field. That fits in two minutes. Skip any memorised internal slab. PhonePe's public site describes UPI payments. The amount groups on the board are the lesson, not a PhonePe slab.
+- **5. Edge.** The invalid side is still split into classes, not one bucket named negative.
 
 ## Practice Questions
 

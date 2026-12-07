@@ -126,8 +126,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Index and document.** Index ka naam app-logs ho sakta hai, lesson ke liye. Document woh JSON hai jisme cid aur msg hain. Field cid us document ki key hai. Yeh teen shabd mix mat karo. Index file system ka folder nahi hai jo aap SSH karke kholte ho. Docs link isliye hai taaki field ka naam aap khud check kar sako.
 - **2. Health words, not a reading.** Elasticsearch health ke naam hain: green, yellow, red. Green ka matlab assigned shards theek maane jaate hain. Yellow ka matlab primary hai lekin koi replica assign nahi. Red ka matlab primary missing hai. Yeh shabd hain. Is page ne koi cluster ping nahi kiya, isliye hum koi color claim nahi karte. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
-- **3. Write path.** Pehle mapping ke saath index socho, phir documents likho. Bina mapping ke Elasticsearch guess karta hai, aur cid text ban sakta hai. Sample guess pe nahi chhodta. Woh types likhta hai. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the mapping.** properties ke andar paanch fields hain: cid, level, service, msg, @timestamp. Pehli teen keyword, msg text, timestamp date. Example output yahi types dohraata hai. Koi acknowledged true ka live response nahi, kyunki API call nahi hui. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
+- **3. Write path.** Pehle mapping ke saath index socho, phir documents likho. Bina mapping ke Elasticsearch guess karta hai, aur cid text ban sakta hai. Sample guess pe nahi chhodta. Woh types likhta hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **4. Read the mapping.** properties ke andar paanch fields hain: cid, level, service, msg, @timestamp. Pehli teen keyword, msg text, timestamp date. Example output yahi types dohraata hai. Koi acknowledged true ka live response nahi, kyunki API call nahi hui.
+- **5. Edge.** ord-1042 tukdon mein nahi katna chahiye.
 
 ## Practice Questions
 

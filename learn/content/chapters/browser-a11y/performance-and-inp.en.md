@@ -139,6 +139,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Three delays.** One case you can retell is enough to show that you understand Three parts. Input delay is a busy main thread before your code runs. Handler delay is your click function. Presentation delay is the paint after that. PhonePe prints delay:input, delay:handler, and rejected for layout. Layout can be part of the handler if you read box sizes inside the click. It is not a fourth mystery. Name which part you would trace. When you speak, keep input delay separate from handler delay.
 - **3. Paint.** Presentation delay is the idea to name first. Presentation delay is the wait from the end of the handler to the paint. A huge style change makes that wait long. PhonePe can change the button colour without restyling the whole wallet page. delay:paint is that part. It is not the network. Prefer a small update the browser can paint fast. When you speak, keep a small paint separate from a full restyle.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Define INP, cite the public good band, and name input, handler, and paint. PhonePe's two files show the bands and the delay labels. Add early pending paint if they ask what the user should see. Stop before you quote a company millisecond. When you speak, keep the band separate from an app score.
+- **5. Edge.** These numbers are lesson inputs, not an app's score.
 
 ## Practice Questions
 

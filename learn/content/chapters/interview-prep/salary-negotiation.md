@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** The number I was hoping for, based on the band we discussed, is higher on fixed pay.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will take whatever you give, please" mat bolo. "Thank you. I would like a day to read it. The fixed pay I was hoping for is higher" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

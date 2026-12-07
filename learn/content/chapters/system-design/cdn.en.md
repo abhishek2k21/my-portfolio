@@ -128,10 +128,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: A CDN hit is served at the edge. A miss still goes to the origin. These counts are a lesson assumption. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 2. | The first checkpoint prints 2.
-line: The second checkpoint prints 1200. | The second checkpoint prints 1200.
-line: The edge is a cache near the user. The origin is the source of the file. | The edge is a cache near the user. The origin is the source of the file.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 2.
+line: The second checkpoint prints 1200.
+line: The edge is a cache near the user. The origin is the source of the file.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for Netflix. | Do not invent an internal number for Netflix.
 :::
 
@@ -139,10 +139,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Edge and origin.** A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click. Say this definition before the number, or the listener thinks you saw a Netflix dashboard. 
+- **1. Edge and origin.** A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click. Say this definition before the number, or the listener thinks you saw a Netflix dashboard.
 - **2. Requests that reached the origin.** Five flags say whether the edge already has the file: true, true, false, true, false. Two flags are false, so two requests still reach the origin. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. Kilobytes the edge saved.** The lesson assumption is a 200 KB image and 6 edge hits. 200 times 6 is 1200 KB that the origin did not have to send. Do not add this trace to the first output 2 unless the units match. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** A CDN hit is served at the edge. A miss still goes to the origin. These counts are a lesson assumption. That line has both the definition and the room for the number. A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click.
+- **3. Kilobytes the edge saved.** The lesson assumption is a 200 KB image and 6 edge hits. 200 times 6 is 1200 KB that the origin did not have to send. Do not add this trace to the first output 2 unless the units match.
+- **4. How to say it.** A CDN hit is served at the edge. A miss still goes to the origin. These counts are a lesson assumption. That line has both the definition and the room for the number. Latency here means the wait for one file request. A hit is answered at the edge. A CDN is a good place for images and video chunks.
+- **5. Edge.** If all five flags are true, the origin count is 0.
 
 ## Practice Questions
 

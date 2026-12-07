@@ -166,6 +166,7 @@ Hold a lock for a short time. Do not pick up the pen and walk off to drink tea. 
 - **3. Locks and deadlock.** A lock means: only one thread is inside that part at a time.
 - a deadlock is a circle of waits. The circle forms when two threads ask for two locks in opposite order. One written order, on both threads, breaks the circle. The programs that run on this page print and then finish.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. How is `ExecutorService` different from building a new `Thread` for every task?

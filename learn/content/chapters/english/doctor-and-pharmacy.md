@@ -226,6 +226,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** I have had a sore throat since Monday.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I am having fever and weakness" mat bolo. "I have a fever, and I feel weak" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

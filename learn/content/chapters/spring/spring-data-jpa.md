@@ -1,16 +1,17 @@
 ---
+description: "Spring Data JPA ko ek chhota example se samjho, kyunki repository method row dhoondhti aur save karti hai."
 title: "Spring Data JPA"
 slug: spring-data-jpa
 section: spring
-description: "Spring Data JPA ko order 12 aur amount 100 se samjho, kyunki repository method row dhoondhti aur save karti hai."
+
 tags: [jpa, repository, entity]
 ---
 
 ## Introduction
 
-Spring Data JPA woh rule hai jo backend interview mein zor se bolna chahiye. JPA ka matlab hai Java object aur database row ke beech map. Spring Data repository woh interface hai jiski method se query banti hai. Ek tasveer jo madad karti hai: ek slip id 12 likh kar file se nikalti hai, aur amount 100 usi slip pe likha milta hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Spring Data JPA woh rule hai jo backend interview mein zor se bolna chahiye. JPA ka matlab hai Java object aur database row ke beech map. Spring Data repository woh interface hai jiski method se query banti hai. Ek tasveer jo madad karti hai: ek slip id 12 likh kar file se nikalti hai, aur amount 100 usi slip pe likha milta hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Entity aur repository, Find aur save, Derived queries, Paging. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: Optional empty ko null jaisa ignore karoge to missing order 12 success dikhega. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Entity aur repository, Find aur save, Derived queries, Paging. Jo edge notes mein rehni chahiye woh yeh hai: Optional empty ko null jaisa ignore karoge to missing order 12 success dikhega. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Entity aur repository
 
@@ -20,7 +21,7 @@ Failure mode feature ka hissa hai. Entity ko controller tak bhejoge to table ka 
 
 ### 1.1 Entity row map
 
-Entity row map ka matlab yeh hai. Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Entity row map ka matlab yeh hai. Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Entity row map poora nahi hota.
 
@@ -28,7 +29,7 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Field ka naam col
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. findById(12) order 12 ki amount 100 laata hai jab row maujood ho. Is walk ka naam Repository method hai. Method ka naam query ka irada batata hai. findById id se ek row maangta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Repository method ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. Repository method ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Find aur save
 
@@ -38,11 +39,11 @@ Page band karne se pehle break bina dekhe bolo. Save ko find samajh kar call kar
 
 ### 2.1 Id se find
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Safe walk mein order 12 aur amount 100 hai. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi Id se find hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi Id se find hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. Amount 100 ko Id se find ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Id se find ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. Amount 100 ko Id se find ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Id se find ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Id se find ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java RepoFindOrder.java run
 public class RepoFindOrder {
@@ -67,11 +68,11 @@ order 12 amount 100
 
 ### 2.2 Save id deta hai
 
-Whiteboard pe left side order 12 aur amount 100 likho. Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai. Right side pe naam Save id deta hai likho. Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai. Right side pe naam Save id deta hai likho. Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Save id deta hai samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. Good input ke neeche bad input likho.
 
-Yeh program Save id deta hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Save id deta hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java RepoSaveId.java run
 public class RepoSaveId {
@@ -95,13 +96,13 @@ saved id 12 amount 100
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Status PAID wali list mein order 12 tab aata hai jab uski amount 100 paid ho. Is walk ka naam Derived queries hai. Derived query method ke naam se condition banati hai, jaise findByStatus. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Optional khali ho to get call karna exception hai. Pehle empty check karo. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Derived queries ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Optional khali ho to get call karna exception hai. Pehle empty check karo. Derived queries ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 findByStatus
 
-Reviewer poochta hai ki findByStatus ek request pe kya badalta hai. findByStatus woh method hai jiska naam status column pe filter bolta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki findByStatus ek request pe kya badalta hai. findByStatus woh method hai jiska naam status column pe filter bolta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh findByStatus ka happy path hai. Phir yeh break lagao: Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. Dono check boli hui answer mein hone chahiye. Naam findByStatus ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh findByStatus ka happy path hai. Phir yeh break lagao: Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Optional empty
 
@@ -111,15 +112,15 @@ Failure mode feature ka hissa hai. Empty pe get karoge to exception aayegi. 404 
 
 ## 4. Paging
 
-Whiteboard pe left side order 12 aur amount 100 likho. Size 2 ho to pehle page pe id 3 aur 12 aa sakte hain, aur 12 ki amount 100 usi page pe hai. Right side pe naam Paging likho. Paging poori table ek saath nahi laati. Page number aur size batate hain kitni rows is baar aayengi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Size 2 ho to pehle page pe id 3 aur 12 aa sakte hain, aur 12 ki amount 100 usi page pe hai. Right side pe naam Paging likho. Paging poori table ek saath nahi laati. Page number aur size batate hain kitni rows is baar aayengi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Bina sort ke page ka order badal sakta hai, isliye same row do page pe ya kisi page pe nahi dikh sakti. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Paging samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Bina sort ke page ka order badal sakta hai, isliye same row do page pe ya kisi page pe nahi dikh sakti. Good input ke neeche bad input likho.
 
 ### 4.1 Page size
 
 Shabd aur asar alag karo. Shabd Page size hai. Page size ek baar mein kitni rows hain. Size 0 ya bahut bada dono galat hain. Size 2 ke pehle page mein order 12 aa sakta hai aur uski amount 100 usi slice mein hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Client size 1000000 maange to server ko cap lagani chahiye, warna memory khatam ho jayegi. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Page size ko handle karna hai. Naam Page size ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Client size 1000000 maange to server ko cap lagani chahiye, warna memory khatam ho jayegi. Company ka private number mat ghado.
 
 ### 4.2 Sort ke saath
 
@@ -133,26 +134,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: An entity means a class whose object is one row A field. | Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai.
-line: The method name states the intent of the query findById asks for. | Method ka naam query ka irada batata hai. findById id se ek row maangta hai.
-line: Find by id looks for one row A list scan shows the. | Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao.
-line: An id of 0 on a new row means the database has. | Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai.
-line: findByStatus is a method whose name says to filter on the status. | findByStatus woh method hai jiska naam status column pe filter bolta hai.
-line: Optional is a box that might hold a value or be empty. | Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili.
+line: Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai.
+line: Method ka naam query ka irada batata hai. findById id se ek row maangta hai.
+line: Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao.
+line: Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai.
+line: findByStatus woh method hai jiska naam status column pe filter bolta hai.
+line: Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Entity aur repository.** Entity row map ka matlab yeh hai. Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Find aur save.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Safe walk mein order 12 aur amount 100 hai. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi Id se find hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Derived queries.** Reviewer poochta hai ki findByStatus ek request pe kya badalta hai. findByStatus woh method hai jiska naam status column pe filter bolta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Entity aur repository.** Entity row map ka matlab yeh hai. Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Find aur save.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi Id se find hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Derived queries.** Reviewer poochta hai ki findByStatus ek request pe kya badalta hai. findByStatus woh method hai jiska naam status column pe filter bolta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki.
 - **4. Paging.** Shabd aur asar alag karo. Shabd Page size hai. Page size ek baar mein kitni rows hain. Size 0 ya bahut bada dono galat hain. Size 2 ke pehle page mein order 12 aa sakta hai aur uski amount 100 usi slice mein hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Entity row map ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Sample: Order 12 ki row amount 100 ko entity field amount mein bhar deti hai.
@@ -232,22 +234,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Spring Data JPA pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Zerodha ka koi private number mat likhna.
+Spring Data JPA pe ek chhota note likho. Kam se kam char line hon, aur Zerodha ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Id se find kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Is sawal ka sample order 12 aur amount 100 hai. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Save id deta hai ko order 12 aur amount 100 pe kaise dry-run karoge?
+Save id deta hai ko ek chhota example pe kaise dry-run karoge?
 ---
-Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. Is sawal ka sample order 12 aur amount 100 hai. Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. Happy path aur break dono chahiye.
 :::
@@ -255,7 +257,7 @@ Boundary alag se bolo. Agar client khud id 12 bhej de jo pehle se hai, to save u
 :::qa
 Agar team findByStatus ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-findByStatus woh method hai jiska naam status column pe filter bolta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+findByStatus woh method hai jiska naam status column pe filter bolta hai. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. Happy path aur break dono chahiye.
 :::
@@ -263,7 +265,7 @@ Boundary alag se bolo. Null status pass karoge to query ajeeb result de sakti ha
 :::qa
 Optional empty ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tabhi box ke andar hai jab row mili. Nahi mili to box khali hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili. Order 12 amount 100 tabhi box ke andar hai jab row mili. Nahi mili to box khali hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Empty pe get karoge to exception aayegi. 404 tab banao jab empty ho, crash se nahi. Happy path aur break dono chahiye.
 :::
@@ -271,7 +273,7 @@ Boundary alag se bolo. Empty pe get karoge to exception aayegi. 404 tab banao ja
 :::qa
 Entity row map samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. Happy path aur break dono chahiye.
 :::
@@ -279,7 +281,7 @@ Boundary alag se bolo. Field ka naam column se alag ho aur annotation na ho to g
 :::qa
 Repository method ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Method ka naam query ka irada batata hai. findById id se ek row maangta hai. Is sawal ka sample order 12 aur amount 100 hai. findById(12) order 12 ki amount 100 laata hai jab row maujood ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Method ka naam query ka irada batata hai. findById id se ek row maangta hai. findById(12) order 12 ki amount 100 laata hai jab row maujood ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. Happy path aur break dono chahiye.
 :::

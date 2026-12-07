@@ -93,7 +93,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: I sent the build. | Pehle kaun, phir kya kiya, phir kis cheez ko. English statement ka yahi order hai.
-line: I raised the bug in the tracker. | I, raised, the bug. Seedha order.
+line: I, raised, the bug. Seedha order.
 line: The driver took the left turn. | Driver ne left turn liya. The driver took, phir the turn.
 line: I locked the front door. | Maine darwaza lock kiya. I locked the door.
 line: I sent the build yesterday. | Verb subject ke turant baad aana chahiye. Object beech mein ghus aaya to line Hindi order mein lagti hai.
@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "I sent the build". Pehle kaun, phir kya kiya, phir kis cheez ko. English statement ka yahi order hai.
-- **2. Line kaise banti hai.** Subject kaun hai.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I the build sent yesterday" mat bolo. "I sent the build yesterday" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

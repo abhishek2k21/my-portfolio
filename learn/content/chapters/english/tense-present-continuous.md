@@ -96,7 +96,6 @@ line: I am working right now. | Main abhi kaam kar raha hoon. Is minute ki line 
 line: I am reviewing the pull request right now. | Abhi pull request dekh raha hoon.
 line: I am in a cab. I will reach in ten minutes. | Abhi cab mein hoon.
 line: I am cooking. Can I call you back? | Abhi khaana bana raha hoon.
-line: I am working right now. | Ing akela kaafi nahi. Am, is, ya are ke bina line tuti rehti hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Are you free right now? | Abhi free ho ya nahi, yeh poochho.
 line: I am looking at the logs. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Am, is, ya are, phir verb-ing.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I working right now" mat bolo. "I am working right now" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

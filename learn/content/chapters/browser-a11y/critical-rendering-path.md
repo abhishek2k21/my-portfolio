@@ -137,6 +137,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Render tree.** Agar aap ek case dobara suna sako to samajh aa gaya hai ki The render tree kya hai. Render tree un nodes ko rakhta hai jo dikh sakein. display-none hat jaata hai. Khaali visible list empty hai. Amazon html>body>h1, empty, aur html>body>img print karta hai. visibility hidden tree mein rehta hai aur jagah leta hai. display none nahi. Accessibility tree alag tree hai. Yeh pixels ke baare mein hai. Bolte waqt render tree ko DOM se alag rakho, kyunki yeh dono ek cheez nahi hote.
 - **3. Layout aur paint.** Layout and paint woh idea hai jiska naam pehle lena chahiye. Layout boxes nikaalta hai. Paint unhe bharta hai. Width badalne pe layout chalta hai. Colour badalne pe aksar nahi. Amazon badge ka colour badal sakta hai bina product title ko hilaye. Loop mein layout padhna, jaise scroll pe offsetWidth, extra layout karwata hai. Motion ke liye transform prefer karo taaki boxes sthir rahein. Bolte waqt layout ko paint se alag rakho, kyunki yeh dono ek cheez nahi hote.
 - **4. Kaise bolein.** Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Gate kaho, kaho render tree se kya bahar jaata hai, aur layout versus paint kaho. Amazon ki do files gate aur visible path dikhati hain. Agar woh jump poochein to reserved image box ka zikr karo. Millisecond quote mat karo. Bolte waqt path ko number se alag rakho, kyunki yeh dono ek cheez nahi hote.
+- **5. Edge.** Extra CSS is path ko lamba karti hai.
 
 ## Practice Questions
 

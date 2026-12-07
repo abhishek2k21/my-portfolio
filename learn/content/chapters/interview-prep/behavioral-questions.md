@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "We disagreed on the ship date. I showed the red refund test. We shipped on Monday". Ship date pe asahmati. Red test dikhaya. Monday ko ship hua.
-- **2. Line kaise banti hai.** Situation ek line.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I have never failed and I always give 110 percent" mat bolo. "I missed a tax case. I added it the next day and wrote the note" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

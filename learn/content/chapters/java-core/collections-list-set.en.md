@@ -150,6 +150,7 @@ The variable is `Set<String>`. `main` does not depend on methods that belong onl
 - **3. Set.** `add` picks a bucket from the value's `hashCode`, then uses `equals` inside that bucket to see whether the same value is already there.
 - a list keeps order and a duplicate. A set removes a duplicate. HashSet makes no promise about order. LinkedHashSet keeps the order of the first add. A set of your own object runs on identity until equals and hashCode exist.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Why is the `Playlist` size 3 when `"Asha"` appears twice? Why does a `List` leave a duplicate in place?

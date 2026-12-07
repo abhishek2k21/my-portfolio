@@ -179,6 +179,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Saanp.** Dry run: snake(14, 7) map mein put karta hai. land(14) 7 print karta hai, line 14 arrow 7. land(8) null next dekhta hai aur 8 print karta hai. Edge 14 ko 14 hi rehne dena, matlab put bhoolna. Phir dono lines same-square dikhengi aur saanp gayab hai. Program put karta hai. Interview mein pehli line ko back move kaho, kyunki 7, 14 se chhota hai. WhatsApp jaisi game animation se direction dikha sakti hai. Lesson number se direction dikhata hai.
 - **3. Roll.** Dry run order se. step(10, 4): raw 14, map 14 to 7, return 7. step(1, 2): raw 3, map 3 to 11, return 11. step(18, 5): raw 23, 23 > 20, return 18, map dekha hi nahi. Edge 23 pe bhi map dekhna. Agar koi 23 ko 2 se link kare to token board ke bahar se jump kar jayega. Program range check pehle karta hai. Interview mein bolo overshoot stays, it does not wrap. WhatsApp jaisi game wrap rule rakh sakti hai. Lesson wrap nahi karta.
 - **4. Jeet.** Bounce hota to 23 - 20 = 3, token 20 - 3 = 17. Dry run yeh nahi karta. Woh 18 return karta hai. Edge bounce chup chap laga dena. Output token 17 ban jayega aur expected toot jayega. Bolo version one stays. Bounce version two hai aur use alag se likhna padega. WhatsApp jaisi game rule card dikha sakti hai. Lesson rule card yeh line hai: if raw > 20, return token.
+- **5. Edge.** Put bhoologe to 14 bhi 14 reh jayega.
 
 ## Practice Questions
 

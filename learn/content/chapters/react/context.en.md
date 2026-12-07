@@ -165,6 +165,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. When to use it.** One case you can retell is enough to show that you understand Distant readers. Context fits when many components far apart read the same value, and the middles do not care. A LinkedIn theme is read by buttons, cards, and the composer, while layouts only place them. If you can name only two children, prefer props from their parent. The lifting chapter already covered the close-parent case. When you speak, keep many readers separate from two children.
 - **3. The hook.** useContext is the idea to name first. useContext is a hook. Call it unconditionally at the top, then branch on the value it returned. A LinkedIn badge always calls the user hook, then returns signed-out when name is missing. Do not wrap the hook call in if (signedIn). The rules of hooks from the effects chapter apply here too. When you speak, keep the call separate from the value.
 - **4. How to say it.** One case you can retell is enough to show that you understand The sentence. Context skips the middle for a value many distant components read. Props are clearer when the parent is close. LinkedIn theme is the context example. A pickup shared by two Uber widgets was the props example. Mention the fallback so you do not confuse it with the provider value. Mention that useContext follows the hook rules. When you speak, keep context separate from props.
+- **5. Edge.** Context is not required for two siblings.
 
 ## Practice Questions
 

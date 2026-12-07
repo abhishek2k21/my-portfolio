@@ -123,8 +123,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Two different signals.** When a Gradle or Maven test command fails, the process exits non-zero. The sh step treats that exit as a build failure. That is the red gate. If you only write an XML file and still exit zero, the pipeline can move on, which is wrong. A green line with a skipped check is not a success, so name the check that must actually run.
 - **2. Empty is not green.** allowEmptyResults defaults to false. That means a missing report file, or an empty result, fails the build. That is useful because a forgotten test command does not leave the pipeline looking green. Do not call an empty folder a pass. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
-- **3. Where the report sits.** Gradle Surefire often writes XML under build/test-results, but your layout can differ. The glob has to be where the tool writes. A wrong glob looks like a missing file, and the build fails by default. Look at the path in one local run first. A green line with a skipped check is not a success, so name the check that must actually run.
-- **4. Read the sample.** The file has agent any, one Test stage, echo, and a junit glob. allowEmptyResults is not written, so the default fail-on-empty stays. skipMarkingBuildUnstable is absent too, so a failure in the report marks the build unstable. Those three facts come straight from the file. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
+- **3. Where the report sits.** Gradle Surefire often writes XML under build/test-results, but your layout can differ. The glob has to be where the tool writes. A wrong glob looks like a missing file, and the build fails by default. Look at the path in one local run first.
+- **4. Read the sample.** The file has agent any, one Test stage, echo, and a junit glob. allowEmptyResults is not written, so the default fail-on-empty stays. skipMarkingBuildUnstable is absent too, so a failure in the report marks the build unstable. Those three facts come straight from the file.
+- **5. Edge.** Writing a report file and still exiting zero is not the gate.
 
 ## Practice Questions
 

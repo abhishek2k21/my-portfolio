@@ -107,9 +107,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "Name, role, city. Then skills, experience, education". Name, the role you want, city. Then skills, experience, education. No photo and no personal detail.
-- **2. How the line is built.** Header.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Objective: to work in a challenging environment". Keep "SDET, Pune. Automation, API testing, Java".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

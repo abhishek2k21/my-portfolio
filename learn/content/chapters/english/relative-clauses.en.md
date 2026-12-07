@@ -96,7 +96,6 @@ line: The engineer who owns the service is on leave. | The engineer, the one who
 line: The pull request that failed the tests is still open. | Use this with a teammate or a manager.
 line: The gate that faces the metro is closed. | Use this outside, with a driver, a shop, or a stranger.
 line: The key that opens the back door is in the bowl. | Use this at home, with family or the people you live with.
-line: The engineer who owns the service is on leave. | An engineer is a person. Who, not which.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Which service do you mean, the one that failed or the new one? | Ask this back so the other person has a turn.
 line: The bug that we saw yesterday is back. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Do not say the engineer which owns the service.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "The engineer which owns the service is on leave". Keep "The engineer who owns the service is on leave".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

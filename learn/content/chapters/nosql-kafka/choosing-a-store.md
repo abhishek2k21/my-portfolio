@@ -136,6 +136,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Row ya document.** SqlOrDocDemo pehle row print karta hai, phir document. Row mein total 180 hai, items nahi. Document mein items idli hai, balance ka constraint nahi. Phir do lines: row choose karo jab join aur balance update ho. Document choose karo jab ek read poora menu de. Dono prints ek hi order ki hain. Matlab data ek hai, sawal do hain. Aap ek copy rakh sakte ho jo dusre se bani ho, par source ek honi chahiye. Do sources do sach banate hain.
 - **3. Ek se zyada.** Pehla store jab tak sawal seedha kare, use rakho. Session har request par table se aaye aur slow ho, tab key-value. Menu ki nayi field har hafte ALTER maange, tab document socho. Order events kai services ko chahiye aur table poll ho, tab log. Signal ke bina Redis aur Kafka dono rakhna resume ke liye hai. Interview mein signal bolo. Tool ka naam signal ke baad.
 - **4. Naam baad mein.** Log product se shuru karte hain: hum Kafka lenge. Phir sawal dhoondhte hain. Ulta karo. Sawal events dubara padhna hai, shape log hai, product Kafka ho sakta hai ya koi aur log. Redis tab jab key-value chahiye. Mongo tab jab document chahiye. Postgres tab jab table chahiye. Naam badal sakta hai. Shape sawal se judi rehti hai. Interview mein shape pehle likho.
+- **5. Edge.** Menu isliye table nahi, agar shape roz badle aur ek read chahiye.
 
 ## Practice Questions
 

@@ -132,7 +132,7 @@ voice: en-US
 line: I prefer a stable id, then a data-test attribute. | Stable id first, then data-test.
 line: I avoid an absolute xpath. | Avoid an absolute xpath.
 line: The locator string lives in one named place. | The string lives behind one name.
-line: A random id is not a stable hook. | A random id is not stable.
+line: A random id is not stable.
 line: No browser starts in this lesson. | No browser starts.
 line: Three search jobs need three locators. | Three jobs, three locators.
 :::
@@ -145,6 +145,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Before the page object.** Copying a locator into every step breaks quality. One id changes and ten tests break. The page object chapter comes next. For now it is enough that the string lives in one constant. The USER constant in PageAction will show the same idea. Here, think of the LocatorPick string under one name: LOGIN. The test says click LOGIN. The test does not say click css #login-button in every file. On a site like Amazon a button id can change in a sprint. One constant is one edit. Ten copies are ten edits. A fresher should see that difference on day one.
 - **3. The search box.** A search flow has three locators, not one. The input where you type notebook. The button that runs the search. The list where the first item shows. Joining the three into one xpath breaks the atomic rule. A fail will not say whether the type happened, the click happened, or the list was empty. Separate strings, separate steps. Lesson names: SEARCH_BOX, SEARCH_GO, RESULT_LIST. Think of them as constants for now. A search like Amazon always has these three. You claim no real selectors. You keep classroom ids search-box, search-go, and result-list.
 - **4. The interview answer.** A thirty-second interview answer: you prefer a stable id, then a data-test attribute, then a short css. You avoid absolute xpath and nth-child unless the order is the rule. You keep the string in one named place. The ids in the example are a lesson, not a private DOM from Amazon. Then say the LocatorPick output: css #login-button when an id exists, otherwise css data-test login. That is enough. Do not write a long xpath on the whiteboard. It makes you look unsure. A short string shows confidence.
+- **5. Edge.** There is no claim about a real Amazon DOM.
 
 ## Practice Questions
 

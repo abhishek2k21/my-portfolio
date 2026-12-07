@@ -115,9 +115,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Four questions.** Latency is in seconds. Traffic can be requests per second, but that is a rate computed from a counter. The sample has only totals, not a rate. Do not read 3 as per second. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **2. What to page on.** Page when the error ratio or latency hurts the user. A ticket is often enough on saturation, unless the queue makes the user wait. The alert chapter said the same. Nothing fired here. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **3. Units.** http_request_duration_seconds should be a histogram. The sample has a TYPE comment. checkout_errors_total is a counter. Do not name a queue in seconds. The wrong unit makes the wrong alert. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the text.** The text has a TYPE histogram, a HELP sample line, then two counters. The example output says lesson lines and no scrape. Do not turn 1 and 3 into a ratio and call it live. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **2. What to page on.** Page when the error ratio or latency hurts the user. A ticket is often enough on saturation, unless the queue makes the user wait. The alert chapter said the same. Nothing fired here. The output below is an example. This site did not start a Grafana or Prometheus process.
+- **3. Units.** http_request_duration_seconds should be a histogram. The sample has a TYPE comment. checkout_errors_total is a counter. Do not name a queue in seconds. The wrong unit makes the wrong alert.
+- **4. Read the text.** The text has a TYPE histogram, a HELP sample line, then two counters. The example output says lesson lines and no scrape. Do not turn 1 and 3 into a ratio and call it live. The output below is an example.
+- **5. Edge.** There are no histogram buckets.
 
 ## Practice Questions
 

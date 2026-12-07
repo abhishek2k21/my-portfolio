@@ -115,8 +115,8 @@ line: A function returns a value to the caller. | A function gives a value to th
 line: A parameter is the name. An argument is the value. | Parameter is the name. Argument is the value.
 line: Without return, the function gives undefined. | No return means undefined.
 line: A default parameter fills a skipped argument. | A default fills a skipped argument.
-line: An arrow does not take this from the call. | An arrow does not take this from the call.
-line: A pure function depends only on its arguments. | A pure function depends only on its arguments.
+line: An arrow does not take this from the call.
+line: A pure function depends only on its arguments.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -127,6 +127,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Return.** return stops the function there and sends the value out. const result = area(4, 5) sets result to 20. If you only write area(4, 5) and do not save it, the value is calculated and dropped. console.log(area(4, 5)) is fine for a print. You cannot return two things. Return one object: return { width, height, area: width * height }. The arrays chapter will return a list. For now one number or one string is enough. An early return can sit inside if: if (width <= 0) return 0.
 - **3. An arrow.** const greet = (name = "guest") => { return "Hello " + name; } is an arrow. With one parameter, parentheses are optional: name => name. With zero or many parameters, parentheses are required. If the body is one expression, you can drop the braces and return: (name = "guest") => "Hello " + name. Both forms give the same value. The form with braces is what you want when the body has two lines. The sample keeps braces so return is visible. The default guest applies when greet() runs with no argument.
 - **4. A small design.** A pure function does not change an outer let and gives the same value for the same arguments. area is like that. Testing it is direct: two calls, two numbers. An impure function calls console.log or changes a global total. That is sometimes needed, and you keep it at the edge. The sample prints because the output is part of the course file. In the assignment you can leave area on return and keep the print outside. That split helps reading. One function does one job. area should not also compute a discount.
+- **5. Edge.** area(4) can give NaN because height is undefined.
 
 ## Practice Questions
 

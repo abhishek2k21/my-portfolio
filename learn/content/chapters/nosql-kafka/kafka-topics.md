@@ -143,6 +143,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Replay.** TopicRetainDemo pehle replay from 0 print karta hai, phir read 0 order-created, read 1 order-paid, phir live tail next offset=2. Live tail ka matlab hai naya message yahin aayega. Purane messages gaye nahi. Redis LPOP message hata deta hai. Kafka consumer padh kar bhi message chhodta hai. Yeh farq interview mein ek line hai. Queue ek reader ko message dekar hata deti hai. Log kai readers ko wahi message deti hai.
 - **3. Reader alag hai.** Topic ko pata nahi kaun padh raha hai. Woh sirf offset se message deta hai. Reader khud yaad rakhe ki woh kahan tak pahuncha. Yeh Redis list se ulta hai, jahan pop reader aur store ko ek kar deta hai. Alag rakhne ka fayda yeh hai ki naya reader purani history padh sakta hai. Nuksan yeh hai ki koi reader offset na badlaye to woh peeche reh jaata hai. Lag baad ka metric hai. Yahan metric nahi hai. Sirf idea: log aur reader do cheezein hain.
 - **4. Broker nahi chala.** Dono files mein concept-model comment hai. Koi socket nahi. Aap log aur offset seekh rahe ho. Jab aap Kafka local chalao, produce aur consume yahi do messages dikhayenge agar aap ek partition rakho. Replication, jo message ki copies hain, is chapter mein nahi. Ek copy hai. Leader aur follower tab padho jab aap machine girne ki baat karo. Abhi ek list girti nahi.
+- **5. Edge.** Galat event ko mitao mat. Naya event bhejo.
 
 ## Practice Questions
 

@@ -114,9 +114,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Start and return.** Start event sign_up ho sakta hai aur return app_open. Dono naam plan se aane chahiye. Sample numbers isi pair pe assumption hain. Alag pair pe 40 ka matlab badal jaata hai. Neeche ka output example shape hai. Mixpanel ya GA yahan start nahi hote. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **2. The 40 of 100.** 40 divided by 100 is 0.4 on this assumption. Ise 40 percent retention keh sakte ho sirf class mein, label ke saath. Live retention nahi. Zomato ka percent nahi. Yeh number lesson assumption hai, kisi dashboard ki live reading nahi, isliye use fact mat banana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. Curves without a chart.** Sirf do points hain taaki curve na ban jaye jisme week 4 ka 12 percent jhoot ho. Hum week 4 ka number nahi dete. Aapka data dega. Neeche ka output example shape hai. Mixpanel ya GA yahan start nahi hote. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the note.** Text file do lines aur label rakhegi. Example output assumptions only kehta hai. Koi cohort chart nahi, kyunki agla chapter group ko define karega. Yeh number lesson assumption hai, kisi dashboard ki live reading nahi, isliye use fact mat banana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **2. The 40 of 100.** 40 divided by 100 is 0.4 on this assumption. Ise 40 percent retention keh sakte ho sirf class mein, label ke saath. Live retention nahi. Zomato ka percent nahi. Yeh number lesson assumption hai, kisi dashboard ki live reading nahi, isliye use fact mat banana.
+- **3. Curves without a chart.** Sirf do points hain taaki curve na ban jaye jisme week 4 ka 12 percent jhoot ho. Hum week 4 ka number nahi dete. Aapka data dega. Neeche ka output example shape hai. Mixpanel ya GA yahan start nahi hote.
+- **4. Read the note.** Text file do lines aur label rakhegi. Example output assumptions only kehta hai. Koi cohort chart nahi, kyunki agla chapter group ko define karega.
+- **5. Edge.** Retention mein 100 log agle hafte laut te hain, assumption pe.
 
 ## Practice Questions
 

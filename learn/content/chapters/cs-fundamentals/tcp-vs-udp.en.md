@@ -138,6 +138,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What TCP promises.** TCP's promise is: the bytes that arrive are in order, or the gap gets filled. Retransmit means send the same bytes again when the ack does not arrive in time. A timeout is how long you waited. We did not print a timeout, because there is no clock. The handshake program is only the setup. The reliability code is not in this file. In an interview, say the promise, then say there is no retry line in the print. Do not add a lie.
 - **3. UDP.** UdpSendDemo has five lines. datagram 1 sent. datagram 2 sent. no ack waited. datagram 2 lost in this story. sender does not retry. The program chose the loss itself, not with a random call, so the output stays the same every run. A real network might drop 2, or might not. The lesson fixes one story. Say: this is not a probability, this is a written loss. UDP itself does not retry. An app can retry from above if it wants.
 - **4. The choice.** A menu page, a seat booking, a payment: TCP, because a loss should not hide and order matters. A live dot on a map, one voice blip: you can think UDP, because the old blip is useless. Both programs are concept models. A WhatsApp message id is not in this output. Their port list is not here. The next long walk is the URL chapter, where this handshake comes after DNS, then TLS.
+- **5. Edge.** A security ISN is not in this file.
 
 ## Practice Questions
 

@@ -123,7 +123,8 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **1. Managed engine.** Engine postgres is sample mein hai. Aap mysql bhi choose kar sakte ho, lekin ek lesson mein ek engine kaafi hai. Version baad mein pin karna. Abhi itna hai ki SQL aapka kaam hai aur OS patch aapka roz ka SSH kaam nahi hai. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.
 - **2. Password and network.** MasterUserPassword field is sample mein hai hi nahi. ManageMasterUserPassword true us feature ko kehta hai jo password Secrets Manager mein rakhta hai. Aap JSON mein password likhoge to woh git mein chala jayega. Aisa mat karna. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
 - **3. Backups and deletes.** RDS automated backup rakh sakta hai. Sample mein backup retention likhi nahi, taaki aap default ko docs se padho, na ki mera number yaad karo. Restore tab kaam aata hai jab koi table galat delete ho jaye. Backup ka hona aur restore test karna alag hain. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.
-- **4. Read the JSON.** JSON mein identifier, engine, class, storage, username, public flag, aur ManageMasterUserPassword hain. Password field nahi hai. Account id nahi hai. Endpoint nahi hai. Yeh teen missing cheezein jaan boojh kar hain. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
+- **4. Read the JSON.** JSON mein identifier, engine, class, storage, username, public flag, aur ManageMasterUserPassword hain. Password field nahi hai. Account id nahi hai. Endpoint nahi hai. Yeh teen missing cheezein jaan boojh kar hain.
+- **5. Edge.** Logs mein password mat print karo.
 
 ## Practice Questions
 

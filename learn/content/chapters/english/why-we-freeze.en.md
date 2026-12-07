@@ -96,10 +96,8 @@ line: Let me think. The point is the refund test. | A thinking line, then the po
 line: I need a second. The blocker is access. | Use this with a teammate or a manager.
 line: One moment. The gate is on the left. | Use this outside, with a driver, a shop, or a stranger.
 line: Let me think. Dinner is at 8. | Use this at home, with family or the people you live with.
-line: Let me think. The point is the refund test. | The perfect sentence does not arrive in time. A small fact does.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Do you want the short version? | Ask this back so the other person has a turn.
-line: Let me think. | The second line of the short turn. Add it only if they are still listening.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -110,6 +108,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Say one fact first, even a small one.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will stay quiet until the perfect sentence arrives". Keep "Let me think. The point is the refund test".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

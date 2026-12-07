@@ -113,7 +113,7 @@ voice: en-US
 line: A bottleneck is the slowest part that limits the whole path. | The slow part limits the path.
 line: I look at error rate, the database, the pool, and the lock. | Four places, in that order.
 line: This is not a Razorpay incident. | Not an incident.
-line: Pool size is not in the file. | Pool size is not in the file.
+line: Pool size is not in the file.
 line: I do not call a guess a root cause. | A guess is not a root cause.
 line: A quality gate is a different word and comes later. | A gate comes later.
 :::
@@ -126,6 +126,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What you do not say.** A guess is useful when you call it a guess. A root cause exists when you measured a signal. There is no measurement on this page. Writing a Razorpay root cause is a lie. A safe line: the lesson list says look at error rate, database, pool, and lock, and incident is false. The network is not on the list, so do not put it first. If a team adds the network later, the list will change. Not now.
 - **3. Track close.** The performance track closes here. You saw four kinds, the shape of two tools without starting them, five scenario counts, one result table, and now a method for a bottleneck. Every number carried a lesson assumption. Flipkart, Amazon, Swiggy, IRCTC, PhonePe, and Razorpay were stories, not traffic. JMeter and k6 did not start. The next track is CI. There you will see Jenkins and GitHub Actions as text, not as a process.
 - **4. What you say.** One minute: a bottleneck is the slow part that limits the whole checkout path. You look at error rate, the database, the pool, and the lock. This is not a Razorpay incident. The pool size is not in the file. You do not write a root cause. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
+- **5. Edge.** Blaming the network first is a fresher mistake.
 
 ## Practice Questions
 

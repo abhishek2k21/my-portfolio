@@ -96,7 +96,6 @@ line: I will say both sides, then swap tomorrow. | Dono side bolunga, kal side b
 line: Today I am the reviewer. Tomorrow I am the author of the pull request. | Aaj reviewer. Kal pull request ka author.
 line: Today I am the passenger. Tomorrow I am the driver asking for the gate. | Aaj passenger. Kal driver jo gate poochta hai.
 line: Today I tell the day. Tomorrow I ask how was your day. | Aaj din sunata hoon. Kal poochta hoon din kaisa tha.
-line: I will say both sides, then swap tomorrow. | Sirf apni side se aap unka sawal miss karte ho.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Which side am I skipping? | Kaun si side chhod raha hoon?
 line: I am the customer. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Scene: restaurant, you and the server, you want a less spicy thali and the bill.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will only practise my side until it is perfect" mat bolo. "I will say both sides, then swap tomorrow" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

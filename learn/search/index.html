@@ -35,7 +35,7 @@
   
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
   <div class="backdrop" data-backdrop hidden></div>
   <header class="top">
     <div class="top__inner">
@@ -53,8 +53,8 @@
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
-        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
   </header>
@@ -71,10 +71,10 @@
       <p class="lede"><span class="lang-hi">Chapter, blog post, ya tag. Example: <code>HashMap</code> ya <code>tag:jvm</code>.</span><span class="lang-en">Chapter, blog post, or tag. Example: <code>HashMap</code> or <code>tag:jvm</code>.</span></p>
     </header>
     <form class="search-form" data-search data-index="../search-index.json" data-root="../" role="search">
-      <input name="q" type="search" placeholder="JVM, ArrayList, blog..." aria-label="Search notes">
-      <button class="btn" type="submit">Search</button>
+      <input name="q" type="search" placeholder="JVM, ArrayList, blog..." data-placeholder-hi="JVM, ArrayList, blog..." data-placeholder-en="JVM, ArrayList, blog..." aria-label="Search notes">
+      <button class="btn" type="submit"><span class="lang-hi">Khojo</span><span class="lang-en">Search</span></button>
     </form>
-    <p class="muted" data-status>Loading notes...</p>
+    <p class="muted" data-status><span class="lang-hi">Notes load ho rahe hain...</span><span class="lang-en">Loading notes...</span></p>
     <ul class="results" data-results></ul>
     </main>
   </div>

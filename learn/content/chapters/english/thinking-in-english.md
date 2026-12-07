@@ -96,7 +96,6 @@ line: I am locking the door. I need my badge. | Chhote kaam ko English mein bolo
 line: I am reading the ticket. The ask is a refund fix. | Ticket padh raha hoon. Ask refund fix hai.
 line: I am crossing the road. The metro is on the left. | Road cross kar raha hoon. Metro left mein hai.
 line: I am heating water. I will eat in ten minutes. | Paani garam kar raha hoon. Das minute mein khaunga.
-line: I am locking the door. I need my badge. | Poora paragraph translate karte karte muh ruk jaata hai. Chhoti line seedha aati hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: What is the next small action? | Agla chhota kaam kya hai.
 line: I need my badge. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Jab freeze ho, wahi habit kaam aati hai.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will translate a full Hindi paragraph in my head before every sentence" mat bolo. "I am locking the door. I need my badge" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

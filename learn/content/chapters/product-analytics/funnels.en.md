@@ -122,9 +122,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Order of steps.** Order matters. If you put pay before search, the funnel asks the question backwards. Write the goal clearly: pay. Keep middle steps that show a decision. Extra steps are noise. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **2. Assumptions stay labeled.** Write lesson assumption everywhere. If a slide shows only 80, people will think it is live. Remove the label and it becomes a lie. Do not compare it with Swiggy's orders. Do not paste an assumption on a chart as if it were a real company result. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **2. Assumptions stay labeled.** Write lesson assumption everywhere. If a slide shows only 80, people will think it is live. Remove the label and it becomes a lie. Do not compare it with Swiggy's orders. Do not paste an assumption on a chart as if it were a real company result.
 - **3. Do not fake a conversion rate.** 80 divided by 1000 is 0.08, or 8 percent, only on this assumption. Do not call it Swiggy conversion. Call it a class exercise. A real rate will come from your events. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing.
-- **4. Read the file.** The file shows steps and assumptions, and the label line says lesson assumption, not a live dashboard. The example output repeats that. YAML uses two spaces. Do not paste an assumption on a chart as if it were a real company result. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **4. Read the file.** The file shows steps and assumptions, and the label line says lesson assumption, not a live dashboard. The example output repeats that. YAML uses two spaces.
+- **5. Edge.** Do not blame it without a check.
 
 ## Practice Questions
 

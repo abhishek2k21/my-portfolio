@@ -116,8 +116,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Two roles.** Primary acknowledges the page so a second person does not wake on the same page. Ack is not the fix. The fix comes later. First say that you saw it. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 - **2. Handoff.** In the handoff note, write the alert name, the severity, and one next step. Do not write a customer's phone or an order list. The sample note uses roles: checkout-primary, which matches the runbook owner. This is an example, not a company's live trace or outage, so do not treat a number as a measurement.
-- **3. Load.** Do not make one person primary every week. Rotation is the idea of fairness. How many people you need depends on team size. No headcount is given here. The output below is an example. Jaeger or a collector does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the roles.** The example output names the roles: primary, secondary, no phone number. This is not a roster file. You will fill roles in your own tool. This is an example, not a company's live trace or outage, so do not treat a number as a measurement. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. Load.** Do not make one person primary every week. Rotation is the idea of fairness. How many people you need depends on team size. No headcount is given here. The output below is an example. Jaeger or a collector does not start here.
+- **4. Read the roles.** The example output names the roles: primary, secondary, no phone number. This is not a roster file. You will fill roles in your own tool.
+- **5. Edge.** Do not run an incident in a private DM.
 
 ## Practice Questions
 

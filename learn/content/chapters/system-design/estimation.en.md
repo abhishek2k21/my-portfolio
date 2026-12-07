@@ -129,10 +129,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 20000. | The first checkpoint prints 20000.
-line: The second checkpoint prints 20000000. | The second checkpoint prints 20000000.
-line: An estimate is an assumption you can recompute, not a memorized traffic chart. | An estimate is an assumption you can recompute, not a memorized traffic chart.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 20000.
+line: The second checkpoint prints 20000000.
+line: An estimate is an assumption you can recompute, not a memorized traffic chart.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for LinkedIn. | Do not invent an internal number for LinkedIn.
 :::
 
@@ -140,10 +140,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. The assumption first.** Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. Say this definition before the number, or the listener thinks you saw a LinkedIn dashboard. 
+- **1. The assumption first.** Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. Say this definition before the number, or the listener thinks you saw a LinkedIn dashboard.
 - **2. Requests.** The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. Storage.** 20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. Do not add this trace to the first output 20000 unless the units match. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. That line has both the definition and the room for the number. Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS.
+- **3. Storage.** 20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. Do not add this trace to the first output 20000 unless the units match.
+- **4. How to say it.** I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. That line has both the definition and the room for the number. Storage is rows times bytes times copies. Peak is a separate assumption. None of these figures is a company's private QPS.
+- **5. Edge.** If you forget the replica and use 1 copy, storage is 10000000 bytes, half of 20000000.
 
 ## Practice Questions
 

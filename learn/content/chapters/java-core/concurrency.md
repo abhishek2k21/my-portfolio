@@ -158,6 +158,7 @@ Lock ko kam der pakdo. Pen utha ke chai peene mat chale jao. Kaam khatam, lock c
 - **3. Locks and deadlock.** Lock ka matlab hai: ek waqt pe ek hi thread us hisse ke andar hai.
 - deadlock wait ka circle hai. Circle tab banta hai jab do threads do locks ko ulta order mein maangte hain. Ek likha hua order, dono threads pe, circle tod deta hai. Jo program is page pe chalta hai, woh print karke khatam hota hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `ExecutorService` ek naya `Thread` har task pe banane se kaise alag hai?

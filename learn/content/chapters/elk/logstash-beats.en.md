@@ -155,8 +155,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Ship then filter.** Filebeat does not read the whole file every time. It remembers how far it read, so a restart adds fewer duplicates. That idea is the registry. The sample has no registry path. You can stay on the default until disk fills. A correlation id belongs on every line, not only on an error.
 - **2. The two files.** filebeat.inputs has type filestream, id app-log, enabled true, and a path. The id is a placeholder so two inputs on one machine do not mix. The path is a glob. The output elasticsearch hosts value is a list. The YAML uses two spaces, not tabs. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
-- **3. What not to ship.** Keep the path to the app log. Do not add /etc or a home directory, or keys can ship too. A glob of *.log is enough when you know the file name. The sample path is an example, not the real path on your server. A correlation id belongs on every line, not only on an error.
-- **4. Read both samples.** Read the Filebeat YAML first: input, path, output. Then the Logstash text: input, filter, output. Both mention localhost or app-logs. The example output for both is short: shape accepted, no process started. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
+- **3. What not to ship.** Keep the path to the app log. Do not add /etc or a home directory, or keys can ship too. A glob of *.log is enough when you know the file name. The sample path is an example, not the real path on your server.
+- **4. Read both samples.** Read the Filebeat YAML first: input, path, output. Then the Logstash text: input, filter, output. Both mention localhost or app-logs. The example output for both is short: shape accepted, no process started. This page does not start Elasticsearch.
+- **5. Edge.** Change the host after you copy.
 
 ## Practice Questions
 

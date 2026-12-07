@@ -178,9 +178,9 @@ voice: en-US
 line: The three jobs are the functional scope for this notifications lesson. | Teen kaam is Notifications lesson ka functional scope hain.
 line: The lesson assumption says multiply 300 by 3 to get 900. | Lesson assumption yeh hai ki 300 ko 3 se multiply karke 900 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 3. | Deep dive ka check 3 print karta hai.
+line: Deep dive ka check 3 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private Swiggy measurement. | Yeh figures lesson assumption hain, Swiggy ka private measurement nahi.
+line: Yeh figures lesson assumption hain, Swiggy ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -192,8 +192,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /events event id aur user leta hai. GET /preferences allowed channels deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Event row mein event id, user, aur status hai. Preference row mein user aur channels hain. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Created time retry delay samjhata hai, lekin duplicate sirf id se decide hota hai. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: event API, ek queue, aur har channel ka ek worker. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 900 hai aur writes 300 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa yeh hai ki event id ek baar bhejo, chahe queue wahi id phir de. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 3. Id ko set mein daalo. Set tabhi badhta hai jab id nayi ho. Set ka size hi send count hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** dohraya event id phone ko phir se nahi hilata Yeh gain tab dikhta hai jab Padho ki us user ne kaun se channels allow kiye hain. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 900 ya 3 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Swiggy ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

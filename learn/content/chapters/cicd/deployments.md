@@ -129,8 +129,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Ship the file you tested.** Deploy command ko pichli stage ki file uthani chahiye, na ki dubara build. Sample mein echo yeh keh kar ruk jaata hai ki earlier stage ki artifact deploy hogi. Asli download step yahan nahi hai, kyunki Jenkins start nahi hota. Rule phir bhi wahi hai. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
 - **2. A person says yes.** input message pipeline ko tab tak rokta hai jab tak koi insaan proceed na kare. Yeh Continuous Delivery ka click hai: artifact ready hai, lekin deploy automatic nahi. Sample ka message demo environment ke baare mein hai, kisi live city ke baare mein nahi. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
-- **3. The token stays outside.** credentials('demo-token-id') store se secret text ya username-password dhoondhta hai aur DEMO_TOKEN mein bind karta hai. File mein sirf id hai. Agar aap id ki jagah asli token likh doge to woh git history mein chala jayega. Placeholder ko replace karte waqt bhi value mat likhna, nayi id likhna. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
-- **4. Read the deploy file.** File padho: agent any, environment with credentials, phir Deploy stage, when branch main, input message, phir echo. Echo deploy ka placeholder hai. Input steps ke andar hai, when ke andar nahi. Yeh alag blocks hain. Braces gin lena. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
+- **3. The token stays outside.** credentials('demo-token-id') store se secret text ya username-password dhoondhta hai aur DEMO_TOKEN mein bind karta hai. File mein sirf id hai. Agar aap id ki jagah asli token likh doge to woh git history mein chala jayega. Placeholder ko replace karte waqt bhi value mat likhna, nayi id likhna.
+- **4. Read the deploy file.** File padho: agent any, environment with credentials, phir Deploy stage, when branch main, input message, phir echo. Echo deploy ka placeholder hai. Input steps ke andar hai, when ke andar nahi. Yeh alag blocks hain. Braces gin lena.
+- **5. Edge.** Production machine pe gradle build deploy nahi hai.
 
 ## Practice Questions
 

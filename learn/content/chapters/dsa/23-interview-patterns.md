@@ -549,6 +549,7 @@ public class Dsa23I8 {
 - **3. A pocket list.** PatternMap ki `tool` method chaar clues jaanti hai.
 - pehle clue ka naam, phir tool. Sorted pair pe two pointers. Fixed `k` pe sliding window. Prefix pe trie. Shortest hops pe BFS. Chhota jawab baar baar aaye to dynamic programming. Ek value sorted array mein ho to binary search. Aakhri khula bracket pehle band ho to stack.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Array `1, 2, 4, 7` aur target `6` pe `i` aur `j` kaun se indexes pe rukte hain? Wahan values kya hain? Print mein `1+2` indexes hain ya values?

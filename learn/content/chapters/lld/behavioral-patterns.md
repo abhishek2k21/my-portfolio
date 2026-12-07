@@ -202,6 +202,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Strategy program.** Program ka dry run output se padho. Pehli line bike 30 hai. Doosri auto 52 hai. Beech mein setPlan hua, naya trip nahi bana. Edge yeh hai ki doosra quote pehle wale plan ko bhool jaaye aur aap socho naya object chahiye tha. Nahi. Wahi trip, naya plan. Agar aap new TripQuote dobara banaoge to bhi numbers same aayenge, lekin point swap ka hai. Interview mein object identity bolo: one trip, two plans, two lines.
 - **3. Observer.** ShowAlert ka dry run do lines hai. Catalog khali shuru hota hai. subscribe inbox, phir subscribe banner. drop(Show-12) loop chalata hai. Pehle InboxNote onDrop print karta hai inbox Show-12. Phir BannerNote banner Show-12. Edge order ulta hai. Agar banner pehle subscribe ho to lines ulti hongi. Program order fix hai. Interview mein bolo notification order follows subscribe order unless you sort. Yahan sort nahi hai. Netflix jaisi app priority laga sakti hai. Lesson priority nahi lagata.
 - **4. Kaun sa pattern.** Decision dry run. Customer ek trip ka ek price maangta hai. 4 km, ek plan, ek number: 30 ya 52. Strategy. Catalog ek show drop karta hai aur do screens update chahta hai. Observer, lines inbox Show-12 aur banner Show-12. Edge mix hai. Dono plans ko fans bana ke drop karo to bike bhi charge kare aur auto bhi. 30 + 52. Galat. Fans tab hai jab side effect alag ho, bill ek ho. Bill ke liye ek plan rakho.
+- **5. Edge.** Dono ko jod kar 82 mat banana.
 
 ## Practice Questions
 

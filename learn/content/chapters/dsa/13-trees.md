@@ -564,6 +564,7 @@ true
 - **3. Level order.** Level un nodes ki line hai jo root se same steps door hain.
 - null ka matlab koi child nahi. Zero ek number ho sakta hai. Null ek khaali reference hai. Walk null pe return karti hai, null ko print nahi karti.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Is tree ka root kaun hai, aur 4 ka parent kaun hai?

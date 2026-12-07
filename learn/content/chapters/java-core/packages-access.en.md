@@ -200,6 +200,7 @@ When you choose, think in this order. A field is almost always private. A helper
 - **3. Organizing your packages.** Name your package after the work, not after a company slogan.
 - **4. Access modifiers.** The member is visible only inside that class.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. After `package shop.orders;`, which folder should hold the class file, and what full name will you write on the `java` command?

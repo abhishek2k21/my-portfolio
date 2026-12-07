@@ -145,6 +145,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Bounds.** After the HPA is in place, if you kubectl scale, the HPA writes its number back after a short time. Do not make two owners. Either leave replicas to the HPA, or stay manual. The Deployment YAML can still contain replicas, but the HPA will overwrite it. Keep min and max as the source of truth in git. Write in a comment that the HPA owns replicas, so a reviewer does not scale. The sample HPA file is separate.
 - **3. The file.** On a wrong name the HPA scales nobody and the condition shows a failure. Read describe hpa events. AbleToScale can be false. The first check is that the target exists. Then metrics. Then bounds. Three checks. The sample matches the menu-api Deployment. Without the other file the HPA does nothing alone. Apply both.
 - **4. What not to expect.** The HPA adds capacity. It does not fix a bug. If a leak eats CPU, you scale to max and then ScalingLimited. The bill grows and the bug remains. Profile first, then the HPA. Say this in an interview. Do not make the autoscaler a substitute for an architect. It is a controller that watches one metric. If the metric is wrong, the controller does the wrong job correctly.
+- **5. Edge.** Memory scale down is hard because a process does not give memory back.
 
 ## Practice Questions
 

@@ -112,11 +112,11 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: An async function always returns a promise. | An async function always returns a promise.
-line: await reads the value, not the promise object. | await reads the value, not the promise object.
-line: await pauses that function, not the whole file. | await pauses that function, not the whole file.
-line: Two awaits run in source order. | Two awaits run in source order.
-line: A rejected await goes to catch like a throw. | A rejected await goes to catch like a throw.
+line: An async function always returns a promise.
+line: await reads the value, not the promise object.
+line: await pauses that function, not the whole file.
+line: Two awaits run in source order.
+line: A rejected await goes to catch like a throw.
 line: Start the promise before you await it if you want work to overlap. | Build the promise first, then await, if work should overlap.
 :::
 
@@ -128,6 +128,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Two awaits.** Sequence.js awaits ticket, then seat, then prints both. The output is ticket, seat. The second await does not reach its line early. That is sequential flow. If you want both to start together, build both promises first, then await: const a = Promise.resolve("ticket"); const b = Promise.resolve("seat"); then await a; await b. On already resolved promises the difference is small. On real slow work, starting first saves time. The sample is already resolved, so showing the order is enough.
 - **3. try and catch.** async function main() { try { await Promise.reject(new Error("declined")); } catch (error) { console.log(error.message); } } will print declined. await on a rejected promise goes to catch like a throw. It is the same reason as .catch, with syntax inside the function. The sample is success. This pattern is for the assignment. Without try, the rejection rejects the promise of main(). The caller needs catch. The sample does not attach a caller catch, so it keeps the success path.
 - **4. A small file.** Every sample has this shape. A comment, async function main, await Promise.resolve inside, console.log, then main(). That keeps the output stable. If you add an extra log in the middle, the expected output changes. Run the course file as it is, then experiment in a copy. Await.js gives confirmed. Sequence.js gives ticket and seat. Both are success only. Try the error in a separate copy so the expected file does not break.
+- **5. Edge.** await 5 also gives the number 5.
 
 ## Practice Questions
 

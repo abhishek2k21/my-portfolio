@@ -136,7 +136,7 @@ voice: en-US
 line: I read the body by key, not as one big string. | Read by key.
 line: fail expected 201 actual 400 is a clear line. | Expected and actual in one line.
 line: I skip the body when the status is not success. | Skip the body when status is not success.
-line: Missing means the key is gone. | Missing means the key is gone.
+line: Missing means the key is gone.
 line: This parser is direct Java, not a library act. | Direct Java, not a library act.
 line: I do not paste a live response into the report. | No live response in the report.
 :::
@@ -149,6 +149,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Both together.** The order is status, then key, then value. If the status is 400, the body HTML will look like a missing key. Write skip. The Postman chapter said this. A 500 page like Flipkart would be HTML. Do not treat it as JSON. Run StatusMatch first. If it passes, run BodyCheck. name missing means something when the status is 200 or 201. Otherwise missing is a false story. In the report write skipped body because status 400. Skip is not a fail.
 - **3. The report format.** Keep one style. pass 201. fail expected 201 actual 400. skipped body because status 400. Build lesson-42 lives in the notebook, not in the program, so the output stays short. Not a Flipkart build number. People get faster when they read one style. In two styles they keep translating. Give the team one format. Here the format is the program's. Copy it into your notes. Do not add a new adjective. pass instead of OK. fail instead of BAD. Two words are enough for the whole track.
 - **4. Headers next.** The next chapter is the header. It comes after status and body because 401 is often the header, not the body. An API like Flipkart would ask for a token. You will use demo-token. Not a real key. This parser does not read a header. A separate program will. Remember the order: status, body, and the header when the code is 401. On 401, skip the body and check the header. On 201, do not assume the header passed. The header has its own assert.
+- **5. Edge.** Show a duplicate in a new class.
 
 ## Practice Questions
 

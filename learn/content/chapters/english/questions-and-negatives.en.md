@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Where do you sit? | Where do you sit. Do sits in the middle. Where you sit is missing the helping verb.
+line: Where do you sit. Do sits in the middle. Where you sit is missing the helping verb.
 line: Did you merge the pull request? | Use this with a teammate or a manager.
 line: Does this bus go to Kothrud? | Use this outside, with a driver, a shop, or a stranger.
 line: Do you want tea? | Use this at home, with family or the people you live with.
@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Question word, then do, does, or did, then the subject, then the verb.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Why you did not come". Keep "Why did you not come".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

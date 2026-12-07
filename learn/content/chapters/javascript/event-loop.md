@@ -119,8 +119,8 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: The call stack is the list of functions running now. | Call stack abhi chal rahi functions ki list hai.
 line: A microtask runs after the stack is empty and before timers. | Microtask stack ke baad aur timer se pehle chalti hai.
-line: The code after await is a microtask. | await ke baad ka code microtask hai.
-line: A resolved promise does not make await synchronous. | Resolved promise await ko sync nahi banati.
+line: await ke baad ka code microtask hai.
+line: Resolved promise await ko sync nahi banati.
 line: Order is sync, then microtask. | Order sync hai, phir microtask.
 line: Around the call, the order is before, start, after, later. | Call ke aas-paas order before, start, after, later hai.
 :::
@@ -133,6 +133,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Microtask.** await Promise.resolve() already fulfilled promise pe bhi microtask schedule karta hai. Yeh optimization nahi, spec hai, taaki order hamesha same rahe. Chahe promise pehle se ready ho, await ke baad ka code sync nahi rehta. Order.js isliye sync aur microtask do alag lines hain. Agar await na hota, dono logs sync hote aur koi queue na hoti. Ek await kaafi hai is farak ke liye. Doosra await aur ek microtask aur jodta hai, pehle wale ke baad.
 - **3. Around the call.** Around.js teen sync logs aur ek microtask hai. before pehle, kyunki woh main() se pehle hai. main() start print karti hai, phir await. Us point pe main promise return karti hai caller ko, baaki body microtask hai. Caller console.log("after") chalata hai. Stack khali. Phir microtask later. Output before, start, after, later. Chaar lines isi order mein hamesha. Agar later ko after se pehle expect karo, galat hai. await function ko rokta hai, caller ko nahi.
 - **4. Poora picture.** Event loop in teen kadmon ko dohrata hai. Stack chalao jab tak khali na ho. Phir microtasks jab tak khali na hon. Phir ek timer ya IO callback, phir phir se microtasks. Sample sirf pehle do kadam dikhati hai, kyunki teesra timer hai aur hum use nahi chahte. Itna kaafi hai frontend interview ke liye jab sawal await ka order ho. UI paint ko timers ke qareeb rakho dimagh mein, microtasks ke baad. Exact paint timing browser pe chhod do. Console order yahan pakka hai.
+- **5. Edge.** Doosra await aur ek microtask jodta hai.
 
 ## Practice Questions
 

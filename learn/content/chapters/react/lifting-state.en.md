@@ -140,6 +140,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Two readers.** One case you can retell is enough to show that you understand Two readers. Two fields that must match should read one variable. A setter changes that variable once. Uber prints from:Asha, note:Asha, then from:Ravi after one setText. If the note stayed Asha while from became Ravi, they were not sharing. Share only when the product says they are the same fact. When you speak, keep one fact separate from two labels.
 - **3. How far up.** Closest parent is the idea to name first. Lift only to the closest parent of the children that need the value. Higher than that widens every update. Uber can keep pickup in the trip screen, not in the whole app, if only the map and the form need it. If a settings page re-renders when the pickup changes, the state was lifted too far. Props through one or two levels are normal. Context is for a value many distant branches read. When you speak, keep the closest parent separate from the app root.
 - **4. How to say it.** One case you can retell is enough to show that you understand The example. Say: the pickup lives in the parent, the form calls setPickup, and the map reads pickup. One variable, two views. Uber's prints Home then Airport are that story. Add that a derived label is computed, not stored. If they ask how far, say the closest parent. When you speak, keep one variable separate from two views.
+- **5. Edge.** If each child keeps a copy, they do not stay in sync.
 
 ## Practice Questions
 

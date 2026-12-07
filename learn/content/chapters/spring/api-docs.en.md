@@ -2,15 +2,15 @@
 title: "OpenAPI docs"
 slug: api-docs
 section: spring
-description: "Learn OpenAPI docs by tracing order 12 and amount 100 through a path, a method, and a required field."
+description: "Learn OpenAPI docs through a path, a method, and a required field."
 tags: [openapi, contract, docs]
 ---
 
 ## Introduction
 
-OpenAPI docs is a rule you should be able to say out loud in a backend interview. OpenAPI is a text contract that says which path, which method, and which fields exist. A picture that helps: a menu card says dish number 12 costs 100, instead of guessing what the cook has in mind. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+OpenAPI docs is a rule you should be able to say out loud in a backend interview. OpenAPI is a text contract that says which path, which method, and which fields exist. A picture that helps: a menu card says dish number 12 costs 100, instead of guessing what the cook has in mind. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: A contract file, Example and required fields, Why docs drift, and How a client uses it. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: amount is required. If amount is missing, the example is not valid, even when id 12 is correct. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: A contract file, Example and required fields, Why docs drift, and How a client uses it. The edge case that should stay in your notes is this: amount is required. If amount is missing, the example is not valid, even when id 12 is correct. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. A contract file
 
@@ -20,11 +20,11 @@ The failure mode is part of the feature. Without a contract the client learns ev
 
 ### 1.1 Paths and methods
 
-Paths and methods means this in plain words. The path shows the resource and the method shows the action. Together they are one operation. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The example for get /orders/{id} is id 12 and amount 100. If you cannot recompute that by hand, the definition is still foggy.
+Paths and methods means this in plain words. The path shows the resource and the method shows the action. Together they are one operation. Walk the numbers before you add tool names. The example for get /orders/{id} is id 12 and amount 100. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Paths and methods is the case people skip. If POST and GET share a path, write them as separate operations. Do not melt them into one. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
-This program shows Paths and methods with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Paths and methods with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java OpenApiExample.java run
 public class OpenApiExample {
@@ -57,17 +57,17 @@ Before you close the page, say the break without looking. Do not show an optiona
 
 ### 2.1 Example id and amount
 
-Read this as a bug you want to prevent. An example should use small numbers so a reader can follow it without a calculator. The safe walk uses order 12 and amount 100. Example id 12 and amount 100 are one order story, not two unrelated samples. That is Example id and amount with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. An example should use small numbers so a reader can follow it without a calculator. Example id 12 and amount 100 are one order story, not two unrelated samples. That is Example id and amount with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. Keep amount 100 as the good input for Example id and amount, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 A required field
 
-Picture a whiteboard. On the left write order 12 and amount 100. If amount is missing for order 12, the error is missing amount, not a default of 100. On the right write the name A required field. The server should not guess when a required field is absent. Reject the request. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. If amount is missing for order 12, the error is missing amount, not a default of 100. On the right write the name A required field. The server should not guess when a required field is absent. Reject the request. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If you mark required only in the doc and do not check it in code, the contract is a lie. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain A required field.
+A service that only rehearses the success path will ship the bug. If you mark required only in the doc and do not check it in code, the contract is a lie. Write the bad input under the good one.
 
-This program shows A required field with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows A required field with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java OpenApiMissing.java run
 public class OpenApiMissing {
@@ -93,27 +93,27 @@ Now break the sample on purpose. Updating the doc only after release gets forgot
 
 ### 3.1 Code changed, doc did not
 
-A reviewer asks what Code changed, doc did not changes for a single request. A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. You answer with the sample, not with a diagram full of arrows. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Code changed, doc did not changes for a single request. A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. You answer with the sample, not with a diagram full of arrows. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Code changed, doc did not. Then apply this break: You can catch drift in review when the doc diff is in the same pull request. Both checks belong in the spoken answer.
 
 ### 3.2 Generate from code
 
-Learn the rule by executing it once. Generating means the document is built from annotations in code, not copied by hand. The execution is small on purpose: order 12, amount 100. If the example of order 12 and amount 100 lives in an annotation, the file updates from that. After that execution, Generate from code is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. Generating means the document is built from annotations in code, not copied by hand. The execution is small on purpose: order 12, amount 100. After that execution, Generate from code is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Hand editing a generated file means the next generate will erase that edit. If you describe only the green case, a reviewer will ask what Generate from code does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. How a client uses it
 
-Picture a whiteboard. On the left write order 12 and amount 100. The client sends order 12 and treats amount 100 as an integer. On the right write the name How a client uses it. The client reads the URL, the type, and the required field from the contract. A wrong type fails at runtime. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. The client sends order 12 and treats amount 100 as an integer. On the right write the name How a client uses it. The client reads the URL, the type, and the required field from the contract. A wrong type fails at runtime. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. An extra field that is not in the doc can make a strict server return 400. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain How a client uses it.
+A service that only rehearses the success path will ship the bug. An extra field that is not in the doc can make a strict server return 400. Write the bad input under the good one.
 
 ### 4.1 A front end reads the contract
 
-Separate the word from the effect. The word is A front end reads the contract. The effect on the sample is next. The front end builds a form from the contract. Amount should be a number input, not free text. In the form for order 12, amount 100 is a number, so the user cannot send letters. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is A front end reads the contract. The effect on the sample is next. The front end builds a form from the contract. Amount should be a number input, not free text. In the form for order 12, amount 100 is a number, so the user cannot send letters.
 
-Put the boundary next to the result. An old cached contract breaks against a new server. Show a version or a date. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that A front end reads the contract must handle.
+Put the boundary next to the result. An old cached contract breaks against a new server. Show a version or a date. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 A wrong type
 
@@ -127,26 +127,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: The path shows the resource and the method shows the action Together. | The path shows the resource and the method shows the action. Together they are one operation.
-line: A schema says the type of a field Amount is an integer,. | A schema says the type of a field. Amount is an integer, not a string.
-line: An example should use small numbers so a reader can follow it. | An example should use small numbers so a reader can follow it without a calculator.
-line: The server should not guess when a required field is absent Reject. | The server should not guess when a required field is absent. Reject the request.
-line: A field removed from code but left in the doc will still. | A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400.
-line: Generating means the document is built from annotations in code, not copied. | Generating means the document is built from annotations in code, not copied by hand.
+line: The path shows the resource and the method shows the action. Together they are one operation.
+line: A schema says the type of a field. Amount is an integer, not a string.
+line: An example should use small numbers so a reader can follow it without a calculator.
+line: The server should not guess when a required field is absent. Reject the request.
+line: A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400.
+line: Generating means the document is built from annotations in code, not copied by hand.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. A contract file.** Paths and methods means this in plain words. The path shows the resource and the method shows the action. Together they are one operation. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The example for get /orders/{id} is id 12 and amount 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Example and required fields.** Read this as a bug you want to prevent. An example should use small numbers so a reader can follow it without a calculator. The safe walk uses order 12 and amount 100. Example id 12 and amount 100 are one order story, not two unrelated samples. That is Example id and amount with the numbers still visible, not a definition floating alone.
-- **3. Why docs drift.** A reviewer asks what Code changed, doc did not changes for a single request. A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. You answer with the sample, not with a diagram full of arrows. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. How a client uses it.** Separate the word from the effect. The word is A front end reads the contract. The effect on the sample is next. The front end builds a form from the contract. Amount should be a number input, not free text. In the form for order 12, amount 100 is a number, so the user cannot send letters. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. A contract file.** Paths and methods means this in plain words. The path shows the resource and the method shows the action. Together they are one operation. Walk the numbers before you add tool names. The example for get /orders/{id} is id 12 and amount 100. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Example and required fields.** Read this as a bug you want to prevent. An example should use small numbers so a reader can follow it without a calculator. Example id 12 and amount 100 are one order story, not two unrelated samples. That is Example id and amount with the numbers still visible, not a definition floating alone.
+- **3. Why docs drift.** A reviewer asks what Code changed, doc did not changes for a single request. A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. You answer with the sample, not with a diagram full of arrows. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened.
+- **4. How a client uses it.** Separate the word from the effect. The word is A front end reads the contract. The effect on the sample is next. The front end builds a form from the contract. Amount should be a number input, not free text. In the form for order 12, amount 100 is a number, so the user cannot send letters.
+- **5. Edge.** Boundary: If POST and GET share a path, write them as separate operations. Do not melt them into one. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Paths and methods using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: The path shows the resource and the method shows the action. Together they are one operation. Sample: The example for get /orders/{id} is id 12 and amount 100.
@@ -214,11 +215,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 6. Teach Generate from code to a fresher with one success case, order 12 with amount 100, and one failure.
 
 :::answer
-**Answer:** Direct answer: Generating means the document is built from annotations in code, not copied by hand. Sample: If the example of order 12 and amount 100 lives in an annotation, the file updates from that.
+**Answer:** Direct answer: Generating means the document is built from annotations in code, not copied by hand.
 
 1. Write the inputs: order id 12 and amount 100. The node Code holds that sample.
 2. Apply the rule: Generating means the document is built from annotations in code, not copied by hand.
-3. Compute the sample result: If the example of order 12 and amount 100 lives in an annotation, the file updates from that.
+3.
 4. After that, write the boundary: Hand editing a generated file means the next generate will erase that edit.
 
 **Edges:** Boundary: Hand editing a generated file means the next generate will erase that edit. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -257,7 +258,7 @@ Then say the boundary. You can catch drift in review when the doc diff is in the
 :::qa
 Why is the happy path alone a weak interview answer for Generate from code?
 ---
-Generating means the document is built from annotations in code, not copied by hand. The sample for this answer is order 12 with amount 100. If the example of order 12 and amount 100 lives in an annotation, the file updates from that. That small dry run should come before any big architecture word, so the listener can see the rule.
+Generating means the document is built from annotations in code, not copied by hand. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Hand editing a generated file means the next generate will erase that edit. The success case and the break both belong in the answer.
 :::

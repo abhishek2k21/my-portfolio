@@ -150,6 +150,7 @@ Pehli line mahina hai, ek. Doosri line extra din hai, zero. Teesri line start ki
 - **3. java.time.** Jab ghante chahiye hon tab `LocalDateTime` hai.
 - Optional return ke liye hai, field ke liye nahi. Sasta default orElse se do. Mehanga backup orElseGet se tab banao jab box khaali ho.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `cityOf("XXX")` `null` kyun nahi lauti? Khaali optional aur `null` mein farak kya hai caller ke liye?

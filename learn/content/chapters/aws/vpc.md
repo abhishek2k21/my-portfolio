@@ -124,8 +124,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Network in words.** CIDR ek address range likhne ka tarika hai. 10.0.0.0/16 ka matlab private block hai jo docs aur courses mein example ki tarah chalta hai. Aap apne VPC ka range alag rakh sakte ho. Yahan se koi network create nahi hota. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.
 - **2. Firewalls.** Security group ek virtual firewall hai jo instance ya database pe lagta hai. Aap kehte ho kaun sa port, kis source se. Source ko 0.0.0.0/0 mat do jab tak poori internet chahiye na ho. SSH ko duniya ke liye kholna common galti hai. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
-- **3. What stays out.** Create hone ke baad VPC id vpc- se shuru hoti hai. Sample use predict nahi karta. Example output mein sirf CIDR accepted hai. Jab aapki id aaye, use is lesson mein mat likhna. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-- **4. Read the JSON.** JSON mein CidrBlock aur Name tag demo-vpc hai. Koi subnet, koi route, koi security group nahi. Itna chhota isliye hai taaki aap VPC ko ek range samjho, poora data center nahi. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+- **3. What stays out.** Create hone ke baad VPC id vpc- se shuru hoti hai. Sample use predict nahi karta. Example output mein sirf CIDR accepted hai. Jab aapki id aaye, use is lesson mein mat likhna. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+- **4. Read the JSON.** JSON mein CidrBlock aur Name tag demo-vpc hai. Koi subnet, koi route, koi security group nahi. Itna chhota isliye hai taaki aap VPC ko ek range samjho, poora data center nahi. Yeh page AWS call nahi karti.
+- **5. Edge.** Yeh kisi company ka actual network nahi hai.
 
 ## Practice Questions
 

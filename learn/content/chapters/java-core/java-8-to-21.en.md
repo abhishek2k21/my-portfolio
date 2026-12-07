@@ -223,6 +223,7 @@ For a new project, keep the JDK on Java 25. It has been the current LTS since Se
 - **3. Java 21.** Before Java 21 every `Thread` was a platform thread, tied to an operating-system thread.
 - Java 8 gave lambda, stream, and Optional. A record is a small class for data. Sealed closes the list. A virtual thread is a light thread for work that waits. If you cannot explain a feature, do not put it in the code yet.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Which release do lambda, stream, and `Optional` belong to, and why is their full detail not in this chapter?

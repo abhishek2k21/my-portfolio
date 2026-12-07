@@ -136,6 +136,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Key-value and column.** A key-value store has one question: what is the value of this key? A session, a cache, and a cart id fit here. You cannot ask for a range of prices, because the value is closed inside. If you want to query a field inside, this shape is wrong. Use a document or a table. Make the key the whole question, such as session:s1. Keep the value small. A large value is copied on every get. The print key-value session:s1 to user42 is this idea.
 - **3. Graph.** A graph store keeps nodes and edges. An edge has a direction: from Asha toward thali, named ordered. A second edge goes from Kabir to idli. A lookup that starts at Asha finds thali. This fits when the question is about a relationship: what did this person eat, which people ate this item, how far is the path between two people. In a table that is many joins. In a graph it is a walk. The print shows two edges and one lookup. There is no graph server. There are arrays.
 - **4. The wrong shape.** If you ask a session store which prices sit between 100 and 200, you will read every value. That is not the job of key-value. It is the job of a document filter or SQL. The other way, looking up a session from SQL on every request, will run, but key-value keeps that one question small. Match the shape to the question. Do not match the product to a resume. This line is strong in an interview because you are willing to refuse.
+- **5. Edge.** A price range is not direct on key-value.
 
 ## Practice Questions
 

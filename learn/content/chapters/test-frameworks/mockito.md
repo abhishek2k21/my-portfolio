@@ -146,6 +146,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Kya mock hai.** Mock asli collaborator ki jagah hai. Notifier asli hota to SMTP hota. Woh network hai, is course mein mana. Counter local hai. Netflix provider ka URL yahan nahi. Aap send method khud likhte ho jo sirf number badhata hai. Woh stub hai. Verify alag step hai, if. Mockito dono karta hai: stub aur verify. Aap dono ko alag dekhte ho. Stub ne send ko count kiya. Verify ne 1 maanga. Miss mein stub save hai jo count nahi karta. Verify phir bhi 1 maangta hai. Fail sahi hai.
 - **3. Kya nahi.** Mockito ke bahane se bhi network mat kholo. Netflix API call yahan nahi. Counter local hai. Sleep se mail ka wait mat karo. Woh flaky hai. Aap number turant dekhte ho. Deterministic hai. Do test methods likho to pehle sends = 0. Warna doosra fail galat hoga. Sample ek main hai. Assignment mein agar do checks hon to reset dikhana. Purani file ek hi check hai. Use mat badalna.
 - **4. Bolna.** Ek minute: I verify that send was called once. A miss prints fail send called 0. I do not send real mail. Netflix is the story. The jar is not here, so a counter is the mock. Phir dono lines dikhao. Itna kaafi hai. SMTP ka host mat likho. Count likho.
+- **5. Edge.** Netflix provider URL nahi hai.
 
 ## Practice Questions
 

@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Hi, I am Kabir, SDET, Pune, thirty days.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Bro please refer me urgently, any company" mat bolo. "I am applying to the checkout SDET role. A four-line blurb is ready if a referral is possible" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

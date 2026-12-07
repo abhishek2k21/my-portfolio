@@ -144,6 +144,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. DNS.** Line 2 hai: 2 DNS example.local -> 203.0.113.10. A record naam ko IPv4 se jodta hai. IPv4 dotted number hai. Resolver woh hissa hai jo sawal poochhta hai. Yahan resolver ek map hai, pehle chapter jaisa, aur is file ne map dubara nahi likha. Usne jawab seedha print kiya. 203.0.113.10 test range hai. Amazon ka IP yahan nahi likha gaya. Agar number galat ho, baaki chhe line galat machine par jaayengi. Isliye DNS doosra hai, pehla network step.
 - **3. TCP phir TLS.** Line 3: 3 TCP handshake with 203.0.113.10 port 443. Handshake SYN, SYN-ACK, ACK hai, pichhle chapter ke numbers ke saath. Is file ne seq=100 dubara nahi likha, taaki walk ki line chhoti rahe. Connection established ke baad hi app bytes bhejta hai. Port 443 ka matlab hai is machine par woh program jo HTTPS sunta hai. 80 HTTP hota, bina TLS. Humne 80 is walk mein nahi chuna, kyunki scheme https hai. Galat port par sahi IP bhi galat program hai.
 - **4. HTTP, server, response.** Line 5 HTTP GET /menu hai. GET method hai, padhna, body nahi bhejna. Path wahi hai jo browser ne URL se nikala. Line 6 server builds the menu. Server application hai jo request padh kar jawab banati hai. Woh TCP nahi hai. Line 7 response 200 body=idli. Status code 200 ka matlab safal. Body data hai, yahan idli. 404 hota agar path na milta. Hamne 404 is success walk mein nahi rakha. Amazon ka order page nahi hai. idli example hai.
+- **5. Edge.** example.local padhai ka naam hai.
 
 ## Practice Questions
 

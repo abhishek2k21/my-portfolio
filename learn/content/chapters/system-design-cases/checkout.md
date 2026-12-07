@@ -186,9 +186,9 @@ voice: en-US
 line: The three jobs are the functional scope for this checkout lesson. | Teen kaam is Checkout lesson ka functional scope hain.
 line: The lesson assumption says multiply 40 by 4 to get 160. | Lesson assumption yeh hai ki 40 ko 4 se multiply karke 160 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 1 1 0. | Deep dive ka check 1 1 0 print karta hai.
+line: Deep dive ka check 1 1 0 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private Myntra measurement. | Yeh figures lesson assumption hain, Myntra ka private measurement nahi.
+line: Yeh figures lesson assumption hain, Myntra ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -200,8 +200,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /carts/{id}/items ek line jodta hai. POST /checkouts stock reserve karta hai aur payment shuru karta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Cart row mein id aur user hai. Line mein cart id, item, aur quantity hai. Reservation mein item aur li hui quantity hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Reservation expiry stock wapas karti hai agar payment kabhi khatam na ho. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: cart service, stock reserve, aur payment step. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 160 hai aur writes 40 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa yeh hai ki aakhri unit sirf ek cart le. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 1 1 0. Stock 1 hai. Pehli want 1 jeet ti hai aur stock 0 ho jaata hai. Doosri want fail hoti hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** doosri cart woh unit nahi le sakti jo pehli cart reserve kar chuki hai Yeh gain tab dikhta hai jab Checkout pe un items ka stock reserve karo. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 160 ya 1 1 0 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Myntra ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

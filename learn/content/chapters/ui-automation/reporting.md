@@ -124,9 +124,9 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: The report line has a name and a result. | Report line mein naam aur result hota hai.
-line: A fail includes a screenshot name. | Fail mein screenshot ka naam hota hai.
+line: Fail mein screenshot ka naam hota hai.
 line: I do not write image bytes in the program. | Program mein image bytes nahi likhta.
-line: Skip is not a fail. | Skip fail nahi hai.
+line: Skip fail nahi hai.
 line: I keep the old line when I retest. | Retest pe purani line rehti hai.
 line: The file was not created. The name still matters. | File nahi bani. Naam phir bhi maayne rakhta hai.
 :::
@@ -139,6 +139,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line ka matlab.** Report future ke liye hai. Aaj aap jaante ho pay kyun fail hua. Kal nahi. Line mein naam, result, aur shot ka naam hona chahiye. Developer usse bina call ke shuru kar sake. LinkedIn jaisi team async kaam karti hogi. Aap unka chat claim nahi karte. Aap line ko poora rakhte ho. Exit chapter wala count in lines se aata hai: kitne pass, kitne fail. Program do lines deta hai, ek pass ek fail. Aap unhe gin sakte ho. Ek pass, ek fail. Woh hi closure ki seed hai.
 - **3. Count.** Sample ka count 1 pass aur 1 fail hai. Skip zero hai kyunki program skip nahi janta. Skip tab hota hai jab case chala hi nahi, blocked jaisa. Use fail mat banao. LinkedIn jaisi suite mein skip chhup jata hai agar aap sirf pass fail dikhao. Notebook mein teesra number rakho. Exit report: pass 1, fail 1, skip 0, build lesson-42. Yeh classroom count hai, kisi company ka dashboard nahi. Program ki do lines se aap yeh count haath se nikal sakte ho. Automation baad mein count karegi. Abhi aankh se ginna seekho.
 - **4. Data rows ke saath.** Agle chapter mein teen cities hain. Har city ki report line alag honi chahiye: case 1 pass, case 2 fail, case 3 pass. Ek hi line teen rows ko chhupa deti hai. LinkedIn jaisi list pe aap ek failure ko alag dekhna chahte ho. Classroom mein bhi. ShotName har row ka naam bana sakta hai agar aap test naam mein case number jod do. Use abhi mat badlo. Agle program CityRows teen pass print karega. RowFail beech mein fail karega. Report un lines ko count karegi. Yahi jod hai.
+- **5. Edge.** Fixed png naam sample ke liye hai.
 
 ## Practice Questions
 

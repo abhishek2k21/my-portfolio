@@ -96,7 +96,6 @@ line: I will send the update after lunch. | Lunch ke baad update bhejunga. Decis
 line: I will raise the pull request before five. | Paanch baje se pehle pull request uthayunga.
 line: I will take a cab if it rains. | Barish hui to cab lunga.
 line: I will call you after dinner. | Dinner ke baad call karunga.
-line: I will send the update after lunch. | Will ke baad seedha verb. To extra hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Will you send the update today? | Will you send se promise poochho.
 line: I will add the logs. | Turn ki doosri line, detail ke liye.
@@ -107,9 +106,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle pattern bolo.** Pehle yeh bolo: "I will send the update after lunch". Lunch ke baad update bhejunga. Decision ab hai, kaam baad mein.
-- **2. Line kaise banti hai.** Will plus base verb.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will to send the update after lunch" mat bolo. "I will send the update after lunch" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

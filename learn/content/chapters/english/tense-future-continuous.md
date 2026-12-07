@@ -98,7 +98,7 @@ line: I will be on the metro at 7. | 7 baje metro pe hounga.
 line: I will be cooking around 8. Text me instead. | 8 baje khaana bana raha hounga. Text karna.
 line: I will be driving at 6. | Will aur driving ke beech be chahiye.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: Will you be free at 6? | Will you be free se us minute ki availability poochho.
+line: Will you be free se us minute ki availability poochho.
 line: Call me after 8. | Turn ki doosri line, detail ke liye.
 :::
 
@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle pattern bolo.** Pehle yeh bolo: "I will be driving at 6, so call me after 8". 6 baje main drive kar raha hounga. Us waqt call mat karna.
-- **2. Line kaise banti hai.** Will be plus verb-ing.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will driving at 6" mat bolo. "I will be driving at 6" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

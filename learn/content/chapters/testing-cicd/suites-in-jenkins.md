@@ -112,7 +112,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: This Jenkins stage is text. The server does not start. | Yeh Jenkins stage text hai. Server start nahi hota.
-line: The command is mvn -B test. | Command mvn -B test hai.
+line: Command mvn -B test hai.
 line: The state is not run. I do not write SUCCESS. | State not run hai. Main SUCCESS nahi likhta.
 line: There is no secret and no deploy stage. | Secret nahi hai aur deploy stage nahi hai.
 line: The braces balance. | Braces balance hain.
@@ -127,6 +127,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Kya nahi hai.** Jenkinsfile mein password, token, ya LinkedIn cookie nahi honi chahiye. Is snippet mein nahi hai. Achhi baat hai. agent any ke baad koi credentials() nahi hai. Aap use add mat karo assignment mein bhi. Host bhi nahi. sh ke andar sirf mvn -B test hai. Agar koi curl chipka de, aap hataate ho. Yeh course network is tarah nahi kholta. Example output mein no secret aur not started likho.
 - **3. Padhna.** Upar se neeche padho. agent any. Phir ek hi stage. Phir ek hi sh. LinkedIn ka multi-stage flow aap nahi jaante. Doosra stage jodna tab jab sawal ho. Is lesson ka sawal sirf test command ka shape hai. Agar aap build aur deploy jod doge, reader sochega woh chale. Woh nahi chalte. Kam lines, saaf jhoot se bachaati hain.
 - **4. Yaad.** Char checks. Braces balance. Command sirf mvn -B test. Koi secret nahi. State not run. LinkedIn story hai, source file hai. Jenkins controller is classroom mein nahi hai. Itna stage chapter hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+- **5. Edge.** agent any ka koi node nahi hai.
 
 ## Practice Questions
 

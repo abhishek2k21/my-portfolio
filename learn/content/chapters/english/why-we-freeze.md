@@ -96,10 +96,8 @@ line: Let me think. The point is the refund test. | Sochne ki line, phir point. 
 line: I need a second. The blocker is access. | Ek second. Blocker access hai.
 line: One moment. The gate is on the left. | Ek moment. Gate left pe hai.
 line: Let me think. Dinner is at 8. | Sochta hoon. Dinner 8 baje.
-line: Let me think. The point is the refund test. | Perfect sentence time pe nahi aati. Chhota fact aata hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Do you want the short version? | Chhota version chahiye?
-line: Let me think. | Turn ki doosri line, detail ke liye.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -110,6 +108,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Pehle ek fact bolo, chahe chhota ho.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will stay quiet until the perfect sentence arrives" mat bolo. "Let me think. The point is the refund test" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

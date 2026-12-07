@@ -128,10 +128,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 6. | Pehla checkpoint 6 print karta hai.
-line: The second checkpoint prints 7. | Doosra checkpoint 7 print karta hai.
-line: A replica is a copy of the primary. Lag is how far that copy is behind. | Replica primary ki copy hai. Lag batata hai copy kitni peeche hai.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 6 print karta hai.
+line: Doosra checkpoint 7 print karta hai.
+line: Replica primary ki copy hai. Lag batata hai copy kitni peeche hai.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for Paytm. | Main Paytm ka andar ka number invent nahi karunga.
 :::
 
@@ -141,8 +141,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Replica kya hai.** Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Paytm ka dashboard dekh liya. Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai.
 - **2. Lag kitna hai.** Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Kaun si read safe hai.** Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Is trace ko pehle program ke output 6 se mat jodo jab tak units same na hon. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** Replica primary ki copy hai. Lag 6 ka matlab copy chhe versions peeche hai. Read sirf lag zero pe safe hai. Is line mein definition aur number dono hain. Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi.
+- **3. Kaun si read safe hai.** Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Is trace ko pehle program ke output 6 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** Replica primary ki copy hai. Lag 6 ka matlab copy chhe versions peeche hai. Read sirf lag zero pe safe hai. Is line mein definition aur number dono hain. Replica uski copy hai jo woh changes leti hai.
+- **5. Edge.** Agar replica version 40 ho, lag 0 hai aur aisi har read safe hai.
 
 ## Practice Questions
 

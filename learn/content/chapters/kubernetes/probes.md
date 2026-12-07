@@ -154,6 +154,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Startup.** Java app 40 second le sakti hai. Liveness period 10 aur failureThreshold 3 ho to 30 second mein restart. App kabhi ready nahi hoti. Startup failureThreshold 30 aur period 2 second 60 second deta hai. Uske baad liveness normal period pe aati hai. Numbers example hain. Apni app ka start time measure karo, company ka nahi. Local container se time lo. Phir threshold usse thoda upar rakho.
 - **3. Loops.** Classic outage: database blink, liveness fail, saare pods restart, db pe connections ka naya storm. Readiness se pods endpoints se hat jaate aur process zinda rehta hai. DB wapas aaye to woh phir ready. Liveness sirf deadlock. Agar aap sure nahi, liveness hata do. Kubernetes bina liveness ke bhi chalega. Galat liveness se zyada nuksan hota hai. Yeh senior advice hai aur interview mein strong lagti hai.
 - **4. Numbers.** 30 failures times 2 seconds is about 60 seconds, plus a little overhead. Startup ko itna do jitna aapka slowest normal start ho, plus margin. 3 failures times 10 seconds liveness ko 30 second deta hai atka process pakadne mein. Yeh mental math interview mein kaafi hai. Exact jitter kubelet add kar sakta hai. Number ko promise mat banao. Apni app measure karo.
+- **5. Edge.** Database ko liveness mat banao. Saare pods saath restart ho jaayenge.
 
 ## Practice Questions
 

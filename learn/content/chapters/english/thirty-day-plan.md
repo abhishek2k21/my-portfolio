@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Week one is sounds and a daily line. Week four is a real call. | Pehla hafta sounds aur roz ki line. Chautha hafta ek asli call.
+line: Pehla hafta sounds aur roz ki line. Chautha hafta ek asli call.
 line: On day 30 I will give standup without notes. | Day 30 pe bina notes ke standup.
 line: On day 14 I will give a driver the gate without pointing only. | Day 14 pe driver ko gate bolunga, sirf ungli nahi.
 line: On day 7 I will record the introduction once. | Day 7 pe intro ek baar record.
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Har hafta ek check: kya aap bina model ke char lines bol sake.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will finish the whole course this weekend and then speak" mat bolo. "Ten minutes a day for thirty days. A real line every day" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

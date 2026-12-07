@@ -1,16 +1,17 @@
 ---
+description: "Thread aur Runnable ko ek chhota example se samjho, kyunki task alag hai aur worker alag hai, aur start join se pehle return ho jata hai."
 title: "Thread aur Runnable"
 slug: thread-and-runnable
 section: java-concurrency
-description: "Thread aur Runnable ko order 12 aur amount 100 se samjho, kyunki task alag hai aur worker alag hai, aur start join se pehle return ho jata hai."
+
 tags: [runnable, thread, join]
 ---
 
 ## Introduction
 
-Thread aur Runnable woh rule hai jo backend interview mein zor se bolna chahiye. Runnable woh kaam hai jo run method mein likha hai. Thread woh worker hai jo us kaam ko schedule karta hai. Ek tasveer jo madad karti hai: recipe alag hai, cook alag hai. Recipe ko counter pe rakh dena cooking nahi hai. Cook ko start karna padta hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Thread aur Runnable woh rule hai jo backend interview mein zor se bolna chahiye. Runnable woh kaam hai jo run method mein likha hai. Thread woh worker hai jo us kaam ko schedule karta hai. Ek tasveer jo madad karti hai: recipe alag hai, cook alag hai. Recipe ko counter pe rakh dena cooking nahi hai. Cook ko start karna padta hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Runnable, Thread, join, start turant return. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: run ko seedha call karoge to naya thread nahi banta. start ke bina join ka koi worker nahi hota. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Runnable, Thread, join, start turant return. Jo edge notes mein rehni chahiye woh yeh hai: run ko seedha call karoge to naya thread nahi banta. start ke bina join ka koi worker nahi hota. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Runnable
 
@@ -20,11 +21,11 @@ Failure mode feature ka hissa hai. Runnable se result wapas nahi aata. Result ch
 
 ### 1.1 Task
 
-Task ka matlab yeh hai. Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ka task amount 100 box mein rakhta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Task ka matlab yeh hai. Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ka task amount 100 box mein rakhta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Task poora nahi hota.
 
-Yeh program Task ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Task ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java RunnableAmount.java run
 public class RunnableAmount {
@@ -50,45 +51,45 @@ order 12 amount 100
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 box mein likha jata hai, return value mein nahi. Is walk ka naam Return nahi hai. run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Return nahi ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. Return nahi ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Thread
 
 Ek hi order ki kahani rakho. Thread worker hai. start naya thread schedule karta hai. run seedha isi thread pe task chala deta hai. Hisaab ya status check zor se bolo. Order 12 amount 100 tabhi worker pe likhta hai jab start call ho. Amount 100 wala yeh concrete line hi Thread padhne ka matlab hai.
 
-Page band karne se pehle break bina dekhe bolo. start ko do baar same thread pe call karna illegal state hai. Phir success sample dobara bolo: order 12, amount 100, naam Thread. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye. Naam Thread ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Page band karne se pehle break bina dekhe bolo. start ko do baar same thread pe call karna illegal state hai. Phir success sample dobara bolo: order 12, amount 100, naam Thread. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Worker
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Worker OS ko bolta hai is task ko alag stack pe chalao. Safe walk mein order 12 aur amount 100 hai. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi Worker hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Worker OS ko bolta hai is task ko alag stack pe chalao. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi Worker hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. Amount 100 ko Worker ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Worker ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. Amount 100 ko Worker ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 start, run nahi
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati. Right side pe naam start, run nahi likho. start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati. Right side pe naam start, run nahi likho. start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap start, run nahi samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi. Good input ke neeche bad input likho.
 
 ## 3. join
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Pehla thread first likhta hai, join ke baad doosra second likhta hai, phir order 12 print hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam join hai. join tab tak rukta hai jab tak woh thread khatam na ho. Start ke turant baad print karna race hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Pehla thread first likhta hai, join ke baad doosra second likhta hai, phir order 12 print hota hai. Is walk ka naam join hai. join tab tak rukta hai jab tak woh thread khatam na ho. Start ke turant baad print karna race hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. join ke bina log ka order badal sakta hai. Output ko exam mein guarantee mat do. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. join ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. join ke bina log ka order badal sakta hai. Output ko exam mein guarantee mat do. join ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Kaam khatam hone ka wait
 
-Reviewer poochta hai ki Kaam khatam hone ka wait ek request pe kya badalta hai. join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab print karo jab join return kar de. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Kaam khatam hone ka wait ek request pe kya badalta hai. join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab print karo jab join return kar de.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Kaam khatam hone ka wait ka happy path hai. Phir yeh break lagao: Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Do tasks ka order
 
-Rule ko ek baar chala kar seekho. Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Execution chhoti hai: order 12, amount 100. Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Do tasks ka order woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Rule ko ek baar chala kar seekho. Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Execution chhoti hai: order 12, amount 100. Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Uske baad Do tasks ka order woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Do tasks ka order kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
-Yeh program Do tasks ka order ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Do tasks ka order ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java JoinSequence.java run
 public class JoinSequence {
@@ -114,21 +115,21 @@ first second order 12
 
 ## 4. start turant return
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 start ke return se pehle bhi likh sakta hai aur baad mein bhi. Join pakka karta hai. Right side pe naam start turant return likho. start return iska matlab nahi ki kaam ho gaya. Iska matlab kaam schedule ho gaya. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 start ke return se pehle bhi likh sakta hai aur baad mein bhi. Join pakka karta hai. Right side pe naam start turant return likho. start return iska matlab nahi ki kaam ho gaya. Iska matlab kaam schedule ho gaya. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Sleep se order pakka nahi hota. Sleep and hope race chhupata hai, mitata nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap start turant return samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Sleep se order pakka nahi hota. Sleep and hope race chhupata hai, mitata nahi. Good input ke neeche bad input likho.
 
 ### 4.1 Schedule hua, khatam nahi
 
 Shabd aur asar alag karo. Shabd Schedule hua, khatam nahi hai. start caller ko turant control deta hai. Worker parallel mein chal sakta hai. Order 12 amount 100 isliye join ke baad padho, start ke turant baad nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Agar CPU busy ho to worker start ke bahut baad chal sakta hai. Timing pe depend mat karo. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Schedule hua, khatam nahi ko handle karna hai.
+Result ke bagal mein boundary rakho. Agar CPU busy ho to worker start ke bahut baad chal sakta hai. Timing pe depend mat karo. Company ka private number mat ghado.
 
 ### 4.2 sleep se order nahi
 
 Ek hi order ki kahani rakho. sleep current thread ko rokta hai. Woh doosre thread ko pehle khatam karne ka wada nahi deta. Hisaab ya status check zor se bolo. Order 12 amount 100 ke liye sleep 10 lagana kabhi pass kabhi fail test banata hai. Amount 100 wala yeh concrete line hi sleep se order nahi padhne ka matlab hai.
 
-Page band karne se pehle break bina dekhe bolo. Interview mein sleep ko synchronization mat bolna. Join ya lock bolo. Phir success sample dobara bolo: order 12, amount 100, naam sleep se order nahi. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye. Naam sleep se order nahi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Page band karne se pehle break bina dekhe bolo. Interview mein sleep ko synchronization mat bolna. Join ya lock bolo. Phir success sample dobara bolo: order 12, amount 100, naam sleep se order nahi. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ## Speak it
 
@@ -136,26 +137,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: The task is the lambda or class that says what to do. | Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti.
-line: run is void You cannot return a result To publish a number. | run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye.
-line: The worker tells the OS to run this task on a separate. | Worker OS ko bolta hai is task ko alag stack pe chalao.
-line: start asks for a new thread If you call run yourself, it. | start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai.
-line: join is a wait It is not a lock It only waits. | join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai.
-line: If you start the second only after the first join, the order. | Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai.
+line: Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti.
+line: run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye.
+line: Worker OS ko bolta hai is task ko alag stack pe chalao.
+line: start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai.
+line: join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai.
+line: Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Runnable.** Task ka matlab yeh hai. Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ka task amount 100 box mein rakhta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Thread.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Worker OS ko bolta hai is task ko alag stack pe chalao. Safe walk mein order 12 aur amount 100 hai. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi Worker hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. join.** Reviewer poochta hai ki Kaam khatam hone ka wait ek request pe kya badalta hai. join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab print karo jab join return kar de. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Runnable.** Task ka matlab yeh hai. Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ka task amount 100 box mein rakhta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Thread.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Worker OS ko bolta hai is task ko alag stack pe chalao. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi Worker hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. join.** Reviewer poochta hai ki Kaam khatam hone ka wait ek request pe kya badalta hai. join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab print karo jab join return kar de.
 - **4. start turant return.** Shabd aur asar alag karo. Shabd Schedule hua, khatam nahi hai. start caller ko turant control deta hai. Worker parallel mein chal sakta hai. Order 12 amount 100 isliye join ke baad padho, start ke turant baad nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Task ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Sample: Order 12 ka task amount 100 box mein rakhta hai.
@@ -223,11 +225,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 6. Ek fresher ko Do tasks ka order sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
 
 :::answer
-**Jawab:** Seedha jawab: Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Sample: Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Sample: Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai.
 
 1. Inputs likho: order id 12 aur amount 100. Node First yahi sample hai.
 2. Rule lagao: Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai.
-3. Sample ka result nikaalo: Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai.
 4. Uske baad boundary likho: Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta.
 
 **Edges:** Boundary: Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -235,22 +237,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Thread aur Runnable pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Ola ka koi private number mat likhna.
+Thread aur Runnable pe ek chhota note likho. Kam se kam char line hon, aur Ola ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Worker kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Worker OS ko bolta hai is task ko alag stack pe chalao. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Worker OS ko bolta hai is task ko alag stack pe chalao. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
-start, run nahi ko order 12 aur amount 100 pe kaise dry-run karoge?
+start, run nahi ko ek chhota example pe kaise dry-run karoge?
 ---
-start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi. Happy path aur break dono chahiye.
 :::
@@ -258,7 +260,7 @@ Boundary alag se bolo. run se test pass ho sakta hai aur production pe concurren
 :::qa
 Agar team Kaam khatam hone ka wait ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tab print karo jab join return kar de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Order 12 amount 100 tab print karo jab join return kar de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. Happy path aur break dono chahiye.
 :::
@@ -266,7 +268,7 @@ Boundary alag se bolo. Timeout wala join false ya partial kaam chhod sakta hai. 
 :::qa
 Do tasks ka order ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Is sawal ka sample order 12 aur amount 100 hai. Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta. Happy path aur break dono chahiye.
 :::
@@ -274,7 +276,7 @@ Boundary alag se bolo. Dono ko ek saath start karke order expect karna galat hai
 :::qa
 Task samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka task amount 100 box mein rakhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Order 12 ka task amount 100 box mein rakhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. Happy path aur break dono chahiye.
 :::
@@ -282,7 +284,7 @@ Boundary alag se bolo. Task ko do baar alag threads pe start kar sakte ho. Ek hi
 :::qa
 Return nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 box mein likha jata hai, return value mein nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye. Order 12 amount 100 box mein likha jata hai, return value mein nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. Happy path aur break dono chahiye.
 :::

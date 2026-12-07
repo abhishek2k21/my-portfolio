@@ -112,10 +112,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: This Jenkins stage is text. The server does not start. | Text, not a server.
-line: The command is mvn -B test. | The command is mvn -B test.
+line: The command is mvn -B test.
 line: The state is not run. I do not write SUCCESS. | State is not run.
 line: There is no secret and no deploy stage. | No secret and no deploy.
-line: The braces balance. | The braces balance.
+line: The braces balance.
 line: This is not a live LinkedIn job. | Not a live job.
 :::
 
@@ -127,6 +127,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What is absent.** A Jenkinsfile should not hold a password, a token, or a LinkedIn cookie. This snippet does not. That is good. There is no credentials() after agent any. Do not add one in the assignment either. There is no host either. Inside sh there is only mvn -B test. If someone pastes curl, you remove it. This course does not open the network that way. In the example output write no secret and not started.
 - **3. How you read it.** Read from top to bottom. agent any. Then one stage. Then one sh. You do not know a multi-stage flow at LinkedIn. Add a second stage only when there is a question. The question in this lesson is only the shape of a test command. If you add build and deploy, the reader will think they ran. They do not run. Fewer lines keep you away from a lie.
 - **4. Remember.** Four checks. Braces balance. The command is only mvn -B test. There is no secret. The state is not run. LinkedIn is the story. The file is the source. There is no Jenkins controller in this classroom. That is the stage chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
+- **5. Edge.** A cookie should not be in the file.
 
 ## Practice Questions
 

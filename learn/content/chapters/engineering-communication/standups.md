@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Yesterday I fixed the tax case. Today I am on refunds. Blocker: log access". Kal tax case. Aaj refunds. Blocker: log access. Teen lines.
-- **2. Line kaise banti hai.** Yesterday one result.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Yesterday I did a lot of things and today also I will see" mat bolo. "Yesterday I fixed the tax case. Today I am on refunds. No blocker" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

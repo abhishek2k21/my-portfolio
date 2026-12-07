@@ -122,9 +122,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Order of steps.** Order matter karta hai. Pay ko search se pehle rakhoge to funnel ulta sawal poochhega. Goal clearly likho: pay. Beech ke steps wahi rakho jo decision batayein. Extra steps noise hain. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **2. Assumptions stay labeled.** Har jagah likho lesson assumption. Agar slide pe sirf 80 dikhe to log sochenge yeh live hai. Label hataoge to jhoot ho jaayega. Swiggy ke orders se compare mat karo. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. Do not fake a conversion rate.** 80 divided by 1000 is 0.08, ya 8 percent, sirf is assumption par. Ise Swiggy conversion mat kehna. Ise class exercise kehna. Real rate aapke events se aayega. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the file.** File steps aur assumptions dikhati hai aur label line kehti hai lesson assumption, not a live dashboard. Example output wahi dohraata hai. YAML do spaces. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **2. Assumptions stay labeled.** Har jagah likho lesson assumption. Agar slide pe sirf 80 dikhe to log sochenge yeh live hai. Label hataoge to jhoot ho jaayega. Swiggy ke orders se compare mat karo. Assumption ko chart pe real company result ki tarah mat chipkana.
+- **3. Do not fake a conversion rate.** 80 divided by 1000 is 0.08, ya 8 percent, sirf is assumption par. Ise Swiggy conversion mat kehna. Ise class exercise kehna. Real rate aapke events se aayega. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo.
+- **4. Read the file.** File steps aur assumptions dikhati hai aur label line kehti hai lesson assumption, not a live dashboard. Example output wahi dohraata hai. YAML do spaces.
+- **5. Edge.** Payment method required nahi tha.
 
 ## Practice Questions
 

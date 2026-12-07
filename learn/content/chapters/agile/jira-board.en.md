@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: To do, in progress, in review, done. One card in progress. | To do, in progress, in review, done. One card in progress at a time.
+line: To do, in progress, in review, done. One card in progress at a time.
 line: I move the card when the work moves, not at the end of the day in a batch. | Use this with a teammate or a manager.
 line: A queue with one person cooking moves faster than five half-made plates. | Use this outside, with a driver, a shop, or a stranger.
 line: I will draw four columns and put one real task in progress. | Use this at home, with family or the people you live with.
@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** A card has a story id, a title, an owner.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I have five cards in progress so I look busy". Keep "One card in progress. The others stay in to do".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

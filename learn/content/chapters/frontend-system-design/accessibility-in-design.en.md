@@ -137,6 +137,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Keyboard.** One case you can retell is enough to show that you understand Tab order. Tab order is the sequence of visible controls. Hidden items are skipped. The sequence should match the visual top to bottom. IRCTC prints from,search, empty, and from,to,search. Do not use a positive tab index to force a clever order. Fix the source order. A dialog should trap tab until it closes, then return focus to the button that opened it. When you speak, keep visual order separate from tab order.
 - **3. Errors.** An error message is the idea to name first. An error message is text tied to the field. Colour can support it. Colour cannot be the only signal. IRCTC should say the station was not found, not only turn the box red. Move focus to the first error or announce it, so the user does not hunt. Do not put the only message in a placeholder. When you speak, keep text separate from colour.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Define the accessibility tree, say the tab order, and say errors are text. IRCTC's two files show the name and the tab sequence. Mention the focus ring if they ask what not to remove. Do not quote a company accessibility score. When you speak, keep the tree separate from a score.
+- **5. Edge.** A node without a name stays nameless.
 
 ## Practice Questions
 

@@ -173,10 +173,11 @@ Pehli `2` rows hain. Doosri `2` pehli row ke subjects hain. `90` ek cell hai. Te
 ## Summary
 
 - **1. What an array is.** Variable us object ka reference rakhta hai.
-- **2. Reading and looping.**
 - **3. Two dimensions.** Table chahiye to log do index sochte hain: row aur column.
 - length `7` hai to last valid index `6` hai. `steps[7]` slot nahi hai. Woh line program ko crash karati hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+- **5. Edge.** Length `0` ki array copy karoge to naya array sirf naye din ka hota hai, copy karne ko kuch nahi. Length `1` pe ek hi number copy hota hai. Do same steps, jaise do din `3000`, dono copy ho jaate hain. `null` array pe `.length` `NullPointerException` deta hai.
+
 ## Practice Questions
 
 1. Array ki size baad mein badal kyun nahi sakte? Naya din add karna ho to kya karna padta hai?

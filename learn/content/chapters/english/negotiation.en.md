@@ -96,7 +96,6 @@ line: If we can move the date to Thursday, I can keep the same scope. | Move the
 line: I can start Monday if the offer matches the band we discussed. | Use this with a teammate or a manager.
 line: I can wait ten minutes, or I can cancel and take the metro. | Use this outside, with a driver, a shop, or a stranger.
 line: I can cook if you pick up the milk. | Use this at home, with family or the people you live with.
-line: If we can move the date to Thursday, I can keep the same scope. | Please please has no trade. If we can names the trade.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Which one can move, the date or the scope? | Ask this back so the other person has a turn.
 line: I cannot add the report and still ship on Monday. | The second line of the short turn. Add it only if they are still listening.
@@ -107,9 +106,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "If we can move the date to Thursday, I can keep the same scope". Move the date, keep the scope. A trade, not a plea.
-- **2. How the line is built.** If we can X, I can Y.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Please please, it is not possible from my end". Keep "If we can move the date to Thursday, I can keep the same scope".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

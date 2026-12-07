@@ -1,16 +1,17 @@
 ---
+description: "API exception handling ko ek chhota example se samjho, kyunki har failure ko stable status aur body milni chahiye."
 title: "Exception handling"
 slug: exception-handling
 section: spring
-description: "API exception handling ko order 12 aur amount 100 se samjho, kyunki har failure ko stable status aur body milni chahiye."
+
 tags: [exceptions, controller-advice, error-body]
 ---
 
 ## Introduction
 
-Exception handling woh rule hai jo backend interview mein zor se bolna chahiye. Exception handling ka matlab hai method ke andar ke failure ko ek jagah pakad kar client ke liye status aur chhoti body banana. Ek tasveer jo madad karti hai: gari na mile to counter seedha yeh nahi kehta ki engine ka drawing dikhao, woh kehta hai cab nahi mili. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Exception handling woh rule hai jo backend interview mein zor se bolna chahiye. Exception handling ka matlab hai method ke andar ke failure ko ek jagah pakad kar client ke liye status aur chhoti body banana. Ek tasveer jo madad karti hai: gari na mile to counter seedha yeh nahi kehta ki engine ka drawing dikhao, woh kehta hai cab nahi mili. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Request ke andar exception, Status mapping, Error body, Unexpected 500. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: unexpected bug 500 hona chahiye aur log mein detail, response mein SQL nahi. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Request ke andar exception, Status mapping, Error body, Unexpected 500. Jo edge notes mein rehni chahiye woh yeh hai: unexpected bug 500 hona chahiye aur log mein detail, response mein SQL nahi. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Request ke andar exception
 
@@ -20,15 +21,15 @@ Failure mode feature ka hissa hai. Har method mein alag try catch se body copy h
 
 ### 1.1 Controller throw karta hai
 
-Controller throw karta hai ka matlab yeh hai. Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Controller throw karta hai ka matlab yeh hai. Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Null return karke aage badhoge to caller 200 samajh lega aur missing order chhup jayega. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Controller throw karta hai poora nahi hota.
 
 ### 1.2 Advice pakadti hai
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Advice pakadti hai hai. Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai. Is walk ka naam Advice pakadti hai hai. Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Advice mein Exception ko sabse upar pakad loge to specific 404 wala handler kabhi nahi chalega. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Advice pakadti hai ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Advice mein Exception ko sabse upar pakad loge to specific 404 wala handler kabhi nahi chalega. Advice pakadti hai ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Status mapping
 
@@ -38,11 +39,11 @@ Page band karne se pehle break bina dekhe bolo. Dono ko 500 kar doge to client r
 
 ### 2.1 Not found se 404
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. Safe walk mein order 12 aur amount 100 hai. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. Yahi Not found se 404 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. Yahi Not found se 404 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. 404 aur 401 ko mix mat karo. 401 ka matlab login nahi hai, row missing nahi. Amount 100 ko Not found se 404 ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Not found se 404 ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Not found se 404 ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java MissingOrderStatus.java run
 public class MissingOrderStatus {
@@ -67,21 +68,21 @@ public class MissingOrderStatus {
 
 ### 2.2 Bad input se 400
 
-Whiteboard pe left side order 12 aur amount 100 likho. Amount 100 limit se bahar ho to 400 aata hai, order 12 save nahi hota. Right side pe naam Bad input se 400 likho. 400 tab hai jab client apni body theek karke dobara bhej sakta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Amount 100 limit se bahar ho to 400 aata hai, order 12 save nahi hota. Right side pe naam Bad input se 400 likho. 400 tab hai jab client apni body theek karke dobara bhej sakta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. 400 pe server ko retry se koi fayda nahi, kyunki wahi body phir fail hogi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Bad input se 400 samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. 400 pe server ko retry se koi fayda nahi, kyunki wahi body phir fail hogi. Good input ke neeche bad input likho.
 
 ## 3. Error body
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 limit pe fail ho to body code LIMIT aur amount 100 dikhati hai. Is walk ka naam Error body hai. Error body mein stable code aur short message hota hai. Stack trace, SQL, aur password nahi hote. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Har exception ka alag shape ho to client ek parser nahi likh pata. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Error body ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Har exception ka alag shape ho to client ek parser nahi likh pata. Error body ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Code aur message
 
-Reviewer poochta hai ki Code aur message ek request pe kya badalta hai. Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Code aur message ek request pe kya badalta hai. Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Code aur message ka happy path hai. Phir yeh break lagao: Message ko translate kar sakte ho, lekin code LIMIT ko sentence mat bana do. Dono check boli hui answer mein hone chahiye. Naam Code aur message ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Code aur message ka happy path hai. Phir yeh break lagao: Message ko translate kar sakte ho, lekin code LIMIT ko sentence mat bana do. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 SQL leak nahi
 
@@ -89,7 +90,7 @@ Rule ko ek baar chala kar seekho. Log mein query rakh sakte ho. Client ki body m
 
 Failure mode feature ka hissa hai. Exception ka message seedha response mein daalna aksar leak hai, kyunki driver SQL wahi message mein daalta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe SQL leak nahi kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
-Yeh program SQL leak nahi ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program SQL leak nahi ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java ErrorJsonBody.java run
 public class ErrorJsonBody {
@@ -110,15 +111,15 @@ code LIMIT amount 100 order 12
 
 ## 4. Unexpected 500
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ke beech null pointer aaye to client ko 500 milta hai, stack nahi. Right side pe naam Unexpected 500 likho. Jo exception aapne sochi nahi thi woh 500 hai. Client ko generic message do, detail log mein rakho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 ke beech null pointer aaye to client ko 500 milta hai, stack nahi. Right side pe naam Unexpected 500 likho. Jo exception aapne sochi nahi thi woh 500 hai. Client ko generic message do, detail log mein rakho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. 500 ko 200 mein wrap karna monitoring ko andha kar deta hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Unexpected 500 samjha rahe ho. Naam Unexpected 500 ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. 500 ko 200 mein wrap karna monitoring ko andha kar deta hai. Good input ke neeche bad input likho.
 
 ### 4.1 500 ka matlab
 
 Shabd aur asar alag karo. Shabd 500 ka matlab hai. 500 ka matlab server apna wada poora nahi kar paya. Yeh client ki body ki galti nahi hai. Order 12 amount 100 process karte waqt unexpected exception 500 ban jati hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. 500 pe client ko turant same body retry karne ko mat kaho, pehle log dekho. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo 500 ka matlab ko handle karna hai. Naam 500 ka matlab ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. 500 pe client ko turant same body retry karne ko mat kaho, pehle log dekho. Company ka private number mat ghado.
 
 ### 4.2 Log aur response
 
@@ -132,26 +133,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: The business method should not build a status code It throws a. | Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing.
-line: Controller advice is the class that turns exceptions from many controllers into. | Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai.
-line: 404 is for a valid id with no row That can be. | 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai.
-line: 400 means the client can fix the body and send it again. | 400 tab hai jab client apni body theek karke dobara bhej sakta hai.
-line: The code is for a machine, and the message is for a. | Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye.
-line: You can keep the query in the log Do not send the. | Log mein query rakh sakte ho. Client ki body mein table ka naam aur query mat bhejo.
+line: Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing.
+line: Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai.
+line: 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai.
+line: 400 tab hai jab client apni body theek karke dobara bhej sakta hai.
+line: Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye.
+line: Log mein query rakh sakte ho. Client ki body mein table ka naam aur query mat bhejo.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Request ke andar exception.** Controller throw karta hai ka matlab yeh hai. Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Status mapping.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. Safe walk mein order 12 aur amount 100 hai. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. Yahi Not found se 404 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Error body.** Reviewer poochta hai ki Code aur message ek request pe kya badalta hai. Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Request ke andar exception.** Controller throw karta hai ka matlab yeh hai. Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Status mapping.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. Yahi Not found se 404 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Error body.** Reviewer poochta hai ki Code aur message ek request pe kya badalta hai. Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake.
 - **4. Unexpected 500.** Shabd aur asar alag karo. Shabd 500 ka matlab hai. 500 ka matlab server apna wada poora nahi kar paya. Yeh client ki body ki galti nahi hai. Order 12 amount 100 process karte waqt unexpected exception 500 ban jati hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Null return karke aage badhoge to caller 200 samajh lega aur missing order chhup jayega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Controller throw karta hai ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. Sample: Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota.
@@ -167,11 +169,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 2. Reviewer Advice pakadti hai ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
 
 :::answer
-**Jawab:** Seedha jawab: Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai. Sample: Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai. Sample: Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai.
 
 1. Inputs likho: order id 12 aur amount 100. Node Throw yahi sample hai.
 2. Rule lagao: Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai.
-3. Sample ka result nikaalo: Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai.
 4. Uske baad boundary likho: Advice mein Exception ko sabse upar pakad loge to specific 404 wala handler kabhi nahi chalega.
 
 **Edges:** Boundary: Advice mein Exception ko sabse upar pakad loge to specific 404 wala handler kabhi nahi chalega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -231,22 +233,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Exception handling pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Ola ka koi private number mat likhna.
+Exception handling pe ek chhota note likho. Kam se kam char line hon, aur Ola ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Not found se 404 kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+404 tab hai jab id valid ho lekin row na ho. Yeh client ki typing error se alag ho sakta hai. Order 12 database mein nahi hai, isliye status 404 hai aur amount 100 body mein nahi aata. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. 404 aur 401 ko mix mat karo. 401 ka matlab login nahi hai, row missing nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Bad input se 400 ko order 12 aur amount 100 pe kaise dry-run karoge?
+Bad input se 400 ko ek chhota example pe kaise dry-run karoge?
 ---
-400 tab hai jab client apni body theek karke dobara bhej sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Amount 100 limit se bahar ho to 400 aata hai, order 12 save nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+400 tab hai jab client apni body theek karke dobara bhej sakta hai. Amount 100 limit se bahar ho to 400 aata hai, order 12 save nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. 400 pe server ko retry se koi fayda nahi, kyunki wahi body phir fail hogi. Happy path aur break dono chahiye.
 :::
@@ -254,7 +256,7 @@ Boundary alag se bolo. 400 pe server ko retry se koi fayda nahi, kyunki wahi bod
 :::qa
 Agar team Code aur message ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Code machine ke liye hota hai, message insaan ke liye. Code kabhi mat badlo bina client ko bataye. Order 12 amount 100 pe code LIMIT rehta hai, taaki client us code pe apna text dikha sake. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Message ko translate kar sakte ho, lekin code LIMIT ko sentence mat bana do. Happy path aur break dono chahiye.
 :::
@@ -262,7 +264,7 @@ Boundary alag se bolo. Message ko translate kar sakte ho, lekin code LIMIT ko se
 :::qa
 SQL leak nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Log mein query rakh sakte ho. Client ki body mein table ka naam aur query mat bhejo. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 fail hone pe client ko code LIMIT dikhe, poori SQL line nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Log mein query rakh sakte ho. Client ki body mein table ka naam aur query mat bhejo. Order 12 amount 100 fail hone pe client ko code LIMIT dikhe, poori SQL line nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Exception ka message seedha response mein daalna aksar leak hai, kyunki driver SQL wahi message mein daalta hai. Happy path aur break dono chahiye.
 :::
@@ -270,7 +272,7 @@ Boundary alag se bolo. Exception ka message seedha response mein daalna aksar le
 :::qa
 Controller throw karta hai samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. Is sawal ka sample order 12 aur amount 100 hai. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Business method ko status code nahi banana chahiye. Woh domain exception phenkegi, jaise order missing. Order 12 na mile to exception mein id 12 hoti hai, amount 100 return nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Null return karke aage badhoge to caller 200 samajh lega aur missing order chhup jayega. Happy path aur break dono chahiye.
 :::
@@ -278,7 +280,7 @@ Boundary alag se bolo. Null return karke aage badhoge to caller 200 samajh lega 
 :::qa
 Advice pakadti hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Controller advice woh class hai jo kai controllers ki exception ek format mein badalti hai. Order 12 ki missing exception advice tak jaati hai aur response 404 ORDER_MISSING hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Advice mein Exception ko sabse upar pakad loge to specific 404 wala handler kabhi nahi chalega. Happy path aur break dono chahiye.
 :::

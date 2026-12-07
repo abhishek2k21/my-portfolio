@@ -138,7 +138,7 @@ voice: en-US
 line: Flaky means pass and fail with no product change. | Flaky ka matlab bina product change ke pass aur fail hai.
 line: I name timing, animation, or shared data. | Main timing, animation, ya shared data ka naam leta hoon.
 line: A fresh coupon is the fix for shared data. | Shared data ka fix fresh coupon hai.
-line: Sleep is not the fix. | Sleep fix nahi hai.
+line: Sleep fix nahi hai.
 line: A retry is temporary, not a fix. | Retry temporary hai, fix nahi.
 line: I run the test alone before I blame the suite. | Suite ko dosh dene se pehle test akela chalata hoon.
 :::
@@ -151,6 +151,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Timing aur animation.** Timing flaky tab hai jab kabhi button 200 ms mein aaye aur kabhi 800 ms mein, aur aapne 500 ms sleep rakha ho. Kabhi pass, kabhi fail. Wait until visible dono speeds pe click karta hai jab tak limit ke andar ho. Swiggy jaisi menu image kabhi slow hoti hogi. Aap 800 ko unka number nahi kehte. Aap condition kehte ho. Program FlakyCause timing line yahi print karta hai. WaitTimeout chapter ke numbers se isse jod sakte ho. Dono ek kahani hain. Sleep us kahani ka villain hai.
 - **3. Shared data aur.** Share sirf coupon nahi hota. Demo user jise pehla test address badal de, doosra test purana address expect kare, yeh bhi shared data hai. Cart jisme item reh jaye, wahi. Swiggy jaisi app pe address aur cart dono hote hain. Aap real address nahi likhte. Aap lesson row likhte ho: user demo-a, cart empty at start. Har test start pe empty ya apna item. End pe delete. Unique better than delete, jaisa coupon mein tha. Framework ka data folder yahi rows rakhta hai. Test ke andar hardcoded SAVE10 is rule ko todta hai.
 - **4. Aadat.** Har flaky shak pe yahi teen sawal. Locator absolute ya random to nahi? Wait sleep to nahi? Data shared to nahi? Teen ke baad product. Swiggy jaisi food app pe aap inhe ek minute mein pooch sakte ho. Program ke fixes wahi teen jawab hain. Aap unhe yaad rakho. Interview mein example SAVE10 do. Batao fresh code pass hai. Batao numbers classroom hain. Batao aapne retry se nahi chhupaya. Yeh ek minute aapko senior lagata hai kyunki aap cause aur fix alag bolte ho.
+- **5. Edge.** Stable timeout flaky nahi hai.
 
 ## Practice Questions
 

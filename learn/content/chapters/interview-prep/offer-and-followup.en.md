@@ -109,7 +109,8 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **1. Say the line first.** Say this first: "Thank you for the conversation. I am interested. I will read the offer and reply by tomorrow evening". Thanks for the conversation. You are interested. You will read the offer and reply by tomorrow evening.
 - **2. How the line is built.** Note: thank you, one thing you liked about the work, you are interested.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
-- **4. The mistake and the repair.** Do not keep "I accept, send the letter whenever". Keep "Thank you. I will read the offer and reply by tomorrow evening".
+- **4. The mistake and the repair.** Do not keep "I accept, send the letter whenever". Keep "Thank you.
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

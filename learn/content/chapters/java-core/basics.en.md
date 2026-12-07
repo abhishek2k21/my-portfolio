@@ -257,6 +257,7 @@ The eight primitive lines and the name line are eight different boxes plus one r
 - **3. The first program: class and main.** `public class HelloJava` is the name of a type.
 - **4. Variables.** State the type first, then the name, then the value.
 - **5. Data types.** A primitive type holds the value directly.
+
 ## Practice Questions
 
 1. What is the difference between a `.java` file and a `.class` file, and which file does the JVM run?

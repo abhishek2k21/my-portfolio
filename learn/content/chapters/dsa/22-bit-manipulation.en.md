@@ -432,7 +432,8 @@ public class Dsa22I7 {
 - **2. Count set bits.** From the left: `8` is on, `4` is on, `2` is off, and `1` is on.
 - **3. Power of two.** A power of two is a positive number you can build by doubling `1`.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** This problem does not give an empty array. One element is itself the answer. Three copies would not cancel, and this question assumes two copies. A negative number also cancels under XOR, using two's-complement bits.
+
 ## Practice Questions
 
 1. The bits of `5` are `101` and the bits of `3` are `011`. What are the decimal answers of `&`, `|`, and `^`?

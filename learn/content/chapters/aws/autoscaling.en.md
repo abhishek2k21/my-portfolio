@@ -120,8 +120,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Three numbers.** MinSize is the floor. You should not go below it. DesiredCapacity is the target. MaxSize is the ceiling. In the sample the floor is 1, the target is 1, and the ceiling is 2, so this lesson does not think past two machines. This is not a load test result. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
 - **2. Health and replace.** HealthCheckType ELB means the group trusts the load balancer health. If a target is unhealthy, the group can replace it. EC2 health is a different check. The sample writes ELB because the previous chapter was the balancer. The output below is an example. This site did not call a cloud API. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-- **3. What you attach later.** An ASG needs subnets so an instance boots inside a network. The sample omits VPCZoneIdentifier. Put your own subnet ids in when you have a VPC. The name demo-orders-asg is a placeholder. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
-- **4. Read the JSON.** The keys are AutoScalingGroupName, MinSize, MaxSize, DesiredCapacity, and HealthCheckType. There is no metric, no subnet, and no template. After reading that, you can see the group as a count keeper. The output below is an example. This site did not call a cloud API. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+- **3. What you attach later.** An ASG needs subnets so an instance boots inside a network. The sample omits VPCZoneIdentifier. Put your own subnet ids in when you have a VPC. The name demo-orders-asg is a placeholder.
+- **4. Read the JSON.** The keys are AutoScalingGroupName, MinSize, MaxSize, DesiredCapacity, and HealthCheckType. There is no metric, no subnet, and no template. After reading that, you can see the group as a count keeper. The output below is an example. This site did not call a cloud API.
+- **5. Edge.** One without the other can be incomplete.
 
 ## Practice Questions
 

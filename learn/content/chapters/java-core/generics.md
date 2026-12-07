@@ -162,6 +162,7 @@ Wildcard `?` ka matlab hai "koi type, jiska naam main nahi le raha". `List<?>` e
 - **3. Bounds.** `<T extends Comparable<T>>` ka matlab hai: `T` aisa type ho jo apne jaise type se compare ho sake.
 - Box<T> type ka wada compiler check karta hai. new T() erasure ki wajah se nahi banta. Bound mein extends likhte hain, chahe seema ek interface ho.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Raw `Box` type ke saath `get` ka type kyun kho jaata hai? Galat cast runtime pe kya exception deti hai?

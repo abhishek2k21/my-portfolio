@@ -598,6 +598,7 @@ public class Dsa17I7 {
 - **3. Limits.** The weights in this graph are `1` and `4`.
 - if every edge has the same cost, BFS writes the hops, and the first visit is the shortest. If the costs differ, Dijkstra takes out the smaller distance first and relaxes an edge only when the new total is smaller. A negative weight is not a case for this code.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. In the unweighted graph, what are the two paths from `0` to `3`, and how many hops does each have?

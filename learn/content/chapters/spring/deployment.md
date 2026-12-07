@@ -1,26 +1,27 @@
 ---
+description: "Jar aur environment deployment ko ek chhota example se samjho, kyunki process ek jar se start hota hai aur port env se aata hai."
 title: "Deployment: jar aur env"
 slug: deployment
 section: spring
-description: "Jar aur environment deployment ko order 12 aur amount 100 se samjho, kyunki process ek jar se start hota hai aur port env se aata hai."
+
 tags: [jar, environment, deploy]
 ---
 
 ## Introduction
 
-Deployment: jar aur env woh rule hai jo backend interview mein zor se bolna chahiye. Deployment ka matlab hai banaya hua jar kisi machine pe chalana, aur config code mein nahi, environment mein rakhna. Ek tasveer jo madad karti hai: ek dabba jisme poori dukaan hai, aur bahar ka board batata hai aaj ka rate kya hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Deployment: jar aur env woh rule hai jo backend interview mein zor se bolna chahiye. Deployment ka matlab hai banaya hua jar kisi machine pe chalana, aur config code mein nahi, environment mein rakhna. Ek tasveer jo madad karti hai: ek dabba jisme poori dukaan hai, aur bahar ka board batata hai aaj ka rate kya hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Runnable jar, Environment, Prod profile, Health on the host. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: dev password prod jar ke saath chala jaye to woh sabse sasta aur sabse bada incident hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Runnable jar, Environment, Prod profile, Health on the host. Jo edge notes mein rehni chahiye woh yeh hai: dev password prod jar ke saath chala jaye to woh sabse sasta aur sabse bada incident hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Runnable jar
 
-Rule ko ek baar chala kar seekho. Runnable jar woh file hai jise java -jar se start karte ho. Uske andar classes aur libraries hoti hain. Execution chhoti hai: order 12, amount 100. Order 12 wali app ka jar teen hisson mein socha ja sakta hai: app.jar, classes, aur lib. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Runnable jar woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Rule ko ek baar chala kar seekho. Runnable jar woh file hai jise java -jar se start karte ho. Uske andar classes aur libraries hoti hain. Execution chhoti hai: order 12, amount 100. Order 12 wali app ka jar teen hisson mein socha ja sakta hai: app.jar, classes, aur lib. Uske baad Runnable jar woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Sirf classes ka folder copy karke libraries chhod doge to process start hote hi class not found dega. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Runnable jar kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Ek jar
 
-Ek jar ka matlab yeh hai. Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Ek jar ka matlab yeh hai. Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Do alag jars ek hi port pe start karoge to doosra bind fail karega. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Ek jar poora nahi hota.
 
@@ -28,9 +29,9 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Do alag jars ek h
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ka code classes mein hai, amount 100 calculate karne wali library lib mein ho sakti hai. Is walk ka naam Jar ke andar hai. Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Lib ko bahar nikal kar alag version laga doge to jo test hua tha woh nahi chalega. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Jar ke andar ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Lib ko bahar nikal kar alag version laga doge to jo test hua tha woh nahi chalega. Jar ke andar ko edge ke bina chhodna nahi chahiye.
 
-Yeh program Jar ke andar ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Jar ke andar ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java BootJarParts.java run
 public class BootJarParts {
@@ -56,11 +57,11 @@ Page band karne se pehle break bina dekhe bolo. Machine pe manually file edit ka
 
 ### 2.1 Port aur tax
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi Port aur tax hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi Port aur tax hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Port ko code mein 8080 likh doge to doosri machine pe change ke liye naya build chahiye. Amount 100 ko Port aur tax ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Port aur tax ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Port aur tax ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java EnvPortTax.java run
 public class EnvPortTax {
@@ -85,21 +86,21 @@ port 8080 tax 5 order 12
 
 ### 2.2 Code aur config alag
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 wala jar dev aur prod dono pe wahi hai, TAX value alag hai. Right side pe naam Code aur config alag likho. Ek hi jar kai machines pe chal sakta hai jab config env se aaye. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 wala jar dev aur prod dono pe wahi hai, TAX value alag hai. Right side pe naam Code aur config alag likho. Ek hi jar kai machines pe chal sakta hai jab config env se aaye. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Config ko jar ke andar bake karoge to secret bhi usi artifact mein chala jayega. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Code aur config alag samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Config ko jar ke andar bake karoge to secret bhi usi artifact mein chala jayega. Good input ke neeche bad input likho.
 
 ## 3. Prod profile
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 prod pe amount 100 asli gateway se jata hai, dev gateway se nahi. Is walk ka naam Prod profile hai. Prod profile woh file ya flag hai jo production values choose karti hai. Dev password usme nahi hota. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Profile flag bhool gaye to prod host dev file se start ho sakta hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Prod profile ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Profile flag bhool gaye to prod host dev file se start ho sakta hai. Prod profile ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Prod flag
 
-Reviewer poochta hai ki Prod flag ek request pe kya badalta hai. Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 prod flag ke saath asli rate use karta hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Prod flag ek request pe kya badalta hai. Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 prod flag ke saath asli rate use karta hai.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Prod flag ka happy path hai. Phir yeh break lagao: Flag galat ho aur app start ho jaye to health up dikhega lekin galat database pe likhega. Dono check boli hui answer mein hone chahiye. Naam Prod flag ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Prod flag ka happy path hai. Phir yeh break lagao: Flag galat ho aur app start ho jaye to health up dikhega lekin galat database pe likhega. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Dev password prod mein nahi
 
@@ -109,15 +110,15 @@ Failure mode feature ka hissa hai. Example file ko prod profile ka naam de doge 
 
 ## 4. Health on the host
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ka process port pe sun raha hai, lekin amount 100 ki database ready na ho to ready nahi hai. Right side pe naam Health on the host likho. Process up hone ka matlab hai JVM zinda hai. Ready hone ka matlab hai traffic lene layak hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ka process port pe sun raha hai, lekin amount 100 ki database ready na ho to ready nahi hai. Right side pe naam Health on the host likho. Process up hone ka matlab hai JVM zinda hai. Ready hone ka matlab hai traffic lene layak hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Sirf process up dekh kar traffic bhejoge to pehli requests fail hongi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Health on the host samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Sirf process up dekh kar traffic bhejoge to pehli requests fail hongi. Good input ke neeche bad input likho.
 
 ### 4.1 Process up
 
-Shabd aur asar alag karo. Shabd Process up hai. Up ka matlab process crash nahi hua. Isse yeh nahi pata ki dependency theek hai. Order 12 ka jar chal raha hai aur port 8080 bound hai, yeh up hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+Shabd aur asar alag karo. Shabd Process up hai. Up ka matlab process crash nahi hua. Isse yeh nahi pata ki dependency theek hai. Order 12 ka jar chal raha hai aur port 8080 bound hai, yeh up hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Deadlock ya full thread pool mein process up reh sakta hai aur phir bhi request na le. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Process up ko handle karna hai. Naam Process up ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Deadlock ya full thread pool mein process up reh sakta hai aur phir bhi request na le. Company ka private number mat ghado.
 
 ### 4.2 Ready aur live
 
@@ -131,26 +132,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: One jar means the deploy unit is one file The machine does. | Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi.
-line: Inside a Boot jar, classes hold your code and lib holds dependencies. | Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye.
-line: The port says where the process listens Tax says what percent applies. | Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega.
-line: The same jar can run on many machines when config comes from. | Ek hi jar kai machines pe chal sakta hai jab config env se aaye.
-line: The prod flag is supplied when the process starts Do not pick. | Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno.
-line: A dev password is weak on purpose Leaving it in prod is. | Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai.
+line: Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi.
+line: Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye.
+line: Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega.
+line: Ek hi jar kai machines pe chal sakta hai jab config env se aaye.
+line: Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno.
+line: Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Runnable jar.** Ek jar ka matlab yeh hai. Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Environment.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi Port aur tax hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Prod profile.** Reviewer poochta hai ki Prod flag ek request pe kya badalta hai. Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 prod flag ke saath asli rate use karta hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
-- **4. Health on the host.** Shabd aur asar alag karo. Shabd Process up hai. Up ka matlab process crash nahi hua. Isse yeh nahi pata ki dependency theek hai. Order 12 ka jar chal raha hai aur port 8080 bound hai, yeh up hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **1. Runnable jar.** Ek jar ka matlab yeh hai. Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Environment.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi Port aur tax hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Prod profile.** Reviewer poochta hai ki Prod flag ek request pe kya badalta hai. Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 prod flag ke saath asli rate use karta hai.
+- **4. Health on the host.** Shabd aur asar alag karo. Shabd Process up hai. Up ka matlab process crash nahi hua. Isse yeh nahi pata ki dependency theek hai. Order 12 ka jar chal raha hai aur port 8080 bound hai, yeh up hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Do alag jars ek hi port pe start karoge to doosra bind fail karega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Ek jar ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Sample: Order 12 amount 100 usi process se aata hai jo is jar se start hua.
@@ -230,22 +232,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Deployment: jar aur env pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Amazon ka koi private number mat likhna.
+Deployment: jar aur env pe ek chhota note likho. Kam se kam char line hon, aur Amazon ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Port aur tax kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Port ko code mein 8080 likh doge to doosri machine pe change ke liye naya build chahiye. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Code aur config alag ko order 12 aur amount 100 pe kaise dry-run karoge?
+Code aur config alag ko ek chhota example pe kaise dry-run karoge?
 ---
-Ek hi jar kai machines pe chal sakta hai jab config env se aaye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala jar dev aur prod dono pe wahi hai, TAX value alag hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Ek hi jar kai machines pe chal sakta hai jab config env se aaye. Order 12 amount 100 wala jar dev aur prod dono pe wahi hai, TAX value alag hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Config ko jar ke andar bake karoge to secret bhi usi artifact mein chala jayega. Happy path aur break dono chahiye.
 :::
@@ -253,7 +255,7 @@ Boundary alag se bolo. Config ko jar ke andar bake karoge to secret bhi usi arti
 :::qa
 Agar team Prod flag ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 prod flag ke saath asli rate use karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Order 12 amount 100 prod flag ke saath asli rate use karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Flag galat ho aur app start ho jaye to health up dikhega lekin galat database pe likhega. Happy path aur break dono chahiye.
 :::
@@ -261,7 +263,7 @@ Boundary alag se bolo. Flag galat ho aur app start ho jaye to health up dikhega 
 :::qa
 Dev password prod mein nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wali prod service ka password env se aana chahiye, jar se nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai. Order 12 amount 100 wali prod service ka password env se aana chahiye, jar se nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Example file ko prod profile ka naam de doge to log use asli samajh kar commit kar denge. Happy path aur break dono chahiye.
 :::
@@ -269,7 +271,7 @@ Boundary alag se bolo. Example file ko prod profile ka naam de doge to log use a
 :::qa
 Ek jar samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Do alag jars ek hi port pe start karoge to doosra bind fail karega. Happy path aur break dono chahiye.
 :::
@@ -277,7 +279,7 @@ Boundary alag se bolo. Do alag jars ek hi port pe start karoge to doosra bind fa
 :::qa
 Jar ke andar ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka code classes mein hai, amount 100 calculate karne wali library lib mein ho sakti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye. Order 12 ka code classes mein hai, amount 100 calculate karne wali library lib mein ho sakti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Lib ko bahar nikal kar alag version laga doge to jo test hua tha woh nahi chalega. Happy path aur break dono chahiye.
 :::

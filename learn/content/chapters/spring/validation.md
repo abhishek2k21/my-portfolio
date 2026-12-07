@@ -1,16 +1,17 @@
 ---
+description: "Bean validation ko ek chhota example se samjho, kyunki galat amount save hone se pehle rukna chahiye."
 title: Validation
 slug: validation
 section: spring
-description: "Bean validation ko order 12 aur amount 100 se samjho, kyunki galat amount save hone se pehle rukna chahiye."
+
 tags: [validation, bean-validation, input]
 ---
 
 ## Introduction
 
-Validation woh rule hai jo backend interview mein zor se bolna chahiye. Validation ka matlab hai input ko business method se pehle rules se check karna, jaise amount 1 se bada ho. Ek tasveer jo madad karti hai: station pe form tabhi aage badhta hai jab naam aur seat dono bhare hon, khaali form counter ke andar nahi jata. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Validation woh rule hai jo backend interview mein zor se bolna chahiye. Validation ka matlab hai input ko business method se pehle rules se check karna, jaise amount 1 se bada ho. Ek tasveer jo madad karti hai: station pe form tabhi aage badhta hai jab naam aur seat dono bhare hon, khaali form counter ke andar nahi jata. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Bean validation, Amount ke rules, Error messages, Nested aur groups. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: amount 0 id 12 ke saath bhi invalid hai, kyunki id sahi hone se amount sahi nahi ho jata. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Bean validation, Amount ke rules, Error messages, Nested aur groups. Jo edge notes mein rehni chahiye woh yeh hai: amount 0 id 12 ke saath bhi invalid hai, kyunki id sahi hone se amount sahi nahi ho jata. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Bean validation
 
@@ -20,7 +21,7 @@ Failure mode feature ka hissa hai. Valid bhool gaye to annotations likhi rehti h
 
 ### 1.1 NotNull aur Min
 
-NotNull aur Min ka matlab yeh hai. NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+NotNull aur Min ka matlab yeh hai. NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Min 1 amount 0 ko rokta hai, lekin NotNull amount 0 ko nahi rokta, kyunki 0 null nahi hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se NotNull aur Min poora nahi hota.
 
@@ -28,7 +29,7 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Min 1 amount 0 ko
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki body amount 100 pehle validate hoti hai, phir save method ko milti hai. Is walk ka naam Rule kab chalti hai hai. Rule tab chalti hai jab controller parameter pe Valid ho. Bina Valid ke method seedha chalu ho jata hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Service method khud validate nahi karti jab tak aap use alag se call na karo. Controller ka Valid kaafi mat samjho har entry ke liye. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Rule kab chalti hai ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Service method khud validate nahi karti jab tak aap use alag se call na karo. Controller ka Valid kaafi mat samjho har entry ke liye. Rule kab chalti hai ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Amount ke rules
 
@@ -38,11 +39,11 @@ Page band karne se pehle break bina dekhe bolo. Bahut bada amount, jaise limit s
 
 ### 2.1 100 pass hota hai
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. Safe walk mein order 12 aur amount 100 hai. Order 12 aur amount 100 dono rules pass karte hain: id positive hai aur amount 1 se 100000 ke beech hai. Yahi 100 pass hota hai hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. Yahi 100 pass hota hai hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Range ke andar hone ka matlab business rule poora ho gaya, aisa mat samjho. Fraud check alag ho sakta hai. Amount 100 ko 100 pass hota hai ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program 100 pass hota hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program 100 pass hota hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java AmountValid.java run
 public class AmountValid {
@@ -64,11 +65,11 @@ valid order 12 amount 100
 
 ### 2.2 0 fail hota hai
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye. Is case ke saath sample order 12 aur amount 100 bhi rakho. Right side pe naam 0 fail hota hai likho. Zero amount ka matlab hai koi payment nahi. Use valid order mat banao. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye. Right side pe naam 0 fail hota hai likho. Zero amount ka matlab hai koi payment nahi. Use valid order mat banao. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Client ko 200 aur error text mat do. Validation fail 400 hona chahiye. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap 0 fail hota hai samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Client ko 200 aur error text mat do. Validation fail 400 hona chahiye. Good input ke neeche bad input likho.
 
-Yeh program 0 fail hota hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program 0 fail hota hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java AmountZero.java run
 public class AmountZero {
@@ -89,33 +90,33 @@ order 12 amount must be >= 1
 
 ## 3. Error messages
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki body mein amount 0 ho to list mein amount ka message aata hai, id ka nahi. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Error messages hai. Field error batati hai kaun sa field fail hua aur kyun. Ek list mein kai fields ho sakti hain. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki body mein amount 0 ho to list mein amount ka message aata hai, id ka nahi. Is walk ka naam Error messages hai. Field error batati hai kaun sa field fail hua aur kyun. Ek list mein kai fields ho sakti hain. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Sirf ek generic invalid request likhoge to client ko pata nahi chalega kaun sa field theek karna hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Error messages ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Sirf ek generic invalid request likhoge to client ko pata nahi chalega kaun sa field theek karna hai. Error messages ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Field error list
 
-Reviewer poochta hai ki Field error list ek request pe kya badalta hai. Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Field error list ek request pe kya badalta hai. Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Field error list ka happy path hai. Phir yeh break lagao: List ko log mein poora object dump mat karo, kyunki body mein sensitive data ho sakta hai. Dono check boli hui answer mein hone chahiye. Naam Field error list ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Field error list ka happy path hai. Phir yeh break lagao: List ko log mein poora object dump mat karo, kyunki body mein sensitive data ho sakta hai. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Client ko ek message
 
-Rule ko ek baar chala kar seekho. Client ko stable code aur insaan wali line chahiye, stack trace nahi. Execution chhoti hai: order 12, amount 100. Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Client ko ek message woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Rule ko ek baar chala kar seekho. Client ko stable code aur insaan wali line chahiye, stack trace nahi. Execution chhoti hai: order 12, amount 100. Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi. Uske baad Client ko ek message woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Message mein SQL ya folder path aaye to woh leak hai, validation text nahi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Client ko ek message kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ## 4. Nested aur groups
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 create pe amount 100 required hai, update pe shayad sirf status badle aur amount na aaye. Right side pe naam Nested aur groups likho. Nested object tabhi validate hota hai jab us field pe bhi Valid ho. Groups batati hain kaun se rules is call pe hain. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 create pe amount 100 required hai, update pe shayad sirf status badle aur amount na aaye. Right side pe naam Nested aur groups likho. Nested object tabhi validate hota hai jab us field pe bhi Valid ho. Groups batati hain kaun se rules is call pe hain. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Group bhool kar saare rules har call pe chala doge to update bina amount ke fail ho jayega. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Nested aur groups samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Group bhool kar saare rules har call pe chala doge to update bina amount ke fail ho jayega. Good input ke neeche bad input likho.
 
 ### 4.1 Nested object
 
 Shabd aur asar alag karo. Shabd Nested object hai. Nested ka matlab hai order ke andar address jaisa object. Bahar Valid hone se andar ke rules apne aap nahi chalte. Order 12 amount 100 sahi ho lekin city khaali ho, to inner Valid ke saath hi city ki error aayegi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Bina inner Valid ke aap sochoge validation pass hai, aur khaali city save ho jayega. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Nested object ko handle karna hai. Naam Nested object ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Bina inner Valid ke aap sochoge validation pass hai, aur khaali city save ho jayega. Company ka private number mat ghado.
 
 ### 4.2 Create pe hi validate
 
@@ -129,26 +130,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: NotNull rejects a null reference Min is the lower bound of a. | NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1.
-line: The rule runs when the controller parameter is marked Valid Without Valid,. | Rule tab chalti hai jab controller parameter pe Valid ho. Bina Valid ke method seedha chalu ho jata hai.
-line: The happy path is an amount inside the range 100 is a. | Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai.
-line: An amount of zero means no payment Do not turn it into. | Zero amount ka matlab hai koi payment nahi. Use valid order mat banao.
-line: The validator checks all fields and builds a list of errors It. | Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi.
-line: The client needs a stable code and a human line, not a. | Client ko stable code aur insaan wali line chahiye, stack trace nahi.
+line: NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1.
+line: Rule tab chalti hai jab controller parameter pe Valid ho. Bina Valid ke method seedha chalu ho jata hai.
+line: Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai.
+line: Zero amount ka matlab hai koi payment nahi. Use valid order mat banao.
+line: Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi.
+line: Client ko stable code aur insaan wali line chahiye, stack trace nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Bean validation.** NotNull aur Min ka matlab yeh hai. NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Amount ke rules.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. Safe walk mein order 12 aur amount 100 hai. Order 12 aur amount 100 dono rules pass karte hain: id positive hai aur amount 1 se 100000 ke beech hai. Yahi 100 pass hota hai hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Error messages.** Reviewer poochta hai ki Field error list ek request pe kya badalta hai. Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Bean validation.** NotNull aur Min ka matlab yeh hai. NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Amount ke rules.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. Yahi 100 pass hota hai hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Error messages.** Reviewer poochta hai ki Field error list ek request pe kya badalta hai. Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai.
 - **4. Nested aur groups.** Shabd aur asar alag karo. Shabd Nested object hai. Nested ka matlab hai order ke andar address jaisa object. Bahar Valid hone se andar ke rules apne aap nahi chalte. Order 12 amount 100 sahi ho lekin city khaali ho, to inner Valid ke saath hi city ki error aayegi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Min 1 amount 0 ko rokta hai, lekin NotNull amount 0 ko nahi rokta, kyunki 0 null nahi hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. NotNull aur Min ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. Sample: Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai.
@@ -177,11 +179,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 3. 100 pass hota hai amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
 
 :::answer
-**Jawab:** Seedha jawab: Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. Sample: Order 12 aur amount 100 dono rules pass karte hain: id positive hai aur amount 1 se 100000 ke beech hai.
+**Jawab:** Seedha jawab: Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai.
 
 1. Inputs likho: order id 12 aur amount 100. Node Input yahi sample hai.
 2. Rule lagao: Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai.
-3. Sample ka result nikaalo: Order 12 aur amount 100 dono rules pass karte hain: id positive hai aur amount 1 se 100000 ke beech hai.
+3.
 4. Uske baad boundary likho: Range ke andar hone ka matlab business rule poora ho gaya, aisa mat samjho. Fraud check alag ho sakta hai.
 
 **Edges:** Boundary: Range ke andar hone ka matlab business rule poora ho gaya, aisa mat samjho. Fraud check alag ho sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -190,11 +192,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 4. 0 fail hota hai ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Zero amount ka matlab hai koi payment nahi. Use valid order mat banao. Sample: Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: Zero amount ka matlab hai koi payment nahi. Use valid order mat banao. Sample: Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye.
 
 1. Inputs likho: order id 12 aur amount 100. Node Zero yahi sample hai.
 2. Rule lagao: Zero amount ka matlab hai koi payment nahi. Use valid order mat banao.
-3. Sample ka result nikaalo: Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye.
 4. Uske baad boundary likho: Client ko 200 aur error text mat do. Validation fail 400 hona chahiye.
 
 **Edges:** Boundary: Client ko 200 aur error text mat do. Validation fail 400 hona chahiye. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -216,11 +218,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 6. Ek fresher ko Client ko ek message sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
 
 :::answer
-**Jawab:** Seedha jawab: Client ko stable code aur insaan wali line chahiye, stack trace nahi. Sample: Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: Client ko stable code aur insaan wali line chahiye, stack trace nahi. Sample: Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi.
 
 1. Inputs likho: order id 12 aur amount 100. Node Code yahi sample hai.
 2. Rule lagao: Client ko stable code aur insaan wali line chahiye, stack trace nahi.
-3. Sample ka result nikaalo: Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi.
 4. Uske baad boundary likho: Message mein SQL ya folder path aaye to woh leak hai, validation text nahi.
 
 **Edges:** Boundary: Message mein SQL ya folder path aaye to woh leak hai, validation text nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -228,22 +230,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Validation pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur IRCTC ka koi private number mat likhna.
+Validation pe ek chhota note likho. Kam se kam char line hon, aur IRCTC ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 100 pass hota hai kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 aur amount 100 dono rules pass karte hain: id positive hai aur amount 1 se 100000 ke beech hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Happy path yeh hai ki amount range ke andar ho. 100 ek chhota clear example hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Range ke andar hone ka matlab business rule poora ho gaya, aisa mat samjho. Fraud check alag ho sakta hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
-0 fail hota hai ko order 12 aur amount 100 pe kaise dry-run karoge?
+0 fail hota hai ko ek chhota example pe kaise dry-run karoge?
 ---
-Zero amount ka matlab hai koi payment nahi. Use valid order mat banao. Is sawal ka sample order 12 aur amount 100 hai. Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Zero amount ka matlab hai koi payment nahi. Use valid order mat banao. Order id 12 ho aur amount 0 ho, to message yeh hai ki amount kam se kam 1 hona chahiye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Client ko 200 aur error text mat do. Validation fail 400 hona chahiye. Happy path aur break dono chahiye.
 :::
@@ -251,7 +253,7 @@ Boundary alag se bolo. Client ko 200 aur error text mat do. Validation fail 400 
 :::qa
 Agar team Field error list ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Validator saari fields check karta hai aur errors ki list banata hai, pehli galti pe rukna zaroori nahi. Order 12 amount 100 sahi hai to list khaali rehti hai. Amount 0 pe list mein ek item hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. List ko log mein poora object dump mat karo, kyunki body mein sensitive data ho sakta hai. Happy path aur break dono chahiye.
 :::
@@ -259,7 +261,7 @@ Boundary alag se bolo. List ko log mein poora object dump mat karo, kyunki body 
 :::qa
 Client ko ek message ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Client ko stable code aur insaan wali line chahiye, stack trace nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Client ko stable code aur insaan wali line chahiye, stack trace nahi. Order 12 amount 0 pe message amount must be at least 1 hona chahiye, class ka naam nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Message mein SQL ya folder path aaye to woh leak hai, validation text nahi. Happy path aur break dono chahiye.
 :::
@@ -267,7 +269,7 @@ Boundary alag se bolo. Message mein SQL ya folder path aaye to woh leak hai, val
 :::qa
 NotNull aur Min samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+NotNull khaali reference rokta hai. Min number ki neeche ki limit hai, jaise amount kam se kam 1. Order 12 amount 100 Min 1 ko pass karta hai, kyunki 100, 1 se bada hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Min 1 amount 0 ko rokta hai, lekin NotNull amount 0 ko nahi rokta, kyunki 0 null nahi hai. Happy path aur break dono chahiye.
 :::
@@ -275,7 +277,7 @@ Boundary alag se bolo. Min 1 amount 0 ko rokta hai, lekin NotNull amount 0 ko na
 :::qa
 Rule kab chalti hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Rule tab chalti hai jab controller parameter pe Valid ho. Bina Valid ke method seedha chalu ho jata hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki body amount 100 pehle validate hoti hai, phir save method ko milti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Rule tab chalti hai jab controller parameter pe Valid ho. Bina Valid ke method seedha chalu ho jata hai. Order 12 ki body amount 100 pehle validate hoti hai, phir save method ko milti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Service method khud validate nahi karti jab tak aap use alag se call na karo. Controller ka Valid kaafi mat samjho har entry ke liye. Happy path aur break dono chahiye.
 :::

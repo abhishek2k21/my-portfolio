@@ -2,15 +2,15 @@
 title: "Spring Boot starter and embedded server"
 slug: spring-boot-basics
 section: spring
-description: "Learn a Spring Boot starter and the embedded server by tracing order 12 and amount 100."
+description: "Learn a Spring Boot starter and the embedded server."
 tags: [spring-boot, starter, embedded-server]
 ---
 
 ## Introduction
 
-Spring Boot starter and embedded server is a rule you should be able to say out loud in a backend interview. A starter is a curated bundle that brings related jars, and an embedded server means a server such as Tomcat runs inside the same process without a separate install. A picture that helps: a packed meal brings rice, vegetables, and a spoon together, so you do not hunt for each item in a separate shop. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Spring Boot starter and embedded server is a rule you should be able to say out loud in a backend interview. A starter is a curated bundle that brings related jars, and an embedded server means a server such as Tomcat runs inside the same process without a separate install. A picture that helps: a packed meal brings rice, vegetables, and a spoon together, so you do not hunt for each item in a separate shop. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: What Boot adds, Embedded server, The main class, and A first route. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: a wrong port or a wrong path for order 12 returns a bind error or 404, not a silent success. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: What Boot adds, Embedded server, The main class, and A first route. The edge case that should stay in your notes is this: a wrong port or a wrong path for order 12 returns a bind error or 404, not a silent success. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. What Boot adds
 
@@ -20,11 +20,11 @@ The failure mode is part of the feature. If the starter is missing, auto-configu
 
 ### 1.1 Starter bundle
 
-Starter bundle means this in plain words. A starter is one dependency that brings many jars together, so you do not pick every jar version by hand. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. After the web starter, the app for order 12 can return amount 100 from GET /orders/12. If you cannot recompute that by hand, the definition is still foggy.
+Starter bundle means this in plain words. A starter is one dependency that brings many jars together, so you do not pick every jar version by hand. Walk the numbers before you add tool names. After the web starter, the app for order 12 can return amount 100 from GET /orders/12. If you cannot recompute that by hand, the definition is still foggy.
 
-The boundary for Starter bundle is the case people skip. An extra starter you do not use can still trigger auto-configuration, so remove unused starters. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised. Keep the name Starter bundle tied to order 12 and amount 100 so the revision stays concrete.
+The boundary for Starter bundle is the case people skip. An extra starter you do not use can still trigger auto-configuration, so remove unused starters. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
-This program shows Starter bundle with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Starter bundle with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java BootPortBind.java run
 public class BootPortBind {
@@ -56,17 +56,17 @@ Before you close the page, say the break without looking. If the port is already
 
 ### 2.1 Server inside the process
 
-Read this as a bug you want to prevent. An embedded server means the HTTP listener lives in the same JVM as your code, with no second install. The safe walk uses order 12 and amount 100. Order 12 shows amount 100 when the request reaches port 8080 of that same process. That is Server inside the process with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. An embedded server means the HTTP listener lives in the same JVM as your code, with no second install. Order 12 shows amount 100 when the request reaches port 8080 of that same process. That is Server inside the process with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Killing the process kills the server too. There is no separate server process left behind. Keep amount 100 as the good input for Server inside the process, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Path and a 404
 
-Picture a whiteboard. On the left write order 12 and amount 100. GET /orders/12 with amount 100 returns 200, and /orders/99 returns 404. On the right write the name Path and a 404. A route matches only when both the method and the path agree. A wrong path is 404, which is different from a wrong amount. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. GET /orders/12 with amount 100 returns 200, and /orders/99 returns 404. On the right write the name Path and a 404. A route matches only when both the method and the path agree. A wrong path is 404, which is different from a wrong amount. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. A trailing slash or a different case can fail the match, so the client path and the server path must be the same. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Path and a 404.
+A service that only rehearses the success path will ship the bug. A trailing slash or a different case can fail the match, so the client path and the server path must be the same. Write the bad input under the good one.
 
-This program shows Path and a 404 with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Path and a 404 with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java BootRouteMatch.java run
 public class BootRouteMatch {
@@ -95,7 +95,7 @@ Now break the sample on purpose. A class outside the scan does not become a bean
 
 ### 3.1 Three switches at once
 
-A reviewer asks what Three switches at once changes for a single request. The main annotation marks a configuration, turns auto-config on, and scans packages below it. You answer with the sample, not with a diagram full of arrows. The controller for order 12 is inside the scan, so the mapping that returns amount 100 is registered at startup. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Three switches at once changes for a single request. The main annotation marks a configuration, turns auto-config on, and scans packages below it. You answer with the sample, not with a diagram full of arrows. The controller for order 12 is inside the scan, so the mapping that returns amount 100 is registered at startup.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Three switches at once. Then apply this break: If the main class sits in a very deep package, classes above it stay outside the scan. Both checks belong in the spoken answer.
 
@@ -107,15 +107,15 @@ The failure mode is part of the feature. If bean creation throws, the port does 
 
 ## 4. A first route
 
-Picture a whiteboard. On the left write order 12 and amount 100. GET /orders/12 returns amount 100 in the body when the id is found. On the right write the name A first route. A first route is a method bound to an HTTP verb and a path, and it returns a body. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. GET /orders/12 returns amount 100 in the body when the id is found. On the right write the name A first route. A first route is a method bound to an HTTP verb and a path, and it returns a body. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. A missing or badly typed path variable should be a 400, not an empty 200. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain A first route.
+A service that only rehearses the success path will ship the bug. A missing or badly typed path variable should be a 400, not an empty 200. Write the bad input under the good one.
 
 ### 4.1 GET returns a body
 
-Separate the word from the effect. The word is GET returns a body. The effect on the sample is next. GET is for a read. It shows the amount of an existing order in the body and does not create a new row. GET for order 12 returns amount 100 and does not write a new database row. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is GET returns a body. The effect on the sample is next. GET is for a read. It shows the amount of an existing order in the body and does not create a new row. GET for order 12 returns amount 100 and does not write a new database row.
 
-Put the boundary next to the result. A side effect on GET can charge money again on refresh or retry, so keep GET safe. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that GET returns a body must handle.
+Put the boundary next to the result. A side effect on GET can charge money again on refresh or retry, so keep GET safe. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Wrong path
 
@@ -129,26 +129,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A starter is one dependency that brings many jars together, so you. | A starter is one dependency that brings many jars together, so you do not pick every jar version by hand.
-line: Auto-configuration means Boot creates a default bean only when a certain class. | Auto-configuration means Boot creates a default bean only when a certain class is present on the classpath.
-line: An embedded server means the HTTP listener lives in the same JVM. | An embedded server means the HTTP listener lives in the same JVM as your code, with no second install.
-line: A route matches only when both the method and the path agree. | A route matches only when both the method and the path agree. A wrong path is 404, which is different from a wrong amount.
-line: The main annotation marks a configuration, turns auto-config on, and scans packages. | The main annotation marks a configuration, turns auto-config on, and scans packages below it.
-line: At startup main refreshes the context: beans are built, and then the. | At startup main refreshes the context: beans are built, and then the server starts to listen.
+line: A starter is one dependency that brings many jars together, so you do not pick every jar version by hand.
+line: Auto-configuration means Boot creates a default bean only when a certain class is present on the classpath.
+line: An embedded server means the HTTP listener lives in the same JVM as your code, with no second install.
+line: A route matches only when both the method and the path agree. A wrong path is 404, which is different from a wrong amount.
+line: The main annotation marks a configuration, turns auto-config on, and scans packages below it.
+line: At startup main refreshes the context: beans are built, and then the server starts to listen.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. What Boot adds.** Starter bundle means this in plain words. A starter is one dependency that brings many jars together, so you do not pick every jar version by hand. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. After the web starter, the app for order 12 can return amount 100 from GET /orders/12. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Embedded server.** Read this as a bug you want to prevent. An embedded server means the HTTP listener lives in the same JVM as your code, with no second install. The safe walk uses order 12 and amount 100. Order 12 shows amount 100 when the request reaches port 8080 of that same process. That is Server inside the process with the numbers still visible, not a definition floating alone.
-- **3. The main class.** A reviewer asks what Three switches at once changes for a single request. The main annotation marks a configuration, turns auto-config on, and scans packages below it. You answer with the sample, not with a diagram full of arrows. The controller for order 12 is inside the scan, so the mapping that returns amount 100 is registered at startup. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. A first route.** Separate the word from the effect. The word is GET returns a body. The effect on the sample is next. GET is for a read. It shows the amount of an existing order in the body and does not create a new row. GET for order 12 returns amount 100 and does not write a new database row. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. What Boot adds.** Starter bundle means this in plain words. A starter is one dependency that brings many jars together, so you do not pick every jar version by hand. Walk the numbers before you add tool names. After the web starter, the app for order 12 can return amount 100 from GET /orders/12. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Embedded server.** Read this as a bug you want to prevent. An embedded server means the HTTP listener lives in the same JVM as your code, with no second install. Order 12 shows amount 100 when the request reaches port 8080 of that same process. That is Server inside the process with the numbers still visible, not a definition floating alone.
+- **3. The main class.** A reviewer asks what Three switches at once changes for a single request. The main annotation marks a configuration, turns auto-config on, and scans packages below it. You answer with the sample, not with a diagram full of arrows. The controller for order 12 is inside the scan, so the mapping that returns amount 100 is registered at startup.
+- **4. A first route.** Separate the word from the effect. The word is GET returns a body. The effect on the sample is next. GET is for a read. It shows the amount of an existing order in the body and does not create a new row. GET for order 12 returns amount 100 and does not write a new database row.
+- **5. Edge.** Boundary: An extra starter you do not use can still trigger auto-configuration, so remove unused starters. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Starter bundle using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: A starter is one dependency that brings many jars together, so you do not pick every jar version by hand. Sample: After the web starter, the app for order 12 can return amount 100 from GET /orders/12.

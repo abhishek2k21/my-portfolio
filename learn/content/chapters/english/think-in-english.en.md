@@ -96,7 +96,6 @@ line: The word I want is the paper that proves I paid. | If the word does not co
 line: I am looking at the ticket. The ask is a refund. | Use this with a teammate or a manager.
 line: I am at the gate. I need a cab. | Use this outside, with a driver, a shop, or a stranger.
 line: I am heating water. Tea in five minutes. | Use this at home, with family or the people you live with.
-line: The word I want is the paper that proves I paid. | The turn is gone before a whole thought finishes translating.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: What is the next small action? | Ask this back so the other person has a turn.
 line: I need the logs. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Name what is in front of you in English: door, badge, red build.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will translate the whole thought and then speak". Keep "The word I want is the paper that proves I paid".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

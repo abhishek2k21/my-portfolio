@@ -358,7 +358,7 @@ id|star_n|child_n
 - **3. RIGHT JOIN and FULL OUTER JOIN.** `RIGHT JOIN` keeps every row of the right table.
 - **4. Self join, CROSS JOIN, and the old comma.** A self join means using one table twice in one query.
 - **5. Row multiplication.** Table `b` holds three rows, and each has `aid` 1.
-- inner keeps only matches. Left gives an unmatched left row a NULL pad. `WHERE` cuts that pad and turns left into inner. SQLite sorts a full-outer NULL name first. A one-to-many `COUNT(*)` counts children.
+
 ## Practice Questions
 
 1. Why does Asha appear twice in the inner result? Why are Rahul, Neha, and order 12 absent?

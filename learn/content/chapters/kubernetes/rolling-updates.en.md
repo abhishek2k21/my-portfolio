@@ -159,6 +159,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Commands.** kubectl rollout status deployment/web exits 0 when it is available. This wait is useful in a script. You can add a timeout. Without a timeout it can sit on a stuck rollout, which is fine in debug and bad in CI. get rs shows two rows, one old toward desired 0, one new toward desired 3. The hash in the pod names differs. The old hash gets smaller. The new one grows. That is the rolling update you can see.
 - **3. An image change.** kubectl set image deployment/web web=web:1.4 changes the template and starts a rollout. Change the tag in the file too, or the next apply brings the old tag back. The file is the source of truth, as it was for replicas. set image can be an emergency. Commit after it. The latest tag can be new on every apply if the pull policy is Always. Pin it. A digest is the tightest. The sample shows the idea of web:1.3 to 1.4.
 - **4. A safe release.** Before a release, look at history and write down the current revision. Then apply. Then status. If it fails, undo to that number. This is a short runbook. There is no company release calendar here. You can practice this locally with nginx or a demo image. You need two tags. With one tag the rollout will not show. A different image repo also works, such as nginx:1.27 to nginx:1.26, only for practice.
+- **5. Edge.** A readiness failure can stop the whole release. That is safety when the app is bad.
 
 ## Practice Questions
 

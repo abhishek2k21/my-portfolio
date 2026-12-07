@@ -1,26 +1,27 @@
 ---
+description: "Caching ko ek chhota example se samjho, kyunki doosri read database tak nahi jaati jab tak key fresh ho."
 title: Caching
 slug: caching
 section: spring
-description: "Caching ko order 12 aur amount 100 se samjho, kyunki doosri read database tak nahi jaati jab tak key fresh ho."
+
 tags: [cache, evict, ttl]
 ---
 
 ## Introduction
 
-Caching woh rule hai jo backend interview mein zor se bolna chahiye. Cache ka matlab hai mehnga jawab thodi der ke liye paas rakhna, taaki same sawal dobara mehnga na pade. Ek tasveer jo madad karti hai: counter pe order 12 ka bill ek baar nikalta hai, doosri baar wahi slip dikha di jati hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Caching woh rule hai jo backend interview mein zor se bolna chahiye. Cache ka matlab hai mehnga jawab thodi der ke liye paas rakhna, taaki same sawal dobara mehnga na pade. Ek tasveer jo madad karti hai: counter pe order 12 ka bill ek baar nikalta hai, doosri baar wahi slip dikha di jati hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Cache kyun, Hit aur miss, Evict, Key aur TTL. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: update ke baad purani amount cache mein reh gayi to client galat 100 dekhta rahega. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Cache kyun, Hit aur miss, Evict, Key aur TTL. Jo edge notes mein rehni chahiye woh yeh hai: update ke baad purani amount cache mein reh gayi to client galat 100 dekhta rahega. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Cache kyun
 
 Rule ko ek baar chala kar seekho. Cache tab kaam aata hai jab same data baar baar pucha jaye aur woh jaldi badle nahi. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 do baar pucha jaye to doosri baar database call nahi honi chahiye. Uske baad Cache kyun woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
-Failure mode feature ka hissa hai. Har request unique ho to cache sirf memory khayegi, time nahi bachayegi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Cache kyun kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi. Naam Cache kyun ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Failure mode feature ka hissa hai. Har request unique ho to cache sirf memory khayegi, time nahi bachayegi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Cache kyun kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Bar bar wali read
 
-Bar bar wali read ka matlab yeh hai. Repeated read woh hai jiska key same hai. Same order id same cache entry hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ki pehli read amount 100 load karti hai, doosri read wahi 100 deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Bar bar wali read ka matlab yeh hai. Repeated read woh hai jiska key same hai. Same order id same cache entry hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ki pehli read amount 100 load karti hai, doosri read wahi 100 deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Id badal jaye to woh repeat nahi hai. Order 13 ko order 12 ka 100 mat do. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Bar bar wali read poora nahi hota.
 
@@ -28,7 +29,7 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Id badal jaye to 
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 cache se aaye to user ko database ke round trip ka wait nahi karna padta. Is walk ka naam Latency hai. Latency woh time hai jo jawab aane mein lagta hai. Local cache network se chhota hota hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Cache hit slow tab bhi ho sakta hai jab value bahut badi ho ya lock pe atak jaye. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Latency ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Cache hit slow tab bhi ho sakta hai jab value bahut badi ho ya lock pe atak jaye. Latency ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Hit aur miss
 
@@ -38,17 +39,17 @@ Page band karne se pehle break bina dekhe bolo. Hit rate 100 percent expect mat 
 
 ### 2.1 Pehli load
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Pehli call miss hoti hai. Source se amount aata hai aur cache mein daal diya jata hai. Safe walk mein order 12 aur amount 100 hai. Order 12 ki pehli read amount 100 load karti hai aur loads 1 ho jata hai. Yahi Pehli load hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Pehli call miss hoti hai. Source se amount aata hai aur cache mein daal diya jata hai. Order 12 ki pehli read amount 100 load karti hai aur loads 1 ho jata hai. Yahi Pehli load hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Load fail ho jaye to khali value cache mein mat daalo, warna agle log error ko success samajh lenge. Amount 100 ko Pehli load ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Doosri read
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki doosri read bhi 100 deti hai aur loads 1 pe hi rehta hai. Right side pe naam Doosri read likho. Doosri read hit hai. Source dubara nahi chalta. Wahi stored value milti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ki doosri read bhi 100 deti hai aur loads 1 pe hi rehta hai. Right side pe naam Doosri read likho. Doosri read hit hai. Source dubara nahi chalta. Wahi stored value milti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Do process alag cache rakhein to ek ki doosri read doosre process ke liye pehli miss ho sakti hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Doosri read samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Do process alag cache rakhein to ek ki doosri read doosre process ke liye pehli miss ho sakti hai. Good input ke neeche bad input likho.
 
-Yeh program Doosri read ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Doosri read ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java CacheSecondRead.java run
 public class CacheSecondRead {
@@ -81,13 +82,13 @@ loads 1 values 100 100
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 update hone ke baad key hat ti hai aur agli read miss hoti hai. Is walk ka naam Evict hai. Evict ka matlab hai key ko cache se hata dena taaki agli read naya value load kare. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Evict bhool gaye to client purana amount dekhta rahega jab tak TTL khatam na ho. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Evict ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Evict bhool gaye to client purana amount dekhta rahega jab tak TTL khatam na ho. Evict ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Update ke baad
 
-Reviewer poochta hai ki Update ke baad ek request pe kya badalta hai. Update aur evict ek hi flow mein hone chahiye, alag yaad se nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 ki amount 100 badalne pe cache se 12 hatao, warna agli read purana 100 degi. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Update ke baad ek request pe kya badalta hai. Update aur evict ek hi flow mein hone chahiye, alag yaad se nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 ki amount 100 badalne pe cache se 12 hatao, warna agli read purana 100 degi.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Update ke baad ka happy path hai. Phir yeh break lagao: Evict fail ho aur update success ho jaye to stale data reh jata hai. Ise log karo. Dono check boli hui answer mein hone chahiye. Naam Update ke baad ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Update ke baad ka happy path hai. Phir yeh break lagao: Evict fail ho aur update success ho jaye to stale data reh jata hai. Ise log karo. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Stale amount
 
@@ -95,7 +96,7 @@ Rule ko ek baar chala kar seekho. Stale ka matlab cache mein woh value hai jo da
 
 Failure mode feature ka hissa hai. Paise wale screen pe stale amount dikhana galat faisla karwa sakta hai. Wahan TTL chhota rakho ya evict pakka karo. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Stale amount kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
-Yeh program Stale amount ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Stale amount ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java CacheAfterRemove.java run
 public class CacheAfterRemove {
@@ -117,15 +118,15 @@ miss order 12
 
 ## 4. Key aur TTL
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki key mein id 12 honi chahiye, sirf amount 100 nahi, warna do orders takra jayenge. Right side pe naam Key aur TTL likho. Key woh string hai jis se value milti hai. TTL woh time hai jiske baad value apne aap hat jati hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ki key mein id 12 honi chahiye, sirf amount 100 nahi, warna do orders takra jayenge. Right side pe naam Key aur TTL likho. Key woh string hai jis se value milti hai. TTL woh time hai jiske baad value apne aap hat jati hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. TTL infinite kar doge to stale data kabhi nahi jayega. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Key aur TTL samjha rahe ho. Naam Key aur TTL ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. TTL infinite kar doge to stale data kabhi nahi jayega. Good input ke neeche bad input likho.
 
 ### 4.1 Key ka design
 
 Shabd aur asar alag karo. Shabd Key ka design hai. Key mein woh hissa hona chahiye jo value ko unique banaye. Id unique hai, amount nahi. Order 12 amount 100 ki key order 12 honi chahiye, taaki doosra order apna amount alag rakhe. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Key mein user input bina limit ke jodoge to memory attack ho sakti hai. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Key ka design ko handle karna hai. Naam Key ka design ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Key mein user input bina limit ke jodoge to memory attack ho sakti hai. Company ka private number mat ghado.
 
 ### 4.2 Expiry
 
@@ -139,26 +140,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A repeated read is one whose key is the same The same. | Repeated read woh hai jiska key same hai. Same order id same cache entry hai.
-line: Latency is the time the answer takes to arrive A local cache. | Latency woh time hai jo jawab aane mein lagta hai. Local cache network se chhota hota hai.
-line: The first call is a miss The amount comes from the source. | Pehli call miss hoti hai. Source se amount aata hai aur cache mein daal diya jata hai.
-line: The second read is a hit The source does not run again. | Doosri read hit hai. Source dubara nahi chalta. Wahi stored value milti hai.
-line: The update and the evict should be one flow, not something you. | Update aur evict ek hi flow mein hone chahiye, alag yaad se nahi.
-line: Stale means the cache holds a value that is no longer the. | Stale ka matlab cache mein woh value hai jo database mein ab nahi hai.
+line: Repeated read woh hai jiska key same hai. Same order id same cache entry hai.
+line: Latency woh time hai jo jawab aane mein lagta hai. Local cache network se chhota hota hai.
+line: Pehli call miss hoti hai. Source se amount aata hai aur cache mein daal diya jata hai.
+line: Doosri read hit hai. Source dubara nahi chalta. Wahi stored value milti hai.
+line: Update aur evict ek hi flow mein hone chahiye, alag yaad se nahi.
+line: Stale ka matlab cache mein woh value hai jo database mein ab nahi hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Cache kyun.** Bar bar wali read ka matlab yeh hai. Repeated read woh hai jiska key same hai. Same order id same cache entry hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ki pehli read amount 100 load karti hai, doosri read wahi 100 deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Hit aur miss.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Pehli call miss hoti hai. Source se amount aata hai aur cache mein daal diya jata hai. Safe walk mein order 12 aur amount 100 hai. Order 12 ki pehli read amount 100 load karti hai aur loads 1 ho jata hai. Yahi Pehli load hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Evict.** Reviewer poochta hai ki Update ke baad ek request pe kya badalta hai. Update aur evict ek hi flow mein hone chahiye, alag yaad se nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 ki amount 100 badalne pe cache se 12 hatao, warna agli read purana 100 degi. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Cache kyun.** Bar bar wali read ka matlab yeh hai. Repeated read woh hai jiska key same hai. Same order id same cache entry hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ki pehli read amount 100 load karti hai, doosri read wahi 100 deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Hit aur miss.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Pehli call miss hoti hai. Source se amount aata hai aur cache mein daal diya jata hai. Order 12 ki pehli read amount 100 load karti hai aur loads 1 ho jata hai. Yahi Pehli load hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Evict.** Reviewer poochta hai ki Update ke baad ek request pe kya badalta hai. Update aur evict ek hi flow mein hone chahiye, alag yaad se nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 ki amount 100 badalne pe cache se 12 hatao, warna agli read purana 100 degi.
 - **4. Key aur TTL.** Shabd aur asar alag karo. Shabd Key ka design hai. Key mein woh hissa hona chahiye jo value ko unique banaye. Id unique hai, amount nahi. Order 12 amount 100 ki key order 12 honi chahiye, taaki doosra order apna amount alag rakhe. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Id badal jaye to woh repeat nahi hai. Order 13 ko order 12 ka 100 mat do. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Bar bar wali read ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Repeated read woh hai jiska key same hai. Same order id same cache entry hai. Sample: Order 12 ki pehli read amount 100 load karti hai, doosri read wahi 100 deti hai.
@@ -238,22 +240,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Caching pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Uber ka koi private number mat likhna.
+Caching pe ek chhota note likho. Kam se kam char line hon, aur Uber ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Pehli load kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Pehli call miss hoti hai. Source se amount aata hai aur cache mein daal diya jata hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki pehli read amount 100 load karti hai aur loads 1 ho jata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Pehli call miss hoti hai. Source se amount aata hai aur cache mein daal diya jata hai. Order 12 ki pehli read amount 100 load karti hai aur loads 1 ho jata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Load fail ho jaye to khali value cache mein mat daalo, warna agle log error ko success samajh lenge. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Doosri read ko order 12 aur amount 100 pe kaise dry-run karoge?
+Doosri read ko ek chhota example pe kaise dry-run karoge?
 ---
-Doosri read hit hai. Source dubara nahi chalta. Wahi stored value milti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki doosri read bhi 100 deti hai aur loads 1 pe hi rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Doosri read hit hai. Source dubara nahi chalta. Wahi stored value milti hai. Order 12 ki doosri read bhi 100 deti hai aur loads 1 pe hi rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Do process alag cache rakhein to ek ki doosri read doosre process ke liye pehli miss ho sakti hai. Happy path aur break dono chahiye.
 :::
@@ -261,7 +263,7 @@ Boundary alag se bolo. Do process alag cache rakhein to ek ki doosri read doosre
 :::qa
 Agar team Update ke baad ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Update aur evict ek hi flow mein hone chahiye, alag yaad se nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki amount 100 badalne pe cache se 12 hatao, warna agli read purana 100 degi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Update aur evict ek hi flow mein hone chahiye, alag yaad se nahi. Order 12 ki amount 100 badalne pe cache se 12 hatao, warna agli read purana 100 degi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Evict fail ho aur update success ho jaye to stale data reh jata hai. Ise log karo. Happy path aur break dono chahiye.
 :::
@@ -269,7 +271,7 @@ Boundary alag se bolo. Evict fail ho aur update success ho jaye to stale data re
 :::qa
 Stale amount ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Stale ka matlab cache mein woh value hai jo database mein ab nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Database mein order 12 ki amount badal chuki ho aur cache ab bhi 100 dikhaye, to woh stale hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Stale ka matlab cache mein woh value hai jo database mein ab nahi hai. Database mein order 12 ki amount badal chuki ho aur cache ab bhi 100 dikhaye, to woh stale hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Paise wale screen pe stale amount dikhana galat faisla karwa sakta hai. Wahan TTL chhota rakho ya evict pakka karo. Happy path aur break dono chahiye.
 :::
@@ -277,7 +279,7 @@ Boundary alag se bolo. Paise wale screen pe stale amount dikhana galat faisla ka
 :::qa
 Bar bar wali read samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Repeated read woh hai jiska key same hai. Same order id same cache entry hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki pehli read amount 100 load karti hai, doosri read wahi 100 deti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Repeated read woh hai jiska key same hai. Same order id same cache entry hai. Order 12 ki pehli read amount 100 load karti hai, doosri read wahi 100 deti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Id badal jaye to woh repeat nahi hai. Order 13 ko order 12 ka 100 mat do. Happy path aur break dono chahiye.
 :::
@@ -285,7 +287,7 @@ Boundary alag se bolo. Id badal jaye to woh repeat nahi hai. Order 13 ko order 1
 :::qa
 Latency ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Latency woh time hai jo jawab aane mein lagta hai. Local cache network se chhota hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 cache se aaye to user ko database ke round trip ka wait nahi karna padta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Latency woh time hai jo jawab aane mein lagta hai. Local cache network se chhota hota hai. Order 12 amount 100 cache se aaye to user ko database ke round trip ka wait nahi karna padta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Cache hit slow tab bhi ho sakta hai jab value bahut badi ho ya lock pe atak jaye. Happy path aur break dono chahiye.
 :::

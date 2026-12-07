@@ -1,30 +1,31 @@
 ---
+description: "Actuator ko ek chhota example se samjho, kyunki health aur metrics batate hain service zinda hai ya nahi."
 title: Actuator
 slug: actuator
 section: spring
-description: "Actuator ko order 12 aur amount 100 se samjho, kyunki health aur metrics batate hain service zinda hai ya nahi."
+
 tags: [actuator, health, metrics]
 ---
 
 ## Introduction
 
-Actuator woh rule hai jo backend interview mein zor se bolna chahiye. Actuator woh endpoints hain jo app ke baare mein operational data dete hain, jaise health aur metrics, business JSON nahi. Ek tasveer jo madad karti hai: dukaan ka board open ya closed dikhata hai, aur ek counter batata hai aaj kitne log aaye. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Actuator woh rule hai jo backend interview mein zor se bolna chahiye. Actuator woh endpoints hain jo app ke baare mein operational data dete hain, jaise health aur metrics, business JSON nahi. Ek tasveer jo madad karti hai: dukaan ka board open ya closed dikhata hai, aur ek counter batata hai aaj kitne log aaye. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Health, Metrics, Exposure, On call pe use. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: env endpoint public kar doge to password leak ho sakta hai. Health alag hai, env alag hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Health, Metrics, Exposure, On call pe use. Jo edge notes mein rehni chahiye woh yeh hai: env endpoint public kar doge to password leak ho sakta hai. Health alag hai, env alag hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Health
 
-Rule ko ek baar chala kar seekho. Health endpoint batata hai app traffic lene ke kaabil hai ya nahi. Dependency fail ho to DOWN hona chahiye. Execution chhoti hai: order 12, amount 100. Database up ho to UP order-service, down ho to DOWN, sample order 12 ke saath. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Health woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Rule ko ek baar chala kar seekho. Health endpoint batata hai app traffic lene ke kaabil hai ya nahi. Dependency fail ho to DOWN hona chahiye. Execution chhoti hai: order 12, amount 100. Database up ho to UP order-service, down ho to DOWN, sample order 12 ke saath. Uske baad Health woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
-Failure mode feature ka hissa hai. Hamesha UP return karna health nahi hai. Woh jhoot hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Health kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi. Naam Health ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Failure mode feature ka hissa hai. Hamesha UP return karna health nahi hai. Woh jhoot hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Health kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 UP aur DOWN
 
-UP aur DOWN ka matlab yeh hai. UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+UP aur DOWN ka matlab yeh hai. UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se UP aur DOWN poora nahi hota.
 
-Yeh program UP aur DOWN ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program UP aur DOWN ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java HealthFlag.java run
 public class HealthFlag {
@@ -49,7 +50,7 @@ UP DOWN order 12
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao. Is walk ka naam Dependency check hai. Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Dependency check ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. Dependency check ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Metrics
 
@@ -59,11 +60,11 @@ Page band karne se pehle break bina dekhe bolo. Counter ko label ke bina rakhoge
 
 ### 2.1 Request counter
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi Request counter hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi Request counter hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. Amount 100 ko Request counter ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Request counter ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. Amount 100 ko Request counter ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Request counter ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Request counter ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java MetricCounter.java run
 public class MetricCounter {
@@ -84,21 +85,21 @@ http.server.requests 1 amount 100
 
 ### 2.2 Tag ya label
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye. Right side pe naam Tag ya label likho. Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye. Right side pe naam Tag ya label likho. Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. User id ko tag mat banao. Tags high cardinality se storage phat jata hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Tag ya label samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. User id ko tag mat banao. Tags high cardinality se storage phat jata hai. Good input ke neeche bad input likho.
 
 ## 3. Exposure
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki service ka health bahar ho sakta hai, lekin amount 100 ke database password wala env bahar nahi. Is walk ka naam Exposure hai. Exposure batati hai kaun sa endpoint bahar dikhega. Health aksar chahiye. Env aur beans aksar nahi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Sab endpoints expose kar dena default convenience hai, production choice nahi. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Exposure ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Sab endpoints expose kar dena default convenience hai, production choice nahi. Exposure ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Sab public nahi
 
-Reviewer poochta hai ki Sab public nahi ek request pe kya badalta hai. Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Sab public nahi ek request pe kya badalta hai. Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Sab public nahi ka happy path hai. Phir yeh break lagao: Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. Dono check boli hui answer mein hone chahiye. Naam Sab public nahi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Sab public nahi ka happy path hai. Phir yeh break lagao: Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Health alag, env alag
 
@@ -108,21 +109,21 @@ Failure mode feature ka hissa hai. Env ko admin network pe bhi tabhi kholo jab a
 
 ## 4. On call pe use
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 fail dikhe aur health DOWN ho to amount 100 ke code ko pehle se blame mat karo. Dependency dekho. Right side pe naam On call pe use likho. On call ka pehla url health hona chahiye, phir metrics. Log uske baad aate hain. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 fail dikhe aur health DOWN ho to amount 100 ke code ko pehle se blame mat karo. Dependency dekho. Right side pe naam On call pe use likho. On call ka pehla url health hona chahiye, phir metrics. Log uske baad aate hain. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Health UP ho aur phir bhi errors hon to yeh business bug hai, infra down nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap On call pe use samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Health UP ho aur phir bhi errors hon to yeh business bug hai, infra down nahi. Good input ke neeche bad input likho.
 
 ### 4.1 Pehla URL
 
 Shabd aur asar alag karo. Shabd Pehla URL hai. Pehla URL health isliye hai kyunki woh secondon mein batata hai dependency zinda hai ya nahi. Order 12 ki alert pe health kholo. DOWN ho to amount 100 wale logic se pehle database dekho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Galat environment ka health dekhna common galti hai. Host naam alert se match karo. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Pehla URL ko handle karna hai. Naam Pehla URL ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Galat environment ka health dekhna common galti hai. Host naam alert se match karo. Company ka private number mat ghado.
 
 ### 4.2 DOWN ka matlab
 
 Ek hi order ki kahani rakho. DOWN ka matlab hai naya traffic mat bhejo. Iska matlab yeh nahi ki process crash ho chuki hai. Hisaab ya status check zor se bolo. Order 12 ki service DOWN ho to amount 100 wali requests fail hongi jab tak dependency wapas na aaye. Amount 100 wala yeh concrete line hi DOWN ka matlab padhne ka matlab hai.
 
-Page band karne se pehle break bina dekhe bolo. DOWN ko ignore karke retry storm mat chalao. Pehle dependency theek karo. Phir success sample dobara bolo: order 12, amount 100, naam DOWN ka matlab. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye. Naam DOWN ka matlab ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Page band karne se pehle break bina dekhe bolo. DOWN ko ignore karke retry storm mat chalao. Pehle dependency theek karo. Phir success sample dobara bolo: order 12, amount 100, naam DOWN ka matlab. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ## Speak it
 
@@ -130,33 +131,34 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: UP means the required dependencies are fine DOWN means at least one. | UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai.
-line: A dependency check should be small A long query makes health itself. | Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai.
-line: A counter only goes up It is not an average You add. | Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho.
-line: A tag splits a metric into slices, such as by path. | Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se.
-line: Actuator has many urls Do not open the ones meant for debugging. | Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo.
-line: Health is a status Env is a config dump Do not give. | Health status hai. Env config dump hai. Dono ko ek security rule mat do.
+line: UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai.
+line: Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai.
+line: Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho.
+line: Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se.
+line: Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo.
+line: Health status hai. Env config dump hai. Dono ko ek security rule mat do.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Health.** UP aur DOWN ka matlab yeh hai. UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Metrics.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi Request counter hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Exposure.** Reviewer poochta hai ki Sab public nahi ek request pe kya badalta hai. Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Health.** UP aur DOWN ka matlab yeh hai. UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Metrics.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi Request counter hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Exposure.** Reviewer poochta hai ki Sab public nahi ek request pe kya badalta hai. Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho.
 - **4. On call pe use.** Shabd aur asar alag karo. Shabd Pehla URL hai. Pehla URL health isliye hai kyunki woh secondon mein batata hai dependency zinda hai ya nahi. Order 12 ki alert pe health kholo. DOWN ho to amount 100 wale logic se pehle database dekho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. UP aur DOWN ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
-**Jawab:** Seedha jawab: UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Sample: Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Sample: Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN.
 
 1. Inputs likho: order id 12 aur amount 100. Node Check yahi sample hai.
 2. Rule lagao: UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai.
-3. Sample ka result nikaalo: Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN.
 4. Uske baad boundary likho: Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi.
 
 **Edges:** Boundary: Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -229,22 +231,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Actuator pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Netflix ka koi private number mat likhna.
+Actuator pe ek chhota note likho. Kam se kam char line hon, aur Netflix ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Request counter kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Tag ya label ko order 12 aur amount 100 pe kaise dry-run karoge?
+Tag ya label ko ek chhota example pe kaise dry-run karoge?
 ---
-Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. Is sawal ka sample order 12 aur amount 100 hai. Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. User id ko tag mat banao. Tags high cardinality se storage phat jata hai. Happy path aur break dono chahiye.
 :::
@@ -252,7 +254,7 @@ Boundary alag se bolo. User id ko tag mat banao. Tags high cardinality se storag
 :::qa
 Agar team Sab public nahi ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. Happy path aur break dono chahiye.
 :::
@@ -260,7 +262,7 @@ Boundary alag se bolo. Sirf port chhupa dena kaafi nahi agar koi andar se poora 
 :::qa
 Health alag, env alag ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Health status hai. Env config dump hai. Dono ko ek security rule mat do. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke liye health UP ya DOWN kaafi hai. Amount 100 ki TAX value env mein rehni chahiye, response mein nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Health status hai. Env config dump hai. Dono ko ek security rule mat do. Order 12 ke liye health UP ya DOWN kaafi hai. Amount 100 ki TAX value env mein rehni chahiye, response mein nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Env ko admin network pe bhi tabhi kholo jab audit ho, permanent public URL mat banao. Happy path aur break dono chahiye.
 :::
@@ -268,7 +270,7 @@ Boundary alag se bolo. Env ko admin network pe bhi tabhi kholo jab audit ho, per
 :::qa
 UP aur DOWN samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Happy path aur break dono chahiye.
 :::
@@ -276,7 +278,7 @@ Boundary alag se bolo. Disk full ko ignore karke UP rakhoge to traffic aata rahe
 :::qa
 Dependency check ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai. Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. Happy path aur break dono chahiye.
 :::

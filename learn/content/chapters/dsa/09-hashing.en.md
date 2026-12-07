@@ -608,6 +608,7 @@ public class Dsa09I8 {
 - **3. The trade.** A map feels fast because you do not walk the whole list again.
 - **4. Collisions, load factor, and resize.** A hash does not promise that every key gets its own bucket.
 - a collision is two keys asking for one bucket. Chaining keeps a list. Open addressing looks for the next free slot, and a delete needs a tombstone. At a load factor of `0.75` the table doubles. Average `O(1)`, worst `O(n)`, and the resize is amortized.
+
 ## Practice Questions
 
 1. On `2, 7, 11, 15` and target `9`, whose `need` becomes `7` first, and when is the answer `0,1` returned?

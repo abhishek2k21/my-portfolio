@@ -1,16 +1,17 @@
 ---
+description: "Race aur synchronized ko ek chhota example se samjho, kyunki do adds bina lock ke 50 reh sakte hain aur lock ke saath 100."
 title: "Race aur synchronized"
 slug: race-and-synchronized
 section: java-concurrency
-description: "Race aur synchronized ko order 12 aur amount 100 se samjho, kyunki do adds bina lock ke 50 reh sakte hain aur lock ke saath 100."
+
 tags: [race, synchronized, lock]
 ---
 
 ## Introduction
 
-Race aur synchronized woh rule hai jo backend interview mein zor se bolna chahiye. Race ka matlab hai do threads ek shared variable ko beech mein padh aur likh kar ek update kho dete hain. synchronized us block ko ek waqt pe ek thread deta hai. Ek tasveer jo madad karti hai: ek hi slip pe do log 50 likhte hain, dono ne 0 dekha tha, aakhir mein 100 ki jagah 50 reh jata hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Race aur synchronized woh rule hai jo backend interview mein zor se bolna chahiye. Race ka matlab hai do threads ek shared variable ko beech mein padh aur likh kar ek update kho dete hain. synchronized us block ko ek waqt pe ek thread deta hai. Ek tasveer jo madad karti hai: ek hi slip pe do log 50 likhte hain, dono ne 0 dekha tha, aakhir mein 100 ki jagah 50 reh jata hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Race, synchronized, Do alag locks, synchronized join nahi hai. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: alag objects pe synchronized karoge to koi lock share nahi hota aur race waise ki waisi rehti hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Race, synchronized, Do alag locks, synchronized join nahi hai. Jo edge notes mein rehni chahiye woh yeh hai: alag objects pe synchronized karoge to koi lock share nahi hota aur race waise ki waisi rehti hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Race
 
@@ -20,7 +21,7 @@ Failure mode feature ka hissa hai. Program crash nahi karta. Galat total hi bug 
 
 ### 1.1 Dono ne 0 padha
 
-Dono ne 0 padha ka matlab yeh hai. count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 pe dono threads ne 0 padha, amount style add 50 tha, expected 100 tha. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Dono ne 0 padha ka matlab yeh hai. count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 pe dono threads ne 0 padha, amount style add 50 tha, expected 100 tha. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Ek hi thread pe yeh race nahi hoti. Race ke liye kam se kam do writers chahiye. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Dono ne 0 padha poora nahi hota.
 
@@ -28,9 +29,9 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Ek hi thread pe y
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 pe lost 50 print hota hai jab expected 100 tha. Is walk ka naam Doosri likhai pehli ko mita deti hai hai. Doosri likhai poora variable replace karti hai. Woh pehli likhai mein jodti nahi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Kai baar lucky run 100 dikha deta hai. Ek green run race ko khatam nahi karti. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Doosri likhai pehli ko mita deti hai ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Kai baar lucky run 100 dikha deta hai. Ek green run race ko khatam nahi karti. Doosri likhai pehli ko mita deti hai ko edge ke bina chhodna nahi chahiye.
 
-Yeh program Doosri likhai pehli ko mita deti hai ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Doosri likhai pehli ko mita deti hai ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java LostUpdateSim.java run
 public class LostUpdateSim {
@@ -60,11 +61,11 @@ Page band karne se pehle break bina dekhe bolo. Lock ke bahar ki lines safe nahi
 
 ### 2.1 Ek thread block mein
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Ek waqt pe ek thread hi us lock ka owner hota hai. Doosra block ke darwaze pe rukta hai. Safe walk mein order 12 aur amount 100 hai. Order 12 pe pehla 50 jodta hai, phir doosra 50, total 100. Yahi Ek thread block mein hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Ek waqt pe ek thread hi us lock ka owner hota hai. Doosra block ke darwaze pe rukta hai. Order 12 pe pehla 50 jodta hai, phir doosra 50, total 100. Yahi Ek thread block mein hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Block ke andar lamba kaam, jaise network, baaki threads ko rok deta hai. Block chhota rakho. Amount 100 ko Ek thread block mein ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Ek thread block mein ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Ek thread block mein ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java LockedAdds.java run
 public class LockedAdds {
@@ -91,21 +92,21 @@ count 100 order 12
 
 ### 2.2 Same lock
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ke 50 plus 50 tabhi 100 rehte hain jab lock ek hi ho. Right side pe naam Same lock likho. Dono threads ko wahi lock object chahiye. Naya object har baar banaya to lock alag ho jata hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ke 50 plus 50 tabhi 100 rehte hain jab lock ek hi ho. Right side pe naam Same lock likho. Dono threads ko wahi lock object chahiye. Naya object har baar banaya to lock alag ho jata hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. String literal pe lock lena khatarnak ho sakta hai kyunki wahi string kahin aur bhi use ho. Private final object rakho. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Same lock samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. String literal pe lock lena khatarnak ho sakta hai kyunki wahi string kahin aur bhi use ho. Private final object rakho. Good input ke neeche bad input likho.
 
 ## 3. Do alag locks
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ka counter tab bhi 50 reh sakta hai jab har thread apne alag lock pe synchronized ho aur amount style add 50 ho. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Do alag locks hai. Do alag lock objects ek doosre ko nahi dekhte. Dono threads ek saath andar aa sakte hain. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ka counter tab bhi 50 reh sakta hai jab har thread apne alag lock pe synchronized ho aur amount style add 50 ho. Is walk ka naam Do alag locks hai. Do alag lock objects ek doosre ko nahi dekhte. Dono threads ek saath andar aa sakte hain. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. this aur koi doosra object mix karoge to kabhi protect hoga kabhi nahi. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Do alag locks ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. this aur koi doosra object mix karoge to kabhi protect hoga kabhi nahi. Do alag locks ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Alag object
 
-Reviewer poochta hai ki Alag object ek request pe kya badalta hai. Lock identity object ki hai, class ki nahi. Do instances do locks hain. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 expected tha lekin alag locks pe 50 reh sakta hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Alag object ek request pe kya badalta hai. Lock identity object ki hai, class ki nahi. Do instances do locks hain. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 expected tha lekin alag locks pe 50 reh sakta hai.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Alag object ka happy path hai. Phir yeh break lagao: Har method mein naya Object bana kar synchronized karna bilkul bekaar hai. Dono check boli hui answer mein hone chahiye. Naam Alag object ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Alag object ka happy path hai. Phir yeh break lagao: Har method mein naya Object bana kar synchronized karna bilkul bekaar hai. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Field ka ek lock
 
@@ -115,15 +116,15 @@ Failure mode feature ka hissa hai. Lock ke bahar read karke print karna purana v
 
 ## 4. synchronized join nahi hai
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ka total 100 tab print karo jab dono joins ho chuke hon, sirf lock laga dena kaafi nahi. Right side pe naam synchronized join nahi hai likho. synchronized ek section ko mutually exclusive banata hai. Woh thread ke khatam hone ka wait nahi karta. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ka total 100 tab print karo jab dono joins ho chuke hon, sirf lock laga dena kaafi nahi. Right side pe naam synchronized join nahi hai likho. synchronized ek section ko mutually exclusive banata hai. Woh thread ke khatam hone ka wait nahi karta. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Lock chhodte hi doosra thread andar aa sakta hai. Aapka main tab bhi pehle print kar sakta hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap synchronized join nahi hai samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Lock chhodte hi doosra thread andar aa sakta hai. Aapka main tab bhi pehle print kar sakta hai. Good input ke neeche bad input likho.
 
 ### 4.1 Lock wait nahi thread end
 
 Shabd aur asar alag karo. Shabd Lock wait nahi thread end hai. Lock release ka matlab hai doosra block mein aa sakta hai. Iska matlab worker return ho gaya, yeh nahi. Order 12 amount 100 ka final print join ke baad likho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. synchronized method se thread band nahi hota. start kiya hai to join ya pool shutdown chahiye. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Lock wait nahi thread end ko handle karna hai.
+Result ke bagal mein boundary rakho. synchronized method se thread band nahi hota. start kiya hai to join ya pool shutdown chahiye. Company ka private number mat ghado.
 
 ### 4.2 Business steps bahar
 
@@ -137,26 +138,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: count++ is three steps: read, add, write Another thread can enter in. | count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai.
-line: The second write replaces the whole variable It does not add onto. | Doosri likhai poora variable replace karti hai. Woh pehli likhai mein jodti nahi.
-line: Only one thread owns that lock at a time The other waits. | Ek waqt pe ek thread hi us lock ka owner hota hai. Doosra block ke darwaze pe rukta hai.
-line: Both threads need the same lock object A new object every time. | Dono threads ko wahi lock object chahiye. Naya object har baar banaya to lock alag ho jata hai.
-line: Lock identity belongs to the object, not to the class Two instances. | Lock identity object ki hai, class ki nahi. Do instances do locks hain.
-line: Every read and write of a shared field should sit inside the. | Jo field share hai, uske har read aur write usi lock ke andar hone chahiye.
+line: count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai.
+line: Doosri likhai poora variable replace karti hai. Woh pehli likhai mein jodti nahi.
+line: Ek waqt pe ek thread hi us lock ka owner hota hai. Doosra block ke darwaze pe rukta hai.
+line: Dono threads ko wahi lock object chahiye. Naya object har baar banaya to lock alag ho jata hai.
+line: Lock identity object ki hai, class ki nahi. Do instances do locks hain.
+line: Jo field share hai, uske har read aur write usi lock ke andar hone chahiye.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Race.** Dono ne 0 padha ka matlab yeh hai. count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 pe dono threads ne 0 padha, amount style add 50 tha, expected 100 tha. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. synchronized.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Ek waqt pe ek thread hi us lock ka owner hota hai. Doosra block ke darwaze pe rukta hai. Safe walk mein order 12 aur amount 100 hai. Order 12 pe pehla 50 jodta hai, phir doosra 50, total 100. Yahi Ek thread block mein hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Do alag locks.** Reviewer poochta hai ki Alag object ek request pe kya badalta hai. Lock identity object ki hai, class ki nahi. Do instances do locks hain. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 expected tha lekin alag locks pe 50 reh sakta hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Race.** Dono ne 0 padha ka matlab yeh hai. count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 pe dono threads ne 0 padha, amount style add 50 tha, expected 100 tha. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. synchronized.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Ek waqt pe ek thread hi us lock ka owner hota hai. Doosra block ke darwaze pe rukta hai. Order 12 pe pehla 50 jodta hai, phir doosra 50, total 100. Yahi Ek thread block mein hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Do alag locks.** Reviewer poochta hai ki Alag object ek request pe kya badalta hai. Lock identity object ki hai, class ki nahi. Do instances do locks hain. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 expected tha lekin alag locks pe 50 reh sakta hai.
 - **4. synchronized join nahi hai.** Shabd aur asar alag karo. Shabd Lock wait nahi thread end hai. Lock release ka matlab hai doosra block mein aa sakta hai. Iska matlab worker return ho gaya, yeh nahi. Order 12 amount 100 ka final print join ke baad likho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Ek hi thread pe yeh race nahi hoti. Race ke liye kam se kam do writers chahiye. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Dono ne 0 padha ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai. Sample: Order 12 pe dono threads ne 0 padha, amount style add 50 tha, expected 100 tha.
@@ -236,22 +238,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Race aur synchronized pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur PhonePe ka koi private number mat likhna.
+Race aur synchronized pe ek chhota note likho. Kam se kam char line hon, aur PhonePe ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Ek thread block mein kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Ek waqt pe ek thread hi us lock ka owner hota hai. Doosra block ke darwaze pe rukta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe pehla 50 jodta hai, phir doosra 50, total 100. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Ek waqt pe ek thread hi us lock ka owner hota hai. Doosra block ke darwaze pe rukta hai. Order 12 pe pehla 50 jodta hai, phir doosra 50, total 100. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Block ke andar lamba kaam, jaise network, baaki threads ko rok deta hai. Block chhota rakho. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Same lock ko order 12 aur amount 100 pe kaise dry-run karoge?
+Same lock ko ek chhota example pe kaise dry-run karoge?
 ---
-Dono threads ko wahi lock object chahiye. Naya object har baar banaya to lock alag ho jata hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke 50 plus 50 tabhi 100 rehte hain jab lock ek hi ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Dono threads ko wahi lock object chahiye. Naya object har baar banaya to lock alag ho jata hai. Order 12 ke 50 plus 50 tabhi 100 rehte hain jab lock ek hi ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. String literal pe lock lena khatarnak ho sakta hai kyunki wahi string kahin aur bhi use ho. Private final object rakho. Happy path aur break dono chahiye.
 :::
@@ -259,7 +261,7 @@ Boundary alag se bolo. String literal pe lock lena khatarnak ho sakta hai kyunki
 :::qa
 Agar team Alag object ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Lock identity object ki hai, class ki nahi. Do instances do locks hain. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 expected tha lekin alag locks pe 50 reh sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Lock identity object ki hai, class ki nahi. Do instances do locks hain. Order 12 amount 100 expected tha lekin alag locks pe 50 reh sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Har method mein naya Object bana kar synchronized karna bilkul bekaar hai. Happy path aur break dono chahiye.
 :::
@@ -267,7 +269,7 @@ Boundary alag se bolo. Har method mein naya Object bana kar synchronized karna b
 :::qa
 Field ka ek lock ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Jo field share hai, uske har read aur write usi lock ke andar hone chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka count 100 tabhi trustworthy hai jab dono adds aur final read same lock ke baad hon. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Jo field share hai, uske har read aur write usi lock ke andar hone chahiye. Order 12 ka count 100 tabhi trustworthy hai jab dono adds aur final read same lock ke baad hon. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Lock ke bahar read karke print karna purana value dikha sakta hai. Happy path aur break dono chahiye.
 :::
@@ -275,7 +277,7 @@ Boundary alag se bolo. Lock ke bahar read karke print karna purana value dikha s
 :::qa
 Dono ne 0 padha samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe dono threads ne 0 padha, amount style add 50 tha, expected 100 tha. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+count++ teen kaam hai: padho, jodo, likho. Beech mein doosra thread ghus sakta hai. Order 12 pe dono threads ne 0 padha, amount style add 50 tha, expected 100 tha. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Ek hi thread pe yeh race nahi hoti. Race ke liye kam se kam do writers chahiye. Happy path aur break dono chahiye.
 :::
@@ -283,7 +285,7 @@ Boundary alag se bolo. Ek hi thread pe yeh race nahi hoti. Race ke liye kam se k
 :::qa
 Doosri likhai pehli ko mita deti hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Doosri likhai poora variable replace karti hai. Woh pehli likhai mein jodti nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe lost 50 print hota hai jab expected 100 tha. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Doosri likhai poora variable replace karti hai. Woh pehli likhai mein jodti nahi. Order 12 pe lost 50 print hota hai jab expected 100 tha. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Kai baar lucky run 100 dikha deta hai. Ek green run race ko khatam nahi karti. Happy path aur break dono chahiye.
 :::

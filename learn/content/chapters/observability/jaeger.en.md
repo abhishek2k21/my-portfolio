@@ -115,8 +115,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. What you look at.** In the UI the root span is the request and the children are a database or the next service. A long bar is a slow span. The sample has no bar length, because no trace was rendered. The idea is the tree. First say the difference between a span and a trace, then read the file.
 - **2. How data gets there.** The app sends OTLP to the collector. The collector can send to Jaeger with a Jaeger exporter. The sample collector was debug only, not a Jaeger exporter. The UI stays empty until you change the export. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **3. Reading a tree without numbers.** The question is: which span holds the time. If the root is long and the child is short, the app itself is slow. If the child is long, that dependency is slow. Ask this when a tree is visible. There is no tree here. First say the difference between a span and a trace, then read the file.
-- **4. What this page shows.** We are not attaching a screenshot, because it could contain a count or a duration we did not measure. Understand the tree from text. When you run Jaeger, keep the screenshot as yours. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. Reading a tree without numbers.** The question is: which span holds the time. If the root is long and the child is short, the app itself is slow. If the child is long, that dependency is slow. Ask this when a tree is visible. There is no tree here.
+- **4. What this page shows.** We are not attaching a screenshot, because it could contain a count or a duration we did not measure. Understand the tree from text. When you run Jaeger, keep the screenshot as yours. A postmortem is for learning, not blame. Do not invent an impact number.
+- **5. Edge.** The Jaeger exporter was not in the sample.
 
 ## Practice Questions
 

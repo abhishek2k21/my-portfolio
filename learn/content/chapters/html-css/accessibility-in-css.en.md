@@ -128,7 +128,7 @@ line: Normal text should aim for 4.5 to 1 contrast. | Normal text aims for 4.5 t
 line: Do not use color as the only signal. | Do not signal state by color alone.
 line: Keep a visible ring on focus-visible. | Keep a ring on focus-visible.
 line: Do not remove the outline unless another ring replaces it. | Remove outline only when another ring exists.
-line: Honor prefers-reduced-motion. | Honor prefers-reduced-motion.
+line: Honor prefers-reduced-motion.
 line: A target should be at least 24 by 24 CSS pixels. | A target is at least 24 by 24 CSS pixels.
 :::
 
@@ -140,6 +140,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Focus.** :focus matches every focus, including a mouse click. :focus-visible matches when the browser should show a ring, usually from the keyboard. A mouse user does not need a ring on every click. A keyboard user needs a ring on every stop. So put the ring on :focus-visible. The sample sets outline to 3px solid #0b57d0 and outline-offset to 2px. Outline paints outside the box and does not change the width. A border does change it, so changing border width on focus shifts the layout.
 - **3. Reduced motion.** @media (prefers-reduced-motion: reduce) matches when the user has asked the system for less motion. Many people with vestibular disorders feel sick from parallax and bouncy animation. You can honor that choice in CSS. The sample sets the button's transition to none. If you slid a hero with @keyframes, write animation: none inside that query. Keep the query later in the file so it can beat the earlier animation at the same specificity. This is the same cascade as a width query.
 - **4. Target size and hiding.** The WCAG 2.2 target size minimum at AA is 24 by 24 CSS pixels, with some exceptions such as inline links inside a sentence. The sample sets min-height and min-width to 2.75rem. If the root is 16px, that is 44px, which is comfortable for touch and larger than 24. Padding grows the hit area. Growing only the font-size grows the text, not the click outside the letters. An icon-only button needs min-width, because the icon itself might be 16px. A button with text often gets its height from padding.
+- **5. Edge.** Non-text contrast for a UI border is 3 to 1.
 
 ## Practice Questions
 

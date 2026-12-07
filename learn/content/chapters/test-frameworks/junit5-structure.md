@@ -135,7 +135,7 @@ line: The names are adds to 4 and adds zero. | Naam adds to 4 aur adds zero hain
 line: A real runner may reorder methods. | Real runner methods ka order badal sakta hai.
 line: I keep each test independent. | Har test ko independent rakhta hoon.
 line: I did not import JUnit. | Maine JUnit import nahi kiya.
-line: The if is the assert for now. | Abhi if hi assert hai.
+line: Abhi if hi assert hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -146,6 +146,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Class ka kaam.** Class ka naam subject bole. JunitShape theek hai is page ke liye. PriceMathTest aur behtar hota agar yahi production hota. Google jaisi repo mein package aur class milkar dhundhte hain. Aap classroom mein ek class rakhte ho. Do subjects ek class mein mat daalo, login aur math. Split. Page object jaisa: ek cheez ek ghar. Helper method tab banao jab dono tests use karen. Abhi helper nahi hai. Dono methods seedhe hain. Seedha theek hai.
 - **3. Independent.** testAdd ko testZero ki zaroorat nahi. Dono apna actual khud banate hain. Google jaisi parallel suite tabhi safe hai jab yeh sach ho. Aap abhi parallel nahi chala rahe. Aap habit bana rahe ho. Agar testZero testAdd ke static total pe depend kare to order badalte hi fail. Model mein aisa kuch nahi. Aap dekh sakte ho dono methods ke andar numbers hain, bahar nahi. Yahi independence hai. Interview mein yahi dikhao.
 - **4. Aage assert.** Agle chapter mein assertEquals aur assertThrows ka model hai. 100 expected total pass. 90 fail with numbers. bad qty throw karega aur catch pass bolega. Google ke tests yahi do assertions bahut use karte honge. Aap unka code nahi dekhte. Aap if aur catch dekhte ho. Structure is chapter ka hai. Message agle ka. Dono milkar test bante hain. Bina structure ke message ek script hai. Bina message ke structure khali method hai.
+- **5. Edge.** Field add karo to static mat rakhna.
 
 ## Practice Questions
 

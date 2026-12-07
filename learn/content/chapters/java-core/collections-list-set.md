@@ -150,6 +150,7 @@ Variable `Set<String>` hai. `main` `LinkedHashSet` ke khaas methods pe depend na
 - **3. Set.** `add` value ka `hashCode` se bucket chunta hai, phir us bucket mein `equals` se dekhta hai ki wahi value pehle se hai ya nahi.
 - List order aur duplicate rakhti hai. Set duplicate hata deti hai. HashSet ka order wada nahi hai. LinkedHashSet pehli add ka order rakhti hai. Apne object ka set equals aur hashCode ke bina identity se chalta hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `Playlist` size 3 kyun hai jab `"Asha"` do baar hai? `List` duplicate ko kyun nahi hatati?

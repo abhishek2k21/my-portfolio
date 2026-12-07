@@ -378,8 +378,7 @@ id|name|price
 - **3. UPDATE and the missing WHERE.** `UPDATE dish SET price = 90 WHERE id = 1` touches only id 1.
 - **4. DELETE, DROP, and TRUNCATE.** `DELETE FROM dish WHERE id = 3` removes only Chai.
 - **5. A full CRUD story.** After the insert there are two rows: Kurta at 500 and Shirt at 700.
-- `UPDATE` without `WHERE` is the whole table. First count that same filter with `SELECT`.
-- INSERT creates a row, SELECT reads, UPDATE changes, DELETE removes a row, and DROP removes the table. Update and delete without WHERE apply to every row.
+
 ## Practice Questions
 
 1. Why is city NULL in `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)`?

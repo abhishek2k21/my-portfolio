@@ -163,6 +163,7 @@ Printing a maximum heap number is not the way to learn this chapter. That number
 - **3. Leaks and errors.** A leak in Java does not mean a forgotten `free` the way it does in C.
 - local variables live in a stack frame, and objects live on the heap. The collector can remove an unreachable object. System.gc is only a hint. OutOfMemoryError is heap trouble. StackOverflowError is stack trouble. The code on this page stops before either error.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Why does `depth(4)` return four, and why is each call's `left` separate?

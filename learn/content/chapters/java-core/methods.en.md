@@ -180,7 +180,8 @@ PhonePe passes an amount by copying the number, so the caller's box stays at `10
 - **2. Overloading.** Sometimes one English name sits on two related jobs.
 - **3. Pass by value.** When Java passes an argument, it gives a copy of the value.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** If `people` is `0`, `900 / 0` throws `ArithmeticException`. If `people` is `1`, the result is the whole `900`, because there is one person. If `total` is `0`, the result is `0`. `1000 / 3` returns `333`, and `int` division drops the leftover rupee. `null` does not apply, because both parameters are `int`.
+
 ## Practice Questions
 
 1. What is the benefit of a small method such as `share`, when the body is only one division?

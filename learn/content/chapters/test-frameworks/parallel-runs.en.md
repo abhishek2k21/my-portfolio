@@ -121,7 +121,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: I store the two results, then I print them in a fixed order. | Store, then print in a fixed order.
 line: There is no thread and no race in this sample. | No thread and no race.
-line: A shared cart makes parallel flaky. | A shared cart makes parallel flaky.
+line: A shared cart makes parallel flaky.
 line: I do not use sleep to force an order. | No sleep to force order.
 line: Checkout then search is one locked order. | One locked order is checkout then search.
 line: I can explain a race without running one. | Explain a race without running one.
@@ -135,6 +135,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What you do not share.** In parallel a shared cart means sometimes checkout removes the item first and sometimes search does. The result changes. Do not share a driver object for an Uber ride. Each test brings its own ride id. The static int sends in the Mockito chapter lives inside one test, not between two tests. If two tests change one static, parallel is flaky. Coupon SAVE10 was an earlier chapter. In parallel it fails faster. A fresh code per test. Those are the three rules.
 - **3. Report order.** If the order changes every run, you will think the test is flaky when only the print mixed. That happens in logs like Uber. You do not do it in the classroom. A fixed order makes the diff red only on a real fail. The joined line in ParallelJoin is fixed too. The then order is checkout then search, different from the array. The two programs show different orders so you see that you choose the order, not a race. Choose it and lock it. Write the expected result.
 - **4. What you say.** One minute: parallel runs tests together for speed. A shared cart, static fields, and one coupon make it flaky. This lesson stores two results and prints them in a fixed order. checkout then search on one sample, search then checkout on the other. You did not start a thread. Uber is the story. Then show the joined line from ParallelJoin. That is enough. Do not teach order with Thread.sleep.
+- **5. Edge.** then is used instead of a pipe.
 
 ## Practice Questions
 

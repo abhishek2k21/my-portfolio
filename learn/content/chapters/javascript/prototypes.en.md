@@ -117,12 +117,12 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A missing key is looked up on the prototype. | A missing key is looked up on the prototype.
-line: Object.create sets that link. | Object.create sets that link.
-line: hasOwn is false when the key is only on the parent. | hasOwn is false when the key is only on the parent.
-line: Assignment creates an own key and does not change the parent. | Assignment creates an own key and does not change the parent.
+line: A missing key is looked up on the prototype.
+line: Object.create sets that link.
+line: hasOwn is false when the key is only on the parent.
+line: Assignment creates an own key and does not change the parent.
 line: A shared method still uses this from the dot. | A shared method still takes this from the dot.
-line: A prototype is a link, not a closure. | A prototype is a link, not a closure.
+line: A prototype is a link, not a closure.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -133,6 +133,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Shadow.** When the key is missing, assignment creates an own key. It does not update the prototype. Shadow.js prints free, then pro, then the parent's free. Remember the three lines. If you set parent.plan = "pro", every child without an own plan will show pro. Those that already have an own plan will not change. A shared prototype is good for methods and bad for per-user data. Keep data on the child. Keep a method on the prototype.
 - **3. Function.prototype.** A function's prototype property and an object's internal prototype are different names. Cart.prototype is the object that becomes the internal prototype of an instance from new Cart(). You write Cart.prototype.total = function () {}. total is not own on the instance. Lookup goes to Cart.prototype. new first builds a new object, sets this to it, and if the constructor does not return an object, that new object is returned. class hides these steps. The sample in this chapter does not use new. Object.create is direct.
 - **4. A wrong expectation.** People think Object.create copied city. It did not. It is a link. After parent.city = "Mumbai", child.city becomes Mumbai unless child.city was assigned. This is a live lookup, not a snapshot. A closure also did not snapshot an array. Here too it is a reference. If you want a copy, { ...parent } copies own keys, not the prototype link. After spread, changing parent.city does not change the child. The sample shows the link, not spread.
+- **5. Edge.** Object.create(null) has no inherited key.
 
 ## Practice Questions
 

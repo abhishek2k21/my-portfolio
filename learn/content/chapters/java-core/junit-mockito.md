@@ -194,6 +194,7 @@ class NotifyTest {
 - **3. Mockito.** Use ek `Notifier` chahiye jo message le jaaye.
 - test behaviour pakadta hai. `assertEquals` mein pehle expected, phir actual. `assertThrows` exception ka type pakadta hai. Void fake pe `thenReturn` nahi hota. `verify` batata hai ki `send("saved")` hua. JUnit aur Mockito ke samples is page pe chalte nahi. Unhe Maven ki test dependency chahiye.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `PriceCalculator` ki `main` `100` aur `0` kyun print karti hai, exception kyun nahi?

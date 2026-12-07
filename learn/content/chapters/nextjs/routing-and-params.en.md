@@ -138,6 +138,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The query.** One case you can retell is enough to show that you understand searchParams. searchParams holds the query. A key can be a string or an array if it was repeated. Take the first, then trim. IRCTC prints empty, q:delhi, and q:delhi when q is repeated. Do not render the array object. Render the string you chose. Blank after trim is empty, so you do not search for spaces. When you speak, keep a string separate from an array.
 - **3. Build time.** generateStaticParams is the idea to name first. generateStaticParams returns the ids you want built ahead of time. Other ids can still render when requested. IRCTC might prebuild a few busy trains and still open 12001 on demand if it was not in the list. Do not try to list every possible train number. The build would be huge. This is a build-time choice. The runtime page still checks the id and can return not-found. When you speak, keep ahead of time separate from on request.
 - **4. How to say it.** One case you can retell is enough to show that you understand Two objects. Say params for the train and searchParams for the filter, then say the client receives a string. IRCTC's prints train:12001 and q:delhi are the two objects. Mention not-found for a blank id. If they ask about build time, mention a short list of ids, not every number. When you speak, keep params separate from searchParams.
+- **5. Edge.** Assuming the id is a number can break the string 12001.
 
 ## Practice Questions
 

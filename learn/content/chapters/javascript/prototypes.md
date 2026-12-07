@@ -117,12 +117,12 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A missing key is looked up on the prototype. | Missing key prototype pe dhoondhi jati hai.
-line: Object.create sets that link. | Object.create woh link lagata hai.
-line: hasOwn is false when the key is only on the parent. | hasOwn false hai jab key sirf parent pe ho.
-line: Assignment creates an own key and does not change the parent. | Assignment own key banati hai, parent nahi badalti.
+line: Missing key prototype pe dhoondhi jati hai.
+line: Object.create woh link lagata hai.
+line: hasOwn false hai jab key sirf parent pe ho.
+line: Assignment own key banati hai, parent nahi badalti.
 line: A shared method still uses this from the dot. | Shared method bhi this dot se leti hai.
-line: A prototype is a link, not a closure. | Prototype link hai, closure nahi.
+line: Prototype link hai, closure nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -133,6 +133,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Shadow.** Jab key missing ho, assignment own key bana deti hai. Woh prototype ko update nahi karti. Shadow.js pehle free print karti hai, phir pro, phir parent ka free. Teen lines yaad rakho. Agar aap parent.plan = "pro" karo, to saare children jinpe own plan nahi, pro dikhayenge. Jinke paas own plan hai, woh nahi badlenge. Shared prototype isliye methods ke liye achha hai aur per-user data ke liye kharab. Data child pe rakho. Method prototype pe.
 - **3. Function.prototype.** Function ka prototype property aur object ka internal prototype alag naam hain. Cart.prototype woh object hai jo new Cart() ke instance ka internal prototype banega. Aap Cart.prototype.total = function () {} likhte ho. Instance pe total own nahi hota. Lookup Cart.prototype pe jati hai. new pehle naya object banata hai, this uspe set karta hai, aur agar constructor object return na kare to woh naya object return hota hai. class yahi steps chhupati hai. Sample is chapter mein new use nahi karti. Object.create seedha hai.
 - **4. Galat expectation.** Log sochte hain Object.create ne city copy kar di. Nahi. Woh link hai. parent.city = "Mumbai" ke baad child.city Mumbai ho jayegi jab tak child.city assign na hui ho. Yeh live lookup hai, snapshot nahi. Closure array ko bhi snapshot nahi maanti thi. Yahan bhi reference hai. Copy chahiye ho to { ...parent } spread own keys copy karta hai, prototype link nahi. Spread ke baad parent.city badalne se child nahi badlega. Sample link dikhati hai, spread nahi.
+- **5. Edge.** Object.create(null) pe koi inherited key nahi.
 
 ## Practice Questions
 

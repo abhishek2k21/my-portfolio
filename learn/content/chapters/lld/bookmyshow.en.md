@@ -181,6 +181,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. One seat.** Read the dry run from the output. A1 booked for Neha means the flag became true and the name is Neha. A1 taken means the second call did not change the flag. The edge is replacing the name with Ravi even on taken. Then the first user is gone and the screen shows Ravi. The program does not replace. In an interview, say both lines: success stores the name, failure leaves the name. An app like Paytm applies this rule on a large hall. Here there is one seat.
 - **3. The hall.** Dry run: book A1 for Neha succeeds, and the row is A1=Neha A2=free. A2 was never touched. The edge is book A1 also writing Neha into A2 by mistake. Then the neighbour is gone and two seats belong to one user. The program puts only one key. The row line exists to catch that bug. If you print only A1 Neha, the state of A2 stays unseen. An app like Paytm shows a row. The lesson shows the row in one string.
 - **4. Two people, one seat.** Sequence dry run: call 1 is Neha, call 2 is Ravi, output is booked then taken. There is no overlap. The edge is drawing a race diagram before you show these two lines. An interviewer will ask for the sequence. Show the lines, then say two threads would both see free if the check and the write are separate. In version one the check and the write are in one method, and there is still one thread. The word lock comes later.
+- **5. Edge.** If taken replaces the name, the first user is gone.
 
 ## Practice Questions
 

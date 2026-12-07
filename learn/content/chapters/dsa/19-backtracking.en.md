@@ -509,7 +509,8 @@ public class Dsa19I7 {
 - **2. Subsets.** A subset is a group of some numbers from the array.
 - **3. Permutations.** A permutation means every letter is used, and the order can differ.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** An empty input is one empty subset. One element `1` prints `-|1`. Duplicates make this code write the same subset twice, which is a Subsets II problem. Negative numbers are appended as text the same way.
+
 ## Practice Questions
 
 1. On `{1, 2}`, in skip-first order, which four subsets appear, and how does the empty subset show on the screen?

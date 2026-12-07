@@ -144,6 +144,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. At most once.** At most once tab choose karo jab duplicate nuksan zyada ho aur loss bardasht ho. Jaise ek metric count jo thoda kam ho to chalega, do baar ho to graph jhoot bole. Payment par yeh mode aksar galat hai, kyunki paisa chhoot jaana bura hai. Mode ko use case se jodo. Har topic par at least once mat chipkao, aur har topic par at most once bhi nahi. Paytm jaisa system alag flows ke liye alag mode rakh sakta hai. Hum unka flow nahi likh rahe.
 - **3. At least once.** At least once payment jaisa kaam tab seh leta hai jab doosri baar safe ho. Warna do baar charge. Safe banane ka tarika idempotent effect hai: same id doosri baar ignore. Doosra program yahi karta hai. Pehli apply pay-9 amount 100. Doosri duplicate pay-9 ignored. Count 1. Set ne id yaad rakhi. Bina set ke doosri apply balance ko 200 bana deti. Woh bug hai. At least once bina idempotency ke sirf duplicate hai, safety nahi.
 - **4. Exactly once honestly.** Exactly once tab sach hai jab aap batao kis cheez ka ek baar. Kafka se padh kar Kafka mein likhna, transaction ke saath, us pipe ke andar ek baar ho sakta hai. Database mein unique payment id ek baar charge kar sakti hai, chahe message do baar aaye. Dono boundaries alag hain. Dono ko ek slide par exactly once likhna bina boundary ke interviewer ko yeh lagega ki aapne wire ko promise kar diya. Wire duplicate bhej sakti hai. Effect nahi badlega agar boundary sahi ho.
+- **5. Edge.** Payment par yeh mode aksar galat hai.
 
 ## Practice Questions
 

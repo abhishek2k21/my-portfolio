@@ -631,6 +631,7 @@ public class Dsa16I7 {
 - **3. BFS.** The queue does what it did in level order.
 - an undirected edge is written in both lists. The neighbours are sorted, so the smaller number comes first. The walk follows that order.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. What is the neighbour list of node `0`, and what is the neighbour list of node `3`?

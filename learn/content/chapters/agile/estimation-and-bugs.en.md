@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** 1 is small, 3 is familiar, 8 is a guess.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "This is 8 hours because I said so". Keep "This is a 3. We have built a status page before. The payment bug is high severity".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

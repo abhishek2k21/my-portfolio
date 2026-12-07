@@ -119,9 +119,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. One query.** rate counter pe lagta hai, gauge pe nahi. http_requests_total counter tha. sum kai instances ko jodta hai. Dono ke bina ek instance ka rate reh jaata hai. Sample ek expr hai, kai series nahi. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **2. Four panels later.** Pehla panel traffic hai kyunki rate sabse seedha counter hai. Doosra errors ka ratio hona chahiye, lekin ratio ke liye do series chahiye aur yahan data nahi. Teesra latency histogram. Chautha queue gauge. Abhi sirf pehla hai. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. When it breaks.** Agar panel khali hai to teen check: metric naam same hai, Prometheus target up hai, aur series counter hai. Khali ko zero traffic mat bolo. Yahan teeno check hue hi nahi, kyunki process nahi chala. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the panel.** JSON title, type timeseries, aur ek target refId A. Datasource uid nahi hai, taaki PROM jaisa fake uid na ho. Example output query only, no datapoint. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **2. Four panels later.** Pehla panel traffic hai kyunki rate sabse seedha counter hai. Doosra errors ka ratio hona chahiye, lekin ratio ke liye do series chahiye aur yahan data nahi. Teesra latency histogram. Chautha queue gauge. Abhi sirf pehla hai. Docs link isliye hai taaki metric type ka naam aap khud check kar sako.
+- **3. When it breaks.** Agar panel khali hai to teen check: metric naam same hai, Prometheus target up hai, aur series counter hai. Khali ko zero traffic mat bolo. Yahan teeno check hue hi nahi, kyunki process nahi chala.
+- **4. Read the panel.** JSON title, type timeseries, aur ek target refId A. Datasource uid nahi hai, taaki PROM jaisa fake uid na ho. Example output query only, no datapoint.
+- **5. Edge.** Grafana panel JSON mein targets array hai, refId A, expr string.
 
 ## Practice Questions
 

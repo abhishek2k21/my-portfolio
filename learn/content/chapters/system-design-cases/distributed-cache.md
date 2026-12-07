@@ -179,9 +179,9 @@ voice: en-US
 line: The three jobs are the functional scope for this distributed cache lesson. | Teen kaam is Distributed Cache lesson ka functional scope hain.
 line: The lesson assumption says multiply 20000 by 1024 to get 20480000. | Lesson assumption yeh hai ki 20000 ko 1024 se multiply karke 20480000 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 10 2. | Deep dive ka check 10 2 print karta hai.
+line: Deep dive ka check 10 2 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private Amazon measurement. | Yeh figures lesson assumption hain, Amazon ka private measurement nahi.
+line: Yeh figures lesson assumption hain, Amazon ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -193,8 +193,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. GET /cache/{key} value ya miss deta hai. PUT /cache/{key} value aur TTL store karta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Cache entry mein key, value, expiry, aur woh slot hai jisne node chuna. Shard yahan us slot ka naam hai, keys ka ek tukda. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Expiry hi TTL hai. Uske baad entry purani hai aur agli get miss hai. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: app server, cache nodes, aur miss ke peeche database. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 20480000 hai aur writes 20000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa modulo se slot aur node nikalna hai taaki har server maane ki key 42 kahan rehti hai. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 10 2. slot 42 mod 16 hai, jo 10 hai. node 10 mod 4 hai, jo 2 hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** har app server key 42 ko node 2 pe dhoondh sakta hai, baaki se poochhe bina Yeh gain tab dikhta hai jab Value ko TTL ke saath put karo. TTL ka matlab woh time hai jiske baad entry purani hai. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 20480000 ya 10 2 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Amazon ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

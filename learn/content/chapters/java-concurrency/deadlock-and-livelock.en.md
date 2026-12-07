@@ -2,25 +2,25 @@
 title: "Deadlock and livelock"
 slug: deadlock-and-livelock
 section: java-concurrency
-description: "Learn deadlock and livelock by tracing order 12 and amount 100, where opposite lock order makes a circle and a polite loop stops progress."
+description: "Learn deadlock and livelock where opposite lock order makes a circle and a polite loop stops progress."
 tags: [deadlock, livelock, lock-order]
 ---
 
 ## Introduction
 
-Deadlock and livelock is a rule you should be able to say out loud in a backend interview. Deadlock means two threads each wait for a lock the other holds, and nobody moves forward. Livelock means both sides keep stepping aside and the work still does not get done. A picture that helps: two people try to leave through one door, each offers to go second, and both stay standing outside. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Deadlock and livelock is a rule you should be able to say out loud in a backend interview. Deadlock means two threads each wait for a lock the other holds, and nobody moves forward. Livelock means both sides keep stepping aside and the work still does not get done. A picture that helps: two people try to leave through one door, each offers to go second, and both stay standing outside. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: The deadlock circle, Lock order, Livelock, and How to stop the bow. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: a real deadlock program does not return. The code on this page checks the order and stops. It does not run the circle. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: The deadlock circle, Lock order, Livelock, and How to stop the bow. The edge case that should stay in your notes is this: a real deadlock program does not return. The code on this page checks the order and stops. It does not run the circle. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. The deadlock circle
 
-Learn the rule by executing it once. A circle forms when one thread holds a lock and asks for the second, while the other thread does the opposite. The execution is small on purpose: order 12, amount 100. Work for order 12 and amount 100 stalls when one side takes A then B and the other side takes B then A. After that execution, The deadlock circle is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. A circle forms when one thread holds a lock and asks for the second, while the other thread does the opposite. The execution is small on purpose: order 12, amount 100. After that execution, The deadlock circle is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. In a circle the CPU is not busy. The threads are asleep. Load can look small while the request still hangs. If you describe only the green case, a reviewer will ask what The deadlock circle does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Two locks in opposite order
 
-Two locks in opposite order means this in plain words. Each thread holds one lock and wants the other. Both are in wait. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. This circle can form before amount 100 for order 12 is written. If you cannot recompute that by hand, the definition is still foggy.
+Two locks in opposite order means this in plain words. Each thread holds one lock and wants the other. Both are in wait. Walk the numbers before you add tool names. This circle can form before amount 100 for order 12 is written. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Two locks in opposite order is the case people skip. A circle can also form with three locks. Two is only the smallest example. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
@@ -38,17 +38,17 @@ Before you close the page, say the break without looking. Writing the order in a
 
 ### 2.1 A then B
 
-Read this as a bug you want to prevent. The same order makes a line, not a circle. The second thread waits on A and does not grab B early. The safe walk uses order 12 and amount 100. Amount 100 for order 12 is written only after both locks are taken in that order. That is A then B with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. The same order makes a line, not a circle. The second thread waits on A and does not grab B early. Amount 100 for order 12 is written only after both locks are taken in that order. That is A then B with the numbers still visible, not a definition floating alone.
 
-Interviews stall on the edge, not on the definition. If one place still takes B first, the circle comes back. Keep amount 100 as the good input for A then B, then show the input that must not follow the same branch. That pair is the answer. Keep the name A then B tied to order 12 and amount 100 so the revision stays concrete.
+Interviews stall on the edge, not on the definition. If one place still takes B first, the circle comes back. Keep amount 100 as the good input for A then B, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 A check that says safe
 
-Picture a whiteboard. On the left write order 12 and amount 100. The output says safe with order 12 and amount 100 when both sides are A then B. On the right write the name A check that says safe. The check compares both sequences. If they are equal, it says safe. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name A check that says safe. The check compares both sequences. If they are equal, it says safe. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. This check does not break a circle that is already running. It stops new code from using the wrong order. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain A check that says safe.
+A service that only rehearses the success path will ship the bug. This check does not break a circle that is already running. It stops new code from using the wrong order. Write the bad input under the good one.
 
-This program shows A check that says safe with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows A check that says safe with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java SameLockOrder.java run
 public class SameLockOrder {
@@ -72,13 +72,13 @@ safe order 12 amount 100
 
 ## 3. Livelock
 
-Start from the sample, then attach the name. Order 12 carries amount 100. After two polite passes the simulation for order 12 and amount 100 stops. Call this part Livelock. In livelock the threads do not stop. They keep giving way to each other and make no progress. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. Call this part Livelock. In livelock the threads do not stop. They keep giving way to each other and make no progress. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. A real livelock does not stop. The limit here exists so the program returns. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Livelock unfinished if you skip that line.
 
 ### 3.1 Both sides step aside
 
-A reviewer asks what Both sides step aside changes for a single request. Yield means I dropped the lock so you can take it, and you did the same thing. You answer with the sample, not with a diagram full of arrows. The work for order 12 and amount 100 does not start because both sides keep stepping aside. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Both sides step aside changes for a single request. Yield means I dropped the lock so you can take it, and you did the same thing. You answer with the sample, not with a diagram full of arrows.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Both sides step aside. Then apply this break: The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs. Both checks belong in the spoken answer.
 
@@ -90,17 +90,17 @@ The failure mode is part of the feature. Retry without a limit turns livelock in
 
 ## 4. How to stop the bow
 
-Picture a whiteboard. On the left write order 12 and amount 100. After two bows the loop ends and it prints stopped with order 12 and amount 100. On the right write the name How to stop the bow. The way to stop is a limit, or giving one side the right to go first, so the polite loop breaks. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name How to stop the bow. The way to stop is a limit, or giving one side the right to go first, so the polite loop breaks. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Random backoff sometimes helps and is not a guarantee. Lock order is closer to a guarantee. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain How to stop the bow.
+A service that only rehearses the success path will ship the bug. Random backoff sometimes helps and is not a guarantee. Lock order is closer to a guarantee. Write the bad input under the good one.
 
 ### 4.1 Two passes then stop
 
-Separate the word from the effect. The word is Two passes then stop. The effect on the sample is next. The limit exists so the example finishes. In production a real rule should sit beside any limit. The print for order 12 and amount 100 says bows 2 stopped. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Two passes then stop. The effect on the sample is next. The limit exists so the example finishes. In production a real rule should sit beside any limit.
 
-Put the boundary next to the result. If the limit is 0 the loop never runs and you will not see the livelock shape. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Two passes then stop must handle.
+Put the boundary next to the result. If the limit is 0 the loop never runs and you will not see the livelock shape. Do not invent a private metric for a company while you explain it.
 
-This program shows Two passes then stop with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Two passes then stop with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java PoliteStop.java run
 public class PoliteStop {
@@ -127,7 +127,7 @@ bows 2 stopped order 12 amount 100
 
 Hold the helper story to one order. Giving one side the first right is like a lock order. The other waits. They do not both step aside. Do the arithmetic or the status check out loud. Amount 100 for order 12 is written when one thread keeps the lock and the other stays in line. That concrete line is the whole point of studying Give one side the first right with amount 100.
 
-Before you close the page, say the break without looking. Making both equally polite feels kind and eats the progress. Then say the success sample again: order 12, amount 100, under the name Give one side the first right. If either sentence is missing, the revision is not done. Keep the name Give one side the first right tied to order 12 and amount 100 so the revision stays concrete.
+Before you close the page, say the break without looking. Making both equally polite feels kind and eats the progress. Then say the success sample again: order 12, amount 100, under the name Give one side the first right. If either sentence is missing, the revision is not done.
 
 ## Speak it
 
@@ -135,26 +135,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Each thread holds one lock and wants the other Both are in. | Each thread holds one lock and wants the other. Both are in wait.
-line: Until someone releases a lock, the print is never reached. | Until someone releases a lock, the print is never reached.
-line: The same order makes a line, not a circle The second thread. | The same order makes a line, not a circle. The second thread waits on A and does not grab B early.
-line: The check compares both sequences If they are equal, it says safe. | The check compares both sequences. If they are equal, it says safe.
-line: Yield means I dropped the lock so you can take it, and. | Yield means I dropped the lock so you can take it, and you did the same thing.
-line: Progress means the amount was written Trying is not progress. | Progress means the amount was written. Trying is not progress.
+line: Each thread holds one lock and wants the other. Both are in wait.
+line: Until someone releases a lock, the print is never reached.
+line: The same order makes a line, not a circle. The second thread waits on A and does not grab B early.
+line: The check compares both sequences. If they are equal, it says safe.
+line: Yield means I dropped the lock so you can take it, and you did the same thing.
+line: Progress means the amount was written. Trying is not progress.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. The deadlock circle.** Two locks in opposite order means this in plain words. Each thread holds one lock and wants the other. Both are in wait. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. This circle can form before amount 100 for order 12 is written. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Lock order.** Read this as a bug you want to prevent. The same order makes a line, not a circle. The second thread waits on A and does not grab B early. The safe walk uses order 12 and amount 100. Amount 100 for order 12 is written only after both locks are taken in that order. That is A then B with the numbers still visible, not a definition floating alone.
-- **3. Livelock.** A reviewer asks what Both sides step aside changes for a single request. Yield means I dropped the lock so you can take it, and you did the same thing. You answer with the sample, not with a diagram full of arrows. The work for order 12 and amount 100 does not start because both sides keep stepping aside. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. How to stop the bow.** Separate the word from the effect. The word is Two passes then stop. The effect on the sample is next. The limit exists so the example finishes. In production a real rule should sit beside any limit. The print for order 12 and amount 100 says bows 2 stopped. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. The deadlock circle.** Two locks in opposite order means this in plain words. Each thread holds one lock and wants the other. Both are in wait. Walk the numbers before you add tool names. This circle can form before amount 100 for order 12 is written. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Lock order.** Read this as a bug you want to prevent. The same order makes a line, not a circle. The second thread waits on A and does not grab B early. Amount 100 for order 12 is written only after both locks are taken in that order. That is A then B with the numbers still visible, not a definition floating alone.
+- **3. Livelock.** A reviewer asks what Both sides step aside changes for a single request. Yield means I dropped the lock so you can take it, and you did the same thing. You answer with the sample, not with a diagram full of arrows.
+- **4. How to stop the bow.** Separate the word from the effect. The word is Two passes then stop. The effect on the sample is next. The limit exists so the example finishes. In production a real rule should sit beside any limit.
+- **5. Edge.** Boundary: A circle can also form with three locks. Two is only the smallest example. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Two locks in opposite order using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: Each thread holds one lock and wants the other. Both are in wait. Sample: This circle can form before amount 100 for order 12 is written.
@@ -196,11 +197,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 4. Walk A check that says safe by hand. The id is 12 and the amount is 100. Where can this still fail?
 
 :::answer
-**Answer:** Direct answer: The check compares both sequences. If they are equal, it says safe. Sample: The output says safe with order 12 and amount 100 when both sides are A then B.
+**Answer:** Direct answer: The check compares both sequences. If they are equal, it says safe.
 
 1. Write the inputs: order id 12 and amount 100. The node Left holds that sample.
 2. Apply the rule: The check compares both sequences. If they are equal, it says safe.
-3. Compute the sample result: The output says safe with order 12 and amount 100 when both sides are A then B.
+3.
 4. After that, write the boundary: This check does not break a circle that is already running. It stops new code from using the wrong order.
 
 **Edges:** Boundary: This check does not break a circle that is already running. It stops new code from using the wrong order. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -209,11 +210,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 5. In a code reading of Both sides step aside, what happens to order 12, and what do you say about the bad input?
 
 :::answer
-**Answer:** Direct answer: Yield means I dropped the lock so you can take it, and you did the same thing. Sample: The work for order 12 and amount 100 does not start because both sides keep stepping aside.
+**Answer:** Direct answer: Yield means I dropped the lock so you can take it, and you did the same thing.
 
 1. Write the inputs: order id 12 and amount 100. The node Want holds that sample.
 2. Apply the rule: Yield means I dropped the lock so you can take it, and you did the same thing.
-3. Compute the sample result: The work for order 12 and amount 100 does not start because both sides keep stepping aside.
+3.
 4. After that, write the boundary: The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs.
 
 **Edges:** Boundary: The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -249,7 +250,7 @@ Then say the boundary. If one place still takes B first, the circle comes back. 
 :::qa
 How do you dry-run A check that says safe on order 12 with amount 100?
 ---
-The check compares both sequences. If they are equal, it says safe. The sample for this answer is order 12 with amount 100. The output says safe with order 12 and amount 100 when both sides are A then B. That small dry run should come before any big architecture word, so the listener can see the rule.
+The check compares both sequences. If they are equal, it says safe. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. This check does not break a circle that is already running. It stops new code from using the wrong order. The success case and the break both belong in the answer.
 :::
@@ -257,7 +258,7 @@ Then say the boundary. This check does not break a circle that is already runnin
 :::qa
 What bug ships if the team ignores the boundary of Both sides step aside?
 ---
-Yield means I dropped the lock so you can take it, and you did the same thing. The sample for this answer is order 12 with amount 100. The work for order 12 and amount 100 does not start because both sides keep stepping aside. That small dry run should come before any big architecture word, so the listener can see the rule.
+Yield means I dropped the lock so you can take it, and you did the same thing. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs. The success case and the break both belong in the answer.
 :::

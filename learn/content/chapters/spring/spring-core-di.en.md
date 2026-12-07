@@ -2,15 +2,15 @@
 title: "IoC and Dependency Injection"
 slug: spring-core-di
 section: spring
-description: "Learn IoC and dependency injection by tracing order 12 and amount 100, including a missing helper."
+description: "Learn IoC and dependency injection including a missing helper."
 tags: [ioc, dependency-injection, container]
 ---
 
 ## Introduction
 
-IoC and Dependency Injection is a rule you should be able to say out loud in a backend interview. Inversion of Control means your class does not call new for its helpers. Dependency Injection means those helpers are passed in from outside. A picture that helps: a restaurant plates order 12, while the platform hands over the rider instead of the restaurant hiring one. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+IoC and Dependency Injection is a rule you should be able to say out loud in a backend interview. Inversion of Control means your class does not call new for its helpers. Dependency Injection means those helpers are passed in from outside. A picture that helps: a restaurant plates order 12, while the platform hands over the rider instead of the restaurant hiring one. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: The container owns new, Two ways to pass a helper, Interfaces and fakes, and Fail at startup. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: a missing helper name should fail while the app starts, not in the middle of amount 100. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: The container owns new, Two ways to pass a helper, Interfaces and fakes, and Fail at startup. The edge case that should stay in your notes is this: a missing helper name should fail while the app starts, not in the middle of amount 100. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. The container owns new
 
@@ -20,7 +20,7 @@ The failure mode is part of the feature. If the business method still calls new,
 
 ### 1.1 Inversion of Control
 
-Inversion of Control means this in plain words. IoC means the framework, the library that starts the app, calls new, and your class receives a ready object. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Before order 12 runs, the container has already built the billing object and the tax helper, so amount 100 does not trigger new. If you cannot recompute that by hand, the definition is still foggy.
+Inversion of Control means this in plain words. IoC means the framework, the library that starts the app, calls new, and your class receives a ready object. Walk the numbers before you add tool names. Before order 12 runs, the container has already built the billing object and the tax helper, so amount 100 does not trigger new. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Inversion of Control is the case people skip. If your code still calls new on the helper, the container is not in control and a test cannot swap the helper. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
@@ -30,7 +30,7 @@ Start from the sample, then attach the name. Order 12 carries amount 100. Billin
 
 Now break the sample on purpose. A null helper crashes on the first use of amount 100, which is later than a failure at startup. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Dependency injection unfinished if you skip that line.
 
-This program shows Dependency injection with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Dependency injection with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java DiOrderTotal.java run
 public class DiOrderTotal {
@@ -59,15 +59,15 @@ Before you close the page, say the break without looking. Setting a private fiel
 
 ### 2.1 Constructor injection
 
-Read this as a bug you want to prevent. Constructor injection passes the helper as a constructor argument, so the field can be final and the object is never half built. The safe walk uses order 12 and amount 100. For order 12, new Billing(tax) stores the helper, then amount 100 with 5 percent tax returns a total of 105. That is Constructor injection with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. Constructor injection passes the helper as a constructor argument, so the field can be final and the object is never half built. For order 12, new Billing(tax) stores the helper, then amount 100 with 5 percent tax returns a total of 105. That is Constructor injection with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Forgetting the argument is a compile error, which is earlier and clearer than a null pointer on the first order. Keep amount 100 as the good input for Constructor injection, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Setter injection
 
-Picture a whiteboard. On the left write order 12 and amount 100. An empty billing object is created, setTax runs, and only then does order 12 accept amount 100. On the right write the name Setter injection. Setter injection builds the object first and sets the helper later, which is sound only when the helper is truly optional. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. An empty billing object is created, setTax runs, and only then does order 12 accept amount 100. On the right write the name Setter injection. Setter injection builds the object first and sets the helper later, which is sound only when the helper is truly optional. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If a request arrives between construction and the setter, amount 100 runs with a null helper. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Setter injection.
+A service that only rehearses the success path will ship the bug. If a request arrives between construction and the setter, amount 100 runs with a null helper. Write the bad input under the good one.
 
 ## 3. Interfaces and fakes
 
@@ -77,9 +77,9 @@ Now break the sample on purpose. Depending on a concrete HTTP class forces a uni
 
 ### 3.1 Program to an interface
 
-A reviewer asks what Program to an interface changes for a single request. An interface is a list of methods without bodies, and billing should store that interface type, not one concrete class. You answer with the sample, not with a diagram full of arrows. For order 12, TaxCalculator.tax of amount 100 returns 5 whether the object behind the interface is real or fake. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Program to an interface changes for a single request. An interface is a list of methods without bodies, and billing should store that interface type, not one concrete class. You answer with the sample, not with a diagram full of arrows. For order 12, TaxCalculator.tax of amount 100 returns 5 whether the object behind the interface is real or fake.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Program to an interface. Then apply this break: If billing imports the concrete HTTP class, a unit test cannot run without the network. Both checks belong in the spoken answer. Keep the name Program to an interface tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Program to an interface. Then apply this break: If billing imports the concrete HTTP class, a unit test cannot run without the network. Both checks belong in the spoken answer.
 
 ### 3.2 Swap a fake in a test
 
@@ -89,17 +89,17 @@ The failure mode is part of the feature. A fake that always returns 0 hides a bu
 
 ## 4. Fail at startup
 
-Picture a whiteboard. On the left write order 12 and amount 100. Order 12 with amount 100 does not run until the name taxPercent is registered. On the right write the name Fail at startup. The useful failure happens while the container starts, when the app can still refuse traffic. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Order 12 with amount 100 does not run until the name taxPercent is registered. On the right write the name Fail at startup. The useful failure happens while the container starts, when the app can still refuse traffic. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. A circular dependency means two classes each ask for the other in the constructor, so neither can be built first. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Fail at startup.
+A service that only rehearses the success path will ship the bug. A circular dependency means two classes each ask for the other in the constructor, so neither can be built first. Write the bad input under the good one.
 
 ### 4.1 Missing bean
 
-Separate the word from the effect. The word is Missing bean. The effect on the sample is next. A bean is an object the container manages, and a missing bean means the name you asked for was never registered. Billing asks for taxPercent, the map has no such name, and order 12 never runs with amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Missing bean. The effect on the sample is next. A bean is an object the container manages, and a missing bean means the name you asked for was never registered. Billing asks for taxPercent, the map has no such name, and order 12 never runs with amount 100.
 
-Put the boundary next to the result. A typo in the name, followed by a default of 0, looks like a logic bug later instead of a startup failure. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Missing bean must handle.
+Put the boundary next to the result. A typo in the name, followed by a default of 0, looks like a logic bug later instead of a startup failure. Do not invent a private metric for a company while you explain it.
 
-This program shows Missing bean with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Missing bean with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java DiMissingBean.java run
 public class DiMissingBean {
@@ -134,26 +134,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: IoC means the framework, the library that starts the app, calls new,. | IoC means the framework, the library that starts the app, calls new, and your class receives a ready object.
-line: DI means a required object arrives as a parameter, so the class. | DI means a required object arrives as a parameter, so the class lists what it needs instead of building it.
-line: Constructor injection passes the helper as a constructor argument, so the field. | Constructor injection passes the helper as a constructor argument, so the field can be final and the object is never half built.
-line: Setter injection builds the object first and sets the helper later, which. | Setter injection builds the object first and sets the helper later, which is sound only when the helper is truly optional.
-line: An interface is a list of methods without bodies, and billing should. | An interface is a list of methods without bodies, and billing should store that interface type, not one concrete class.
-line: A fake is a test object that returns a fixed answer, and. | A fake is a test object that returns a fixed answer, and injection is what lets the test pass that fake in.
+line: IoC means the framework, the library that starts the app, calls new, and your class receives a ready object.
+line: DI means a required object arrives as a parameter, so the class lists what it needs instead of building it.
+line: Constructor injection passes the helper as a constructor argument, so the field can be final and the object is never half built.
+line: Setter injection builds the object first and sets the helper later, which is sound only when the helper is truly optional.
+line: An interface is a list of methods without bodies, and billing should store that interface type, not one concrete class.
+line: A fake is a test object that returns a fixed answer, and injection is what lets the test pass that fake in.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. The container owns new.** Inversion of Control means this in plain words. IoC means the framework, the library that starts the app, calls new, and your class receives a ready object. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Before order 12 runs, the container has already built the billing object and the tax helper, so amount 100 does not trigger new. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Two ways to pass a helper.** Read this as a bug you want to prevent. Constructor injection passes the helper as a constructor argument, so the field can be final and the object is never half built. The safe walk uses order 12 and amount 100. For order 12, new Billing(tax) stores the helper, then amount 100 with 5 percent tax returns a total of 105. That is Constructor injection with the numbers still visible, not a definition floating alone.
-- **3. Interfaces and fakes.** A reviewer asks what Program to an interface changes for a single request. An interface is a list of methods without bodies, and billing should store that interface type, not one concrete class. You answer with the sample, not with a diagram full of arrows. For order 12, TaxCalculator.tax of amount 100 returns 5 whether the object behind the interface is real or fake. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Fail at startup.** Separate the word from the effect. The word is Missing bean. The effect on the sample is next. A bean is an object the container manages, and a missing bean means the name you asked for was never registered. Billing asks for taxPercent, the map has no such name, and order 12 never runs with amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. The container owns new.** Inversion of Control means this in plain words. IoC means the framework, the library that starts the app, calls new, and your class receives a ready object. Walk the numbers before you add tool names. Before order 12 runs, the container has already built the billing object and the tax helper, so amount 100 does not trigger new. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Two ways to pass a helper.** Read this as a bug you want to prevent. Constructor injection passes the helper as a constructor argument, so the field can be final and the object is never half built. For order 12, new Billing(tax) stores the helper, then amount 100 with 5 percent tax returns a total of 105. That is Constructor injection with the numbers still visible, not a definition floating alone.
+- **3. Interfaces and fakes.** A reviewer asks what Program to an interface changes for a single request. An interface is a list of methods without bodies, and billing should store that interface type, not one concrete class. You answer with the sample, not with a diagram full of arrows. For order 12, TaxCalculator.tax of amount 100 returns 5 whether the object behind the interface is real or fake.
+- **4. Fail at startup.** Separate the word from the effect. The word is Missing bean. The effect on the sample is next. A bean is an object the container manages, and a missing bean means the name you asked for was never registered. Billing asks for taxPercent, the map has no such name, and order 12 never runs with amount 100.
+- **5. Edge.** Boundary: If your code still calls new on the helper, the container is not in control and a test cannot swap the helper. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Inversion of Control using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: IoC means the framework, the library that starts the app, calls new, and your class receives a ready object. Sample: Before order 12 runs, the container has already built the billing object and the tax helper, so amount 100 does not trigger new.

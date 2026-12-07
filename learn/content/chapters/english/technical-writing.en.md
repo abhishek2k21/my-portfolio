@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** The goal is the first line.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "This can be done by the user if required as per the flow". Keep "To reset the token, open Settings, choose Security, and select Reset. The user is signed out".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

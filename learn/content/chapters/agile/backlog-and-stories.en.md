@@ -107,9 +107,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "As a shopper, I want refund status, so I know the money is coming". A shopper wants refund status, so they know the money is coming.
-- **2. How the line is built.** As a, I want, so that.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "As a developer I want to refactor the utils". Keep "As a shopper I want refund status so I know the money is coming".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

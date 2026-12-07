@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Green: refunds are healthy. Yellow: the queue is slow. Red: charges are failing. | Green: refunds are healthy. Yellow: the queue is slow. Red: charges are failing.
+line: Green: refunds are healthy. Yellow: the queue is slow. Red: charges are failing.
 line: Red. Checkout charges are failing. We rolled back. Next update in 30 minutes. | Use this with a teammate or a manager.
 line: Green. I am home. No action. | Use this outside, with a driver, a shop, or a stranger.
 line: I will write one yellow update in four lines. | Use this at home, with family or the people you live with.
@@ -107,9 +107,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "Green: refunds are healthy. Yellow: the queue is slow. Red: charges are failing". Green: refunds are healthy. Yellow: the queue is slow. Red: charges are failing.
-- **2. How the line is built.** Green: no action.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "All good, kind of, mostly fine I think". Keep "Yellow. The refund queue is slow. Next update at 5".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

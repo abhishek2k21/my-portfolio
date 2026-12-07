@@ -138,6 +138,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Ek read.** MenuDocumentDemo aakhri line read dosa price=70 print karta hai. Woh array ke doosre item se aati hai. Koi network round nahi. Ek object, ek loop. Asli Mongo mein yeh ek find hogi aur projection ho sakti hai. Yahan loop hi find hai. Point yeh hai ki price restaurant ke bahar kisi table mein nahi hai. Jo log har dish ko alag row rakhte hain, unhe do reads chahiye. Embed ek read kaafi karti hai jab list chhoti ho.
 - **3. Embed ya reference.** EmbedVsRefDemo chaar lines deta hai. Menu embed hai kyunki woh restaurant ke saath padha jaata hai. City id c9 reference hai kyunki kai restaurants Pune share karte hain. Ek read menu laati hai, idli 40 aur dosa 70. Doosri read city name Pune laati hai. Do reads ka cost tab theek hai jab city kam badalti hai aur kai log use karte hain. Ek read mein city copy karoge to Pune ka naam badalne par har restaurant likhna padega.
 - **4. Jo server nahi karta.** Dono programs comment mein concept-model likhte hain. Page isse jaan jaati hai ki yeh verified production driver nahi hai. Aap seekh rahe ho embed aur reference. Aap Mongo shell nahi chala rahe. Jab aap apni machine par Mongo lagao, tab yahi faisla documents par lagana. Tab tak print hi syllabus hai. Galat claim, jaise humne cluster join kiya, mat likhna.
+- **5. Edge.** Bada menu hone par embed dubara socho.
 
 ## Practice Questions
 

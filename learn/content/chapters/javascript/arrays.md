@@ -116,12 +116,12 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: The first item is at index zero. | Pehla item index zero pe hai.
-line: The last index is length minus one. | Aakhri index length minus one hai.
-line: push adds at the end of the same array. | push usi array ke aakhir mein jodta hai.
+line: Pehla item index zero pe hai.
+line: Aakhri index length minus one hai.
+line: push usi array ke aakhir mein jodta hai.
 line: map returns a new array and leaves the old one. | map naya array deta hai.
 line: filter keeps items whose test is true. | filter true test wale items rakhta hai.
-line: Do not use for in on an array. | Array pe for in mat lagao.
+line: Array pe for in mat lagao.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -132,6 +132,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. map aur filter.** prices.map((price) => price + 2) naya array banata hai. 10, 25, 5, 40 ban ke 12, 27, 7, 42 hote hain. Arrow functions chapter wali hai. map return ki value rakhta hai. Agar arrow braces use kare aur return bhool jaye, naya array undefined se bharta hai. Expression form return likhe bina value deti hai. Sample expression form use karti hai. map original ko nahi badalta. prices.join(",") aakhir mein wahi 10,25,5,40 dikhata hai. Yeh proof hai.
 - **3. Loops aur methods.** for (const price of prices) har number deta hai, index nahi. Total banane ke liye yeh kaafi hai. let total = 0 loop se bahar, andar total += price. const price isliye kyunki loop variable ko andar reassign nahi karna. Index chahiye ho to for (let i = 0; i < prices.length; i += 1) aur prices[i]. for...in mat use karo. Woh "0", "1" strings aur kabhi extra keys deta hai. Conditions chapter mein yahi warning thi. Array methods map aur filter loop ko chhupate hain. Jab total ek number ho, for...of seedha hai.
 - **4. Galat index.** Teen items ki length 3 hai aur aakhri index 2 hai. stops[3] undefined hai. Loop i < length isi liye hai, i <= length nahi. i <= length ek extra iteration mein undefined padhta hai aur total NaN ho sakta hai agar aap use jod do. Sample aakhri item length - 1 se leti hai, number 2 likh kar nahi. Push ke baad woh index 3 ho jata hai. Hard-coded 2 purani length pe atka rehta hai. Jab bhi list badle, length se index nikalo.
+- **5. Edge.** stops[-1] undefined hai. slice(-1) nahi.
 
 ## Practice Questions
 

@@ -115,8 +115,8 @@ line: A function returns a value to the caller. | Function caller ko value deti 
 line: A parameter is the name. An argument is the value. | Parameter naam hai. Argument value hai.
 line: Without return, the function gives undefined. | Bina return ke undefined milta hai.
 line: A default parameter fills a skipped argument. | Default chhode gaye argument ko bharta hai.
-line: An arrow does not take this from the call. | Arrow this call se nahi leti.
-line: A pure function depends only on its arguments. | Pure function sirf arguments pe depend karti hai.
+line: Arrow this call se nahi leti.
+line: Pure function sirf arguments pe depend karti hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -127,6 +127,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Return.** return function ko wahin rok deta hai aur value bahar bhejta hai. const result = area(4, 5) result ko 20 banata hai. Agar aap sirf area(4, 5) likho aur use save na karo, value calculate hokar drop ho jati hai. Print ke liye console.log(area(4, 5)) theek hai. Do cheezein return nahi kar sakte. Ek object return karo: return { width, height, area: width * height }. Arrays chapter list return karega. Abhi ek number ya ek string kaafi hai. Early return if ke andar ho sakta hai: if (width <= 0) return 0.
 - **3. Arrow.** const greet = (name = "guest") => { return "Hello " + name; } ek arrow hai. Ek parameter ho to parentheses optional hain: name => name. Zero ya kai parameters pe parentheses zaroori hain. Body ek expression ho to braces aur return hata sakte ho: (name = "guest") => "Hello " + name. Dono forms same value dete hain. Braces wali form tab chahiye jab body mein do lines hon. Sample braces rakhti hai taaki return dikhe. Default guest tab lagta hai jab greet() bina argument ke chale.
 - **4. Ek chhota design.** Pure function bahar ki let ko nahi badalti aur same arguments pe same value deti hai. area aisi hai. Aise function ko test karna seedha hai: do calls, do numbers. Impure function console.log karti hai ya global total badalti hai. Woh bhi zaroori hai, lekin use kinare rakho. Sample course ke liye print karti hai kyunki output file ka hissa hai. Aap assignment mein area ko return pe chhod kar print ko bahar rakh sakte ho. Yeh split padhne mein madad karta hai. Ek function ek kaam kare. area discount bhi na nikale.
+- **5. Edge.** area(4) height undefined hone se NaN de sakta hai.
 
 ## Practice Questions
 

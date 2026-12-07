@@ -185,7 +185,8 @@ Remember a small map of three places. A `final` variable is one assignment. A `f
 - **2. static.** A `static` field lives once with the class.
 - **3. final.** A `final` variable receives a value once.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** A wrong try such as `1111` still goes through `open`, the result is `false`, and the pin is still not printed. With one locker, the gate is still `open`. If `locker` is `null`, `open` crashes and the pin stays hidden. Two lockers with pins `1234` and `9999` make each `open` look at its own object's pin. Remove `private` and `main` could read the number, which breaks the point of the gate.
+
 ## Practice Questions
 
 1. `Locker`'s `pin` is private. Why can `main` not print the PIN directly, and why can `open`?

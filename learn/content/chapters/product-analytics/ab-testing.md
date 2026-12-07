@@ -117,8 +117,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Control and variant.** Random split isliye hai taaki dono groups similar hon. Agar sirf naye users ko variant do to comparison bias ho jaati hai. Sticky assignment ka matlab same user har visit pe same arm dekhe. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 - **2. 10 and 11 are not a win.** 10 percent aur 11 percent sirf yeh dikhane ke liye hain ki chhota farak bhi badi sample maangta hai. Inhe measured rates mat kaho. Koi test chala hi nahi. Koi confidence interval nahi diya gaya. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe.
-- **3. Ship or not.** Jab sample poori ho aur primary metric better ho aur guardrail na toote, tab ship socho. Is page pe woh condition true nahi hui, kyunki test hua hi nahi. Winner line nahi hai. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the note.** Text file control, variant, aur label rakhegi: illustration, not a measured result, no winner. Example output wahi kehta hai. Koi p-value nahi. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. Ship or not.** Jab sample poori ho aur primary metric better ho aur guardrail na toote, tab ship socho. Is page pe woh condition true nahi hui, kyunki test hua hi nahi. Winner line nahi hai. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho.
+- **4. Read the note.** Text file control, variant, aur label rakhegi: illustration, not a measured result, no winner. Example output wahi kehta hai. Koi p-value nahi. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe.
+- **5. Edge.** 100 logon pe noise ho sakta hai.
 
 ## Practice Questions
 

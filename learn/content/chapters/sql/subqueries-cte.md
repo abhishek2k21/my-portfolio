@@ -321,7 +321,7 @@ depth
 - **3. Subquery in FROM and a CTE.** `FROM` ke andar subquery ko derived table kehte hain.
 - **4. Recursive CTE.** Anchor pehla hissa hai, jo seedha table se aata hai.
 - **5. Window functions.** Window function ka matlab hai hisaab jo rows ke group pe chale, lekin rows ko ek mein na jode.
-- `NOT IN` ki list mein NULL ho to result khali ho sakta hai. `EXISTS` pehli match pe ruk sakta hai. Correlated subquery har outer row pe chalti hai. Window `GROUP BY` ki tarah rows nahi jodta.
+
 ## Practice Questions
 
 1. `IN` query Asha aur Rahul kyun deti hai, aur Neha kyun girti hai? Uski NULL city is wajah mein hai ya nahi?

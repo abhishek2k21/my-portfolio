@@ -180,9 +180,9 @@ voice: en-US
 line: The three jobs are the functional scope for this ride hailing lesson. | The three jobs are the functional scope.
 line: The lesson assumption says divide 20000 by 4 to get 5000. | Say the lesson assumption as divide 20000 by 4 to get 5000.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 1. | The deep-dive check prints 1.
+line: The deep-dive check prints 1.
 line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private Ola measurement. | These figures are a lesson assumption, not a private Ola measurement.
+line: These figures are a lesson assumption, not a private Ola measurement.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -194,8 +194,6 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **3. API.** Do not glue create and read onto one path where the method difference disappears. POST /rides creates a request. POST /locations stores a driver point. GET /rides/{id} returns the match. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
 - **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. A ride row holds id, rider, cell, status, and driver id. A location row holds driver, cell, and the latest point. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. The location time tells you whether the point is fresh enough to match. Keep names plain. A clever abbreviation will stall you next week.
 - **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the ride API, a cell index of drivers, and the location writer. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 5000 and writes are 20000, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-- **6. Deep dive.** The hard part is choosing the minimum distance inside one cell, not the first driver you happen to read. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 1. Start at index 0. Replace the pick when a later distance is strictly smaller. 150 is smaller than 800 and smaller than 400 is false, so the pick stays 1. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-- **7. Trade-offs.** the rider is offered the closest car currently in the cell The gain shows up when Accept a driver location update. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 5000 or to 1. Do not write a gain you cannot justify with a number. Do not say that Ola made this choice. You do not have that fact.
 
 ## Practice Questions
 

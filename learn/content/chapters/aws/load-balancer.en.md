@@ -124,8 +124,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. One front door.** If a user hits one EC2 IP directly, they stop when that one machine is down. The balancer sits in the middle. In a demo order service, the /health path works only when the app actually serves that path. Move on when you can tell a placeholder from a real value without looking back at the file.
 - **2. Health checks.** The balancer calls /health. The matcher says 200 means healthy. The app has to offer that path, or every target looks unhealthy and receives no traffic. This is not a measured uptime. Read the JSON from top to bottom and name the one field a beginner should change first. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-- **3. What is missing on purpose.** A load balancer ARN contains an account id. That is why the sample stops at the target group and does not write an ARN. You will see your own ARN in the console. Do not paste it into a blog or into this course. Move on when you can tell a placeholder from a real value without looking back at the file.
-- **4. Read the JSON.** The JSON shows the name, protocol, port, health protocol, path, two counts, and the matcher. There is no instance list. There is no ARN. The example output repeats that: shape accepted, and the counts are lesson choices. Read the JSON from top to bottom and name the one field a beginner should change first.
+- **3. What is missing on purpose.** A load balancer ARN contains an account id. That is why the sample stops at the target group and does not write an ARN. You will see your own ARN in the console. Do not paste it into a blog or into this course.
+- **4. Read the JSON.** The JSON shows the name, protocol, port, health protocol, path, two counts, and the matcher. There is no instance list. There is no ARN. The example output repeats that: shape accepted, and the counts are lesson choices.
+- **5. Edge.** One IP is a single point of failure.
 
 ## Practice Questions
 

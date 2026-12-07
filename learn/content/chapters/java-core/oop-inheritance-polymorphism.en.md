@@ -169,7 +169,8 @@ manager
 - **2. Overriding.** A child can give the same method a new meaning.
 - **3. Polymorphism.** The plain meaning of polymorphism here is this: one reference type, many object shapes.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** If Bike itself returns `"petrol"`, this same call returns `"petrol"`. `new Vehicle().fuel()` is also `"unknown"`, because the object is the parent. With no Bike object, there is no call. A `null` return appears only if the parent returns `null`. Here the parent returns `"unknown"`, not `null`.
+
 ## Practice Questions
 
 1. If `Bike` does not write `fuel`, what does `new Bike().fuel()` return, and why?

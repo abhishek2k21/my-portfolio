@@ -641,6 +641,7 @@ public class Dsa16I7 {
 - **3. BFS.** Queue wahi karti hai jo level order mein ki thi.
 - undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Node `0` ki neighbour list kya hai, aur node `3` ki kya hai?

@@ -142,9 +142,9 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: A strong case has one behaviour and a concrete expected result. | Achhe case mein ek behaviour aur concrete expected hota hai.
 line: I keep size and price in separate cases. | Size aur price alag cases mein rehte hain.
-line: An empty expected result is a fail. | Khali expected result fail hai.
+line: Khali expected result fail hai.
 line: Twelve steps are a signal to split the case. | Barah steps case ko todne ka signal hain.
-line: Each case brings its own row. | Har case apni row lata hai.
+line: Har case apni row lata hai.
 line: Another person should be able to run this case without me. | Doosra banda yeh case bina mere chala sake.
 :::
 
@@ -156,6 +156,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Score program.** CaseScore ek method score rakhta hai. Title khali ho to fail missing title. Steps khali hon to fail missing steps. Expected khali ho to fail missing expected. Teeno ho to pass. Main teen calls karta hai. Pehli happy: title, steps, expected sab bhare, pass. Doosri: expected khali, fail missing expected. Teesri: title khali, fail missing title. Order fixed hai. Koi JUnit annotation nahi hai. Yeh if statements hain jo wahi kaam dikhati hain jo assertion karega: field hai ya nahi. Concept-model nahi hai kyunki koi missing library pretend nahi ho rahi. Aap is check ko apne case review mein haath se bhi laga sakte ho.
 - **3. Kitne steps.** StepCount judge method ginti dekhta hai. Zero se kam ya zero pe fail empty. Ek se aath tak pass focused. Aath se zyada weak split this case. Main 0, 4, aur 12 print karta hai. Char isliye theek hai kyunki size select ke steps itne hain: open, choose, add, read cart. Barah tab hota hai jab aap login, search, filter, sort, size, coupon, address, aur payment ek case mein daal dete ho. Woh ek behaviour nahi hai. Woh poora journey hai jo system smoke ho sakta hai, ek functional case nahi. Program aath ka number lesson heuristic hai, koi company ki law nahi. Aap use samjho, ratta mat maro.
 - **4. Aakhri checklist.** Paanch sawal diagram pe hain, aur build id har run pe lagti hai. Title behaviour hai? Expected mein S ya 100 hai? Ek rule hai? Apni dress id hai? Build lesson-42 likhi hai? Paanch haan ke bina aap case ko suite mein mat daalo. Yeh entry jaisi hai, case ke liye. Myntra jaisi team ka apna checklist hoga. Aap yahan apna use karte ho. Aap ise card pe likh sakte ho. Jab aap UI automation likhoge, yahi paanch sawal locator se pehle aayenge. Locator khali expected ko nahi bachata.
+- **5. Edge.** Poori journey smoke ho sakti hai, ek functional case nahi.
 
 ## Practice Questions
 

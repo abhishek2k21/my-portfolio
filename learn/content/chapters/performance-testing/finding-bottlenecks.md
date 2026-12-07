@@ -113,7 +113,7 @@ voice: en-US
 line: A bottleneck is the slowest part that limits the whole path. | Bottleneck woh dheema hissa hai jo poore path ko limit karta hai.
 line: I look at error rate, the database, the pool, and the lock. | Main error rate, database, pool, aur lock dekhta hoon.
 line: This is not a Razorpay incident. | Yeh Razorpay ka incident nahi hai.
-line: Pool size is not in the file. | Pool size file mein nahi hai.
+line: Pool size file mein nahi hai.
 line: I do not call a guess a root cause. | Main andaze ko root cause nahi kehta.
 line: A quality gate is a different word and comes later. | Quality gate alag shabd hai aur baad mein aata hai.
 :::
@@ -126,6 +126,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Kya nahi kehna.** Andaza useful hai jab aap use andaza kaho. Root cause tab hai jab aapne signal maapa ho. Is page pe measurement nahi hai. Razorpay ka root cause likhna jhoot hai. Safe line: the lesson list says look at error rate, database, pool, and lock, and incident is false. Network is list mein nahi, isliye use pehle mat rakho. Agar baad mein team network joode, tab list badlegi. Abhi nahi.
 - **3. Track band.** Performance track yahan band hota hai. Aapne chaar prakar dekhe, do tools ka shape dekha bina start kiye, paanch scenario counts dekhe, ek result table padhi, aur ab bottleneck ka tareeka. Har number pe lesson assumption tha. Flipkart, Amazon, Swiggy, IRCTC, PhonePe, aur Razorpay stories the, traffic nahi. JMeter aur k6 start nahi hue. Agla track CI hai. Wahan Jenkins aur GitHub Actions ka text hoga, process nahi.
 - **4. Bolna.** Ek minute: bottleneck woh dheema hissa hai jo poore checkout path ko limit karta hai. Main error rate, database, pool, aur lock dekhta hoon. Yeh Razorpay incident nahi hai. Pool size file mein nahi hai. Main root cause nahi likhta. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
+- **5. Edge.** Pehle network dosh dena fresher wali galti hai.
 
 ## Practice Questions
 

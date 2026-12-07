@@ -321,7 +321,7 @@ When a group condition sits in `WHERE`, the error is `misuse of aggregate: SUM()
 - **3. WHERE before the group, HAVING after.** A row that drops here never enters a bucket, and its amount never enters a `SUM`.
 - **4. What the SELECT list may hold.** When `GROUP BY` is present, the list may hold only columns that appear in `GROUP BY`, or aggregates.
 - **5. Logical order of a grouped query.** The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
-- `COUNT(*)` counts rows, and `COUNT(column)` skips NULL. `SUM` and `AVG` do not treat NULL as zero. `WHERE` cuts rows first. `HAVING` cuts groups afterwards. Do not write `SUM` in `WHERE`.
+
 ## Practice Questions
 
 1. `pay` has four rows. Why is `COUNT(*)` 4, and why is `COUNT(amount)` 3? Which row makes the gap?

@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Name, role, city. Then skills, experience, education". Naam, role, city. Phir skills, experience, education. Photo aur personal detail nahi.
-- **2. Line kaise banti hai.** Header.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Objective: to work in a challenging environment" mat bolo. "SDET, Pune. Automation, API testing, Java" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

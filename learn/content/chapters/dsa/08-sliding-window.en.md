@@ -462,7 +462,8 @@ public class Dsa08I7 {
 - **2. A moving start.** Nobody hands the next window a width `k`.
 - **3. Name the difference.** The difference is the width, and the thing you keep in the extra variables.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** `k = 1` makes the average the largest element. One window is itself the average. An empty array or `k > n` cannot build a window.
+
 ## Practice Questions
 
 1. On the array `2, 1, 5, 1, 3` and `k = 3`, what is the sum of each of the three windows, and why does `best` become `8` first?

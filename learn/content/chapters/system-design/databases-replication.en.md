@@ -128,10 +128,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 6. | The first checkpoint prints 6.
-line: The second checkpoint prints 7. | The second checkpoint prints 7.
-line: A replica is a copy of the primary. Lag is how far that copy is behind. | A replica is a copy of the primary. Lag is how far that copy is behind.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 6.
+line: The second checkpoint prints 7.
+line: A replica is a copy of the primary. Lag is how far that copy is behind.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for Paytm. | Do not invent an internal number for Paytm.
 :::
 
@@ -139,10 +139,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. What a replica is.** The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. Say this definition before the number, or the listener thinks you saw a Paytm dashboard. 
+- **1. What a replica is.** The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. Say this definition before the number, or the listener thinks you saw a Paytm dashboard.
 - **2. How large the lag is.** The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. Which read is safe.** Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. Do not add this trace to the first output 6 unless the units match. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. That line has both the definition and the room for the number. The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up.
+- **3. Which read is safe.** Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. Do not add this trace to the first output 6 unless the units match.
+- **4. How to say it.** A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. That line has both the definition and the room for the number. The primary is the database that accepts writes. A replica is a copy that receives those changes.
+- **5. Edge.** If the replica version equals 40, lag is 0 and every such read is safe.
 
 ## Practice Questions
 

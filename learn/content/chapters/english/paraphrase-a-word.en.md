@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: The thing you click to pay. The button. | The thing you click to pay. Then the word button, if it arrives.
+line: The thing you click to pay. Then the word button, if it arrives.
 line: The place in the tool where the jobs wait. The queue. | Use this with a teammate or a manager.
 line: The place where the trains stop under the road. The metro. | Use this outside, with a driver, a shop, or a stranger.
 line: The paper the landlord wants. The receipt. | Use this at home, with family or the people you live with.
@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Receipt: the paper that proves I paid.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I forgot the word, I am so bad at English". Keep "The thing you click to pay. The button".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

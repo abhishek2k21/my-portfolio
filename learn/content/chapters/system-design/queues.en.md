@@ -134,10 +134,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: A queue moves the wait. Max depth in this trace is 3. Three hundred jobs at 25 a second take 12 seconds to drain. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 3. | The first checkpoint prints 3.
-line: The second checkpoint prints 12. | The second checkpoint prints 12.
-line: A queue holds jobs so the producer can return before the consumer finishes. | A queue holds jobs so the producer can return before the consumer finishes.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 3.
+line: The second checkpoint prints 12.
+line: A queue holds jobs so the producer can return before the consumer finishes.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for Ola. | Do not invent an internal number for Ola.
 :::
 
@@ -145,10 +145,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Why a queue exists.** A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat. Say this definition before the number, or the listener thinks you saw a Ola dashboard. 
+- **1. Why a queue exists.** A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat. Say this definition before the number, or the listener thinks you saw a Ola dashboard.
 - **2. The deepest size.** Events 1, 1, 1, -1, 1, -1 enqueue or dequeue. The size hits 3 and never goes higher, so the max depth is 3. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. Drain time.** The lesson assumption is 300 jobs waiting and 25 finishing each second. 300 divided by 25 is 12 seconds. Do not add this trace to the first output 3 unless the units match. This is not a private Ola number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** A queue moves the wait. Max depth in this trace is 3. Three hundred jobs at 25 a second take 12 seconds to drain. That line has both the definition and the room for the number. A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate. Drain time is depth divided by how many jobs finish each second, rounded up. At least once delivery can run a job twice, so the worker should be safe to repeat. Order is usually inside one partition, not across the whole system. Latency, the wait for one job, grows with depth even when the consumer's speed stays flat.
+- **3. Drain time.** The lesson assumption is 300 jobs waiting and 25 finishing each second. 300 divided by 25 is 12 seconds. Do not add this trace to the first output 3 unless the units match.
+- **4. How to say it.** A queue moves the wait. Max depth in this trace is 3. Three hundred jobs at 25 a second take 12 seconds to drain. That line has both the definition and the room for the number. A queue sits between a producer and a consumer. Depth is how many jobs are waiting. Depth grows when arrivals exceed the consume rate.
+- **5. Edge.** A depth of 301 at 25 per second rounds up to 13 seconds, not 12.
 
 ## Practice Questions
 

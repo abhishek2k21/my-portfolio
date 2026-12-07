@@ -134,11 +134,11 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A class method lives on the prototype. | A class method lives on the prototype.
+line: A class method lives on the prototype.
 line: new builds the instance and the constructor sets fields. | new builds the instance. The constructor sets fields.
-line: Always write new in front of the class. | Always write new in front of the class.
+line: Always write new in front of the class.
 line: Call super before you use this in a subclass. | Call super before this in a subclass.
-line: super.method keeps this as the child instance. | super.method keeps this as the child.
+line: super.method keeps this as the child.
 line: Use a class when you need many instances. | Use a class for many instances.
 :::
 
@@ -150,6 +150,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. extends.** class Captain extends Rider { constructor(name, vehicle) { super(name); this.vehicle = vehicle; } }. super(name) runs the Rider constructor, which sets this.name. Writing this.vehicle before that is an error. JavaScript does not make this ready in a derived constructor until then. The sample vehicle is bike and the name is Ravi. label() returns super.label() + " / " + this.vehicle. The parent label returns only the name. The child extends it. The output is Ravi / bike.
 - **3. When to use a class.** Write a class when you want many instances and shared methods. A class is extra for one config object. const config = { tax: 18 } is direct. new Config() once has little benefit. A cart will be built for many users, so a class fits. The sample shows one instance because the output is small. Think of two in the design. If methods use this and each object has its own data, a class or a factory closure both work. A class is familiar to read.
 - **4. A small class.** A small class can be read. Owner and count are enough. add only changes count. Do not push discount, tax, and print into one class. Let the caller print, the way the functions chapter kept return and console.log apart. The sample class returns, and console.log is outside. That is better for a test. You can keep the result of add in a variable. Do not put a side effect in the constructor. The constructor is only fields. The method is the job.
+- **5. Edge.** count is an own field, not on the prototype.
 
 ## Practice Questions
 

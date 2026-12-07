@@ -126,6 +126,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What you write.** One card is enough. Name, users, ramp, label, and started. Do not draw a diagram of five Amazon servers. You do not know them. The card stays in git. Any fresher can read it and say what the test would be if the tool existed. On the English card write not started. Do not turn 20 into 200 while copying. A peak scenario is a different chapter. This plan stays small so the shape stays clear.
 - **3. Beside k6.** People usually explain JMeter through a window. People usually explain k6 through code. The question is the same: how many virtual users, how long, and what check. A shop like Amazon might use one of them. You do not assume which. You know both shapes. This chapter has only the JMeter card. The next chapter will have k6 lines, and the binary still will not start. Do not fight about which is better. Say you can read both shapes and you do not start either one here.
 - **4. What you say.** One minute: a JMeter thread group holds users and a ramp. A sampler is the shape of a request, and it is not sent. The listener is closed. This lesson has 20 users and 10 seconds, not Amazon traffic. The file says started false. You do not open a window. That is enough. You do not show a host or a token.
+- **5. Edge.** The assertion does not run here.
 
 ## Practice Questions
 

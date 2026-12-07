@@ -259,7 +259,8 @@ When a compile error says a method is missing, read the full chain of the interf
 - **2. Interfaces in Java.** In it you write the method name, the parameters, and the return type.
 - **3. Inheritance in interfaces.** An interface can extend another interface.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** `new Square(0)` builds an object and `area` returns `0`. `new Square(1)` returns `1`. If Square also skips `area`, Square must be `abstract` too, and `new Square` is blocked. If `shape` is `null`, `area()` crashes. Two Square objects, both with side `6`, both return `36`, and the objects stay separate.
+
 ## Practice Questions
 
 1. In `ShapeDemo`, why is `Shape shape = new Square(6)` allowed, and why is `new Shape()` not allowed?

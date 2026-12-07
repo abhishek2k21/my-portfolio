@@ -142,6 +142,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The test name.** The name matters when the test fails. Reading status is 200 tells you what broke. Reading test1 tells you nothing. A suite like PhonePe can hold a hundred tests. The name is the first help. The collection request name is the second help. Write both. If the folder is negative, the name should sound negative too: empty amount is 400. Do not hide a negative behind a happy-path name. The program line pass status 200 is already in that style. Make your test title the same style.
 - **3. Not a script.** pm.test is a function where you write an expect. Here the function name is test and the expect is a println. Do not copy a script from a PhonePe workspace. You write an if. The concept-model comment says this is not Postman. The output is exact. If you paste their JavaScript into this file, it will not run as Java. Do not mix languages. A Java if is enough. When Postman is installed, write the same if in their syntax.
 - **4. A library next.** REST Assured says given, when, then. Given is headers and body. When is POST. Then is status and field. In this course when is not a call. Then is the same if you wrote in PostmanCheck. There is no PhonePe client library here. The next chapter, with Amazon as the story, will model that name. First understand that then means assert. The name is pretty. The work is still status and body. The tool will change. The work will not.
+- **5. Edge.** There is no claim of a PhonePe code.
 
 ## Practice Questions
 

@@ -135,6 +135,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Render.** helm template demo ./mychart stdout pe YAML deta hai. Aap diff dekh sakte ho. kubectl apply --dry-run=client bhi local check hai, thoda alag. Helm ka template chart ke if aur range ko expand karta hai. Galat values pe aap empty image dekhoge. Wahi mauka hai rokne ka. CI mein helm template aur kubeconform jaise tools YAML check karte hain. Yeh site Helm binary nahi chalati. Aap local pe chalao agar helm installed ho.
 - **3. Kab use karein.** Ek Deployment YAML seedhi hai. Helm tab jab aap demo aur prod mein sirf tag aur replicas badalte ho. Template ek baar likho. Values alag. Yeh DRY hai. Yeh complexity bhi hai: debug rendered YAML mein hota hai, source template mein nahi. Junior ko pehle plain YAML aani chahiye, phir Helm. Is course ka order wahi hai. Aap Deployments pehle seekh chuke ho.
 - **4. Debug render.** Template image tag ka placeholder likhta hai. Values mein tag na ho to empty. Result image line invalid ho sakti hai. helm template yeh dikha deta hai. Apply se pehle pakdo. Values mein tag ke around quotes isliye hain taaki YAML number 1.0 ko float na samjhe. Yeh purana YAML surprise hai. Sample tag quoted hai. Parser us string ko value maanta hai.
+- **5. Edge.** Galat namespace mein helm list khali dikhta hai.
 
 ## Practice Questions
 

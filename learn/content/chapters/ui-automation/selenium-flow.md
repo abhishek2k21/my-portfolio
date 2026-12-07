@@ -132,8 +132,8 @@ line: The flow is open, find, wait, and click. | Flow open, find, wait, aur clic
 line: Hidden means waiting. Visible means clicked. | Hidden waiting hai. Visible clicked hai.
 line: The test only says add to cart. | Test sirf add to cart kehta hai.
 line: I will not import Selenium on this page. | Is page pe Selenium import nahi karunga.
-line: A wrong prefix is a bad locator. | Galat prefix bad locator hai.
-line: Quantity stays in its own case. | Quantity apne case mein rehti hai.
+line: Galat prefix bad locator hai.
+line: Quantity apne case mein rehti hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -144,6 +144,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Test mein kya dikhe.** Test ko char steps dikhane ki zaroorat nahi. Ek call kaafi hai. Page object chapter ne yahi kaha tha. Selenium flow us call ka andar hai. Agar test mein find css #cart likha hai to aap page object bhool gaye. Use wapas method mein le jao. Flipkart jaisi site pe kai tests ek hi button use karte hain. Ek method un sab ko bachata hai. Concept-model mein method SeleniumFlow.run hai. Naam baad mein addToCart ho sakta hai. Abhi run theek hai kyunki aap flow dekh rahe ho, screen ka naam nahi.
 - **3. Failure ka naam.** Teen results teen bugs hain. bad locator ka title: cart hook is not a css id. waiting ka title: cart stayed hidden within the lesson. clicked galat waqt pe aaye to title: click happened while the lesson state was hidden. Aap inhe ek Selenium failed mein mat milao. Flipkart jaisi team ko pata hona chahiye kaun sa layer toota. Aapka classroom report wahi karta hai. Program ki line ko actual result banao. Expected line ko pehle se likho. Dono match na karen to fail sach hai. Match karen to pass sach hai.
 - **4. Interview line.** Ek minute ka jawab: Selenium flow open, find, wait, click hai. Main hidden pe wait karta hoon aur visible pe click. Locator css id hai, absolute xpath nahi. Yeh steps page method ke andar hain. Test addToCart kehta hai. Yahan driver nahi hai isliye concept-model print karta hai. Flipkart jaisa cart is example ka bahana hai, unka DOM nahi. Phir aap SeleniumResult ki numbered lines bolo. Itna kaafi hai. Lamba code whiteboard pe mat likho. Order likho. Order yaad rahe to code baad mein aa jayega.
+- **5. Edge.** Yeh Flipkart ka private DOM nahi hai.
 
 ## Practice Questions
 

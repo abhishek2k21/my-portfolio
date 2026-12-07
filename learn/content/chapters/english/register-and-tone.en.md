@@ -95,11 +95,9 @@ voice: en-US
 line: We have paused the release while we fix checkout. | The release is paused while checkout is fixed. A calm line for a client.
 line: The build is red. | A short line for a teammate.
 line: The tests are failing, so I have held the release. | A manager needs the reason.
-line: We have paused the release while we fix checkout. | A client needs a calm action.
 line: We found a problem in the API, and we are fixing it. | Busted is casual, and your blames them. A client needs the problem and the action.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Who is listening, a teammate or a client? | Ask this back so the other person has a turn.
-line: The tests are failing, so I have held the release. | The second line of the short turn. Add it only if they are still listening.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -110,6 +108,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Casual uses short words.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Hey, your API is busted". Keep "We found a problem in the API, and we are fixing it".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

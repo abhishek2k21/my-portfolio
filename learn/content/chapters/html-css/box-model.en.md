@@ -115,10 +115,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: The four layers are content, padding, border, and margin. | Four layers, in that order.
-line: Margin is outside and transparent. | Margin is outside and transparent.
+line: Margin is outside and transparent.
 line: border-box counts padding and border inside the width. | border-box includes padding and border in the width.
 line: Two positive vertical margins collapse to the larger one. | The larger of two positive vertical margins remains.
-line: Horizontal margins do not collapse. | Horizontal margins do not collapse.
+line: Horizontal margins do not collapse.
 line: A little padding on the parent stops the child's margin from escaping. | A little padding on the parent keeps the child margin inside.
 :::
 
@@ -130,6 +130,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. box-sizing.** box-sizing: border-box makes width and height include content, padding, and border. width: 240px is now the whole border edge. Padding of 12px on the left and right shrinks the content, and a 2px border on both sides shrinks it more. The content width is 240 - 24 - 4 = 212 pixels. You let the browser do that subtraction. You write the number you actually want the card to occupy. Margin is still outside. A 240px card still has extra left and right margin.
 - **3. Margin collapse.** Margin collapse means two vertical margins become one margin. In the sample, every .item has margin: 24px 0. The first item's bottom is 24 and the second item's top is 24. They touch, because no padding, border, or gap sits between them. Both are positive, so the used gap is 24px, not 48px. If one margin is 24 and the other is 8, the gap is 24. The larger one wins. Horizontal margins never collapse. A left of 16 and a neighbor's right of 16 stay 32.
 - **4. Display and overflow.** display says how the box participates. block starts on a new line and takes the available width, unless you set a width. p and div are block by default. inline sits inside the line, like strong and a. On an inline box, width, height, and vertical margin normally do not apply. inline-block stays in the line but respects width and height. display: none removes the box from layout and from the accessibility tree. No gap remains. visibility: hidden makes the box invisible but keeps its space.
+- **5. Edge.** Margin is not included in width.
 
 ## Practice Questions
 

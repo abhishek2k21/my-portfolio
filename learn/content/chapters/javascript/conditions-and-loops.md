@@ -126,10 +126,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: Only the first true branch runs. | Pehli true branch chalti hai.
 line: Zero is falsy, so test the number directly. | 0 falsy hai, number ko seedha test karo.
-line: switch matches with triple equals. | switch triple equals se match karta hai.
-line: Write break at the end of a case. | case ke end pe break likho.
+line: switch triple equals se match karta hai.
+line: case ke end pe break likho.
 line: A for loop updates the index after the body. | for index ko body ke baad badalta hai.
-line: continue skips this pass. break leaves the loop. | continue is pass ko chhodta hai. break loop chhodta hai.
+line: continue is pass ko chhodta hai. break loop chhodta hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -140,6 +140,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. switch.** switch ek value ko kai cases se compare karta hai, strict equality se. switch (city) { case "Pune": ... break; } tabhi chalta hai jab city exactly "Pune" ho. "pune" match nahi karega. break na likho to execution agle case mein girti hai. Kabhi yeh jaan boojh kar hota hai, jaise do cases ek hi body share karen. Zyadatar yeh bug hai. Har case ke end pe break likho jab tak aap fall-through comment se na mark karo. default aakhri hota hai aur unknown city ke liye hai.
 - **3. Loops.** for ke teen hisse hain: init, test, update. `for (let i = 0; i < fares.length; i += 1)` index 0 se length se ek kam tak chalta hai. Aakhri index length - 1 hai, kyunki arrays 0 se shuru hote hain. Test false hote hi loop rukta hai. Update body ke baad hota hai. while sirf test rakhta hai. `while (left > 0)` tab tak chalta hai jab tak aap left ko andar kam karo. Agar kam karna bhool jao, loop kabhi nahi rukta. for mein update slot dikhta hai, isliye index loop ke liye for safer hai.
 - **4. break aur continue.** continue loop ko todta nahi. Woh update pe jump karta hai, for mein, aur agli iteration shuru hoti hai. while mein woh test pe wapas jata hai, isliye while ke andar continue se pehle update karna bhoolna infinite loop bana sakta hai. for mein update slot apne aap chalta hai, isliye continue safe hai. Sample isi liye for ke andar continue rakhti hai. 0 skip, 40 aur 15 add, total 55. Agar aap continue ki jagah break likhoge, total sirf 40 hoga aur 15 kabhi nahi dikhega. Dono keywords ka farak output se saaf hai.
+- **5. Edge.** Bina braces ke agla line if se bahar ho sakti hai.
 
 ## Practice Questions
 

@@ -111,7 +111,6 @@ line: I have two years of experience. | Two years of experience. Have, not am ha
 line: I will get back to you by four with the numbers. | Use this with a teammate or a manager.
 line: I will return the bag to the counter. | Use this outside, with a driver, a shop, or a stranger.
 line: Let us discuss the rent, not the neighbours. | Use this at home, with family or the people you live with.
-line: I have two years of experience. | Experience is something you hold. Am having is for a meal in progress, not for years.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: What exactly do you need me to do? | Ask this back so the other person has a turn.
 line: Please reset the password and reply here. | The second line of the short turn. Add it only if they are still listening.
@@ -125,6 +124,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Each wrong line has a direct replacement.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I am having two years of experience". Keep "I have two years of experience".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

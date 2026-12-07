@@ -132,10 +132,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 2. | Pehla checkpoint 2 print karta hai.
-line: The second checkpoint prints 3. | Doosra checkpoint 3 print karta hai.
-line: A shard is one slice of the rows. The shard key picks the slice. | Shard rows ka ek tukda hai. Shard key tukda chunti hai.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 2 print karta hai.
+line: Doosra checkpoint 3 print karta hai.
+line: Shard rows ka ek tukda hai. Shard key tukda chunti hai.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for PhonePe. | Main PhonePe ka andar ka number invent nahi karunga.
 :::
 
@@ -145,8 +145,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Shard aur key.** Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne PhonePe ka dashboard dekh liya. Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune.
 - **2. 42 kis shard pe hai.** User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Garam shard.** Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** Shard ek tukda hai. Shard key use chunti hai. User 42 modulo 4 shard 2 hai. Hot shard woh tukda hai jisme sabse zyada keys hon. Is line mein definition aur number dono hain. Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai.
+- **3. Garam shard.** Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** Shard ek tukda hai. Shard key use chunti hai. User 42 modulo 4 shard 2 hai. Hot shard woh tukda hai jisme sabse zyada keys hon. Is line mein definition aur number dono hain. Shard rows ka ek tukda hai, apni machine pe. Acchi key rows ko phailati hai.
+- **5. Edge.** Agar user id 0 ho, shard 0 hai. Yeh asli slice hai, error nahi.
 
 ## Practice Questions
 

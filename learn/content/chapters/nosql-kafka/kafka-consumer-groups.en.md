@@ -149,6 +149,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. A second group.** The third and fourth lines of the program are analytics. C reads both partition 0 and partition 1. Billing had split them. Analytics did not, because there is one member. The two groups read the message independently. Billing's read does not move analytics' offset. This is the benefit of a log. In a queue, if one reader takes the message, the second does not see it. Here both see it.
 - **3. Rebalance.** RebalanceDemo first prints members=2 partitions=2. A owns partition 0. B owns partition 1. Then B leaves. Then A owns partition 0 and A owns partition 1. No member is left idle. The assignment happened again. What B was reading, A will read now. If B crashed without a commit, A will see those messages again. If the commit happened, A will continue forward. The program does not print this difference. You will join it to the delivery chapter.
 - **4. What once means.** Once is inside the group. Billing's A and B will not take the same order-created twice, when the assignment is right. Across groups, once is not true. Analytics will take the same event. That is not a bug if analytics needs it. It is a bug if you make two billing groups with different ids. Both will take money. Keep one id where you want once. Keep two ids where there are two jobs.
+- **5. Edge.** With three members and two partitions, one stays idle.
 
 ## Practice Questions
 

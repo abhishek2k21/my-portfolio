@@ -123,8 +123,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Controller and agent.** Controller ke paas job ki definition, log, aur UI hota hai. Agent ke paas workspace hota hai jahan code checkout hota hai aur command chalti hai. Yeh split isliye hai taaki ek galat test controller ko kill na kar de. Demo order service ki compile agent pe socho, UI ko alag chhod do. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
 - **2. Labels.** label 'linux' ka matlab hai sirf woh agents jo linux label ke saath registered hain. Yeh operating system ka magic scan nahi hai. Kisi ne agent ko woh label diya hoga. Agar galat label de diya to job ek aisi machine pe ja sakti hai jisme JDK nahi hai. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
-- **3. What the agent must have.** Agent pe git chahiye taaki repo checkout ho, JDK chahiye taaki Java compile ho, aur build tool chahiye taaki tests chalen. Yeh tools Jenkinsfile khud install nahi karti is sample mein. Woh machine ki taiyari hai jo agent banane wala karta hai. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
-- **4. Read the agent block.** File upar se neeche padho. pipeline ke andar pehle agent hai, uske andar label 'linux' hai, phir stages, phir ek Test stage, phir echo. Yeh order isliye hai taaki machine pehle chune, phir kaam shuru ho. Ulta likhoge to shape tootega. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
+- **3. What the agent must have.** Agent pe git chahiye taaki repo checkout ho, JDK chahiye taaki Java compile ho, aur build tool chahiye taaki tests chalen. Yeh tools Jenkinsfile khud install nahi karti is sample mein. Woh machine ki taiyari hai jo agent banane wala karta hai.
+- **4. Read the agent block.** File upar se neeche padho. pipeline ke andar pehle agent hai, uske andar label 'linux' hai, phir stages, phir ek Test stage, phir echo. Yeh order isliye hai taaki machine pehle chune, phir kaam shuru ho. Ulta likhoge to shape tootega.
+- **5. Edge.** Controller kabhi agent ki tarah kaam kar sakta hai, lekin heavy build ke liye yeh aadat kharab hai.
 
 ## Practice Questions
 

@@ -148,10 +148,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 5 2. | Pehla checkpoint 5 2 print karta hai.
-line: The second checkpoint prints 3 4. | Doosra checkpoint 3 4 print karta hai.
-line: A token bucket spends one token per allowed call. A leaky bucket lets water out at a fixed rate and spills the rest. | Token bucket har allowed call pe ek token kharch karta hai. Leaky bucket fixed rate se paani nikalta hai aur baaki spill karta hai.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 5 2 print karta hai.
+line: Doosra checkpoint 3 4 print karta hai.
+line: Token bucket har allowed call pe ek token kharch karta hai. Leaky bucket fixed rate se paani nikalta hai aur baaki spill karta hai.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for Razorpay. | Main Razorpay ka andar ka number invent nahi karunga.
 :::
 
@@ -161,8 +161,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Limit kyun hai.** Rate limit service ko bachata hai. Token bucket mein tokens hote hain, har allowed request ek kharch karti hai, aur tokens time ke saath refill hote hain. Is lesson ka pehla program refill nahi karta: paanch tokens pe saat calls, paanch allow aur do reject. Leaky bucket har tick fixed maatra nikalta hai, phir jitni jagah bachi utna hi leta hai. Capacity ke bahar spill hai, jise aap HTTP 429 se jod sakte ho. Limit per user ya global ho sakti hai. Yeh lesson numbers hain, kisi provider ka live quota nahi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Razorpay ka dashboard dekh liya. Ek system jaise Razorpay token bucket khaali hote hi API calls ka burst reject kar sakta hai.
 - **2. Token bucket.** 5 tokens aur 7 requests se shuru karo. Har allowed request ek token kharch karti hai. Paanch allow hote hain aur do reject. Print 5 2 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Leaky bucket.** Capacity 4 hai, har tick leak 1 hai, arrivals 3, 3, aur 3 hain. Spill kul 3 hai aur bacha paani 4 hai. Is trace ko pehle program ke output 5 2 se mat jodo jab tak units same na hon. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** Is lesson mein token bucket 7 mein se 5 calls allow karta hai aur 2 reject. Leaky bucket 3 spill karta hai aur 4 pe khatam hota hai. Is line mein definition aur number dono hain. Rate limit service ko bachata hai. Token bucket mein tokens hote hain, har allowed request ek kharch karti hai, aur tokens time ke saath refill hote hain. Is lesson ka pehla program refill nahi karta: paanch tokens pe saat calls, paanch allow aur do reject. Leaky bucket har tick fixed maatra nikalta hai, phir jitni jagah bachi utna hi leta hai. Capacity ke bahar spill hai, jise aap HTTP 429 se jod sakte ho. Limit per user ya global ho sakti hai. Yeh lesson numbers hain, kisi provider ka live quota nahi.
+- **3. Leaky bucket.** Capacity 4 hai, har tick leak 1 hai, arrivals 3, 3, aur 3 hain. Spill kul 3 hai aur bacha paani 4 hai. Is trace ko pehle program ke output 5 2 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** Is lesson mein token bucket 7 mein se 5 calls allow karta hai aur 2 reject. Leaky bucket 3 spill karta hai aur 4 pe khatam hota hai. Is line mein definition aur number dono hain. Rate limit service ko bachata hai. Limit per user ya global ho sakti hai.
+- **5. Edge.** Agar sirf paanch requests aayein, token bucket 5 0 print karta hai, kuch reject nahi.
 
 ## Practice Questions
 

@@ -125,8 +125,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Rule parts.** Interval batata hai rule kitni der mein dobara chale. Window batati hai kitne time ka data dekhe. Sample 1m aur 5m hai taaki aap farak dekho: check tez ho sakta hai, window usse lambi. Yeh measured latency nahi hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi.
 - **2. Actionable.** Alert tab useful hai jab koi insaan agla step jaanta ho. Message mein filter ka link hona chahiye, sirf 'error' nahi. Runbook, yaani likha hua agla step, agle course mein hai. Yahan rule ka shape hai. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. Tune without drama.** Threshold badalte waqt ek number badlo, interval aur filter ek saath nahi. Warna pata nahi chalta kya kaam aaya. Reason ek line mein likho: demo noise zyada tha. Yahan koi before-after percent nahi hai. Agar sample mein koi count hai to use lesson choice samajhna, kisi cluster ka live stat nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the JSON.** JSON mein name, consumer alerts, schedule interval, aur params hain: index, filter, threshold, window. Example output kehta hai rule shape accepted, not fired, 20 is a lesson choice. Koi active alert id nahi. Docs link isliye hai taaki field ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. Tune without drama.** Threshold badalte waqt ek number badlo, interval aur filter ek saath nahi. Warna pata nahi chalta kya kaam aaya. Reason ek line mein likho: demo noise zyada tha. Yahan koi before-after percent nahi hai.
+- **4. Read the JSON.** JSON mein name, consumer alerts, schedule interval, aur params hain: index, filter, threshold, window. Example output kehta hai rule shape accepted, not fired, 20 is a lesson choice. Koi active alert id nahi.
+- **5. Edge.** Window badalne se 20 ka matlab badalta hai.
 
 ## Practice Questions
 

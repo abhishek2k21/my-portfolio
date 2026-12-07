@@ -96,7 +96,6 @@ line: I will have merged the branch by Friday. | By Friday the merge will alread
 line: I will have deployed the fix before the demo. | Use this with a teammate or a manager.
 line: I will have reached the station by 5. | Use this outside, with a driver, a shop, or a stranger.
 line: I will have finished dinner by the time you call. | Use this at home, with family or the people you live with.
-line: I will have merged the branch by Friday. | After will, you need have and the participle. Will merged drops both pieces.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Will you have merged it by Friday? | Ask this back so the other person has a turn.
 line: I will have sent the note. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Will have plus the past participle.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will merged the branch by Friday". Keep "I will have merged the branch by Friday".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

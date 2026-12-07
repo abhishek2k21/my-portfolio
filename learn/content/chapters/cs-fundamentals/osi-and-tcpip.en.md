@@ -145,6 +145,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Four names.** TcpIpWalkDemo goes down four lines: application HTTP GET /menu, transport TCP, internet IP, link ethernet. Then the peer application receives GET /menu. Link is written as ethernet here, one example. Wi-Fi is also link. The internet layer's name matches the network layer in OSI. Transport is the same TCP. The application holds HTTP, DNS, and much more. Four names are a summary of seven, not a replacement when someone asks for seven.
 - **3. What the model does not do.** These programs do not use a network interface. There is no DNS lookup and no TCP handshake. Those are later chapters. Here only the order of names. If you think hello reached a server, that is wrong. The print is local. The concept is adding a header on the way down and removing it on the way up. The implementation comes later.
 - **4. Next is HTTP.** Both programs are one trip. Seven names are the model. Four names are the suite's language. GET /menu went down and came back to the peer, in the print. No tile was downloaded. We are not calling their server. The next chapter is the HTTP request and TLS for HTTPS.
+- **5. Edge.** The wrong order breaks the packet.
 
 ## Practice Questions
 

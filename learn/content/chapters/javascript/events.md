@@ -132,12 +132,12 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: An event is a signal. A listener is the function. | Event signal hai. Listener function hai.
+line: Event signal hai. Listener function hai.
 line: Listen first, then emit the signal. | Pehle suno, phir signal.
-line: The target is where the signal started. | target wahan hai jahan signal shuru hua.
+line: target wahan hai jahan signal shuru hua.
 line: Bubbling goes from the target up to the parents. | Bubble target se parents tak upar jata hai.
 line: preventDefault stops the browser default, not the bubble. | preventDefault browser default rokta hai, bubble nahi.
-line: One parent listener can cover many buttons. | Ek parent listener kai buttons cover kar sakta hai.
+line: Ek parent listener kai buttons cover kar sakta hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -148,6 +148,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Listener.** Asli call button.addEventListener("click", fn) hai. fn ko aap arrow ya function se likh sakte ho. Model mein on(node, type, fn) listeners array mein { type, fn } push karta hai. Yeh addEventListener ka chhota hisaab hai. removeEventListener wahi function reference maangta hai. Anonymous arrow ko hata nahi sakte kyunki reference gayab hai. Agar hataana hai, function ko const mein rakho. Sample hataati nahi. Ek listener kaafi hai. Kai listeners hon to woh registration order mein chalte hain.
 - **3. Bubbling.** Bubble.js child pe click emit karti hai. Child ka listener buy print karta hai. Phir loop parent pe jata hai aur card print hota hai. Output buy phir card. Asli DOM mein yahi order hai: target phase ke baad bubble ancestors tak. Beech ka koi listener na ho to woh node skip hai, chain nahi tut-ti. Model while current parent tak chalti hai. parent undefined ho to loop rukta hai. Card ka parent nahi hai, isliye do lines. Teesra wrapper hota to teesri line hoti.
 - **4. Form aur keyboard.** Button ke click se form submit ho sakta hai, lekin Enter se bhi. Isliye listener form ke submit pe rakho, button ke click pe nahi, jab aap bhejna rokna chahte ho. event.preventDefault() reload rokta hai. Phir new FormData(form) se fields padho. Yeh forms chapter ke name attribute se judta hai. Bina name ke field FormData mein nahi aati. Model mein form nahi hai. Prose mein yahi rule hai. Click sample alag hai, woh button action dikhati hai. Dono events ko ek handler mein mat ghuma do.
+- **5. Edge.** Anonymous function ko remove karna mushkil hai.
 
 ## Practice Questions
 

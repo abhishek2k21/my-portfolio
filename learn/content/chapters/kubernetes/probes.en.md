@@ -154,6 +154,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Startup.** A Java app can take 40 seconds. If liveness period is 10 and failureThreshold is 3, it restarts in 30 seconds. The app never becomes ready. A startup failureThreshold of 30 and a period of 2 seconds gives 60 seconds. After that, liveness uses its normal period. The numbers are examples. Measure your app's start time, not a company's. Take the time from a local container. Then set the threshold a little above it.
 - **3. Loops.** A classic outage: the database blinks, liveness fails, every pod restarts, and a new storm of connections hits the database. With readiness, pods leave the endpoints and the process stays alive. When the database returns, they become ready again. Liveness is only for deadlock. If you are not sure, remove liveness. Kubernetes runs without it. A wrong liveness does more harm. This is senior advice and it sounds strong in an interview.
 - **4. Numbers.** 30 failures times 2 seconds is about 60 seconds, plus a little overhead. Give startup as long as your slowest normal start, plus a margin. 3 failures times 10 seconds gives liveness 30 seconds to catch a stuck process. This mental math is enough in an interview. The kubelet can add a little jitter. Do not turn the number into a promise. Measure your app.
+- **5. Edge.** Do not make the database into liveness. Every pod will restart together.
 
 ## Practice Questions
 

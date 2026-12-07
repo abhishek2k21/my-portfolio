@@ -490,6 +490,7 @@ public class Dsa12I7 {
 - **3. Window maximum.** Jab window poori ho, tab front ki value us window ka maximum hai.
 - queue `addLast` se peeche jodti hai aur `removeFirst` se aage nikalti hai, isliye `10` phir `20` phir `30` nikalta hai. Window maximum ki deque indexes rakhti hai. Bahar wala index front se hatta hai, chhoti value back se hatti hai, aur front ki value us window ka max hai: `3 5 5`.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `10` aur `20` ke baad pehla `removeFirst` `20` kyun nahi deta? `30` baad mein jud kar bhi aakhri kyun nikalta hai?

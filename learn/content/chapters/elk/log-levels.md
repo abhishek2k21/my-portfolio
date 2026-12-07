@@ -115,8 +115,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Five names.** ERROR tab likho jab request fail ho aur kisi ko dekhna chahiye. WARN tab jab kaam ho gaya lekin ajeeb tha, jaise retry. INFO tab jab order placed jaisa normal event ho. DEBUG local detail hai. TRACE aur bhi zyada detail hai, shuruat mein use mat karo. Query ko filter ki tarah padho, result count ki tarah nahi.
 - **2. The properties file.** .level=INFO root logger ka level hai. ConsoleHandler.level=INFO us handler ka level hai. Dono INFO hain to DEBUG console tak nahi pahunchta. Agar ek ko FINE kar do aur doosra INFO rahe to line phir bhi ruk sakti hai. Dono ko saath dekho. Jab aap bina file dekhe level ka order bata sako, tab aage badho.
-- **3. Choosing a level.** Order place hua: INFO. Payment retry hua lekin pass ho gaya: WARN. Payment fail ho gaya: ERROR. User ne button dabaya: INFO, DEBUG nahi, warna har click production mein aa jayega. Query ko filter ki tarah padho, result count ki tarah nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the file.** Char lines hain: handlers, root level, handler level, formatter. Koi password nahi. Koi file path nahi jo aapka home directory ho. Example output sirf INFO word dikhata hai. Jab aap bina file dekhe level ka order bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. Choosing a level.** Order place hua: INFO. Payment retry hua lekin pass ho gaya: WARN. Payment fail ho gaya: ERROR. User ne button dabaya: INFO, DEBUG nahi, warna har click production mein aa jayega. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **4. Read the file.** Char lines hain: handlers, root level, handler level, formatter. Koi password nahi. Koi file path nahi jo aapka home directory ho. Example output sirf INFO word dikhata hai.
+- **5. Edge.** File yahan JVM se attach nahi hoti.
 
 ## Practice Questions
 

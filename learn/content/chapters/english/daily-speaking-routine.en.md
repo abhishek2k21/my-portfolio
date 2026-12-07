@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Shadow: the speak lines of a chapter, at 0.75 if you freeze, then at 1.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will practise for two hours on Sunday and skip the week". Keep "Ten minutes today. Shadow, story, one real line, stop".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

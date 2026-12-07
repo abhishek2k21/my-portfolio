@@ -1,16 +1,17 @@
 ---
+description: "N+1 ko ek chhota example se samjho, kyunki ek list query ke baad har row ki alag query hoti hai."
 title: "N+1 queries"
 slug: n-plus-one
 section: spring
-description: "N+1 ko order 12 aur amount 100 se samjho, kyunki ek list query ke baad har row ki alag query hoti hai."
+
 tags: [n-plus-one, join-fetch, lazy]
 ---
 
 ## Introduction
 
-N+1 queries woh rule hai jo backend interview mein zor se bolna chahiye. N+1 ka matlab hai pehli query N parents laati hai, phir har parent ke child ke liye ek extra query chalti hai. Ek tasveer jo madad karti hai: teen parcels ki list ek baar maangi, phir har parcel ka bill alag se counter se pucha. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+N+1 queries woh rule hai jo backend interview mein zor se bolna chahiye. N+1 ka matlab hai pehli query N parents laati hai, phir har parent ke child ke liye ek extra query chalti hai. Ek tasveer jo madad karti hai: teen parcels ki list ek baar maangi, phir har parcel ka bill alag se counter se pucha. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Extra queries, Yeh dikhta kyun hai, Fix, Notice kaise karo. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: teen orders pe queries 4 hoti hain, ek list aur teen children, jab tak join na ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Extra queries, Yeh dikhta kyun hai, Fix, Notice kaise karo. Jo edge notes mein rehni chahiye woh yeh hai: teen orders pe queries 4 hoti hain, ek list aur teen children, jab tak join na ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Extra queries
 
@@ -20,11 +21,11 @@ Failure mode feature ka hissa hai. Ek order pe problem chhoti dikhti hai. Sau or
 
 ### 1.1 1 plus N
 
-1 plus N ka matlab yeh hai. 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+1 plus N ka matlab yeh hai. 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. N ko page size samjho. Page bada karoge to extra queries bhi badhengi. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se 1 plus N poora nahi hota.
 
-Yeh program 1 plus N ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program 1 plus N ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java CountNPlusOne.java run
 public class CountNPlusOne {
@@ -47,7 +48,7 @@ queries 4 sample order 12 amount 100
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order ids mein 12 hai, amount 100 usi sample pe hai, lekin query count 4 tab bhi hai. Is walk ka naam Teen orders char queries hai. Chhota count whiteboard pe likho. Teen parents, char round trips. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Sirf ek order test karoge to 2 queries dikhengi aur bug chhota lagega. Teen se count karo. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Teen orders char queries ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Sirf ek order test karoge to 2 queries dikhengi aur bug chhota lagega. Teen se count karo. Teen orders char queries ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Yeh dikhta kyun hai
 
@@ -57,29 +58,29 @@ Page band karne se pehle break bina dekhe bolo. JSON serializer bhi field padh k
 
 ### 2.1 Lazy list
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi Lazy list hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi Lazy list hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Session band hone ke baad lazy touch karoge to error aayega, extra query bhi nahi. Amount 100 ko Lazy list ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Lazy list ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Session band hone ke baad lazy touch karoge to error aayega, extra query bhi nahi. Amount 100 ko Lazy list ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Har item ek call
 
-Whiteboard pe left side order 12 aur amount 100 likho. Teen items mein se ek order 12 ka hai amount 100 ke saath, aur uske liye bhi ek call jaati hai. Right side pe naam Har item ek call likho. Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Teen items mein se ek order 12 ka hai amount 100 ke saath, aur uske liye bhi ek call jaati hai. Right side pe naam Har item ek call likho. Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Cache laga doge to pehli request phir bhi N plus 1 rahegi. Cache doosri request ko bachata hai, pehli ko nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Har item ek call samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Cache laga doge to pehli request phir bhi N plus 1 rahegi. Cache doosri request ko bachata hai, pehli ko nahi. Good input ke neeche bad input likho.
 
 ## 3. Fix
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Teen orders ab queries 1 hoti hain, sample id 12 ke saath. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Fix hai. Join fetch parent aur child ko ek SQL mein laata hai. Entity graph bhi wahi irada likhta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Teen orders ab queries 1 hoti hain, sample id 12 ke saath. Is walk ka naam Fix hai. Join fetch parent aur child ko ek SQL mein laata hai. Entity graph bhi wahi irada likhta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Join ke saath paging karoge to rows duplicate ho sakti hain aur page size jhoot bol sakti hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Fix ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Join ke saath paging karoge to rows duplicate ho sakti hain aur page size jhoot bol sakti hai. Fix ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Join fetch
 
-Reviewer poochta hai ki Join fetch ek request pe kya badalta hai. Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Jawab sample se do, arrow wale diagram se nahi. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Join fetch ek request pe kya badalta hai. Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Jawab sample se do, arrow wale diagram se nahi. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Join fetch ka happy path hai. Phir yeh break lagao: Bahut bade collection pe ek hi join bahut si rows bana sakta hai. Kabhi do queries, parents phir children by ids, behtar hoti hain. Dono check boli hui answer mein hone chahiye.
 
-Yeh program Join fetch ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Join fetch ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java CountJoinFetch.java run
 public class CountJoinFetch {
@@ -106,15 +107,15 @@ Failure mode feature ka hissa hai. Ek query tab jhoot hai jab uske baad phir bhi
 
 ## 4. Notice kaise karo
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 wali list load karte waqt log mein char SQL dikhein to N plus 1 hai. Right side pe naam Notice kaise karo likho. Notice karne ka tarika SQL log ya test assertion hai jo query count pakde. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 wali list load karte waqt log mein char SQL dikhein to N plus 1 hai. Right side pe naam Notice kaise karo likho. Notice karne ka tarika SQL log ya test assertion hai jo query count pakde. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Production pe pehli baar notice karna mehnga hai. Test mein count assert karo. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Notice kaise karo samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Production pe pehli baar notice karna mehnga hai. Test mein count assert karo. Good input ke neeche bad input likho.
 
 ### 4.1 SQL log
 
 Shabd aur asar alag karo. Shabd SQL log hai. SQL log har statement dikhata hai. Aap unhe ginte ho, sirf time nahi dekhte. Order 12 amount 100 ke page pe char statements hon to list query ke baad teen child queries hain. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Log band karke sirf latency dekhoge to slow query aur N plus 1 ek jaise dikhenge. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo SQL log ko handle karna hai. Naam SQL log ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Log band karke sirf latency dekhoge to slow query aur N plus 1 ek jaise dikhenge. Company ka private number mat ghado.
 
 ### 4.2 Test mein count
 
@@ -128,26 +129,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: The formula one plus N is one query for the parent list. | 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query.
-line: Write the small count on the whiteboard Three parents, four round trips. | Chhota count whiteboard pe likho. Teen parents, char round trips.
-line: A lazy list starts as an empty proxy Reading it fires a. | Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai.
-line: Each item gets its own call because the association did not ask. | Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga.
-line: Join fetch brings child columns in the same query, so the later. | Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti.
-line: One query means one round trip The data is the same Only. | Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua.
+line: 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query.
+line: Chhota count whiteboard pe likho. Teen parents, char round trips.
+line: Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai.
+line: Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga.
+line: Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti.
+line: Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Extra queries.** 1 plus N ka matlab yeh hai. 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Yeh dikhta kyun hai.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi Lazy list hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Fix.** Reviewer poochta hai ki Join fetch ek request pe kya badalta hai. Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Jawab sample se do, arrow wale diagram se nahi. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Extra queries.** 1 plus N ka matlab yeh hai. 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Yeh dikhta kyun hai.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi Lazy list hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Fix.** Reviewer poochta hai ki Join fetch ek request pe kya badalta hai. Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Jawab sample se do, arrow wale diagram se nahi. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai.
 - **4. Notice kaise karo.** Shabd aur asar alag karo. Shabd SQL log hai. SQL log har statement dikhata hai. Aap unhe ginte ho, sirf time nahi dekhte. Order 12 amount 100 ke page pe char statements hon to list query ke baad teen child queries hain. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: N ko page size samjho. Page bada karoge to extra queries bhi badhengi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. 1 plus N ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Sample: Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai.
@@ -227,22 +229,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-N+1 queries pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Myntra ka koi private number mat likhna.
+N+1 queries pe ek chhota note likho. Kam se kam char line hon, aur Myntra ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Lazy list kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Session band hone ke baad lazy touch karoge to error aayega, extra query bhi nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Har item ek call ko order 12 aur amount 100 pe kaise dry-run karoge?
+Har item ek call ko ek chhota example pe kaise dry-run karoge?
 ---
-Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga. Is sawal ka sample order 12 aur amount 100 hai. Teen items mein se ek order 12 ka hai amount 100 ke saath, aur uske liye bhi ek call jaati hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga. Teen items mein se ek order 12 ka hai amount 100 ke saath, aur uske liye bhi ek call jaati hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Cache laga doge to pehli request phir bhi N plus 1 rahegi. Cache doosri request ko bachata hai, pehli ko nahi. Happy path aur break dono chahiye.
 :::
@@ -250,7 +252,7 @@ Boundary alag se bolo. Cache laga doge to pehli request phir bhi N plus 1 rahegi
 :::qa
 Agar team Join fetch ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Is sawal ka sample order 12 aur amount 100 hai. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Bahut bade collection pe ek hi join bahut si rows bana sakta hai. Kabhi do queries, parents phir children by ids, behtar hoti hain. Happy path aur break dono chahiye.
 :::
@@ -258,7 +260,7 @@ Boundary alag se bolo. Bahut bade collection pe ek hi join bahut si rows bana sa
 :::qa
 Ek query ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua. Is sawal ka sample order 12 aur amount 100 hai. Queries 1, orders 3, sample 12. Amount 100 ab alag call ka wait nahi karta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua. Queries 1, orders 3, sample 12. Amount 100 ab alag call ka wait nahi karta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Ek query tab jhoot hai jab uske baad phir bhi koi lazy field chhui jaaye. Happy path aur break dono chahiye.
 :::
@@ -266,7 +268,7 @@ Boundary alag se bolo. Ek query tab jhoot hai jab uske baad phir bhi koi lazy fi
 :::qa
 1 plus N samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Is sawal ka sample order 12 aur amount 100 hai. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. N ko page size samjho. Page bada karoge to extra queries bhi badhengi. Happy path aur break dono chahiye.
 :::
@@ -274,7 +276,7 @@ Boundary alag se bolo. N ko page size samjho. Page bada karoge to extra queries 
 :::qa
 Teen orders char queries ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Chhota count whiteboard pe likho. Teen parents, char round trips. Is sawal ka sample order 12 aur amount 100 hai. Order ids mein 12 hai, amount 100 usi sample pe hai, lekin query count 4 tab bhi hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Chhota count whiteboard pe likho. Teen parents, char round trips. Order ids mein 12 hai, amount 100 usi sample pe hai, lekin query count 4 tab bhi hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Sirf ek order test karoge to 2 queries dikhengi aur bug chhota lagega. Teen se count karo. Happy path aur break dono chahiye.
 :::

@@ -121,8 +121,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Event in, result out.** Handler tab chalta hai jab koi event aaye, jaise ek HTTP call ya ek queue message. Sample event ka JSON nahi dikhata, taaki aap function config aur event payload ko alag rakho. Payload baad mein aapki app ka hoga. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
 - **2. Timeout and memory.** Timeout 10 ka matlab function ko 10 second se zyada nahi milta is sample mein. Lambi job ke liye yeh kam hai. MemorySize 256 MB bhi chhota lesson choice hai. CPU memory ke saath scale hota hai Lambda mein, lekin exact CPU percent yahan nahi likha. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
-- **3. The role stays outside.** Lambda ko ek IAM role chahiye hota hai taaki woh logs likh sake ya kisi aur API ko call kare. Role ARN mein account id hoti hai. Sample Role field chhodta hai. Aap role banao, phir apna ARN lagao, yahan se copy nahi. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi.
-- **4. Read the JSON.** Fields: FunctionName, Runtime, Handler, Timeout, MemorySize. Role nahi, VPC config nahi, environment nahi. Itna isliye chhota hai taaki aap function ko event plus limits samjho. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+- **3. The role stays outside.** Lambda ko ek IAM role chahiye hota hai taaki woh logs likh sake ya kisi aur API ko call kare. Role ARN mein account id hoti hai. Sample Role field chhodta hai. Aap role banao, phir apna ARN lagao, yahan se copy nahi.
+- **4. Read the JSON.** Fields: FunctionName, Runtime, Handler, Timeout, MemorySize. Role nahi, VPC config nahi, environment nahi. Itna isliye chhota hai taaki aap function ko event plus limits samjho. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+- **5. Edge.** Yahan koi function invoke nahi hoti.
 
 ## Practice Questions
 

@@ -127,8 +127,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Instance, image, type.** ImageId says which disk the instance boots from. The type, such as t3.micro, is the CPU and memory size. MinCount and MaxCount are 1 in this sample because we are talking about one demo machine. Those numbers are lesson choices, not a count from a live fleet. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
 - **2. What you do not copy.** Real ids start with ami-, but ami-placeholder is not one of them. I wrote it that way so nobody copies this page and starts the wrong image. When the region changes, the AMI id changes too. Read the catalog. Do not treat this page as the source. Least privilege means the policy allows only the action you named on purpose.
-- **3. Stop and cost.** An instance costs money while it is running, even if you are not using it. This course does not save you a bill, because no instance starts from here. When you try it yourself, stop or terminate after practice. Forgetting is the most common bill. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
-- **4. Read the JSON.** The JSON is strict: double quotes, and no trailing comma. ImageId, InstanceType, MinCount, MaxCount, then the tag. The example output only says the request shape is valid. It has no instance id, because I did not invent an instance id. Least privilege means the policy allows only the action you named on purpose.
+- **3. Stop and cost.** An instance costs money while it is running, even if you are not using it. This course does not save you a bill, because no instance starts from here. When you try it yourself, stop or terminate after practice. Forgetting is the most common bill. This page does not call AWS.
+- **4. Read the JSON.** The JSON is strict: double quotes, and no trailing comma. ImageId, InstanceType, MinCount, MaxCount, then the tag. The example output only says the request shape is valid. It has no instance id, because I did not invent an instance id.
+- **5. Edge.** Starting with ami- is not enough by itself.
 
 ## Practice Questions
 

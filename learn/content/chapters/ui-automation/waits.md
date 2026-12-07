@@ -139,9 +139,9 @@ voice: en-US
 line: I click when the element is visible. | Element visible ho to main click karta hoon.
 line: I wait while it is hidden. | Hidden ho to main wait karta hoon.
 line: I time out when the limit passes and it is still missing. | Limit ke baad bhi missing ho to timeout.
-line: A fixed sleep is not my first choice. | Fixed sleep meri pehli choice nahi hai.
+line: Fixed sleep meri pehli choice nahi hai.
 line: I write the locator and the last state in the report. | Report mein locator aur last state likhta hoon.
-line: These numbers are a classroom limit. | Yeh numbers classroom limit hain.
+line: Yeh numbers classroom limit hain.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -152,6 +152,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Sleep kyun nahi.** Fixed sleep do taraf se haarta hai. Agar page tez hai to aap bekaar ruke. Agar page slow hai to aap phir bhi jaldi click kar gaye. Dono haarte hain. Condition wait tez page pe jaldi click karta hai aur slow page pe tab tak rukta hai jab tak limit ho. Yahi WaitTimeout dikhata hai: 200 pe wait, visible pe click. Flaky ka ek bada reason timing hai. Flaky ka matlab test bina product change ke kabhi pass ho kabhi fail. Sleep timing ko chhupata hai, theek nahi karta. Netflix jaisi media app pe spinner aam hai. Aap spinner ke seconds claim nahi karte. Aap condition ka naam lete ho: visible.
 - **3. Report mein wait.** Timeout report mein teen facts likho. Locator: css #play. Last state: hidden. Limit: 1000 lesson ms. Expected: visible. Itne se developer yeh jaan sakta hai ki click hua hi nahi. Sirf timeout likhna kaafi nahi. Netflix jaisi player pe kai buttons hote hain. Bina locator ke pata nahi kaun sa. Bina state ke pata nahi missing tha ya hidden. Bina limit ke pata nahi aapne ek millisecond diya ya ek minute. Yeh teen lines aapke concept-model se seedha aati hain. Aap unhe copy karke bug banate ho jab classroom page sach mein late ho. Yahan page nahi hai, isliye bug optional hai. Facts zaroori hain.
 - **4. Bolne ka jawab.** Interview line: I click when the element is visible, I wait while it is hidden, and I time out when the limit passes and it is still missing. I do not start with a fixed sleep. The lesson numbers are 200 and 1000, a classroom, not a Netflix player budget. Phir aap teen output lines bolo. Itna kaafi hai. Agar woh implicit poochein to bolo woh driver ka default hai aur main explicit condition prefer karta hoon taaki pata rahe kaun sa element ruk raha hai. Mix karna time ko ajeeb bana deta hai. Ek style, document karke.
+- **5. Edge.** 1000 Netflix ka real timeout nahi hai.
 
 ## Practice Questions
 

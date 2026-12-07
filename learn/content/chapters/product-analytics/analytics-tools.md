@@ -116,8 +116,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Mixpanel as events.** Mixpanel tab useful hai jab event naam plan jaisa ho. order_placed wahi rahe. Funnel wahi ordered steps. Cohort wahi sign_up week. Tool naya number nahi banata. Woh aapka data dikhata hai jab data ho. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 - **2. Google Analytics as pages.** GA4 pages aur sessions measure karta hai, aur recommended events bhi. Product funnel aksar Mixpanel jaisa event tool zyada seedha lagta hai. Dono ek saath ho sakte hain. Yahan koi property id nahi hai, kyunki woh account id jaisa hota hai aur hum invent nahi karte. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo.
-- **3. Concept, not a login.** Hum screenshot nahi laga rahe kyunki usme live number hota jo humne measure nahi kiya. Concept naam aur docs kaafi hain. Jab aap login karo, number aapka hoga. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the note.** Text note do tools ke roles likhti hai aur kehti hai no dashboard number. Example output concept only. Docs links upar hain. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. Concept, not a login.** Hum screenshot nahi laga rahe kyunki usme live number hota jo humne measure nahi kiya. Concept naam aur docs kaafi hain. Jab aap login karo, number aapka hoga.
+- **4. Read the note.** Text note do tools ke roles likhti hai aur kehti hai no dashboard number. Example output concept only. Docs links upar hain. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo.
+- **5. Edge.** Tool number invent nahi karta jab data na ho.
 
 ## Practice Questions
 

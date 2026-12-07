@@ -148,6 +148,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The key chooses the slice.** KeyToPartitionDemo runs order-1, order-2, and order-1 again. The partition is abs(hashCode) % n, with n = 2. order-1 is partition 0 both times. order-2 is partition 1. This is deterministic. It is not random. Kafka's default partitioner is murmur2, not Java hashCode. In an interview, do not say the broker uses this hashCode. Say: the same key stays on the same partition, by a hash. Our hash is Java hashCode.
 - **3. Reading is also by slice.** If you give a reader partition 0 offset 1, the message is c. Partition 1 offset 1 does not exist yet. The next is 1, which means offset 0 has been written and 1 is empty. The right offset on the wrong partition is the wrong message or a missing one. So a commit should remember both numbers. Committing only an offset drifts across slices. The next chapter will bring the commit idea with a group. Here, learn the address.
 - **4. Do not lie about the hash.** Students name a hash without reading the broker source and then predict the wrong output. Our program predicts because the sum is small. order-1 is 0 twice. That is the test. When you run a real client, the partition number can differ. The idea should pass. The number will not always be this one. The concept-model comment is this limit. The page will know this is not a broker.
+- **5. Edge.** Saying only the offset is incomplete.
 
 ## Practice Questions
 

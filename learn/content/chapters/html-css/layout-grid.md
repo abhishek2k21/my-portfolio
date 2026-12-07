@@ -120,7 +120,7 @@ voice: en-US
 line: Grid defines rows and columns together. | Grid rows aur columns ek saath banata hai.
 line: 1fr is one share of free space. | 1fr free space ka ek hissa hai.
 line: Three columns have four grid lines. | Teen columns ki chaar lines hoti hain.
-line: span 2 takes two tracks. | span 2 do tracks leta hai.
+line: span 2 do tracks leta hai.
 line: auto-fit drops empty tracks. | auto-fit khali tracks hataata hai.
 line: Use flex for one line and grid for a board. | Ek line flex, board grid.
 :::
@@ -133,6 +133,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Lines aur placement.** Grid lines tracks ke kinare hain. Teen columns ki lines 1, 2, 3, aur 4 hain. Line 1 sabse baayi taraf hai, left-to-right writing mode mein. `grid-column: 1 / 3` item ko line 1 se line 3 tak rakhta hai, yaani pehle do columns. End line exclusive hai, jaise ek range. `span 2` wahi do tracks hai bina start line likhe. Auto-placement start khud chunta hai. Sample ka feature `span 2` use karta hai, isliye woh pehli row ke do columns leta hai aur agla item teesre column mein baithta hai.
 - **3. Alignment.** Grid item default mein apni cell ko stretch karta hai, dono axes pe, jab size auto ho. `justify-items` inline axis pe item ko cell ke andar rakhta hai. `align-items` block axis pe. `place-items: center` dono ko center kar deta hai. Pehle align, phir justify, yeh shorthand ka order hai. Ek item ke liye `place-self` hai. Stretch hatane ke liye start ya center likho. Sample items ko stretch hi rehne deta hai aur padding se text andar laata hai. Background poori cell ka hai, isliye stretch dikhta hai.
 - **4. Grid ya flex.** Pehla sawal: kya is group ki ek hi direction hai? Navbar, cart row, card ka title row: flex. Doosra sawal: kya agli line ke items ko upar wali line ke columns ke neeche baithna hai? Shows ka board: grid. Flex wrap items ko agli line bhej deta hai lekin unke left edges ek column line pe nahi aate, jab tak basis itna fixed na ho ki woh kebool se mil jaye. Grid columns promise karta hai. Agar aap promise chahte ho, grid likho. Agar aap sirf ek line chahte ho, flex likho.
+- **5. Edge.** minmax 0, 1fr content minimum ko hara sakta hai.
 
 ## Practice Questions
 

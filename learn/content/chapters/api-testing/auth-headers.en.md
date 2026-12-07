@@ -135,7 +135,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: The header name is Authorization. | The name is Authorization.
-line: The lesson token is demo-token. | The lesson token is demo-token.
+line: The lesson token is demo-token.
 line: A missing header expects 401. | Missing expects 401.
 line: I do not put the token in the URL. | The token stays out of the URL.
 line: I do not print a real session. | No real session in the print.
@@ -150,6 +150,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The secret.** demo-token may be printed because it is fake. A real IRCTC session should not be printed. If you see one by mistake, remove it from the line and say it should be rotated. The classroom has nothing to rotate. Write the habit. pass header present is enough in the report. Writing the value again is a leak. A log is a leak too. Test output is saved in CI. This course does not send a header, and you still keep the output clean. The program output is clean. Do not ruin it by putting a real key in the assignment.
 - **3. The 401 report.** A 401 report: request create, header Authorization missing, expected 401, actual 401, body skipped. If actual 200 arrives without a header, the fail is expected 401 actual 200: the server left it open. An API like IRCTC should not give a ticket without a token. In the classroom you expect the same. 200 without a header is a security bug, not a success. Do not call it pass. Even though the family is success, the expected code was 401. The exact code wins.
 - **4. Before negatives.** The three header results start the negative folder, and the amount negatives are separate. Do not merge them. A bad IRCTC ticket amount would be 400. A missing header would be 401. If one request is wrong in both, two bugs hide. One wrong thing per request. One happy path. One missing. One empty. The next chapter is amount required, type, and range. Clean the header first. Then the body negatives. Debug follows that order.
+- **5. Edge.** There is no claim of an IRCTC header format.
 
 ## Practice Questions
 

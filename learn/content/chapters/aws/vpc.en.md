@@ -124,8 +124,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Network in words.** CIDR is a way to write an address range. 10.0.0.0/16 means a private block that shows up as an example in docs and courses. You can keep a different range for your own VPC. No network is created from here. Least privilege means the policy allows only the action you named on purpose.
 - **2. Firewalls.** A security group is a virtual firewall on an instance or a database. You say which port, from which source. Do not use 0.0.0.0/0 as the source unless you truly want the whole internet. Opening SSH to the world is a common mistake. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
-- **3. What stays out.** After creation, a VPC id starts with vpc-. The sample does not predict it. The example output only says the CIDR was accepted. When your id appears, do not write it into this lesson. Least privilege means the policy allows only the action you named on purpose. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
-- **4. Read the JSON.** The JSON has CidrBlock and a Name tag demo-vpc. There is no subnet, no route, and no security group. It is small on purpose so you see a VPC as a range, not as a whole data center. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
+- **3. What stays out.** After creation, a VPC id starts with vpc-. The sample does not predict it. The example output only says the CIDR was accepted. When your id appears, do not write it into this lesson. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+- **4. Read the JSON.** The JSON has CidrBlock and a Name tag demo-vpc. There is no subnet, no route, and no security group. It is small on purpose so you see a VPC as a range, not as a whole data center. This page does not call AWS.
+- **5. Edge.** This is not a company's actual network.
 
 ## Practice Questions
 

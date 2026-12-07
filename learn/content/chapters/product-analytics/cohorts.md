@@ -116,9 +116,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Same start, same window.** Bina starting event ke cohort nahi banta. Bina window ke bhi nahi. Dono likho: sign_up, week of 1 Jan as a lesson label, not a real campaign. 1 Jan yahan calendar claim nahi, example date hai. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **2. Compare carefully.** Do cohorts tab compare karo jab dono ka start event aur window same rule se hon. Alag rules pe 40 aur 50 ka farak bekaar hai. Sample doosra number nahi deta. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. Building one.** Agar sign_up event plan mein na ho to cohort ban hi nahi sakta. Pehle tracking plan, phir cohort. Yahi order hai. Sample assume karta hai ki naam maujood hain. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the note.** Text file definition, event, window, aur 100 assumption likhegi. Example output definition plus assumption kehta hai, not Netflix subscribers. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+- **2. Compare carefully.** Do cohorts tab compare karo jab dono ka start event aur window same rule se hon. Alag rules pe 40 aur 50 ka farak bekaar hai. Sample doosra number nahi deta. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao.
+- **3. Building one.** Agar sign_up event plan mein na ho to cohort ban hi nahi sakta. Pehle tracking plan, phir cohort. Yahi order hai. Sample assume karta hai ki naam maujood hain.
+- **4. Read the note.** Text file definition, event, window, aur 100 assumption likhegi. Example output definition plus assumption kehta hai, not Netflix subscribers. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+- **5. Edge.** Ek cohort par funnel baad mein.
 
 ## Practice Questions
 

@@ -226,7 +226,7 @@ SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id
 - **3. ResultSet and transactions.** `ResultSet.next()` moves to the next row.
 - **4. Batch and close order.** ![One round trip, not a loop of statements](../../../assets/linkedin/n-plus-one-indexing.png)
 - **5. Pools and the N plus one loop.** A pool keeps open connections and lends one out.
-- the glued name returns two rows, and the placeholder returns `0`. Rollback leaves `100` and `40`. The batch prints `2` and `2`. After `getInt` returns `0`, call `wasNull`. The pool `10` is a lesson default. The loop is four trips, and the join is one.
+
 ## Practice Questions
 
 1. What does `mem` mean in `jdbc:h2:mem:inj`, and why is the table created inside the program?

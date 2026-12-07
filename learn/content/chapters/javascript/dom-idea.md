@@ -114,11 +114,11 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: The DOM is the live tree the browser builds from HTML. | DOM woh tree hai jo browser HTML se banata hai.
-line: querySelector finds the first matching node. | querySelector pehla match dhoondhta hai.
+line: querySelector pehla match dhoondhta hai.
 line: textContent changes text and does not build tags. | textContent text badalta hai, tags nahi banata.
 line: A find gives the same object, not a copy. | find wahi object deta hai.
-line: Create, set text, then append. | Banao, text do, phir append.
-line: These files are a concept model, not the browser. | Yeh files concept model hain, browser nahi.
+line: Banao, text do, phir append.
+line: Yeh files concept model hain, browser nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -129,6 +129,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Dhoondhna.** querySelector pehla match deta hai, document order mein. "p.price" pehla price paragraph hai. "#hero .price" id ke andar ka price hai, specificity nahi, selector hai. Yeh CSS chapter ka selector yahan kaam karta hai. Model itna samajhdar nahi. Woh sirf id === "cart" karta hai. Jab aap model likho, comment mein likho ki asli call kya hoti. Sample ka pehla comment yahi karta hai. Output se pehle socho: cart node ka text "0" hai. Agar aap title dhoondo, text Menu hoga.
 - **3. Badalna aur banana.** ChangeText.js title dhoondhti hai, text ko Dinner karti hai, aur Dinner aur 1 print karti hai. nodes[0].text bhi Dinner hai, kyunki find wahi object deta hai, copy nahi. Objects chapter ka find wahi baat thi. DOM mein bhi querySelector wahi node deta hai jo tree mein hai. textContent set karna tree ko update karta hai aur browser paint karta hai. Model mein paint nahi hota. Print hi proof hai. Agar aap naya object assign karoge title = { text: "Dinner" }, list ke andar purana Menu reh jayega. Field set karo, naya object mat banao jab tak list ko bhi na badlo.
 - **4. Model aur asli DOM.** Model aur DOM dono mein dhoondhna aur badalna hai. Dono mein node ek object hai. Dono mein galat id pe aap undefined ya null paate ho aur uske field pe throw. Dono mein text badalne se wahi node badalta hai jo tree ya list mein hai. Yeh teen baatein interview mein kaafi hain jab sawal idea ka ho. API ke naam alag hain: find versus querySelector, text versus textContent. Naam yaad rakhna tab jab aap browser mein likho. Idea pehle.
+- **5. Edge.** querySelectorAll khali list de sakta hai, null nahi.
 
 ## Practice Questions
 

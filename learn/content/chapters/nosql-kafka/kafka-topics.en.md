@@ -143,6 +143,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Replay.** TopicRetainDemo first prints replay from 0, then read 0 order-created, read 1 order-paid, then live tail next offset=2. Live tail means the next message will arrive here. The old messages did not leave. Redis LPOP removes a message. A Kafka consumer leaves the message even after reading. That difference is one line in an interview. A queue gives a message to one reader and removes it. A log gives the same message to many readers.
 - **3. The reader is separate.** The topic does not know who is reading. It only gives a message from an offset. The reader itself remembers how far it reached. This is the opposite of a Redis list, where pop joins the reader and the store. The benefit of keeping them apart is that a new reader can read old history. The cost is that a reader who does not move its offset falls behind. Lag is a later metric. There is no metric here. Only the idea: the log and the reader are two things.
 - **4. No broker ran.** Both files have a concept-model comment. There is no socket. You are learning a log and an offset. When you run Kafka locally, produce and consume will show these same two messages if you keep one partition. Replication, which is copies of a message, is not in this chapter. There is one copy. Read leader and follower when you talk about a machine falling. This one list does not fall.
+- **5. Edge.** Do not erase a wrong event. Send a new event.
 
 ## Practice Questions
 

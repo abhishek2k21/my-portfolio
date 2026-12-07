@@ -118,8 +118,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Name the event.** order_placed past tense mein ek complete action hai. order_click aur order_placed ko mix mat karo. Click alag event ho sakta hai. Plan mein dono likho agar dono chahiye, code mein andaaz se naya naam mat bhejo. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe.
 - **2. When it fires.** order_placed tab fire karo jab server order accept kar le. Button click pe fire karoge to fail order bhi count ho jayega. Client event alag naam se rakho agar uski zaroorat ho. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. Who owns it.** Owner ek role hai, jaise product-analytics, insaan ka naam nahi. Myntra employee list nahi hai. Review ke bina naya event merge mat karo. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the JSON.** Teen keys: event, properties, required. required properties ka subset hona chahiye. Example output yahi kehta hai aur live count not included. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+- **3. Who owns it.** Owner ek role hai, jaise product-analytics, insaan ka naam nahi. Myntra employee list nahi hai. Review ke bina naya event merge mat karo. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe.
+- **4. Read the JSON.** Teen keys: event, properties, required. required properties ka subset hona chahiye. Example output yahi kehta hai aur live count not included. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
+- **5. Edge.** required properties ke bina event bekaar hai, kyunki funnel ya split nahi banega.
 
 ## Practice Questions
 

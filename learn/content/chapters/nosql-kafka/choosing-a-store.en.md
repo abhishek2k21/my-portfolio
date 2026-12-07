@@ -136,6 +136,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. A row or a document.** SqlOrDocDemo prints the row first, then the document. The row has total 180, not the items. The document has items idli, not a balance constraint. Then two lines: choose a row when you join and update a balance. Choose a document when one read should return the whole menu. Both prints are one order. The data is one and the questions are two. You can keep a copy built from the other, but the source should be one. Two sources become two truths.
 - **3. More than one.** Keep the first store while it makes the question direct. If a session comes from a table on every request and it is slow, then key-value. If a new menu field asks for ALTER every week, then think about a document. If order events are needed by many services and the table is polled, then a log. Keeping both Redis and Kafka without a signal is for a resume. In an interview, say the signal. The tool name comes after the signal.
 - **4. The name comes later.** People start from the product: we will take Kafka. Then they look for a question. Reverse it. The question is reading events again, the shape is a log, and the product can be Kafka or another log. Redis when you need key-value. Mongo when you need a document. Postgres when you need a table. The name can change. The shape stays tied to the question. In an interview, write the shape first.
+- **5. Edge.** A menu is not a table for that reason, if the shape changes daily and you want one read.
 
 ## Practice Questions
 

@@ -202,6 +202,7 @@ class NotifyTest {
 - **3. Mockito.** It needs a `Notifier` that carries a message away.
 - a test holds behaviour. In assertEquals, expected comes first, then actual. assertThrows holds the type of the exception. A void fake has no thenReturn. verify says that send("saved") happened. The JUnit and Mockito samples do not run on this page. They need Maven's test dependency.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Why does `main` in `PriceCalculator` print `100` and `0`, and not an exception?

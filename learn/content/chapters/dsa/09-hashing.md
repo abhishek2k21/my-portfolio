@@ -608,7 +608,7 @@ public class Dsa09I8 {
 - **3. The trade.** Map tez isliye lagta hai kyunki aap poori list dubara nahi chalte.
 - **4. Collisions, load factor, and resize.** Hash ka wada yeh nahi hai ki har key ka bucket alag hoga.
 - HashMap ko seedha print mat karna, order stable nahi hota. Two sum pehle partner dhoondhta hai, phir current number store karta hai, aur indexes `0,1` ki tarah print karta hai. First unique pehle ginti poori karta hai, phir string ke order mein pehla count `1` chunta hai.
-- collision do keys ka ek bucket hai. Chaining list rakhti hai. Open addressing agla khali slot dhundhti hai, aur delete pe tombstone chahiye. Load factor `0.75` pe table double hota hai. Average `O(1)`, worst `O(n)`, resize amortized.
+
 ## Practice Questions
 
 1. `2, 7, 11, 15` aur target `9` pe `need` pehle kiska `7` banta hai, aur answer `0,1` kab return hota hai?

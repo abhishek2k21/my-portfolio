@@ -136,6 +136,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Hydration.** One case you can retell is enough to show that you understand Hydration. Hydration is the step where the browser attaches handlers and state to HTML that already arrived. Netflix prints hydrated, html-only, and rejected. The visible text should match what the server sent, or the attach step can fail. html-only is fine for a page with no buttons. A play button needs handlers. When you speak, keep hydrated separate from html-only.
 - **3. What not to share.** Shared or private is the idea to name first. Share SSR HTML only when every viewer can see the same bytes. A name, a list of continues, or a cookie makes it private. Netflix can cache a public title page and still render the continue row per user. If you are unsure, do not put that HTML in a shared cache. CSR after login is a valid choice for a fully private screen. When you speak, keep a public title separate from an account page.
 - **4. How to say it.** One case you can retell is enough to show that you understand The sentence. Name the mode, say what hydration does, and say what must not be shared. Netflix's two files show the paint label and the hydrate label. Define SSR as server HTML before the browser draws, the first time you say it. Do not invent a company's render time. When you speak, keep the mode separate from a metric.
+- **5. Edge.** Server HTML can still be late when the data is slow.
 
 ## Practice Questions
 

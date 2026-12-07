@@ -210,6 +210,7 @@ Custom exception ko khaali catch mein mat daalna. `SafeWithdraw` message print k
 - **3. throw and throws.** `throw` abhi exception banata aur bhejta hai.
 - throw normal return nahi hai. Jo exception expect karte ho usi ko catch karo, aur khaali catch se use mat niglo.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `take(100, 40)` 60 kyun deta hai, aur `take(100, 140)` ke baad `"ok"` print kyun nahi hota?

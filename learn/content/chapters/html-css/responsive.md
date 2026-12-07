@@ -119,7 +119,7 @@ line: Do not turn zoom off. | Zoom band mat karo.
 line: Write the small screen first, then min-width. | Pehle chhoti screen, phir min-width.
 line: A rem follows the root font size. | rem root font ke saath badhta hai.
 line: A fluid image uses max-width 100 percent and height auto. | Fluid image max-width 100 aur height auto.
-line: Add a breakpoint when the content breaks. | Breakpoint tab jab content tute.
+line: Breakpoint tab jab content tute.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -130,6 +130,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Media queries.** Media query ek condition hai. `@media (min-width: 40rem)` tab sach hai jab viewport 40rem ya usse chauda ho. 40rem root font ka 40 guna hai. Root 16px ho to yeh lagbhag 640px hai. Root badhe to breakpoint bhi badhta hai, jo achhi baat hai. Is pattern ko mobile-first kehte hain. Base rules ke bina query ke chhoti screen ke liye hain: ek column, gap 12px. Query ke andar sirf woh badlav hai jo badi screen jodti hai: do columns. Chhoti screen ko query ke andar chhupao mat.
 - **3. Relative units.** `rem` root em hai. `1.25rem` root font ka 1.25 guna hai. Heading aur paragraph ke font-size, aur section ka gap, rem mein likhne se ek scale banta hai. `em` current font se multiply hota hai. Button ke andar padding `0.5em` button ke apne font ke saath badhti hai. Nested em mushkil ho jata hai: parent 1.2em aur child 1.2em milkar 1.44 ban jate hain. Isliye spacing jo page scale se judi ho rem mein rakho. Jo isi component ke font se judi ho em mein rakho.
 - **4. Mobile first.** Mobile-first likhne ka matlab phone ko baad mein fix karna nahi hai. Matlab pehle woh CSS likhna jo bina query ke theek dikhe. Ek column, font jo padh sake, buttons jo ungli se dab sake. Phir min-width query mein space use karo jo badi screen deti hai. Agar aap desktop pe design karke max-width se phone banate ho, to aap aksar cheezein chhupate ho. Chhupana `display: none` se content ko accessibility tree se hata sakta hai. Mobile-first mein aap jodte ho, hataate nahi.
+- **5. Edge.** user-scalable=no zoom rokta hai. Use mat likho.
 
 ## Practice Questions
 

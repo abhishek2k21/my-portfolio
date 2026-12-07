@@ -2,15 +2,15 @@
 title: Atomics
 slug: atomics
 section: java-concurrency
-description: "Learn AtomicInteger by tracing order 12 and amount 100, where addAndGet is one step and compareAndSet wins only if the value is unchanged."
+description: "Learn AtomicInteger where addAndGet is one step and compareAndSet wins only if the value is unchanged."
 tags: [atomic, cas, volatile]
 ---
 
 ## Introduction
 
-Atomics is a rule you should be able to say out loud in a backend interview. Atomic means the read and the write happen as one step so another thread cannot slip in between. AtomicInteger is that kind of int. A picture that helps: one press on the counter adds 50. Two people cannot both see 0 and both write 50. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Atomics is a rule you should be able to say out loud in a backend interview. Atomic means the read and the write happen as one step so another thread cannot slip in between. AtomicInteger is that kind of int. A picture that helps: one press on the counter adds 50. Two people cannot both see 0 and both write 50. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: AtomicInteger, addAndGet, compareAndSet, and volatile is not enough. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: two compareAndSet calls that both expect 100 cannot both win. The second fails. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: AtomicInteger, addAndGet, compareAndSet, and volatile is not enough. The edge case that should stay in your notes is this: two compareAndSet calls that both expect 100 cannot both win. The second fails. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. AtomicInteger
 
@@ -20,11 +20,11 @@ The failure mode is part of the feature. get and then set are each atomic, but t
 
 ### 1.1 One step
 
-One step means this in plain words. One step means another thread does not see a half finished update. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. On order 12, 50 plus 50 become 100 through atomic adds. If you cannot recompute that by hand, the definition is still foggy.
+One step means this in plain words. One step means another thread does not see a half finished update. Walk the numbers before you add tool names. On order 12, 50 plus 50 become 100 through atomic adds. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for One step is the case people skip. A plain int plus plus is not one step. Replace it with atomic when the field is shared. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
-This program shows One step with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows One step with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java AtomicAdds.java run
 public class AtomicAdds {
@@ -62,29 +62,29 @@ Before you close the page, say the break without looking. If you ignore the retu
 
 ### 2.1 Add and return the new value
 
-Read this as a bug you want to prevent. The return is the new value, not the old one. The next line can use that new number. The safe walk uses order 12 and amount 100. After two addAndGet calls of 50, the total for order 12 is 100. That is Add and return the new value with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. The return is the new value, not the old one. The next line can use that new number. After two addAndGet calls of 50, the total for order 12 is 100. That is Add and return the new value with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. A negative add is also atomic. If you send a minus by mistake, the total drops, and that is not a race. Keep amount 100 as the good input for Add and return the new value, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Join, then print
 
-Picture a whiteboard. On the left write order 12 and amount 100. Print 100 for order 12 only after both threads have been joined. On the right write the name Join, then print. An atomic add does not wait for the thread to finish. Join or a future is that wait. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Print 100 for order 12 only after both threads have been joined. On the right write the name Join, then print. An atomic add does not wait for the thread to finish. Join or a future is that wait. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Even with atomic updates, skipping join can show anything from 0 up to 100. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Join, then print. Keep the name Join, then print tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. Even with atomic updates, skipping join can show anything from 0 up to 100. Write the bad input under the good one.
 
 ## 3. compareAndSet
 
 Start from the sample, then attach the name. Order 12 carries amount 100. The first CAS turns 100 into 80 and returns true. The second expects 100, returns false, for order 12. Call this part compareAndSet. compareAndSet changes the value only when it is still the value you saw. A fresher should be able to repeat those two sentences without a slide.
 
-Now break the sample on purpose. Ignoring false and moving on brings the lost update back. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave compareAndSet unfinished if you skip that line. Keep the name compareAndSet tied to order 12 and amount 100 so the revision stays concrete.
+Now break the sample on purpose. Ignoring false and moving on brings the lost update back. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave compareAndSet unfinished if you skip that line.
 
 ### 3.1 Only if the value is still the same
 
-A reviewer asks what Only if the value is still the same changes for a single request. CAS does two things together: compare and set. Nobody can enter in the middle. You answer with the sample, not with a diagram full of arrows. On order 12 the first call changes amount 100 to 80. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Only if the value is still the same changes for a single request. CAS does two things together: compare and set. Nobody can enter in the middle. You answer with the sample, not with a diagram full of arrows. On order 12 the first call changes amount 100 to 80.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Only if the value is still the same. Then apply this break: Retrying in a loop on false is common. Without a limit it can burn CPU. Both checks belong in the spoken answer.
 
-This program shows Only if the value is still the same with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Only if the value is still the same with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java CasAmount.java run
 public class CasAmount {
@@ -106,27 +106,27 @@ first true second false now 80 order 12
 
 ### 3.2 The second fails
 
-Learn the rule by executing it once. The second CAS still expects 100, but the value is already 80, so it returns false. The execution is small on purpose: order 12, amount 100. For order 12 the value stays 80. 70 is not written. Keep order 12 and amount 100 as the sample beside this case. After that execution, The second fails is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. The second CAS still expects 100, but the value is already 80, so it returns false. The execution is small on purpose: order 12, amount 100. For order 12 the value stays 80. 70 is not written. After that execution, The second fails is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. False does not always mean a bug. Sometimes it means someone else updated first. If you describe only the green case, a reviewer will ask what The second fails does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. volatile is not enough
 
-Picture a whiteboard. On the left write order 12 and amount 100. Both threads can see the latest 100 and still both write 101 from it on the counter for order 12. On the right write the name volatile is not enough. volatile shows the latest write. It does not turn three steps into one step. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Both threads can see the latest 100 and still both write 101 from it on the counter for order 12. On the right write the name volatile is not enough. volatile shows the latest write. It does not turn three steps into one step. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. volatile is fine for a flag with one writer and many readers. It is not fine for a counter. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain volatile is not enough.
+A service that only rehearses the success path will ship the bug. volatile is fine for a flag with one writer and many readers. It is not fine for a counter. Write the bad input under the good one.
 
 ### 4.1 The latest value
 
-Separate the word from the effect. The word is The latest value. The effect on the sample is next. The promise of volatile is visibility. An old cached copy will not be what you read. If the flag for order 12 becomes true after amount 100, a reader will see true. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is The latest value. The effect on the sample is next. The promise of volatile is visibility. An old cached copy will not be what you read. If the flag for order 12 becomes true after amount 100, a reader will see true.
 
-Put the boundary next to the result. Visibility does not mean an atomic increment. Keep the two words apart in an interview. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that The latest value must handle.
+Put the boundary next to the result. Visibility does not mean an atomic increment. Keep the two words apart in an interview. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Atomic for a counter
 
 Hold the helper story to one order. A counter needs atomic because two latest reads can still see the same number. Do the arithmetic or the status check out loud. On order 12 both saw 100 and both wrote 101, so one increment was lost. That concrete line is the whole point of studying Atomic for a counter with amount 100.
 
-Before you close the page, say the break without looking. volatile does not fix int plus plus. AtomicInteger incrementAndGet does. Then say the success sample again: order 12, amount 100, under the name Atomic for a counter. If either sentence is missing, the revision is not done. Keep the name Atomic for a counter tied to order 12 and amount 100 so the revision stays concrete.
+Before you close the page, say the break without looking. volatile does not fix int plus plus. AtomicInteger incrementAndGet does. Then say the success sample again: order 12, amount 100, under the name Atomic for a counter. If either sentence is missing, the revision is not done.
 
 ## Speak it
 
@@ -134,26 +134,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: One step means another thread does not see a half finished update. | One step means another thread does not see a half finished update.
-line: get returns the value set replaces it Between them someone else can. | get returns the value. set replaces it. Between them someone else can set.
-line: The return is the new value, not the old one The next. | The return is the new value, not the old one. The next line can use that new number.
-line: An atomic add does not wait for the thread to finish Join. | An atomic add does not wait for the thread to finish. Join or a future is that wait.
-line: CAS does two things together: compare and set Nobody can enter in. | CAS does two things together: compare and set. Nobody can enter in the middle.
-line: The second CAS still expects 100, but the value is already 80,. | The second CAS still expects 100, but the value is already 80, so it returns false.
+line: One step means another thread does not see a half finished update.
+line: get returns the value. set replaces it. Between them someone else can set.
+line: The return is the new value, not the old one. The next line can use that new number.
+line: An atomic add does not wait for the thread to finish. Join or a future is that wait.
+line: CAS does two things together: compare and set. Nobody can enter in the middle.
+line: The second CAS still expects 100, but the value is already 80, so it returns false.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. AtomicInteger.** One step means this in plain words. One step means another thread does not see a half finished update. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. On order 12, 50 plus 50 become 100 through atomic adds. If you cannot recompute that by hand, the definition is still foggy.
-- **2. addAndGet.** Read this as a bug you want to prevent. The return is the new value, not the old one. The next line can use that new number. The safe walk uses order 12 and amount 100. After two addAndGet calls of 50, the total for order 12 is 100. That is Add and return the new value with the numbers still visible, not a definition floating alone.
-- **3. compareAndSet.** A reviewer asks what Only if the value is still the same changes for a single request. CAS does two things together: compare and set. Nobody can enter in the middle. You answer with the sample, not with a diagram full of arrows. On order 12 the first call changes amount 100 to 80. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. volatile is not enough.** Separate the word from the effect. The word is The latest value. The effect on the sample is next. The promise of volatile is visibility. An old cached copy will not be what you read. If the flag for order 12 becomes true after amount 100, a reader will see true. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. AtomicInteger.** One step means this in plain words. One step means another thread does not see a half finished update. Walk the numbers before you add tool names. On order 12, 50 plus 50 become 100 through atomic adds. If you cannot recompute that by hand, the definition is still foggy.
+- **2. addAndGet.** Read this as a bug you want to prevent. The return is the new value, not the old one. The next line can use that new number. After two addAndGet calls of 50, the total for order 12 is 100. That is Add and return the new value with the numbers still visible, not a definition floating alone.
+- **3. compareAndSet.** A reviewer asks what Only if the value is still the same changes for a single request. CAS does two things together: compare and set. Nobody can enter in the middle. You answer with the sample, not with a diagram full of arrows. On order 12 the first call changes amount 100 to 80.
+- **4. volatile is not enough.** Separate the word from the effect. The word is The latest value. The effect on the sample is next. The promise of volatile is visibility. An old cached copy will not be what you read. If the flag for order 12 becomes true after amount 100, a reader will see true.
+- **5. Edge.** Boundary: A plain int plus plus is not one step. Replace it with atomic when the field is shared. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain One step using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: One step means another thread does not see a half finished update. Sample: On order 12, 50 plus 50 become 100 through atomic adds.
@@ -221,11 +222,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 6. Teach The second fails to a fresher with one success case, order 12 with amount 100, and one failure.
 
 :::answer
-**Answer:** Direct answer: The second CAS still expects 100, but the value is already 80, so it returns false. Sample: For order 12 the value stays 80. 70 is not written. Keep order 12 and amount 100 as the sample beside this case.
+**Answer:** Direct answer: The second CAS still expects 100, but the value is already 80, so it returns false. Sample: For order 12 the value stays 80. 70 is not written.
 
 1. Write the inputs: order id 12 and amount 100. The node First holds that sample.
 2. Apply the rule: The second CAS still expects 100, but the value is already 80, so it returns false.
-3. Compute the sample result: For order 12 the value stays 80. 70 is not written. Keep order 12 and amount 100 as the sample beside this case.
+3. Compute the sample result: For order 12 the value stays 80. 70 is not written.
 4. After that, write the boundary: False does not always mean a bug. Sometimes it means someone else updated first.
 
 **Edges:** Boundary: False does not always mean a bug. Sometimes it means someone else updated first. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -264,7 +265,7 @@ Then say the boundary. Retrying in a loop on false is common. Without a limit it
 :::qa
 Why is the happy path alone a weak interview answer for The second fails?
 ---
-The second CAS still expects 100, but the value is already 80, so it returns false. The sample for this answer is order 12 with amount 100. For order 12 the value stays 80. 70 is not written. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
+The second CAS still expects 100, but the value is already 80, so it returns false. The sample for this answer is order 12 with amount 100. For order 12 the value stays 80. 70 is not written. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. False does not always mean a bug. Sometimes it means someone else updated first. The success case and the break both belong in the answer.
 :::

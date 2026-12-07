@@ -496,9 +496,10 @@ accaccacc
 
 - **1. Last in first out.** Parentheses is rule pe baithe hain, kyunki sabse baad wala open sabse pehle close hona chahiye.
 - **2. Next greater.** Agle sawal mein stack characters nahi, numbers rakhta hai.
-- **3. Empty stack.**
 - parentheses mein end pe khali stack success hai, aur close aate waqt khali stack failure hai. Next greater mein khali stack ka matlab `-1` hai. `2, 1, 3` ke jawab `3`, `3`, aur `-1` hain.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+- **5. Edge.** Khali string `true`. Ek `)` `false`, pop se pehle. Ek bacha `(` `false`. `([)]` type match ke bagair bhi `false` hai.
+
 ## Practice Questions
 
 1. `(())` mein push aur pop kis order mein hote hain, aur end pe stack khali kyun hai?

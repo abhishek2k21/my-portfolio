@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** The number you hoped for, based on the band you already discussed, is higher on fixed pay.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will take whatever you give, please". Keep "Thank you. I would like a day to read it. The fixed pay I was hoping for is higher".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

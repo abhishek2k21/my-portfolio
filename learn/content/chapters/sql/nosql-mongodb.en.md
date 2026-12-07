@@ -235,6 +235,7 @@ SQL still wins for many-to-many reporting and for strict constraints. Many-to-ma
 - **3. CRUD and query operators.** CRUD means create, read, update, and delete.
 - **4. Aggregation pipeline.** An aggregation pipeline is an ordered array of stages.
 - **5. Indexes, and when SQL still wins.** An index is a side structure that leads from a field value to the documents that hold it.
+
 ## Practice Questions
 
 1. What is the difference between a document and a row, and between a collection and a table?

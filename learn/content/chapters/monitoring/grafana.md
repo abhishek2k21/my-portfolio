@@ -120,8 +120,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Dashboard and panel.** Dashboard JSON mein title, timezone, schemaVersion, panels, aur time hote hain. schemaVersion 39 Grafana ke model ka number hai, aapka data nahi. Panels [] ka matlab koi chart nahi. Yeh starter hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 - **2. Datasource.** Grafana khud metrics store nahi karta is setup mein. Woh Prometheus se poochta hai. Datasource ek connection hai. Uid PROM jaisa naam placeholder hota hai. Sample empty file uid chhodti hai taaki aap fake uid se connect na karo. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua.
-- **3. Time range.** now-1h ka matlab viewer ke hisaab se pichla ghanta. Yeh query window ki choice hai. Is ghante mein kitni requests aayi, yeh file nahi kehti. Koi sparkline value nahi hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the JSON.** JSON strict hai. panels empty array hai, null nahi. Example output kehta hai panels empty, no series value. schemaVersion ko apna data mat samjho. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. Time range.** now-1h ka matlab viewer ke hisaab se pichla ghanta. Yeh query window ki choice hai. Is ghante mein kitni requests aayi, yeh file nahi kehti. Koi sparkline value nahi hai. Neeche ka output example hai.
+- **4. Read the JSON.** JSON strict hai. panels empty array hai, null nahi. Example output kehta hai panels empty, no series value. schemaVersion ko apna data mat samjho.
+- **5. Edge.** Bahut panels mehnga refresh hai.
 
 ## Practice Questions
 

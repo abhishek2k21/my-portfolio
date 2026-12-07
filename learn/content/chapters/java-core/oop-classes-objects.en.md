@@ -163,10 +163,11 @@ Paytm fills a new wallet in the constructor, with `this.owner` and `this.balance
 ## Summary
 
 - **1. Class and object.** It says which fields will exist and which methods will exist.
-- **2. Fields and methods.**
 - **3. Constructors and this.** Leave the object unfinished and the later calls have nothing solid to stand on.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **4. Edge.** Zero uses of `new` mean no account, only the class code. One `new` builds one account. Two `new` calls build two accounts, even when the owner name is the same. Missing constructor arguments, such as `new BankAccount()`, are rejected at compile time by this two-argument constructor. You can pass a `null` owner. The object is still built, and the name is missing.
+- **5. Edge.** Setting `first` to `null` keeps the variable and cuts the path to the object. `first.owner` then crashes. One object and one reference is the ordinary case. Two variables can hold the same reference, and the object is still one object. An owner of `""` is an object with a blank name, not a `null` reference.
+
 ## Practice Questions
 
 1. Why is a class different from an object? After you write `BankAccount`, when does an account actually get built?

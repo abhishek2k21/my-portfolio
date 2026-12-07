@@ -135,6 +135,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. NXDOMAIN.** DnsMissDemo zone mein example.local rakhta hai, phir missing.local poochhta hai. map.get null deta hai. Null ko address mat banao. Program null ko answer NXDOMAIN print karta hai. NXDOMAIN ka matlab naam exist nahi karta, server down nahi. SERVFAIL tab hota jab resolver khud fail ho. Hum SERVFAIL print nahi karte, kyunki map ne kaam kiya aur row gayab thi. Yeh farq interview mein clear rakho. Galat code null ko 0.0.0.0 bana deta hai, jo jhoot hai.
 - **3. Cache aur TTL.** Resolver jawab ko cache mein rakhta hai taaki agla page jaldi khule. TTL chhota ho to badlav jaldi dikhe, sawal zyada hon. TTL lamba ho to sawal kam, purana address der tak chale. Lesson mein hum TTL choose nahi karte. Google jaisa system apna TTL rakh sakta hai. Hum unka number nahi likh rahe, kyunki woh private ya badalta rehta hai. Bolo: TTL ek tradeoff hai, koi ek sahi second nahi.
 - **4. Yeh server nahi hai.** Do prints yaad rakho. Hit: question A example.local, answer 203.0.113.10. Miss: question A missing.local, answer NXDOMAIN. Dono concept-model hain. Google ka public naam is output mein nahi hai. Unka TTL nahi hai. Agla chapter TCP aur UDP hai, jahan connection aur datagram alag hain. DNS ka jawab TCP se pehle aana chahiye, warna aap number ke bina handshake shuru karoge.
+- **5. Edge.** Browser NXDOMAIN par TCP nahi kholta.
 
 ## Practice Questions
 

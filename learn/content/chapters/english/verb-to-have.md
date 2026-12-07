@@ -96,7 +96,6 @@ line: I have two years of experience. | Mere paas do saal ka experience hai. I a
 line: I have a blocker on the refund test. | Refund test pe blocker hai. I have a blocker.
 line: I have the booking on my phone. | Booking phone pe hai. I have the booking.
 line: We have milk, but we do not have bread. | Doodh hai, bread nahi hai. have aur do not have.
-line: I have two years of experience. | Experience possession hai, is minute ka khana nahi. Have lagta hai, am having nahi.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Do you have the receipt? | Do you have se sawal shuru karo.
 line: I have a question about the refund. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** I have, you have, we have, they have.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I am having two years of experience" mat bolo. "I have two years of experience" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

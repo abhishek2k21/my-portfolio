@@ -552,7 +552,8 @@ public class Dsa23I8 {
 - **2. Two solved sketches.** Two indexes are needed whose values add up to `6`.
 - **3. A pocket list.** The `tool` method of PatternMap knows four clues.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** An empty array stays `none`. One element cannot form a complement, so it stays `none`. Two equal values work when the target is their double, using the first index. A negative value stays in the map as itself. A sorted array can use two pointers and `O(1)` extra space.
+
 ## Practice Questions
 
 1. On the array `1, 2, 4, 7` and target `6`, at which indexes do `i` and `j` stop? What are the values there? In the print, is `1+2` the indexes or the values?

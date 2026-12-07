@@ -226,6 +226,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Please go to Palm Residency, near the metro.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Left side lo and straight jao". Keep "Please take a left, then go straight".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

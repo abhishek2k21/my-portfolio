@@ -128,7 +128,7 @@ line: I keep chromium, firefox, and webkit in a fixed order. | Three names, fixe
 line: I did not launch a browser. | No browser was launched.
 line: A layout fail is not a timing fail. | Layout is not timing.
 line: Smoke can run on three engines. The deep suite stays on one. | Smoke on three. Deep on one.
-line: An empty cell is not a pass. | An empty cell is not a pass.
+line: An empty cell is not a pass.
 line: Fresh data is required on every engine. | Fresh data on every engine.
 :::
 
@@ -140,6 +140,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How much to run.** Running the full regression on three browsers every day is often outside the budget. The lesson plan: smoke on three names, the deep suite on chromium only, and layout cases extra on webkit. This is not an official WhatsApp policy. It is a classroom split. Time becomes three times larger if you put everything on all three. A flake will also look three times larger if sleep is still in the code. Remove flaky on one engine first. Then the matrix. Reverse that and you will see three red bars with one cause.
 - **3. A report matrix.** The table has three rows. chromium: flow pass, layout pass. firefox: flow pass, layout pass, because this sample does not give firefox a gap. webkit: flow pass, layout fail when the flag is true. You do not call firefox inside BrowserGap. Write pass in the notebook until there is a flag. There is no real table of three WhatsApp clients. Your table is a classroom. Do not leave a cell empty. People read an empty cell as pass. Write pass or not run. not run is not a false pass.
 - **4. A straight answer.** Thirty seconds: you keep three engine names in a fixed order so the report does not move. Smoke on all three, the deep suite on one. A layout gap is a separate bug. In this lesson webkit fails when the flag is true and chromium does not. You did not launch anything. This is not a WhatsApp matrix. Then show the three lines. That is enough. Do not name a device farm until you have touched one. You have not. You have touched a model.
+- **5. Edge.** This is not a WhatsApp support matrix.
 
 ## Practice Questions
 

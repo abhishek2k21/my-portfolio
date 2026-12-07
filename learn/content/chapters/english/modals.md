@@ -98,7 +98,7 @@ line: Can you stop at the gate? | Gate pe ruko, can you. Cab mein yeh theek hai.
 line: You should leave by seven if you want the train. | Train chahiye to saat baje nikalna chahiye.
 line: I can finish it today. | Can ke andar ability pehle se hai. Able doosri baar ability bolta hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: Could you say that again? | Could you say that again se dheere sunao.
+line: Could you say that again se dheere sunao.
 line: I can finish the tests. | Turn ki doosri line, detail ke liye.
 :::
 
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Modal ke baad base verb.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I can able to finish it today" mat bolo. "I can finish it today" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

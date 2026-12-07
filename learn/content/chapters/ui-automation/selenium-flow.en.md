@@ -132,8 +132,8 @@ line: The flow is open, find, wait, and click. | Open, find, wait, and click.
 line: Hidden means waiting. Visible means clicked. | Hidden waits. Visible clicks.
 line: The test only says add to cart. | The test only names the action.
 line: I will not import Selenium on this page. | No Selenium import on this page.
-line: A wrong prefix is a bad locator. | A wrong prefix is a bad locator.
-line: Quantity stays in its own case. | Quantity stays in its own case.
+line: A wrong prefix is a bad locator.
+line: Quantity stays in its own case.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -144,6 +144,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What the test shows.** The test does not need to show the four steps. One call is enough. The page object chapter already said that. The Selenium flow is the inside of that call. If the test contains find css #cart, you forgot the page object. Move it back into the method. On a site like Flipkart many tests use the same button. One method saves all of them. In the concept model the method is SeleniumFlow.run. The name can later be addToCart. run is fine for now because you are looking at the flow, not at a screen name.
 - **3. The name of a failure.** The three results are three bugs. The title for bad locator: the cart hook is not a css id. The title for waiting: the cart stayed hidden within the lesson. If clicked arrives at the wrong time, the title is: a click happened while the lesson state was hidden. Do not merge these into one Selenium failed. A team like Flipkart needs to know which layer broke. Your classroom report does that. Make the program line the actual result. Write the expected line ahead of time. If they do not match, the fail is real. If they match, the pass is real.
 - **4. The interview line.** A one-minute answer: a Selenium flow is open, find, wait, click. You wait while hidden and click when visible. The locator is a css id, not an absolute xpath. Those steps live inside a page method. The test says addToCart. There is no driver here, so a concept model prints the lines. A cart like Flipkart is the excuse for the example, not their DOM. Then say the numbered lines from SeleniumResult. That is enough. Do not write a long program on the whiteboard. Write the order. If the order stays, the code can come later.
+- **5. Edge.** This is not a private Flipkart DOM.
 
 ## Practice Questions
 

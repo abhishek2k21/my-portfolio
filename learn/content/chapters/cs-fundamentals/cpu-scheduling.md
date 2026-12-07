@@ -152,6 +152,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Round robin.** RoundRobinDemo left array 4 aur 3 hai, quantum 2. Pehla slice job 1, time 0 se 2, left 2. Phir job 2, 2 se 4, left 1. Phir job 1, 4 se 6, left 0, khatam. Phir job 2, 6 se 7, left 0, kyunki bacha 1 quantum se chhota tha. Slice min(quantum, left) hai. Isliye aakhri tukda 2 nahi, 1 hai. Total time 7 hai, bursts 4+3. Koi time gayab nahi, sirf order badla.
 - **3. Kaun sa metric.** Round robin mein job 2 ko CPU time 2 par milta hai, response 2, chahe woh time 7 par khatam ho. FCFS mein agar job 2 teesra hota to response bada hota. Interactive screen response chhoti chahti hai. Batch report turnaround chahti hai, total jaldi khatam. Isliye ek scheduler har jagah sahi nahi. Screen ke liye chhota quantum. Lamba hisaab ke liye FCFS ya lamba quantum. Amazon jaisa system alag queues rakh sakta hai. Hum unki queue nahi likh rahe.
 - **4. Numbers yaad rakho.** Log total 6 aur 7 dekh kar FCFS ko tez keh dete hain. Jobs alag hain. 3+1+2=6 aur 4+3=7. Scheduler ne time banaya nahi, bursts ne. Comparison tab jab same bursts dono policies par chalain. Woh assignment ho sakta hai. Yahan do alag sawal hain: convoy kya hai, aur quantum slice kya hai. Unhe ek race mat banao.
+- **5. Edge.** Ek metric choose karke number nikalo.
 
 ## Practice Questions
 

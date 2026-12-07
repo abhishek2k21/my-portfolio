@@ -134,10 +134,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 140. | The first checkpoint prints 140.
-line: The second checkpoint prints 240. | The second checkpoint prints 240.
-line: Idempotency means doing the request again does not do the work twice. | Idempotency means doing the request again does not do the work twice.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 140.
+line: The second checkpoint prints 240.
+line: Idempotency means doing the request again does not do the work twice.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for Zerodha. | Do not invent an internal number for Zerodha.
 :::
 
@@ -145,10 +145,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. What idempotency is.** Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. Say this definition before the number, or the listener thinks you saw a Zerodha dashboard. 
+- **1. What idempotency is.** Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. Say this definition before the number, or the listener thinks you saw a Zerodha dashboard.
 - **2. How much was charged with a key.** Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. A double without a key.** The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Do not add this trace to the first output 140 unless the units match. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. That line has both the definition and the room for the number. Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.
+- **3. A double without a key.** The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Do not add this trace to the first output 140 unless the units match.
+- **4. How to say it.** Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. That line has both the definition and the room for the number. An idempotency key is an id the client sends. The server stores the key and the first result.
+- **5. Edge.** If every key is unique, the idempotent sum equals the sum of all amounts.
 
 ## Practice Questions
 

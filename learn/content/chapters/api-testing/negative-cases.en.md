@@ -155,6 +155,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. One wrong thing.** If amount is abc and qty is -1 in one body, you do not know which error arrived first. The server might return one message. The second bug will escape. Validation like Ola might stop at the first error. You send three separate bodies, three separate calls in the model. Each call is one bug. After a fix, only that row passes, not the others. If a mixed body passes, you will think everything is fine. That is a lie. Split rows show the truth.
 - **3. Before the contract.** The next chapter's contract will ask for three keys. In this chapter the value is wrong. In the contract the key is absent. They sit next to each other and they differ. An Ola ride response should have id and state. You also ask for amount in the classroom. The program will print the missing names. Clean the negative values first. Then the list of keys. Without the list you keep writing a new assert every time you look at a response. The list is written once.
 - **4. What you say.** One minute: negative tests expect a clear client error, not a crash. You split required, type, and range. You also split a missing key from an empty value. You do not send the request. Ola is the story. Then the three NegativeCase lines and the three EmptyField lines. That is enough. Saying only 400 is thin. Say the reason.
+- **5. Edge.** A crash is not the expected result.
 
 ## Practice Questions
 

@@ -2,15 +2,15 @@
 title: "Exception handling"
 slug: exception-handling
 section: spring
-description: "Learn API exception handling by tracing order 12 and amount 100 into a stable status and body."
+description: "Learn API exception handling into a stable status and body."
 tags: [exceptions, controller-advice, error-body]
 ---
 
 ## Introduction
 
-Exception handling is a rule you should be able to say out loud in a backend interview. Exception handling means catching a failure from a method in one place and building a status and a small body for the client. A picture that helps: when a cab is missing, the counter does not show an engine drawing. It says the cab was not found. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Exception handling is a rule you should be able to say out loud in a backend interview. Exception handling means catching a failure from a method in one place and building a status and a small body for the client. A picture that helps: when a cab is missing, the counter does not show an engine drawing. It says the cab was not found. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Exceptions inside a request, Status mapping, Error body, and Unexpected errors. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: an unexpected bug should be 500 with detail in the log, and the response must not contain SQL. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Exceptions inside a request, Status mapping, Error body, and Unexpected errors. The edge case that should stay in your notes is this: an unexpected bug should be 500 with detail in the log, and the response must not contain SQL. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Exceptions inside a request
 
@@ -20,13 +20,13 @@ The failure mode is part of the feature. A separate try catch in every method co
 
 ### 1.1 The controller throws
 
-The controller throws means this in plain words. The business method should not build a status code. It throws a domain exception, such as order missing. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. If order 12 is not found, the exception carries id 12 and amount 100 is not returned. If you cannot recompute that by hand, the definition is still foggy.
+The controller throws means this in plain words. The business method should not build a status code. It throws a domain exception, such as order missing. Walk the numbers before you add tool names. If order 12 is not found, the exception carries id 12 and amount 100 is not returned. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for The controller throws is the case people skip. Returning null and continuing makes the caller read 200, and the missing order stays hidden. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 Advice catches it
 
-Start from the sample, then attach the name. Order 12 carries amount 100. The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING. Keep order 12 and amount 100 as the sample beside this case. Call this part Advice catches it. Controller advice is the class that turns exceptions from many controllers into one format. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING. Call this part Advice catches it. Controller advice is the class that turns exceptions from many controllers into one format. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If you catch Exception at the top of advice, the specific 404 handler never runs. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Advice catches it unfinished if you skip that line.
 
@@ -38,11 +38,11 @@ Before you close the page, say the break without looking. Turning both into 500 
 
 ### 2.1 Not found to 404
 
-Read this as a bug you want to prevent. 404 is for a valid id with no row. That can be different from a client typing error. The safe walk uses order 12 and amount 100. Order 12 is not in the database, so the status is 404 and amount 100 is not in the body. That is Not found to 404 with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. 404 is for a valid id with no row. That can be different from a client typing error. Order 12 is not in the database, so the status is 404 and amount 100 is not in the body. That is Not found to 404 with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Do not mix 404 and 401. 401 means there is no login, not that the row is missing. Keep amount 100 as the good input for Not found to 404, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows Not found to 404 with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Not found to 404 with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java MissingOrderStatus.java run
 public class MissingOrderStatus {
@@ -67,9 +67,9 @@ public class MissingOrderStatus {
 
 ### 2.2 Bad input to 400
 
-Picture a whiteboard. On the left write order 12 and amount 100. If amount 100 is outside the allowed limit, the status is 400 and order 12 is not saved. On the right write the name Bad input to 400. 400 means the client can fix the body and send it again. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. If amount 100 is outside the allowed limit, the status is 400 and order 12 is not saved. On the right write the name Bad input to 400. 400 means the client can fix the body and send it again. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Retrying a 400 does not help the server, because the same body fails again. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Bad input to 400.
+A service that only rehearses the success path will ship the bug. Retrying a 400 does not help the server, because the same body fails again. Write the bad input under the good one.
 
 ## 3. Error body
 
@@ -79,9 +79,9 @@ Now break the sample on purpose. If every exception has a different shape, the c
 
 ### 3.1 Code and message
 
-A reviewer asks what Code and message changes for a single request. The code is for a machine, and the message is for a person. Do not change the code without telling the client. You answer with the sample, not with a diagram full of arrows. For order 12 and amount 100 the code stays LIMIT, so the client can show its own text for that code. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Code and message changes for a single request. The code is for a machine, and the message is for a person. Do not change the code without telling the client. You answer with the sample, not with a diagram full of arrows.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Code and message. Then apply this break: You can translate the message, but do not turn the code LIMIT into a sentence. Both checks belong in the spoken answer. Keep the name Code and message tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Code and message. Then apply this break: You can translate the message, but do not turn the code LIMIT into a sentence. Both checks belong in the spoken answer.
 
 ### 3.2 Do not leak SQL
 
@@ -89,7 +89,7 @@ Learn the rule by executing it once. You can keep the query in the log. Do not s
 
 The failure mode is part of the feature. Copying an exception message straight into the response is often a leak, because the driver puts SQL in that message. If you describe only the green case, a reviewer will ask what Do not leak SQL does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
-This program shows Do not leak SQL with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Do not leak SQL with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java ErrorJsonBody.java run
 public class ErrorJsonBody {
@@ -110,19 +110,19 @@ code LIMIT amount 100 order 12
 
 ## 4. Unexpected errors
 
-Picture a whiteboard. On the left write order 12 and amount 100. If a null pointer fires while handling order 12 and amount 100, the client receives 500, not the stack. On the right write the name Unexpected errors. An exception you did not expect is a 500. Give the client a generic message and keep the detail in the log. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name Unexpected errors. An exception you did not expect is a 500. Give the client a generic message and keep the detail in the log. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Wrapping a 500 inside a 200 blinds monitoring. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Unexpected errors. Keep the name Unexpected errors tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. Wrapping a 500 inside a 200 blinds monitoring. Write the bad input under the good one.
 
 ### 4.1 What 500 means
 
-Separate the word from the effect. The word is What 500 means. The effect on the sample is next. 500 means the server could not keep its promise. It is not a mistake in the client body. An unexpected exception while processing order 12 and amount 100 becomes 500. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is What 500 means. The effect on the sample is next. 500 means the server could not keep its promise. It is not a mistake in the client body.
 
-Put the boundary next to the result. On a 500, do not tell the client to retry the same body immediately. Read the log first. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that What 500 means must handle.
+Put the boundary next to the result. On a 500, do not tell the client to retry the same body immediately. Read the log first. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Log versus response
 
-Hold the helper story to one order. The log is for an engineer. The response is for the user and the client. Do not put the same text in both. Do the arithmetic or the status check out loud. The stack for the failure of order 12 stays in the log, and the client gets a generic 500 plus a reference, not amount details they should not see. Keep order 12 and amount 100 as the sample beside this case. That concrete line is the whole point of studying Log versus response with amount 100.
+Hold the helper story to one order. The log is for an engineer. The response is for the user and the client. Do not put the same text in both. Do the arithmetic or the status check out loud. The stack for the failure of order 12 stays in the log, and the client gets a generic 500 plus a reference, not amount details they should not see. That concrete line is the whole point of studying Log versus response with amount 100.
 
 Before you close the page, say the break without looking. Writing a server path or a library version in the response gives an attacker a map. Then say the success sample again: order 12, amount 100, under the name Log versus response. If either sentence is missing, the revision is not done.
 
@@ -132,26 +132,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: The business method should not build a status code It throws a. | The business method should not build a status code. It throws a domain exception, such as order missing.
-line: Controller advice is the class that turns exceptions from many controllers into. | Controller advice is the class that turns exceptions from many controllers into one format.
-line: 404 is for a valid id with no row That can be. | 404 is for a valid id with no row. That can be different from a client typing error.
-line: 400 means the client can fix the body and send it again. | 400 means the client can fix the body and send it again.
-line: The code is for a machine, and the message is for a. | The code is for a machine, and the message is for a person. Do not change the code without telling the client.
-line: You can keep the query in the log Do not send the. | You can keep the query in the log. Do not send the table name and the query in the client body.
+line: The business method should not build a status code. It throws a domain exception, such as order missing.
+line: Controller advice is the class that turns exceptions from many controllers into one format.
+line: 404 is for a valid id with no row. That can be different from a client typing error.
+line: 400 means the client can fix the body and send it again.
+line: The code is for a machine, and the message is for a person. Do not change the code without telling the client.
+line: You can keep the query in the log. Do not send the table name and the query in the client body.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Exceptions inside a request.** The controller throws means this in plain words. The business method should not build a status code. It throws a domain exception, such as order missing. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. If order 12 is not found, the exception carries id 12 and amount 100 is not returned. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Status mapping.** Read this as a bug you want to prevent. 404 is for a valid id with no row. That can be different from a client typing error. The safe walk uses order 12 and amount 100. Order 12 is not in the database, so the status is 404 and amount 100 is not in the body. That is Not found to 404 with the numbers still visible, not a definition floating alone.
-- **3. Error body.** A reviewer asks what Code and message changes for a single request. The code is for a machine, and the message is for a person. Do not change the code without telling the client. You answer with the sample, not with a diagram full of arrows. For order 12 and amount 100 the code stays LIMIT, so the client can show its own text for that code. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Unexpected errors.** Separate the word from the effect. The word is What 500 means. The effect on the sample is next. 500 means the server could not keep its promise. It is not a mistake in the client body. An unexpected exception while processing order 12 and amount 100 becomes 500. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Exceptions inside a request.** The controller throws means this in plain words. The business method should not build a status code. It throws a domain exception, such as order missing. Walk the numbers before you add tool names. If order 12 is not found, the exception carries id 12 and amount 100 is not returned. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Status mapping.** Read this as a bug you want to prevent. 404 is for a valid id with no row. That can be different from a client typing error. Order 12 is not in the database, so the status is 404 and amount 100 is not in the body. That is Not found to 404 with the numbers still visible, not a definition floating alone.
+- **3. Error body.** A reviewer asks what Code and message changes for a single request. The code is for a machine, and the message is for a person. Do not change the code without telling the client. You answer with the sample, not with a diagram full of arrows.
+- **4. Unexpected errors.** Separate the word from the effect. The word is What 500 means. The effect on the sample is next. 500 means the server could not keep its promise. It is not a mistake in the client body.
+- **5. Edge.** Boundary: Returning null and continuing makes the caller read 200, and the missing order stays hidden. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain The controller throws using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: The business method should not build a status code. It throws a domain exception, such as order missing. Sample: If order 12 is not found, the exception carries id 12 and amount 100 is not returned.
@@ -167,11 +168,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 2. A reviewer asks you to dry-run Advice catches it. Start from order 12 with amount 100. What do you write on the page?
 
 :::answer
-**Answer:** Direct answer: Controller advice is the class that turns exceptions from many controllers into one format. Sample: The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING. Keep order 12 and amount 100 as the sample beside this case.
+**Answer:** Direct answer: Controller advice is the class that turns exceptions from many controllers into one format. Sample: The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING.
 
 1. Write the inputs: order id 12 and amount 100. The node Throw holds that sample.
 2. Apply the rule: Controller advice is the class that turns exceptions from many controllers into one format.
-3. Compute the sample result: The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING. Keep order 12 and amount 100 as the sample beside this case.
+3. Compute the sample result: The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING.
 4. After that, write the boundary: If you catch Exception at the top of advice, the specific 404 handler never runs.
 
 **Edges:** Boundary: If you catch Exception at the top of advice, the specific 404 handler never runs. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -206,11 +207,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 5. In a code reading of Code and message, what happens to order 12, and what do you say about the bad input?
 
 :::answer
-**Answer:** Direct answer: The code is for a machine, and the message is for a person. Do not change the code without telling the client. Sample: For order 12 and amount 100 the code stays LIMIT, so the client can show its own text for that code.
+**Answer:** Direct answer: The code is for a machine, and the message is for a person. Do not change the code without telling the client.
 
 1. Write the inputs: order id 12 and amount 100. The node Code holds that sample.
 2. Apply the rule: The code is for a machine, and the message is for a person. Do not change the code without telling the client.
-3. Compute the sample result: For order 12 and amount 100 the code stays LIMIT, so the client can show its own text for that code.
+3.
 4. After that, write the boundary: You can translate the message, but do not turn the code LIMIT into a sentence.
 
 **Edges:** Boundary: You can translate the message, but do not turn the code LIMIT into a sentence. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -254,7 +255,7 @@ Then say the boundary. Retrying a 400 does not help the server, because the same
 :::qa
 What bug ships if the team ignores the boundary of Code and message?
 ---
-The code is for a machine, and the message is for a person. Do not change the code without telling the client. The sample for this answer is order 12 with amount 100. For order 12 and amount 100 the code stays LIMIT, so the client can show its own text for that code. That small dry run should come before any big architecture word, so the listener can see the rule.
+The code is for a machine, and the message is for a person. Do not change the code without telling the client. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. You can translate the message, but do not turn the code LIMIT into a sentence. The success case and the break both belong in the answer.
 :::
@@ -278,7 +279,7 @@ Then say the boundary. Returning null and continuing makes the caller read 200, 
 :::qa
 Which small numbers do you write for Advice catches it, and why those numbers?
 ---
-Controller advice is the class that turns exceptions from many controllers into one format. The sample for this answer is order 12 with amount 100. The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
+Controller advice is the class that turns exceptions from many controllers into one format. The sample for this answer is order 12 with amount 100. The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. If you catch Exception at the top of advice, the specific 404 handler never runs. The success case and the break both belong in the answer.
 :::

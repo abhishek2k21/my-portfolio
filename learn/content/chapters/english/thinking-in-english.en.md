@@ -96,7 +96,6 @@ line: I am locking the door. I need my badge. | Narrate the small action in Engl
 line: I am reading the ticket. The ask is a refund fix. | Use this with a teammate or a manager.
 line: I am crossing the road. The metro is on the left. | Use this outside, with a driver, a shop, or a stranger.
 line: I am heating water. I will eat in ten minutes. | Use this at home, with family or the people you live with.
-line: I am locking the door. I need my badge. | A full paragraph translated in your head stops your mouth. A small line comes straight.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: What is the next small action? | Ask this back so the other person has a turn.
 line: I need my badge. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** When you freeze, that habit is what shows up.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will translate a full Hindi paragraph in my head before every sentence". Keep "I am locking the door. I need my badge".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

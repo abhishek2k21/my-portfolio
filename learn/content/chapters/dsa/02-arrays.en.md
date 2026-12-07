@@ -575,7 +575,7 @@ public class Dsa02I8 {
 - **3. Habits.** These two programs do not teach new syntax.
 - **4. Kadane's algorithm.** Kadane finds the contiguous stretch of an array whose sum is the largest.
 - an index starts at `0`. The total before a range is `pre[L - 1]`, not `pre[L]`. In a rotate, save the last value first, and start the shift from the end.
-- at each index, either add the old sum or start a new stretch here. `best` never falls because a later `cur` got smaller. Do not read `a[0]` on an empty array.
+
 ## Practice Questions
 
 1. On the array `2, 1, 3, 4`, what is `pre[2]`, and which indexes does that sum cover?

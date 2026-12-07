@@ -139,7 +139,7 @@ Do not say "Kindly do the needful on the call.". Say "The decision we need is th
 
 :::speak
 voice: en-US
-line: Can you hear me? | Can you hear me is enough.
+line: Can you hear me is enough.
 line: Could you say that last word again? | Ask for the word.
 line: 10 a.m. India time. | Say the clock time.
 line: The decision we need is the ship date. | Name the decision.
@@ -223,9 +223,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "You are on mute. I will wait". They are on mute. You will wait. Do not embarrass them.
-- **2. How the line is built.** Can you hear me?
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Hello hello am I audible? Hello?" Keep "Can you hear me? If not, I will rejoin".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

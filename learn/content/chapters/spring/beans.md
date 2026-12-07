@@ -1,16 +1,17 @@
 ---
+description: "Bean ka scope aur lifecycle ek chhota example se samjho, kyunki ek shared object aur ek naya object alag behave karte hain."
 title: "Bean scope aur lifecycle"
 slug: beans
 section: spring
-description: "Bean ka scope aur lifecycle order 12 aur amount 100 se samjho, kyunki ek shared object aur ek naya object alag behave karte hain."
+
 tags: [bean, scope, lifecycle]
 ---
 
 ## Introduction
 
-Bean scope aur lifecycle woh rule hai jo backend interview mein zor se bolna chahiye. Bean scope batata hai kitne object banenge, aur lifecycle batati hai object construct hone ke baad use kab hoga aur close kab hoga. Ek tasveer jo madad karti hai: ek cashier poore din counter pe rehta hai, aur har parcel ke liye naya packet liya jata hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Bean scope aur lifecycle woh rule hai jo backend interview mein zor se bolna chahiye. Bean scope batata hai kitne object banenge, aur lifecycle batati hai object construct hone ke baad use kab hoga aur close kab hoga. Ek tasveer jo madad karti hai: ek cashier poore din counter pe rehta hai, aur har parcel ke liye naya packet liya jata hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Singleton scope, Prototype aur request, Lifecycle callbacks, Banane ka order. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: shared bean pe mutable counter ho to do request ek doosre ka count badal deti hain. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Singleton scope, Prototype aur request, Lifecycle callbacks, Banane ka order. Jo edge notes mein rehni chahiye woh yeh hai: shared bean pe mutable counter ho to do request ek doosre ka count badal deti hain. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Singleton scope
 
@@ -20,11 +21,11 @@ Failure mode feature ka hissa hai. Agar singleton pe list ya counter mutate ho, 
 
 ### 1.1 Ek shared instance
 
-Ek shared instance ka matlab yeh hai. Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ki pehli call hit 1 likhti hai, amount 100 wali doosri call hit 2 likhti hai, dono same object pe. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Ek shared instance ka matlab yeh hai. Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ki pehli call hit 1 likhti hai, amount 100 wali doosri call hit 2 likhti hai, dono same object pe. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Agar aap naya object banaoge to counter 1 se shuru hoga, shared counter se nahi. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Ek shared instance poora nahi hota.
 
-Yeh program Ek shared instance ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Ek shared instance ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java ScopeShare.java run
 public class ScopeShare {
@@ -54,7 +55,7 @@ shared 1 2 fresh 1 order 12
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 set kar de shared field pe, to agla order wahi 100 padh sakta hai bhale uska amount alag ho. Is walk ka naam Mutable singleton hai. Mutable singleton woh shared bean hai jiska field request ke dauran badalta hai, isliye agla caller woh change dekh leta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Isliye request ka data method ke local variable mein rakho, singleton field mein nahi, jab tak woh data sach mein global na ho. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Mutable singleton ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Isliye request ka data method ke local variable mein rakho, singleton field mein nahi, jab tak woh data sach mein global na ho. Mutable singleton ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Prototype aur request
 
@@ -64,25 +65,25 @@ Page band karne se pehle break bina dekhe bolo. Request scope ko web request ke 
 
 ### 2.1 Prototype lookup
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Prototype scope ka matlab hai har baar getBean jaisa lookup naya object deta hai, purana share nahi hota. Safe walk mein order 12 aur amount 100 hai. Order 12 ki pehli lookup amount 100 apne object pe rakhti hai, doosri lookup doosre object pe 100 rakhti hai. Yahi Prototype lookup hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Prototype scope ka matlab hai har baar getBean jaisa lookup naya object deta hai, purana share nahi hota. Order 12 ki pehli lookup amount 100 apne object pe rakhti hai, doosri lookup doosre object pe 100 rakhti hai. Yahi Prototype lookup hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Agar prototype bean ko singleton ke constructor mein sirf ek baar inject karoge, to woh naya nahi banta, wahi ek object reh jata hai. Amount 100 ko Prototype lookup ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Request scope
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki request amount 100 ko usi bean pe rakhti hai jab tak response na chala jaye. Right side pe naam Request scope likho. Request scope ka matlab hai ek HTTP request ke andar jitni baar maango, wahi object mile, agle request pe naya bane. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ki request amount 100 ko usi bean pe rakhti hai jab tak response na chala jaye. Right side pe naam Request scope likho. Request scope ka matlab hai ek HTTP request ke andar jitni baar maango, wahi object mile, agle request pe naya bane. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Background thread pe request scope maangna fail hota hai, kyunki us thread pe current request bind nahi hoti. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Request scope samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Background thread pe request scope maangna fail hota hai, kyunki us thread pe current request bind nahi hoti. Good input ke neeche bad input likho.
 
 ## 3. Lifecycle callbacks
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ke bean pe log construct, phir use 100, phir close kehta hai. Is walk ka naam Lifecycle callbacks hai. Lifecycle teen bade stop hain: construct, use, aur close. Close pe resource chhodna hota hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Agar close method exception pe skip ho jaye, to connection pool leak karta hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Lifecycle callbacks ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Agar close method exception pe skip ho jaye, to connection pool leak karta hai. Lifecycle callbacks ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Construct phir use
 
-Reviewer poochta hai ki Construct phir use ek request pe kya badalta hai. Construct ke baad ek init callback chalti hai jisme bean ready hota hai, usse pehle amount use nahi karna chahiye. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka bean construct hota hai, init mein rate load hoti hai, phir amount 100 pe tax nikalta hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Construct phir use ek request pe kya badalta hai. Construct ke baad ek init callback chalti hai jisme bean ready hota hai, usse pehle amount use nahi karna chahiye. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka bean construct hota hai, init mein rate load hoti hai, phir amount 100 pe tax nikalta hai.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Construct phir use ka happy path hai. Phir yeh break lagao: Agar init fail ho aur aap use phir bhi call karo, to amount 100 adhoori rate pe calculate hoga. Dono check boli hui answer mein hone chahiye.
 
@@ -92,7 +93,7 @@ Rule ko ek baar chala kar seekho. Close callback tab chalti hai jab container ba
 
 Failure mode feature ka hissa hai. Sirf object ko null kar dena close nahi hai. Pool tab tak connection rakhega jab tak close call na ho. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Close pe resource kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
-Yeh program Close pe resource ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Close pe resource ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java LifeCycleLog.java run
 public class LifeCycleLog {
@@ -116,15 +117,15 @@ construct use 100 close order 12
 
 ## 4. Banane ka order
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki billing tab banti hai jab tax bean pehle ban chuka ho, taaki amount 100 ke paas rate ho. Right side pe naam Banane ka order likho. Container pehle woh bean banata hai jinpe doosre depend karte hain, phir unke baad wale bean. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ki billing tab banti hai jab tax bean pehle ban chuka ho, taaki amount 100 ke paas rate ho. Right side pe naam Banane ka order likho. Container pehle woh bean banata hai jinpe doosre depend karte hain, phir unke baad wale bean. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Lazy bean pehli request tak nahi banta, isliye startup tez dikhti hai aur pehli call slow ho sakti hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Banane ka order samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Lazy bean pehli request tak nahi banta, isliye startup tez dikhti hai aur pehli call slow ho sakti hai. Good input ke neeche bad input likho.
 
 ### 4.1 Dependency pehle
 
 Shabd aur asar alag karo. Shabd Dependency pehle hai. Creation order dependency se aata hai: jisko koi nahi maangta woh baad mein ban sakta hai, jisko maanga gaya hai woh pehle banta hai. Order 12 se pehle tax bean banta hai, phir billing, phir amount 100 pe method chalti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Agar do bean ek doosre pe depend karein bina clear order ke, to startup circular error degi. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Dependency pehle ko handle karna hai. Naam Dependency pehle ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Agar do bean ek doosre pe depend karein bina clear order ke, to startup circular error degi. Company ka private number mat ghado.
 
 ### 4.2 Lazy bean
 
@@ -138,26 +139,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A singleton means one instance for the whole app, unless you deliberately. | Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao.
-line: A mutable singleton is a shared bean whose field changes during a. | Mutable singleton woh shared bean hai jiska field request ke dauran badalta hai, isliye agla caller woh change dekh leta hai.
-line: Prototype scope means each lookup, such as a getBean style call, returns. | Prototype scope ka matlab hai har baar getBean jaisa lookup naya object deta hai, purana share nahi hota.
-line: Request scope means every lookup inside one HTTP request returns the same. | Request scope ka matlab hai ek HTTP request ke andar jitni baar maango, wahi object mile, agle request pe naya bane.
-line: After construction an init callback runs to make the bean ready, and. | Construct ke baad ek init callback chalti hai jisme bean ready hota hai, usse pehle amount use nahi karna chahiye.
-line: The close callback runs when the container is shutting down, and that. | Close callback tab chalti hai jab container band ho raha ho, aur yahi jagah file ya client ko band karna chahiye.
+line: Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao.
+line: Mutable singleton woh shared bean hai jiska field request ke dauran badalta hai, isliye agla caller woh change dekh leta hai.
+line: Prototype scope ka matlab hai har baar getBean jaisa lookup naya object deta hai, purana share nahi hota.
+line: Request scope ka matlab hai ek HTTP request ke andar jitni baar maango, wahi object mile, agle request pe naya bane.
+line: Construct ke baad ek init callback chalti hai jisme bean ready hota hai, usse pehle amount use nahi karna chahiye.
+line: Close callback tab chalti hai jab container band ho raha ho, aur yahi jagah file ya client ko band karna chahiye.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Singleton scope.** Ek shared instance ka matlab yeh hai. Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ki pehli call hit 1 likhti hai, amount 100 wali doosri call hit 2 likhti hai, dono same object pe. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Prototype aur request.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Prototype scope ka matlab hai har baar getBean jaisa lookup naya object deta hai, purana share nahi hota. Safe walk mein order 12 aur amount 100 hai. Order 12 ki pehli lookup amount 100 apne object pe rakhti hai, doosri lookup doosre object pe 100 rakhti hai. Yahi Prototype lookup hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Lifecycle callbacks.** Reviewer poochta hai ki Construct phir use ek request pe kya badalta hai. Construct ke baad ek init callback chalti hai jisme bean ready hota hai, usse pehle amount use nahi karna chahiye. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka bean construct hota hai, init mein rate load hoti hai, phir amount 100 pe tax nikalta hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Singleton scope.** Ek shared instance ka matlab yeh hai. Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ki pehli call hit 1 likhti hai, amount 100 wali doosri call hit 2 likhti hai, dono same object pe. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Prototype aur request.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Prototype scope ka matlab hai har baar getBean jaisa lookup naya object deta hai, purana share nahi hota. Order 12 ki pehli lookup amount 100 apne object pe rakhti hai, doosri lookup doosre object pe 100 rakhti hai. Yahi Prototype lookup hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Lifecycle callbacks.** Reviewer poochta hai ki Construct phir use ek request pe kya badalta hai. Construct ke baad ek init callback chalti hai jisme bean ready hota hai, usse pehle amount use nahi karna chahiye. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka bean construct hota hai, init mein rate load hoti hai, phir amount 100 pe tax nikalta hai.
 - **4. Banane ka order.** Shabd aur asar alag karo. Shabd Dependency pehle hai. Creation order dependency se aata hai: jisko koi nahi maangta woh baad mein ban sakta hai, jisko maanga gaya hai woh pehle banta hai. Order 12 se pehle tax bean banta hai, phir billing, phir amount 100 pe method chalti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Agar aap naya object banaoge to counter 1 se shuru hoga, shared counter se nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Ek shared instance ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao. Sample: Order 12 ki pehli call hit 1 likhti hai, amount 100 wali doosri call hit 2 likhti hai, dono same object pe.
@@ -237,22 +239,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Bean scope aur lifecycle pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Zomato ka koi private number mat likhna.
+Bean scope aur lifecycle pe ek chhota note likho. Kam se kam char line hon, aur Zomato ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Prototype lookup kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Prototype scope ka matlab hai har baar getBean jaisa lookup naya object deta hai, purana share nahi hota. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki pehli lookup amount 100 apne object pe rakhti hai, doosri lookup doosre object pe 100 rakhti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Prototype scope ka matlab hai har baar getBean jaisa lookup naya object deta hai, purana share nahi hota. Order 12 ki pehli lookup amount 100 apne object pe rakhti hai, doosri lookup doosre object pe 100 rakhti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Agar prototype bean ko singleton ke constructor mein sirf ek baar inject karoge, to woh naya nahi banta, wahi ek object reh jata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Request scope ko order 12 aur amount 100 pe kaise dry-run karoge?
+Request scope ko ek chhota example pe kaise dry-run karoge?
 ---
-Request scope ka matlab hai ek HTTP request ke andar jitni baar maango, wahi object mile, agle request pe naya bane. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki request amount 100 ko usi bean pe rakhti hai jab tak response na chala jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Request scope ka matlab hai ek HTTP request ke andar jitni baar maango, wahi object mile, agle request pe naya bane. Order 12 ki request amount 100 ko usi bean pe rakhti hai jab tak response na chala jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Background thread pe request scope maangna fail hota hai, kyunki us thread pe current request bind nahi hoti. Happy path aur break dono chahiye.
 :::
@@ -260,7 +262,7 @@ Boundary alag se bolo. Background thread pe request scope maangna fail hota hai,
 :::qa
 Agar team Construct phir use ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Construct ke baad ek init callback chalti hai jisme bean ready hota hai, usse pehle amount use nahi karna chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka bean construct hota hai, init mein rate load hoti hai, phir amount 100 pe tax nikalta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Construct ke baad ek init callback chalti hai jisme bean ready hota hai, usse pehle amount use nahi karna chahiye. Order 12 ka bean construct hota hai, init mein rate load hoti hai, phir amount 100 pe tax nikalta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Agar init fail ho aur aap use phir bhi call karo, to amount 100 adhoori rate pe calculate hoga. Happy path aur break dono chahiye.
 :::
@@ -268,7 +270,7 @@ Boundary alag se bolo. Agar init fail ho aur aap use phir bhi call karo, to amou
 :::qa
 Close pe resource ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Close callback tab chalti hai jab container band ho raha ho, aur yahi jagah file ya client ko band karna chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 use hone ke baad log mein close aata hai, iska matlab resource wapas ho chuka hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Close callback tab chalti hai jab container band ho raha ho, aur yahi jagah file ya client ko band karna chahiye. Order 12 amount 100 use hone ke baad log mein close aata hai, iska matlab resource wapas ho chuka hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Sirf object ko null kar dena close nahi hai. Pool tab tak connection rakhega jab tak close call na ho. Happy path aur break dono chahiye.
 :::
@@ -276,7 +278,7 @@ Boundary alag se bolo. Sirf object ko null kar dena close nahi hai. Pool tab tak
 :::qa
 Ek shared instance samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki pehli call hit 1 likhti hai, amount 100 wali doosri call hit 2 likhti hai, dono same object pe. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Singleton ka matlab hai poori app ke liye ek instance, jab tak aap khud naya object na banao. Order 12 ki pehli call hit 1 likhti hai, amount 100 wali doosri call hit 2 likhti hai, dono same object pe. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Agar aap naya object banaoge to counter 1 se shuru hoga, shared counter se nahi. Happy path aur break dono chahiye.
 :::
@@ -284,7 +286,7 @@ Boundary alag se bolo. Agar aap naya object banaoge to counter 1 se shuru hoga, 
 :::qa
 Mutable singleton ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Mutable singleton woh shared bean hai jiska field request ke dauran badalta hai, isliye agla caller woh change dekh leta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 set kar de shared field pe, to agla order wahi 100 padh sakta hai bhale uska amount alag ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Mutable singleton woh shared bean hai jiska field request ke dauran badalta hai, isliye agla caller woh change dekh leta hai. Order 12 amount 100 set kar de shared field pe, to agla order wahi 100 padh sakta hai bhale uska amount alag ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Isliye request ka data method ke local variable mein rakho, singleton field mein nahi, jab tak woh data sach mein global na ho. Happy path aur break dono chahiye.
 :::

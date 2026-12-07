@@ -172,6 +172,7 @@ An instance `synchronized` method takes a different lock, the `this` of that obj
 - **3. Shared data.** Two threads can do these three steps at the same time.
 - a new thread is created by start, not by run. Wait for the finish with join. Never call Thread.stop.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. How is a thread different from a process? Why does `count` look like one variable to two threads?

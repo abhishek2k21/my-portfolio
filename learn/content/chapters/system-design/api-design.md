@@ -138,10 +138,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 3 2 1. | Pehla checkpoint 3 2 1 print karta hai.
-line: The second checkpoint prints 2. | Doosra checkpoint 2 print karta hai.
-line: A resource is a noun the client can point at. The status code says what to do next. | Resource ek noun hai jise client point kar sake. Status code batata hai agla kya karna hai.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 3 2 1 print karta hai.
+line: Doosra checkpoint 2 print karta hai.
+line: Resource ek noun hai jise client point kar sake. Status code batata hai agla kya karna hai.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for Myntra. | Main Myntra ka andar ka number invent nahi karunga.
 :::
 
@@ -151,8 +151,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Resource aur method.** API ko resources ki tarah design karo, nouns jaise /orders/12, aur HTTP method ko verb ki tarah use karo. GET padhta hai, POST banata hai, PUT replace karta hai. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Error body bataye ki client agla kya kar sakta hai. URL mein secret mat daalo, kyunki logs use rakh lete hain. Lists ko page size chahiye. Idempotency, matlab retry kaam do baar na kare, un writes pe hai jinhe client dohra sakta hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Myntra ka dashboard dekh liya. Ek system jaise Myntra order ko /orders/12 pe rakh sakta hai aur items ki list uske neeche.
 - **2. Status class.** Codes 200, 201, 400, 404, 500, aur 200 hain. Teen 2xx hain, do 4xx hain, aur ek 5xx hai. Print 3 2 1 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Id wale paths.** Paths /orders/12 aur /orders/12/items dono mein numeric id 12 hai. /health mein nahi. Count 2 hai. Is trace ko pehle program ke output 3 2 1 se mat jodo jab tak units same na hon. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** Resources nouns hain. 2xx success hai, 4xx client hai, 5xx server hai. In teen paths mein se do mein numeric id hai. Is line mein definition aur number dono hain. API ko resources ki tarah design karo, nouns jaise /orders/12, aur HTTP method ko verb ki tarah use karo. GET padhta hai, POST banata hai, PUT replace karta hai. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Error body bataye ki client agla kya kar sakta hai. URL mein secret mat daalo, kyunki logs use rakh lete hain. Lists ko page size chahiye. Idempotency, matlab retry kaam do baar na kare, un writes pe hai jinhe client dohra sakta hai.
+- **3. Id wale paths.** Paths /orders/12 aur /orders/12/items dono mein numeric id 12 hai. /health mein nahi. Count 2 hai. Is trace ko pehle program ke output 3 2 1 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** Resources nouns hain. 2xx success hai, 4xx client hai, 5xx server hai. In teen paths mein se do mein numeric id hai. Is line mein definition aur number dono hain. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Lists ko page size chahiye.
+- **5. Edge.** Code 301 is program mein nahi ginta, kyunki woh 2xx, 4xx, ya 5xx nahi hai.
 
 ## Practice Questions
 

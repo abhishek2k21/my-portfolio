@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Foundation speaker yeh kar sakta hai: apna intro, abhi kya ho raha hai, kal kya hua, ek sawal, ek order, aur ek destination.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will read the model answer and then repeat it" mat bolo. "I will speak first, then open the model" bolo.
+- **5. Edge.** Agar aap sirf naam bolo aur kaam chhod do, to intro adhura hai. Kaam ki ek line wapas lao.
 
 ## Practice Questions
 

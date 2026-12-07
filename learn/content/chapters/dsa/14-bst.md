@@ -689,7 +689,7 @@ public class Dsa14I7 {
 - **3. Inorder and minimum.** Inorder wahi walk hai jo pichhle chapter mein thi: pehle left, phir node, phir right.
 - **4. Delete.** Insert aur search ke baad teesra kaam delete hai.
 - chhota key left jaata hai. Jo chhota nahi, woh right jaata hai. Rule har node pe hai, sirf root pe nahi. Pehla insert root ban kar rehta hai.
-- leaf ki jagah null. Ek child upar aa jaata hai. Do children pe right ka minimum value copy hoti hai, phir woh successor delete hota hai. Missing key line nahi badalti. Time `O(h)`.
+
 ## Practice Questions
 
 1. `5, 2, 8, 1` insert ke baad 8 kis node ka child hai, aur kyun?

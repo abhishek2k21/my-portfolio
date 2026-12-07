@@ -145,6 +145,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Bounds.** HPA lagne ke baad aap kubectl scale karo to HPA thodi der mein apna number wapas likh deta hai. Dono owners mat banao. Ya file mein replicas HPA ke hawale, ya manual. Deployment YAML mein replicas tab bhi ho sakta hai, lekin HPA use overwrite karega. Git mein min aur max source of truth rakho. replicas ko comment se likho ki HPA own karta hai, taaki reviewer scale na kare. Sample HPA file alag hai.
 - **3. File.** Galat name pe HPA kisi ko scale nahi karta aur condition mein fail dikhta hai. describe hpa events padho. AbleToScale false ho sakta hai. Target exist kare yeh pehla check hai. Phir metrics. Phir bounds. Teen checks. Sample menu-api Deployment se match karta hai. Doosri file ke bina HPA akela kuch nahi karta. Dono apply karo.
 - **4. Kya expect na karo.** HPA capacity badhata hai, bug nahi theek karta. Leak CPU khaaye to aap max tak scale karoge aur phir ScalingLimited. Paise badhenge, bug rahega. Pehle profile, phir HPA. Interview mein yeh bolo. Autoscaler ko architect ka substitute mat banao. Woh ek controller hai jo ek metric dekhta hai. Metric galat ho to controller galat kaam sahi tarah karega.
+- **5. Edge.** Memory scale down mushkil hai kyunki process memory nahi chhodta.
 
 ## Practice Questions
 

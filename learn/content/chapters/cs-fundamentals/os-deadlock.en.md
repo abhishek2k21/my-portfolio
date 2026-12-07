@@ -145,6 +145,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Four conditions.** Coffman's four conditions are treated as necessary for deadlock. Mutual exclusion: one thread at a time on the resource. Hold and wait: hold one lock and ask for another. No preemption: the OS does not steal the lock and give it away. Circular wait: a cycle. CoffmanCheckDemo sets all four true and prints deadlock possible=true. This is an AND. One false, the whole thing is false. The program multiplies booleans. There is no scheduler.
 - **3. The banker's name.** The banker's algorithm is avoidance. Each thread states its maximum in advance. The OS gives a lock only when some safe sequence remains, in which everyone can take their max and finish. Unsafe does not mean deadlock now. It means it can happen later. This is more expensive than ordering, and the maximum must be true. A wrong max is a wrong safe. We did not run the numbers. The name and the difference are enough. In an interview, do not build the matrix until someone asks.
 - **4. Do not run a hang.** A lesson program must terminate. A deadlock demo that sticks is not a demo. It is a bug. That is why these are strings. You are looking at a figure. When you write synchronized yourself, keep the order the same so a test does not need a timeout. If a test sometimes sticks, the order is broken. Do not call a flaky hang a race. Call it the smell of a deadlock.
+- **5. Edge.** Real synchronized in this order would stick.
 
 ## Practice Questions
 

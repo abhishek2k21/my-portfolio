@@ -235,7 +235,7 @@ SQL ab bhi many-to-many reporting aur strict constraints par jeetta hai. Many-to
 - **3. CRUD and query operators.** CRUD ka matlab hai create, read, update, delete.
 - **4. Aggregation pipeline.** Aggregation pipeline stages ki ordered array hai.
 - **5. Indexes, and when SQL still wins.** Index ek side structure hai jo field value se documents tak le jaata hai.
-- items jo order ke saath padhe jaate hain, unhe embed karo. Shared user ko reference karo. `$set` baaki fields nahi mitata. Compound index ko leading field chahiye. `$lookup` foreign key nahi banata.
+
 ## Practice Questions
 
 1. Document aur row mein kya farak hai, aur collection aur table mein kya farak hai?

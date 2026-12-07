@@ -96,7 +96,6 @@ line: The word I want is the paper that proves I paid. | Jo shabd nahi aa raha, 
 line: I am looking at the ticket. The ask is a refund. | Ticket dekh raha hoon. Ask refund hai.
 line: I am at the gate. I need a cab. | Gate pe hoon. Cab chahiye.
 line: I am heating water. Tea in five minutes. | Paani garam. Paanch minute mein chai.
-line: The word I want is the paper that proves I paid. | Poora thought translate hote hote turn chala jaata hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: What is the next small action? | Agla chhota kaam kya hai?
 line: I need the logs. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Jo saamne hai uska naam English mein: door, badge, red build.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will translate the whole thought and then speak" mat bolo. "The word I want is the paper that proves I paid" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

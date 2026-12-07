@@ -136,7 +136,7 @@ voice: en-US
 line: I read the body by key, not as one big string. | Body ko key se padhta hoon, ek badi string ki tarah nahi.
 line: fail expected 201 actual 400 is a clear line. | fail expected 201 actual 400 seedhi line hai.
 line: I skip the body when the status is not success. | Status success na ho to body skip karta hoon.
-line: Missing means the key is gone. | Missing ka matlab key gayab hai.
+line: Missing ka matlab key gayab hai.
 line: This parser is direct Java, not a library act. | Yeh parser seedha Java hai, library ka natak nahi.
 line: I do not paste a live response into the report. | Live response report mein paste nahi karta.
 :::
@@ -149,6 +149,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Dono saath.** Order: status, phir key, phir value. Status 400 ho to body ka HTML missing key jaisa dikhega. Aap skip likho. Postman chapter yahi kehta tha. Flipkart jaisi 500 page HTML hoti hogi. Aap use JSON mat samjho. StatusMatch pehle chalao. Pass ho to BodyCheck. Name missing tab meaningful hai jab status 200 ya 201 ho. Warna missing ek jhoothi kahani hai. Report mein likho skipped body because status 400. Skip fail nahi hai.
 - **3. Report format.** Style ek rakho. pass 201. fail expected 201 actual 400. skipped body because status 400. Build lesson-42 notebook mein, program mein nahi, taaki output chhota rahe. Flipkart ka build number nahi. Log ek style padh kar tez hote hain. Do styles mein woh translate karte rehte hain. Aap team ko ek format do. Yahan format program ka hai. Aap usi ko apne notes mein copy karo. Naya adjective mat jodo. OK ki jagah pass. BAD ki jagah fail. Do shabd poori track mein kaafi hain.
 - **4. Aage header.** Agle chapter mein header hai. Status aur body ke baad header isliye kyunki 401 aksar header se hota hai, body se nahi. Flipkart jaisi API token maangti hogi. Aap demo-token use karoge. Real key nahi. Parser yahan header nahi padhta. Alag program padhega. Aap order yaad rakho: status, body, header jab 401 ho. 401 pe body skip, header check. 201 pe header assume mat karo pass. Header ka apna assert hai.
+- **5. Edge.** missing tab meaningful hai jab status success ho.
 
 ## Practice Questions
 

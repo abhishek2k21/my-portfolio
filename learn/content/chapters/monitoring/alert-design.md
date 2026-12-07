@@ -123,8 +123,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Symptom first.** Checkout errors high ek symptom hai. Disk full ek cause ho sakta hai, lekin disk full hamesha user ko nahi dikhta. Pehle SLI ke kareeb ka alert likho. CPU page aksar noisy hota hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 - **2. for and threshold.** Bina for ke ek scrape ka spike page bhej deta hai aur agle minute resolved. Log mein alert storm hota hai. for us storm ko kam karta hai. 10m lesson hai. 2m ya 15m aap choose kar sakte ho. Measured flap count nahi hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho.
-- **3. What the rule is not.** YAML rule ka shape hai. Fire tab hota hai jab Prometheus condition true dekhe. Yahan Prometheus nahi chala. Isliye fire count 0 bhi nahi likha, kyunki 0 bhi reading hoti. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the YAML.** Padho: alert name, expr string, for 10m, label severity page, annotation summary. Example output not fired kehta hai aur 5 ko lesson threshold kehta hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. What the rule is not.** YAML rule ka shape hai. Fire tab hota hai jab Prometheus condition true dekhe. Yahan Prometheus nahi chala. Isliye fire count 0 bhi nahi likha, kyunki 0 bhi reading hoti. SLI measurement hai. SLO target hai. Dono ko ek mat bolo.
+- **4. Read the YAML.** Padho: alert name, expr string, for 10m, label severity page, annotation summary. Example output not fired kehta hai aur 5 ko lesson threshold kehta hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho.
+- **5. Edge.** Summary mein kahan dekho likho.
 
 ## Practice Questions
 

@@ -1,16 +1,17 @@
 ---
+description: "Virtual threads aur CompletableFuture ko ek chhota example se samjho, kyunki join ab bhi chahiye aur future ka result tabhi pakka hai jab woh complete ho."
 title: "Virtual threads aur CompletableFuture"
 slug: virtual-threads-and-futures
 section: java-concurrency
-description: "Virtual threads aur CompletableFuture ko order 12 aur amount 100 se samjho, kyunki join ab bhi chahiye aur future ka result tabhi pakka hai jab woh complete ho."
+
 tags: [virtual-threads, completablefuture, join]
 ---
 
 ## Introduction
 
-Virtual threads aur CompletableFuture woh rule hai jo backend interview mein zor se bolna chahiye. Virtual thread Java 21 ka halka thread hai jo carrier platform thread pe chalta hai. CompletableFuture ek result hai jo baad mein ready ho sakta hai aur uspe aage ka kaam jud sakta hai. Ek tasveer jo madad karti hai: ek chhota token counter pe kaam likhwa deta hai, lekin aap tab tak receipt nahi padhte jab tak token complete na ho. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Virtual threads aur CompletableFuture woh rule hai jo backend interview mein zor se bolna chahiye. Virtual thread Java 21 ka halka thread hai jo carrier platform thread pe chalta hai. CompletableFuture ek result hai jo baad mein ready ho sakta hai aur uspe aage ka kaam jud sakta hai. Ek tasveer jo madad karti hai: ek chhota token counter pe kaam likhwa deta hai, lekin aap tab tak receipt nahi padhte jab tak token complete na ho. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Platform aur virtual, Join ab bhi, CompletableFuture, CPU aur IO. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: virtual thread ko join na karo to main amount 100 se pehle print kar sakta hai. CPU heavy kaam ke liye hazaar virtual threads fayda nahi dete. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Platform aur virtual, Join ab bhi, CompletableFuture, CPU aur IO. Jo edge notes mein rehni chahiye woh yeh hai: virtual thread ko join na karo to main amount 100 se pehle print kar sakta hai. CPU heavy kaam ke liye hazaar virtual threads fayda nahi dete. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Platform aur virtual
 
@@ -20,17 +21,17 @@ Failure mode feature ka hissa hai. Blocking call virtual thread pe sasti hai. La
 
 ### 1.1 OS thread
 
-OS thread ka matlab yeh hai. Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+OS thread ka matlab yeh hai. Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se OS thread poora nahi hota. Naam OS thread ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se OS thread poora nahi hota.
 
 ### 1.2 Halka thread
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 likhne wala virtual thread join ke baad hi main ko number deta hai. Is walk ka naam Halka thread hai. Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. synchronized ke andar lamba block carrier ko pin kar sakta hai. Chhota lock rakho. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Halka thread ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. synchronized ke andar lamba block carrier ko pin kar sakta hai. Chhota lock rakho. Halka thread ko edge ke bina chhodna nahi chahiye.
 
-Yeh program Halka thread ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Halka thread ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java VirtualAmount.java run
 public class VirtualAmount {
@@ -54,31 +55,31 @@ order 12 amount 100
 
 Ek hi order ki kahani rakho. Virtual hone se join ki zaroorat nahi mit-ti. Start ab bhi turant return hota hai. Hisaab ya status check zor se bolo. Bina join ke order 12 amount 100 se pehle 0 print ho sakta hai. Amount 100 wala yeh concrete line hi Join ab bhi padhne ka matlab hai.
 
-Page band karne se pehle break bina dekhe bolo. Daemon jaisa behavior assume mat karo. Join likho jab result chahiye. Phir success sample dobara bolo: order 12, amount 100, naam Join ab bhi. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye. Naam Join ab bhi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Page band karne se pehle break bina dekhe bolo. Daemon jaisa behavior assume mat karo. Join likho jab result chahiye. Phir success sample dobara bolo: order 12, amount 100, naam Join ab bhi. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 start phir bhi jaldi
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 join ke baad padho. Yahi start phir bhi jaldi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Order 12 amount 100 join ke baad padho. Yahi start phir bhi jaldi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Sleep se virtual thread ko bhi order mat dena. Woh flaky test banega. Amount 100 ko start phir bhi jaldi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam start phir bhi jaldi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Sleep se virtual thread ko bhi order mat dena. Woh flaky test banega. Amount 100 ko start phir bhi jaldi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Result ke baad print
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki line amount 100 tabhi stable hai jab join return kar chuka ho. Right side pe naam Result ke baad print likho. Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ki line amount 100 tabhi stable hai jab join return kar chuka ho. Right side pe naam Result ke baad print likho. Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Future ho to join ki jagah future ka join ya get use kar sakte ho, dono wait hain. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Result ke baad print samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Future ho to join ki jagah future ka join ya get use kar sakte ho, dono wait hain. Good input ke neeche bad input likho.
 
 ## 3. CompletableFuture
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Id 12 pe thenApply amount 100 return karta hai. Is walk ka naam CompletableFuture hai. CompletableFuture result ka dabba hai. completedFuture pehle se bhara hota hai. thenApply agli calculation lagata hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. supplyAsync common pool use karta hai. Use band karne ka tarika alag hai, isliye yahan completed future se demo hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. CompletableFuture ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. supplyAsync common pool use karta hai. Use band karne ka tarika alag hai, isliye yahan completed future se demo hai. CompletableFuture ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Pehle se complete
 
-Reviewer poochta hai ki Pehle se complete ek request pe kya badalta hai. completedFuture mein result pehle se hai. join block nahi karta. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 turant mil jata hai kyunki future complete hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Pehle se complete ek request pe kya badalta hai. completedFuture mein result pehle se hai. join block nahi karta. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 turant mil jata hai kyunki future complete hai.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Pehle se complete ka happy path hai. Phir yeh break lagao: Khali future pe join hamesha ruk sakta hai. Use complete karna ya timeout dena mat bhoolna. Dono check boli hui answer mein hone chahiye. Naam Pehle se complete ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Pehle se complete ka happy path hai. Phir yeh break lagao: Khali future pe join hamesha ruk sakta hai. Use complete karna ya timeout dena mat bhoolna. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 thenApply
 
@@ -86,7 +87,7 @@ Rule ko ek baar chala kar seekho. thenApply pichhla result lekar naya result ban
 
 Failure mode feature ka hissa hai. thenApply ke andar exception future ko complete exceptionally kar deti hai. join use phenkega. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe thenApply kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
-Yeh program thenApply ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program thenApply ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java CompletedAmount.java run
 public class CompletedAmount {
@@ -108,15 +109,15 @@ order 12 amount 100
 
 ## 4. CPU aur IO
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ka chhota hisaab ek thread pe kaafi hai. Hazaar virtual threads use tez nahi banate. Right side pe naam CPU aur IO likho. IO wait pe virtual thread achha hai kyunki carrier doosra kaam kar sakta hai. CPU pe virtual thread magic nahi karta. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 ka chhota hisaab ek thread pe kaafi hai. Hazaar virtual threads use tez nahi banate. Right side pe naam CPU aur IO likho. IO wait pe virtual thread achha hai kyunki carrier doosra kaam kar sakta hai. CPU pe virtual thread magic nahi karta. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Common pool pe blocking task daalna platform threads ko bhar deta hai. Alag pool ya virtual thread socho. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap CPU aur IO samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Common pool pe blocking task daalna platform threads ko bhar deta hai. Alag pool ya virtual thread socho. Good input ke neeche bad input likho.
 
 ### 4.1 IO pe virtual
 
 Shabd aur asar alag karo. Shabd IO pe virtual hai. Database ya HTTP ka wait virtual thread pe sasta hai kyunki OS thread ek kaam pe atka nahi rehta. Order 12 amount 100 ki remote call virtual thread pe wait kar sakti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Timeout phir bhi lagao. Virtual thread infinite wait ko theek nahi karta. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo IO pe virtual ko handle karna hai. Naam IO pe virtual ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Timeout phir bhi lagao. Virtual thread infinite wait ko theek nahi karta. Company ka private number mat ghado.
 
 ### 4.2 CPU pe chhota pool
 
@@ -130,26 +131,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A platform thread has its own OS identity Creating a great many. | Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai.
-line: When a virtual thread blocks, it can leave the carrier so another. | Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale.
-line: The contract of start is the same on a virtual thread: the. | start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua.
-line: Put the print after the side effect Let the writer finish first. | Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do.
-line: In a completedFuture the result is already there join does not block. | completedFuture mein result pehle se hai. join block nahi karta.
-line: thenApply takes the previous result and builds a new result It returns. | thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai.
+line: Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai.
+line: Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale.
+line: start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua.
+line: Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do.
+line: completedFuture mein result pehle se hai. join block nahi karta.
+line: thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Platform aur virtual.** OS thread ka matlab yeh hai. Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Join ab bhi.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 join ke baad padho. Yahi start phir bhi jaldi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. CompletableFuture.** Reviewer poochta hai ki Pehle se complete ek request pe kya badalta hai. completedFuture mein result pehle se hai. join block nahi karta. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 turant mil jata hai kyunki future complete hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Platform aur virtual.** OS thread ka matlab yeh hai. Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Join ab bhi.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Order 12 amount 100 join ke baad padho. Yahi start phir bhi jaldi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. CompletableFuture.** Reviewer poochta hai ki Pehle se complete ek request pe kya badalta hai. completedFuture mein result pehle se hai. join block nahi karta. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 turant mil jata hai kyunki future complete hai.
 - **4. CPU aur IO.** Shabd aur asar alag karo. Shabd IO pe virtual hai. Database ya HTTP ka wait virtual thread pe sasta hai kyunki OS thread ek kaam pe atka nahi rehta. Order 12 amount 100 ki remote call virtual thread pe wait kar sakti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. OS thread ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Sample: Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi.
@@ -229,22 +231,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Virtual threads aur CompletableFuture pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Netflix ka koi private number mat likhna.
+Virtual threads aur CompletableFuture pe ek chhota note likho. Kam se kam char line hon, aur Netflix ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 start phir bhi jaldi kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 join ke baad padho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+start ka contract virtual thread pe bhi wahi hai: kaam schedule hua, khatam nahi hua. Order 12 amount 100 join ke baad padho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Sleep se virtual thread ko bhi order mat dena. Woh flaky test banega. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Result ke baad print ko order 12 aur amount 100 pe kaise dry-run karoge?
+Result ke baad print ko ek chhota example pe kaise dry-run karoge?
 ---
-Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki line amount 100 tabhi stable hai jab join return kar chuka ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Print ko side effect se baad mein rakho. Pehle writer ko khatam hone do. Order 12 ki line amount 100 tabhi stable hai jab join return kar chuka ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Future ho to join ki jagah future ka join ya get use kar sakte ho, dono wait hain. Happy path aur break dono chahiye.
 :::
@@ -252,7 +254,7 @@ Boundary alag se bolo. Future ho to join ki jagah future ka join ya get use kar 
 :::qa
 Agar team Pehle se complete ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-completedFuture mein result pehle se hai. join block nahi karta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 turant mil jata hai kyunki future complete hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+completedFuture mein result pehle se hai. join block nahi karta. Order 12 amount 100 turant mil jata hai kyunki future complete hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Khali future pe join hamesha ruk sakta hai. Use complete karna ya timeout dena mat bhoolna. Happy path aur break dono chahiye.
 :::
@@ -260,7 +262,7 @@ Boundary alag se bolo. Khali future pe join hamesha ruk sakta hai. Use complete 
 :::qa
 thenApply ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai. Is sawal ka sample order 12 aur amount 100 hai. Id 12 hone pe amount 100 aata hai, warna 0. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+thenApply pichhla result lekar naya result banata hai. Woh naya future deta hai. Id 12 hone pe amount 100 aata hai, warna 0. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. thenApply ke andar exception future ko complete exceptionally kar deti hai. join use phenkega. Happy path aur break dono chahiye.
 :::
@@ -268,7 +270,7 @@ Boundary alag se bolo. thenApply ke andar exception future ko complete exception
 :::qa
 OS thread samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Platform thread ki apni OS identity hoti hai. Bahut saare banana mehnga hai. Order 12 amount 100 ke liye hazaar platform threads banana fayda nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Pool size ko CPU count ke aas paas rakho jab kaam calculation ho. Happy path aur break dono chahiye.
 :::
@@ -276,7 +278,7 @@ Boundary alag se bolo. Pool size ko CPU count ke aas paas rakho jab kaam calcula
 :::qa
 Halka thread ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 likhne wala virtual thread join ke baad hi main ko number deta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Virtual thread block hone pe carrier ko chhod sakta hai, taaki doosra virtual thread us carrier pe chale. Order 12 amount 100 likhne wala virtual thread join ke baad hi main ko number deta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. synchronized ke andar lamba block carrier ko pin kar sakta hai. Chhota lock rakho. Happy path aur break dono chahiye.
 :::

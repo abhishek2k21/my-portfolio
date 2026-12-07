@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Headline: SDET, checkout and API tests, Pune. | Headline: SDET, checkout aur API tests, Pune. Seeking opportunities khali hai.
+line: Headline: SDET, checkout aur API tests, Pune. Seeking opportunities khali hai.
 line: I will not paste the whole resume into About. | Poora resume About mein nahi daalunga.
 line: The headline fits in one line on a phone. | Headline phone pe ek line mein aati hai.
 line: I will rewrite the headline tonight and stop. | Aaj raat headline likh ke ruk jaunga.
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** About: role, ek result, ab kya dhoondh rahe ho.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Seeking opportunities in a reputed organisation" mat bolo. "SDET. Checkout and API tests. Pune. Open to product companies" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

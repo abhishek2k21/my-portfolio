@@ -2,15 +2,15 @@
 title: "Async work"
 slug: async
 section: spring
-description: "Learn async work by tracing order 12 and amount 100, where the caller gets an answer now and slow work runs on a worker."
+description: "Learn async work where the caller gets an answer now and slow work runs on a worker."
 tags: [async, executor, accepted]
 ---
 
 ## Introduction
 
-Async work is a rule you should be able to say out loud in a backend interview. Async means the method runs on a worker that is not the caller thread, and the caller gets control back immediately. A picture that helps: the counter hands you a token, the receipt prints later, and the line does not wait there. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Async work is a rule you should be able to say out loud in a backend interview. Async means the method runs on a worker that is not the caller thread, and the caller gets control back immediately. A picture that helps: the counter hands you a token, the receipt prints later, and the line does not wait there. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: The async idea, The pool, The result, and What not to make async. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: without a bounded pool, workers keep growing and the process either stalls or runs out of memory. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: The async idea, The pool, The result, and What not to make async. The edge case that should stay in your notes is this: without a bounded pool, workers keep growing and the process either stalls or runs out of memory. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. The async idea
 
@@ -20,7 +20,7 @@ The failure mode is part of the feature. An exception on the worker is invisible
 
 ### 1.1 Return to the caller
 
-Return to the caller means this in plain words. Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The request for order 12 and amount 100 can return before the mail finishes. If you cannot recompute that by hand, the definition is still foggy.
+Return to the caller means this in plain words. Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Return to the caller is the case people skip. If the caller still calls future get, the flow becomes sync again and the async benefit is gone. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
@@ -38,17 +38,17 @@ Before you close the page, say the break without looking. When the pool is full,
 
 ### 2.1 A bounded pool
 
-Read this as a bug you want to prevent. A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. The safe walk uses order 12 and amount 100. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. That is A bounded pool with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. That is A bounded pool with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. An unlimited queue can still run out of memory. Cap the queue size too. Keep amount 100 as the good input for A bounded pool, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 A named pool
 
-Picture a whiteboard. On the left write order 12 and amount 100. Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate. On the right write the name A named pool. A named pool gives different work its own workers, so a crowd of mail does not block payment. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate. On the right write the name A named pool. A named pool gives different work its own workers, so a crowd of mail does not block payment. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If mail and payment share one common pool, slow mail will delay payment. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain A named pool. Keep the name A named pool tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. If mail and payment share one common pool, slow mail will delay payment. Write the bad input under the good one.
 
-This program shows A named pool with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows A named pool with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java AsyncMailWait.java run
 public class AsyncMailWait {
@@ -77,11 +77,11 @@ Now break the sample on purpose. If a failure after 202 stays hidden, the user t
 
 ### 3.1 202 accepted
 
-A reviewer asks what 202 accepted changes for a single request. 202 tells the client the request is queued. It is not a 200 that means complete. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 returns 202 when the mail is sent later. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what 202 accepted changes for a single request. 202 tells the client the request is queued. It is not a 200 that means complete. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 returns 202 when the mail is sent later.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of 202 accepted. Then apply this break: Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. Both checks belong in the spoken answer. Keep the name 202 accepted tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of 202 accepted. Then apply this break: Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. Both checks belong in the spoken answer.
 
-This program shows 202 accepted with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows 202 accepted with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java AsyncAccepted.java run
 public class AsyncAccepted {
@@ -101,21 +101,21 @@ public class AsyncAccepted {
 
 ### 3.2 Failure later
 
-Learn the rule by executing it once. A later failure does not enter the HTTP response, because the response has already left. The execution is small on purpose: order 12, amount 100. If mail for order 12 and amount 100 fails, the 202 has already gone. Write the status somewhere else. After that execution, Failure later is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. A later failure does not enter the HTTP response, because the response has already left. The execution is small on purpose: order 12, amount 100. Write the status somewhere else. After that execution, Failure later is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. If you describe only the green case, a reviewer will ask what Failure later does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. What not to make async
 
-Picture a whiteboard. On the left write order 12 and amount 100. The payment result for order 12 and amount 100 is needed now. The mail can happen later. On the right write the name What not to make async. Do not make async the answer the user is watching on the screen right now. Make async the part that can happen later. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. The mail can happen later. On the right write the name What not to make async. Do not make async the answer the user is watching on the screen right now. Make async the part that can happen later. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. An async payment shows the user success, and the money fails later. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain What not to make async. Keep the name What not to make async tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. An async payment shows the user success, and the money fails later. Write the bad input under the good one.
 
 ### 4.1 The payment the user is watching
 
-Separate the word from the effect. The word is The payment the user is watching. The effect on the sample is next. The result the user is waiting for should stay synchronous, so the screen tells the truth. The payment answer for order 12 and amount 100 is needed now. A 202 is not enough. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is The payment the user is watching. The effect on the sample is next. The result the user is waiting for should stay synchronous, so the screen tells the truth. A 202 is not enough.
 
-Put the boundary next to the result. Still set a timeout. Synchronous does not mean waiting forever. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that The payment the user is watching must handle.
+Put the boundary next to the result. Still set a timeout. Synchronous does not mean waiting forever. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Mail that can wait
 
@@ -129,33 +129,34 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Giving control back to the caller is the point of async The. | Giving control back to the caller is the point of async. The caller does not wait for the worker to finish.
-line: The work happens on another thread Shared mutable data is not safe. | The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it.
-line: A bounded pool means the worker count is fixed Extra work waits. | A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected.
-line: A named pool gives different work its own workers, so a crowd. | A named pool gives different work its own workers, so a crowd of mail does not block payment.
-line: 202 tells the client the request is queued It is not a. | 202 tells the client the request is queued. It is not a 200 that means complete.
-line: A later failure does not enter the HTTP response, because the response. | A later failure does not enter the HTTP response, because the response has already left.
+line: Giving control back to the caller is the point of async. The caller does not wait for the worker to finish.
+line: The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it.
+line: A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected.
+line: A named pool gives different work its own workers, so a crowd of mail does not block payment.
+line: 202 tells the client the request is queued. It is not a 200 that means complete.
+line: A later failure does not enter the HTTP response, because the response has already left.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. The async idea.** Return to the caller means this in plain words. Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The request for order 12 and amount 100 can return before the mail finishes. If you cannot recompute that by hand, the definition is still foggy.
-- **2. The pool.** Read this as a bug you want to prevent. A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. The safe walk uses order 12 and amount 100. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. That is A bounded pool with the numbers still visible, not a definition floating alone.
-- **3. The result.** A reviewer asks what 202 accepted changes for a single request. 202 tells the client the request is queued. It is not a 200 that means complete. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 returns 202 when the mail is sent later. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. What not to make async.** Separate the word from the effect. The word is The payment the user is watching. The effect on the sample is next. The result the user is waiting for should stay synchronous, so the screen tells the truth. The payment answer for order 12 and amount 100 is needed now. A 202 is not enough. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. The async idea.** Return to the caller means this in plain words. Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
+- **2. The pool.** Read this as a bug you want to prevent. A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. That is A bounded pool with the numbers still visible, not a definition floating alone.
+- **3. The result.** A reviewer asks what 202 accepted changes for a single request. 202 tells the client the request is queued. It is not a 200 that means complete. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 returns 202 when the mail is sent later.
+- **4. What not to make async.** Separate the word from the effect. The word is The payment the user is watching. The effect on the sample is next. The result the user is waiting for should stay synchronous, so the screen tells the truth. A 202 is not enough.
+- **5. Edge.** Boundary: If the caller still calls future get, the flow becomes sync again and the async benefit is gone. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Return to the caller using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
-**Answer:** Direct answer: Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. Sample: The request for order 12 and amount 100 can return before the mail finishes.
+**Answer:** Direct answer: Giving control back to the caller is the point of async. The caller does not wait for the worker to finish.
 
 1. Write the inputs: order id 12 and amount 100. The node Call holds that sample.
 2. Apply the rule: Giving control back to the caller is the point of async. The caller does not wait for the worker to finish.
-3. Compute the sample result: The request for order 12 and amount 100 can return before the mail finishes.
+3.
 4. After that, write the boundary: If the caller still calls future get, the flow becomes sync again and the async benefit is gone.
 
 **Edges:** Boundary: If the caller still calls future get, the flow becomes sync again and the async benefit is gone. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -216,11 +217,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 6. Teach Failure later to a fresher with one success case, order 12 with amount 100, and one failure.
 
 :::answer
-**Answer:** Direct answer: A later failure does not enter the HTTP response, because the response has already left. Sample: If mail for order 12 and amount 100 fails, the 202 has already gone. Write the status somewhere else.
+**Answer:** Direct answer: A later failure does not enter the HTTP response, because the response has already left. Write the status somewhere else.
 
 1. Write the inputs: order id 12 and amount 100. The node Worker holds that sample.
 2. Apply the rule: A later failure does not enter the HTTP response, because the response has already left.
-3. Compute the sample result: If mail for order 12 and amount 100 fails, the 202 has already gone. Write the status somewhere else.
+3. Write the status somewhere else.
 4. After that, write the boundary: Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue.
 
 **Edges:** Boundary: Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -259,7 +260,7 @@ Then say the boundary. Do not mix 201 and 202. 201 means the resource exists. 20
 :::qa
 Why is the happy path alone a weak interview answer for Failure later?
 ---
-A later failure does not enter the HTTP response, because the response has already left. The sample for this answer is order 12 with amount 100. If mail for order 12 and amount 100 fails, the 202 has already gone. Write the status somewhere else. That small dry run should come before any big architecture word, so the listener can see the rule.
+A later failure does not enter the HTTP response, because the response has already left. The sample for this answer is order 12 with amount 100. Write the status somewhere else. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. The success case and the break both belong in the answer.
 :::
@@ -267,7 +268,7 @@ Then say the boundary. Writing a log and forgetting it leaves the user blind. Ke
 :::qa
 What must you refuse to invent about a real company while explaining Return to the caller?
 ---
-Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. The sample for this answer is order 12 with amount 100. The request for order 12 and amount 100 can return before the mail finishes. That small dry run should come before any big architecture word, so the listener can see the rule.
+Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. If the caller still calls future get, the flow becomes sync again and the async benefit is gone. The success case and the break both belong in the answer.
 :::

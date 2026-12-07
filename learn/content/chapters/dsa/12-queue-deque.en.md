@@ -489,7 +489,8 @@ public class Dsa12I7 {
 - **2. Deque of indexes.** In a window maximum, the largest number of every contiguous window of size `k` is required.
 - **3. Window maximum.** When the window is full, the value at the front is the maximum of that window.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** Peek or pop on empty is illegal. One element peeks as itself. The second pop returns `2`. Pour only when the output is empty, or the order breaks.
+
 ## Practice Questions
 
 1. After `10` and `20`, why does the first `removeFirst` not return `20`? Why does `30` still leave last even after joining later?

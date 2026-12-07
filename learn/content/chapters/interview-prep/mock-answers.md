@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Tell me about yourself. I am Kabir, a tester in Pune. I own checkout regression". Apne baare mein: Kabir, Pune, tester, checkout regression meri.
-- **2. Line kaise banti hai.** About you.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I am a passionate rockstar ninja" mat bolo. "I am a tester. I own checkout regression. Last quarter the nightly run went from forty minutes to eighteen" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

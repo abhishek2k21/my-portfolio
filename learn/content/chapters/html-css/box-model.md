@@ -115,10 +115,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: The four layers are content, padding, border, and margin. | Char layers isi order mein hain.
-line: Margin is outside and transparent. | Margin bahar hai aur transparent hai.
+line: Margin bahar hai aur transparent hai.
 line: border-box counts padding and border inside the width. | border-box width ke andar padding aur border ginata hai.
 line: Two positive vertical margins collapse to the larger one. | Do positive vertical margins mein bada wala rehta hai.
-line: Horizontal margins do not collapse. | Horizontal margins collapse nahi karte.
+line: Horizontal margins collapse nahi karte.
 line: A little padding on the parent stops the child's margin from escaping. | Parent ki thodi padding child margin ko andar rakhti hai.
 :::
 
@@ -130,6 +130,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. box-sizing.** `box-sizing: border-box` width aur height ko content + padding + border bana deta hai. `width: 240px` ab poora border edge 240px hai. Padding 12px left aur right content ko 216px se kam karega, aur 2px border dono taraf aur kam karega. Content ki width 240 - 24 - 4 = 212 pixels hai. Aap yeh subtraction browser ko karne dete ho. Aap sirf woh number likhte ho jo aap card ko dena chahte ho. Margin phir bhi bahar hai. 240px card ke left aur right margin extra hain.
 - **3. Margin collapse.** Margin collapse ka matlab hai do vertical margins ek margin ban jate hain. Sample mein har `.item` ka `margin: 24px 0` hai. Pehle item ka bottom 24 hai aur doosre ka top 24 hai. Woh touch karte hain, kyunki unke beech koi padding, border, ya gap nahi hai. Dono positive hain, isliye used gap 24px hai, 48px nahi. Agar ek margin 24 ho aur doosra 8, to gap 24 hota hai. Bada jeetta hai. Horizontal margins kabhi collapse nahi karte. Left 16 aur right 16 pass wale box ka 32 hi rehta hai.
 - **4. Display aur overflow.** display batata hai box kis tarah participate karta hai. `block` nayi line pe shuru hota hai aur available width leta hai, jab tak aap width na do. p aur div default block hain. `inline` line ke andar baithta hai, jaise strong aur a. Inline box pe width, height, aur vertical margin normally apply nahi hote. `inline-block` line mein rehta hai lekin width aur height maanta hai. `display: none` box ko layout se hata deta hai aur accessibility tree se bhi. Jagah bhi nahi rehti. `visibility: hidden` box ko invisible karta hai lekin jagah rok kar rakhta hai.
+- **5. Edge.** Margin width mein shamil nahi hota.
 
 ## Practice Questions
 

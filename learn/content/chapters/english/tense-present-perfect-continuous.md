@@ -96,7 +96,6 @@ line: I have been waiting since 9. | Main 9 baje se wait kar raha hoon, aur abhi
 line: I have been looking at this bug since the standup. | Standup se bug dekh raha hoon.
 line: We have been stuck in traffic for twenty minutes. | Bees minute se traffic mein atke hain.
 line: I have been cooking for an hour. | Ek ghante se khaana bana raha hoon.
-line: I have been waiting since 9. | Since ek point se ab tak ka stretch maangta hai. Am waiting sirf is minute ko pakadta hai, since ko nahi.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: How long have you been waiting? | Kitni der se, yeh How long have you been se poochho.
 line: I have been calling the driver. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Have ya has been, phir verb-ing.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I am waiting since 9" mat bolo. "I have been waiting since 9" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

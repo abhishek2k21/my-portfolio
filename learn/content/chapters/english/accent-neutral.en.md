@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Say the last consonant in sent, hold, and test.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will copy a film accent until the words disappear". Keep "I will keep my accent and say the endings clearly".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

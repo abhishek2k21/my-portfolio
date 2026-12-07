@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Let me think. How do I put this? | Let me think. How do I put this? Two lines that buy time. Not umm.
+line: Let me think. How do I put this? Two lines that buy time. Not umm.
 line: Just a second. The blocker is access to the logs. | Use this with a teammate or a manager.
 line: How do I put this? The gate on the left, the blue board. | Use this outside, with a driver, a shop, or a stranger.
 line: Let me think. Dinner at 8, not 7. | Use this at home, with family or the people you live with.
@@ -107,9 +107,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "Let me think. How do I put this?" Let me think. How do I put this? Two lines that buy time. Not umm.
-- **2. How the line is built.** Let me think.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Umm umm umm". Keep "Let me think. How do I put this?"
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

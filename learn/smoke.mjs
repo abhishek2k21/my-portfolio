@@ -133,6 +133,37 @@ try {
   await flow.screenshot({ path: path.join(ARTIFACTS, "acid-390-light.png") });
   await flow.setViewportSize({ width: 1280, height: 900 });
 
+  async function englishLeaks(where) {
+    const hits = await flow.evaluate(() => {
+      const marker = /\b(hai|hain|mein|kyunki|nahi|nahin|chahiye|kaise|wala|wali|kyun|matlab|aur)\b/gi;
+      const chunks = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const el = node.parentElement;
+        if (!el || el.closest("pre, code, script, style")) continue;
+        if (!el.closest("header, .sidebar, .skip, .badge, .top")) continue;
+        let hidden = false;
+        let parent = el;
+        while (parent && parent !== document.documentElement) {
+          if (getComputedStyle(parent).display === "none") {
+            hidden = true;
+            break;
+          }
+          parent = parent.parentElement;
+        }
+        if (!hidden && node.textContent) chunks.push(node.textContent);
+      }
+      return (chunks.join(" ").match(marker) || []).slice(0, 8);
+    });
+    if (hits.length) failures.push(`${where}: English mode shows Hinglish (${hits.join(", ")})`);
+  }
+  await englishLeaks("rest-apis");
+  await flow.goto(`${base}/course/spring/`, { waitUntil: "load" });
+  await englishLeaks("spring course sidebar");
+  await flow.goto(`${base}/`, { waitUntil: "load" });
+  await englishLeaks("home");
+
   await flow.goto(`${base}/course/java-core/basics/`, { waitUntil: "load" });
   const lang = await flow.evaluate(() => document.documentElement.getAttribute("data-lang"));
   if (lang !== "en") failures.push("English choice did not persist on the next page");

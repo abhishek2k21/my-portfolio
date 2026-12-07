@@ -146,6 +146,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. API and state.** One case you can retell is enough to show that you understand The response. A hit list returns ok with the first label. An empty list is empty. Null is an error. A blank query never becomes a search. Google Maps prints stale, ok:Delhi, and empty-query. Do not treat an empty list as a network error. Keep the server order. The first hit is the server's first hit. When you speak, keep empty hits separate from an error.
 - **3. Keyboard.** The keys is the idea to name first. Down moves forward and stops at the last item. Up stops at zero. Escape closes the list and leaves the query as typed. Google Maps prints active:1, active:0, and closed. An empty list returns empty for any arrow. Enter on a closed list can submit the raw query. Enter on an open list commits the active hit. When you speak, keep escape separate from enter.
 - **4. Edges.** One case you can retell is enough to show that you understand Stale hits. Only the latest id may replace hits. An older error must not clear a newer list, and a newer error must not delete the typed query. Google Maps drops del once Delhi's request is latest. Compare ids, not which response happened to arrive last. If the user clears the box, cancel the meaning of older ids by moving latest forward and showing empty-query. When you speak, keep the latest id separate from arrival order.
+- **5. Edge.** Very fast typing can show an older city.
 
 ## Practice Questions
 

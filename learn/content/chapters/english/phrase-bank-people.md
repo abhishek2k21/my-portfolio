@@ -167,9 +167,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "How is your week going?" Hafta kaisa chal raha hai. Bank se ek line chuno, poori list mat padho.
-- **2. Line kaise banti hai.** Naam badal sakte ho.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will read all the lines in order every morning" mat bolo. "I will pick one line for the person in front of me" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

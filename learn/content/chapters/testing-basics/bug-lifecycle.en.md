@@ -155,10 +155,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: Fixed means the change is ready for retest. | Fixed means retest is still due.
 line: I close a bug only after the same steps pass on the new build. | Close only after the same steps pass.
-line: Severity is impact. Priority is order. | Severity is impact. Priority is order.
+line: Severity is impact. Priority is order.
 line: A banner can be low severity and high priority. | A banner can be low impact and high order.
 line: I will write expected, actual, and the build id. | Write expected, actual, and the build id.
-line: A blocked retest stays in Fixed. | A blocked retest stays Fixed.
+line: A blocked retest stays Fixed.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -169,6 +169,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. One fixed path.** BugFlow keeps a next method that returns the following state from the current state and an event. New plus assign becomes Assigned. Assigned plus open becomes Open. Open plus fix becomes Fixed. Fixed plus fail becomes Reopened. Fixed plus pass becomes Closed, and this run does not send that event. Main starts at New and walks four events: assign, open, fix, and fail. Each step prints the new state. There is no thread, so the order does not move. This is not a concept model. It is a small state machine you can also walk on a whiteboard. On a wrong event the state stays, because the method returns the current state.
 - **3. Severity and priority.** SeverityNote keeps three kinds. Crash returns severity-high and priority-high. Typo returns severity-low and priority-low. Banner returns severity-low and priority-high. Main prints them in the order crash, typo, banner. The banner is interesting because people treat severity and priority as one number. A cosmetic bug can still be fixed today if it sits on a launch screen. A crash does not wait, so both labels are high. A typo in help text can be low and low. You can ask a product owner for priority. You suggest severity from impact. Do not collapse them into one dropdown when the team keeps them apart.
 - **4. A strong report.** The checklist is four questions. Can someone understand the title without you? Are expected and actual both a number or a text? Is the build id there? Did you write that you saw system level and did not run a unit? Four yes answers mean the report is ready to be Assigned. If one is missing, keep it in New and finish it yourself. An unfinished report comes back and the cycle gets longer. A tester on an app like Ola wants the same thing: reproduce. You practice that with a classroom fare. You do not paste private logs.
+- **5. Edge.** Resolved can also mean retest pending. Check the meaning.
 
 ## Practice Questions
 

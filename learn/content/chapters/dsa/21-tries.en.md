@@ -634,7 +634,8 @@ true
 - **2. Search versus prefix.** The walk is like insert, with this difference: a missing child does not build a new node.
 - **3. Count under a prefix.** The second file inserts three words: `cat`, `car`, and `dog`.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** An empty trie has search false and startsWith of `""` true. A one-letter word sets `end` on that letter. A duplicate insert leaves `end` true. A missing letter returns false at once, with no crash.
+
 ## Practice Questions
 
 1. Which part do `cat` and `car` share in the trie, and on which nodes is `end` true?

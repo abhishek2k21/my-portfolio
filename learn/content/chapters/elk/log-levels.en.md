@@ -116,7 +116,8 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **1. Five names.** Write ERROR when a request fails and someone should look. Write WARN when the work finished but something was odd, such as a retry. Write INFO for a normal event such as order placed. DEBUG is local detail. TRACE is even more detail. Do not use it at the start. Read a query as a filter, not as a result count.
 - **2. The properties file.** .level=INFO is the root logger level. ConsoleHandler.level=INFO is that handler's level. When both are INFO, DEBUG does not reach the console. If you set one to FINE and leave the other at INFO, the line can still stop. Look at both together. Move on when you can say the level order without looking back at the file.
 - **3. Choosing a level.** An order was placed: INFO. A payment retry happened but passed: WARN. A payment failed: ERROR. The user pressed a button: INFO, not DEBUG, or every click enters production. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the file.** There are four lines: handlers, root level, handler level, and formatter. There is no password. There is no file path into your home directory. The example output only shows the word INFO. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **4. Read the file.** There are four lines: handlers, root level, handler level, and formatter. There is no password. There is no file path into your home directory. The example output only shows the word INFO.
+- **5. Edge.** The file is not attached to a JVM here.
 
 ## Practice Questions
 

@@ -118,8 +118,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Name the event.** order_placed is one complete action in the past tense. Do not mix order_click and order_placed. A click can be a separate event. If you need both, write both in the plan. Do not send a new name from code on a guess. Do not put a personal detail in the event. A city or a count is enough when the plan says so.
 - **2. When it fires.** Fire order_placed when the server accepts the order. If you fire on the button click, a failed order gets counted too. Keep a client event under a different name if you need it. Even a small difference in an A/B test needs a sample size. Do not write a winner. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **3. Who owns it.** The owner is a role, such as product-analytics, not a person's name. There is no Myntra employee list. Do not merge a new event without review. Do not put a personal detail in the event. A city or a count is enough when the plan says so. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the JSON.** Three keys: event, properties, and required. required should be a subset of properties. The example output says that and says a live count is not included. Even a small difference in an A/B test needs a sample size. Do not write a winner. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. Who owns it.** The owner is a role, such as product-analytics, not a person's name. There is no Myntra employee list. Do not merge a new event without review. Do not put a personal detail in the event. A city or a count is enough when the plan says so.
+- **4. Read the JSON.** Three keys: event, properties, and required. required should be a subset of properties. The example output says that and says a live count is not included. Do not write a winner.
+- **5. Edge.** There is no order id property.
 
 ## Practice Questions
 

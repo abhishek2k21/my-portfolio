@@ -3,8 +3,8 @@
   "track": "sde",
   "order": 40,
   "title": "Spring Boot",
-  "blurb": "Spring Boot ka interview path hai: IoC, REST, JPA, security, tests, aur production ideas, order 12 aur amount 100 ke saath.",
-  "blurbEn": "The Spring Boot interview path: IoC, REST, JPA, security, tests, and production ideas, walked with order 12 and amount 100.",
+  "blurb": "Spring Boot ka interview path hai: IoC, REST, JPA, security, tests, aur production ideas.",
+  "blurbEn": "The Spring Boot interview path: IoC, REST, JPA, security, tests, and production ideas.",
   "chapters": [
     {
       "slug": "spring-core-di",

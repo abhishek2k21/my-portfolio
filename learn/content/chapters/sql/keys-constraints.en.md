@@ -270,7 +270,7 @@ When `ON DELETE RESTRICT` fails, the parent row stays. `SET NULL` on a column th
 - **3. Foreign key and ON DELETE CASCADE.** A foreign key means a child column points at a parent key.
 - **4. ON DELETE SET NULL and RESTRICT.** `ON DELETE SET NULL` does not remove the child when the parent is deleted.
 - **5. Composite keys and violations.** A composite key is a key made of two or more columns.
-- a candidate is minimal. The primary key is the candidate you chose. An alternate key is a remaining candidate. Several NULLs can sit in a `UNIQUE` column, so write `NOT NULL` on a key. While a child remains, `RESTRICT` does not remove the parent.
+
 ## Practice Questions
 
 1. Why is `(id)` a candidate, and why is `(id, code)` a super key but not a candidate?

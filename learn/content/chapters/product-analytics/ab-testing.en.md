@@ -117,8 +117,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Control and variant.** The random split exists so the two groups are similar. If you give the variant only to new users, the comparison is biased. Sticky assignment means the same user sees the same arm on every visit. Even a small difference in an A/B test needs a sample size. Do not write a winner.
 - **2. 10 and 11 are not a win.** 10 percent and 11 percent are only there to show that a small gap still needs a large sample. Do not call them measured rates. No test ran. No confidence interval is given. Do not put a personal detail in the event. A city or a count is enough when the plan says so.
-- **3. Ship or not.** When the sample is complete, the primary metric is better, and the guardrail did not break, then think about shipping. That condition did not become true on this page, because no test ran. There is no winner line. Even a small difference in an A/B test needs a sample size. Do not write a winner.
+- **3. Ship or not.** When the sample is complete, the primary metric is better, and the guardrail did not break, then think about shipping. That condition did not become true on this page, because no test ran. There is no winner line. Do not write a winner.
 - **4. Read the note.** The text file will keep control, variant, and a label: illustration, not a measured result, no winner. The example output says the same. There is no p-value. Do not put a personal detail in the event. A city or a count is enough when the plan says so. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **5. Edge.** On 100 people it can be noise.
 
 ## Practice Questions
 

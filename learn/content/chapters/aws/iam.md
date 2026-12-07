@@ -124,8 +124,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Who, what, which.** Policy statement in teen ko jodti hai. Allow ka matlab yeh call ho sakti hai. Deny ka matlab nahi. Sample mein Effect Allow hai aur Action ek hi hai. Agar aap Action ko star kar doge to bahut saari calls khul jayengi. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
 - **2. This allow is narrow.** s3:ListAllMyBuckets Resource star maangta hai kyunki woh kisi ek bucket ka nahi, account ke buckets ki list hai. Star yahan poora S3 admin nahi hai. Action limited hai. Docs policies: [access policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html). Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-- **3. Users, roles, groups.** Insaan ke liye IAM user, aur EC2 ya Lambda ke liye role better default hai. Role temporary credentials deta hai. Lambi access key machine pe chipkana buri aadat hai. Sample policy role pe bhi lag sakti hai. Docs link isliye hai taaki field ke naam aap khud check kar sako, yaad se mat banao.
-- **4. Read the policy.** Version phir se 2012-10-17 hai. Sid ListBucketsOnly hai. Effect Allow hai. Action array mein ek hi action hai. Resource star hai. In panch baaton ke baad policy khatam hai. Koi Condition nahi hai. Agar sample mein koi number hai to use lesson choice samajhna, live account ka metric nahi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+- **3. Users, roles, groups.** Insaan ke liye IAM user, aur EC2 ya Lambda ke liye role better default hai. Role temporary credentials deta hai. Lambi access key machine pe chipkana buri aadat hai. Sample policy role pe bhi lag sakti hai.
+- **4. Read the policy.** Version phir se 2012-10-17 hai. Sid ListBucketsOnly hai. Effect Allow hai. Action array mein ek hi action hai. Resource star hai. In panch baaton ke baad policy khatam hai. Koi Condition nahi hai.
+- **5. Edge.** Yeh password manager nahi hai.
 
 ## Practice Questions
 

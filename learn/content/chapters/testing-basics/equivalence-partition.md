@@ -141,7 +141,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: An equivalence class is a set of inputs with the same treatment. | Equivalence class same treatment wale inputs ka set hai.
-line: One representative stands for the whole set. | Ek representative poore set ke liye kaafi hai.
+line: Ek representative poore set ke liye kaafi hai.
 line: One hundred is valid on the closed lesson range. | Closed lesson range pe 100 valid hai.
 line: I keep text in its own class. | Text ki apni class hoti hai.
 line: Overlap means one value sits in two classes. | Overlap ka matlab ek value do classes mein hai.
@@ -156,6 +156,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Representative.** AmountClass paanch values print karta hai: 99 below, 100 valid, 2500 valid, 5000 valid, 5001 above. 100 aur 5000 isliye hain taaki closed ends valid bucket mein dikhen. 2500 beech ka representative hai. 99 aur 5001 invalid representatives hain jo edge ke bahar hain. Aap output ko apne table se match karo. Agar aapne 100 ko below likha hai to ya to aapka range open hai ya table galat hai. Lesson closed hai, isliye 100 valid hai. Program comment batata hai ki bounds classroom hain. Koi HTTP call nahi hoti. Method bucket sirf if statements hai.
 - **3. Class aur edge saath.** Kaam ka order yeh rakho. Pehle requirement mein alag treatments dhoondo: reject small, accept, reject big. Phir har treatment ki class. Phir har class se ek representative jo edge se thoda andar ho. Phir jahan class badalti hai wahan boundary values. Valid class ke representatives 2550 jaise hain. Boundaries 100 aur 5000 hain, aur unke bahar 99 aur 5001. Aap 99 ko representative bhi keh sakte ho below class ka, lekin woh edge ke itna kareeb hai ki use boundary list mein rakhna saaf hai. 50 ko representative rakho aur 99 ko edge rakho. Dono rows alag hain.
 - **4. Interview line.** Interview mein pehle definition bolo, phir example, phir yeh ki numbers lesson hain. Definition: an equivalence class is a set of inputs the rule should treat the same way, so one value represents the set. Example: 100 to 5000 inclusive is valid. Representatives: 50, 2550, 5050. Edges: 99, 100, 5000, 5001. Phir ek line: I would also keep a separate class for text and for an empty field. Itna do minute mein aa jata hai. PhonePe ka internal slab yaad karke mat bolo. PhonePe ki public site UPI payments ka description deti hai. Board ke amount groups lesson hain, PhonePe ka slab nahi.
+- **5. Edge.** Invalid side bhi classes mein banti hai, ek negative bucket mein nahi.
 
 ## Practice Questions
 

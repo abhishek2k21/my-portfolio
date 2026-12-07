@@ -98,7 +98,7 @@ line: I was crossing the road when you called. | Aapke call ke time main road cr
 line: I was cooking when the power went out. | Main khaana bana raha tha jab light gayi.
 line: I was reviewing the pull request. | Was ke baad ing chahiye. Base verb was ke saath nahi baithta.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: What were you doing when I called? | What were you doing se poochho.
+line: What were you doing se poochho.
 line: The call started at four. | Turn ki doosri line, detail ke liye.
 :::
 
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Was ya were, phir verb-ing.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I was review the pull request" mat bolo. "I was reviewing the pull request" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

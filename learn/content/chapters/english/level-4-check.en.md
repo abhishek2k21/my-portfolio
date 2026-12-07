@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Six jobs: a 60-second introduction, a status, a polite disagreement, the first line of an email, a 45-second story, and a thinking line when the word does not come.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I am a passionate ninja who lives and breathes quality". Keep "I am a tester. I cut a flaky suite from forty minutes to eighteen".
+- **5. Edge.** If you do not remember the number, drop the number. Keep the name of the work. Do not invent it.
 
 ## Practice Questions
 

@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Where do you sit? | Where you sit nahi. Do beech mein aata hai.
+line: Where you sit nahi. Do beech mein aata hai.
 line: Did you merge the pull request? | Past sawal Did se shuru.
 line: Does this bus go to Kothrud? | Bus it hai, isliye Does.
 line: Do you want tea? | You pe Do.
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Wh-word, phir do/does/did, phir subject, phir verb.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Why you did not come" mat bolo. "Why did you not come" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

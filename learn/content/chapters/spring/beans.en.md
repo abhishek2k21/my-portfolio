@@ -2,15 +2,15 @@
 title: "Bean scope and lifecycle"
 slug: beans
 section: spring
-description: "Learn bean scope and lifecycle by tracing order 12 and amount 100, including a shared object and a fresh one."
+description: "Learn bean scope and lifecycle including a shared object and a fresh one."
 tags: [bean, scope, lifecycle]
 ---
 
 ## Introduction
 
-Bean scope and lifecycle is a rule you should be able to say out loud in a backend interview. Bean scope says how many objects are created, and the lifecycle says when an object is used after construction and when it is closed. A picture that helps: one cashier stays at the counter all day, while a new packet is taken for every parcel. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Bean scope and lifecycle is a rule you should be able to say out loud in a backend interview. Bean scope says how many objects are created, and the lifecycle says when an object is used after construction and when it is closed. A picture that helps: one cashier stays at the counter all day, while a new packet is taken for every parcel. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Singleton scope, Prototype and request scope, Lifecycle callbacks, and Creation order. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: a mutable counter on a shared bean lets one request change the count seen by another request. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Singleton scope, Prototype and request scope, Lifecycle callbacks, and Creation order. The edge case that should stay in your notes is this: a mutable counter on a shared bean lets one request change the count seen by another request. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Singleton scope
 
@@ -20,11 +20,11 @@ The failure mode is part of the feature. If a list or a counter on the singleton
 
 ### 1.1 One shared instance
 
-One shared instance means this in plain words. A singleton means one instance for the whole app, unless you deliberately construct a separate object. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. If you cannot recompute that by hand, the definition is still foggy.
+One shared instance means this in plain words. A singleton means one instance for the whole app, unless you deliberately construct a separate object. Walk the numbers before you add tool names. The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for One shared instance is the case people skip. If you construct a fresh object, the counter starts at 1 and does not continue the shared counter. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
-This program shows One shared instance with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows One shared instance with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java ScopeShare.java run
 public class ScopeShare {
@@ -64,15 +64,15 @@ Before you close the page, say the break without looking. Asking for request sco
 
 ### 2.1 Prototype on each lookup
 
-Read this as a bug you want to prevent. Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. The safe walk uses order 12 and amount 100. The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. That is Prototype on each lookup with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. That is Prototype on each lookup with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. If you inject a prototype into a singleton only through the constructor, it is created once and stays that one object. Keep amount 100 as the good input for Prototype on each lookup, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Request scope
 
-Picture a whiteboard. On the left write order 12 and amount 100. The request for order 12 keeps amount 100 on that bean until the response is finished. On the right write the name Request scope. Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. The request for order 12 keeps amount 100 on that bean until the response is finished. On the right write the name Request scope. Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Asking for request scope on a background thread fails, because that thread has no current request bound to it. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Request scope.
+A service that only rehearses the success path will ship the bug. Asking for request scope on a background thread fails, because that thread has no current request bound to it. Write the bad input under the good one.
 
 ## 3. Lifecycle callbacks
 
@@ -82,9 +82,9 @@ Now break the sample on purpose. If the close method is skipped when an exceptio
 
 ### 3.1 Construct then use
 
-A reviewer asks what Construct then use changes for a single request. After construction an init callback runs to make the bean ready, and amount should not be used before that callback. You answer with the sample, not with a diagram full of arrows. The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Construct then use changes for a single request. After construction an init callback runs to make the bean ready, and amount should not be used before that callback. You answer with the sample, not with a diagram full of arrows. The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Construct then use. Then apply this break: If init fails and you still call the method, amount 100 is calculated with an unfinished rate. Both checks belong in the spoken answer. Keep the name Construct then use tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Construct then use. Then apply this break: If init fails and you still call the method, amount 100 is calculated with an unfinished rate. Both checks belong in the spoken answer.
 
 ### 3.2 Close and release
 
@@ -92,7 +92,7 @@ Learn the rule by executing it once. The close callback runs when the container 
 
 The failure mode is part of the feature. Setting the object to null is not close. A pool keeps the connection until close is actually called. If you describe only the green case, a reviewer will ask what Close and release does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
-This program shows Close and release with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Close and release with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java LifeCycleLog.java run
 public class LifeCycleLog {
@@ -116,15 +116,15 @@ construct use 100 close order 12
 
 ## 4. Creation order
 
-Picture a whiteboard. On the left write order 12 and amount 100. Billing for order 12 is created only after the tax bean exists, so amount 100 has a rate. On the right write the name Creation order. The container builds the beans that others depend on first, and only then builds the beans that need them. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Billing for order 12 is created only after the tax bean exists, so amount 100 has a rate. On the right write the name Creation order. The container builds the beans that others depend on first, and only then builds the beans that need them. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. A lazy bean is not created until the first request, so startup looks fast and the first call can be slow. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Creation order.
+A service that only rehearses the success path will ship the bug. A lazy bean is not created until the first request, so startup looks fast and the first call can be slow. Write the bad input under the good one.
 
 ### 4.1 Dependencies first
 
-Separate the word from the effect. The word is Dependencies first. The effect on the sample is next. Creation order follows dependencies: a bean nobody needs yet can wait, and a bean that is required is built first. Before order 12, the tax bean is built, then billing, and then the method runs with amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Dependencies first. The effect on the sample is next. Creation order follows dependencies: a bean nobody needs yet can wait, and a bean that is required is built first. Before order 12, the tax bean is built, then billing, and then the method runs with amount 100.
 
-Put the boundary next to the result. If two beans depend on each other with no clear order, startup reports a circular error. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Dependencies first must handle.
+Put the boundary next to the result. If two beans depend on each other with no clear order, startup reports a circular error. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Lazy bean
 
@@ -138,26 +138,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A singleton means one instance for the whole app, unless you deliberately. | A singleton means one instance for the whole app, unless you deliberately construct a separate object.
-line: A mutable singleton is a shared bean whose field changes during a. | A mutable singleton is a shared bean whose field changes during a request, so the next caller sees that change.
-line: Prototype scope means each lookup, such as a getBean style call, returns. | Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one.
-line: Request scope means every lookup inside one HTTP request returns the same. | Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one.
-line: After construction an init callback runs to make the bean ready, and. | After construction an init callback runs to make the bean ready, and amount should not be used before that callback.
-line: The close callback runs when the container is shutting down, and that. | The close callback runs when the container is shutting down, and that is the place to close a file or a client.
+line: A singleton means one instance for the whole app, unless you deliberately construct a separate object.
+line: A mutable singleton is a shared bean whose field changes during a request, so the next caller sees that change.
+line: Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one.
+line: Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one.
+line: After construction an init callback runs to make the bean ready, and amount should not be used before that callback.
+line: The close callback runs when the container is shutting down, and that is the place to close a file or a client.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Singleton scope.** One shared instance means this in plain words. A singleton means one instance for the whole app, unless you deliberately construct a separate object. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Prototype and request scope.** Read this as a bug you want to prevent. Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. The safe walk uses order 12 and amount 100. The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. That is Prototype on each lookup with the numbers still visible, not a definition floating alone.
-- **3. Lifecycle callbacks.** A reviewer asks what Construct then use changes for a single request. After construction an init callback runs to make the bean ready, and amount should not be used before that callback. You answer with the sample, not with a diagram full of arrows. The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Creation order.** Separate the word from the effect. The word is Dependencies first. The effect on the sample is next. Creation order follows dependencies: a bean nobody needs yet can wait, and a bean that is required is built first. Before order 12, the tax bean is built, then billing, and then the method runs with amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Singleton scope.** One shared instance means this in plain words. A singleton means one instance for the whole app, unless you deliberately construct a separate object. Walk the numbers before you add tool names. The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Prototype and request scope.** Read this as a bug you want to prevent. Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. That is Prototype on each lookup with the numbers still visible, not a definition floating alone.
+- **3. Lifecycle callbacks.** A reviewer asks what Construct then use changes for a single request. After construction an init callback runs to make the bean ready, and amount should not be used before that callback. You answer with the sample, not with a diagram full of arrows. The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100.
+- **4. Creation order.** Separate the word from the effect. The word is Dependencies first. The effect on the sample is next. Creation order follows dependencies: a bean nobody needs yet can wait, and a bean that is required is built first. Before order 12, the tax bean is built, then billing, and then the method runs with amount 100.
+- **5. Edge.** Boundary: If you construct a fresh object, the counter starts at 1 and does not continue the shared counter. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain One shared instance using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: A singleton means one instance for the whole app, unless you deliberately construct a separate object. Sample: The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object.

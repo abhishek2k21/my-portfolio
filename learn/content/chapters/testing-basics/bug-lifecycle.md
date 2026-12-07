@@ -155,10 +155,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: Fixed means the change is ready for retest. | Fixed ka matlab retest baaki hai.
 line: I close a bug only after the same steps pass on the new build. | Closed tab jab wahi steps nayi build pe pass hon.
-line: Severity is impact. Priority is order. | Severity impact hai. Priority order hai.
+line: Severity impact hai. Priority order hai.
 line: A banner can be low severity and high priority. | Banner low severity aur high priority ho sakta hai.
 line: I will write expected, actual, and the build id. | Expected, actual, aur build id likhunga.
-line: A blocked retest stays in Fixed. | Blocked retest Fixed pe rehta hai.
+line: Blocked retest Fixed pe rehta hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -169,6 +169,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Ek fixed path.** BugFlow ek method next rakhta hai jo state aur event se agla state deta hai. New plus assign Assigned banata hai. Assigned plus open Open banata hai. Open plus fix Fixed banata hai. Fixed plus fail Reopened banata hai. Fixed plus pass Closed banata hai, lekin yeh run woh event nahi bhejta. Main New se shuru karta hai aur char events ki array chalata hai: assign, open, fix, fail. Har step pe naya state print hota hai. Koi thread nahi hai, isliye order hilta nahi. Yeh concept-model nahi hai. Yeh ek chhota state machine hai jo aap whiteboard pe bhi chala sakte ho. Galat event pe state wahi rehti hai, kyunki method current state return karta hai.
 - **3. Severity aur priority.** SeverityNote teen kinds rakhta hai. Crash returns severity-high priority-high. Typo returns severity-low priority-low. Banner returns severity-low priority-high. Main unhe crash, typo, banner ke order mein print karta hai. Banner isliye interesting hai kyunki log severity aur priority ko ek number samajh lete hain. Cosmetic bug bhi aaj fix ho sakta hai agar woh launch screen pe ho. Crash kal tak nahi rukta, isliye dono high hain. Typo help text mein ho to dono low ho sakte hain. Aap product owner se priority pooch sakte ho. Severity aap impact se suggest karte ho. Dono ko ek dropdown mat bana dena agar team unhe alag rakhti hai.
 - **4. Achhi report.** Checklist char sawal hai. Kya title bina aapke samajh aata hai? Kya expected aur actual dono numbers ya text hain? Kya build id hai? Kya aapne likha hai ki aapne system level dekha aur unit nahi chala? Char haan hon to report Assigned hone layak hai. Ek bhi na ho to aap use New mein rakho aur khud poora karo, developer ke paas adhoora mat bhejo. Adhoora report wapas aata hai aur cycle lambi ho jati hai. Ola jaisi app ka tester bhi yahi chahta hai: reproduce. Aap classroom fare se woh practice karte ho. Private logs paste nahi karte.
+- **5. Edge.** Resolved ka matlab bhi retest pending ho sakta hai. Meaning check karo.
 
 ## Practice Questions
 

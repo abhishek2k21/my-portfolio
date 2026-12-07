@@ -135,6 +135,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Render.** helm template demo ./mychart gives YAML on stdout. You can see a diff. kubectl apply --dry-run=client is also a local check, a little different. Helm template expands the chart's if and range. On bad values you will see an empty image. That is the moment to stop. In CI, tools such as helm template and kubeconform check YAML. This site does not run the Helm binary. Run it locally if helm is installed.
 - **3. When to use it.** One Deployment YAML is straight. Helm is for when you only change the tag and replicas between demo and prod. Write the template once. Values differ. That is DRY. It is also complexity: debug happens in the rendered YAML, not only in the source template. A junior should know plain YAML first, then Helm. That is the order of this course. You already learned Deployments.
 - **4. Debug the render.** A template writes a placeholder for the image tag. If tag is missing in values, it is empty. The result can be an invalid image line. helm template shows that. Catch it before apply. Quotes around the tag in values exist so YAML does not treat 1.0 as a float. That is an old YAML surprise. The sample tag is quoted. The parser treats that string as the value.
+- **5. Edge.** helm list looks empty in the wrong namespace.
 
 ## Practice Questions
 

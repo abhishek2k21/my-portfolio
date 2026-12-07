@@ -114,10 +114,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: A selector is a pattern that matches elements. | A selector is a pattern.
-line: A declaration sets one property. | A declaration sets one property.
-line: The cascade picks one winner for each property. | The cascade picks one winner per property.
+line: A declaration sets one property.
+line: The cascade picks one winner per property.
 line: Specificity is a tuple, not a pile of points. | Specificity is a tuple, not points.
-line: One id beats any number of classes. | One id beats any number of classes.
+line: One id beats any number of classes.
 line: If specificity ties, the later rule wins. | A tie goes to the later rule.
 :::
 
@@ -129,6 +129,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Type, class, and id.** A type selector is the tag name: p, h1, article, a. It matches every element of that name, anywhere on the page, unless you narrow it with a combinator. p { color: #222222; } applies to the price paragraph in the hero card and also to the teaching line under it. That is fine when every paragraph shares a base color. It is wrong when you only wanted to change the price. A class is for that. A type selector is the lightest kind in specificity.
 - **3. Combinators.** article p is a descendant combinator. The space means the p can be anywhere inside the article. article > p is a child combinator. It is only a p that is a direct child of the article, not a grandchild. In the card, the price paragraph is a direct child, so both match. If you wrap the price in a div, article > p misses it and article p still finds it. A combinator does not add specificity by itself. The weight belongs to the selectors on either side.
 - **4. Cascade and specificity.** The cascade means one winner for one property on one element. Several declarations can match. The browser sorts them. First comes origin and importance. Your normal author style beats the user agent's normal style. !important changes importance. It is not a specificity point. An !important in an author stylesheet can even beat a normal inline style. That is why you keep !important rare. It locks the next file out. A normal inline style attribute beats normal selectors. Do not write inline styles at the start.
+- **5. Edge.** A property you did not write is not in the race.
 
 ## Practice Questions
 

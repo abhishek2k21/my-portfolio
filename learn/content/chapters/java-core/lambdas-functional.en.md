@@ -152,6 +152,7 @@ If `greet` threw a checked exception and `hello` did not handle it, the referenc
 - **3. Method references.** Sometimes a lambda only calls an existing method, and it adds nothing else.
 - a lambda fits when the interface has a single abstract method. A method reference is that same lambda when it calls one method directly.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. When does a lambda stand in for a whole class, and when does a class stay the better choice?

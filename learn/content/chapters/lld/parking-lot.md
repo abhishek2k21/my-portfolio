@@ -184,6 +184,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Park.** Dry run ki pehli line parked KA01AB1234 at A1 hai. Method ne null dekha, plate assign ki, string return ki. Doosri line full A1 hai. Method ne plate non-null dekhi aur assign nahi ki. Edge yeh hai ki full pe bhi plate overwrite ho jaye. Phir KA02CD5678 A1 pe aa jayegi aur pehli car gayab ho jayegi bina leave ke. Program overwrite nahi karta. Output full A1 is rule ka proof hai. Interview mein dono lines ek saath bolo.
 - **3. Leave.** Dry run order se padho. park MH12XY1001 success hai. leave MH99ZZ0000 missing hai aur spot ab bhi pehli plate hai. leave MH12XY1001 left print karta hai aur spot null ho jata hai. park MH12XY1002 tabhi success hai kyunki spot free hua. Edge missing ke baad bhi agla park kar dena hai. Woh galat hoga, kyunki pehli car ab bhi hai. Program missing pe clear nahi karta. Char lines yahi order prove karti hain.
 - **4. Kai spots.** Paper dry run do spots ka. A1 pe KA01AB1234 hai. Nayi car KA02CD5678 aati hai. Scan A1 busy, A2 null, park A2. Line parked KA02CD5678 at A2 honi chahiye. Program yeh list nahi chalata. Edge pehla busy spot return kar dena hai, jaise full A1, jab A2 khali ho. Loop ko poora chalna chahiye. Interview mein bolo first free, not first spot. Ola jaisi app nearest spot de sakti hai. Lesson nearest nahi, first free hai.
+- **5. Edge.** Overwrite se pehli car gayab ho jati hai.
 
 ## Practice Questions
 

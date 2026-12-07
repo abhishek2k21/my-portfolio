@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Login is down for about 10 percent of users. I am checking the token service. Next update at 3". Impact, ab kya kar rahe ho, agli update kab. Teen lines.
-- **2. Line kaise banti hai.** Status: kya toota.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Hey team just checking in, lots of stuff happening, will update" mat bolo. "Login is down for about 10 percent of users. Next update at 3" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

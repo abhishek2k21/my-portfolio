@@ -107,9 +107,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "What does a good first ninety days look like?" What a good first ninety days looks like. Your question is about their work.
-- **2. How the line is built.** Ninety days.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "What is the salary and how many leaves". Keep "What does a good first ninety days look like? Why is this role open?"
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

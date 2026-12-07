@@ -147,10 +147,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 1 3. | The first checkpoint prints 1 3.
-line: The second checkpoint prints 2 2. | The second checkpoint prints 2 2.
-line: A hit is a fresh copy. A miss is a trip to the source. | A hit is a fresh copy. A miss is a trip to the source.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 1 3.
+line: The second checkpoint prints 2 2.
+line: A hit is a fresh copy. A miss is a trip to the source.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for Zomato. | Do not invent an internal number for Zomato.
 :::
 
@@ -158,10 +158,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Hit, miss, and TTL.** A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. Say this definition before the number, or the listener thinks you saw a Zomato dashboard. 
+- **1. Hit, miss, and TTL.** A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. Say this definition before the number, or the listener thinks you saw a Zomato dashboard.
 - **2. The TTL trace.** Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. Write this order on paper before the program. If the result is off by a zero, check the operator.
 - **3. Invalidation.** The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. Do not add this trace to the first output 1 3 unless the units match. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. That line has both the definition and the room for the number. A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.
+- **4. How to say it.** A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. That line has both the definition and the room for the number.
+- **5. Edge.** If the second menu read is at tick 4, it is still a hit, because 4 is equal to the expiry.
 
 ## Practice Questions
 

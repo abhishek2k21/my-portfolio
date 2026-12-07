@@ -138,6 +138,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Server ya client.** Agar aap ek case dobara suna sako to samajh aa gaya hai ki Server state kya hai. Server state woh fact hai jo server decide karta hai, jaise fare. Client state woh draft hai jise server ne accept nahi kiya. Uber server, client, aur rejected print karta hai. Server reply ke baad client guess ko us reply se replace karo. Secret woh state field nahi hai jise aap render karo. Bolte waqt server state ko draft se alag rakho, kyunki yeh dono ek cheez nahi hote.
 - **3. Ek owner.** One owner woh idea hai jiska naam pehle lena chahiye. Agar do jagah copy badal sakein, woh disagree karenge. Ek owner chuno aur baaki sab ko padhne do. Uber ka map aur list dono lifted pickup padhein. Derived label, jaise formatted fare, doosra owner nahi hai. Use compute karo. Jab owner na pata ho, design ready nahi hai. Bolte waqt owner ko copy se alag rakho, kyunki yeh dono ek cheez nahi hote.
 - **4. Kaise bolein.** Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Owner ka naam lo, server fact ka naam lo, aur kaho URL mein kya allowed hai. Uber ki do files owner aur source cover karti hain. Kaho theme context kyun hai aur pickup kyun nahi. Agar woh moving pin poochein to late reply ka zikr karo. Bolte waqt owner ko source se alag rakho, kyunki yeh dono ek cheez nahi hote.
+- **5. Edge.** Baad mein do screens chahiye to tab lift karo.
 
 ## Practice Questions
 

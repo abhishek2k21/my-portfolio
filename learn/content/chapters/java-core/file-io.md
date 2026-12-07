@@ -149,6 +149,7 @@ Permission aur missing alag hain. Missing pe `exists` false de sakta hai. Permis
 - **3. Missing files.** `Files.exists(path)` poochta hai ki yeh path is waqt ek maujood file hai ya nahi.
 - Path sirf pata hai, bytes write se aate hain. IOException ko khaali catch mein mat chhupana. Lesson ki main throws laga sakti hai. Asli app error pakad kar batati hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `Path.of("note.txt")` file kab banata hai? Kab nahi? Working directory ka matlab kya hai?

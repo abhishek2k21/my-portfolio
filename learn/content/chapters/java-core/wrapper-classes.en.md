@@ -152,7 +152,8 @@ Autobox passes through this cache, because autobox is `valueOf`. `Integer a = 10
 - **2. Boxing.** Autoboxing is the conversion in which the compiler turns a primitive into a wrapper.
 - **3. Parsing and cache.** `Integer.parseInt(String)` returns a primitive `int`.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** One null `Integer` inside a list is one item, size `1`, and the value is null. An empty list has size `0`, and that list is a real object. Unboxing with `int value = blank` throws `NullPointerException` on null. If the code wants zero, write that choice: null becomes `0`, otherwise use the number.
+
 ## Practice Questions
 
 1. Why can `int` not be `null`, and why can `Integer`? Which type is better for an empty age on a form?

@@ -96,7 +96,6 @@ line: The decision we need today is whether we ship on Friday. | Aaj ka decision
 line: We have 15 minutes. The decision is the ship date. | 15 minute. Decision ship date hai.
 line: We need to decide: wait for this cab or take the metro. | Cab ka wait ya metro. Decide.
 line: The decision is whether we order in or cook. | Order karein ya khud banayein.
-line: The decision we need today is whether we ship on Friday. | Discuss ka ant nahi hota. Decision ka ant hota hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Who decides, and by when? | Kaun decide karega, aur kab tak.
 line: Option A is ship with the known refund bug. | Turn ki doosri line, detail ke liye.
@@ -107,9 +106,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "The decision we need today is whether we ship on Friday". Aaj ka decision: Friday ko ship karna hai ya nahi.
-- **2. Line kaise banti hai.** Open: decision bolo.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Let us just discuss and see what happens" mat bolo. "The decision we need today is whether we ship on Friday" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

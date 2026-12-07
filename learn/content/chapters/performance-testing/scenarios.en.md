@@ -128,6 +128,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. One path.** Several scenarios on one path exist so you can change the question without changing the system name. The IRCTC story stays one story. The count changes. If you write a new company name on every count, the reader will think five different sites were measured. They were not. One file, five numbers, one flag. The example output should show all five numbers and the flag. Also write duration not set, because that field is absent.
 - **3. The report line.** A report line looks like this: peak, 200, lesson-scenarios.yml, lesson assumption, not live bookings. The name IRCTC is an optional story, not the source of the number. If a line says only IRCTC 200, cut it. The reader needs the source. Duration not set is a separate line. Do not leave it blank, or someone will fill in 60 minutes. An empty field invites a lie. You say the field out loud.
 - **4. What you say.** One minute: smoke 5, average 50, peak 200, soak 30, spike from 5 to 200. All are lesson assumptions. Not an IRCTC ticket line. Duration is not in the YAML, so it is not set. The tool does not start. The source is the file name. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
+- **5. Edge.** You do not write a booking id.
 
 ## Practice Questions
 

@@ -140,11 +140,11 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A boundary is the edge of an allowed range. | A boundary is the edge of the range.
+line: A boundary is the edge of the range.
 line: I will list the included value and the excluded neighbour. | Write the included value and the excluded neighbour.
 line: Zero is excluded and one is included for the lesson range. | In the lesson range, zero is excluded and one is included.
-line: A middle value alone can miss an off-by-one bug. | A middle value alone can miss an off-by-one.
-line: These numbers are a classroom assumption. | These numbers are a classroom assumption.
+line: A middle value alone can miss an off-by-one.
+line: These numbers are a classroom assumption.
 line: Each boundary value gets its own row. | Each boundary value has its own row.
 :::
 
@@ -156,6 +156,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. A program that prints the list.** The first program, BoundaryCheck, keeps a method named mark. If the value sits between min and max with both ends included, mark returns included. Otherwise it returns excluded. Main builds six samples: min minus 1, min, min plus 1, max minus 1, max, and max plus 1. A loop prints them in a fixed order. There is no Scanner, no random source, and no socket. The output stays the same on every run. You can compile with javac, run java BoundaryCheck, and match the lines below. This is not a concept model. It is the same comparison you write in the case.
 - **3. How you write the case.** A boundary case is weak when one step says try 0, 1, and 100. A fail will not say which number broke. Each number needs its own row and its own expected message. 0 expects too small. 1 expects ok. 100 expects ok. 101 expects too big. In preconditions, write that the demo account is signed in and the field starts empty. The steps only fill the amount and press submit. The expected result is the exact message. If the requirement has no message yet, open an analysis question and skip the assumed pass. That is the same STLC habit from the first chapter.
 - **4. A whiteboard habit.** On an interview whiteboard, write the formula, then the numbers. Ask whether the range is inclusive. If they do not say, state the assumption and continue: you will treat both ends as included unless told otherwise. Then write the six numbers and an expected result for each. Add a middle number when they ask for a happy path. Do not call 50 a boundary. Also say that abc is a separate case. The interviewer then sees that you keep edges and invalid types apart. Paytm's public site shows recharge amounts. The limit numbers on the whiteboard are the lesson, not a Paytm limit.
+- **5. Edge.** If the rule says less than 100, then 100 becomes excluded.
 
 ## Practice Questions
 

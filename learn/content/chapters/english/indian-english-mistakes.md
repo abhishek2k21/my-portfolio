@@ -111,7 +111,6 @@ line: I have two years of experience. | Do saal ka anubhav hai. I am having nahi
 line: I will get back to you by four with the numbers. | Chaar baje tak numbers ke saath wapas aaunga. Revert back nahi.
 line: I will return the bag to the counter. | Bag counter pe wapas karunga. Return back nahi.
 line: Let us discuss the rent, not the neighbours. | Rent ki baat karo, neighbours ki nahi. Discuss about nahi.
-line: I have two years of experience. | Experience possession hai. Am having meal ke liye hai, saalon ke liye nahi.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: What exactly do you need me to do? | Exactly kaun sa kaam, yeh poochho. Needful mat maan lo.
 line: Please reset the password and reply here. | Turn ki doosri line, detail ke liye.
@@ -125,6 +124,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Har galat line ka seedha badal hai.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I am having two years of experience" mat bolo. "I have two years of experience" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

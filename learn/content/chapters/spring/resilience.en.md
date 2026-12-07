@@ -2,31 +2,31 @@
 title: "Resilience: timeout, retry, and circuit breaker"
 slug: resilience
 section: spring
-description: "Learn timeout, retry, and a circuit breaker by tracing order 12 and amount 100 so a slow dependency does not stall the service."
+description: "Learn timeout, retry, and a circuit breaker so a slow dependency does not stall the service."
 tags: [timeout, retry, circuit-breaker]
 ---
 
 ## Introduction
 
-Resilience: timeout, retry, and circuit breaker is a rule you should be able to say out loud in a backend interview. Resilience means a failed dependency does not stall your whole service, and the user gets a clear failure or a limited fallback. A picture that helps: ring the doorbell twice, and if nobody opens the third time, do not stand outside forever. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Resilience: timeout, retry, and circuit breaker is a rule you should be able to say out loud in a backend interview. Resilience means a failed dependency does not stall your whole service, and the user gets a clear failure or a limited fallback. A picture that helps: ring the doorbell twice, and if nobody opens the third time, do not stand outside forever. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Timeout, Retry, Circuit breaker, and Fallback. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: do not blindly retry an unsafe call such as payment, or amount 100 can be charged twice. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Timeout, Retry, Circuit breaker, and Fallback. The edge case that should stay in your notes is this: do not blindly retry an unsafe call such as payment, or amount 100 can be charged twice. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Timeout
 
-Learn the rule by executing it once. A timeout is the budget for how long one call may wait. After that, you treat it as a failure. The execution is small on purpose: order 12, amount 100. The call for order 12 and amount 100 stops after 300 milliseconds. After that execution, Timeout is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. A timeout is the budget for how long one call may wait. After that, you treat it as a failure. The execution is small on purpose: order 12, amount 100. After that execution, Timeout is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. After a timeout the server may already have done the work. The client does not know. If you describe only the green case, a reviewer will ask what Timeout does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Do not wait forever
 
-Do not wait forever means this in plain words. Without a timeout one stuck thread eats the pool and new requests stall too. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The wait budget for order 12 and amount 100 is 300 milliseconds. If you cannot recompute that by hand, the definition is still foggy.
+Do not wait forever means this in plain words. Without a timeout one stuck thread eats the pool and new requests stall too. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Do not wait forever is the case people skip. A very small timeout makes a healthy service look failed. Choose the number from a measurement. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 Write the budget down
 
-Start from the sample, then attach the name. Order 12 carries amount 100. The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number. Call this part Write the budget down. Connect timeout and read timeout are different. The total budget should account for both. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. Call this part Write the budget down. Connect timeout and read timeout are different. The total budget should account for both. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If you set only a connect timeout, you can connect and still wait forever for the response. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Write the budget down unfinished if you skip that line.
 
@@ -34,15 +34,15 @@ Now break the sample on purpose. If you set only a connect timeout, you can conn
 
 Hold the helper story to one order. A retry sends the same call again. It is safe only when the second effect matches the first. Do the arithmetic or the status check out loud. A read for order 12 fails twice and succeeds on the third try with amount 100. That concrete line is the whole point of studying Retry with amount 100.
 
-Before you close the page, say the break without looking. A payment retry without an idempotency key can create two charges. Then say the success sample again: order 12, amount 100, under the name Retry. If either sentence is missing, the revision is not done. Keep the name Retry tied to order 12 and amount 100 so the revision stays concrete.
+Before you close the page, say the break without looking. A payment retry without an idempotency key can create two charges. Then say the success sample again: order 12, amount 100, under the name Retry. If either sentence is missing, the revision is not done.
 
 ### 2.1 Retry a safe GET
 
-Read this as a bug you want to prevent. You can retry a GET that only reads, because the second time does not create data again. The safe walk uses order 12 and amount 100. The read for order 12 becomes ok on try 3 and returns amount 100. That is Retry a safe GET with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. You can retry a GET that only reads, because the second time does not create data again. The read for order 12 becomes ok on try 3 and returns amount 100. That is Retry a safe GET with the numbers still visible, not a definition floating alone.
 
-Interviews stall on the edge, not on the definition. Leave a short wait between retries, or you make the dependency sicker. Keep amount 100 as the good input for Retry a safe GET, then show the input that must not follow the same branch. That pair is the answer. Keep the name Retry a safe GET tied to order 12 and amount 100 so the revision stays concrete.
+Interviews stall on the edge, not on the definition. Leave a short wait between retries, or you make the dependency sicker. Keep amount 100 as the good input for Retry a safe GET, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows Retry a safe GET with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Retry a safe GET with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java RetryThenOk.java run
 public class RetryThenOk {
@@ -67,23 +67,23 @@ tries 3 ok amount 100
 
 ### 2.2 Do not blindly retry a payment
 
-Picture a whiteboard. On the left write order 12 and amount 100. If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged. On the right write the name Do not blindly retry a payment. Retry a payment only when the server will not cut a second charge for the same key. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name Do not blindly retry a payment. Retry a payment only when the server will not cut a second charge for the same key. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Do not blindly retry a payment.
+A service that only rehearses the success path will ship the bug. Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. Write the bad input under the good one.
 
 ## 3. Circuit breaker
 
-Start from the sample, then attach the name. Order 12 carries amount 100. After three failures the next call for order 12 is skipped. Keep order 12 and amount 100 as the sample beside this case. Call this part Circuit breaker. A circuit breaker watches the failure count. After the limit, it skips calls for a short time. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. After three failures the next call for order 12 is skipped. Call this part Circuit breaker. A circuit breaker watches the failure count. After the limit, it skips calls for a short time. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Do not leave an open circuit closed forever. Use one trial call to see whether the dependency returned. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Circuit breaker unfinished if you skip that line.
 
 ### 3.1 Open after failures
 
-A reviewer asks what Open after failures changes for a single request. Open means we will not send the call now, because recent calls have failed. You answer with the sample, not with a diagram full of arrows. After three failures the call for order 12 and amount 100 is skipped. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Open after failures changes for a single request. Open means we will not send the call now, because recent calls have failed. You answer with the sample, not with a diagram full of arrows.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Open after failures. Then apply this break: Forgetting the count on process restart closes the circuit and the storm can start again. Both checks belong in the spoken answer. Keep the name Open after failures tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Open after failures. Then apply this break: Forgetting the count on process restart closes the circuit and the storm can start again. Both checks belong in the spoken answer.
 
-This program shows Open after failures with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Open after failures with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java CircuitSkip.java run
 public class CircuitSkip {
@@ -110,15 +110,15 @@ The failure mode is part of the feature. Do not show a skip as success. The user
 
 ## 4. Fallback
 
-Picture a whiteboard. On the left write order 12 and amount 100. A recommendation for order 12 can fall back, but payment success for amount 100 cannot be a fallback. On the right write the name Fallback. A fallback is the answer you give instead of the real call. It should be clearly weaker, not a lie. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. A recommendation for order 12 can fall back, but payment success for amount 100 cannot be a fallback. On the right write the name Fallback. A fallback is the answer you give instead of the real call. It should be clearly weaker, not a lie. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Monitor a fallback that always returns an empty list, or you go blind to a dead real service. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Fallback.
+A service that only rehearses the success path will ship the bug. Monitor a fallback that always returns an empty list, or you go blind to a dead real service. Write the bad input under the good one.
 
 ### 4.1 A degraded answer
 
-Separate the word from the effect. The word is A degraded answer. The effect on the sample is next. Degraded means give the user less data, but do not say everything is fine. The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is A degraded answer. The effect on the sample is next. Degraded means give the user less data, but do not say everything is fine. The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100.
 
-Put the boundary next to the result. Put a label on the degraded page so support can tell it is not a real empty result. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that A degraded answer must handle.
+Put the boundary next to the result. Put a label on the degraded page so support can tell it is not a real empty result. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Do not hide a money error as success
 
@@ -132,33 +132,34 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Without a timeout one stuck thread eats the pool and new requests. | Without a timeout one stuck thread eats the pool and new requests stall too.
-line: Connect timeout and read timeout are different The total budget should account. | Connect timeout and read timeout are different. The total budget should account for both.
-line: You can retry a GET that only reads, because the second time. | You can retry a GET that only reads, because the second time does not create data again.
-line: Retry a payment only when the server will not cut a second. | Retry a payment only when the server will not cut a second charge for the same key.
-line: Open means we will not send the call now, because recent calls. | Open means we will not send the call now, because recent calls have failed.
-line: The benefit of a skip is that you do not wait for. | The benefit of a skip is that you do not wait for a slow timeout. The failure arrives quickly.
+line: Without a timeout one stuck thread eats the pool and new requests stall too.
+line: Connect timeout and read timeout are different. The total budget should account for both.
+line: You can retry a GET that only reads, because the second time does not create data again.
+line: Retry a payment only when the server will not cut a second charge for the same key.
+line: Open means we will not send the call now, because recent calls have failed.
+line: The benefit of a skip is that you do not wait for a slow timeout. The failure arrives quickly.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Timeout.** Do not wait forever means this in plain words. Without a timeout one stuck thread eats the pool and new requests stall too. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The wait budget for order 12 and amount 100 is 300 milliseconds. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Retry.** Read this as a bug you want to prevent. You can retry a GET that only reads, because the second time does not create data again. The safe walk uses order 12 and amount 100. The read for order 12 becomes ok on try 3 and returns amount 100. That is Retry a safe GET with the numbers still visible, not a definition floating alone.
-- **3. Circuit breaker.** A reviewer asks what Open after failures changes for a single request. Open means we will not send the call now, because recent calls have failed. You answer with the sample, not with a diagram full of arrows. After three failures the call for order 12 and amount 100 is skipped. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Fallback.** Separate the word from the effect. The word is A degraded answer. The effect on the sample is next. Degraded means give the user less data, but do not say everything is fine. The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Timeout.** Do not wait forever means this in plain words. Without a timeout one stuck thread eats the pool and new requests stall too. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Retry.** Read this as a bug you want to prevent. You can retry a GET that only reads, because the second time does not create data again. The read for order 12 becomes ok on try 3 and returns amount 100. That is Retry a safe GET with the numbers still visible, not a definition floating alone.
+- **3. Circuit breaker.** A reviewer asks what Open after failures changes for a single request. Open means we will not send the call now, because recent calls have failed. You answer with the sample, not with a diagram full of arrows.
+- **4. Fallback.** Separate the word from the effect. The word is A degraded answer. The effect on the sample is next. Degraded means give the user less data, but do not say everything is fine. The suggestion list for order 12 can be empty when the service is down, not the paid flag for amount 100.
+- **5. Edge.** Boundary: A very small timeout makes a healthy service look failed. Choose the number from a measurement. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Do not wait forever using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
-**Answer:** Direct answer: Without a timeout one stuck thread eats the pool and new requests stall too. Sample: The wait budget for order 12 and amount 100 is 300 milliseconds.
+**Answer:** Direct answer: Without a timeout one stuck thread eats the pool and new requests stall too.
 
 1. Write the inputs: order id 12 and amount 100. The node Call holds that sample.
 2. Apply the rule: Without a timeout one stuck thread eats the pool and new requests stall too.
-3. Compute the sample result: The wait budget for order 12 and amount 100 is 300 milliseconds.
+3.
 4. After that, write the boundary: A very small timeout makes a healthy service look failed. Choose the number from a measurement.
 
 **Edges:** Boundary: A very small timeout makes a healthy service look failed. Choose the number from a measurement. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -167,11 +168,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 2. A reviewer asks you to dry-run Write the budget down. Start from order 12 with amount 100. What do you write on the page?
 
 :::answer
-**Answer:** Direct answer: Connect timeout and read timeout are different. The total budget should account for both. Sample: The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number.
+**Answer:** Direct answer: Connect timeout and read timeout are different. The total budget should account for both.
 
 1. Write the inputs: order id 12 and amount 100. The node Connect holds that sample.
 2. Apply the rule: Connect timeout and read timeout are different. The total budget should account for both.
-3. Compute the sample result: The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number.
+3.
 4. After that, write the boundary: If you set only a connect timeout, you can connect and still wait forever for the response.
 
 **Edges:** Boundary: If you set only a connect timeout, you can connect and still wait forever for the response. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -193,11 +194,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 4. Walk Do not blindly retry a payment by hand. The id is 12 and the amount is 100. Where can this still fail?
 
 :::answer
-**Answer:** Direct answer: Retry a payment only when the server will not cut a second charge for the same key. Sample: If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged.
+**Answer:** Direct answer: Retry a payment only when the server will not cut a second charge for the same key.
 
 1. Write the inputs: order id 12 and amount 100. The node Pay holds that sample.
 2. Apply the rule: Retry a payment only when the server will not cut a second charge for the same key.
-3. Compute the sample result: If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged.
+3.
 4. After that, write the boundary: Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately.
 
 **Edges:** Boundary: Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -206,11 +207,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 5. In a code reading of Open after failures, what happens to order 12, and what do you say about the bad input?
 
 :::answer
-**Answer:** Direct answer: Open means we will not send the call now, because recent calls have failed. Sample: After three failures the call for order 12 and amount 100 is skipped.
+**Answer:** Direct answer: Open means we will not send the call now, because recent calls have failed.
 
 1. Write the inputs: order id 12 and amount 100. The node Fail holds that sample.
 2. Apply the rule: Open means we will not send the call now, because recent calls have failed.
-3. Compute the sample result: After three failures the call for order 12 and amount 100 is skipped.
+3.
 4. After that, write the boundary: Forgetting the count on process restart closes the circuit and the storm can start again.
 
 **Edges:** Boundary: Forgetting the count on process restart closes the circuit and the storm can start again. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -246,7 +247,7 @@ Then say the boundary. Leave a short wait between retries, or you make the depen
 :::qa
 How do you dry-run Do not blindly retry a payment on order 12 with amount 100?
 ---
-Retry a payment only when the server will not cut a second charge for the same key. The sample for this answer is order 12 with amount 100. If the first call for order 12 and amount 100 times out and you send it again, 200 can be charged. That small dry run should come before any big architecture word, so the listener can see the rule.
+Retry a payment only when the server will not cut a second charge for the same key. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Treating an unknown result as success and skipping the retry is also wrong. Ask for the status separately. The success case and the break both belong in the answer.
 :::
@@ -254,7 +255,7 @@ Then say the boundary. Treating an unknown result as success and skipping the re
 :::qa
 What bug ships if the team ignores the boundary of Open after failures?
 ---
-Open means we will not send the call now, because recent calls have failed. The sample for this answer is order 12 with amount 100. After three failures the call for order 12 and amount 100 is skipped. That small dry run should come before any big architecture word, so the listener can see the rule.
+Open means we will not send the call now, because recent calls have failed. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Forgetting the count on process restart closes the circuit and the storm can start again. The success case and the break both belong in the answer.
 :::
@@ -270,7 +271,7 @@ Then say the boundary. Do not show a skip as success. The user should know the d
 :::qa
 What must you refuse to invent about a real company while explaining Do not wait forever?
 ---
-Without a timeout one stuck thread eats the pool and new requests stall too. The sample for this answer is order 12 with amount 100. The wait budget for order 12 and amount 100 is 300 milliseconds. That small dry run should come before any big architecture word, so the listener can see the rule.
+Without a timeout one stuck thread eats the pool and new requests stall too. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. A very small timeout makes a healthy service look failed. Choose the number from a measurement. The success case and the break both belong in the answer.
 :::
@@ -278,7 +279,7 @@ Then say the boundary. A very small timeout makes a healthy service look failed.
 :::qa
 Which small numbers do you write for Write the budget down, and why those numbers?
 ---
-Connect timeout and read timeout are different. The total budget should account for both. The sample for this answer is order 12 with amount 100. The total budget for the call that carries order 12 and amount 100 should be written down, not hidden as a magic number. That small dry run should come before any big architecture word, so the listener can see the rule.
+Connect timeout and read timeout are different. The total budget should account for both. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. If you set only a connect timeout, you can connect and still wait forever for the response. The success case and the break both belong in the answer.
 :::

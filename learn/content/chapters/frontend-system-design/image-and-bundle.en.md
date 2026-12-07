@@ -138,6 +138,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. When to load.** One case you can retell is enough to show that you understand Eager, lazy, split. Eager loads the hero now. Lazy waits for images below. Split waits to download code until that route opens. Flipkart prints eager, lazy, and split. Only one hero should be eager. A gallery under the fold is lazy. A widget image is lazy even if the script arrives later. When you speak, keep eager separate from lazy.
 - **3. Layout and the bundle.** Reserved space is the idea to name first. Give the image box a width and a height, or an aspect ratio, before the file arrives. Then the text below stays put. A Flipkart price should not jump down when the shoe photo arrives. CSS width without a height still lets the box grow later. A wrong ratio may crop. That is better than moving the buy button. When you speak, keep a reserved box separate from a jump.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Say the size rule, say eager versus lazy, and say which code waits for its route. Mention the reserved box if they ask about jump. Flipkart's two files cover the width label and the load label. Add alt for the product photo if they ask about the name. Do not quote a byte size for the company. When you speak, keep the rule separate from a byte count.
+- **5. Edge.** Do not turn a lesson width into a company CDN fact.
 
 ## Practice Questions
 

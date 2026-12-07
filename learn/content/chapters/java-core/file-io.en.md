@@ -157,6 +157,7 @@ Permission and missing are different. On a missing file, `exists` can return fal
 - **3. Missing files.** `Files.exists(path)` asks whether this path is an existing file right now.
 - a Path is only an address, and the bytes come from a write. Do not hide IOException in an empty catch. A lesson main may declare throws. A real app catches the error and reports it.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. When does `Path.of("note.txt")` create a file, and when does it not? What does the working directory mean?

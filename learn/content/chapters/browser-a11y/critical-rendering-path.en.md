@@ -137,6 +137,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The render tree.** One case you can retell is enough to show that you understand The render tree. The render tree keeps nodes that can be shown. display-none is removed. An empty visible list is empty. Amazon prints html>body>h1, empty, and html>body>img. visibility hidden is still in the tree and still takes space. display none does not. The accessibility tree is a different tree. This one is about pixels. When you speak, keep the render tree separate from the DOM.
 - **3. Layout and paint.** Layout and paint is the idea to name first. Layout computes boxes. Paint fills them. Changing width runs layout. Changing colour often does not. Amazon can recolour a badge without moving the product title. Reading layout in a loop, such as offsetWidth during scroll, forces extra layout. Prefer transform for motion so the boxes stay put. When you speak, keep layout separate from paint.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Say the gate, say what leaves the render tree, and say layout versus paint. Amazon's two files show the gate and the visible path. Mention a reserved image box if they ask about jump. Do not quote a millisecond. When you speak, keep the path separate from a number.
+- **5. Edge.** Extra CSS makes this path longer.
 
 ## Practice Questions
 

@@ -123,8 +123,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Two different signals.** Gradle ya Maven test command jab fail hoti hai to process non-zero exit karti hai. sh step us exit ko build failure maanta hai. Yeh red gate hai. Sirf XML file bana kar command ko zero exit de doge to pipeline aage badh sakti hai, jo galat hai. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
 - **2. Empty is not green.** allowEmptyResults default false hota hai. Matlab report file missing ho ya result empty ho to build fail hoti hai. Yeh isliye accha hai kyunki test command bhool jaane par bhi pipeline green nahi dikhti. Khali folder ko pass mat kehna. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
-- **3. Where the report sits.** Gradle surefire aksar build/test-results ke neeche XML likhta hai, lekin aapka layout alag ho sakta hai. Glob wahi honi chahiye jahan tool likhta hai. Galat glob missing file jaisa dikhta hai aur default pe build fail hoti hai. Pehle ek local run mein path dekh lo. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
-- **4. Read the sample.** File mein agent any, ek Test stage, echo, aur junit glob hai. allowEmptyResults likha nahi hai, isliye default fail-on-empty rehta hai. skipMarkingBuildUnstable bhi nahi hai, isliye failure report unstable mark karegi. Yeh teen facts file se seedhe nikalte hain. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
+- **3. Where the report sits.** Gradle surefire aksar build/test-results ke neeche XML likhta hai, lekin aapka layout alag ho sakta hai. Glob wahi honi chahiye jahan tool likhta hai. Galat glob missing file jaisa dikhta hai aur default pe build fail hoti hai. Pehle ek local run mein path dekh lo.
+- **4. Read the sample.** File mein agent any, ek Test stage, echo, aur junit glob hai. allowEmptyResults likha nahi hai, isliye default fail-on-empty rehta hai. skipMarkingBuildUnstable bhi nahi hai, isliye failure report unstable mark karegi. Yeh teen facts file se seedhe nikalte hain.
+- **5. Edge.** Sirf report file bana kar exit zero dena gate nahi hai.
 
 ## Practice Questions
 

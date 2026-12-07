@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Chhe kaam: 60 second intro, status, polite disagree, email ka pehla line, 45 second story, aur ek soch ki line jab shabd na aaye.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I am a passionate ninja who lives and breathes quality" mat bolo. "I am a tester. I cut a flaky suite from forty minutes to eighteen" bolo.
+- **5. Edge.** Agar number yaad na ho, number chhodo. Kaam ka naam rakho. Jhoot mat bolo.
 
 ## Practice Questions
 

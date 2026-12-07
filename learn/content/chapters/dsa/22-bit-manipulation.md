@@ -427,6 +427,7 @@ public class Dsa22I7 {
 - **3. Power of two.** Power of two woh positive number hai jise aap `1` se double karte hue bana sako.
 - `5` ki bits `101` hain aur `3` ki bits `011` hain. `AND` wahan `1` rakhta hai jahan dono `1` hon. Power of two mein ek hi bit `1` hota hai, isliye `n & (n - 1)` zero hota hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `5` ki bits `101` aur `3` ki bits `011` hain. `&`, `|`, aur `^` ka decimal jawab kya hai?

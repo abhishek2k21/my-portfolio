@@ -178,6 +178,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Vend.** Dry run: insert(50) sets coins to 50 and prints inserted 50. vend sees 50 >= 20, computes refund 30, sets coins to 0, and prints item refund 30. The edge is forgetting to clear the box after the check. The next call would give the item again. The program clears it. In an interview, say three steps: compare, compute the change, zero the box. A machine like one at IRCTC keeps that order. The lesson shows that order on one item.
 - **3. Cancel.** Dry run: insert(15) prints coin 15. cancel saves the box into a variable, sets the box to 0, and prints refund 15. The order matters: save first, then zero. The edge is zero first, then save. The refund becomes 0 and the customer's 15 sticks in the box, because the save after zero reads 0. The program saves first. In an interview, say copy, then clear. A machine like one at IRCTC would keep that order. The lesson proves it in three lines.
 - **4. A card later.** There is no card dry run in this chapter. The edge is authorizing 50 with an HTTP call. Even if the program compiles, the trace would depend on the network. Say no network in version one. A real gateway at IRCTC is not here. The coin box is in memory. 50 and 15 come from there. Do not open a socket.
+- **5. Edge.** If you leave the box at 50, a second vend runs for free.
 
 ## Practice Questions
 

@@ -259,7 +259,7 @@ wait
 - **3. ACID in plain words.** Atomicity: the group stays whole or disappears whole.
 - **4. Isolation levels and anomalies.** `READ UNCOMMITTED` can show another transaction's write before that write is committed.
 - **5. Locks and deadlock.** A shared lock is also called a read lock.
-- the SQLite boxes do not show a dirty read. The H2 box does. Rollback restores 100 and 40. The savepoint keeps 70. After commit, a crash should still show the row, and there is no demo. A deadlock is a circle of two waits.
+
 ## Practice Questions
 
 1. Why is the dry run inside the transfer 70 and 70, and why does the `SELECT` show 100 and 40?

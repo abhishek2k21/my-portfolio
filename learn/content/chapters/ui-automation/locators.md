@@ -132,7 +132,7 @@ voice: en-US
 line: I prefer a stable id, then a data-test attribute. | Pehle stable id, phir data-test.
 line: I avoid an absolute xpath. | Absolute xpath avoid karta hoon.
 line: The locator string lives in one named place. | Locator string ek naam ke peeche rehti hai.
-line: A random id is not a stable hook. | Random id stable hook nahi hai.
+line: Random id stable hook nahi hai.
 line: No browser starts in this lesson. | Is lesson mein browser start nahi hota.
 line: Three search jobs need three locators. | Search ke teen kaam teen locators maangte hain.
 :::
@@ -145,6 +145,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Page object se pehle.** Locator ko test ke har step mein copy karna quality todta hai. Ek id badli aur das tests toote. Page object baad mein aayega. Abhi itna kaafi hai ki string ek constant mein rahe. Lesson constant USER jaisa idea PageAction mein dikhega. Yahan aap LocatorPick ki string ko ek naam se socho: LOGIN. Test yeh kahe: click LOGIN. Test yeh na kahe: click css #login-button har jagah. Amazon jaisi site pe button ka id ek sprint mein badal sakta hai. Ek constant ek edit hai. Dus copies dus edits hain. Fresher ko yahi farq pehle din samajhna chahiye.
 - **3. Search box.** Ek search flow mein teen locators hote hain, ek nahi. Input jahan aap 'notebook' likhte ho. Button jo search chalata hai. List jahan pehla item dikhta hai. Teen ko ek xpath mein jodna atomic rule todta hai. Fail yeh nahi batayega type hua ya click hua ya list khali thi. Alag strings, alag steps. Lesson names: SEARCH_BOX, SEARCH_GO, RESULT_LIST. Aap inhe abhi constant socho. Amazon jaisi search pe yeh teen hamesha hote hain. Aap unke real selectors claim nahi karte. Aap classroom ids search-box, search-go, result-list rakhte ho.
 - **4. Interview.** Interview mein tees second ka jawab: I prefer a stable id, then a data-test attribute, then a short css. I avoid absolute xpath and nth-child unless the order is the rule. I keep the string in one named place. The numbers and ids on my example are a lesson, not a private DOM from Amazon. Phir aap LocatorPick ka output bolo: css #login-button jab id ho, warna css data-test login. Itna kaafi hai. Lamba xpath whiteboard pe mat likho. Woh aapko weak dikhata hai. Chhoti string confidence dikhati hai.
+- **5. Edge.** Amazon ka real DOM claim nahi hai.
 
 ## Practice Questions
 

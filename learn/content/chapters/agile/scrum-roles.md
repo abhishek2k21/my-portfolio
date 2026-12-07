@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: The product owner orders the work. The team builds it. The scrum master clears blockers. | Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai.
+line: Product owner kaam ka order. Team banati hai. Scrum master blockers hatata hai.
 line: I do not wait for the scrum master to tell me the next bug. | Agla bug scrum master se nahi poochta.
 line: The person who orders the menu is not the person who cooks. | Menu order karne wala alag, banane wala alag.
 line: I will explain the three roles without a chart. | Teen roles bina chart ke.
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Product owner: value aur order.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "The scrum master assigns my tasks" mat bolo. "I pull the next story. The scrum master helps if I am blocked" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

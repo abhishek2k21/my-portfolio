@@ -141,6 +141,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What not to cache.** One case you can retell is enough to show that you understand Public only. Cache a response that is the same for many people. Do not cache a cart, a balance, or a token. Flipkart prints cache:yes, cache:no, and rejected. If the HTML contains a person's name, it is probably not a shared cache entry. Cookies and authorisation headers usually make a page dynamic. When you speak, keep public separate from private.
 - **3. The router cache.** Router cache is the idea to name first. The router cache keeps a recent page in the browser so back and forward can feel instant. It is not the server CDN cache. A Flipkart shopper who opens a product and presses back can see the list from the router cache. A full refresh should still be allowed to hit the server. Do not rely on the router cache for a cart total. It can be stale in the tab. When you speak, keep the router cache separate from the server cache.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Say hit versus miss, say what you refuse to cache, and say how you revalidate. Flipkart's two files cover the clock and the yes or no. Do not quote a company hit rate. You do not have one. Mention the router cache only as the browser back button, separate from the server. When you speak, keep the server cache separate from the router cache.
+- **5. Edge.** A hit can show the old menu until the ttl ends.
 
 ## Practice Questions
 

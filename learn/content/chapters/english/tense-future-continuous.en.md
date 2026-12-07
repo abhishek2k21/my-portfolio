@@ -107,9 +107,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the pattern first.** Say this first: "I will be driving at 6, so call me after 8". At 6 you will be in the middle of driving. The call should wait.
-- **2. How the line is built.** Will be plus verb-ing.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will driving at 6". Keep "I will be driving at 6".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

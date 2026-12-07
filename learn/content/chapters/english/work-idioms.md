@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Let us get on the same page before the review". Review se pehle ek hi understanding pe aao. Ek idiom.
-- **2. Line kaise banti hai.** Same page: ek hi facts.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Let us circle back and deep dive the low-hanging fruit so we are on the same page" mat bolo. "Let us get on the same page, then pick the easy fix first" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

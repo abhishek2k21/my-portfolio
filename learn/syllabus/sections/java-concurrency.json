@@ -3,8 +3,8 @@
   "track": "sde",
   "order": 80,
   "title": "Java Concurrency & Multithreading",
-  "blurb": "Java concurrency ka interview path hai: process, thread, lock, atomic, pool, aur virtual threads, order 12 aur amount 100 ke saath.",
-  "blurbEn": "The Java concurrency interview path: process, thread, lock, atomic, pool, and virtual threads, walked with order 12 and amount 100.",
+  "blurb": "Java concurrency ka interview path hai: process, thread, lock, atomic, pool, aur virtual threads.",
+  "blurbEn": "The Java concurrency interview path: process, thread, lock, atomic, pool, and virtual threads.",
   "chapters": [
     {
       "slug": "process-vs-thread",

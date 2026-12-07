@@ -208,6 +208,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Get aur put.** Dry run output ke saath order likho. put 1: list 1. put 2: list 1, 2. get 1 A: value A, list 2, 1. put 3 evict 2: list 1, 3. get 2 miss: 2 gayab. get 3 C: 3 ab bhi hai. Edge get 1 ko hata dena. Tab put 3 evict 1 hoga, kyunki 1 front pe hogi. Program get karta hai, isliye expected evict 2 hai. Line change karoge to galat rule prove hoga. Uber jaisi app hit rate alag metric hai. Lesson hit ko value A se dikhata hai.
 - **3. Miss.** Dry run ki pehli line get 9 miss hai. Map khali thi, get ne put nahi kiya. Phir put 4 size 1 karta hai, koi evict nahi kyunki size cap ke barabar hai, bada nahi. put 5 size 2 karta hai, cap 1, evict 4. get 4 miss. get 5 E. Edge pehli miss ke baad size 1 gina dena. Galat. Miss size nahi badalti. Uber jaisi app absent trip ko cache mein nahi likhti. Lesson bhi nahi.
 - **4. TTL nahi.** Paper pe socho key 1 paanch minute purani hai aur abhi get hui. LRU use newest maanta hai, time purani hone ke bawajood. Dry run get 1 isi liye 1 ko bachata hai. Edge time se nikal dena kyunki insert purana tha. Woh LRU nahi, FIFO hai. FIFO get se order nahi badalta. Interview mein bolo if get does not change who leaves, it is not LRU. Uber ki real policy mix ho sakti hai. Lesson pure LRU hai.
+- **5. Edge.** Miss pe null value insert karoge to absent aur stored ek ho jayenge.
 
 ## Practice Questions
 

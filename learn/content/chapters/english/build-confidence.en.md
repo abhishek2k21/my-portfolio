@@ -96,7 +96,6 @@ line: I will have one real conversation today, then stop. | One real conversatio
 line: In standup I will say the blocker in one line. | Use this with a teammate or a manager.
 line: I will tell the driver the gate, out loud, clearly. | Use this outside, with a driver, a shop, or a stranger.
 line: I will tell the story of the day in four lines. | Use this at home, with family or the people you live with.
-line: I will have one real conversation today, then stop. | The feeling arrives after the conversation, not before it.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: What is the one line I will say to a person today? | Ask this back so the other person has a turn.
 line: The line is I work in Pune. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Today's target is one line you say to another person.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will wait until I feel confident and then start". Keep "I will have one real conversation today, then stop".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

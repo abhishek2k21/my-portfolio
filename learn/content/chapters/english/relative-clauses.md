@@ -96,7 +96,6 @@ line: The engineer who owns the service is on leave. | Jo engineer service own k
 line: The pull request that failed the tests is still open. | Jo pull request tests pe fail hui, woh abhi open hai.
 line: The gate that faces the metro is closed. | Jo gate metro ki taraf hai, woh band hai.
 line: The key that opens the back door is in the bowl. | Jo chaabi back door kholti hai, woh bowl mein hai.
-line: The engineer who owns the service is on leave. | Engineer insaan hai. Which nahi, who.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Which service do you mean, the one that failed or the new one? | Kaun si service, fail wali ya nayi.
 line: The bug that we saw yesterday is back. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** The engineer which owns the service mat bolo.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "The engineer which owns the service is on leave" mat bolo. "The engineer who owns the service is on leave" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

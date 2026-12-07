@@ -167,6 +167,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Press.** Dry run padho. from 0 to 3 ka matlab purana floor 0 save hua, phir field 3 hui, phir string bani. reject 9 ka matlab check fail hua aur field assign nahi hui. Edge assign pehle aur check baad mein. Tab reject ke bawajood floor 9 ho jayega aur agla press from 9 se shuru hoga, jo shaft ke bahar hai. Program check pehle karta hai. Interview mein order bolo: validate, then assign. Google jaisi building ka button bhi invalid floor ignore karta hai. Yahan wahi idea ek if hai.
 - **3. Direction.** Dry run step by step. Start 0. call(4): 4 > 0, dir up, floor 4, line up 0 4. call(1): 1 < 4, dir down, floor 1, line down 4 1. call(1): 1 == 1, dir stay, floor 1, line stay 1 1. Edge stay ko move bolna. Floor nahi badla, phir bhi koi animation chala dena jhoot hai. Program stay print karta hai taaki same button dikhe. Google jaisi building mein same floor ka button light ho sakta hai. Lesson light nahi, shabd stay hai.
 - **4. Do lifts baad mein.** Paper pe do cars socho, floors 0 aur 4, button 3. Nearest 4 hai kyunki farak 4 se 3 sirf 1 hai aur 0 se 3 ka farak 3 hai. Dry run yeh choose nahi karta. Edge abhi se nearest likh dena aur single car ke from 0 to 3 ko hata dena. Interviewer pehle single trace maangega. Bolo I can name nearest later. Distance formula version two ka hai. Absolute value abhi test mein nahi hai.
+- **5. Edge.** Assign pehle ho to floor 9 ho jayega.
 
 ## Practice Questions
 

@@ -114,11 +114,11 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: The DOM is the live tree the browser builds from HTML. | The DOM is the tree built from HTML.
-line: querySelector finds the first matching node. | querySelector finds the first match.
+line: querySelector finds the first match.
 line: textContent changes text and does not build tags. | textContent changes text, not tags.
 line: A find gives the same object, not a copy. | find gives the same object.
-line: Create, set text, then append. | Create, set text, then append.
-line: These files are a concept model, not the browser. | These files are a concept model, not the browser.
+line: Create, set text, then append.
+line: These files are a concept model, not the browser.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -129,6 +129,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Finding.** querySelector gives the first match, in document order. "p.price" is the first price paragraph. "#hero .price" is the price inside that id. That is a selector, not specificity. The selector from the CSS chapter works here. The model is not that smart. It only does id === "cart". When you write a model, write in a comment what the real call would be. The sample's first comment does that. Think before the output: the cart node's text is "0". If you find title, the text is Menu.
 - **3. Change and create.** ChangeText.js finds title, sets text to Dinner, and prints Dinner and 1. nodes[0].text is also Dinner, because find gives that same object, not a copy. That was the find point in the objects chapter. In the DOM, querySelector also gives the node that is in the tree. Setting textContent updates the tree and the browser paints. The model does not paint. The print is the proof. If you assign a new object title = { text: "Dinner" }, the old Menu stays inside the list. Set the field. Do not build a new object unless you also change the list.
 - **4. The model and the real DOM.** Both the model and the DOM find and change. In both, a node is an object. In both, a wrong id gives you undefined or null, and a field on that throws. In both, changing text changes the node that is in the tree or the list. Those three points are enough in an interview when the question is the idea. The API names differ: find versus querySelector, text versus textContent. Remember the names when you write in a browser. The idea comes first.
+- **5. Edge.** document does not exist in Node.
 
 ## Practice Questions
 

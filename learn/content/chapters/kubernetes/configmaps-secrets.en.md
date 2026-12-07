@@ -137,6 +137,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Secret.** echo -n demo | base64 gives ZGVtbw==. Do not add a newline, which is why -n is there. echo without -n makes a different string. data.token is that value. kubectl get secret app-secret -o jsonpath pulls the token, then base64 -d shows demo. Anyone who can run that command knows the secret. So restrict get secrets with RBAC. The sample command is only to show this. Do not decode a production token in a chat.
 - **3. Change.** The safe way to change config is a new pod. rollout restart gives the Deployment a new roll without changing the image. Pods come up with the new env. Editing only the ConfigMap and thinking the live app changed is wrong when env is used. Even on a file mount the app needs reload code. Many apps do not have that code. Assume a restart. For zero downtime, the pattern from the rolling chapter will be used.
 - **4. A pod snippet.** In the pod YAML, valueFrom sits under env. secretKeyRef.name is app-secret. key is token. For a ConfigMap, configMapKeyRef. Both can exist together. These values are not in the image. This is the twelve-factor style: config outside. Like Docker -e, but here the object is shared by many pods. One ConfigMap, three replicas. One change, three restarts. That is the benefit and also why the restart is required.
+- **5. Edge.** CreateContainerConfigError is a wrong key name.
 
 ## Practice Questions
 

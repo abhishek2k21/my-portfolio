@@ -120,7 +120,8 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **1. Where the id starts.** Create the id first at the edge, such as an API gateway. An inner service should not create a new one, or the chain breaks. If the header already has an id, keep passing that one. Create a new one only when the header is empty. The output below is an example. This site did not run a log cluster.
 - **2. The JSON line.** A JSON line is easy for a machine. level, cid, service, and msg are separate keys. Later Elasticsearch will treat them as fields. For now this is only the shape of one example document, not a count of an index. Read the line out loud and point at the level and the message separately, because they do different jobs.
 - **3. Passing it on.** Put the same header you received onto the next HTTP call and onto the log. If you create a new UUID in the middle, half the lines stay on the old id and half on the new one. The chain should be one id. The output below is an example. This site did not run a log cluster.
-- **4. Read the JSON.** Four keys: level INFO, cid ord-1042, service checkout, msg order placed. There is no phone number. There is no amount. The example output names those four fields. It is not a live search result. Read the line out loud and point at the level and the message separately, because they do different jobs.
+- **4. Read the JSON.** Four keys: level INFO, cid ord-1042, service checkout, msg order placed. There is no phone number. There is no amount. The example output names those four fields. It is not a live search result.
+- **5. Edge.** The sample has no header code.
 
 ## Practice Questions
 

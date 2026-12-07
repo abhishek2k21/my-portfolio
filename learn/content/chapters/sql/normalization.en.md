@@ -244,7 +244,7 @@ phone
 - **3. Second normal form.** 2NF is a question only when the primary key is composite, meaning two or more columns.
 - **4. Third normal form and BCNF.** 3NF means there is no transitive dependency.
 - **5. Denormalization.** On the three rows in this chapter, the join is not slow.
-- `Rahul, Neha` breaks 1NF. An instructor who depends only on the course breaks 2NF. A phone that depends on the instructor breaks 3NF. BCNF wants every determinant to be a candidate key. A view is not a copy. A summary is a copy, and it must be refreshed.
+
 ## Practice Questions
 
 1. Which two output rows hold Meera's phone, and how does changing one copy become an update anomaly?

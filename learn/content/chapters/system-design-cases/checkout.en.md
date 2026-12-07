@@ -186,9 +186,9 @@ voice: en-US
 line: The three jobs are the functional scope for this checkout lesson. | The three jobs are the functional scope.
 line: The lesson assumption says multiply 40 by 4 to get 160. | Say the lesson assumption as multiply 40 by 4 to get 160.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 1 1 0. | The deep-dive check prints 1 1 0.
+line: The deep-dive check prints 1 1 0.
 line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private Myntra measurement. | These figures are a lesson assumption, not a private Myntra measurement.
+line: These figures are a lesson assumption, not a private Myntra measurement.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -200,8 +200,6 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **3. API.** Do not glue create and read onto one path where the method difference disappears. POST /carts/{id}/items adds a line. POST /checkouts reserves stock and starts payment. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
 - **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. A cart row holds id and user. A line holds cart id, item, and quantity. A reservation holds item and the quantity taken. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. A reservation expiry returns stock if payment never finishes. Keep names plain. A clever abbreviation will stall you next week.
 - **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the cart service, the stock reserve, and the payment step. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 160 and writes are 40, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-- **6. Deep dive.** The hard part is letting only one cart take the last unit. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 1 1 0. Stock is 1. The first want of 1 succeeds and stock becomes 0. The second want fails. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-- **7. Trade-offs.** the second cart cannot take a unit the first cart already reserved The gain shows up when Reserve stock for those items at checkout. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 160 or to 1 1 0. Do not write a gain you cannot justify with a number. Do not say that Myntra made this choice. You do not have that fact.
 
 ## Practice Questions
 

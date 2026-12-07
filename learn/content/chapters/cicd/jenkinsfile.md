@@ -133,8 +133,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. The pipeline block.** Sabse bahar pipeline likha hota hai. Uske turant andar agent any ka matlab hai koi bhi available agent chal sakta hai. Stages ke andar har stage ka apna naam aur steps hote hain. Yeh teen shabd file ka naksha hain, inhe mix mat karo. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
 - **2. Stages and steps.** stage('Build') aur stage('Test') naam isliye matter karte hain kyunki log aur UI unhi naam se phase dikhate hain. Naam chhota aur kaam wala rakho. Mystery ya step1 jaise naam se do hafte baad koi nahi samajhta ki phase mein kya hua tha. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
-- **3. The post block.** post block stages ke baad aata hai. always ke andar ka step tab bhi chalta hai jab Build ya Test fail ho jaye. Isliye cleanup ya ek simple finished message yahan rakhte hain. Sample mein echo 'pipeline finished' always ke andar hai. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
-- **4. What this page checks.** Groovy file mein har { ka ek } hona chahiye, aur parentheses bhi match hone chahiye. Site ki build Jenkins start nahi karti, lekin braces ka balance check kar sakti hai. Aap bhi aankh se gin sakte ho: pipeline, stages, do stage, do steps, post, always. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
+- **3. The post block.** post block stages ke baad aata hai. always ke andar ka step tab bhi chalta hai jab Build ya Test fail ho jaye. Isliye cleanup ya ek simple finished message yahan rakhte hain. Sample mein echo 'pipeline finished' always ke andar hai.
+- **4. What this page checks.** Groovy file mein har { ka ek } hona chahiye, aur parentheses bhi match hone chahiye. Site ki build Jenkins start nahi karti, lekin braces ka balance check kar sakti hai. Aap bhi aankh se gin sakte ho: pipeline, stages, do stage, do steps, post, always.
+- **5. Edge.** Scripted pipeline mein yeh jagah fixed nahi hoti, isliye pehli file declarative rakho.
 
 ## Practice Questions
 

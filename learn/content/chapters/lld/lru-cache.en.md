@@ -208,6 +208,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Get and put.** Write the order beside the dry-run output. put 1: list 1. put 2: list 1, 2. get 1 A: value A, list 2, 1. put 3 evict 2: list 1, 3. get 2 miss: 2 is gone. get 3 C: 3 is still there. The edge is removing the get 1. Then put 3 would evict 1, because 1 would be at the front. The program does the get, so the expected eviction is 2. Change the line and you prove the wrong rule. Hit rate at an app like Uber is a separate metric. The lesson shows a hit as the value A.
 - **3. A miss.** The first line of the dry run is get 9 miss. The map was empty, and get did not put. Then put 4 makes size 1, with no evict, because size equals cap and is not greater. put 5 makes size 2, cap is 1, evict 4. get 4 is miss. get 5 is E. The edge is counting size 1 after the first miss. That is wrong. A miss does not grow size. An app like Uber does not write an absent trip into the cache. The lesson does not either.
 - **4. No TTL.** On paper, picture key 1 as five minutes old and just touched by get. LRU treats it as newest, even though the time is old. The dry run get 1 saves 1 for that reason. The edge is removing it because the insert was old. That is FIFO, not LRU. FIFO does not change order on get. In an interview, say if get does not change who leaves, it is not LRU. A real policy at Uber might be a mix. The lesson is pure LRU.
+- **5. Edge.** Without the get, the eviction is 1.
 
 ## Practice Questions
 

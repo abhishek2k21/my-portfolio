@@ -134,10 +134,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 140. | Pehla checkpoint 140 print karta hai.
-line: The second checkpoint prints 240. | Doosra checkpoint 240 print karta hai.
-line: Idempotency means doing the request again does not do the work twice. | Idempotency ka matlab hai request dobara karne se kaam do baar nahi hota.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 140 print karta hai.
+line: Doosra checkpoint 240 print karta hai.
+line: Idempotency ka matlab hai request dobara karne se kaam do baar nahi hota.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for Zerodha. | Main Zerodha ka andar ka number invent nahi karunga.
 :::
 
@@ -147,8 +147,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Idempotency kya hai.** Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Zerodha ka dashboard dekh liya. Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi.
 - **2. Key ke saath kitna kata.** Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Bina key ke double.** Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Is trace ko pehle program ke output 140 se mat jodo jab tak units same na hon. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** Idempotency ka matlab hai same key kaam ek baar kare. Key ke saath charge 140 hai. Bina key ke 240 hai. Is line mein definition aur number dono hain. Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi.
+- **3. Bina key ke double.** Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Is trace ko pehle program ke output 140 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** Idempotency ka matlab hai same key kaam ek baar kare. Key ke saath charge 140 hai. Bina key ke 240 hai. Is line mein definition aur number dono hain. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai.
+- **5. Edge.** Agar har key unique ho, idempotent sum saare amounts ke sum ke barabar hai.
 
 ## Practice Questions
 
